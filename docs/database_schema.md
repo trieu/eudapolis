@@ -21,7 +21,8 @@ implementation.
   existing tables or update existing seed records. Seeds come from
   [`backend/seed.py`](../backend/seed.py), [`backend/catalog.py`](../backend/catalog.py)
   and [`data/seed/catalog.json`](../data/seed/catalog.json).
-  There is currently no migration framework or built-in run-history table.
+  There is currently no migration framework. Startup creates the new
+  `edp_simulation_runs` table if absent, but will not modify an existing table.
 - The database does not enforce most semantic values, JSON schemas, score
   ranges or creator types. Application-level validations are identified below;
   direct database edits must preserve these contracts.
@@ -33,15 +34,17 @@ edp_weather_data       1 <-- * edp_simulation_rules
 edp_economics_data     1 <-- * edp_simulation_rules
 edp_demographics_data  1 <-- * edp_simulation_rules
 edp_user_profiles      1 <-- * edp_user_sessions
+edp_user_profiles      1 <-- * edp_simulation_runs
+edp_simulation_rules   1 <-- * edp_simulation_runs
 
 edp_buildings and edp_lessons have language-specific rows identified by
 (key, language_code); they are not linked by foreign keys to each other.
 ```
 
 The three rule-to-input foreign keys have the default PostgreSQL `NO ACTION`
-delete behavior. Deleting a profile cascades to its sessions. The schema does
-not associate a simulation run, a city, quiz progress, or analytics with a
-profile.
+delete behavior. Deleting a profile cascades to its sessions and runs; deleting
+a rule referenced by a run is blocked. City progress and analytics are not
+associated with a profile in these tables.
 
 ## `edp_weather_data`
 
@@ -209,14 +212,40 @@ session token; logout deletes the current session. Expired rows are not
 automatically purged. The database and logs require access controls and an
 appropriate retention policy.
 
+## `edp_simulation_runs`
+
+Successful, completed simulations saved for the active anonymous or Google
+profile. Validation, computation, or persistence failures do not produce a
+successful run. A run is inserted and committed before the API responds.
+
+| Column | PostgreSQL type | Constraints / default | Meaning |
+|---|---|---|---|
+| `id` | `varchar(36)` | PK, Python-generated UUID string | Run ID |
+| `profile_id` | `varchar(36)` | FK → `edp_user_profiles.id`, `ON DELETE CASCADE` | Run owner |
+| `rule_id` | `integer` | FK → `edp_simulation_rules.id` | Rule used; default `NO ACTION` on delete |
+| `rule_version` | `integer` | required | Version at execution time |
+| `city_input` | `json` | required | Submitted placements, mastery and optional rule ID |
+| `result` | `json` | required | Initial metrics, rule identity, timeline, summary and optional forecast/model ID and hash |
+| `created_at` | `timestamp with time zone` | Python default current UTC time | Completion/save timestamp |
+
+`(profile_id, created_at, id)` is indexed for newest-first history. Listing and
+detail APIs filter by the current session's profile; no session returns 401,
+and inaccessible run IDs return 404. The table stores completed outputs rather
+than a full rule/data snapshot or agent trace, so it is not sufficient for
+deterministic replay after database configuration changes. There is no
+automatic expiry or deletion policy. A guest profile's history cannot be
+retrieved after its session expires unless the profile was upgraded to Google
+before expiry. Signing in to an existing Google profile does not merge runs.
+
 ## Indexes and constraints
 
 PostgreSQL creates unique B-tree indexes for each primary key and unique
 constraint: input `name`; rule `(name, version)`; building and lesson
 `(key, language_code)`; and nullable `google_sub`. Separate B-tree indexes
 also exist on `edp_buildings.key`, `edp_buildings.language_code`,
-`edp_lessons.key`, `edp_lessons.language_code`, and `edp_lessons.difficulty`. There are no explicit
-indexes on foreign keys, JSON fields, `active`, or session expiry, and no
+`edp_lessons.key`, `edp_lessons.language_code`, `edp_lessons.difficulty`, and
+the run-history composite `(profile_id, created_at, id)`. Other foreign keys,
+JSON fields, `active`, and session expiry have no explicit indexes, and there are no
 database `CHECK` constraints for the business rules above other than lesson difficulty.
 
 ## Operational inspection

@@ -37,6 +37,7 @@
       googleAuthEndpoint: "/api/auth/google"
     };
     let cityMetrics = null, lastMetricsRequest = "", metricsRequestNumber = 0;
+    let historyPage = 1, historyPages = 1, historyRequest = 0;
     const setStatusMessage = message => { getElementById("msg").textContent = message; };
     const escapeHTML = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const isBuildingUnlocked = type => BUILDING_DEFINITIONS[type].unlockLesson < 0 || (done[BUILDING_DEFINITIONS[type].unlockLesson] ?? -1) >= 3;
@@ -130,6 +131,7 @@
         }
         this.$languageSelect.val(languageCode);
         this.applyTranslations();
+        renderMapMode();
         return content;
       }
     }
@@ -173,8 +175,22 @@
     // ── PlayCanvas scene ─────────────────────────────────────────────────────
     const canvas = getElementById("city3d");
     let app, cameraEntity, terrainRoot, effectsRoot, buildingsRoot, hoverRoot, hoverTile;
-    let zoom = 13.6, yaw = 0, pitch = .86, dragState = null, hovered = null;
+    const defaultMapZoom = () => matchMedia("(max-width: 767px)").matches ? 10 : 13.6;
+    let zoom = defaultMapZoom(), yaw = 0, pitch = .86, dragState = null, hovered = null;
+    let cameraTargetX = 0, cameraTargetZ = 0;
+    let mapMode = matchMedia("(max-width: 767px)").matches ? "pan" : "rotate";
     const mats = {};
+
+    function renderMapMode() {
+      if (!currentLocale()) return;
+      const label = translate(mapMode === "pan" ? "mapPan" : "mapRotate");
+      const button = getElementById("map-mode");
+      getElementById("map-mode-label").textContent = label;
+      button.setAttribute("aria-pressed", String(mapMode === "pan"));
+      button.setAttribute("aria-label", translate("mapModeSwitch", { mode: label }));
+      button.querySelector("i").className = `bi ${mapMode === "pan" ? "bi-arrows-move" : "bi-arrow-repeat"}`;
+      getElementById("map-help").textContent = translate(mapMode === "pan" ? "mapPanHelp" : "mapRotateHelp");
+    }
 
     function createMaterial(key, hex, options = {}) {
       if (mats[key]) return mats[key];
@@ -216,12 +232,15 @@
       if (!cameraEntity) return;
       const radius = 23;
       const horizontal = radius * Math.cos(pitch);
-      cameraEntity.setPosition(Math.sin(yaw) * horizontal, radius * Math.sin(pitch), Math.cos(yaw) * horizontal);
-      cameraEntity.lookAt(0, 0, 0);
+      cameraEntity.setPosition(cameraTargetX + Math.sin(yaw) * horizontal, radius * Math.sin(pitch), cameraTargetZ + Math.cos(yaw) * horizontal);
+      cameraEntity.lookAt(cameraTargetX, 0, cameraTargetZ);
       cameraEntity.camera.orthoHeight = zoom;
     }
 
     function initializePlayCanvasScene() {
+      zoom = defaultMapZoom();
+      mapMode = matchMedia("(max-width: 767px)").matches ? "pan" : "rotate";
+      renderMapMode();
       app = new pc.Application(canvas, { graphicsDeviceOptions: { antialias: true, alpha: false } });
       app.graphicsDevice.maxPixelRatio = Math.min(window.devicePixelRatio || 1, 1.7);
       app.setCanvasResolution(pc.RESOLUTION_AUTO);
@@ -281,29 +300,37 @@
       canvas.addEventListener("pointerdown", handleMapPointerDown);
       canvas.addEventListener("pointermove", handleMapPointerMove);
       canvas.addEventListener("pointerup", handleMapPointerUp);
-      canvas.addEventListener("pointercancel", () => { dragState = null; });
+      canvas.addEventListener("pointercancel", event => {
+        if (dragState?.pointerId === event.pointerId) dragState = null;
+      });
       canvas.addEventListener("pointerleave", () => { if (!dragState) updateHoveredGridCell(null); });
       canvas.addEventListener("wheel", event => {
-        event.preventDefault(); zoom = Math.max(9.2, Math.min(21, zoom + Math.sign(event.deltaY) * .75)); updateCameraPose();
+        event.preventDefault(); zoom = Math.max(6.4, Math.min(21, zoom + Math.sign(event.deltaY) * .75)); updateCameraPose();
       }, { passive: false });
-      $("#camera-reset").on("click", () => { yaw = 0; pitch = .86; zoom = 13.6; updateCameraPose(); });
-      $("#zoom-in").on("click", () => { zoom = Math.max(9.2, zoom - .8); updateCameraPose(); });
+      $("#camera-reset").on("click", () => { yaw = 0; pitch = .86; zoom = defaultMapZoom(); cameraTargetX = cameraTargetZ = 0; updateCameraPose(); });
+      $("#map-mode").on("click", () => { mapMode = mapMode === "pan" ? "rotate" : "pan"; renderMapMode(); });
+      $("#zoom-in").on("click", () => { zoom = Math.max(6.4, zoom - .8); updateCameraPose(); });
       $("#zoom-out").on("click", () => { zoom = Math.min(21, zoom + .8); updateCameraPose(); });
     }
 
-    function pickGridCellFromPointer(event) {
+    function mapPoint(clientX, clientY) {
       if (!cameraEntity?.camera) return null;
       const rect = canvas.getBoundingClientRect();
-      const px = event.clientX - rect.left;
-      const py = event.clientY - rect.top;
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
       const near = cameraEntity.camera.screenToWorld(px, py, cameraEntity.camera.nearClip);
       const far = cameraEntity.camera.screenToWorld(px, py, cameraEntity.camera.farClip);
       const dy = far.y - near.y;
       if (Math.abs(dy) < .0001) return null;
       const t = (.11 - near.y) / dy;
       if (t < 0) return null;
-      const hitX = near.x + (far.x - near.x) * t;
-      const hitZ = near.z + (far.z - near.z) * t;
+      return { x: near.x + (far.x - near.x) * t, z: near.z + (far.z - near.z) * t };
+    }
+
+    function pickGridCellFromPointer(event) {
+      const hit = mapPoint(event.clientX, event.clientY);
+      if (!hit) return null;
+      const hitX = hit.x, hitZ = hit.z;
       const x = Math.floor(hitX / CELL + W / 2);
       const y = Math.floor(hitZ / CELL + H / 2);
       return x >= 0 && x < W && y >= 0 && y < H ? [x, y] : null;
@@ -311,16 +338,29 @@
 
     function handleMapPointerDown(event) {
       if (event.button !== undefined && event.button !== 0) return;
-      dragState = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, moved: false, tile: pickGridCellFromPointer(event) };
+      if (dragState || !event.isPrimary) {
+        if (dragState) dragState.moved = true;
+        return;
+      }
+      dragState = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, moved: false, tile: pickGridCellFromPointer(event) };
       canvas.setPointerCapture?.(event.pointerId);
     }
     function handleMapPointerMove(event) {
-      if (dragState && event.buttons) {
+      if (dragState && event.pointerId === dragState.pointerId && event.buttons) {
         const dx = event.clientX - dragState.lastX, dy = event.clientY - dragState.lastY;
-        if (Math.hypot(event.clientX - dragState.x, event.clientY - dragState.y) > 4) dragState.moved = true;
+        if (Math.hypot(event.clientX - dragState.x, event.clientY - dragState.y) > (event.pointerType === "touch" ? 10 : 4)) dragState.moved = true;
         if (dragState.moved) {
-          yaw -= dx * .008;
-          pitch = Math.max(.28, Math.min(1.34, pitch + dy * .006));
+          if (mapMode === "pan") {
+            const previous = mapPoint(dragState.lastX, dragState.lastY);
+            const current = mapPoint(event.clientX, event.clientY);
+            if (previous && current) {
+              cameraTargetX = Math.max(-W * CELL / 2, Math.min(W * CELL / 2, cameraTargetX + previous.x - current.x));
+              cameraTargetZ = Math.max(-H * CELL / 2, Math.min(H * CELL / 2, cameraTargetZ + previous.z - current.z));
+            }
+          } else {
+            yaw -= dx * .008;
+            pitch = Math.max(.28, Math.min(1.34, pitch + dy * .006));
+          }
           updateCameraPose();
         }
         dragState.lastX = event.clientX; dragState.lastY = event.clientY;
@@ -330,7 +370,7 @@
       }
     }
     function handleMapPointerUp(event) {
-      if (!dragState) return;
+      if (!dragState || event.pointerId !== dragState.pointerId) return;
       const state = dragState; dragState = null;
       if (!state.moved && !run) {
         const tile = pickGridCellFromPointer(event) || state.tile;
@@ -871,6 +911,7 @@
     function drawSimulationChart(pointCount) {
       const chart = getElementById("tl"), context = chart.getContext("2d"), foreground = "#475569";
       const xFor = index => 20 + index * 44, yFor = value => 160 - value * 1.5;
+      context.setTransform(chart.width / 480, 0, 0, chart.height / 180, 0, 0);
       context.clearRect(0, 0, 480, 180);
       context.font = "11px ui-sans-serif,system-ui";
       context.fillStyle = foreground;
@@ -907,11 +948,22 @@
       return translate("noMajorShock");
     }
 
-    function renderSimulationLog() {
-      getElementById("log").innerHTML = TL.map(state => {
+    function simulationLogMarkup(timeline) {
+      return timeline.map(state => {
         const weakest = `${translate("weakest")} ${translate(state.w[0])} ${state.w[1]}.`;
-        return `<p class="rounded-lg bg-slate-50 p-3 text-xs text-slate-600"><b class="text-slate-800">${escapeHTML(translate("yearLine", { year: state.yr }))}</b> ${state.pop.toLocaleString(currentLanguage())} ${escapeHTML(translate("people"))}. ${escapeHTML(getSimulationEventDescription(state))} <span class="font-semibold">${escapeHTML(weakest)}</span>${state.dead ? ` <b class="text-rose-600">${escapeHTML(translate("cityCollapsed"))}</b>` : ""}</p>`;
+        return `<p class="rounded-lg bg-slate-50 p-3 text-xs text-slate-600"><b class="text-slate-800">${escapeHTML(translate("yearLine", { year: state.yr }))}</b> ${state.pop.toLocaleString(currentLanguage())} ${escapeHTML(translate("people"))}. ${escapeHTML(getSimulationEventDescription(state))} <span class="font-semibold">${escapeHTML(weakest)}</span>${state.dead ? ` <b class="text-rose-600">${escapeHTML(translate("cityCollapsed"))}</b>` : ""}<br>${escapeHTML(translate("wellbeing"))}: ${state.wb} · ${escapeHTML(translate("wealth"))}: ${state.we} · ${escapeHTML(translate("happiness"))}: ${state.ha} · ${escapeHTML(translate("resilience"))}: ${state.R}</p>`;
       }).join("");
+    }
+
+    function renderSimulationLog(pointCount = TL.length) {
+      getElementById("log").innerHTML = simulationLogMarkup(TL.slice(0, pointCount));
+    }
+
+    function metricMarkup(state) {
+      return [["wellbeing", state.wb], ["wealth", state.we], ["happiness", state.ha],
+        ["resilience", state.R]].map(([label, value]) =>
+        `<div class="simulation-metric"><span>${escapeHTML(translate(label))}</span><strong>${value}</strong></div>`
+      ).join("");
     }
 
     function renderSimulationSummary() {
@@ -924,40 +976,119 @@
       const adviceKey = { wellbeing: "adviceWellbeing", wealth: "adviceWealth", happiness: "adviceHappiness" }[last.w[0]];
       const fixText = simulationSummary.outcome !== "flourishing" ? translate("fix", { advice: translate(adviceKey) }) : "";
       getElementById("rs").innerHTML = `<p><b class="text-base text-slate-900">${escapeHTML(headline)}</b> ${escapeHTML(failedText)} ${escapeHTML(fixText)}</p><p class="mt-2 text-xs text-slate-500">${escapeHTML(translate("simulationAdvice"))}</p>`;
+      getElementById("final-metrics").innerHTML = metricMarkup(last);
+    }
+
+    async function historyJSON(url) {
+      const response = await fetch(url, { cache: "no-store" });
+      if (!response.ok) {
+        const body = await response.json();
+        throw new Error(typeof body.detail === "string" ? body.detail : `HTTP ${response.status}`);
+      }
+      return response.json();
+    }
+
+    function historyOutcome(outcome) {
+      const keys = { collapsed: "outcomeCollapsed", flourishing: "outcomeFlourishing", fragile: "outcomeFragile" };
+      return translate(keys[outcome]);
+    }
+
+    function historyDate(value) {
+      return new Date(value).toLocaleString(currentLanguage(), { dateStyle: "medium", timeStyle: "medium" });
+    }
+
+    async function loadHistory(page = 1) {
+      const dialog = getElementById("history-dialog"), requestId = ++historyRequest;
+      getElementById("history-status").textContent = translate("historyLoading");
+      getElementById("history-list").replaceChildren();
+      getElementById("history-detail").hidden = true;
+      getElementById("history-pagination").hidden = true;
+      try {
+        const result = await historyJSON(`/api/simulation/runs?page=${page}`);
+        if (!dialog.open || requestId !== historyRequest) return;
+        historyPage = result.page;
+        historyPages = Math.max(1, Math.ceil(result.total / result.page_size));
+        getElementById("history-status").textContent = result.total ? "" : translate("historyEmpty");
+        const list = getElementById("history-list");
+        result.items.forEach(item => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "history-item";
+          const title = document.createElement("strong"), details = document.createElement("span");
+          title.textContent = `${historyDate(item.created_at)} · ${historyOutcome(item.summary.outcome)}`;
+          details.textContent = `${translate("historyScore", { score: item.summary.score })} · ${translate("historyYear", { year: item.final.yr })}`;
+          button.append(title, details);
+          button.addEventListener("click", () => loadHistoryDetail(item.id));
+          list.append(button);
+        });
+        if (result.total) {
+          getElementById("history-pagination").hidden = false;
+          getElementById("history-page").textContent = translate("lessonPage", { page: historyPage, total: historyPages });
+          getElementById("history-prev").disabled = historyPage <= 1;
+          getElementById("history-next").disabled = historyPage >= historyPages;
+        }
+      } catch (error) {
+        if (!dialog.open || requestId !== historyRequest) return;
+        console.error("History loading failed:", error);
+        getElementById("history-status").textContent = translate("historyError", { error: error.message });
+      }
+    }
+
+    async function loadHistoryDetail(id) {
+      const dialog = getElementById("history-dialog"), requestId = ++historyRequest;
+      getElementById("history-detail").hidden = true;
+      getElementById("history-status").textContent = translate("historyLoading");
+      try {
+        const result = await historyJSON(`/api/simulation/runs/${encodeURIComponent(id)}`);
+        if (!dialog.open || requestId !== historyRequest) return;
+        const last = result.timeline[result.timeline.length - 1];
+        const heading = `${historyDate(result.created_at)} · ${historyOutcome(result.summary.outcome)}`;
+        const metadata = `${translate("historyScore", { score: result.summary.score })} · ${translate("historyYear", { year: last.yr })} · ${translate("historyRule", { id: result.rule_id, version: result.rule_version })}`;
+        getElementById("history-detail-content").innerHTML = `<p class="mt-2 text-sm"><b>${escapeHTML(heading)}</b><br>${escapeHTML(metadata)}</p><div class="simulation-metrics">${metricMarkup(last)}</div><div class="history-detail-log">${simulationLogMarkup(result.timeline)}</div>`;
+        getElementById("history-status").textContent = translate("historyLoaded");
+        getElementById("history-detail").hidden = false;
+        getElementById("history-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } catch (error) {
+        if (!dialog.open || requestId !== historyRequest) return;
+        console.error("History detail loading failed:", error);
+        getElementById("history-status").textContent = translate("historyDetailError", { error: error.message });
+      }
     }
 
     async function startCitySimulation() {
       if (run) return;
       if (!countResidences()) {
         trackEvent("simulation_blocked", { reason: "no_homes" });
+        getElementById("simulation-status").textContent = translate("simulationBlocked");
         return setStatusMessage(translate("simulationBlocked"));
       }
       run = true;
       getElementById("language-select").disabled = true;
       getElementById("building-category").disabled = true;
+      getElementById("history-open").disabled = true;
       getElementById("fin").disabled = true;
+      getElementById("simulation-status").textContent = translate("simulationRunning");
       try {
         const input = cityInput();
-        const [result, metrics] = await Promise.all([
-          postCity("/api/simulation/run", input), requestCityMetrics(input)
-        ]);
+        const result = await postCity("/api/simulation/run", input);
         if (!Array.isArray(result.timeline) || !result.timeline.length || !result.summary) throw new Error("Simulation returned no results.");
         TL = result.timeline;
         simulationSummary = result.summary;
         simulationAttemptCount += 1;
         analytics.setAttemptNo(simulationAttemptCount);
         trackEvent("simulation_started", {
-          city_snapshot: getCitySnapshot(metrics),
+          city_snapshot: getCitySnapshot(result.initial_metrics),
           energy_left: energy,
           books_completed: Object.keys(done).length,
           rule_id: result.rule_id
         });
       } catch (error) {
         console.error("Simulation failed:", error);
-        setStatusMessage(translate("contentLoadFailed", { error: error.message }));
+        getElementById("simulation-status").textContent = translate("simulationError", { error: error.message });
         run = false;
         getElementById("language-select").disabled = false;
         getElementById("building-category").disabled = false;
+        getElementById("history-open").disabled = false;
         getElementById("fin").disabled = false;
         return;
       }
@@ -966,6 +1097,7 @@
       getElementById("ttl").textContent = translate("cityOverCentury");
       getElementById("log").innerHTML = "";
       getElementById("rs").innerHTML = "";
+      getElementById("final-metrics").innerHTML = "";
       stress = 0; collapsed = 0;
       drawSimulationChart(0);
       getElementById("sm").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -985,7 +1117,8 @@
           happiness: state.ha,
           resilience: state.R
         });
-        renderSimulationLog();
+        renderSimulationLog(pointCount);
+        getElementById("simulation-status").textContent = translate("currentYear", { year: state.yr });
         if (pointCount >= TL.length) { clearInterval(interval); completeCitySimulation(); }
       }, 750);
     }
@@ -997,6 +1130,8 @@
       getElementById("fin").disabled = false;
       getElementById("language-select").disabled = false;
       getElementById("building-category").disabled = false;
+      getElementById("history-open").disabled = false;
+      getElementById("simulation-status").textContent = translate("simulationSaved");
       renderSimulationLog();
       renderSimulationSummary();
       const { score, outcome } = simulationSummary;
@@ -1229,6 +1364,20 @@
         });
 
         this.$languageSelect.on("change", () => this.handleLanguageChange());
+        $("#history-open").on("click", () => {
+          getElementById("history-dialog").showModal();
+          loadHistory(1);
+        });
+        $("#history-close").on("click", () => getElementById("history-dialog").close());
+        $("#history-dialog").on("keydown", event => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            getElementById("history-dialog").close();
+          }
+        });
+        $("#history-dialog").on("close", () => { historyRequest += 1; });
+        $("#history-prev").on("click", () => loadHistory(Math.max(1, historyPage - 1)));
+        $("#history-next").on("click", () => loadHistory(Math.min(historyPages, historyPage + 1)));
         $("#building-category").on("change", event => {
           buildingCategory = event.currentTarget.value;
           renderBuildingMenu();
@@ -1322,6 +1471,7 @@
             ?? languages.find(language => language.code === "en");
           await loadLanguage(preferredLanguage.code);
           this.$languageSelect.prop("disabled", false);
+          getElementById("history-open").disabled = false;
           setStatusMessage(translate("chooseBuilding"));
         } catch (error) {
           console.error("Game content initialization failed:", error);

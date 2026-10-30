@@ -7,14 +7,14 @@ import subprocess
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from backend.database import get_db
 from backend.catalog import DIFFICULTIES, SCENARIOS_PER_TOPIC, generate_lessons, load_catalog
 from backend.main import app
-from backend.models import Base, Building, DemographicsData, EconomicsData, Lesson, SimulationRule, UserProfile, WeatherData
+from backend.models import Base, Building, DemographicsData, EconomicsData, Lesson, SimulationRule, SimulationRun, UserProfile, WeatherData
 from backend.reset_dev_database import reset_database
 from backend.seed import seed_database
 from backend.simulation import CityInput, CitySimulation
@@ -227,7 +227,10 @@ def test_hybrid_forecast_reproducibility_and_integrity(api):
     payload = city()
     first = client.post("/api/simulation/run", json=payload)
     assert first.status_code == 200
-    assert first.json() == client.post("/api/simulation/run", json=payload).json()
+    second = client.post("/api/simulation/run", json=payload).json()
+    assert first.json()["run_id"] != second["run_id"]
+    for key in ("timeline", "summary", "forecast", "initial_metrics"):
+        assert first.json()[key] == second[key]
     forecast = first.json()["forecast"]
     assert len(forecast["steps"]) == len(first.json()["timeline"])
     for step in forecast["steps"]:
@@ -313,3 +316,71 @@ def test_anonymous_profile_and_google_login(api, monkeypatch):
         assert db.get(UserProfile, profile["id"]).google_sub == "google-user"
     assert client.post("/api/auth/logout").status_code == 200
     assert not client.get("/api/profile").json()["authenticated"]
+
+
+def test_history_is_persistent_paginated_and_profile_scoped(api):
+    client, factory = api
+    assert client.get("/api/simulation/runs").status_code == 401
+    payload = {"placements": [{"x": 1, "y": 0, "type": "home"}], "mastery": {}}
+    run_ids = []
+    for _ in range(11):
+        response = client.post("/api/simulation/run", json=payload)
+        assert response.status_code == 200
+        run_ids.append(response.json()["run_id"])
+    listing = client.get("/api/simulation/runs")
+    assert listing.headers["cache-control"] == "no-store"
+    assert listing.json()["total"] == 11
+    assert len(listing.json()["items"]) == 10
+    assert listing.json()["items"][0]["id"] == run_ids[-1]
+    assert client.get("/api/simulation/runs?page=2").json()["items"][0]["id"] == run_ids[0]
+    assert client.get("/api/simulation/runs?page=0").status_code == 422
+    detail = client.get(f"/api/simulation/runs/{run_ids[0]}")
+    assert detail.json()["city_input"]["placements"] == payload["placements"]
+    assert detail.json()["timeline"]
+    assert detail.json()["created_at"].endswith("Z") or detail.json()["created_at"].endswith("+00:00")
+    assert detail.headers["cache-control"] == "no-store"
+    assert client.post("/api/simulation/run", json={"placements": []}).status_code == 422
+    assert client.get("/api/simulation/runs").json()["total"] == 11
+    client.cookies.clear()
+    assert client.get(f"/api/simulation/runs/{run_ids[0]}").status_code == 401
+    client.get("/api/profile")
+    assert client.get("/api/simulation/runs").json()["total"] == 0
+    assert client.get(f"/api/simulation/runs/{run_ids[0]}").status_code == 404
+    with factory() as db:
+        assert len(db.scalars(select(SimulationRun)).all()) == 11
+
+
+def test_history_save_failure_does_not_report_success(api):
+    client, factory = api
+    client.get("/api/profile")
+
+    def fail_insert(mapper, connection, target):
+        raise RuntimeError("Storage unavailable")
+
+    event.listen(SimulationRun, "before_insert", fail_insert)
+    try:
+        with pytest.raises(RuntimeError, match="Storage unavailable"):
+            client.post("/api/simulation/run", json={"placements": [{"x": 1, "y": 0, "type": "home"}]})
+    finally:
+        event.remove(SimulationRun, "before_insert", fail_insert)
+    with factory() as db:
+        assert db.scalars(select(SimulationRun)).all() == []
+
+
+def test_history_follows_google_profile_without_merging(api, monkeypatch):
+    client, _ = api
+    payload = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
+    monkeypatch.setattr("backend.main.GOOGLE_CLIENT_ID", "test-client")
+    monkeypatch.setattr("backend.main.id_token.verify_oauth2_token", lambda *args: {
+        "sub": "google-user", "iss": "https://accounts.google.com", "name": "Test",
+    })
+    first = client.post("/api/simulation/run", json=payload).json()["run_id"]
+    csrf = client.get("/api/auth/google/csrf").json()["csrfToken"]
+    assert client.post("/api/auth/google", json={"credential": "test", "csrfToken": csrf}).status_code == 200
+    assert client.get(f"/api/simulation/runs/{first}").status_code == 200
+    client.post("/api/auth/logout")
+    second = client.post("/api/simulation/run", json=payload).json()["run_id"]
+    csrf = client.get("/api/auth/google/csrf").json()["csrfToken"]
+    assert client.post("/api/auth/google", json={"credential": "test", "csrfToken": csrf}).status_code == 200
+    assert client.get(f"/api/simulation/runs/{first}").status_code == 200
+    assert client.get(f"/api/simulation/runs/{second}").status_code == 404

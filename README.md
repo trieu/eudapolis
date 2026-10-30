@@ -7,8 +7,14 @@ Wellbeing, Wealth and Happiness are calculated by the server.
 ## Local development
 
 Requirements: Python 3.10 or later with `venv`, a running Docker engine, and
-the Docker Compose plugin. PlayCanvas, Tailwind and Google Identity Services
-are loaded by the browser from CDNs, so the browser needs network access.
+the Docker Compose plugin. PlayCanvas, Tailwind, Bootstrap Icons and Google
+Identity Services are loaded by the browser from CDNs, so the browser needs
+network access.
+
+On a narrow screen, drag the map to move around and use the + / − controls
+to zoom. The drag-mode button switches between moving and rotating the map;
+reset returns to the default view. Tap a land tile to place the selected
+building. The map uses single-finger gestures; pinch-to-zoom is not supported.
 
 First-time setup:
 
@@ -118,7 +124,9 @@ Interactive API documentation is at `/docs`.
   buildings and lessons in the format expected by the game.
 - `POST /api/simulation/metrics` computes the current city metrics.
 - `POST /api/simulation/run` returns the selected rule ID and version, the
-  decade-by-decade timeline, and the final outcome and score. Both endpoints accept:
+  decade-by-decade timeline, final outcome, score, and saved run ID. It saves
+  each successful run to the current profile; a failed validation or save does
+  not return a successful run. Both endpoints accept:
 
   ```json
   {"placements":[{"x":1,"y":0,"type":"home"}],"mastery":{"jobs-easy-001":6}}
@@ -134,6 +142,22 @@ Interactive API documentation is at `/docs`.
 - `GET /api/profile` creates or retrieves a server-side anonymous profile.
   Google login upgrades the anonymous profile, or associates the session with
   an existing Google profile. It does not merge game progress between profiles.
+- `GET /api/simulation/runs?page=1` returns the current profile's run summaries,
+  newest first, 10 per page. `GET /api/simulation/runs/{id}` returns the saved
+  input and full result for one run owned by that profile. Both endpoints
+  require a valid session and return `Cache-Control: no-store`; another
+  profile's run is not accessible. The simulation panel's **View history**
+  dialog shows these results without changing the current city.
+
+Completed runs are stored for guests as well as Google users, including the
+city layout and lesson mastery submitted to the simulator. Guest access depends
+on the browser's session cookie, which expires after seven days; losing or
+clearing it loses access to that anonymous profile. A first Google login
+upgrades the current anonymous profile, retaining its runs. Signing in to an
+already-existing Google profile switches to that profile and does not merge
+the current anonymous runs. Logout ends the current session. No automatic
+retention or deletion process is currently implemented; establish one and
+disclose it before production use.
 
 `data/locales/*.json` contains only language metadata and UI text. The
 [`data/seed/catalog.json`](data/seed/catalog.json) supplies 51 modern-city
@@ -208,9 +232,10 @@ against the checksum in the database rule and no pickle or arbitrary code is
 loaded. Rebuilding an artifact can change its hash: publish a new model and
 rule version instead of replacing a model referenced by an existing rule.
 
-The included source records and rules are editable, not immutable snapshots;
-the model hash and rule ID alone are insufficient to reproduce a run after
-database edits. Production needs versioned datasets and rules, run/agent traces,
+Saved runs contain the submitted city and returned result, including forecast
+model identity, but the source records and rules are editable and are not
+snapshotted. The model hash and rule ID alone are insufficient to reproduce a
+run after database edits. Production needs versioned datasets and rules, agent traces,
 real training and evaluation data, deployment controls and validated
 uncertainty. The SQL files under `docs/` describe a broader proposed architecture;
 they are reference designs, not migrations compatible with this simplified

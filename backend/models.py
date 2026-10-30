@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, ForeignKey, Integer, JSON, String, UniqueConstraint
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, ForeignKey, Index, Integer, JSON, String, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -101,3 +101,16 @@ class UserSession(Base):
     profile_id: Mapped[str] = mapped_column(ForeignKey("edp_user_profiles.id", ondelete="CASCADE"))
     csrf_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class SimulationRun(Base):
+    __tablename__ = "edp_simulation_runs"
+    __table_args__ = (Index("ix_simulation_runs_profile_created", "profile_id", "created_at", "id"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    profile_id: Mapped[str] = mapped_column(ForeignKey("edp_user_profiles.id", ondelete="CASCADE"))
+    rule_id: Mapped[int] = mapped_column(ForeignKey("edp_simulation_rules.id"))
+    rule_version: Mapped[int] = mapped_column(Integer)
+    city_input: Mapped[dict] = mapped_column(JSON)
+    result: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

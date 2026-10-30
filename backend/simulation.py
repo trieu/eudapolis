@@ -35,9 +35,10 @@ class CitySimulation:
             query = query.where(SimulationRule.active.is_(True)).order_by(SimulationRule.id.desc())
         else:
             query = query.where(SimulationRule.id == city.rule_id)
-        self.rule = db.scalars(query).first()
-        if not self.rule:
+        rule = db.scalars(query).first()
+        if rule is None:
             raise HTTPException(404, "Simulation rule not found")
+        self.rule = rule
         if self.rule.engine_type not in ("deterministic", "hybrid"):
             raise HTTPException(422, "Simulation engine type is not supported")
         self.forecaster = UATForecaster(self.rule.agent_config.get("model", {})) if self.rule.engine_type == "hybrid" else None
