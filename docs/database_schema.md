@@ -1,7 +1,7 @@
 # Database schema
 
 This document describes the **implemented** SQLAlchemy schema in
-[`backend/models.py`](../backend/models.py), as created in PostgreSQL 18 by
+[`backend/models/`](../backend/models/), as created in PostgreSQL 18 by
 `Base.metadata.create_all()` at application startup. The tables are in the
 connection's default schema, normally `public`. The SQL files in this folder
 describe a different, proposed `edp` schema and are not migrations for this
@@ -17,12 +17,14 @@ implementation.
   required values.
 - `metadata` is the actual SQL column name. The Python attribute is
   `metadata_json` because `metadata` is reserved by SQLAlchemy.
-- Startup creates missing tables and seeds missing records; it does not migrate
-  existing tables or update existing seed records. Seeds come from
-  [`backend/seed.py`](../backend/seed.py), [`backend/catalog.py`](../backend/catalog.py)
-  and [`data/seed/catalog.json`](../data/seed/catalog.json).
-  There is currently no migration framework. Startup creates the new
-  `edp_simulation_runs` table if absent, but will not modify an existing table.
+- Application startup creates missing tables but does not insert seed data or
+  migrate existing tables. Run [`seed_data.sh`](../seed_data.sh) manually to
+  generate/cache lesson data and seed the database. AI lesson responses are
+  cached under `data/seed/lessons/` before any database records are committed.
+  Generation uses [`data/seed/catalog.json`](../data/seed/catalog.json).
+  There is currently no migration framework. `create_all()` creates any
+  missing mapped tables, including `edp_simulation_runs`, but will not modify
+  an existing table.
 - The database does not enforce most semantic values, JSON schemas, score
   ranges or creator types. Application-level validations are identified below;
   direct database edits must preserve these contracts.
@@ -169,16 +171,22 @@ One localized lesson per key and language.
 | `creator_type` | `varchar(10)` | Python default `human` | Creator category; no database enum or check |
 | `creator_id` | `varchar(200)` | nullable | Optional human or AI identifier; not a foreign key |
 | `impact_scores` | `json` | required | Numeric `wellbeing`, `wealth`, `happiness` effects |
-| `metadata` | `json` | required | Subject, facts, questions, options and feedback |
+| `content` | `json` | required | Public lesson content; returned by the content API |
+| `answer_key` | `json` | required | Correct options and grading feedback; never included in public content |
+| `metadata` | `json` | required | Lesson generation and review metadata |
 | `sort_order` | `integer` | required | Display order and building unlock reference |
 
 `sort_order` is not unique or enforced consistent between translations. The
 English row's impact is multiplied by submitted mastery divided by 6 and by
 `lesson_impact_scale`, with the combined lesson effect clamped to -10 through
 10 per metric. The client submits mastery and it is not independently verified.
-The API overrides metadata's `id`, `title` and `difficulty` with the columns.
-The development seed generates 1,080 logical lessons per language (360 per
-difficulty) from twelve themes and 30 scenarios per theme and difficulty.
+The API combines `content` with the authoritative `key`, `title`, and
+`difficulty` columns. The answer endpoint grades one submitted option without
+returning the answer key in the content response. Lessons with status `draft`
+or `archived` are excluded from the game API. The AI seeder can generate 1,080
+logical lessons per language (360 per difficulty) from twelve themes and 30
+scenarios per theme and difficulty; generated lessons remain drafts unless
+`--publish` is supplied.
 
 ## `edp_user_profiles`
 
@@ -234,13 +242,18 @@ copies, but reads use the canonical profile state. `PUT /api/game-state`
 locks the session and profile, checks the expected revision, and atomically
 increments and saves both; stale updates return HTTP 409.
 
-The versioned snapshot includes placements, lesson mastery, energy, notes,
-drafts, selected building and lesson, quiz progress, lesson navigation, map
-camera and the most recent owned run ID. It is client-provided and not a
-trusted anti-cheat record. Guest access ends with the session cookie; registered
-profiles retain their snapshot after logout. Signing into an account with an
-existing snapshot selects the account snapshot. If it has none, a guest city
-is copied without merging guest history.
+The version 1 snapshot fields are `schemaVersion`, `catalogVersion`,
+`placements`, `mastery`, `energy`, `notes`, `drafts`, `selectedBuilding`,
+`currentLesson`, `quiz`, `quizResult`, `lessonLevel`, `lessonPage`,
+`buildingCategory`, `camera`, `lastRunId`, `previousSimulationScore`,
+`cityChangesSinceRun`, and `simulationAttemptCount`. The API validates the
+shape and bounds with [`backend/game_state.py`](../backend/game_state.py), and
+checks placement unlocks and ownership of `lastRunId` before saving; these
+checks are not database constraints. The snapshot is client-provided and not a
+trusted anti-cheat record. Guest access ends with the session cookie;
+registered profiles retain their snapshot after logout. Signing into an
+account with an existing snapshot selects the account snapshot. If it has
+none, a guest city is copied without merging guest history.
 
 ## `edp_game_state_archives`
 

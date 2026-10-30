@@ -7,9 +7,15 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.forecast import UATForecaster
-from backend.models import Building, DemographicsData, EconomicsData, Lesson, SimulationRule, WeatherData
+from backend.models.building import Building
+from backend.models.demographics_data import DemographicsData
+from backend.models.economics_data import EconomicsData
+from backend.models.lesson import Lesson
+from backend.models.simulation_rule import SimulationRule
+from backend.models.weather_data import WeatherData
 
 RIVER = [5, 5, 6, 6, 5, 4, 4, 5, 5]
+CONTENT_UNAVAILABLE_DETAIL = "Game content is not available for this language"
 
 
 class Placement(BaseModel):
@@ -59,7 +65,10 @@ class CitySimulation:
                 or self.demographics.people_per_home <= 0):
             raise HTTPException(422, "Simulation data is outside supported bounds")
         self.buildings = {b.key: b for b in db.scalars(select(Building).where(Building.language_code == "en"))}
-        self.lessons = {lesson.key: lesson for lesson in db.scalars(select(Lesson).where(Lesson.language_code == "en"))}
+        self.lessons = {lesson.key: lesson for lesson in db.scalars(select(Lesson).where(
+            Lesson.language_code == "en",
+            Lesson.status == "published",
+        ))}
         self.city = city
         occupied = set()
         for item in city.placements:
@@ -77,7 +86,7 @@ class CitySimulation:
             if unlock >= 0:
                 lesson_key = self.lesson_by_order.get(unlock)
                 if lesson_key is None:
-                    raise HTTPException(500, "Building references a missing unlock lesson")
+                    raise HTTPException(422, f"Building is locked: {item.type}")
                 if city.mastery.get(lesson_key, 0) < 3:
                     raise HTTPException(422, f"Building is locked: {item.type}")
 
@@ -85,7 +94,10 @@ class CitySimulation:
         unlock = self.buildings[building].metadata_json["unlockLesson"]
         if unlock < 0:
             return 1
-        return 0.5 + self.city.mastery.get(self.lesson_by_order[unlock], 0) / 6
+        lesson_key = self.lesson_by_order.get(unlock)
+        if lesson_key is None:
+            raise HTTPException(503, CONTENT_UNAVAILABLE_DETAIL)
+        return 0.5 + self.city.mastery.get(lesson_key, 0) / 6
 
     def impact(self, building, metric):
         return self.buildings[building].impact_scores[metric]
@@ -99,6 +111,8 @@ class CitySimulation:
         if not pop:
             return {"pop": 0, "wb": 0, "we": 0, "ha": 0}
         def coverage(kind, capacity=None):
+            if not self.counts[kind]:
+                return 0
             capacity = capacity if capacity is not None else self.buildings[kind].metadata_json["capacity"]
             return min(1, self.counts[kind] * capacity * self.mastery(kind) / pop)
         homes = [item for item in self.city.placements if self.residents_multiplier(item.type) > 0]
@@ -115,7 +129,7 @@ class CitySimulation:
         pollution_ratio = min(1, pollution / (housing_units * self.p["pollution_normalizer"]))
         green_ratio = green / housing_units
         employment = min(1, sum(self.counts[k] * self.buildings[k].metadata_json["capacity"] * self.mastery(k)
-                                for k in ("factory", "market")) / pop)
+                                for k in ("factory", "market") if self.counts[k]) / pop)
         left = any(item.type != "bridge" and item.x < RIVER[item.y] for item in self.city.placements)
         right = any(item.type != "bridge" and item.x > RIVER[item.y] for item in self.city.placements)
         isolation = self.impact("bridge", "happiness") if left and right and not self.counts["bridge"] else 0
@@ -174,7 +188,7 @@ class CitySimulation:
                 if we < 50:
                     penalty += 5
             if year == self.p["flood_year"]:
-                protection = (min(1, (self.counts["clinic"] * self.buildings["clinic"].metadata_json["capacity"] * self.mastery("clinic")
+                protection = (min(1, ((self.counts["clinic"] * self.buildings["clinic"].metadata_json["capacity"] * self.mastery("clinic") if self.counts["clinic"] else 0)
                                       + self.counts["park"] * self.p["flood_park_capacity"]) / metrics["pop"])
                               if metrics["pop"] else 0)
                 loss = rounded(flood * (1 - protection))

@@ -7,7 +7,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.models import UserProfile
+from backend.models.user_profile import UserProfile
 
 hasher = PasswordHasher()
 _dummy_hash = hasher.hash("not-a-real-user-password")

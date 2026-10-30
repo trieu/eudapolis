@@ -20,12 +20,22 @@ from sqlalchemy import Integer, cast, delete, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from backend.database import SessionLocal, engine, get_db
-from backend.accounts import check_password, hasher, normalize_email, seed_dev_account, verify_password
+from backend.database import engine, get_db
+from backend.accounts import check_password, hasher, normalize_email, verify_password
 from backend.game_state import GameStateUpdate
-from backend.models import Base, Building, GameStateArchive, Lesson, SimulationRun, UserProfile, UserSession
-from backend.seed import seed_database
-from backend.simulation import RIVER, CityInput, CitySimulation
+from backend.models.base import Base
+from backend.models.building import Building
+from backend.models.game_state_archive import GameStateArchive
+from backend.models.lesson import Lesson
+from backend.models.simulation_run import SimulationRun
+from backend.models.user_profile import UserProfile
+from backend.models.user_session import UserSession
+from backend.simulation import (
+    CONTENT_UNAVAILABLE_DETAIL,
+    RIVER,
+    CityInput,
+    CitySimulation,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 LOCALES = ROOT / "data" / "locales"
@@ -68,9 +78,6 @@ def profile_data(user: UserProfile):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(engine)
-    with SessionLocal() as db:
-        seed_database(db)
-        seed_dev_account(db, engine.url)
     yield
 
 
@@ -137,12 +144,100 @@ def content(language: str, db: Session = Depends(get_db)):
         raise HTTPException(404, "Language not found")
     locale = json.loads(path.read_text(encoding="utf-8"))
     buildings = list(db.scalars(select(Building).where(Building.language_code == language).order_by(Building.id)))
-    lessons = list(db.scalars(select(Lesson).where(Lesson.language_code == language).order_by(Lesson.sort_order)))
+    lesson_query = select(Lesson).where(
+        Lesson.language_code == language,
+        Lesson.status == "published",
+    )
+    if language != "en":
+        english_keys = select(Lesson.key).where(
+            Lesson.language_code == "en",
+            Lesson.status == "published",
+        )
+        lesson_query = lesson_query.where(Lesson.key.in_(english_keys))
+    lessons = list(db.scalars(lesson_query.order_by(Lesson.sort_order)))
     if not buildings or not lessons:
-        raise HTTPException(503, "Game content is not available for this language")
-    return {**locale, "buildings": {b.key: {**b.metadata_json, "name": b.name} for b in buildings},
-            "lessons": [{**lesson.metadata_json, "id": lesson.key, "title": lesson.title,
+        raise HTTPException(503, CONTENT_UNAVAILABLE_DETAIL)
+    lesson_indexes = {lesson.sort_order: index for index, lesson in enumerate(lessons)}
+    return {**locale, "buildings": {
+                b.key: {**b.metadata_json, "name": b.name,
+                        "unlockLesson": (lesson_indexes.get(b.metadata_json["unlockLesson"], -2)
+                                         if b.metadata_json["unlockLesson"] >= 0 else -1)}
+                for b in buildings},
+            "lessons": [{**lesson.content_json, "id": lesson.key, "title": lesson.title,
                          "difficulty": lesson.difficulty} for lesson in lessons]}
+
+
+class LessonAnswer(BaseModel):
+    language_code: str = Field(min_length=2, max_length=16)
+    question_id: str = Field(min_length=1, max_length=120)
+    option_id: str = Field(min_length=1, max_length=10)
+
+
+@app.post("/api/lessons/{lesson_key}/answer")
+def answer_lesson_question(
+    lesson_key: str,
+    body: LessonAnswer,
+    db: Session = Depends(get_db),
+):
+    if not re.fullmatch(r"[a-z]{2}(?:-[A-Z]{2})?", body.language_code):
+        raise HTTPException(400, "Invalid language code")
+    lesson = db.scalar(select(Lesson).where(
+        Lesson.key == lesson_key,
+        Lesson.language_code == body.language_code,
+        Lesson.status == "published",
+    ))
+    if lesson is None:
+        raise HTTPException(404, "Lesson not found")
+
+    content_questions = lesson.content_json.get("questions")
+    answer_questions = lesson.answer_key_json.get("questions")
+    if not isinstance(content_questions, list) or not isinstance(answer_questions, list):
+        raise HTTPException(500, "Lesson question data is invalid")
+
+    question = next(
+        (item for item in content_questions
+         if isinstance(item, dict) and item.get("id") == body.question_id),
+        None,
+    )
+    answer = next(
+        (item for item in answer_questions
+         if isinstance(item, dict) and item.get("id") == body.question_id),
+        None,
+    )
+    if question is None or answer is None:
+        raise HTTPException(422, "Question does not belong to this lesson")
+
+    options = question.get("options")
+    correct_option_id = answer.get("correct_option_id")
+    feedback = answer.get("option_feedback")
+    points = answer.get("correct_answer_score")
+    if (
+        not isinstance(options, list)
+        or not isinstance(correct_option_id, str)
+        or not isinstance(feedback, dict)
+        or not isinstance(points, int)
+        or isinstance(points, bool)
+        or points < 0
+    ):
+        raise HTTPException(500, "Lesson answer data is invalid")
+    option_ids = {
+        option.get("id")
+        for option in options
+        if isinstance(option, dict) and isinstance(option.get("id"), str)
+    }
+    if correct_option_id not in option_ids or body.option_id not in option_ids:
+        raise HTTPException(422, "Option does not belong to this question")
+    option_feedback = feedback.get(body.option_id)
+    if not isinstance(option_feedback, str):
+        raise HTTPException(500, "Lesson feedback data is invalid")
+
+    is_correct = body.option_id == correct_option_id
+    return {
+        "is_correct": is_correct,
+        "points": points if is_correct else 0,
+        "correct_option_id": correct_option_id,
+        "feedback": option_feedback,
+    }
 
 
 @app.post("/api/simulation/metrics")
@@ -210,7 +305,9 @@ def save_game_state(body: GameStateUpdate, request: Request, response: Response,
         raise HTTPException(422, "Game state references an unknown building")
     unlock_orders = {buildings[key].metadata_json["unlockLesson"] for key in used_buildings}
     lessons = {item.key: item for item in db.scalars(select(Lesson).where(
-        Lesson.language_code == "en", or_(Lesson.key.in_(lesson_ids), Lesson.sort_order.in_(unlock_orders))
+        Lesson.language_code == "en",
+        Lesson.status == "published",
+        or_(Lesson.key.in_(lesson_ids), Lesson.sort_order.in_(unlock_orders))
     ))}
     if not lesson_ids.issubset(lessons):
         raise HTTPException(422, "Game state references an unknown lesson")
@@ -238,7 +335,7 @@ def save_game_state(body: GameStateUpdate, request: Request, response: Response,
         occupied.add(point)
     if data["quiz"]:
         quiz = data["quiz"]
-        questions = lessons[quiz["lessonId"]].metadata_json["questions"]
+        questions = lessons[quiz["lessonId"]].content_json["questions"]
         if quiz["question"] >= len(questions) or (quiz["locked"] and (
             quiz["selectedOption"] is None or quiz["selectedOption"] >= len(questions[quiz["question"]]["options"])
         )):

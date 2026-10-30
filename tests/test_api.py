@@ -17,10 +17,79 @@ from backend.catalog import DIFFICULTIES, SCENARIOS_PER_TOPIC, generate_lessons,
 from backend.accounts import seed_dev_account, verify_password
 from backend.main import app
 from backend import main as app_module
-from backend.models import Base, Building, DemographicsData, EconomicsData, Lesson, SimulationRule, SimulationRun, UserProfile, WeatherData
+from backend.models.base import Base
+from backend.models.building import Building
+from backend.models.demographics_data import DemographicsData
+from backend.models.economics_data import EconomicsData
+from backend.models.lesson import Lesson
+from backend.models.simulation_rule import SimulationRule
+from backend.models.simulation_run import SimulationRun
+from backend.models.user_profile import UserProfile
+from backend.models.weather_data import WeatherData
 from backend.reset_dev_database import reset_database
 from backend.seed import seed_database
 from backend.simulation import CityInput, CitySimulation
+
+
+def seed_test_lessons(db):
+    catalog = load_catalog()
+    records = []
+    for language in ("en", "vi"):
+        for item in generate_lessons(catalog, language):
+            questions = []
+            answer_questions = []
+            for source_question in item["questions"]:
+                option_ids = ("a", "b", "c")
+                options = [
+                    {"id": option_id, "text": source_option["text"]}
+                    for option_id, source_option in zip(
+                        option_ids,
+                        source_question["options"],
+                    )
+                ]
+                correct_index = next(
+                    index for index, option in enumerate(source_question["options"])
+                    if option["score"] == 3
+                )
+                question_id = source_question["id"]
+                questions.append({
+                    "id": question_id,
+                    "prompt": source_question["prompt"],
+                    "options": options,
+                })
+                answer_questions.append({
+                    "id": question_id,
+                    "correct_option_id": option_ids[correct_index],
+                    "option_feedback": {
+                        option_id: source_option["feedback"]
+                        for option_id, source_option in zip(
+                            option_ids,
+                            source_question["options"],
+                        )
+                    },
+                    "correct_answer_score": 3,
+                })
+            content = {
+                "id": item["id"],
+                "subject": item["subject"],
+                "facts": item["facts"],
+                "questions": questions,
+            }
+            records.append(Lesson(
+                key=item["id"],
+                language_code=language,
+                title=item["title"],
+                difficulty=item["difficulty"],
+                creator_type="human",
+                impact_scores=item["impact_scores"],
+                content_json=content,
+                answer_key_json={"questions": answer_questions},
+                metadata_json={},
+                status="published",
+                sort_order=item["sort_order"],
+            ))
+    db.add_all(records)
+    db.commit()
 
 
 @pytest.fixture
@@ -32,6 +101,7 @@ def api():
     with factory() as db:
         seed_database(db)
         seed_database(db)
+        seed_test_lessons(db)
 
     def override_db():
         with factory() as db:
@@ -79,6 +149,122 @@ def test_seed_content_and_languages(api):
     with factory() as db:
         assert len(db.scalars(select(Building)).all()) == 102
         assert len(db.scalars(select(Lesson)).all()) == 2160
+
+
+def test_incomplete_published_lessons_remain_playable(api):
+    client, factory = api
+    with factory() as db:
+        missing_unlock_lesson = db.scalar(select(Lesson).where(
+            Lesson.language_code == "en",
+            Lesson.sort_order == 5,
+        ))
+        assert missing_unlock_lesson is not None
+        db.delete(missing_unlock_lesson)
+        db.commit()
+
+    content = client.get("/api/content", params={"language": "en"})
+    assert content.status_code == 200
+    data = content.json()
+    assert data["buildings"]["school"]["unlockLesson"] == -2
+    assert data["lessons"][5]["id"] == "housing-easy-001"
+    assert data["buildings"]["apartment"]["unlockLesson"] == 5
+
+    metrics = client.post(
+        "/api/simulation/metrics",
+        json={"placements": [{"x": 1, "y": 0, "type": "home"}], "mastery": {}},
+    )
+    assert metrics.status_code == 200
+    assert metrics.json()["pop"] > 0
+    simulation = client.post(
+        "/api/simulation/run",
+        json={"placements": [{"x": 1, "y": 0, "type": "home"}], "mastery": {}},
+    )
+    assert simulation.status_code == 200
+    locked = client.post(
+        "/api/simulation/metrics",
+        json={"placements": [{"x": 1, "y": 0, "type": "school"}], "mastery": {}},
+    )
+    assert locked.status_code == 422
+    assert locked.json()["detail"] == "Building is locked: school"
+    vietnamese = client.get("/api/content", params={"language": "vi"})
+    assert vietnamese.status_code == 200
+    assert vietnamese.json()["buildings"]["school"]["unlockLesson"] == -2
+    assert vietnamese.json()["buildings"]["apartment"]["unlockLesson"] == 5
+
+
+def test_simulation_without_unavailable_unplaced_buildings(api):
+    client, factory = api
+    with factory() as db:
+        lessons = db.scalars(select(Lesson).where(
+            Lesson.language_code == "en",
+            Lesson.sort_order.in_([0, 3]),
+        )).all()
+        assert len(lessons) == 2
+        for lesson in lessons:
+            db.delete(lesson)
+        db.commit()
+
+    city_data = {"placements": [{"x": 1, "y": 0, "type": "home"}], "mastery": {}}
+    assert client.post("/api/simulation/metrics", json=city_data).status_code == 200
+    assert client.post("/api/simulation/run", json=city_data).status_code == 200
+
+
+def test_published_lesson_answers_are_private_and_server_graded(api):
+    client, factory = api
+    content = client.get("/api/content", params={"language": "en"}).json()
+    lesson_data = content["lessons"][0]
+    question = lesson_data["questions"][0]
+    assert "answer_key" not in lesson_data
+    assert "correct_option_id" not in question
+    assert all("score" not in option for option in question["options"])
+
+    with factory() as db:
+        lesson = db.scalar(select(Lesson).where(
+            Lesson.key == lesson_data["id"],
+            Lesson.language_code == "en",
+        ))
+        answer = lesson.answer_key_json["questions"][0]
+        correct_option_id = answer["correct_option_id"]
+        wrong_option_id = next(
+            option["id"] for option in question["options"]
+            if option["id"] != correct_option_id
+        )
+
+    response = client.post(
+        f"/api/lessons/{lesson_data['id']}/answer",
+        json={
+            "language_code": "en",
+            "question_id": question["id"],
+            "option_id": correct_option_id,
+        },
+    )
+    assert response.status_code == 200
+    assert response.json() == {
+        "is_correct": True,
+        "points": 3,
+        "correct_option_id": correct_option_id,
+        "feedback": answer["option_feedback"][correct_option_id],
+    }
+
+    response = client.post(
+        f"/api/lessons/{lesson_data['id']}/answer",
+        json={
+            "language_code": "en",
+            "question_id": question["id"],
+            "option_id": wrong_option_id,
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["points"] == 0
+    assert response.json()["is_correct"] is False
+    assert client.post(
+        f"/api/lessons/{lesson_data['id']}/answer",
+        json={
+            "language_code": "en",
+            "question_id": "not-a-question",
+            "option_id": wrong_option_id,
+        },
+    ).status_code == 422
 
 
 def test_generated_lessons_have_correct_bilingual_answers():
@@ -425,7 +611,7 @@ def test_game_state_survives_reload_registration_logout_and_login(api):
     assert saved.status_code == 200 and saved.json()["revision"] == 1
     assert client.get("/api/game-state").json()["state"] == state
     with factory() as db:
-        from backend.models import UserSession
+        from backend.models.user_session import UserSession
         session = db.scalar(select(UserSession).where(UserSession.profile_id == guest["id"]))
         assert session.game_state == state and session.game_state_revision == 1
     assert account_post(client, "/api/auth/register", name="Alice", email="alice@example.com",

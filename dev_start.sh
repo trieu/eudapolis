@@ -46,13 +46,26 @@ print(port)
 '
 )"
 
+HOST="$(
+  .venv/bin/python -c '
+import os
+import sys
+from dotenv import dotenv_values
+
+host = os.environ.get("HOST", dotenv_values(".env").get("HOST") or "127.0.0.1")
+if not host:
+    sys.exit("HOST must be set.")
+print(host)
+'
+)"
+
 docker compose up -d --wait postgres
 if [[ $RESET == true ]]; then
   database="$(docker compose exec -T postgres printenv POSTGRES_DB)"
   user="$(docker compose exec -T postgres printenv POSTGRES_USER)"
   .venv/bin/python -m backend.reset_dev_database --database "$database" --user "$user"
 fi
-echo "PostgreSQL is healthy. Starting the API at http://127.0.0.1:${PORT}"
+echo "PostgreSQL is healthy. Starting the API at http://${HOST}:${PORT}"
 echo "Press Ctrl+C to stop the API; PostgreSQL remains running."
 exec .venv/bin/python -m uvicorn backend.main:app \
-  --env-file .env --host 127.0.0.1 --port "$PORT" --reload --reload-dir backend
+  --env-file .env --host "$HOST" --port "$PORT" --reload --reload-dir backend

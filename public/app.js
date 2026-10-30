@@ -57,9 +57,14 @@
       progressStorageAvailable = false;
     }
     const setStatusMessage = message => { getElementById("msg").textContent = message; };
+    const showErrorDialog = message => {
+      getElementById("error-dialog-message").textContent = message;
+      const dialog = getElementById("error-dialog");
+      if (!dialog.open) dialog.showModal();
+    };
     const escapeHTML = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const isBuildingUnlocked = type => BUILDING_DEFINITIONS[type].unlockLesson < 0 || (done[BUILDING_DEFINITIONS[type].unlockLesson] ?? -1) >= 3;
-    const getBuildingMasteryMultiplier = type => BUILDING_DEFINITIONS[type].unlockLesson < 0 ? 1 : .5 + (done[BUILDING_DEFINITIONS[type].unlockLesson] || 0) / 6;
+    const isBuildingUnlocked = type => BUILDING_DEFINITIONS[type].unlockLesson === -1 || (BUILDING_DEFINITIONS[type].unlockLesson >= 0 && (done[BUILDING_DEFINITIONS[type].unlockLesson] ?? -1) >= 3);
+    const getBuildingMasteryMultiplier = type => BUILDING_DEFINITIONS[type].unlockLesson === -1 ? 1 : .5 + (done[BUILDING_DEFINITIONS[type].unlockLesson] || 0) / 6;
 
     class LocaleService {
       constructor($languageSelect) {
@@ -68,16 +73,18 @@
         this.languageCode = null;
       }
 
-      requestJSON(url) {
+      requestJSON(url, options = {}) {
         return $.ajax({
           url,
           dataType: "json",
           cache: false,
-          headers: { Accept: "application/json" }
+          headers: { Accept: "application/json" },
+          ...options
         }).then(
           payload => payload,
           response => {
-            throw new Error(response.responseJSON?.error || `${response.status} ${response.statusText}`);
+            throw new Error(response.responseJSON?.detail || response.responseJSON?.error ||
+              `${response.status} ${response.statusText}`);
           }
         );
       }
@@ -140,6 +147,10 @@
       async load(languageCode) {
         const content = await this.requestJSON(`/api/content?language=${encodeURIComponent(languageCode)}`);
         this.validateContent(content, languageCode);
+        if (this.content && (content.lessons.length !== this.content.lessons.length ||
+            content.lessons.some((lesson, index) => lesson.id !== this.content.lessons[index].id))) {
+          throw new Error(this.translate("languageContentMismatch"));
+        }
         this.content = content;
         this.languageCode = languageCode;
         try {
@@ -1082,7 +1093,9 @@
           detail.className = unlocked
             ? "ml-auto rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500"
             : "text-[10px] text-slate-400";
-          detail.textContent = unlocked ? `⚡ ${building.cost}` : translate("bookNumber", { number: building.unlockLesson + 1 });
+          detail.textContent = unlocked ? `⚡ ${building.cost}`
+            : building.unlockLesson === -2 ? translate("unlockLessonUnavailable")
+              : translate("bookNumber", { number: building.unlockLesson + 1 });
           button.append(icon, name, detail);
           return button;
         });
@@ -1123,37 +1136,91 @@
 
     function renderQuizQuestion(trackView = true) {
       const lesson = LESSONS[tq.b], question = lesson.questions[tq.i];
+      $("#language-select").prop("disabled", true);
       if (trackView) {
         currentQuestionStartedAt = Date.now();
         trackEvent("question_viewed", { book_id: tq.b, q_index: tq.i });
       }
       getElementById("rd").innerHTML = `<div class="mb-3 flex items-center justify-between gap-3"><b class="text-sm text-slate-900">${escapeHTML(lesson.title)}</b><span class="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-500">${escapeHTML(translate("questionProgress", { current: tq.i + 1, total: lesson.questions.length }))}</span></div><p class="mb-3 text-sm font-semibold text-slate-800">${escapeHTML(question.prompt)}</p><div class="grid gap-2" id="ans">${question.options.map((option, optionIndex) => {
         const answerMarker = tq.lock
-          ? option.score === 3 ? "✓ " : optionIndex === tq.selectedOptionIndex ? "✕ " : ""
+          ? tq.answerResult && option.id === tq.answerResult.correct_option_id
+            ? "✓ "
+            : optionIndex === tq.selectedOptionIndex && tq.answerResult ? "✕ " : ""
           : "";
-        const selectedClass = tq.lock && option.score === 3 ? " on" : "";
+        const selectedClass = tq.lock && tq.answerResult &&
+          option.id === tq.answerResult.correct_option_id ? " on" : "";
         return `<button class="ui-btn w-full${selectedClass}" data-a="${optionIndex}" ${tq.lock ? "disabled" : ""}>${answerMarker}${escapeHTML(option.text)}</button>`;
       }).join("")}</div><p id="fb" class="mt-3 text-xs text-slate-600"></p>`;
-      if (tq.lock) renderQuizFeedback();
+      if (tq.lock && tq.answerResult) renderQuizFeedback();
+      else if (tq.lock && !tq.answerPending) void restoreQuizAnswerResult();
     }
 
-    function submitQuizAnswer(optionIndex) {
-      if (tq.lock) return;
-      tq.lock = 1;
-      tq.selectedOptionIndex = optionIndex;
-      const question = LESSONS[tq.b].questions[tq.i], selectedOption = question.options[optionIndex];
-      if (!selectedOption) {
-        tq.lock = 0;
-        throw new Error("The selected quiz answer does not exist.");
+    async function requestQuizAnswer(quiz, optionIndex) {
+      const lesson = LESSONS[quiz.b], question = lesson.questions[quiz.i];
+      const option = question?.options[optionIndex];
+      if (!option) throw new Error("The selected quiz answer does not exist.");
+      return localeService.requestJSON(`/api/lessons/${encodeURIComponent(lesson.id)}/answer`, {
+        method: "POST",
+        contentType: "application/json",
+        data: JSON.stringify({
+          language_code: currentLanguage(),
+          question_id: question.id,
+          option_id: option.id
+        })
+      });
+    }
+
+    async function restoreQuizAnswerResult() {
+      const quiz = tq;
+      if (!quiz || !quiz.lock || quiz.answerPending) return;
+      quiz.answerPending = true;
+      try {
+        quiz.answerResult = await requestQuizAnswer(quiz, quiz.selectedOptionIndex);
+        if (tq === quiz) renderQuizQuestion(false);
+      } catch (error) {
+        if (tq === quiz) {
+          quiz.lock = 0;
+          quiz.selectedOptionIndex = null;
+          setStatusMessage(`Could not check the saved answer: ${error.message}`);
+          renderQuizQuestion(false);
+          scheduleProgressSave();
+        }
+      } finally {
+        quiz.answerPending = false;
       }
+    }
+
+    async function submitQuizAnswer(optionIndex) {
+      if (tq.lock) return;
+      const quiz = tq;
+      const question = LESSONS[quiz.b].questions[quiz.i];
+      const selectedOption = question.options[optionIndex];
+      if (!selectedOption) throw new Error("The selected quiz answer does not exist.");
+      quiz.lock = 1;
+      quiz.selectedOptionIndex = optionIndex;
+      quiz.answerPending = true;
+      renderQuizQuestion(false);
+      try {
+        quiz.answerResult = await requestQuizAnswer(quiz, optionIndex);
+      } catch (error) {
+        if (tq === quiz) {
+          quiz.lock = 0;
+          quiz.selectedOptionIndex = null;
+          setStatusMessage(`Could not check the answer: ${error.message}`);
+          renderQuizQuestion(false);
+        }
+        return;
+      }
+      if (tq !== quiz) return;
+      quiz.answerPending = false;
+      quiz.pts += quiz.answerResult.points;
       const timeToAnswer = Math.max(0, (Date.now() - currentQuestionStartedAt) / 1000);
-      tq.pts += selectedOption.score;
       trackEvent("answer_selected", {
-        book_id: tq.b,
-        q_index: tq.i,
+        book_id: quiz.b,
+        q_index: quiz.i,
         option_index: optionIndex,
-        points: selectedOption.score,
-        is_best: selectedOption.score === 3,
+        points: quiz.answerResult.points,
+        is_best: quiz.answerResult.is_correct,
         time_to_answer_s: Number(timeToAnswer.toFixed(2))
       });
       renderQuizQuestion(false);
@@ -1161,10 +1228,8 @@
     }
 
     function renderQuizFeedback() {
-      const question = LESSONS[tq.b].questions[tq.i];
-      const selectedOption = question.options[tq.selectedOptionIndex];
-      const feedbackKey = selectedOption.score === 3 ? "mostAccurate" : selectedOption.score === 1 ? "partlyRight" : "notAccurate";
-      getElementById("fb").innerHTML = `<div class="rounded-xl bg-slate-50 p-3"><b>${escapeHTML(translate(feedbackKey))}.</b> ${escapeHTML(selectedOption.feedback)}<div class="mt-3"><button class="primary-btn !px-3 !py-2 !text-xs" data-n="1">${escapeHTML(translate(tq.i + 1 < LESSONS[tq.b].questions.length ? "nextQuestion" : "seeResult"))}</button></div></div>`;
+      const feedbackKey = tq.answerResult.is_correct ? "mostAccurate" : "notAccurate";
+      getElementById("fb").innerHTML = `<div class="rounded-xl bg-slate-50 p-3"><b>${escapeHTML(translate(feedbackKey))}.</b> ${escapeHTML(tq.answerResult.feedback)}<div class="mt-3"><button class="primary-btn !px-3 !py-2 !text-xs" data-n="1">${escapeHTML(translate(tq.i + 1 < LESSONS[tq.b].questions.length ? "nextQuestion" : "seeResult"))}</button></div></div>`;
     }
 
     function advanceQuiz() {
@@ -1199,6 +1264,7 @@
       }));
 
       tq = null;
+      $("#language-select").prop("disabled", run);
       quizResult = { bookId, score, unlockedBuildings };
       renderQuizResult();
       renderInterface();
@@ -1935,6 +2001,8 @@
         $("#link-local").on("click", () => showAccount("linkLocal"));
         $("#local-form").on("submit", submitLocalAccount);
         $("#account-close").on("click", () => getElementById("account-dialog").close());
+        $("#error-close").on("click", () => getElementById("error-dialog").close());
+        $("#error-retry").on("click", () => window.location.reload());
         $("#account-dialog").on("keydown", event => {
           if (event.key === "Escape") {
             event.preventDefault();
@@ -2051,7 +2119,7 @@
       async handleLanguageChange() {
         const requestedLanguage = this.$languageSelect.val();
         const previousLanguage = currentLanguage();
-        if (run) {
+        if (run || tq) {
           this.$languageSelect.val(previousLanguage);
           return;
         }
@@ -2064,8 +2132,9 @@
           console.error("Language change failed:", error);
           this.$languageSelect.val(previousLanguage);
           setStatusMessage(translate("unsupportedLanguage"));
+          showErrorDialog(error.message || translate("unsupportedLanguage"));
         } finally {
-          this.$languageSelect.prop("disabled", run);
+          this.$languageSelect.prop("disabled", run || Boolean(tq));
         }
       }
 
@@ -2103,6 +2172,7 @@
           getElementById("msg").textContent = currentLocale()
             ? translate("contentLoadFailed", { error: error.message })
             : `Game content could not be loaded: ${error.message}`;
+          showErrorDialog(error.message || "Game content could not be loaded.");
           return;
         }
 

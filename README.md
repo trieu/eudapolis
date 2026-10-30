@@ -48,10 +48,9 @@ over `.env` for Compose and Uvicorn; `PORT` follows the same precedence.
 
 ### Reset the development database
 
-The new lesson catalog requires a new `edp_lessons.difficulty` column.
-`create_all()` cannot upgrade the previous schema. To replace the old
-development database and seed the new catalog, first stop other API instances
-and back up anything you want to keep, then run:
+The lesson schema has changed and `create_all()` cannot upgrade the previous
+database. To replace the old development database, first stop other API
+instances and back up anything you want to keep, then run:
 
 ```sh
 ./dev_start.sh reset -y
@@ -59,17 +58,40 @@ and back up anything you want to keep, then run:
 
 **This permanently drops and recreates the entire configured development
 database**, including all profiles, sessions, custom content and other tables;
-the PostgreSQL volume itself remains. It then creates the schema, seeds it and
-starts the API. This is intentionally not an automatic migration and must
-never be used on shared or production data. The command accepts only a
+the PostgreSQL volume itself remains. It creates an empty schema and starts
+the API; it does not seed any records. This is intentionally not an automatic
+migration and must never be used on shared or production data. The command accepts only a
 `postgresql+psycopg` URL with no query parameters pointing to localhost port
 5601, and verifies that the database name and user match the running Compose
 container. `reset` without `-y` is rejected. Normal `./dev_start.sh` never
 deletes data.
 
-The previous six lessons have been replaced. Optional host-bridge saves from
-the old catalog use positional lesson progress and cannot safely be mapped;
-they are not loaded automatically. Agreeing to save new progress can replace
+Seed the development database manually with:
+
+```sh
+./seed_data.sh --publish
+```
+
+The script generates bilingual AI lessons in batches of up to ten. Each
+validated response is atomically saved as local JSON under
+`data/seed/lessons/`, then immediately committed to PostgreSQL in its own
+transaction as soon as it finishes, while other requests may still be running.
+By default, up to three requests run concurrently; use `--workers 1` for
+sequential execution or `--workers N` (up to 16) to adjust concurrency for
+the provider's rate limits. On failure, no new requests are scheduled, but
+already-running batches can finish and be committed. Completed batches are
+reused if generation is interrupted, so rerunning the script resumes without
+repeating successful OpenAI requests. Set `OPENAI_API_KEY` (or `OPEN_AI_KEY`) and
+`DATABASE_URL` in `.env` before running. `--publish` makes lessons available to
+players; without it they remain drafts. `--dry-run` only caches generated JSON
+and never writes to PostgreSQL. `--max-batches` can intentionally stop after
+committing a subset; rerun the script to resume. `./dev_start.sh` and
+application startup never seed records.
+Run only one seeder process against a given cache and database at a time.
+
+Previously saved progress from the old lesson catalog uses positional lesson
+references and cannot safely be mapped. Optional host-bridge saves from the old
+catalog are not loaded automatically. Agreeing to save new progress can replace
 the old host save, so retain a separate backup if needed.
 
 ### Configuration
@@ -359,10 +381,10 @@ use auto-reload and start a synthetic UAT model. Before serving real users:
    Supply `DATABASE_URL` from a secret manager, not a committed `.env`. Use a
    valid SQLAlchemy `postgresql+psycopg` URL; encode special characters.
 2. Introduce and test database migrations and a controlled single-process
-   bootstrap. The current application unconditionally calls `create_all()` and
-   seeds on startup; it does not coordinate concurrent initializations or
-   upgrade existing tables. Deploy matching schema, seed content, locale
-   files and model artifacts before scaling workers.
+   bootstrap. The application calls `create_all()` but does not seed data on
+   startup, coordinate concurrent initializations or upgrade existing tables.
+   Run `seed_data.sh` manually for development content. Deploy matching schema,
+   seed content, locale files and model artifacts before scaling workers.
 3. Use a reviewed, pinned dependency set and deploy the application behind a
    TLS-terminating reverse proxy or managed application platform. Supply
    `DATABASE_URL`, `GOOGLE_CLIENT_ID` if sign-in is enabled, and

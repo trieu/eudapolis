@@ -29,17 +29,14 @@ def main():
     parser.add_argument("--user", required=True)
     args = parser.parse_args()
     load_dotenv(".env", override=False)
-    from backend.database import DATABASE_URL, SessionLocal, engine
-    from backend.models import Base
-    from backend.seed import seed_database
+    from backend.database import DATABASE_URL, engine
+    from backend.models.base import Base
 
     print(f"Recreating development database {args.database!r} on 127.0.0.1:5601.", flush=True)
     reset_database(DATABASE_URL, args.database, args.user)
     Base.metadata.create_all(engine)
-    with SessionLocal() as db:
-        seed_database(db)
     engine.dispose()
-    print("Database schema and development catalog seeded.", flush=True)
+    print("Empty development database schema created.", flush=True)
 
 
 if __name__ == "__main__":

@@ -5,8 +5,12 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.catalog import generate_lessons, impact_scores, load_catalog
-from backend.models import Building, DemographicsData, EconomicsData, Lesson, SimulationRule, WeatherData
+from backend.catalog import impact_scores, load_catalog
+from backend.models.building import Building
+from backend.models.demographics_data import DemographicsData
+from backend.models.economics_data import EconomicsData
+from backend.models.simulation_rule import SimulationRule
+from backend.models.weather_data import WeatherData
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -56,7 +60,6 @@ def seed_database(db: Session):
         ))
     catalog = load_catalog()
     existing_buildings = set(db.execute(select(Building.key, Building.language_code)).all())
-    existing_lessons = set(db.execute(select(Lesson.key, Lesson.language_code)).all())
     for language in ("en", "vi"):
         for item in catalog["buildings"]:
             key = item["id"]
@@ -69,10 +72,4 @@ def seed_database(db: Session):
                                                "capacity": item.get("capacity", 0),
                                                "residentMultiplier": item.get("residents", 0),
                                                "category": item["category"]}))
-        for item in generate_lessons(catalog, language):
-            if (item["id"], language) not in existing_lessons:
-                db.add(Lesson(key=item["id"], language_code=language, title=item["title"],
-                              difficulty=item["difficulty"], creator_type="human",
-                              impact_scores=item["impact_scores"], metadata_json=item,
-                              sort_order=item["sort_order"]))
     db.commit()

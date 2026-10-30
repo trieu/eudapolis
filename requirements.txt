@@ -1,10 +1,56 @@
+# ==========================================
+# Core Framework & Server
+# ==========================================
+# High-performance web framework for building APIs
 fastapi>=0.110,<1
+# ASGI web server implementation for FastAPI (includes standard enhancements)
 uvicorn[standard]>=0.29,<1
-sqlalchemy>=2.0,<3
-psycopg[binary]>=3.1,<4
-google-auth[requests]>=2.29,<3
-httpx>=0.27,<1
-pytest>=8,<9
-scikit-learn>=1.5,<1.8
-argon2-cffi>=23.1,<26
+
+# AI
+openai>=3.41.0,<4
+
+# ==========================================
+# Data Validation & Environment Settings
+# ==========================================
+# Data validation using Python type hints
+pydantic>=2.10.0,<3
+# Validates email addresses (provides the backend for pydantic[email])
 email-validator>=2.1,<3
+# Pydantic extra dependency to enable email validation fields
+pydantic[email]
+# Base settings management using Pydantic (handles environment variables)
+pydantic-settings>=2.2,<3
+# Reads key-value pairs from a .env file and sets them as environment variables
+python-dotenv>=1.0,<2
+
+# ==========================================
+# Database & Caching
+# ==========================================
+# SQL toolkit and Object-Relational Mapping (ORM) library
+sqlalchemy>=2.0,<3
+# PostgreSQL database adapter (binary version skips local C-compiler requirements)
+psycopg[binary]>=3.1,<4
+# Python client for Redis (useful for caching, rate limiting, or Celery brokers)
+redis>=5.0,<6
+
+# ==========================================
+# Security & Authentication
+# ==========================================
+# Secure, modern password hashing algorithm
+argon2-cffi>=23.1,<26
+# Google authentication library for validating tokens and handling OAuth
+google-auth[requests]>=2.29,<3
+
+# ==========================================
+# External Requests & Testing
+# ==========================================
+# Fully featured, async-compatible HTTP client for making outgoing API requests
+httpx>=0.27,<1
+# Framework for writing small, readable, and scalable unit/integration tests
+pytest>=8,<9
+
+# ==========================================
+# Machine Learning & Data Processing
+# ==========================================
+# Machine learning library for predictive data analysis and modeling
+scikit-learn>=1.5,<1.8
