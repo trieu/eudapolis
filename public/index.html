@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en" class="h-full">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <title data-i18n="pageTitle">Eudapolis — Build for People. Plan for Generations.</title>
+
+  <meta name="description"
+    data-i18n-content="pageDescription"
+    content="Plan and build a city where people thrive. Balance wellbeing, wealth and happiness, unlock buildings through learning, and test your city's resilience over 100 years.">
+
+  <meta name="keywords"
+    content="Eudapolis, city building game, urban planning simulation, sustainable city, city management game, urban development, educational simulation, economic simulation, city resilience, human wellbeing">
+
+  <meta name="author" content="Eudapolis Team">
+
+  <link rel="stylesheet" href="app.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/4.0.0/jquery.min.js" integrity="sha512-8LENNbXmzI/Gbj+OwXmqR6V4QaUAw0/porPzy1+dQoJqC0JPHedWoe0DDOTL2uHA5XXJyIsPtiMHH86pVlay6A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "playcanvas": "https://cdn.jsdelivr.net/npm/playcanvas@2.23.3/+esm"
+      }
+    }
+  </script>
+
+</head>
+
+<body>
+  <main class="mx-auto max-w-[1580px] px-3 py-4 sm:px-5 sm:py-6 lg:px-8">
+    <header
+      class="mb-5 flex flex-col gap-4 rounded-2xl bg-slate-950 px-5 py-5 text-white shadow-xl sm:flex-row sm:items-center sm:justify-between sm:px-7">
+      <div class="flex items-center gap-3">
+        <div class="grid h-11 w-11 place-items-center rounded-xl bg-blue-500/15 text-2xl">🏙️</div>
+        <div>
+          <div class="text-xl font-black tracking-tight">Eudapolis <span data-i18n="cityLab"
+              class="ml-1 text-xs font-semibold text-blue-300">CITY LAB</span></div>
+          <p data-i18n="tagline" class="mt-0.5 text-xs text-slate-300">Learn the principles. Design the city. Test its future.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+        <span data-i18n="simulation3d" class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">3D city simulation</span>
+        <span data-i18n="centuryTest" class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">100-year stress test</span>
+        <span data-i18n="engine" class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">PlayCanvas Engine</span>
+        <label for="language-select" data-i18n="language" class="ml-2">Language</label>
+        <select id="language-select" aria-label="Language" class="rounded-lg border border-white/15 bg-slate-900 px-2 py-1.5 text-xs text-white" disabled></select>
+      </div>
+    </header>
+
+    <section class="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="stat-card">
+        <div class="flex items-center justify-between"><span data-i18n="energy" class="text-xs font-bold text-slate-500">BUILDING
+            ENERGY</span><span class="text-lg">⚡</span></div>
+        <div class="mt-1 flex items-baseline gap-2"><strong id="en"
+            class="text-3xl font-black tracking-tight text-slate-900">6</strong><span
+            data-i18n="energyAvailable" class="text-xs text-slate-500">available to spend</span></div>
+      </div>
+      <div class="stat-card sm:col-span-1 xl:col-span-3">
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2"><span
+            data-i18n="cityHealth" class="text-xs font-bold text-slate-500">CITY HEALTH INDICATORS</span><span
+            data-i18n="target" class="text-xs text-slate-400">Target: all indices ≥ 70</span></div>
+        <div id="st" class="grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+      </div>
+    </section>
+
+    <nav class="mobile-section-nav" aria-label="Quick navigation" data-i18n-aria-label="quickNavigation">
+      <a href="#city-section">🗺️ <span data-i18n="city">City</span></a><a href="#learning-section">📚 <span data-i18n="learn">Learn</span></a><a href="#account-section">👤
+        <span data-i18n="account">Account</span></a><a href="#simulation-section">📈 <span data-i18n="results">Results</span></a>
+    </nav>
+
+    <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(340px,.85fr)]">
+      <section id="city-section" class="panel desktop-map-sticky min-w-0 overflow-hidden p-3 sm:p-4">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
+          <div>
+            <p data-i18n="urbanSandbox" class="eyebrow">Urban planning sandbox</p>
+            <h1 data-i18n="cityFromAbove" class="mt-1 text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">Your city, from above</h1>
+          </div>
+          <div class="flex flex-wrap items-center gap-2"><span
+              data-i18n="grid" class="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">12 × 9
+              GRID</span><span data-i18n="region" class="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600">RIVER
+              VALLEY</span></div>
+        </div>
+        <div class="map-stage">
+          <canvas id="city3d"
+            aria-label="Interactive 3D city map. Click a tile to place the selected building. Drag to orbit and use the mouse wheel to zoom."
+            data-i18n-aria-label="cityMapAria"></canvas>
+          <div class="map-vignette"></div>
+          <div class="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-2"><span class="map-chip"><span
+                class="legend-dot bg-cyan-400"></span> <span data-i18n="river">River</span></span><span class="map-chip"><span
+                class="legend-dot bg-rose-400"></span> <span data-i18n="factoryImpact">Factory impact</span></span><span class="map-chip"><span
+                class="legend-dot bg-emerald-400"></span> <span data-i18n="greenReach">Green reach</span></span></div>
+          <div class="absolute right-3 top-3 flex gap-1.5">
+            <button class="map-control" id="zoom-in" aria-label="Zoom in" title="Zoom in" data-i18n-aria-label="zoomIn" data-i18n-title="zoomIn">＋</button>
+            <button class="map-control" id="zoom-out" aria-label="Zoom out" title="Zoom out" data-i18n-aria-label="zoomOut" data-i18n-title="zoomOut">−</button>
+            <button class="map-control" id="camera-reset" aria-label="Reset camera" title="Reset view" data-i18n-aria-label="resetView" data-i18n-title="resetView">↻</button>
+          </div>
+          <div
+            class="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
+            <span data-i18n="mapGestures" class="map-chip">Drag to rotate · Scroll to zoom · Tap a tile to build</span><span
+              data-i18n="isometricView" class="map-chip">ISOMETRIC VIEW</span></div>
+        </div>
+        <div class="mt-3 flex flex-col gap-2 rounded-xl bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="min-w-0">
+            <p id="gd" data-i18n="stepStart" class="text-sm font-bold text-slate-800">Step 1: open Book 1, read the facts, save a note, then
+              take the test.</p>
+            <p id="msg" data-i18n="chooseBuilding" class="mt-1 text-xs text-slate-500" role="status" aria-live="polite">Choose a building, then
+              click a tile to place it.</p>
+          </div>
+          <span data-i18n="world" class="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">Eudapolis / World 01</span>
+        </div>
+        <div class="mt-4">
+          <div class="mb-2 flex items-center justify-between">
+            <h2 data-i18n="buildMenu" class="text-sm font-extrabold text-slate-900">Build menu</h2><span class="tag" data-i18n="energyCosts">Costs are shown in
+              energy</span>
+          </div>
+          <div id="pal" class="build-menu-scroll"></div>
+        </div>
+      </section>
+
+      <aside class="grid min-w-0 gap-5">
+        <section id="learning-section" class="panel p-4">
+          <div class="mb-3 flex items-center justify-between">
+            <div>
+              <p data-i18n="knowledgeUnlocks" class="eyebrow">Knowledge unlocks capacity</p>
+              <h2 data-i18n="learningLibrary" class="mt-1 text-base font-extrabold text-slate-900">Learning library</h2>
+            </div><span class="text-xl">📚</span>
+          </div>
+          <p data-i18n="learningDescription" class="mb-3 text-xs text-slate-500">Read each short lesson, write one note in your own words, and pass its
+            test to earn energy and unlock buildings.</p>
+          <div id="bk" class="grid gap-2"></div>
+        </section>
+
+        <section class="panel p-4">
+          <div class="mb-3 flex items-center justify-between">
+            <div>
+              <p data-i18n="selectedLesson" class="eyebrow">Selected lesson</p>
+              <h2 data-i18n="readAndTest" class="mt-1 text-base font-extrabold text-slate-900">Read & test</h2>
+            </div><span class="text-xl">✍️</span>
+          </div>
+          <div id="rd" class="text-sm text-slate-700" hidden></div>
+          <div id="rd-empty"
+            class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-5 text-center text-xs text-slate-500">
+            <span data-i18n="chooseBook">Choose a book from the library to open its lesson.</span></div>
+        </section>
+
+        <section class="panel p-4">
+          <div class="mb-3 flex items-center justify-between">
+            <div>
+              <p data-i18n="yourThinking" class="eyebrow">Your thinking</p>
+              <h2 data-i18n="notebook" class="mt-1 text-base font-extrabold text-slate-900">Notebook</h2>
+            </div><span class="text-xl">🗒️</span>
+          </div>
+          <div id="nt" data-i18n="noNotes" class="space-y-2 text-xs text-slate-500">No notes yet.</div>
+        </section>
+
+        <section id="account-section" class="panel p-4">
+          <div class="mb-3 flex items-center justify-between">
+            <div>
+              <p data-i18n="playerProfile" class="eyebrow">Player profile</p>
+              <h2 data-i18n="accountLeaderboard" class="mt-1 text-base font-extrabold text-slate-900">Account & leaderboard</h2>
+            </div><span class="text-xl">🏆</span>
+          </div>
+          <p id="who" data-i18n="guest" class="text-xs text-slate-500">Playing as a guest: progress is not saved.</p>
+          <div class="google-shell mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div class="mb-2 flex items-center justify-between gap-2"><b data-i18n="signInGoogle" class="text-xs font-bold text-slate-700">Sign
+                in with Google</b><span data-i18n="oneTapFallback" class="text-[10px] text-slate-400">One Tap + button fallback</span></div>
+            <button type="button" id="google-login-prompt" data-i18n="continueGoogle" class="secondary-btn w-full justify-center">Continue with
+              Google</button>
+            <div id="google-signin-button" class="mt-2 flex min-h-10 justify-center"></div>
+            <p id="google-auth-status" data-i18n="googleNeedsConfig" class="mt-2 text-[11px] text-slate-500" role="status" aria-live="polite">Google
+              sign-in needs an OAuth client ID and a server token-verification endpoint.</p>
+          </div>
+          <div class="mt-3 grid gap-1.5">
+            <label for="age-group" class="text-[11px] font-bold text-slate-600"><span data-i18n="ageGroup">Age group</span> <span
+                data-i18n="ageOptional" class="font-normal text-slate-400">(optional, for aggregated analytics)</span></label>
+            <select id="age-group"
+              class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">
+              <option value="unknown" data-i18n="preferNotToSay">Prefer not to say</option>
+              <option value="under_18" data-i18n="ageUnder18">Under 18</option>
+              <option value="18_24">18–24</option>
+              <option value="25_34">25–34</option>
+              <option value="35_44">35–44</option>
+              <option value="45_54">45–54</option>
+              <option value="55_plus">55+</option>
+            </select>
+          </div>
+          <div id="cl" hidden class="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600"><label
+              class="flex cursor-pointer items-start gap-2"><input type="checkbox" id="cx"
+                class="account-checkbox mt-0.5"><span data-i18n="consent">I agree that my results and learning activity are saved, shown on
+                the leaderboard and used as first-party data.</span></label></div>
+          <div class="my-3 border-t border-slate-100"></div>
+          <div class="mb-2 flex items-center justify-between"><b data-i18n="topPlayers" class="text-xs font-bold text-slate-700">Top
+              players</b><span data-i18n="leaderboard"
+              class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Leaderboard</span></div>
+          <div id="lb" data-i18n="signInToLeaderboard" class="space-y-1 text-xs text-slate-500">Sign in to see the top players.</div>
+        </section>
+      </aside>
+    </div>
+
+    <section id="simulation-section" class="panel mt-5 p-4 sm:p-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p data-i18n="longTermTest" class="eyebrow">Long-term resilience test</p>
+          <h2 data-i18n="surviveCentury" class="mt-1 text-lg font-extrabold text-slate-900">Can your city survive 100 years?</h2>
+          <p data-i18n="simulationDescription" class="mt-1 max-w-2xl text-xs text-slate-500">Run a century of growth and stress events. The weakest
+            wellbeing, wealth, or happiness index shapes the city's resilience.</p>
+        </div>
+        <button class="primary-btn shrink-0" id="fin">▶ <span data-i18n="runSimulation">Finish city · Run 100 years</span></button>
+      </div>
+      <div class="mt-4" id="sm" hidden>
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><b id="ttl"
+            data-i18n="cityOverCentury" class="text-sm font-extrabold text-slate-900">Your city over 100 years</b><span data-i18n="chartLegend" class="tag">Dashed line =
+            target resilience / index benchmark</span></div>
+        <canvas id="tl" class="timeline" width="480" height="180" style="margin-top:6px"></canvas>
+        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500"><span><i
+              class="mr-1 inline-block h-2 w-2 rounded-full bg-teal-500"></i><span data-i18n="wellbeing">Wellbeing</span></span><span><i
+              class="mr-1 inline-block h-2 w-2 rounded-full bg-amber-500"></i><span data-i18n="wealth">Wealth</span></span><span><i
+              class="mr-1 inline-block h-2 w-2 rounded-full bg-pink-500"></i><span data-i18n="happiness">Happiness</span></span><span><i
+              class="mr-1 inline-block h-2 w-2 rounded-full border border-slate-500"></i><span data-i18n="resilience">Resilience</span></span></div>
+        <div id="log" class="mt-3 grid gap-2 sm:grid-cols-2"></div>
+        <div id="rs" class="mt-3 rounded-xl bg-blue-50 p-3 text-sm text-slate-700"></div>
+      </div>
+    </section>
+    <footer data-i18n="footer" class="px-2 py-6 text-center text-[11px] text-slate-400">Eudapolis learning simulation · Built with PlayCanvas
+      · Designed for curious city builders</footer>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>
