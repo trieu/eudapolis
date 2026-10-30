@@ -1,0 +1,72 @@
+{
+  "coefficients": [
+    [
+      1.0016077048552157,
+      -0.0006305394105783225,
+      0.054581341280463214,
+      0.005124383137054125,
+      0.01172832487550159,
+      0.00010520236829953127
+    ],
+    [
+      0.0005098332758461438,
+      1.0007586846824077,
+      -0.18188876482353916,
+      0.018341195900777534,
+      -0.00017965043532604223,
+      0.007830247164854844
+    ],
+    [
+      6.243156068085713e-09,
+      6.954994692604687e-07,
+      0.999796642512057,
+      8.122966094757566e-06,
+      -3.368348622051965e-08,
+      -1.0131631017676383e-05
+    ]
+  ],
+  "feature_contract": "eudapolis-forecast-v1",
+  "features": [
+    "flood_severity",
+    "recession_severity",
+    "growth_per_decade",
+    "decade",
+    "flood_x_decade",
+    "recession_x_decade"
+  ],
+  "intercept": [
+    -0.0305689796935269,
+    -0.043448368099625156,
+    -1.9073967002909697e-05
+  ],
+  "model_id": "uat-synthetic-forecast-v1",
+  "residual_p10": [
+    -0.3127345603861116,
+    -0.35974151981692515,
+    -0.00010162886232423368
+  ],
+  "residual_p90": [
+    0.3651718104796004,
+    0.27843772623357965,
+    0.00013257435206619846
+  ],
+  "targets": [
+    "flood_severity",
+    "recession_severity",
+    "growth_per_decade"
+  ],
+  "training": {
+    "dataset_sha256": "da38e494598b82bee39f2f497c56a0242b714c757852c9973f4820e2691ff0e7",
+    "holdout_mae": {
+      "flood_severity": 0.20720014314409493,
+      "growth_per_decade": 7.568502859659953e-05,
+      "recession_severity": 0.20002056683345817
+    },
+    "kind": "synthetic",
+    "seed": 20261030,
+    "split": "train scenarios 0-119 years 10-70; test scenarios 120-159 years 80-100",
+    "test_rows": 120,
+    "train_rows": 840,
+    "warning": "Synthetic development data; not a real-world forecast."
+  }
+}

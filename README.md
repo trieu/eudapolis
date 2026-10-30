@@ -1,143 +1,285 @@
 # Eudapolis
 
-**Build for People. Plan for Generations.**
+Eudapolis is an educational city-planning game. Players complete lessons,
+place buildings, and test a city against a century of growth and shocks.
+Wellbeing, Wealth and Happiness are calculated by the server.
 
-Eudapolis is an educational urban-planning and city-systems simulation. Players learn concepts from mathematics, physics, psychology, economics, risk and community life, then apply that knowledge to plan a city and test how well it can serve people over a 100-year period.
+## Local development
 
-The objective is not simply to create the largest or richest city. Players balance three measures of human and civic outcomes — **Wellbeing, Wealth and Happiness** — while building a city resilient enough to handle long-term growth and disruptive events.
+Requirements: Python 3.10 or later with `venv`, a running Docker engine, and
+the Docker Compose plugin. PlayCanvas, Tailwind and Google Identity Services
+are loaded by the browser from CDNs, so the browser needs network access.
 
-## Core gameplay
+First-time setup:
 
-1. **Learn:** Read short lessons and write notes in the learning library.
-2. **Demonstrate mastery:** Complete quizzes to earn energy and unlock buildings. Higher scores improve the effectiveness of unlocked buildings.
-3. **Plan the city:** Place homes, factories, markets, bridges, parks, clinics, schools and community halls on an interactive 3D map.
-4. **Manage trade-offs:** Employment and economic activity must be balanced against pollution, access to services, green space, connectivity and community needs.
-5. **Simulate 100 years:** Test the city against population growth, recession, flooding and social unrest. Review the decade-by-decade metrics and improve the plan.
-
-The city aims to reach at least **70 Wellbeing, 70 Wealth and 70 Happiness**. A high score in only one measure is not enough to make a flourishing city.
-
-## Technology
-
-- **PlayCanvas 2.23.3** — browser-based 3D city scene and map interaction.
-- **Tailwind CSS v4 Browser CDN** — responsive interface styling.
-- **JavaScript ES modules** — game logic and analytics.
-- **Google Identity Services** — Google One Tap sign-in.
-- **Node.js, Express and `google-auth-library`** — example backend for Google ID-token verification and session creation.
-
-PlayCanvas and Tailwind are loaded from CDNs. The project does not currently include a production build pipeline for bundling or compiling these dependencies.
-
-## Project structure
-
-```text
-.
-├── public/
-│   ├── index.html                  # Web application shell
-│   ├── app.js                      # Client-side game and interface logic
-│   ├── analytics.js                # Client-side event tracking module
-│   └── app.css
-├── data/
-│   └── locales/
-│       ├── en.json                 # English UI and learning content
-│       └── vi.json                 # Vietnamese UI and learning content
-├── google-auth-server.example.js   # Express app and Google token verification
-├── .env.example                    # Local environment variable template
-├── package.json
-└── README.md
-```
-
-The Express example serves the frontend from `public/` and locale data through its API.
-
-## Languages and learning content
-
-The language selector loads its options from `GET /api/languages`. The selected UI, building names, lessons, questions, answer options and feedback are fetched from `GET /api/content?language=<code>`. The locale JSON files live in `data/locales/`; adding another valid locale file makes it available in the selector.
-
-Each locale contains `language`, `ui`, `buildings` and `lessons`. A lesson has a stable `id`, title, subject, facts and questions; each question has an `id`, prompt and answer options with localized text and feedback plus a numeric score.
-
-Locale files use the same schema and lesson IDs. Keep lesson order, question order and answer scores consistent across languages so saved progress and quiz scoring remain stable. Translate display text, but do not change content IDs or score values.
-
-## Run locally
-
-### Requirements
-
-- Node.js 20.6 or later (for the `--env-file` option used by the start script).
-- npm.
-- A Google OAuth 2.0 Web client ID to enable Google sign-in and start the bundled example server.
-
-### Install and configure
-
-From the project directory:
-
-```bash
-npm install express express-session google-auth-library
+```sh
 cp .env.example .env
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
 ```
 
-Edit `.env` and set at least:
+Review `.env`, then start both services:
 
-```dotenv
-GOOGLE_CLIENT_ID=YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com
-SESSION_SECRET=replace-with-a-long-random-secret
-NODE_ENV=development
-PORT=3000
+```sh
+./dev_start.sh
 ```
 
-Use a long, randomly generated value for `SESSION_SECRET`. Then start the application:
+The script works from any directory, checks prerequisites, starts PostgreSQL
+with Compose, waits for its health check, and runs Uvicorn in the foreground
+with backend auto-reload. Open <http://127.0.0.1:3000> and
+<http://127.0.0.1:3000/docs>. `PORT` changes the API port. Ctrl+C stops the
+API; PostgreSQL keeps running. Stop the database separately when finished:
 
-```bash
-npm start
+```sh
+docker compose stop postgres
 ```
 
-Open <http://localhost:3000>. Serve the application over localhost or HTTPS; do not open `index.html` directly with a `file://` URL. ES modules, Google Identity Services and the same-origin authentication endpoints require a web origin.
+The script does not install dependencies, create `.env`, or delete database
+data. It loads `.env` through Compose and Uvicorn's dotenv parser, rather than
+executing it as a shell script. Existing environment variables take precedence
+over `.env` for Compose and Uvicorn; `PORT` follows the same precedence.
 
-## Configure Google One Tap
+### Reset the development database
 
-1. In Google Cloud Console, create an OAuth 2.0 client with application type **Web application**.
-2. Add `http://localhost:3000` and the exact production origin to **Authorized JavaScript origins**.
-3. In `public/app.js`, replace the placeholder `googleClientId` in `GOOGLE_CONFIG` with the Web client ID.
-4. Put the same client ID in `.env` as `GOOGLE_CLIENT_ID`.
-5. Keep `googleAuthEndpoint` set to `/api/auth/google` when using the bundled example server.
-6. Restart the server after changing `.env`.
+The new lesson catalog requires a new `edp_lessons.difficulty` column.
+`create_all()` cannot upgrade the previous schema. To replace the old
+development database and seed the new catalog, first stop other API instances
+and back up anything you want to keep, then run:
 
-The frontend obtains a CSRF token from `/api/auth/google/csrf` and posts that token together with the Google credential to `/api/auth/google`. The backend verifies the CSRF token and validates the Google ID token with `google-auth-library`, including its signature, expiry, issuer and audience. The browser does not establish authentication by merely decoding the token.
+```sh
+./dev_start.sh reset -y
+```
 
-The example creates a basic server-side session using Express's default in-memory session store. It is suitable only as a local development example. Before production, use a durable session store (for example Redis or PostgreSQL), HTTPS, rate limiting, secure secret management, account provisioning/linking and application-level authorization checks. Never put a Google client secret or session secret in frontend code.
+**This permanently drops and recreates the entire configured development
+database**, including all profiles, sessions, custom content and other tables;
+the PostgreSQL volume itself remains. It then creates the schema, seeds it and
+starts the API. This is intentionally not an automatic migration and must
+never be used on shared or production data. The command accepts only a
+`postgresql+psycopg` URL with no query parameters pointing to localhost port
+5601, and verifies that the database name and user match the running Compose
+container. `reset` without `-y` is rejected. Normal `./dev_start.sh` never
+deletes data.
 
-## Analytics
+The previous six lessons have been replaced. Optional host-bridge saves from
+the old catalog use positional lesson progress and cannot safely be mapped;
+they are not loaded automatically. Agreeing to save new progress can replace
+the old host save, so retain a separate backup if needed.
 
-`public/analytics.js` exports `createAnalytics()` and provides a single `track(eventName, properties)` entry point. Every event includes these common properties:
+### Configuration
 
-| Property | Meaning |
-|---|---|
-| `user_id` | Persistent random anonymous browser ID; it is not the Google account ID. |
-| `session_id` | Random identifier generated for the current page session. |
-| `timestamp` | ISO-8601 event timestamp. |
-| `attempt_no` | Current quiz or simulation attempt number. |
-| `age_group` | Optional age range; defaults to `unknown`. |
+| Variable | Development default | Purpose |
+|---|---|---|
+| `DATABASE_URL` | PostgreSQL on `127.0.0.1:5601`, database `eudapolis` | SQLAlchemy `postgresql+psycopg` connection URL |
+| `POSTGRES_DB` | `eudapolis` | Initial Compose database |
+| `POSTGRES_USER` | `eudapolis` | Initial Compose database user |
+| `POSTGRES_PASSWORD` | `eudapolis-dev-only` | Initial Compose database password |
+| `GOOGLE_CLIENT_ID` | empty | Optional Google OAuth Web client ID |
+| `COOKIE_SECURE` | `false` | Set to `true` for HTTPS |
+| `PORT` | `3000` | Local API port used by `dev_start.sh` |
 
-The age-group selector is optional. Supported values are `unknown`, `under_18`, `18_24`, `25_34`, `35_44`, `45_54` and `55_plus`.
+PostgreSQL 18 binds to `127.0.0.1:5601` and stores its files in the Compose
+volume `eudapolis_postgres` under `/var/lib/postgresql`. The default credentials
+are **only for local development**. If changing them, update both `DATABASE_URL`
+and the Compose `POSTGRES_*` variables; URL-encode special characters in the
+URL. These database initialization settings only apply when the volume is
+first created: changing `.env` does not change an existing database's password.
+`docker compose down` stops and removes the container without removing its
+volume; do not use `-v` unless you intend to delete the database.
 
-### Event taxonomy
+On startup the app creates missing tables and inserts missing baseline data.
+It does not overwrite existing rows. This bootstrap is intended for a fresh
+database, not schema migration: use a migration tool and a controlled deployment
+process before changing a populated production schema or running multiple
+startup workers. Back up the database before schema or data changes.
+The [database schema reference](docs/database_schema.md) documents the actual
+tables, JSON contracts, foreign keys, defaults and operational limitations.
 
-- **Session:** `session_start`, `session_end`, `page_hidden`, `page_visible`
-- **Lessons and notes:** `book_opened`, `book_closed`, `note_saved`
-- **Tests:** `test_started`, `question_viewed`, `answer_selected`, `test_completed`, `building_unlocked`
-- **Energy:** `energy_earned`, `energy_spent`, `energy_refunded`, `energy_insufficient`
-- **Map and buildings:** `building_selected`, `building_placed`, `building_removed`, `placement_rejected`, `city_metrics_changed`
-- **Simulation:** `simulation_started`, `simulation_blocked`, `simulation_event_triggered`, `simulation_decade_completed`, `simulation_completed`, `city_edited_after_run`, `simulation_rerun`
-- **Authentication:** `google_login_succeeded`
+### Troubleshooting
 
-Events are logged to the browser console with the `[Eudapolis Analytics]` prefix. Open DevTools → Console to inspect them. The analytics module does not independently send events to a third-party analytics provider. The application also contains an optional, consent-gated persistence bridge for supported host environments; without that host data bridge, events remain in the console.
+- **Missing `.env` or dependencies:** repeat the first-time setup above. The
+  startup script reports the missing prerequisite and exits.
+- **Database unhealthy or port 5601 already in use:** check
+  `docker compose ps` and `docker compose logs postgres`, then resolve the
+  port conflict without stopping unrelated services.
+- **Database authentication failed:** check that `DATABASE_URL` matches the
+  database credentials already stored in the Compose volume; changing
+  `POSTGRES_PASSWORD` alone does not update an existing user.
+- **API port in use:** set `PORT` to an available port in `.env` or the
+  environment before running the script.
+- **Model checksum mismatch:** restore the model version expected by the rule
+  or deploy a new versioned rule and artifact; do not silently overwrite it.
 
-The anonymous ID and selected age group are stored locally in the browser. Explain this collection clearly to players and obtain any consent required by your applicable privacy rules before enabling persistence or additional analytics destinations.
+## API and content
 
-## Production checklist
+Interactive API documentation is at `/docs`.
 
-- Replace the development session store with a durable store.
-- Serve the site and authentication API over HTTPS.
-- Configure exact Google OAuth origins and the production `GOOGLE_CLIENT_ID`.
-- Generate and securely store a strong `SESSION_SECRET`.
-- Add rate limiting, monitoring, error handling and account lifecycle logic.
-- Compile Tailwind CSS to static CSS instead of relying on the Browser CDN in production.
-- Pin or self-host third-party dependencies according to your deployment and security policy.
-- Review privacy notices, age-group collection, analytics consent and data retention before launch.
-- Test PlayCanvas rendering, touch controls, Google sign-in and session cookies on the target desktop and mobile browsers.
+- `GET /api/languages` lists UI languages.
+- `GET /api/content?language=en` combines UI translations with database
+  buildings and lessons in the format expected by the game.
+- `POST /api/simulation/metrics` computes the current city metrics.
+- `POST /api/simulation/run` returns the selected rule ID and version, the
+  decade-by-decade timeline, and the final outcome and score. Both endpoints accept:
+
+  ```json
+  {"placements":[{"x":1,"y":0,"type":"home"}],"mastery":{"jobs-easy-001":6}}
+  ```
+
+  `mastery` maps lesson IDs to scores from 0 to 6. An optional `rule_id`
+  selects a particular rule; otherwise the most recently inserted active rule
+  is used. Placements must fit the 12-by-9 map, cannot overlap, only bridges
+  may be placed on river cells, and buildings must be unlocked by the submitted
+  mastery scores. The simulation requires at least one residential building. Mastery is
+  currently submitted by the browser and is not independently verified; energy
+  and progress persistence remain client/optional host-bridge features.
+- `GET /api/profile` creates or retrieves a server-side anonymous profile.
+  Google login upgrades the anonymous profile, or associates the session with
+  an existing Google profile. It does not merge game progress between profiles.
+
+`data/locales/*.json` contains only language metadata and UI text. The
+[`data/seed/catalog.json`](data/seed/catalog.json) supplies 51 modern-city
+building types and 12 bilingual scenario themes. The generator produces
+**1,080 distinct logical scenario exercises**, each available in English and
+Vietnamese: 360 easy, 360 medium and 360 hard. They are illustrative
+template-generated capacity-planning exercises, not 1,080 independently authored
+or real-world-validated curricula. Each has two scored questions, explanatory
+feedback and stable IDs. Players may choose any difficulty and page through
+the library, with up to 10 lessons per page. The build menu groups buildings
+by type; choose a category to view its buildings and the remove tool.
+Initial building unlocks correspond to the first twelve easy
+lessons. The existing eight building models are retained; other types use
+category-colored generic 3D models and contribute their configured impacts.
+Homes, apartments, affordable housing and shelters also provide population
+capacity: their `residentMultiplier` multiplies the demographic people-per-home
+value, and proximity effects are weighted by those multipliers.
+
+Seeding inserts missing rows, but does not update existing rows. Keep IDs,
+lesson ordering and unlock indices consistent across languages. English rows
+are the canonical simulation parameters; translated rows provide display
+content. Metadata contains quiz content and building unlock/cost information.
+Generated question scenarios use hypothetical capacities, not real forecasts.
+
+## Simulation data and extension
+
+`edp_simulation_rules` versions a rule, its hyperparameters, metadata, engine
+type and agent/model configuration. Each rule references records in
+`edp_weather_data`, `edp_economics_data`, and `edp_demographics_data`; the
+simulator reads the referenced flood severity, recession severity, population
+growth and household size for each run. `edp_buildings` and `edp_lessons`
+store per-language content, human/AI creator attribution, metadata and
+Wellbeing/Wealth/Happiness impact scores. The core building impact scores
+weight their respective coverage, pollution, employment and connectivity
+effects; lesson impacts are scaled by mastery, with their combined contribution
+clamped to -10 through 10 per metric so a large catalog cannot saturate scores
+just through lesson count. Additional building types add
+their scores per home-equivalent of population, scaled by mastery.
+
+The default `uat-hybrid` rule uses a trained multi-output linear forecaster
+followed by the deterministic game kernel, as proposed in
+[the technical design](docs/TECHNICAL_DESIGN_SIMULATION.md). The model forecasts flood
+severity, recession severity and demographic growth from the three referenced
+database records and the decade; the kernel applies the forecasts, placement
+constraints, impact scores, events and scoring. Flourishing requires all three
+final scores **and** resilience to reach 70. This corrects the former
+resilience-only outcome classification. The older `baseline` deterministic rule
+remains selectable by ID.
+
+The model and its training data are **synthetic and for development/UAT only**,
+not predictions of real cities. They do not execute LLM agents, provide planning
+advice or represent validated climate, economic or demographic science. The
+response includes the pinned model ID, SHA-256 and forecast intervals for each
+simulated decade. Intervals use empirical 10th/90th percentile residuals from
+the synthetic holdout; the middle value is the linear model's point estimate,
+not a calibrated real-world median. Forecasts are bounded to 0–100 severity
+and -0.1–0.2 growth per decade. Training covers severity 10–70, growth 0.01–0.09
+and ten decades; values outside the training range are extrapolations.
+
+The reproducible dataset and JSON model are in `data/ml/`. To rebuild them:
+
+```sh
+python -m backend.train_uat_model
+```
+
+The fixed-seed generator creates 160 synthetic scenarios. Training uses
+scenarios 0–119 for years 10–70; the holdout uses different scenarios 120–159
+for years 80–100. The trainer enforces holdout MAE below 0.5 severity points
+and 0.0002 growth and records the actual errors and dataset hash in the model.
+Training is offline; inference never retrains. The JSON artifact is checked
+against the checksum in the database rule and no pickle or arbitrary code is
+loaded. Rebuilding an artifact can change its hash: publish a new model and
+rule version instead of replacing a model referenced by an existing rule.
+
+The included source records and rules are editable, not immutable snapshots;
+the model hash and rule ID alone are insufficient to reproduce a run after
+database edits. Production needs versioned datasets and rules, run/agent traces,
+real training and evaluation data, deployment controls and validated
+uncertainty. The SQL files under `docs/` describe a broader proposed architecture;
+they are reference designs, not migrations compatible with this simplified
+schema. Unknown engine types and missing or altered model artifacts fail
+explicitly rather than silently falling back.
+
+## Google sign-in and security
+
+Google sign-in is optional. Create a Google OAuth Web client, add the exact
+local and production origins in Google Cloud, and set `GOOGLE_CLIENT_ID` in
+`.env` before starting the API. The browser obtains a CSRF token and the
+backend verifies the ID token's signature, expiry, issuer and audience. Sessions
+are opaque, hashed in PostgreSQL and use HttpOnly, SameSite=Lax cookies. Set
+`COOKIE_SECURE=true` when serving over HTTPS. Configure TLS, rate limits,
+appropriate database credentials, backups, privacy/retention policies and
+security monitoring before production. Login does not transfer the optional
+host application's separate progress data.
+
+Analytics remain browser-console events unless the optional consent-gated host
+bridge is available. The browser stores an anonymous analytics ID and language
+preference locally.
+
+## Production deployment
+
+**This project is not production-ready as supplied.** The Compose file and
+`dev_start.sh` are for local development; they expose development credentials,
+use auto-reload and start a synthetic UAT model. Before serving real users:
+
+1. Provision PostgreSQL 18+ with private networking, least-privilege
+   credentials, TLS where appropriate, monitoring, backups and tested restores.
+   Supply `DATABASE_URL` from a secret manager, not a committed `.env`. Use a
+   valid SQLAlchemy `postgresql+psycopg` URL; encode special characters.
+2. Introduce and test database migrations and a controlled single-process
+   bootstrap. The current application unconditionally calls `create_all()` and
+   seeds on startup; it does not coordinate concurrent initializations or
+   upgrade existing tables. Deploy matching schema, seed content, locale
+   files and model artifacts before scaling workers.
+3. Use a reviewed, pinned dependency set and deploy the application behind a
+   TLS-terminating reverse proxy or managed application platform. Supply
+   `DATABASE_URL`, `GOOGLE_CLIENT_ID` if sign-in is enabled, and
+   `COOKIE_SECURE=true` in the process environment. For example, after
+   provisioning and bootstrap, run one foreground worker with:
+
+   ```sh
+   .venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 3000
+   ```
+
+   Here `--port` is explicit; the API does not independently read `PORT`.
+   Configure proxy forwarding and network access appropriately for the
+   deployment rather than exposing the development database port publicly.
+4. Replace or explicitly disable the synthetic UAT rule with an approved,
+   versioned ruleset and validated input data and model. Set active rules
+   deliberately: the highest-ID active rule is selected by default. Record
+   immutable data/rule snapshots and run lineage if results must be auditable.
+5. Add application-level security and operational controls: rate limits,
+   request limits, session and profile retention/cleanup, abuse monitoring,
+   access control, and legal/privacy review. Quiz mastery and city progress are
+   client-controlled and not suitable for trusted scoring or leaderboards.
+   Validate Google sign-in and CSRF behavior with real credentials and the
+   intended origins. Serve HTTPS and use secure cookies.
+6. Monitor API and database health, logs, latency, disk and errors; exercise
+   backup restoration and rollback. Validate API, UI and PostgreSQL integration
+   in a production-like environment before release.
+
+## Tests
+
+```sh
+python -m pytest -q
+```
+
+The API tests use an isolated in-memory SQLite database. PostgreSQL-specific
+deployment must also be tested against a PostgreSQL service.

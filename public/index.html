@@ -117,6 +117,11 @@
             <h2 data-i18n="buildMenu" class="text-sm font-extrabold text-slate-900">Build menu</h2><span class="tag" data-i18n="energyCosts">Costs are shown in
               energy</span>
           </div>
+          <div class="mb-3 flex flex-wrap items-center gap-2">
+            <label for="building-category" data-i18n="buildingCategory" class="text-xs font-bold text-slate-600">Building type</label>
+            <select id="building-category" class="rounded-lg border border-slate-300 px-2 py-1 text-xs"></select>
+            <span id="building-selection" class="text-xs text-slate-500" aria-live="polite"></span>
+          </div>
           <div id="pal" class="build-menu-scroll"></div>
         </div>
       </section>
@@ -131,7 +136,18 @@
           </div>
           <p data-i18n="learningDescription" class="mb-3 text-xs text-slate-500">Read each short lesson, write one note in your own words, and pass its
             test to earn energy and unlock buildings.</p>
+          <label for="lesson-level" data-i18n="lessonLevel" class="text-xs font-bold text-slate-600">Difficulty</label>
+          <select id="lesson-level" class="mb-3 ml-2 rounded-lg border border-slate-300 px-2 py-1 text-xs">
+            <option value="easy" data-i18n="levelEasy">Easy</option>
+            <option value="medium" data-i18n="levelMedium">Medium</option>
+            <option value="hard" data-i18n="levelHard">Hard</option>
+          </select>
           <div id="bk" class="grid gap-2"></div>
+          <div class="mt-3 flex items-center justify-between gap-2">
+            <button type="button" id="lesson-prev" class="secondary-btn text-xs" data-i18n="previousPage">Previous</button>
+            <span id="lesson-page" class="text-xs text-slate-500" aria-live="polite"></span>
+            <button type="button" id="lesson-next" class="secondary-btn text-xs" data-i18n="nextPage">Next</button>
+          </div>
         </section>
 
         <section class="panel p-4">

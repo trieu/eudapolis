@@ -1,0 +1,234 @@
+# Database schema
+
+This document describes the **implemented** SQLAlchemy schema in
+[`backend/models.py`](../backend/models.py), as created in PostgreSQL 18 by
+`Base.metadata.create_all()` at application startup. The tables are in the
+connection's default schema, normally `public`. The SQL files in this folder
+describe a different, proposed `edp` schema and are not migrations for this
+implementation.
+
+## Conventions and lifecycle
+
+- Unless noted nullable, every column is `NOT NULL`. `id` columns on data,
+  rules, building and lesson tables are PostgreSQL `integer` primary keys
+  backed by sequences. JSON columns use PostgreSQL **`json`**, not `jsonb`.
+- Defaults below are Python/SQLAlchemy insert defaults, **not PostgreSQL server
+  defaults**, except sequence-backed integer IDs. Raw SQL inserts must supply
+  required values.
+- `metadata` is the actual SQL column name. The Python attribute is
+  `metadata_json` because `metadata` is reserved by SQLAlchemy.
+- Startup creates missing tables and seeds missing records; it does not migrate
+  existing tables or update existing seed records. Seeds come from
+  [`backend/seed.py`](../backend/seed.py), [`backend/catalog.py`](../backend/catalog.py)
+  and [`data/seed/catalog.json`](../data/seed/catalog.json).
+  There is currently no migration framework or built-in run-history table.
+- The database does not enforce most semantic values, JSON schemas, score
+  ranges or creator types. Application-level validations are identified below;
+  direct database edits must preserve these contracts.
+
+## Relationships
+
+```text
+edp_weather_data       1 <-- * edp_simulation_rules
+edp_economics_data     1 <-- * edp_simulation_rules
+edp_demographics_data  1 <-- * edp_simulation_rules
+edp_user_profiles      1 <-- * edp_user_sessions
+
+edp_buildings and edp_lessons have language-specific rows identified by
+(key, language_code); they are not linked by foreign keys to each other.
+```
+
+The three rule-to-input foreign keys have the default PostgreSQL `NO ACTION`
+delete behavior. Deleting a profile cascades to its sessions. The schema does
+not associate a simulation run, a city, quiz progress, or analytics with a
+profile.
+
+## `edp_weather_data`
+
+Weather scenario inputs referenced by simulation rules.
+
+| Column | PostgreSQL type | Constraints / default | Meaning |
+|---|---|---|---|
+| `id` | `integer` | PK, sequence | Record ID |
+| `name` | `varchar(100)` | unique | Scenario name |
+| `flood_severity` | `double precision` | required | Baseline flood shock; application accepts 0–100 |
+| `metadata` | `json` | Python default `{}` | Source or other descriptive attributes |
+
+Seed: `baseline`, severity `35`, source `game baseline`. The deterministic
+engine uses this severity directly; the hybrid engine uses it as a model input.
+
+## `edp_economics_data`
+
+Economic scenario inputs referenced by simulation rules.
+
+| Column | PostgreSQL type | Constraints / default | Meaning |
+|---|---|---|---|
+| `id` | `integer` | PK, sequence | Record ID |
+| `name` | `varchar(100)` | unique | Scenario name |
+| `recession_severity` | `double precision` | required | Baseline recession shock; application accepts 0–100 |
+| `metadata` | `json` | Python default `{}` | Source or other descriptive attributes |
+
+Seed: `baseline`, severity `30`, source `game baseline`.
+
+## `edp_demographics_data`
+
+Aggregate population assumptions; no person-level demographic records.
+
+| Column | PostgreSQL type | Constraints / default | Meaning |
+|---|---|---|---|
+| `id` | `integer` | PK, sequence | Record ID |
+| `name` | `varchar(100)` | unique | Scenario name |
+| `growth_per_decade` | `double precision` | required | Fractional growth per decade; application accepts -0.1–0.2 |
+| `people_per_home` | `integer` | required | Initial population per home; application requires greater than 0 |
+| `metadata` | `json` | Python default `{}` | Source or other descriptive attributes |
+
+Seed: `baseline`, growth `0.06`, people per home `10`, source `game baseline`.
+
+## `edp_simulation_rules`
+
+Rule configuration, external input references and optional forecast-model
+manifest. Rules are versioned by convention but are **not immutable**.
+
+| Column | PostgreSQL type | Constraints / default | Meaning |
+|---|---|---|---|
+| `id` | `integer` | PK, sequence | Rule ID |
+| `name` | `varchar(100)` | unique with `version` | Rule name |
+| `version` | `integer` | unique with `name` | Rule version |
+| `active` | `boolean` | Python default `false` | Eligible for default selection |
+| `engine_type` | `varchar(30)` | Python default `deterministic` | Supported values: `deterministic`, `hybrid` |
+| `weather_data_id` | `integer` | FK → `edp_weather_data.id` | Referenced weather data |
+| `economics_data_id` | `integer` | FK → `edp_economics_data.id` | Referenced economics data |
+| `demographics_data_id` | `integer` | FK → `edp_demographics_data.id` | Referenced demographics data |
+| `hyperparameters` | `json` | required | Kernel settings described below |
+| `metadata` | `json` | Python default `{}` | Description and other metadata |
+| `agent_config` | `json` | Python default `{}` | Hybrid model reference and descriptive agent metadata |
+| `created_at` | `timestamp with time zone` | Python default current UTC time | Creation timestamp |
+
+`hyperparameters` must contain the keys shown below; the application checks
+`decades` is an integer from 1 to 10. Other keys must have valid numeric values
+and denominators must be nonzero; these conditions are not all enforced by the
+database or validated before use.
+
+```json
+{
+  "decades": 10, "recession_year": 30, "flood_year": 50,
+  "unrest_year": 70, "unrest_threshold": 55, "unrest_loss": 15,
+  "lesson_impact_scale": 1.0, "market_service_capacity": 40,
+  "flood_park_capacity": 10, "pollution_normalizer": 1.2
+}
+```
+
+For `hybrid`, `agent_config.model` contains `model_id`, `model_file` and
+`sha256`; inference checks the file name, hash and model contract before use.
+`agents` is descriptive metadata; it is not an agent execution framework.
+`baseline` v1 (deterministic) and `uat-hybrid` v1 (synthetic hybrid) are
+seeded active. Without an explicit rule ID the engine selects the active row
+with the **largest ID**, not the highest version. Both rule versions and input
+records can be edited in place, so the ID alone does not ensure replayability.
+
+## `edp_buildings`
+
+One localized definition per building key and language.
+
+| Column | PostgreSQL type | Constraints / default | Meaning |
+|---|---|---|---|
+| `id` | `integer` | PK, sequence | Row ID |
+| `key` | `varchar(80)` | unique with `language_code`; indexed | Stable building type, e.g. `home` |
+| `language_code` | `varchar(16)` | unique with `key`; indexed | Content language, e.g. `en` |
+| `name` | `varchar(200)` | required | Localized name |
+| `purpose` | `varchar(300)` | required | Purpose; initial seed uses the building key |
+| `creator_type` | `varchar(10)` | Python default `human` | Creator category; no database enum or check |
+| `creator_id` | `varchar(200)` | nullable | Optional human or AI creator identifier; not a foreign key |
+| `impact_scores` | `json` | required | Numeric `wellbeing`, `wealth`, `happiness` weights |
+| `metadata` | `json` | required | Building display and gameplay properties |
+
+Seeded metadata includes `icon`, `cost`, `unlockLesson`, `capacity`,
+`category`, and `residentMultiplier`. The last is the number of demographic
+home-equivalents provided by a residential building (zero for others).
+`unlockLesson` is a zero-based lesson `sort_order`, or `-1` for an
+immediately available building. This is a logical relationship, not an FK.
+English rows supply simulation impacts and capacities; localized rows provide
+content. The UI obtains the name from the column. The eight core building types have special simulation behavior;
+additional types use their impact scores as described in the README.
+
+## `edp_lessons`
+
+One localized lesson per key and language.
+
+| Column | PostgreSQL type | Constraints / default | Meaning |
+|---|---|---|---|
+| `id` | `integer` | PK, sequence | Row ID |
+| `key` | `varchar(80)` | unique with `language_code`; indexed | Stable lesson ID |
+| `language_code` | `varchar(16)` | unique with `key`; indexed | Content language |
+| `title` | `varchar(200)` | required | Localized title |
+| `difficulty` | `varchar(10)` | indexed; check: `easy`, `medium`, `hard` | Selectable difficulty |
+| `creator_type` | `varchar(10)` | Python default `human` | Creator category; no database enum or check |
+| `creator_id` | `varchar(200)` | nullable | Optional human or AI identifier; not a foreign key |
+| `impact_scores` | `json` | required | Numeric `wellbeing`, `wealth`, `happiness` effects |
+| `metadata` | `json` | required | Subject, facts, questions, options and feedback |
+| `sort_order` | `integer` | required | Display order and building unlock reference |
+
+`sort_order` is not unique or enforced consistent between translations. The
+English row's impact is multiplied by submitted mastery divided by 6 and by
+`lesson_impact_scale`, with the combined lesson effect clamped to -10 through
+10 per metric. The client submits mastery and it is not independently verified.
+The API overrides metadata's `id`, `title` and `difficulty` with the columns.
+The development seed generates 1,080 logical lessons per language (360 per
+difficulty) from twelve themes and 30 scenarios per theme and difficulty.
+
+## `edp_user_profiles`
+
+Anonymous and Google-authenticated profiles.
+
+| Column | PostgreSQL type | Constraints / default | Meaning |
+|---|---|---|---|
+| `id` | `varchar(36)` | PK, Python-generated UUID string | Application profile ID |
+| `google_sub` | `varchar(255)` | nullable, unique | Stable verified Google subject; multiple NULLs allowed |
+| `display_name` | `varchar(200)` | nullable | Google display name |
+| `email` | `varchar(320)` | nullable | Email only when Google marks it verified |
+| `created_at` | `timestamp with time zone` | Python default current UTC time | Profile creation |
+
+`GET /api/profile` creates an anonymous profile if no valid session exists.
+Login upgrades that profile or switches to an existing Google profile; it does
+not merge progress. Anonymous profiles and expired sessions are not
+automatically deleted.
+
+## `edp_user_sessions`
+
+Opaque browser session records; no raw session token is stored in this table.
+
+| Column | PostgreSQL type | Constraints / default | Meaning |
+|---|---|---|---|
+| `token_hash` | `varchar(64)` | PK | SHA-256 hex digest of the cookie token |
+| `profile_id` | `varchar(36)` | FK → `edp_user_profiles.id`, `ON DELETE CASCADE` | Associated profile |
+| `csrf_hash` | `varchar(64)` | nullable | SHA-256 digest of pending Google login CSRF token |
+| `expires_at` | `timestamp with time zone` | required | Expiry; checked when looking up a session |
+
+Sessions expire seven days after creation. Successful Google login rotates the
+session token; logout deletes the current session. Expired rows are not
+automatically purged. The database and logs require access controls and an
+appropriate retention policy.
+
+## Indexes and constraints
+
+PostgreSQL creates unique B-tree indexes for each primary key and unique
+constraint: input `name`; rule `(name, version)`; building and lesson
+`(key, language_code)`; and nullable `google_sub`. Separate B-tree indexes
+also exist on `edp_buildings.key`, `edp_buildings.language_code`,
+`edp_lessons.key`, `edp_lessons.language_code`, and `edp_lessons.difficulty`. There are no explicit
+indexes on foreign keys, JSON fields, `active`, or session expiry, and no
+database `CHECK` constraints for the business rules above other than lesson difficulty.
+
+## Operational inspection
+
+With the development Compose database running:
+
+```sh
+docker compose exec postgres psql -U eudapolis -d eudapolis
+```
+
+Use the configured `POSTGRES_USER` and `POSTGRES_DB` if changed. In `psql`,
+`\dt`, `\d edp_simulation_rules`, and `SELECT id, name, version, active,
+engine_type FROM edp_simulation_rules ORDER BY id;` inspect the schema and rule
+selection without changing data. Backup and restore operations, upgrades, and
+schema migrations require a tested operational process; see the README.

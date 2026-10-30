@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-eudapolis}
+      POSTGRES_USER: ${POSTGRES_USER:-eudapolis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eudapolis-dev-only}
+    ports:
+      - "127.0.0.1:5601:5432"
+    volumes:
+      - eudapolis_postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  eudapolis_postgres:

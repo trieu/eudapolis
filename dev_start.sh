@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT"
+
+RESET=false
+if [[ $# -ne 0 ]]; then
+  if [[ $# -eq 2 && $1 == reset && $2 == -y ]]; then
+    RESET=true
+  else
+    echo "Usage: ./dev_start.sh [reset -y]" >&2
+    echo "reset -y destroys and recreates the local Compose development database." >&2
+    exit 2
+  fi
+fi
+
+if [[ ! -f .env ]]; then
+  echo "Missing .env. Create it with: cp .env.example .env" >&2
+  exit 1
+fi
+if [[ ! -x .venv/bin/python ]]; then
+  echo "Missing .venv. Create it and install dependencies with:" >&2
+  echo "  python3 -m venv .venv && .venv/bin/pip install -r requirements.txt" >&2
+  exit 1
+fi
+if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then
+  echo "Docker and the Docker Compose plugin are required." >&2
+  exit 1
+fi
+if ! .venv/bin/python -c 'import dotenv, uvicorn, fastapi, sqlalchemy, psycopg, google.auth.transport.requests' 2>/dev/null; then
+  echo "Python dependencies are missing. Run: .venv/bin/pip install -r requirements.txt" >&2
+  exit 1
+fi
+
+PORT="$(
+  .venv/bin/python -c '
+import os
+import sys
+from dotenv import dotenv_values
+
+port = os.environ.get("PORT", dotenv_values(".env").get("PORT") or "3000")
+if not port.isascii() or not port.isdecimal() or not 1 <= int(port) <= 65535:
+    sys.exit("PORT must be an integer from 1 to 65535.")
+print(port)
+'
+)"
+
+docker compose up -d --wait postgres
+if [[ $RESET == true ]]; then
+  database="$(docker compose exec -T postgres printenv POSTGRES_DB)"
+  user="$(docker compose exec -T postgres printenv POSTGRES_USER)"
+  .venv/bin/python -m backend.reset_dev_database --database "$database" --user "$user"
+fi
+echo "PostgreSQL is healthy. Starting the API at http://127.0.0.1:${PORT}"
+echo "Press Ctrl+C to stop the API; PostgreSQL remains running."
+exec .venv/bin/python -m uvicorn backend.main:app \
+  --env-file .env --host 127.0.0.1 --port "$PORT" --reload --reload-dir backend

@@ -9,20 +9,34 @@
     const W = 12, H = 9, CELL = 1.18, RX = [5, 5, 6, 6, 5, 4, 4, 5, 5];
     let BUILDING_DEFINITIONS = {};
     let LESSONS = [];
+    const CATALOG_VERSION = "scenarios-v1", LESSON_PAGE_SIZE = 10;
+    let lessonLevel = "easy", lessonPage = 0;
+    let buildingCategory = "housing";
+    const BUILDING_CATEGORIES = {
+      housing: "buildingCategoryHousing", industry: "buildingCategoryIndustry",
+      commerce: "buildingCategoryCommerce", transport: "buildingCategoryTransport",
+      green: "buildingCategoryGreen", health: "buildingCategoryHealth", civic: "buildingCategoryCivic",
+      education: "buildingCategoryEducation", safety: "buildingCategorySafety",
+      utilities: "buildingCategoryUtilities", culture: "buildingCategoryCulture",
+      other: "buildingCategoryOther"
+    };
+    const categoryForBuilding = building =>
+      Object.hasOwn(BUILDING_CATEGORIES, building.category) ? building.category : "other";
     let appInitialized = false;
 
     let map = {}, energy = 6, sel = "home", hv = null, done = {}, nd = {}, notes = [], cur = -1, tq = null, quizResult = null;
-    let stress = 0, run = false, collapsed = 0, TL = [];
+    let stress = 0, run = false, collapsed = 0, TL = [], simulationSummary = null;
     let DB = null, USR = null, UID = null, cons = false, analyticsQueue = [], analyticsDirty = false, saveTimer = 0;
     let currentBookOpenedAt = null, currentQuizStartedAt = 0, currentQuestionStartedAt = 0;
     const visitedBooks = new Set(), quizAttemptCounts = {},
       css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     let simulationAttemptCount = 0, previousSimulationScore = null, cityChangesSinceRun = 0, hasCompletedSimulation = false;
     let googleIdentityInitialized = false, authenticatedGoogleUser = null;
-    const GOOGLE_CONFIG = window.EUDAPOLIS_AUTH_CONFIG || Object.freeze({
+    let GOOGLE_CONFIG = window.EUDAPOLIS_AUTH_CONFIG || {
       googleClientId: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
       googleAuthEndpoint: "/api/auth/google"
-    });
+    };
+    let cityMetrics = null, lastMetricsRequest = "", metricsRequestNumber = 0;
     const setStatusMessage = message => { getElementById("msg").textContent = message; };
     const escapeHTML = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const isBuildingUnlocked = type => BUILDING_DEFINITIONS[type].unlockLesson < 0 || (done[BUILDING_DEFINITIONS[type].unlockLesson] ?? -1) >= 3;
@@ -398,6 +412,16 @@
         for (let i = -1; i <= 1; i++) addScenePrimitive(group, "School window", "box", [i * .28, .52, .42], [.16, .17, .035], glass);
         addScenePrimitive(group, "Flag pole", "cylinder", [.39, 1.1, -.12], [.045, .72, .045], dark);
         addScenePrimitive(group, "School flag", "box", [.52, 1.36, -.12], [.26, .16, .035], red);
+      } else {
+        const colors = { housing: "#b4533c", health: "#dc5151", education: "#3478b9",
+          commerce: "#e7b94f", industry: "#64748b", transport: "#2563eb", safety: "#dc2626",
+          utilities: "#0d9488", culture: "#8b5cf6", green: "#2f855a", civic: "#64748b" };
+        const color = colors[BUILDING_DEFINITIONS[type].category] || "#64748b";
+        const accent = createMaterial(`catalog-${BUILDING_DEFINITIONS[type].category}`, color);
+        addScenePrimitive(group, "Building body", "box", [0, .4, 0], [.86, .75, .8], stone);
+        addScenePrimitive(group, "Building roof", "box", [0, .81, 0], [.96, .12, .9], accent);
+        addScenePrimitive(group, "Building entrance", "box", [0, .22, .41], [.2, .4, .035], wood);
+        for (const x of [-.25, .25]) addScenePrimitive(group, "Building window", "box", [x, .5, .41], [.16, .18, .035], glass);
       }
     }
 
@@ -446,10 +470,9 @@
       ]));
     }
 
-    function getCitySnapshot() {
-      const metrics = calculateCityMetrics();
+    function getCitySnapshot(metrics) {
       return {
-        homes: countBuildings("home"),
+        homes: countResidences(),
         pop: metrics.pop,
         wellbeing: metrics.wb,
         wealth: metrics.we,
@@ -458,8 +481,14 @@
       };
     }
 
-    function trackCityMetricsChanged() {
-      trackEvent("city_metrics_changed", getCitySnapshot());
+    async function trackCityMetricsChanged() {
+      try {
+        const metrics = await requestCityMetrics();
+        trackEvent("city_metrics_changed", getCitySnapshot(metrics));
+      } catch (error) {
+        console.error("City metrics request failed:", error);
+        setStatusMessage(translate("contentLoadFailed", { error: error.message }));
+      }
     }
 
     function recordCityEditAfterSimulation() {
@@ -478,49 +507,53 @@
     }
 
     // ── City model ────────────────────────────────────────────────────────────
-    function calculateCityMetrics(growthFactor = 1) {
-      const counts = {}; let leftBank = 0, rightBank = 0; const placed = [];
-      for (const key in map) {
-        const [x, y] = key.split(",").map(Number), type = map[key];
-        counts[type] = (counts[type] || 0) + 1;
-        placed.push([x, y, type]);
-        if (type !== "bridge") (x < RX[y] ? leftBank = 1 : rightBank = 1);
-      }
-      const count = type => counts[type] || 0;
-      const population = Math.round(10 * count("home") * growthFactor);
-      const coverage = (type, capacity) => population
-        ? Math.min(1, count(type) * capacity * getBuildingMasteryMultiplier(type) / population)
-        : 0;
-      let pollution = 0, greenAccess = 0;
-      placed.forEach(([x, y, type]) => {
-        if (type !== "home") return;
-        let nearGreenSpace = 0;
-        placed.forEach(([otherX, otherY, otherType]) => {
-          const distance = Math.max(Math.abs(otherX - x), Math.abs(otherY - y));
-          if (otherType === "factory" && distance < 3) pollution += 1 / Math.max(distance, 1);
-          if ((otherType === "park" || otherType === "market") && distance < 3) nearGreenSpace = 1;
-        });
-        greenAccess += nearGreenSpace;
-      });
-      const homeCount = count("home");
-      const pollutionRatio = homeCount ? Math.min(1, pollution / (homeCount * 1.2)) : 0;
-      const greenRatio = homeCount ? greenAccess / homeCount : 0;
-      const employment = population
-        ? Math.min(1, (12 * count("factory") * getBuildingMasteryMultiplier("factory")
-          + 8 * count("market") * getBuildingMasteryMultiplier("market")) / population)
-        : 0;
-      const isolationPenalty = leftBank && rightBank && !count("bridge") ? 15 : 0;
-      const clamp = value => Math.max(0, Math.min(100, Math.round(value)));
+    function cityInput() {
       return {
-        pop: population,
-        wb: clamp(population && 100 * (.45 * coverage("clinic", 30) + .25 * greenRatio + .3 * (1 - pollutionRatio))),
-        we: clamp(population && 100 * (.55 * employment + .3 * coverage("school", 30) + .15 * coverage("market", 40))),
-        ha: clamp(population && 100 * (.3 * greenRatio + .25 * coverage("hall", 30)
-          + .25 * (1 - pollutionRatio) + .2 * coverage("market", 40)) - isolationPenalty)
+        placements: Object.entries(map).map(([key, type]) => {
+          const [x, y] = key.split(",").map(Number);
+          return { x, y, type };
+        }),
+        mastery: Object.fromEntries(Object.entries(done).map(([index, score]) => [LESSONS[index].id, score]))
       };
     }
 
+    async function postCity(endpoint, input = cityInput()) {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input)
+      });
+      if (!response.ok) {
+        const payload = await response.json();
+        throw new Error(typeof payload.detail === "string" ? payload.detail : `Request failed (${response.status})`);
+      }
+      return response.json();
+    }
+
+    const requestCityMetrics = input => postCity("/api/simulation/metrics", input);
+
+    async function refreshCityMetrics() {
+      const input = cityInput(), key = JSON.stringify(input);
+      if (key === lastMetricsRequest) return;
+      lastMetricsRequest = key;
+      const requestNumber = ++metricsRequestNumber;
+      cityMetrics = null;
+      renderCityStats();
+      try {
+        const metrics = await requestCityMetrics(input);
+        if (requestNumber !== metricsRequestNumber) return;
+        cityMetrics = metrics;
+        renderCityStats();
+      } catch (error) {
+        if (requestNumber !== metricsRequestNumber) return;
+        lastMetricsRequest = "";
+        console.error("City metrics request failed:", error);
+        setStatusMessage(translate("contentLoadFailed", { error: error.message }));
+      }
+    }
+
     const countBuildings = type => Object.values(map).filter(value => value === type).length;
+    const countResidences = () => Object.values(map).filter(type => BUILDING_DEFINITIONS[type].residentMultiplier > 0).length;
 
     function handleTilePlacement(x, y) {
       if (run) return;
@@ -575,30 +608,39 @@
     }
 
     // ── Learning, assessment and interface ───────────────────────────────────
-    function renderInterface() {
-      const metrics = calculateCityMetrics();
+    function renderCityStats() {
+      const metrics = cityMetrics;
       const stats = [
-        [translate("wellbeing"), metrics.wb, "#14b8a6"],
-        [translate("wealth"), metrics.we, "#f59e0b"],
-        [translate("happiness"), metrics.ha, "#ec4899"]
+        [translate("wellbeing"), metrics?.wb, "#14b8a6"],
+        [translate("wealth"), metrics?.we, "#f59e0b"],
+        [translate("happiness"), metrics?.ha, "#ec4899"]
       ];
+      getElementById("st").innerHTML = stats.map(([name, value, color]) =>
+        `<div class="min-w-0"><div class="flex items-center justify-between gap-2 text-[11px]"><span class="truncate font-semibold text-slate-600">${escapeHTML(name)}</span><b class="text-slate-900">${value ?? "—"}</b></div><div class="stat-track"><i style="width:${value == null ? 0 : Math.max(2, value)}%;background:${color}"></i></div></div>`
+      ).join("") + `<div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-[11px]"><span class="font-semibold text-slate-500">${escapeHTML(translate("population"))}</span><b class="text-slate-900">${metrics ? metrics.pop.toLocaleString() : "—"}</b></div>`;
+    }
+
+    function renderInterface() {
+      renderCityStats();
+      refreshCityMetrics();
       getElementById("en").textContent = energy;
-      const homes = countBuildings("home");
+      const homes = countResidences();
       getElementById("gd").textContent = !Object.keys(done).length
         ? translate("stepStart")
         : !homes ? translate("stepPlaceHome")
           : energy < 2 ? translate("lowEnergy")
             : translate("keepBuilding");
-      getElementById("st").innerHTML = stats.map(([name, value, color]) =>
-        `<div class="min-w-0"><div class="flex items-center justify-between gap-2 text-[11px]"><span class="truncate font-semibold text-slate-600">${escapeHTML(name)}</span><b class="text-slate-900">${value}</b></div><div class="stat-track"><i style="width:${Math.max(2, value)}%;background:${color}"></i></div></div>`
-      ).join("") + `<div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-[11px]"><span class="font-semibold text-slate-500">${escapeHTML(translate("population"))}</span><b class="text-slate-900">${metrics.pop.toLocaleString()}</b></div>`;
-      getElementById("pal").innerHTML = Object.keys(BUILDING_DEFINITIONS).map(type => isBuildingUnlocked(type)
-        ? `<button class="ui-btn ${sel === type ? "on" : ""}" data-t="${type}" aria-pressed="${sel === type}"><span class="text-lg">${BUILDING_DEFINITIONS[type].icon}</span><span class="text-xs font-bold">${escapeHTML(BUILDING_DEFINITIONS[type].name)}</span><span class="ml-auto rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">⚡ ${BUILDING_DEFINITIONS[type].cost}</span></button>`
-        : `<button class="ui-btn" disabled aria-label="${escapeHTML(translate("buildingLocked", { building: BUILDING_DEFINITIONS[type].name }))}"><span>🔒</span><span class="text-xs font-semibold">${escapeHTML(BUILDING_DEFINITIONS[type].name)}</span><span class="text-[10px] text-slate-400">${escapeHTML(translate("bookNumber", { number: BUILDING_DEFINITIONS[type].unlockLesson + 1 }))}</span></button>`
-      ).join("") + `<button class="ui-btn ${sel === "erase" ? "on" : ""}" data-t="erase" aria-pressed="${sel === "erase"}"><span>🧽</span><span class="text-xs font-bold">${escapeHTML(translate("remove"))}</span></button>`;
-      getElementById("bk").innerHTML = LESSONS.map((lesson, index) =>
+      renderBuildingMenu();
+      const visibleLessons = LESSONS.map((lesson, index) => ({ lesson, index }))
+        .filter(({ lesson }) => lesson.difficulty === lessonLevel);
+      const pageCount = Math.max(1, Math.ceil(visibleLessons.length / LESSON_PAGE_SIZE));
+      lessonPage = Math.min(lessonPage, pageCount - 1);
+      getElementById("bk").innerHTML = visibleLessons.slice(lessonPage * LESSON_PAGE_SIZE, (lessonPage + 1) * LESSON_PAGE_SIZE).map(({ lesson, index }) =>
         `<button class="ui-btn w-full" data-b="${index}"><span class="text-base">${done[index] != null ? "✅" : "📖"}</span><span class="min-w-0 flex-1"><span class="block text-xs font-bold">${index + 1}. ${escapeHTML(lesson.title)}</span><span class="block text-[10px] text-slate-400">${escapeHTML(lesson.subject)}${done[index] != null ? ` · ${escapeHTML(translate("score", { score: done[index] }))}` : ""}</span></span><span class="text-xs text-slate-400">›</span></button>`
       ).join("");
+      getElementById("lesson-page").textContent = translate("lessonPage", { page: lessonPage + 1, total: pageCount });
+      getElementById("lesson-prev").disabled = lessonPage === 0;
+      getElementById("lesson-next").disabled = lessonPage >= pageCount - 1;
       getElementById("nt").innerHTML = notes.length
         ? notes.map(note => {
           const lesson = LESSONS.find(item => item.id === note.lessonId);
@@ -606,6 +648,61 @@
         }).join("")
         : escapeHTML(translate("noNotes"));
       persistPlayerProgress();
+    }
+
+    function renderBuildingMenu() {
+      const definitions = Object.entries(BUILDING_DEFINITIONS);
+      const availableCategories = new Set(definitions.map(([, building]) => categoryForBuilding(building)));
+      if (!availableCategories.has(buildingCategory)) {
+        buildingCategory = Object.keys(BUILDING_CATEGORIES).find(category => availableCategories.has(category));
+      }
+      const categorySelect = getElementById("building-category");
+      categorySelect.replaceChildren(...Object.entries(BUILDING_CATEGORIES)
+        .filter(([category]) => availableCategories.has(category))
+        .map(([category, label]) => {
+          const option = document.createElement("option");
+          option.value = category;
+          option.textContent = translate(label);
+          return option;
+        }));
+      categorySelect.value = buildingCategory;
+      getElementById("building-selection").textContent = translate("buildingSelection", {
+        building: sel === "erase" ? translate("remove") : BUILDING_DEFINITIONS[sel].name
+      });
+
+      const palette = getElementById("pal");
+      const buttons = definitions.filter(([, building]) => categoryForBuilding(building) === buildingCategory)
+        .map(([type, building]) => {
+          const button = document.createElement("button");
+          const icon = document.createElement("span");
+          const name = document.createElement("span");
+          const detail = document.createElement("span");
+          const unlocked = isBuildingUnlocked(type);
+          button.className = `ui-btn ${sel === type ? "on" : ""}`;
+          button.disabled = !unlocked;
+          if (unlocked) {
+            button.dataset.t = type;
+            button.setAttribute("aria-pressed", String(sel === type));
+          } else {
+            button.setAttribute("aria-label", translate("buildingLocked", { building: building.name }));
+          }
+          icon.className = "text-lg";
+          icon.textContent = unlocked ? building.icon : "🔒";
+          name.className = unlocked ? "text-xs font-bold" : "text-xs font-semibold";
+          name.textContent = building.name;
+          detail.className = unlocked
+            ? "ml-auto rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500"
+            : "text-[10px] text-slate-400";
+          detail.textContent = unlocked ? `⚡ ${building.cost}` : translate("bookNumber", { number: building.unlockLesson + 1 });
+          button.append(icon, name, detail);
+          return button;
+        });
+      const remove = document.createElement("button");
+      remove.className = `ui-btn ${sel === "erase" ? "on" : ""}`;
+      remove.dataset.t = "erase";
+      remove.setAttribute("aria-pressed", String(sel === "erase"));
+      remove.textContent = `🧽 ${translate("remove")}`;
+      palette.replaceChildren(...buttons, remove);
     }
 
     function openLessonBook(bookIndex) {
@@ -719,7 +816,7 @@
       const { score, unlockedBuildings } = quizResult;
       const unlockedText = unlockedBuildings.length
         ? translate("unlockedBuildings", { buildings: unlockedBuildings.map(type => `${BUILDING_DEFINITIONS[type].icon} ${BUILDING_DEFINITIONS[type].name}`).join(", ") })
-        : translate("needThreePoints");
+        : translate(score < 3 ? "needThreePoints" : "noBuildingsUnlocked");
       getElementById("rd").innerHTML = `<div class="rounded-xl bg-emerald-50 p-4"><b class="text-base text-emerald-900">${escapeHTML(translate("result", { score }))}</b><p class="mt-1 text-xs text-emerald-800">${escapeHTML(translate("energyEarned", { score }))}</p><p class="mt-2 text-xs text-slate-600">${escapeHTML(unlockedText)}</p></div>`;
     }
 
@@ -797,51 +894,6 @@
       for (let decade = 1; decade <= 10; decade++) context.fillText(decade * 10, xFor(decade) - 6, 176);
     }
 
-    function createSimulationTimeline() {
-      const timeline = [];
-      let resilience = 100, collapseAt = 0;
-      const economyDiversity = ((countBuildings("factory") > 0)
-        + (countBuildings("market") > 0) + (countBuildings("school") > 0)) / 3;
-      for (let decade = 1; decade <= 10 && !collapseAt; decade++) {
-        const year = decade * 10;
-        const metrics = calculateCityMetrics(Math.pow(1.06, decade));
-        let { wb, we, ha } = metrics;
-        let eventType = null, eventOutcome = null, resiliencePenalty = 0;
-        if (year === 30) {
-          const loss = Math.round(30 * (1 - economyDiversity));
-          we -= loss;
-          eventType = "recession";
-          eventOutcome = loss ? "income_loss_from_low_economic_diversity" : "diversified_economy_absorbed_shock";
-          if (we < 50) resiliencePenalty += 5;
-        }
-        if (year === 50) {
-          const floodProtection = Math.min(1, (countBuildings("clinic") * 30 * getBuildingMasteryMultiplier("clinic")
-            + countBuildings("park") * 10) / metrics.pop);
-          const loss = Math.round(35 * (1 - floodProtection));
-          wb -= loss;
-          eventType = "flood";
-          eventOutcome = loss > 12 ? "insufficient_clinics_and_green_buffers" : "protective_infrastructure_reduced_damage";
-          if (wb < 50) resiliencePenalty += 10;
-        }
-        if (year === 70) {
-          eventType = "unrest";
-          if (ha < 55) {
-            ha -= 15; resiliencePenalty += 10;
-            eventOutcome = "unrest_after_low_happiness";
-          } else {
-            eventOutcome = "city_remained_calm";
-          }
-        }
-        wb = Math.max(0, wb); we = Math.max(0, we); ha = Math.max(0, ha);
-        const minimumIndex = Math.min(wb, we, ha);
-        resilience = Math.min(100, resilience + (minimumIndex >= 70 ? 6 : minimumIndex >= 50 ? -4 : minimumIndex >= 35 ? -15 : -30) - resiliencePenalty);
-        const weakest = [["wellbeing", wb], ["wealth", we], ["happiness", ha]].sort((a, b) => a[1] - b[1])[0];
-        if (resilience <= 0) { resilience = 0; collapseAt = year; }
-        timeline.push({ yr: year, wb, we, ha, R: resilience, pop: metrics.pop, eventType, eventOutcome, w: weakest, dead: collapseAt });
-      }
-      return timeline;
-    }
-
     function getSimulationEventDescription(state) {
       if (state.eventType === "recession") {
         return translate("recession") + translate(state.eventOutcome === "income_loss_from_low_economic_diversity" ? "recessionLow" : "recessionVaried");
@@ -867,31 +919,49 @@
       const last = TL[TL.length - 1], didCollapse = last.dead;
       const headline = didCollapse
         ? translate("collapseAt", { year: didCollapse })
-        : last.R >= 70 ? translate("flourishing") : translate("fragile");
+        : simulationSummary.outcome === "flourishing" ? translate("flourishing") : translate("fragile");
       const failedText = didCollapse ? translate("failedFirst", { index: translate(last.w[0]) }) : "";
       const adviceKey = { wellbeing: "adviceWellbeing", wealth: "adviceWealth", happiness: "adviceHappiness" }[last.w[0]];
-      const fixText = last.R < 70 ? translate("fix", { advice: translate(adviceKey) }) : "";
+      const fixText = simulationSummary.outcome !== "flourishing" ? translate("fix", { advice: translate(adviceKey) }) : "";
       getElementById("rs").innerHTML = `<p><b class="text-base text-slate-900">${escapeHTML(headline)}</b> ${escapeHTML(failedText)} ${escapeHTML(fixText)}</p><p class="mt-2 text-xs text-slate-500">${escapeHTML(translate("simulationAdvice"))}</p>`;
     }
 
-    function startCitySimulation() {
-      if (!countBuildings("home")) {
+    async function startCitySimulation() {
+      if (run) return;
+      if (!countResidences()) {
         trackEvent("simulation_blocked", { reason: "no_homes" });
         return setStatusMessage(translate("simulationBlocked"));
       }
-      simulationAttemptCount += 1;
-      analytics.setAttemptNo(simulationAttemptCount);
-      const citySnapshot = getCitySnapshot();
-      trackEvent("simulation_started", {
-        city_snapshot: citySnapshot,
-        energy_left: energy,
-        books_completed: Object.keys(done).length
-      });
-      TL = createSimulationTimeline();
       run = true;
       getElementById("language-select").disabled = true;
-      document.body.classList.add("run");
+      getElementById("building-category").disabled = true;
       getElementById("fin").disabled = true;
+      try {
+        const input = cityInput();
+        const [result, metrics] = await Promise.all([
+          postCity("/api/simulation/run", input), requestCityMetrics(input)
+        ]);
+        if (!Array.isArray(result.timeline) || !result.timeline.length || !result.summary) throw new Error("Simulation returned no results.");
+        TL = result.timeline;
+        simulationSummary = result.summary;
+        simulationAttemptCount += 1;
+        analytics.setAttemptNo(simulationAttemptCount);
+        trackEvent("simulation_started", {
+          city_snapshot: getCitySnapshot(metrics),
+          energy_left: energy,
+          books_completed: Object.keys(done).length,
+          rule_id: result.rule_id
+        });
+      } catch (error) {
+        console.error("Simulation failed:", error);
+        setStatusMessage(translate("contentLoadFailed", { error: error.message }));
+        run = false;
+        getElementById("language-select").disabled = false;
+        getElementById("building-category").disabled = false;
+        getElementById("fin").disabled = false;
+        return;
+      }
+      document.body.classList.add("run");
       getElementById("sm").hidden = false;
       getElementById("ttl").textContent = translate("cityOverCentury");
       getElementById("log").innerHTML = "";
@@ -926,15 +996,10 @@
       document.body.classList.remove("run");
       getElementById("fin").disabled = false;
       getElementById("language-select").disabled = false;
+      getElementById("building-category").disabled = false;
       renderSimulationLog();
       renderSimulationSummary();
-      const completedBooks = Object.keys(done);
-      const averageMastery = completedBooks.length
-        ? completedBooks.reduce((sum, key) => sum + done[key], 0) / (6 * completedBooks.length)
-        : 0;
-      const score = Math.round(((last.wb + last.we + last.ha) / 3 * .5 + last.R * .3 + averageMastery * 20)
-        * (didCollapse ? didCollapse / 100 : 1));
-      const outcome = didCollapse ? "collapsed" : last.R >= 70 ? "flourishing" : "fragile";
+      const { score, outcome } = simulationSummary;
       trackEvent("simulation_completed", {
         outcome,
         collapse_year: last.dead || null,
@@ -959,6 +1024,7 @@
       if (!cons || !DB || !UID) return;
       clearTimeout(saveTimer);
       saveTimer = setTimeout(() => DB.doc(`data/users/${UID}/save`).set({
+        catalogVersion: CATALOG_VERSION,
         consent: true,
         done,
         energy,
@@ -968,6 +1034,7 @@
     }
 
     function restorePlayerProgress(state) {
+      if (state.catalogVersion !== CATALOG_VERSION) return false;
       if (state.done) done = state.done;
       if (typeof state.energy === "number") energy = state.energy;
       if (state.map) map = Object.fromEntries(state.map.map(([x, y, type]) => [`${x},${y}`, type]));
@@ -980,6 +1047,7 @@
         });
       }
       Object.keys(done).forEach(key => visitedBooks.add(Number(key)));
+      return true;
     }
 
     function renderLeaderboard(documents) {
@@ -1034,8 +1102,12 @@
         const savedProgress = await DB.doc(`data/users/${UID}/save`).get();
         if (savedProgress.exists) {
           const state = savedProgress.data();
-          restorePlayerProgress(state);
-          cons = !!state.consent;
+          if (restorePlayerProgress(state)) {
+            cons = !!state.consent;
+          } else {
+            cons = false;
+            setStatusMessage(translate("legacyProgress"));
+          }
         }
         renderCityScene();
         getElementById("who").textContent = translate("hostSignIn", {
@@ -1157,6 +1229,23 @@
         });
 
         this.$languageSelect.on("change", () => this.handleLanguageChange());
+        $("#building-category").on("change", event => {
+          buildingCategory = event.currentTarget.value;
+          renderBuildingMenu();
+        });
+        $("#lesson-level").on("change", event => {
+          lessonLevel = event.currentTarget.value;
+          lessonPage = 0;
+          renderInterface();
+        });
+        $("#lesson-prev").on("click", () => {
+          lessonPage = Math.max(0, lessonPage - 1);
+          renderInterface();
+        });
+        $("#lesson-next").on("click", () => {
+          lessonPage += 1;
+          renderInterface();
+        });
       }
 
       trackSession() {
@@ -1211,6 +1300,15 @@
 
       async initialize() {
         try {
+          if (!window.EUDAPOLIS_AUTH_CONFIG) {
+            const configResponse = await fetch("/api/auth/config");
+            if (!configResponse.ok) throw new Error("Authentication configuration could not be loaded.");
+            GOOGLE_CONFIG = await configResponse.json();
+          }
+          const profileResponse = await fetch("/api/profile");
+          if (!profileResponse.ok) throw new Error("User profile could not be loaded.");
+          const profile = await profileResponse.json();
+          if (profile.authenticated) authenticatedGoogleUser = { name: profile.name };
           const languages = await localeService.loadAvailableLanguages();
           let savedLanguage = null;
           try {
