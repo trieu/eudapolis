@@ -35,6 +35,7 @@ edp_economics_data     1 <-- * edp_simulation_rules
 edp_demographics_data  1 <-- * edp_simulation_rules
 edp_user_profiles      1 <-- * edp_user_sessions
 edp_user_profiles      1 <-- * edp_simulation_runs
+edp_user_profiles      1 <-- * edp_game_state_archives
 edp_simulation_rules   1 <-- * edp_simulation_runs
 
 edp_buildings and edp_lessons have language-specific rows identified by
@@ -42,9 +43,9 @@ edp_buildings and edp_lessons have language-specific rows identified by
 ```
 
 The three rule-to-input foreign keys have the default PostgreSQL `NO ACTION`
-delete behavior. Deleting a profile cascades to its sessions and runs; deleting
-a rule referenced by a run is blocked. City progress and analytics are not
-associated with a profile in these tables.
+delete behavior. Deleting a profile cascades to its sessions, runs and archived
+game states; deleting a rule referenced by a run is blocked. Analytics remain
+separate from these tables.
 
 ## `edp_weather_data`
 
@@ -181,20 +182,31 @@ difficulty) from twelve themes and 30 scenarios per theme and difficulty.
 
 ## `edp_user_profiles`
 
-Anonymous and Google-authenticated profiles.
+Anonymous, Google-authenticated and local email/password profiles.
 
 | Column | PostgreSQL type | Constraints / default | Meaning |
 |---|---|---|---|
 | `id` | `varchar(36)` | PK, Python-generated UUID string | Application profile ID |
 | `google_sub` | `varchar(255)` | nullable, unique | Stable verified Google subject; multiple NULLs allowed |
 | `display_name` | `varchar(200)` | nullable | Google display name |
-| `email` | `varchar(320)` | nullable | Email only when Google marks it verified |
+| `email` | `varchar(320)` | nullable | Local registration email, or Google email when Google marks it verified |
+| `login_email` | `varchar(320)` | nullable, unique | Normalized local sign-in email; multiple NULLs allowed |
+| `password_hash` | `varchar(512)` | nullable | Salted Argon2 encoded hash; never returned by the API |
+| `game_state` | `json` | nullable | Most recent game snapshot for the profile |
+| `game_state_revision` | `integer` | Python default `0` | Optimistic concurrency version of the saved snapshot |
 | `created_at` | `timestamp with time zone` | Python default current UTC time | Profile creation |
 
 `GET /api/profile` creates an anonymous profile if no valid session exists.
-Login upgrades that profile or switches to an existing Google profile; it does
-not merge progress. Anonymous profiles and expired sessions are not
-automatically deleted.
+Registration upgrades that profile; login switches to the matched local or
+Google profile without merging. Google and local credentials are never
+automatically linked by email. Explicit linking verifies both identities and
+requires confirmation before transferring simulation history to the local
+profile. The merged Google profile and its sessions are removed. Anonymous
+profiles and expired sessions are not automatically deleted.
+
+The local account and game-state columns require a fresh development database (or an
+independently managed migration). `create_all()` does not alter an existing
+table. No automatic account-schema migration is included.
 
 ## `edp_user_sessions`
 
@@ -206,11 +218,47 @@ Opaque browser session records; no raw session token is stored in this table.
 | `profile_id` | `varchar(36)` | FK → `edp_user_profiles.id`, `ON DELETE CASCADE` | Associated profile |
 | `csrf_hash` | `varchar(64)` | nullable | SHA-256 digest of pending Google login CSRF token |
 | `expires_at` | `timestamp with time zone` | required | Expiry; checked when looking up a session |
+| `game_state` | `json` | nullable | Snapshot last written in or copied into this session |
+| `game_state_revision` | `integer` | Python default `0` | Profile snapshot revision at the last session update |
 
-Sessions expire seven days after creation. Successful Google login rotates the
-session token; logout deletes the current session. Expired rows are not
+Sessions expire seven days after creation. Successful login, registration and
+linking rotate the session token; CSRF-protected logout deletes the current
+session. Expired rows are not
 automatically purged. The database and logs require access controls and an
 appropriate retention policy.
+
+The profile is the canonical snapshot owner; a successful save mirrors the
+snapshot and revision into the current session. A new session receives the
+profile snapshot. Other concurrently active session rows can retain older
+copies, but reads use the canonical profile state. `PUT /api/game-state`
+locks the session and profile, checks the expected revision, and atomically
+increments and saves both; stale updates return HTTP 409.
+
+The versioned snapshot includes placements, lesson mastery, energy, notes,
+drafts, selected building and lesson, quiz progress, lesson navigation, map
+camera and the most recent owned run ID. It is client-provided and not a
+trusted anti-cheat record. Guest access ends with the session cookie; registered
+profiles retain their snapshot after logout. Signing into an account with an
+existing snapshot selects the account snapshot. If it has none, a guest city
+is copied without merging guest history.
+
+## `edp_game_state_archives`
+
+Private backups of saved cities from explicitly linked Google profiles when
+both accounts already have different snapshots. The local email account's city
+remains active; the other snapshot is preserved rather than silently discarded.
+
+| Column | PostgreSQL type | Constraints / default | Meaning |
+|---|---|---|---|
+| `id` | `varchar(36)` | PK, Python-generated UUID string | Archive ID |
+| `profile_id` | `varchar(36)` | FK → `edp_user_profiles.id`, `ON DELETE CASCADE`, indexed | Owner |
+| `source` | `varchar(30)` | required | Origin, currently `google-link` |
+| `state` | `json` | required | Archived game snapshot |
+| `created_at` | `timestamp with time zone` | Python default current UTC time | Archive time |
+
+`GET /api/game-state/archives` returns up to 100 backups belonging to the
+current session's profile. The profile dialog lets the user download backups;
+there is currently no in-app import. Archives are not automatically expired.
 
 ## `edp_simulation_runs`
 
@@ -241,9 +289,10 @@ before expiry. Signing in to an existing Google profile does not merge runs.
 
 PostgreSQL creates unique B-tree indexes for each primary key and unique
 constraint: input `name`; rule `(name, version)`; building and lesson
-`(key, language_code)`; and nullable `google_sub`. Separate B-tree indexes
+`(key, language_code)`; and nullable `google_sub` and `login_email`. Separate B-tree indexes
 also exist on `edp_buildings.key`, `edp_buildings.language_code`,
-`edp_lessons.key`, `edp_lessons.language_code`, `edp_lessons.difficulty`, and
+`edp_lessons.key`, `edp_lessons.language_code`, `edp_lessons.difficulty`,
+`edp_game_state_archives.profile_id`, and
 the run-history composite `(profile_id, created_at, id)`. Other foreign keys,
 JSON fields, `active`, and session expiry have no explicit indexes, and there are no
 database `CHECK` constraints for the business rules above other than lesson difficulty.

@@ -8,12 +8,15 @@ import subprocess
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event, select
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from backend.database import get_db
 from backend.catalog import DIFFICULTIES, SCENARIOS_PER_TOPIC, generate_lessons, load_catalog
+from backend.accounts import seed_dev_account, verify_password
 from backend.main import app
+from backend import main as app_module
 from backend.models import Base, Building, DemographicsData, EconomicsData, Lesson, SimulationRule, SimulationRun, UserProfile, WeatherData
 from backend.reset_dev_database import reset_database
 from backend.seed import seed_database
@@ -22,6 +25,7 @@ from backend.simulation import CityInput, CitySimulation
 
 @pytest.fixture
 def api():
+    app_module._auth_attempts.clear()
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
     factory = sessionmaker(bind=engine, expire_on_commit=False)
@@ -314,7 +318,8 @@ def test_anonymous_profile_and_google_login(api, monkeypatch):
     assert client.post("/api/auth/google", json={"credential": "test", "csrfToken": csrf}).status_code == 403
     with factory() as db:
         assert db.get(UserProfile, profile["id"]).google_sub == "google-user"
-    assert client.post("/api/auth/logout").status_code == 200
+    csrf = client.get("/api/auth/csrf").json()["csrfToken"]
+    assert client.post("/api/auth/logout", json={"csrfToken": csrf}).status_code == 200
     assert not client.get("/api/profile").json()["authenticated"]
 
 
@@ -378,9 +383,336 @@ def test_history_follows_google_profile_without_merging(api, monkeypatch):
     csrf = client.get("/api/auth/google/csrf").json()["csrfToken"]
     assert client.post("/api/auth/google", json={"credential": "test", "csrfToken": csrf}).status_code == 200
     assert client.get(f"/api/simulation/runs/{first}").status_code == 200
-    client.post("/api/auth/logout")
+    csrf = client.get("/api/auth/csrf").json()["csrfToken"]
+    assert client.post("/api/auth/logout", json={"csrfToken": csrf}).status_code == 200
     second = client.post("/api/simulation/run", json=payload).json()["run_id"]
     csrf = client.get("/api/auth/google/csrf").json()["csrfToken"]
     assert client.post("/api/auth/google", json={"credential": "test", "csrfToken": csrf}).status_code == 200
     assert client.get(f"/api/simulation/runs/{first}").status_code == 200
     assert client.get(f"/api/simulation/runs/{second}").status_code == 404
+
+
+def account_post(client, path, **body):
+    token = client.get("/api/auth/csrf").json()["csrfToken"]
+    return client.post(path, json={**body, "csrfToken": token})
+
+
+def sample_game_state():
+    return {
+        "schemaVersion": 1, "catalogVersion": "scenarios-v1",
+        "placements": [{"x": 1, "y": 0, "type": "home"}],
+        "mastery": {"jobs-easy-001": 3}, "energy": 7,
+        "notes": [{"lessonId": "jobs-easy-001", "x": "My note"}],
+        "drafts": {"jobs-easy-001": "unfinished note"},
+        "selectedBuilding": "home", "currentLesson": "jobs-easy-001",
+        "quiz": {"lessonId": "jobs-easy-001", "question": 0, "points": 3,
+                 "locked": True, "selectedOption": 0},
+        "quizResult": None, "lessonLevel": "easy", "lessonPage": 0,
+        "buildingCategory": "housing", "lastRunId": None,
+        "camera": None,
+        "previousSimulationScore": None, "cityChangesSinceRun": 0, "simulationAttemptCount": 0,
+    }
+
+
+def test_game_state_survives_reload_registration_logout_and_login(api):
+    client, factory = api
+    assert client.get("/api/game-state").status_code == 401
+    guest = client.get("/api/profile").json()
+    initial = client.get("/api/game-state").json()
+    assert initial["state"] is None and initial["revision"] == 0
+    state = sample_game_state()
+    saved = client.put("/api/game-state", json={"revision": 0, "state": state})
+    assert saved.status_code == 200 and saved.json()["revision"] == 1
+    assert client.get("/api/game-state").json()["state"] == state
+    with factory() as db:
+        from backend.models import UserSession
+        session = db.scalar(select(UserSession).where(UserSession.profile_id == guest["id"]))
+        assert session.game_state == state and session.game_state_revision == 1
+    assert account_post(client, "/api/auth/register", name="Alice", email="alice@example.com",
+                        password="valid-password-123").status_code == 200
+    assert client.get("/api/game-state").json()["state"] == state
+    assert account_post(client, "/api/auth/logout").status_code == 200
+    client.get("/api/profile")
+    assert client.get("/api/game-state").json()["state"] is None
+    assert account_post(client, "/api/auth/login", email="alice@example.com",
+                        password="valid-password-123").status_code == 200
+    assert client.get("/api/game-state").json()["state"] == state
+
+
+def test_game_state_conflicts_invalid_inputs_and_isolation(api):
+    client, _ = api
+    client.get("/api/profile")
+    state = sample_game_state()
+    assert client.put("/api/game-state", json={"revision": 0, "state": state}).status_code == 200
+    changed = {**state, "energy": 999}
+    assert client.put("/api/game-state", json={"revision": 0, "state": changed}).status_code == 409
+    assert client.get("/api/game-state").json()["state"]["energy"] == 7
+    invalid = {**state, "placements": [{"x": 5, "y": 0, "type": "home"}]}
+    assert client.put("/api/game-state", json={"revision": 1, "state": invalid}).status_code == 422
+    invalid = {**state, "mastery": {"unknown": 3}}
+    assert client.put("/api/game-state", json={"revision": 1, "state": invalid}).status_code == 422
+    invalid = {**state, "lastRunId": "not-owned"}
+    assert client.put("/api/game-state", json={"revision": 1, "state": invalid}).status_code == 422
+    invalid = {**state, "selectedBuilding": "school"}
+    assert client.put("/api/game-state", json={"revision": 1, "state": invalid}).status_code == 422
+    invalid = {**state, "camera": {"zoom": 1, "yaw": 0, "pitch": .86,
+                                  "targetX": 0, "targetZ": 0, "mode": "pan"}}
+    assert client.put("/api/game-state", json={"revision": 1, "state": invalid}).status_code == 422
+    invalid = {**state, "unknownProgressField": "do not discard"}
+    assert client.put("/api/game-state", json={"revision": 1, "state": invalid}).status_code == 422
+    client.cookies.clear()
+    client.get("/api/profile")
+    assert client.get("/api/game-state").json()["state"] is None
+
+
+def test_existing_account_state_wins_over_guest_on_login(api):
+    client, _ = api
+    assert account_post(client, "/api/auth/register", name="Alice", email="alice@example.com",
+                        password="valid-password-123").status_code == 200
+    original = sample_game_state()
+    assert client.put("/api/game-state", json={"revision": 0, "state": original}).status_code == 200
+    assert account_post(client, "/api/auth/logout").status_code == 200
+    client.get("/api/profile")
+    guest_state = {**original, "energy": 100}
+    assert client.put("/api/game-state", json={"revision": 0, "state": guest_state}).status_code == 200
+    assert account_post(client, "/api/auth/login", email="alice@example.com",
+                        password="valid-password-123").status_code == 200
+    assert client.get("/api/game-state").json()["state"]["energy"] == 7
+
+
+def test_guest_progress_copies_to_empty_account_without_deleting_guest(api):
+    client, factory = api
+    assert account_post(client, "/api/auth/register", name="Alice", email="alice@example.com",
+                        password="valid-password-123").status_code == 200
+    assert account_post(client, "/api/auth/logout").status_code == 200
+    guest = client.get("/api/profile").json()["id"]
+    state = sample_game_state()
+    run = client.post("/api/simulation/run", json={"placements": [{"x": 1, "y": 0, "type": "home"}]}).json()
+    state["lastRunId"] = run["run_id"]
+    assert client.put("/api/game-state", json={"revision": 0, "state": state}).status_code == 200
+    assert account_post(client, "/api/auth/login", email="alice@example.com",
+                        password="valid-password-123").status_code == 200
+    adopted = client.get("/api/game-state").json()["state"]
+    assert adopted["energy"] == state["energy"] and adopted["lastRunId"] is None
+    with factory() as db:
+        assert db.get(UserProfile, guest).game_state == state
+
+
+def test_link_preserves_other_saved_city_in_private_archive(api, monkeypatch):
+    client, _ = api
+    monkeypatch.setattr("backend.main.GOOGLE_CLIENT_ID", "test-client")
+    monkeypatch.setattr("backend.main.id_token.verify_oauth2_token", lambda *args: {
+        "sub": "google-user", "iss": "https://accounts.google.com", "name": "Google Name",
+    })
+    assert account_post(client, "/api/auth/google", credential="valid").status_code == 200
+    google_state = sample_game_state()
+    assert client.put("/api/game-state", json={"revision": 0, "state": google_state}).status_code == 200
+    assert account_post(client, "/api/auth/logout").status_code == 200
+    assert account_post(client, "/api/auth/register", name="Local", email="alice@example.com",
+                        password="valid-password-123").status_code == 200
+    local_state = {**google_state, "energy": 33}
+    assert client.put("/api/game-state", json={"revision": 0, "state": local_state}).status_code == 200
+    assert account_post(client, "/api/auth/link/google", credential="valid", confirmMerge=True).status_code == 200
+    assert client.get("/api/game-state").json()["state"]["energy"] == 33
+    archives = client.get("/api/game-state/archives").json()["items"]
+    assert len(archives) == 1 and archives[0]["state"] == google_state
+    assert account_post(client, "/api/auth/logout").status_code == 200
+    assert client.get("/api/game-state/archives").status_code == 401
+
+
+def test_local_registration_login_csrf_and_session_rotation(api):
+    client, factory = api
+    old_profile = client.get("/api/profile").json()
+    payload = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
+    run_id = client.post("/api/simulation/run", json=payload).json()["run_id"]
+    assert client.get("/api/leaderboard").status_code == 403
+    assert client.post("/api/auth/register", json={"email": "alice@example.com", "password": "valid-password-123",
+                                                  "name": "Alice", "csrfToken": "invalid"}).status_code == 403
+    result = account_post(client, "/api/auth/register", name="Alice", email="Alice@Example.com",
+                          password="valid-password-123")
+    assert result.status_code == 200
+    assert result.json()["id"] == old_profile["id"]
+    assert result.json()["local_email"] == "alice@example.com"
+    assert client.get(f"/api/simulation/runs/{run_id}").status_code == 200
+    with factory() as db:
+        user = db.get(UserProfile, old_profile["id"])
+        assert user.password_hash.startswith("$argon2")
+        assert "valid-password-123" not in user.password_hash
+    assert client.post("/api/auth/logout", json={"csrfToken": "bad"}).status_code == 403
+    assert account_post(client, "/api/auth/logout").status_code == 200
+    assert account_post(client, "/api/auth/login", email="alice@example.com", password="wrong-password").status_code == 401
+    login = account_post(client, "/api/auth/login", email="ALICE@example.com", password="valid-password-123")
+    assert login.status_code == 200
+    assert login.json()["id"] == old_profile["id"]
+    assert client.get(f"/api/simulation/runs/{run_id}").status_code == 200
+
+
+def test_registration_validation_duplicates_and_guest_leaderboard(api):
+    client, _ = api
+    assert client.get("/api/leaderboard").status_code == 401
+    assert account_post(client, "/api/auth/register", name="A", email="not-an-email",
+                        password="valid-password-123").status_code == 422
+    assert account_post(client, "/api/auth/register", name="A", email="a@example.com",
+                        password="short").status_code == 422
+    assert account_post(client, "/api/auth/register", name="A", email="a@example.com",
+                        password="valid-password-123").status_code == 200
+    assert account_post(client, "/api/auth/logout").status_code == 200
+    assert account_post(client, "/api/auth/register", name="Other", email="A@example.com",
+                        password="valid-password-123").status_code == 409
+    assert client.get("/api/leaderboard").status_code == 403
+
+
+def test_leaderboard_best_scores_only_visible_to_registered_users(api):
+    client, factory = api
+    payload = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
+    assert account_post(client, "/api/auth/register", name="Alice", email="alice@example.com",
+                        password="valid-password-123").status_code == 200
+    alice = client.get("/api/profile").json()["id"]
+    first = client.post("/api/simulation/run", json=payload).json()["run_id"]
+    second = client.post("/api/simulation/run", json=payload).json()["run_id"]
+    with factory() as db:
+        for rid, score in ((first, 12), (second, 37)):
+            run = db.get(SimulationRun, rid)
+            run.result = {**run.result, "summary": {**run.result["summary"], "score": score}}
+        db.commit()
+    board = client.get("/api/leaderboard")
+    assert board.status_code == 200
+    assert board.json()["players"] == [{"name": "Alice", "score": 37, "is_you": True}]
+    assert board.json()["total_profiles"] == 1
+    assert client.get("/api/profile").json()["best_score"] == 37
+    assert client.get("/api/profile").json()["run_count"] == 2
+    with factory() as db:
+        assert db.get(UserProfile, alice).login_email == "alice@example.com"
+    assert account_post(client, "/api/auth/logout").status_code == 200
+    assert client.get("/api/leaderboard").status_code == 401
+
+
+def test_leaderboard_pagination_excludes_guests_and_private_data(api):
+    client, factory = api
+    assert account_post(client, "/api/auth/register", name="Viewer", email="viewer@example.com",
+                        password="valid-password-123").status_code == 200
+    with factory() as db:
+        rule = db.scalar(select(SimulationRule))
+        for index in range(12):
+            user = UserProfile(display_name=f"Player {index}", login_email=f"user{index}@example.com",
+                               password_hash="opaque-hash", email=f"user{index}@example.com")
+            db.add(user)
+            db.flush()
+            db.add(SimulationRun(profile_id=user.id, rule_id=rule.id, rule_version=rule.version,
+                                 city_input={}, result={"summary": {"score": index}}))
+        guest = UserProfile()
+        db.add(guest)
+        db.flush()
+        db.add(SimulationRun(profile_id=guest.id, rule_id=rule.id, rule_version=rule.version,
+                             city_input={}, result={"summary": {"score": 999}}))
+        db.commit()
+    first = client.get("/api/leaderboard?page=1").json()
+    second = client.get("/api/leaderboard?page=2").json()
+    assert first["total_profiles"] == 13 and first["total_ranked"] == 12
+    assert [row["score"] for row in first["players"]] == list(range(11, 1, -1))
+    assert [row["score"] for row in second["players"]] == [1, 0]
+    assert all(set(row) == {"name", "score", "is_you"} for row in first["players"] + second["players"])
+
+
+def test_explicit_google_link_merges_histories(api, monkeypatch):
+    client, _ = api
+    monkeypatch.setattr("backend.main.GOOGLE_CLIENT_ID", "test-client")
+    monkeypatch.setattr("backend.main.id_token.verify_oauth2_token", lambda *args: {
+        "sub": "google-user", "iss": "https://accounts.google.com", "name": "Google Name",
+    })
+    payload = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
+    google_run = client.post("/api/simulation/run", json=payload).json()["run_id"]
+    assert account_post(client, "/api/auth/google", credential="valid").status_code == 200
+    assert account_post(client, "/api/auth/logout").status_code == 200
+    assert account_post(client, "/api/auth/register", name="Local", email="alice@example.com",
+                        password="valid-password-123").status_code == 200
+    local_run = client.post("/api/simulation/run", json=payload).json()["run_id"]
+    assert account_post(client, "/api/auth/link/google", credential="valid", confirmMerge=False).status_code == 409
+    result = account_post(client, "/api/auth/link/google", credential="valid", confirmMerge=True)
+    assert result.status_code == 200
+    assert result.json()["google_linked"] and result.json()["local_linked"]
+    assert client.get(f"/api/simulation/runs/{google_run}").status_code == 200
+    assert client.get(f"/api/simulation/runs/{local_run}").status_code == 200
+    assert client.get("/api/profile").json()["run_count"] == 2
+
+
+def test_google_account_link_to_local_requires_password_and_confirmation(api, monkeypatch):
+    client, _ = api
+    monkeypatch.setattr("backend.main.GOOGLE_CLIENT_ID", "test-client")
+    monkeypatch.setattr("backend.main.id_token.verify_oauth2_token", lambda *args: {
+        "sub": "google-user", "iss": "https://accounts.google.com", "name": "Google Name",
+    })
+    assert account_post(client, "/api/auth/register", name="Local", email="alice@example.com",
+                        password="valid-password-123").status_code == 200
+    assert account_post(client, "/api/auth/logout").status_code == 200
+    assert account_post(client, "/api/auth/google", credential="valid").status_code == 200
+    assert account_post(client, "/api/auth/link/local", email="alice@example.com", password="wrong",
+                        confirmMerge=True).status_code == 401
+    assert account_post(client, "/api/auth/link/local", email="alice@example.com",
+                        password="valid-password-123", confirmMerge=False).status_code == 409
+    result = account_post(client, "/api/auth/link/local", email="alice@example.com",
+                          password="valid-password-123", confirmMerge=True)
+    assert result.status_code == 200
+    assert result.json()["google_linked"] and result.json()["local_linked"]
+
+
+def test_google_sign_in_never_implicitly_links_email_account(api, monkeypatch):
+    client, _ = api
+    monkeypatch.setattr("backend.main.GOOGLE_CLIENT_ID", "test-client")
+    monkeypatch.setattr("backend.main.id_token.verify_oauth2_token", lambda *args: {
+        "sub": "google-user", "iss": "https://accounts.google.com", "name": "Google Name",
+        "email": "alice@example.com", "email_verified": True,
+    })
+    local = account_post(client, "/api/auth/register", name="Local", email="alice@example.com",
+                         password="valid-password-123").json()
+    google = account_post(client, "/api/auth/google", credential="valid")
+    assert google.status_code == 200
+    assert google.json()["user"]["id"] != local["id"]
+    profile = client.get("/api/profile").json()
+    assert profile["google_linked"] and not profile["local_linked"]
+
+
+def test_google_identity_cannot_be_taken_from_another_linked_local_account(api, monkeypatch):
+    client, _ = api
+    monkeypatch.setattr("backend.main.GOOGLE_CLIENT_ID", "test-client")
+    monkeypatch.setattr("backend.main.id_token.verify_oauth2_token", lambda *args: {
+        "sub": "google-user", "iss": "https://accounts.google.com", "name": "Google Name",
+    })
+    alice = account_post(client, "/api/auth/register", name="Alice", email="alice@example.com",
+                         password="valid-password-123").json()["id"]
+    assert account_post(client, "/api/auth/link/google", credential="valid", confirmMerge=True).status_code == 200
+    assert account_post(client, "/api/auth/logout").status_code == 200
+    bob = account_post(client, "/api/auth/register", name="Bob", email="bob@example.com",
+                       password="valid-password-456").json()["id"]
+    assert account_post(client, "/api/auth/link/google", credential="valid", confirmMerge=True).status_code == 409
+    assert client.get("/api/profile").json()["id"] == bob
+    assert account_post(client, "/api/auth/logout").status_code == 200
+    assert account_post(client, "/api/auth/google", credential="valid").json()["user"]["id"] == alice
+
+
+def test_login_rate_limit_and_invalid_csrf(api):
+    client, _ = api
+    assert client.post("/api/auth/login", json={"email": "a@example.com", "password": "wrong",
+                                                "csrfToken": "bad"}).status_code == 403
+    for _ in range(19):
+        assert account_post(client, "/api/auth/login", email="a@example.com", password="wrong").status_code == 401
+    assert account_post(client, "/api/auth/login", email="a@example.com", password="wrong").status_code == 429
+
+
+def test_optional_dev_account_is_created_once_and_never_resets_password(api, monkeypatch):
+    _, factory = api
+    monkeypatch.setenv("DEV_ACCOUNT_EMAIL", "developer@example.com")
+    monkeypatch.setenv("DEV_ACCOUNT_PASSWORD", "public-dev-password-2026")
+    monkeypatch.setenv("DEV_ACCOUNT_NAME", "Development Player")
+    monkeypatch.setenv("COOKIE_SECURE", "false")
+    local_url = make_url("postgresql+psycopg://user:pass@127.0.0.1:5601/game")
+    with factory() as db:
+        seed_dev_account(db, local_url)
+        user = db.scalar(select(UserProfile).where(UserProfile.login_email == "developer@example.com"))
+        assert user and verify_password("public-dev-password-2026", user.password_hash)
+        monkeypatch.setenv("DEV_ACCOUNT_PASSWORD", "different-dev-password-2026")
+        seed_dev_account(db, local_url)
+        assert verify_password("public-dev-password-2026", user.password_hash)
+        assert not verify_password("different-dev-password-2026", user.password_hash)
+        with pytest.raises(RuntimeError, match="local database"):
+            seed_dev_account(db, make_url("postgresql+psycopg://user:pass@remote.example:5432/game"))

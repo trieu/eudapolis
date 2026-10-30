@@ -92,6 +92,10 @@ class UserProfile(Base):
     google_sub: Mapped[str | None] = mapped_column(String(255), unique=True, nullable=True)
     display_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
     email: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    login_email: Mapped[str | None] = mapped_column(String(320), unique=True, nullable=True)
+    password_hash: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    game_state: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    game_state_revision: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
@@ -101,6 +105,8 @@ class UserSession(Base):
     profile_id: Mapped[str] = mapped_column(ForeignKey("edp_user_profiles.id", ondelete="CASCADE"))
     csrf_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    game_state: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    game_state_revision: Mapped[int] = mapped_column(Integer, default=0)
 
 
 class SimulationRun(Base):
@@ -113,4 +119,14 @@ class SimulationRun(Base):
     rule_version: Mapped[int] = mapped_column(Integer)
     city_input: Mapped[dict] = mapped_column(JSON)
     result: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class GameStateArchive(Base):
+    __tablename__ = "edp_game_state_archives"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    profile_id: Mapped[str] = mapped_column(ForeignKey("edp_user_profiles.id", ondelete="CASCADE"), index=True)
+    source: Mapped[str] = mapped_column(String(30))
+    state: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

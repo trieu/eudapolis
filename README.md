@@ -32,8 +32,9 @@ Review `.env`, then start both services:
 
 The script works from any directory, checks prerequisites, starts PostgreSQL
 with Compose, waits for its health check, and runs Uvicorn in the foreground
-with backend auto-reload. Open <http://127.0.0.1:3000> and
-<http://127.0.0.1:3000/docs>. `PORT` changes the API port. Ctrl+C stops the
+with backend auto-reload. With the example `.env`, open
+<http://127.0.0.1:8686> and <http://127.0.0.1:8686/docs>. `PORT` changes the
+API port. Ctrl+C stops the
 API; PostgreSQL keeps running. Stop the database separately when finished:
 
 ```sh
@@ -81,7 +82,10 @@ the old host save, so retain a separate backup if needed.
 | `POSTGRES_PASSWORD` | `eudapolis-dev-only` | Initial Compose database password |
 | `GOOGLE_CLIENT_ID` | empty | Optional Google OAuth Web client ID |
 | `COOKIE_SECURE` | `false` | Set to `true` for HTTPS |
-| `PORT` | `3000` | Local API port used by `dev_start.sh` |
+| `PORT` | `8686` in `.env.example` (`3000` if unset) | Local API port used by `dev_start.sh` |
+| `DEV_ACCOUNT_EMAIL` | sample email in `.env.example` | Optional local development account email |
+| `DEV_ACCOUNT_PASSWORD` | public example in `.env.example` | Optional development account password |
+| `DEV_ACCOUNT_NAME` | `Development player` | Development account display name |
 
 PostgreSQL 18 binds to `127.0.0.1:5601` and stores its files in the Compose
 volume `eudapolis_postgres` under `/var/lib/postgresql`. The default credentials
@@ -97,6 +101,11 @@ It does not overwrite existing rows. This bootstrap is intended for a fresh
 database, not schema migration: use a migration tool and a controlled deployment
 process before changing a populated production schema or running multiple
 startup workers. Back up the database before schema or data changes.
+The email-account and game-progress features add columns to
+`edp_user_profiles` and `edp_user_sessions`. `create_all()` does not add
+them to existing tables.
+For this development project, back up any needed data and use the explicit
+`./dev_start.sh reset -y` command below to rebuild the database.
 The [database schema reference](docs/database_schema.md) documents the actual
 tables, JSON contracts, foreign keys, defaults and operational limitations.
 
@@ -138,10 +147,26 @@ Interactive API documentation is at `/docs`.
   may be placed on river cells, and buildings must be unlocked by the submitted
   mastery scores. The simulation requires at least one residential building. Mastery is
   currently submitted by the browser and is not independently verified; energy
-  and progress persistence remain client/optional host-bridge features.
+  and gameplay are client-controlled.
 - `GET /api/profile` creates or retrieves a server-side anonymous profile.
-  Google login upgrades the anonymous profile, or associates the session with
-  an existing Google profile. It does not merge game progress between profiles.
+  It returns account details, connected providers and simulation statistics
+  for the current session, never the password hash.
+- `GET /api/auth/csrf` issues a one-use session-bound token. Send it as
+  `csrfToken` with `POST /api/auth/register`, `/api/auth/login`,
+  `/api/auth/google`, `/api/auth/link/google`, `/api/auth/link/local`, and
+  `/api/auth/logout`. Register accepts `name`, `email` and `password`; login
+  accepts `email` and `password`. Google authentication accepts a verified ID
+  credential. Registration upgrades the current guest profile; logging in to
+  an existing account switches to it without merging the guest profile.
+- `GET /api/leaderboard?page=1` requires an authenticated Google or email
+  account and returns registered profile count plus ranked players' display
+  names and **best** saved simulation score, 10 per page. Guests can play but
+  cannot view the leaderboard. Registered users' names and best scores are
+  visible to other signed-in users; email addresses are not included.
+- `GET /api/game-state` returns the current profile's saved state and revision.
+  `PUT /api/game-state` saves a validated state with its expected revision; a
+  stale revision returns `409` rather than overwriting another tab's changes.
+  `GET /api/game-state/archives` returns private backups from account links.
 - `GET /api/simulation/runs?page=1` returns the current profile's run summaries,
   newest first, 10 per page. `GET /api/simulation/runs/{id}` returns the saved
   input and full result for one run owned by that profile. Both endpoints
@@ -159,6 +184,34 @@ the current anonymous runs. Logout ends the current session. No automatic
 retention or deletion process is currently implemented; establish one and
 disclose it before production use.
 
+### Game progress
+
+The app automatically saves the current city layout, energy, lesson mastery,
+notes and unfinished note drafts, selected lesson/building, in-progress quiz,
+camera, and the most recent simulation reference. State is mirrored on the
+current `edp_user_sessions` row and stored on the profile. A guest can reload
+in the same session; guest access is lost if the session cookie expires or is
+cleared. A registered player can sign back in and resume across sessions and
+devices. If an account already has saved progress, its city wins over the
+current guest city when signing in; the guest profile is not overwritten.
+If the account has no saved state, the guest city is copied to it, but the
+guest's simulation history is not merged.
+
+The save indicator reports loading, saving, failures and conflicts. A pending
+recovery copy is stored in browser local storage for the current tab and
+profile; it can include notes and drafts, so use care on shared devices. If
+another tab has changed the server state, saving pauses instead of overwriting
+it. Download the unsaved copy or explicitly choose the saved version. Network
+errors can be retried. Browser storage may be unavailable or cleared, so keep
+the page open until the indicator confirms saving. `lastRunId` points to an
+owned simulation result; history and state have no automatic retention policy.
+
+If explicitly linking Google and email accounts with different saved cities,
+the email account's city remains active and the Google city's state is kept in
+`edp_game_state_archives`. Download the backup from the profile dialog or
+retrieve it from the private archives API. There is currently no in-app import
+of these JSON backups. Simulation histories are merged as described below.
+
 `data/locales/*.json` contains only language metadata and UI text. The
 [`data/seed/catalog.json`](data/seed/catalog.json) supplies 51 modern-city
 building types and 12 bilingual scenario themes. The generator produces
@@ -166,7 +219,8 @@ building types and 12 bilingual scenario themes. The generator produces
 Vietnamese: 360 easy, 360 medium and 360 hard. They are illustrative
 template-generated capacity-planning exercises, not 1,080 independently authored
 or real-world-validated curricula. Each has two scored questions, explanatory
-feedback and stable IDs. Players may choose any difficulty and page through
+feedback and stable IDs. Notes are optional; players can start a lesson's test
+directly and still have one completed attempt per lesson. Players may choose any difficulty and page through
 the library, with up to 10 lessons per page. The build menu groups buildings
 by type; choose a category to view its buildings and the remove tool.
 Initial building unlocks correspond to the first twelve easy
@@ -254,9 +308,45 @@ appropriate database credentials, backups, privacy/retention policies and
 security monitoring before production. Login does not transfer the optional
 host application's separate progress data.
 
+### Email sign-in and account linking
+
+Email/password registration is **development/UAT only**: email ownership is
+not verified, and password reset is not implemented. Passwords must contain
+12–256 characters and are stored as salted Argon2 hashes, never plaintext.
+Email addresses are normalized for local sign-in and unique in `login_email`.
+Sessions use opaque cookies and are rotated after login and registration.
+Sign-in, registration, linking and logout use single-use CSRF tokens.
+
+The sample `.env.example` defines an optional default development account.
+When both `DEV_ACCOUNT_EMAIL` and `DEV_ACCOUNT_PASSWORD` are set, startup
+creates that account if its login email does not exist; it does not overwrite
+existing credentials. The example password is public and **must never be used
+outside local development**. To disable the default account, leave both fields
+empty. The bootstrap rejects a non-local database host or `COOKIE_SECURE=true`
+when these variables are set. Change both the sample email and password before
+using the account, and never commit real passwords.
+
+Google and email accounts are never linked automatically by matching email.
+From the profile dialog, a signed-in email user can explicitly verify Google
+and link it; a signed-in Google user can verify an existing email account's
+password to link it. Linking requires the user to confirm merging profiles.
+Their saved simulation runs move to the email profile, and sessions on the
+merged Google profile are revoked. Other account types already linked to a
+different identity are rejected. Logging into a separate existing account
+does not merge the current guest's history.
+
+Authentication attempts are limited per client address in each API process
+(20 requests per five minutes). This is a local-development safeguard only:
+it is not shared across workers or hosts and does not trust forwarded IP
+headers. Production requires a distributed, proxy-aware rate limiter, proper
+email verification and recovery, abuse controls, TLS and a reviewed account
+security design. Scores currently depend on client-submitted mastery and are
+not suitable for a trusted competitive leaderboard.
+
 Analytics remain browser-console events unless the optional consent-gated host
 bridge is available. The browser stores an anonymous analytics ID and language
-preference locally.
+preference locally. The PostgreSQL leaderboard uses saved simulations and no
+longer reads or writes the optional host leaderboard.
 
 ## Production deployment
 

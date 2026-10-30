@@ -3,6 +3,9 @@ import json
 import os
 import re
 import secrets
+import threading
+import time
+from collections import OrderedDict
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -13,19 +16,53 @@ from google.auth.exceptions import GoogleAuthError
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import Integer, cast, delete, func, or_, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from backend.database import SessionLocal, engine, get_db
-from backend.models import Base, Building, Lesson, SimulationRun, UserProfile, UserSession
+from backend.accounts import check_password, hasher, normalize_email, seed_dev_account, verify_password
+from backend.game_state import GameStateUpdate
+from backend.models import Base, Building, GameStateArchive, Lesson, SimulationRun, UserProfile, UserSession
 from backend.seed import seed_database
-from backend.simulation import CityInput, CitySimulation
+from backend.simulation import RIVER, CityInput, CitySimulation
 
 ROOT = Path(__file__).resolve().parent.parent
 LOCALES = ROOT / "data" / "locales"
 COOKIE_NAME = "eudapolis_session"
 COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
+_auth_attempts = OrderedDict()
+_auth_lock = threading.Lock()
+
+
+def throttle_auth(request: Request):
+    client = request.client.host if request.client else "unknown"
+    key = digest(client)
+    now = time.monotonic()
+    with _auth_lock:
+        for item, attempts in list(_auth_attempts.items()):
+            if not attempts or now - attempts[-1] >= 300:
+                del _auth_attempts[item]
+        attempts = [stamp for stamp in _auth_attempts.get(key, []) if now - stamp < 300]
+        if len(attempts) >= 20:
+            raise HTTPException(429, "Too many authentication attempts; try again later",
+                                headers={"Retry-After": "300"})
+        attempts.append(now)
+        _auth_attempts[key] = attempts
+        _auth_attempts.move_to_end(key)
+        if len(_auth_attempts) > 10000:
+            _auth_attempts.popitem(last=False)
+
+
+def is_registered(user: UserProfile):
+    return bool(user.google_sub or user.login_email)
+
+
+def profile_data(user: UserProfile):
+    return {"id": user.id, "authenticated": is_registered(user), "name": user.display_name,
+            "email": user.email, "local_email": user.login_email, "google_linked": bool(user.google_sub),
+            "local_linked": bool(user.login_email), "created_at": utc_timestamp(user.created_at)}
 
 
 @asynccontextmanager
@@ -33,6 +70,7 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(engine)
     with SessionLocal() as db:
         seed_database(db)
+        seed_dev_account(db, engine.url)
     yield
 
 
@@ -47,26 +85,29 @@ def utc_timestamp(value: datetime) -> datetime:
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
 
 
-def current_session(request: Request, db: Session):
+def current_session(request: Request, db: Session, *, for_update: bool = False):
     token = request.cookies.get(COOKIE_NAME)
     if not token:
         return None
-    return db.scalar(select(UserSession).where(
+    query = select(UserSession).where(
         UserSession.token_hash == digest(token), UserSession.expires_at > datetime.now(timezone.utc)
-    ))
+    )
+    return db.scalar(query.with_for_update() if for_update else query)
 
 
 def create_session(response: Response, db: Session, profile: UserProfile):
     token = secrets.token_urlsafe(32)
     session = UserSession(token_hash=digest(token), profile_id=profile.id,
-                          expires_at=datetime.now(timezone.utc) + timedelta(days=7))
+                          expires_at=datetime.now(timezone.utc) + timedelta(days=7),
+                          game_state=profile.game_state,
+                          game_state_revision=profile.game_state_revision or 0)
     db.add(session)
     response.set_cookie(COOKIE_NAME, token, max_age=604800, httponly=True, secure=COOKIE_SECURE, samesite="lax")
     return session
 
 
 def ensure_session(request: Request, response: Response, db: Session):
-    session = current_session(request, db)
+    session = current_session(request, db, for_update=True)
     if session:
         return session
     profile = UserProfile()
@@ -133,6 +174,100 @@ def require_session(request: Request, db: Session):
     return session
 
 
+@app.get("/api/game-state")
+def read_game_state(request: Request, response: Response, db: Session = Depends(get_db)):
+    session = require_session(request, db)
+    user = db.get(UserProfile, session.profile_id)
+    if user is None:
+        raise HTTPException(500, "Session profile is missing")
+    response.headers["Cache-Control"] = "no-store"
+    return {"profile_id": user.id, "revision": user.game_state_revision, "state": user.game_state}
+
+
+@app.put("/api/game-state")
+def save_game_state(body: GameStateUpdate, request: Request, response: Response, db: Session = Depends(get_db)):
+    session = current_session(request, db, for_update=True)
+    if session is None:
+        raise HTTPException(401, "A valid profile session is required")
+    user = db.get(UserProfile, session.profile_id, with_for_update=True)
+    if user is None:
+        raise HTTPException(500, "Session profile is missing")
+    if user.game_state_revision != body.revision:
+        raise HTTPException(409, "Game progress changed in another session")
+    data = body.state.model_dump()
+    buildings = {item.key: item for item in db.scalars(select(Building).where(Building.language_code == "en"))}
+    lesson_ids = set(data["mastery"]) | set(data["drafts"]) | {note["lessonId"] for note in data["notes"]}
+    if data["currentLesson"]:
+        lesson_ids.add(data["currentLesson"])
+    if data["quiz"]:
+        lesson_ids.add(data["quiz"]["lessonId"])
+    if data["quizResult"]:
+        lesson_ids.add(data["quizResult"]["lessonId"])
+    used_buildings = {item["type"] for item in data["placements"]}
+    if data["selectedBuilding"] != "erase":
+        used_buildings.add(data["selectedBuilding"])
+    if not used_buildings.issubset(buildings):
+        raise HTTPException(422, "Game state references an unknown building")
+    unlock_orders = {buildings[key].metadata_json["unlockLesson"] for key in used_buildings}
+    lessons = {item.key: item for item in db.scalars(select(Lesson).where(
+        Lesson.language_code == "en", or_(Lesson.key.in_(lesson_ids), Lesson.sort_order.in_(unlock_orders))
+    ))}
+    if not lesson_ids.issubset(lessons):
+        raise HTTPException(422, "Game state references an unknown lesson")
+    if data["selectedBuilding"] != "erase" and data["selectedBuilding"] not in buildings:
+        raise HTTPException(422, "Game state references an unknown building")
+    lessons_by_order = {item.sort_order: item.key for item in lessons.values()}
+
+    def building_unlocked(key):
+        lesson_order = buildings[key].metadata_json["unlockLesson"]
+        if lesson_order < 0:
+            return True
+        lesson_key = lessons_by_order.get(lesson_order)
+        return lesson_key is not None and data["mastery"].get(lesson_key, -1) >= 3
+
+    if data["selectedBuilding"] != "erase" and not building_unlocked(data["selectedBuilding"]):
+        raise HTTPException(422, "Selected building is locked")
+    occupied = set()
+    for item in data["placements"]:
+        point = (item["x"], item["y"])
+        if (point in occupied or item["type"] not in buildings or
+                ((item["x"] == RIVER[item["y"]]) != (item["type"] == "bridge"))):
+            raise HTTPException(422, "Invalid building placement in game state")
+        if not building_unlocked(item["type"]):
+            raise HTTPException(422, "Game state contains a locked building")
+        occupied.add(point)
+    if data["quiz"]:
+        quiz = data["quiz"]
+        questions = lessons[quiz["lessonId"]].metadata_json["questions"]
+        if quiz["question"] >= len(questions) or (quiz["locked"] and (
+            quiz["selectedOption"] is None or quiz["selectedOption"] >= len(questions[quiz["question"]]["options"])
+        )):
+            raise HTTPException(422, "Invalid quiz state")
+    if data["quizResult"] and any(key not in buildings for key in data["quizResult"]["unlockedBuildings"]):
+        raise HTTPException(422, "Invalid unlocked building")
+    if data["lastRunId"] and not db.scalar(select(SimulationRun.id).where(
+        SimulationRun.id == data["lastRunId"], SimulationRun.profile_id == user.id
+    )):
+        raise HTTPException(422, "Simulation run does not belong to this profile")
+    user.game_state = data
+    user.game_state_revision += 1
+    session.game_state = data
+    session.game_state_revision = user.game_state_revision
+    db.commit()
+    response.headers["Cache-Control"] = "no-store"
+    return {"profile_id": user.id, "revision": user.game_state_revision}
+
+
+@app.get("/api/game-state/archives")
+def game_state_archives(request: Request, response: Response, db: Session = Depends(get_db)):
+    session = require_session(request, db)
+    archives = db.scalars(select(GameStateArchive).where(GameStateArchive.profile_id == session.profile_id)
+                          .order_by(GameStateArchive.created_at.desc(), GameStateArchive.id.desc()).limit(100)).all()
+    response.headers["Cache-Control"] = "no-store"
+    return {"items": [{"id": item.id, "source": item.source, "state": item.state,
+                       "created_at": utc_timestamp(item.created_at)} for item in archives]}
+
+
 @app.get("/api/simulation/runs")
 def simulation_runs(request: Request, response: Response, page: int = Query(default=1, ge=1, le=1000000),
                     db: Session = Depends(get_db)):
@@ -173,10 +308,16 @@ def profile(request: Request, response: Response, db: Session = Depends(get_db))
     user = db.get(UserProfile, session.profile_id)
     if user is None:
         raise HTTPException(500, "Session profile is missing")
+    run_count, best = db.execute(select(
+        func.count(SimulationRun.id),
+        func.max(cast(SimulationRun.result["summary"]["score"].as_integer(), Integer))
+    ).where(SimulationRun.profile_id == user.id)).one()
     db.commit()
-    return {"id": user.id, "authenticated": bool(user.google_sub), "name": user.display_name}
+    response.headers["Cache-Control"] = "no-store"
+    return {**profile_data(user), "run_count": run_count, "best_score": best}
 
 
+@app.get("/api/auth/csrf")
 @app.get("/api/auth/google/csrf")
 def csrf(request: Request, response: Response, db: Session = Depends(get_db)):
     session = ensure_session(request, response, db)
@@ -187,50 +328,264 @@ def csrf(request: Request, response: Response, db: Session = Depends(get_db)):
     return {"csrfToken": token}
 
 
+def consume_csrf(request: Request, db: Session, token: str):
+    session = current_session(request, db, for_update=True)
+    if not session or not session.csrf_hash or not secrets.compare_digest(session.csrf_hash, digest(token)):
+        raise HTTPException(403, "Invalid sign-in security token")
+    session.csrf_hash = None
+    db.commit()
+    return session
+
+
+def rotate_session(db: Session, response: Response, session: UserSession, user: UserProfile):
+    session = db.get(UserSession, session.token_hash, with_for_update=True)
+    if session is None:
+        raise HTTPException(409, "Session changed; please sign in again")
+    profiles = {item.id: item for item in db.scalars(
+        select(UserProfile).where(UserProfile.id.in_({session.profile_id, user.id}))
+        .order_by(UserProfile.id).with_for_update().execution_options(populate_existing=True)
+    )}
+    source, target = profiles.get(session.profile_id), profiles.get(user.id)
+    if source is None or target is None:
+        raise HTTPException(500, "Session profile is missing")
+    if source.id != target.id and not is_registered(source) and target.game_state is None and source.game_state:
+        state = dict(source.game_state)
+        state["lastRunId"] = None
+        state["previousSimulationScore"] = None
+        state["simulationAttemptCount"] = 0
+        target.game_state = state
+        target.game_state_revision = (target.game_state_revision or 0) + 1
+    db.delete(session)
+    db.flush()
+    create_session(response, db, target)
+
+
+class LocalLogin(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=1, max_length=256)
+    csrfToken: str = Field(min_length=1, max_length=256)
+
+
+class Registration(LocalLogin):
+    name: str = Field(min_length=1, max_length=200)
+
+
+@app.post("/api/auth/register")
+def register(body: Registration, request: Request, response: Response, db: Session = Depends(get_db)):
+    throttle_auth(request)
+    session = consume_csrf(request, db, body.csrfToken)
+    normalized = normalize_email(body.email)
+    check_password(body.password)
+    name = body.name.strip()
+    if not name:
+        raise HTTPException(422, "Name must not be empty")
+    user = db.get(UserProfile, session.profile_id)
+    if user is None:
+        raise HTTPException(500, "Session profile is missing")
+    if is_registered(user):
+        raise HTTPException(409, "Sign out before registering a new account")
+    if db.scalar(select(UserProfile.id).where(UserProfile.login_email == normalized)):
+        raise HTTPException(409, "An account already uses this email")
+    user.login_email, user.email, user.display_name = normalized, normalized, name
+    user.password_hash = hasher.hash(body.password)
+    try:
+        rotate_session(db, response, session, user)
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(409, "An account already uses this email") from error
+    response.headers["Cache-Control"] = "no-store"
+    return profile_data(user)
+
+
+@app.post("/api/auth/login")
+def local_login(body: LocalLogin, request: Request, response: Response, db: Session = Depends(get_db)):
+    throttle_auth(request)
+    session = consume_csrf(request, db, body.csrfToken)
+    normalized = normalize_email(body.email)
+    user = db.scalar(select(UserProfile).where(UserProfile.login_email == normalized))
+    if not verify_password(body.password, user.password_hash if user else None) or user is None:
+        raise HTTPException(401, "Invalid email or password")
+    if user.password_hash and hasher.check_needs_rehash(user.password_hash):
+        user.password_hash = hasher.hash(body.password)
+    rotate_session(db, response, session, user)
+    db.commit()
+    response.headers["Cache-Control"] = "no-store"
+    return profile_data(user)
+
+
+@app.get("/api/leaderboard")
+def leaderboard(request: Request, response: Response, page: int = Query(default=1, ge=1, le=1000000),
+                db: Session = Depends(get_db)):
+    session = require_session(request, db)
+    user = db.get(UserProfile, session.profile_id)
+    if user is None or not is_registered(user):
+        raise HTTPException(403, "Sign in to view the leaderboard")
+    score = cast(SimulationRun.result["summary"]["score"].as_integer(), Integer)
+    rows = db.execute(select(UserProfile.id, UserProfile.display_name, func.max(score).label("best_score"))
+                      .join(SimulationRun, SimulationRun.profile_id == UserProfile.id)
+                      .where(or_(UserProfile.google_sub.is_not(None), UserProfile.login_email.is_not(None)))
+                      .group_by(UserProfile.id, UserProfile.display_name)
+                      .order_by(func.max(score).desc(), UserProfile.id)
+                      .offset((page - 1) * 10).limit(10)).all()
+    total = db.scalar(select(func.count()).select_from(UserProfile).where(
+        or_(UserProfile.google_sub.is_not(None), UserProfile.login_email.is_not(None))))
+    ranked = db.scalar(select(func.count(func.distinct(SimulationRun.profile_id))).select_from(SimulationRun)
+                       .join(UserProfile, SimulationRun.profile_id == UserProfile.id)
+                       .where(or_(UserProfile.google_sub.is_not(None), UserProfile.login_email.is_not(None))))
+    response.headers["Cache-Control"] = "no-store"
+    return {"total_profiles": total, "total_ranked": ranked, "page": page, "page_size": 10,
+            "players": [{"name": name or "Player", "score": best, "is_you": profile_id == user.id}
+                        for profile_id, name, best in rows]}
+
+
 class GoogleLogin(BaseModel):
     credential: str = Field(min_length=1, max_length=10000)
     csrfToken: str = Field(min_length=1, max_length=256)
 
 
-@app.post("/api/auth/google")
-def google_login(body: GoogleLogin, request: Request, response: Response, db: Session = Depends(get_db)):
-    session = current_session(request, db)
-    if not session or not session.csrf_hash or not secrets.compare_digest(session.csrf_hash, digest(body.csrfToken)):
-        raise HTTPException(403, "Invalid sign-in security token")
-    session.csrf_hash = None
-    db.commit()
+def verify_google(credential: str):
     if not GOOGLE_CLIENT_ID:
         raise HTTPException(503, "Google sign-in is not configured")
     try:
-        payload = id_token.verify_oauth2_token(body.credential, google_requests.Request(), GOOGLE_CLIENT_ID)
-    except (ValueError, GoogleAuthError):
-        raise HTTPException(401, "Google sign-in could not be verified")
+        payload = id_token.verify_oauth2_token(credential, google_requests.Request(), GOOGLE_CLIENT_ID)
+    except (ValueError, GoogleAuthError) as error:
+        raise HTTPException(401, "Google sign-in could not be verified") from error
     if payload.get("iss") not in ("accounts.google.com", "https://accounts.google.com") or not payload.get("sub"):
         raise HTTPException(401, "Google account could not be verified")
+    return payload
+
+
+@app.post("/api/auth/google")
+def google_login(body: GoogleLogin, request: Request, response: Response, db: Session = Depends(get_db)):
+    throttle_auth(request)
+    session = consume_csrf(request, db, body.csrfToken)
+    payload = verify_google(body.credential)
     user = db.scalar(select(UserProfile).where(UserProfile.google_sub == payload["sub"]))
     if user is None:
         user = db.get(UserProfile, session.profile_id)
         if user is None:
             raise HTTPException(500, "Session profile is missing")
-        if user.google_sub:
+        if is_registered(user):
             user = UserProfile()
             db.add(user)
         user.google_sub = payload["sub"]
-    user.display_name = payload.get("name") or "Google user"
-    user.email = payload.get("email") if payload.get("email_verified") else None
+    if not user.login_email:
+        user.display_name = payload.get("name") or "Google user"
+        user.email = payload.get("email") if payload.get("email_verified") else None
     db.flush()
-    db.delete(session)
-    create_session(response, db, user)
+    rotate_session(db, response, session, user)
     db.commit()
+    response.headers["Cache-Control"] = "no-store"
     return {"authenticated": True, "user": {"id": user.id, "name": user.display_name, "email": user.email}}
 
 
-@app.post("/api/auth/logout")
-def logout(request: Request, response: Response, db: Session = Depends(get_db)):
-    session = current_session(request, db)
-    if session:
-        db.delete(session)
+class GoogleLink(GoogleLogin):
+    confirmMerge: bool = False
+
+
+class LocalLink(LocalLogin):
+    confirmMerge: bool = False
+
+
+def merge_google_profile(db: Session, local: UserProfile, google: UserProfile):
+    profiles = {item.id: item for item in db.scalars(
+        select(UserProfile).where(UserProfile.id.in_({local.id, google.id}))
+        .order_by(UserProfile.id).with_for_update().execution_options(populate_existing=True)
+    )}
+    if local.id not in profiles or google.id not in profiles:
+        raise HTTPException(409, "Account changed while linking")
+    local, google = profiles[local.id], profiles[google.id]
+    subject = google.google_sub
+    if not subject or not local.login_email or (local.google_sub and local.google_sub != subject):
+        raise HTTPException(409, "Account is already linked to another identity")
+    if google.login_email and google.id != local.id:
+        raise HTTPException(409, "Google account is already linked to another email account")
+    if google.id != local.id:
+        if local.game_state is None and google.game_state:
+            local.game_state = google.game_state
+            local.game_state_revision = (local.game_state_revision or 0) + 1
+        elif google.game_state and google.game_state != local.game_state:
+            db.add(GameStateArchive(profile_id=local.id, source="google-link", state=google.game_state))
+        db.execute(update(GameStateArchive).where(GameStateArchive.profile_id == google.id).values(profile_id=local.id))
+        google.google_sub = None
+        db.flush()
+        db.execute(update(SimulationRun).where(SimulationRun.profile_id == google.id).values(profile_id=local.id))
+        db.execute(delete(UserSession).where(UserSession.profile_id == google.id))
+        db.delete(google)
+        db.flush()
+    local.google_sub = subject
+
+
+@app.post("/api/auth/link/google")
+def link_google(body: GoogleLink, request: Request, response: Response, db: Session = Depends(get_db)):
+    throttle_auth(request)
+    session = consume_csrf(request, db, body.csrfToken)
+    session = db.get(UserSession, session.token_hash, with_for_update=True)
+    if session is None:
+        raise HTTPException(409, "Session changed; please sign in again")
+    local = db.get(UserProfile, session.profile_id)
+    if local is None or not local.login_email:
+        raise HTTPException(403, "Sign in with email before linking Google")
+    payload = verify_google(body.credential)
+    google = db.scalar(select(UserProfile).where(UserProfile.google_sub == payload["sub"]))
+    if google and google.id != local.id:
+        if not body.confirmMerge:
+            raise HTTPException(409, "Confirm merging the Google profile and its simulation history")
+        merge_google_profile(db, local, google)
+    elif local.google_sub and local.google_sub != payload["sub"]:
+        raise HTTPException(409, "Account is already linked to another Google identity")
+    else:
+        local.google_sub = payload["sub"]
+    try:
+        rotate_session(db, response, session, local)
         db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(409, "Google account was linked concurrently") from error
+    response.headers["Cache-Control"] = "no-store"
+    return profile_data(local)
+
+
+@app.post("/api/auth/link/local")
+def link_local(body: LocalLink, request: Request, response: Response, db: Session = Depends(get_db)):
+    throttle_auth(request)
+    session = consume_csrf(request, db, body.csrfToken)
+    session = db.get(UserSession, session.token_hash, with_for_update=True)
+    if session is None:
+        raise HTTPException(409, "Session changed; please sign in again")
+    google = db.get(UserProfile, session.profile_id)
+    if google is None or not google.google_sub:
+        raise HTTPException(403, "Sign in with Google before linking an email account")
+    normalized = normalize_email(body.email)
+    local = db.scalar(select(UserProfile).where(UserProfile.login_email == normalized))
+    if not verify_password(body.password, local.password_hash if local else None) or local is None:
+        raise HTTPException(401, "Invalid email or password")
+    if google.id != local.id and not body.confirmMerge:
+        raise HTTPException(409, "Confirm merging the profiles and their simulation history")
+    merge_google_profile(db, local, google)
+    if google.id == local.id:
+        rotate_session(db, response, session, local)
+    else:
+        create_session(response, db, local)
+    try:
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(409, "Account was linked concurrently") from error
+    response.headers["Cache-Control"] = "no-store"
+    return profile_data(local)
+
+
+class CsrfBody(BaseModel):
+    csrfToken: str = Field(min_length=1, max_length=256)
+
+
+@app.post("/api/auth/logout")
+def logout(body: CsrfBody, request: Request, response: Response, db: Session = Depends(get_db)):
+    session = consume_csrf(request, db, body.csrfToken)
+    db.delete(session)
+    db.commit()
     response.delete_cookie(COOKIE_NAME, httponly=True, secure=COOKIE_SECURE, samesite="lax")
     return {"ok": True}
 

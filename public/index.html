@@ -105,12 +105,17 @@
         <div class="map-legend"><span><i class="legend-dot bg-cyan-400"></i> <span data-i18n="river">River</span></span><span><i class="legend-dot bg-rose-400"></i> <span data-i18n="factoryImpact">Factory impact</span></span><span><i class="legend-dot bg-emerald-400"></i> <span data-i18n="greenReach">Green reach</span></span></div>
         <div class="city-guidance mt-3 flex flex-col gap-2 rounded-xl bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
           <div class="min-w-0">
-            <p id="gd" data-i18n="stepStart" class="text-sm font-bold text-slate-800">Step 1: open Book 1, read the facts, save a note, then
-              take the test.</p>
+            <p id="gd" data-i18n="stepStart" class="text-sm font-bold text-slate-800">Step 1: open Book 1, read the facts, then take the test. Notes are optional.</p>
             <p id="msg" data-i18n="chooseBuilding" class="mt-1 text-xs text-slate-500" role="status" aria-live="polite">Choose a building, then
               click a tile to place it.</p>
           </div>
           <span data-i18n="world" class="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">Eudapolis / World 01</span>
+        </div>
+        <div class="progress-save-status" role="status" aria-live="polite">
+          <span id="progress-status">Loading saved progress…</span>
+          <button type="button" id="progress-retry" class="secondary-btn" data-i18n="progressRetry" hidden>Retry saving</button>
+          <button type="button" id="progress-download" class="secondary-btn" data-i18n="progressDownload" hidden>Download unsaved progress</button>
+          <button type="button" id="progress-use-saved" class="secondary-btn" data-i18n="progressUseSaved" hidden>Use saved version</button>
         </div>
         <div class="mt-4">
           <div class="mb-2 flex items-center justify-between">
@@ -134,8 +139,7 @@
               <h2 data-i18n="learningLibrary" class="mt-1 text-base font-extrabold text-slate-900">Learning library</h2>
             </div><span class="text-xl">📚</span>
           </div>
-          <p data-i18n="learningDescription" class="mb-3 text-xs text-slate-500">Read each short lesson, write one note in your own words, and pass its
-            test to earn energy and unlock buildings.</p>
+          <p data-i18n="learningDescription" class="mb-3 text-xs text-slate-500">Read each short lesson and pass its test to earn energy and unlock buildings. Notes are optional.</p>
           <label for="lesson-level" data-i18n="lessonLevel" class="text-xs font-bold text-slate-600">Difficulty</label>
           <select id="lesson-level" class="mb-3 ml-2 rounded-lg border border-slate-300 px-2 py-1 text-xs">
             <option value="easy" data-i18n="levelEasy">Easy</option>
@@ -180,39 +184,34 @@
               <h2 data-i18n="accountLeaderboard" class="mt-1 text-base font-extrabold text-slate-900">Account & leaderboard</h2>
             </div><span class="text-xl">🏆</span>
           </div>
-          <p id="who" data-i18n="guest" class="text-xs text-slate-500">Playing as a guest: progress is not saved.</p>
-          <div class="google-shell mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <div class="mb-2 flex items-center justify-between gap-2"><b data-i18n="signInGoogle" class="text-xs font-bold text-slate-700">Sign
-                in with Google</b><span data-i18n="oneTapFallback" class="text-[10px] text-slate-400">One Tap + button fallback</span></div>
-            <button type="button" id="google-login-prompt" data-i18n="continueGoogle" class="secondary-btn w-full justify-center">Continue with
-              Google</button>
-            <div id="google-signin-button" class="mt-2 flex min-h-10 justify-center"></div>
-            <p id="google-auth-status" data-i18n="googleNeedsConfig" class="mt-2 text-[11px] text-slate-500" role="status" aria-live="polite">Google
-              sign-in needs an OAuth client ID and a server token-verification endpoint.</p>
+          <div class="account-identity">
+            <i class="bi bi-person-circle account-avatar" aria-hidden="true"></i>
+            <div class="min-w-0">
+              <p id="who" class="account-name">Guest</p>
+              <p id="account-kind" class="account-kind"></p>
+            </div>
           </div>
-          <div class="mt-3 grid gap-1.5">
-            <label for="age-group" class="text-[11px] font-bold text-slate-600"><span data-i18n="ageGroup">Age group</span> <span
-                data-i18n="ageOptional" class="font-normal text-slate-400">(optional, for aggregated analytics)</span></label>
-            <select id="age-group"
-              class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">
-              <option value="unknown" data-i18n="preferNotToSay">Prefer not to say</option>
-              <option value="under_18" data-i18n="ageUnder18">Under 18</option>
-              <option value="18_24">18–24</option>
-              <option value="25_34">25–34</option>
-              <option value="35_44">35–44</option>
-              <option value="45_54">45–54</option>
-              <option value="55_plus">55+</option>
-            </select>
+          <div id="account-guest-actions" class="account-actions mt-3">
+            <button type="button" id="account-register" class="primary-btn"><i class="bi bi-person-plus" aria-hidden="true"></i><span data-i18n="localRegister">Register</span></button>
+            <button type="button" id="account-login" class="secondary-btn icon-button"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><span data-i18n="localLogin">Sign in</span></button>
+            <button type="button" id="account-google" class="secondary-btn icon-button"><i class="bi bi-google" aria-hidden="true"></i><span data-i18n="continueGoogle">Continue with Google</span></button>
           </div>
-          <div id="cl" hidden class="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600"><label
-              class="flex cursor-pointer items-start gap-2"><input type="checkbox" id="cx"
-                class="account-checkbox mt-0.5"><span data-i18n="consent">I agree that my results and learning activity are saved, shown on
-                the leaderboard and used as first-party data.</span></label></div>
+          <div id="account-user-actions" class="account-actions mt-3" hidden>
+            <button type="button" id="account-logout" class="secondary-btn icon-button"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span data-i18n="signOut">Sign out</span></button>
+          </div>
+          <button type="button" id="account-profile" class="secondary-btn icon-button mt-2"><i class="bi bi-person-lines-fill" aria-hidden="true"></i><span data-i18n="viewProfile">View profile</span></button>
           <div class="my-3 border-t border-slate-100"></div>
-          <div class="mb-2 flex items-center justify-between"><b data-i18n="topPlayers" class="text-xs font-bold text-slate-700">Top
-              players</b><span data-i18n="leaderboard"
-              class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Leaderboard</span></div>
-          <div id="lb" data-i18n="signInToLeaderboard" class="space-y-1 text-xs text-slate-500">Sign in to see the top players.</div>
+          <div class="leaderboard-heading"><div><b data-i18n="leaderboard" class="text-sm font-bold text-slate-700">Leaderboard</b>
+            <p data-i18n="leaderboardBestHint" class="text-xs text-slate-500">Ranked by best simulation score</p></div>
+            <button type="button" id="leaderboard-refresh" class="secondary-btn icon-button" hidden><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span data-i18n="refreshLeaderboard">Refresh</span></button></div>
+          <p id="leaderboard-total" class="mb-2 text-xs text-slate-500"></p>
+          <div id="lb" class="space-y-1 text-xs text-slate-500" aria-live="polite"></div>
+          <div id="leaderboard-pagination" class="history-pagination" hidden>
+            <button type="button" id="leaderboard-prev" class="secondary-btn" data-i18n="previousPage">Previous</button>
+            <span id="leaderboard-page"></span>
+            <button type="button" id="leaderboard-next" class="secondary-btn" data-i18n="nextPage">Next</button>
+          </div>
+          <p id="account-status" class="mt-2 text-xs text-slate-600" role="status" aria-live="polite"></p>
         </section>
       </aside>
     </div>
@@ -247,6 +246,57 @@
         <div id="log" class="mt-3 grid gap-2 sm:grid-cols-2"></div>
       </div>
     </section>
+    <dialog id="account-dialog" class="history-dialog" aria-labelledby="account-dialog-title">
+      <div class="history-header">
+        <h2 id="account-dialog-title" data-i18n="profileDetails">Profile details</h2>
+        <button type="button" id="account-close" class="secondary-btn" data-i18n="closeHistory">Close</button>
+      </div>
+      <p data-i18n="accountNotice" class="mt-3 text-xs text-slate-500">Registered players' names and best scores are visible to signed-in players. Email accounts are for development and are not verified.</p>
+      <p id="account-switch-note" data-i18n="accountSwitchNote" class="mt-2 text-xs text-slate-500" hidden>Signing in to an existing account switches profiles; guest simulation history is not merged.</p>
+      <div id="account-mode-switch" class="account-mode-switch" hidden>
+        <button type="button" id="modal-login" class="secondary-btn" data-i18n="localLogin">Sign in</button>
+        <button type="button" id="modal-register" class="secondary-btn" data-i18n="localRegister">Register</button>
+        <button type="button" id="modal-google" class="secondary-btn" data-i18n="signInGoogle">Google</button>
+      </div>
+      <button type="button" id="account-back-profile" class="secondary-btn mt-3" data-i18n="backToProfile" hidden>Back to profile</button>
+      <dl id="profile-details" class="profile-details" hidden></dl>
+      <div id="profile-archives" class="profile-archives" hidden>
+        <h3 data-i18n="archivedCities">Archived cities</h3>
+        <p data-i18n="archivedCitiesHelp">Backups from linked accounts can be downloaded here.</p>
+        <div id="profile-archive-list"></div>
+      </div>
+      <div id="profile-links" class="account-actions mt-3" hidden>
+        <button type="button" id="link-google" class="secondary-btn" data-i18n="linkGoogle">Link Google</button>
+        <button type="button" id="link-local" class="secondary-btn" data-i18n="linkLocal">Link email account</button>
+      </div>
+      <p id="link-warning" class="mt-3 text-xs text-slate-600" data-i18n="linkWarning" hidden>Linking combines both accounts' simulation histories and revokes sessions on the merged Google profile.</p>
+      <label id="link-confirm-label" class="mt-2 flex items-start gap-2 text-xs text-slate-700" hidden><input type="checkbox" id="link-confirm"><span data-i18n="linkConfirm">I confirm merging these accounts and their histories.</span></label>
+      <form id="local-form" class="account-form mt-3" hidden>
+        <label id="local-name-label" for="local-name" data-i18n="profileName">Name</label>
+        <input id="local-name" name="name" autocomplete="name" maxlength="200">
+        <label for="local-email" data-i18n="emailAddress">Email</label>
+        <input id="local-email" name="email" type="email" autocomplete="email" maxlength="320" required>
+        <label for="local-password" data-i18n="password">Password</label>
+        <input id="local-password" name="password" type="password" maxlength="256" required>
+        <label id="local-confirm-label" for="local-confirm" data-i18n="confirmPassword">Confirm password</label>
+        <input id="local-confirm" name="confirm-password" type="password" autocomplete="new-password" maxlength="256">
+        <p id="password-hint" data-i18n="passwordHint" class="text-xs text-slate-500">Use at least 12 characters.</p>
+        <button type="submit" id="local-submit" class="primary-btn"></button>
+      </form>
+      <div id="google-shell" class="google-shell mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3" hidden>
+        <button type="button" id="google-login-prompt" data-i18n="continueGoogle" class="secondary-btn w-full">Continue with Google</button>
+        <div id="google-signin-button" class="mt-2 flex min-h-10 justify-center"></div>
+        <p id="google-auth-status" class="mt-2 text-xs text-slate-500" role="status" aria-live="polite"></p>
+      </div>
+      <div id="profile-preferences" class="mt-4">
+        <label for="age-group" class="text-xs font-bold text-slate-600"><span data-i18n="ageGroup">Age group</span> <span data-i18n="ageOptional">(optional, for aggregated analytics)</span></label>
+        <select id="age-group" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2">
+          <option value="unknown" data-i18n="preferNotToSay">Prefer not to say</option><option value="under_18" data-i18n="ageUnder18">Under 18</option><option value="18_24">18–24</option><option value="25_34">25–34</option><option value="35_44">35–44</option><option value="45_54">45–54</option><option value="55_plus">55+</option>
+        </select>
+        <div id="cl" hidden class="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600"><label class="flex cursor-pointer items-start gap-2"><input type="checkbox" id="cx" class="account-checkbox"><span data-i18n="consent">I agree to save progress in the host application.</span></label></div>
+      </div>
+      <p id="account-dialog-status" class="mt-3 text-sm text-slate-600" role="status" aria-live="polite"></p>
+    </dialog>
     <dialog id="history-dialog" class="history-dialog" aria-labelledby="history-title">
       <div class="history-header">
         <div><p data-i18n="longTermTest" class="eyebrow">Long-term resilience test</p>

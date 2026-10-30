@@ -24,20 +24,38 @@
       Object.hasOwn(BUILDING_CATEGORIES, building.category) ? building.category : "other";
     let appInitialized = false;
 
-    let map = {}, energy = 6, sel = "home", hv = null, done = {}, nd = {}, notes = [], cur = -1, tq = null, quizResult = null;
+    let map = {}, energy = 6, sel = "home", hv = null, done = {}, notes = [], noteDrafts = {}, cur = -1, tq = null, quizResult = null;
     let stress = 0, run = false, collapsed = 0, TL = [], simulationSummary = null;
     let DB = null, USR = null, UID = null, cons = false, analyticsQueue = [], analyticsDirty = false, saveTimer = 0;
     let currentBookOpenedAt = null, currentQuizStartedAt = 0, currentQuestionStartedAt = 0;
     const visitedBooks = new Set(), quizAttemptCounts = {},
       css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     let simulationAttemptCount = 0, previousSimulationScore = null, cityChangesSinceRun = 0, hasCompletedSimulation = false;
-    let googleIdentityInitialized = false, authenticatedGoogleUser = null;
+    let googleIdentityInitialized = false, googleIntent = "login", googleBusy = false, profileState = null, accountMode = "profile";
     let GOOGLE_CONFIG = window.EUDAPOLIS_AUTH_CONFIG || {
       googleClientId: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
       googleAuthEndpoint: "/api/auth/google"
     };
     let cityMetrics = null, lastMetricsRequest = "", metricsRequestNumber = 0;
     let historyPage = 1, historyPages = 1, historyRequest = 0;
+    let leaderboardPage = 1, leaderboardPages = 1, leaderboardRequest = 0;
+    let lastRunId = null, progressReady = false, progressRevision = 0, progressOwner = null;
+    let progressSaved = "", progressPromise = null, progressPaused = false, progressConflict = false, progressSaveTimer = 0;
+    let progressLastAttempt = null, progressStorageAvailable = true, hadSavedProgress = false;
+    let progressStatusState = null;
+    let progressTabId;
+    try {
+      progressTabId = sessionStorage.getItem("eudapolis.progress.tab");
+      const navigation = performance.getEntriesByType("navigation")[0];
+      if (!progressTabId || (window.opener && navigation?.type === "navigate")) {
+        progressTabId = crypto.randomUUID();
+        sessionStorage.setItem("eudapolis.progress.tab", progressTabId);
+      }
+    } catch (error) {
+      console.warn("Progress recovery storage unavailable:", error);
+      progressTabId = null;
+      progressStorageAvailable = false;
+    }
     const setStatusMessage = message => { getElementById("msg").textContent = message; };
     const escapeHTML = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const isBuildingUnlocked = type => BUILDING_DEFINITIONS[type].unlockLesson < 0 || (done[BUILDING_DEFINITIONS[type].unlockLesson] ?? -1) >= 3;
@@ -146,19 +164,9 @@
       BUILDING_DEFINITIONS = content.buildings;
       LESSONS = content.lessons;
 
-      if (authenticatedGoogleUser) {
-        const displayName = authenticatedGoogleUser.name || "Google user";
-        getElementById("google-auth-status").textContent = translate("signedInAs", { name: displayName });
-        getElementById("who").textContent = translate("googleAccount", { name: displayName });
-      } else if (UID) {
-        getElementById("who").textContent = translate(cons ? "hostConnected" : "hostSignIn", {
-          message: translate("consentToSave")
-        });
-        initializeGoogleOneTap();
-      } else {
-        getElementById("who").textContent = translate("guest");
-        initializeGoogleOneTap();
-      }
+      renderAccount();
+      refreshLeaderboard();
+      if (progressStatusState) progressStatus(progressStatusState.key, progressStatusState.values, progressStatusState.options);
 
       if (appInitialized) {
         renderInterface();
@@ -238,8 +246,6 @@
     }
 
     function initializePlayCanvasScene() {
-      zoom = defaultMapZoom();
-      mapMode = matchMedia("(max-width: 767px)").matches ? "pan" : "rotate";
       renderMapMode();
       app = new pc.Application(canvas, { graphicsDeviceOptions: { antialias: true, alpha: false } });
       app.graphicsDevice.maxPixelRatio = Math.min(window.devicePixelRatio || 1, 1.7);
@@ -305,12 +311,12 @@
       });
       canvas.addEventListener("pointerleave", () => { if (!dragState) updateHoveredGridCell(null); });
       canvas.addEventListener("wheel", event => {
-        event.preventDefault(); zoom = Math.max(6.4, Math.min(21, zoom + Math.sign(event.deltaY) * .75)); updateCameraPose();
+        event.preventDefault(); zoom = Math.max(6.4, Math.min(21, zoom + Math.sign(event.deltaY) * .75)); updateCameraPose(); scheduleProgressSave(500);
       }, { passive: false });
-      $("#camera-reset").on("click", () => { yaw = 0; pitch = .86; zoom = defaultMapZoom(); cameraTargetX = cameraTargetZ = 0; updateCameraPose(); });
-      $("#map-mode").on("click", () => { mapMode = mapMode === "pan" ? "rotate" : "pan"; renderMapMode(); });
-      $("#zoom-in").on("click", () => { zoom = Math.max(6.4, zoom - .8); updateCameraPose(); });
-      $("#zoom-out").on("click", () => { zoom = Math.min(21, zoom + .8); updateCameraPose(); });
+      $("#camera-reset").on("click", () => { yaw = 0; pitch = .86; zoom = defaultMapZoom(); cameraTargetX = cameraTargetZ = 0; updateCameraPose(); scheduleProgressSave(); });
+      $("#map-mode").on("click", () => { mapMode = mapMode === "pan" ? "rotate" : "pan"; renderMapMode(); scheduleProgressSave(); });
+      $("#zoom-in").on("click", () => { zoom = Math.max(6.4, zoom - .8); updateCameraPose(); scheduleProgressSave(); });
+      $("#zoom-out").on("click", () => { zoom = Math.min(21, zoom + .8); updateCameraPose(); scheduleProgressSave(); });
     }
 
     function mapPoint(clientX, clientY) {
@@ -372,6 +378,7 @@
     function handleMapPointerUp(event) {
       if (!dragState || event.pointerId !== dragState.pointerId) return;
       const state = dragState; dragState = null;
+      if (state.moved) scheduleProgressSave();
       if (!state.moved && !run) {
         const tile = pickGridCellFromPointer(event) || state.tile;
         if (tile) handleTilePlacement(tile[0], tile[1]);
@@ -557,6 +564,347 @@
       };
     }
 
+    function gameSnapshot() {
+      const input = cityInput();
+      return {
+        schemaVersion: 1, catalogVersion: CATALOG_VERSION,
+        placements: input.placements, mastery: input.mastery, energy,
+        notes: notes.map(note => ({ lessonId: note.lessonId, x: note.x })),
+        drafts: { ...noteDrafts }, selectedBuilding: sel,
+        currentLesson: cur < 0 ? null : LESSONS[cur].id,
+        quiz: tq ? { lessonId: LESSONS[tq.b].id, question: tq.i, points: tq.pts,
+          locked: !!tq.lock, selectedOption: tq.selectedOptionIndex ?? null } : null,
+        quizResult: quizResult ? { lessonId: LESSONS[quizResult.bookId].id,
+          score: quizResult.score, unlockedBuildings: quizResult.unlockedBuildings } : null,
+        lessonLevel, lessonPage, buildingCategory, lastRunId,
+        camera: { zoom, yaw, pitch, targetX: cameraTargetX, targetZ: cameraTargetZ, mode: mapMode },
+        previousSimulationScore, cityChangesSinceRun, simulationAttemptCount
+      };
+    }
+
+    function stateFingerprint(state) {
+      return JSON.stringify(state, (_key, value) => {
+        if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+        return Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]));
+      });
+    }
+
+    function progressKey() {
+      return progressTabId && progressOwner ? `eudapolis.progress.${progressOwner}.${progressTabId}` : null;
+    }
+
+    function progressStatus(key, values = {}, options = {}) {
+      progressStatusState = { key, values, options };
+      if (!currentLocale()) return;
+      getElementById("progress-status").textContent = translate(key, values);
+      getElementById("progress-retry").hidden = !options.retry;
+      getElementById("progress-download").hidden = !options.conflict;
+      getElementById("progress-use-saved").hidden = !options.conflict;
+    }
+
+    function writeProgressShadow(state, sent = progressLastAttempt) {
+      const key = progressKey();
+      if (!key) {
+        progressStorageAvailable = false;
+        return;
+      }
+      try {
+        localStorage.setItem(key, JSON.stringify({ revision: progressRevision, state, sent }));
+      } catch (error) {
+        progressStorageAvailable = false;
+        console.warn("Could not keep a local recovery copy of progress:", error);
+      }
+    }
+
+    function clearProgressShadow() {
+      const key = progressKey();
+      if (!key) return;
+      try {
+        localStorage.removeItem(key);
+      } catch (error) {
+        progressStorageAvailable = false;
+        console.warn("Could not clear the local recovery copy:", error);
+      }
+    }
+
+    function readProgressShadow() {
+      const key = progressKey();
+      if (!key) return null;
+      let raw;
+      try {
+        raw = localStorage.getItem(key);
+      } catch (error) {
+        progressStorageAvailable = false;
+        console.warn("Could not read the local recovery copy:", error);
+        return null;
+      }
+      if (!raw) return null;
+      const shadow = JSON.parse(raw);
+      if (!Number.isInteger(shadow.revision) || !shadow.state) throw new Error("Invalid local recovery copy");
+      return shadow;
+    }
+
+    function applyGameSnapshot(state) {
+      const indexById = new Map(LESSONS.map((lesson, index) => [lesson.id, index]));
+      const indexOf = id => {
+        if (!indexById.has(id)) throw new Error(`Unknown lesson: ${id}`);
+        return indexById.get(id);
+      };
+      if (state.schemaVersion !== 1 || state.catalogVersion !== CATALOG_VERSION ||
+          !Array.isArray(state.placements) || !Array.isArray(state.notes) || !state.mastery || !state.drafts) {
+        throw new Error("Unsupported saved game format");
+      }
+      const nextDone = {};
+      Object.entries(state.mastery).forEach(([id, score]) => { nextDone[indexOf(id)] = score; });
+      const nextMap = {};
+      state.placements.forEach(item => {
+        if (!BUILDING_DEFINITIONS[item.type]) throw new Error(`Unknown building: ${item.type}`);
+        nextMap[`${item.x},${item.y}`] = item.type;
+      });
+      state.notes.forEach(note => indexOf(note.lessonId));
+      Object.keys(state.drafts).forEach(indexOf);
+      if (state.selectedBuilding !== "erase" && !BUILDING_DEFINITIONS[state.selectedBuilding]) {
+        throw new Error(`Unknown building: ${state.selectedBuilding}`);
+      }
+      const nextCur = state.currentLesson ? indexOf(state.currentLesson) : -1;
+      let nextQuiz = null;
+      if (state.quiz) {
+        const index = indexOf(state.quiz.lessonId), question = LESSONS[index].questions[state.quiz.question];
+        if (!question || (state.quiz.locked && !question.options[state.quiz.selectedOption])) {
+          throw new Error("Invalid saved quiz");
+        }
+        nextQuiz = { b: index, i: state.quiz.question, pts: state.quiz.points,
+          lock: state.quiz.locked ? 1 : 0, selectedOptionIndex: state.quiz.selectedOption };
+      }
+      const nextResult = state.quizResult ? {
+        bookId: indexOf(state.quizResult.lessonId), score: state.quizResult.score,
+        unlockedBuildings: state.quizResult.unlockedBuildings
+      } : null;
+      if (nextResult && nextResult.unlockedBuildings.some(type => !BUILDING_DEFINITIONS[type])) {
+        throw new Error("Invalid saved quiz result");
+      }
+      map = nextMap; energy = state.energy; done = nextDone; notes = state.notes;
+      noteDrafts = state.drafts; sel = state.selectedBuilding; cur = nextCur; tq = nextQuiz; quizResult = nextResult;
+      visitedBooks.clear();
+      notes.forEach(note => { visitedBooks.add(indexOf(note.lessonId)); });
+      Object.keys(done).forEach(key => visitedBooks.add(Number(key)));
+      lessonLevel = state.lessonLevel; lessonPage = state.lessonPage; buildingCategory = state.buildingCategory;
+      if (state.camera) {
+        ({ zoom, yaw, pitch, targetX: cameraTargetX, targetZ: cameraTargetZ, mode: mapMode } = state.camera);
+      } else {
+        zoom = defaultMapZoom(); yaw = 0; pitch = .86; cameraTargetX = cameraTargetZ = 0;
+        mapMode = matchMedia("(max-width: 767px)").matches ? "pan" : "rotate";
+      }
+      updateCameraPose();
+      renderMapMode();
+      lastRunId = state.lastRunId; previousSimulationScore = state.previousSimulationScore;
+      cityChangesSinceRun = state.cityChangesSinceRun; simulationAttemptCount = state.simulationAttemptCount;
+      currentQuizStartedAt = currentQuestionStartedAt = Date.now();
+      stress = collapsed = 0; TL = []; simulationSummary = null; hasCompletedSimulation = false;
+      getElementById("lesson-level").value = lessonLevel;
+      getElementById("rd").hidden = true; getElementById("rd-empty").hidden = true;
+      if (tq) { getElementById("rd").hidden = false; renderQuizQuestion(false); }
+      else if (quizResult) { getElementById("rd").hidden = false; renderQuizResult(); }
+      else if (cur >= 0) renderLessonContent(cur, false);
+      else getElementById("rd-empty").hidden = false;
+      getElementById("sm").hidden = true;
+      lastMetricsRequest = "";
+    }
+
+    async function readServerProgress() {
+      const response = await fetch("/api/game-state", { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    }
+
+    async function restoreLastRun() {
+      if (!lastRunId) return;
+      const result = await historyJSON(`/api/simulation/runs/${encodeURIComponent(lastRunId)}`);
+      if (!result.timeline?.length || !result.summary) throw new Error("Invalid saved simulation");
+      TL = result.timeline; simulationSummary = result.summary; hasCompletedSimulation = true;
+      const last = TL[TL.length - 1];
+      collapsed = last.dead; stress = (100 - last.R) / 100;
+      previousSimulationScore = result.summary.score;
+      getElementById("sm").hidden = false;
+      drawSimulationChart(TL.length);
+      renderSimulationLog();
+      renderSimulationSummary();
+    }
+
+    async function loadGameProgress({ ignoreShadow = false } = {}) {
+      progressReady = false;
+      progressPaused = false;
+      progressConflict = false;
+      progressLastAttempt = null;
+      progressOwner = profileState.id;
+      const server = await readServerProgress();
+      if (server.profile_id !== progressOwner) throw new Error("Profile changed while loading progress");
+      const shadow = ignoreShadow ? null : readProgressShadow();
+      let state = server.state;
+      progressRevision = server.revision;
+      progressSaved = server.state ? stateFingerprint(server.state) : "";
+      hadSavedProgress = !!server.state || !!shadow;
+      if (shadow) {
+        const serverMatchesAttempt = shadow.sent && server.revision === shadow.revision + 1 &&
+          stateFingerprint(server.state) === stateFingerprint(shadow.sent);
+        if (stateFingerprint(server.state) === stateFingerprint(shadow.state)) {
+          clearProgressShadow();
+        } else if (server.revision === shadow.revision || serverMatchesAttempt) {
+          state = shadow.state;
+          progressLastAttempt = serverMatchesAttempt ? null : shadow.sent;
+        } else {
+          state = shadow.state;
+          progressPaused = progressConflict = true;
+        }
+      }
+      if (state) applyGameSnapshot(state);
+      else {
+        applyGameSnapshot({
+          schemaVersion: 1, catalogVersion: CATALOG_VERSION, placements: [], mastery: {}, energy: 6,
+          notes: [], drafts: {}, selectedBuilding: "home", currentLesson: null, quiz: null, quizResult: null,
+          lessonLevel: "easy", lessonPage: 0, buildingCategory: "housing", lastRunId: null,
+          camera: null,
+          previousSimulationScore: null, cityChangesSinceRun: 0, simulationAttemptCount: 0
+        });
+        progressSaved = stateFingerprint(gameSnapshot());
+      }
+      if (appInitialized) {
+        renderCityScene();
+        renderInterface();
+        await restoreLastRun();
+      }
+      progressReady = true;
+      if (progressConflict) progressStatus("progressConflict", {}, { conflict: true });
+      else if (shadow && stateFingerprint(gameSnapshot()) !== progressSaved) scheduleProgressSave();
+      else if (!hadSavedProgress) progressStatus(progressStorageAvailable ? "progressFresh" : "progressLocalUnavailable");
+      else progressStatus(progressStorageAvailable ? "progressSaved" : "progressSavedNoRecovery");
+    }
+
+    async function flushGameProgress() {
+      clearTimeout(progressSaveTimer);
+      if (!progressReady || progressPaused) {
+        if (progressPaused) throw new Error("Progress saving is paused");
+        return;
+      }
+      if (progressPromise) {
+        await progressPromise;
+        if (stateFingerprint(gameSnapshot()) !== progressSaved) return flushGameProgress();
+        return;
+      }
+      const snapshot = gameSnapshot(), encoded = stateFingerprint(snapshot);
+      if (encoded === progressSaved) return;
+      const revision = progressRevision, owner = progressOwner, previousAttempt = progressLastAttempt;
+      progressLastAttempt = snapshot;
+      writeProgressShadow(snapshot, snapshot);
+      progressStatus(progressStorageAvailable ? "progressSaving" : "progressLocalUnavailable");
+      const body = JSON.stringify({ revision, state: snapshot });
+      progressPromise = (async () => {
+        const response = await fetch("/api/game-state", {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body,
+          keepalive: new TextEncoder().encode(body).length < 60000
+        });
+        if (response.status === 409) {
+          const server = await readServerProgress();
+          const matches = [snapshot, previousAttempt].some(item => item && stateFingerprint(item) === stateFingerprint(server.state));
+          if (server.profile_id === owner && server.revision === revision + 1 && matches) {
+            progressRevision = server.revision;
+            progressSaved = stateFingerprint(server.state);
+            progressLastAttempt = null;
+            return;
+          }
+          progressConflict = true;
+          throw new Error("Game progress changed in another session");
+        }
+        if (!response.ok) {
+          const result = await response.json();
+          throw new Error(typeof result.detail === "string" ? result.detail : `HTTP ${response.status}`);
+        }
+        const result = await response.json();
+        if (result.profile_id !== owner || progressOwner !== owner) throw new Error("Profile changed while saving progress");
+        progressRevision = result.revision;
+        progressSaved = encoded;
+        progressLastAttempt = null;
+      })();
+      try {
+        await progressPromise;
+      } catch (error) {
+        progressPaused = true;
+        writeProgressShadow(gameSnapshot(), progressLastAttempt);
+        progressStatus(progressConflict ? "progressConflict" : "progressFailed",
+          { error: error.message }, { retry: !progressConflict, conflict: progressConflict });
+        console.error("Progress save failed:", error);
+        throw error;
+      } finally {
+        progressPromise = null;
+      }
+      if (stateFingerprint(gameSnapshot()) !== progressSaved) {
+        writeProgressShadow(gameSnapshot(), progressLastAttempt);
+        return flushGameProgress();
+      }
+      clearProgressShadow();
+      progressStatus(progressStorageAvailable ? "progressSaved" : "progressSavedNoRecovery");
+    }
+
+    function scheduleProgressSave(delay = 0) {
+      if (!progressReady) return;
+      const state = gameSnapshot();
+      if (stateFingerprint(state) === progressSaved && !progressPromise) return;
+      writeProgressShadow(state);
+      if (!progressPaused) {
+        clearTimeout(progressSaveTimer);
+        progressSaveTimer = setTimeout(() => {
+          void flushGameProgress().catch(error => console.error("Progress remains unsaved:", error));
+        }, delay);
+      }
+    }
+
+    async function retryGameProgress() {
+      try {
+        const server = await readServerProgress();
+        if (server.profile_id !== progressOwner) throw new Error("Profile changed while saving progress");
+        if (server.revision === progressRevision + 1 && progressLastAttempt &&
+            stateFingerprint(server.state) === stateFingerprint(progressLastAttempt)) {
+          progressRevision = server.revision;
+          progressSaved = stateFingerprint(server.state);
+          progressLastAttempt = null;
+        } else if (server.revision !== progressRevision) {
+          progressConflict = true;
+          progressStatus("progressConflict", {}, { conflict: true });
+          return;
+        }
+        progressPaused = false;
+        await flushGameProgress();
+      } catch (error) {
+        progressPaused = true;
+        progressStatus("progressFailed", { error: error.message }, { retry: true });
+        console.error("Progress retry failed:", error);
+      }
+    }
+
+    function downloadState(state, filename) {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url; link.download = filename; link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadProgress() {
+      downloadState(gameSnapshot(), "eudapolis-unsaved-progress.json");
+    }
+
+    async function useSavedProgress() {
+      if (!confirm(translate("progressUseSavedConfirm"))) return;
+      try {
+        await loadGameProgress({ ignoreShadow: true });
+        clearProgressShadow();
+      } catch (error) {
+        progressPaused = true;
+        progressConflict = true;
+        progressStatus("progressRestoreFailed", { error: error.message }, { conflict: true });
+        console.error("Saved progress could not be loaded:", error);
+      }
+    }
+
     async function postCity(endpoint, input = cityInput()) {
       const response = await fetch(endpoint, {
         method: "POST",
@@ -596,7 +944,7 @@
     const countResidences = () => Object.values(map).filter(type => BUILDING_DEFINITIONS[type].residentMultiplier > 0).length;
 
     function handleTilePlacement(x, y) {
-      if (run) return;
+      if (run || !progressReady) return;
       stress = collapsed = 0;
       const tileKey = `${x},${y}`;
       const isRiverTile = x === RX[y];
@@ -688,6 +1036,7 @@
         }).join("")
         : escapeHTML(translate("noNotes"));
       persistPlayerProgress();
+      scheduleProgressSave();
     }
 
     function renderBuildingMenu() {
@@ -759,15 +1108,17 @@
         is_reopen: wasOpenedBefore
       });
       renderLessonContent(bookIndex);
+      scheduleProgressSave();
     }
 
-    function renderLessonContent(bookIndex) {
+    function renderLessonContent(bookIndex, scroll = true) {
       const lesson = LESSONS[bookIndex];
       getElementById("rd-empty").hidden = true;
       const lessonPanel = getElementById("rd");
       lessonPanel.hidden = false;
-      lessonPanel.innerHTML = `<div class="mb-2 flex flex-wrap items-center gap-2"><b class="text-sm text-slate-900">${escapeHTML(translate("bookTitle", { number: bookIndex + 1, title: lesson.title }))}</b><span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">${escapeHTML(lesson.subject)}</span></div><ul class="lesson-list text-xs">${lesson.facts.map(fact => `<li>${escapeHTML(fact)}</li>`).join("")}</ul><textarea id="ta" class="note-area mt-3" placeholder="${escapeHTML(translate("notePlaceholder"))}"></textarea><div class="mt-2 flex flex-wrap gap-2"><button id="sv" class="secondary-btn">${escapeHTML(translate("saveNote"))}</button><button id="tt" class="primary-btn !px-3 !py-2 !text-xs" ${nd[bookIndex] && done[bookIndex] == null ? "" : "disabled"}>${escapeHTML(translate(done[bookIndex] != null ? "testCompleted" : "takeTest"))}</button></div><p class="mt-2 text-[11px] text-slate-400" id="hint">${escapeHTML(translate(done[bookIndex] != null ? "alreadyCompleted" : "noteRequired"))}</p>`;
-      lessonPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      lessonPanel.innerHTML = `<div class="mb-2 flex flex-wrap items-center gap-2"><b class="text-sm text-slate-900">${escapeHTML(translate("bookTitle", { number: bookIndex + 1, title: lesson.title }))}</b><span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">${escapeHTML(lesson.subject)}</span></div><ul class="lesson-list text-xs">${lesson.facts.map(fact => `<li>${escapeHTML(fact)}</li>`).join("")}</ul><textarea id="ta" class="note-area mt-3" maxlength="5000" placeholder="${escapeHTML(translate("notePlaceholder"))}"></textarea><div class="mt-2 flex flex-wrap gap-2"><button id="sv" class="secondary-btn">${escapeHTML(translate("saveNote"))}</button><button id="tt" class="primary-btn !px-3 !py-2 !text-xs" ${done[bookIndex] == null ? "" : "disabled"}>${escapeHTML(translate(done[bookIndex] != null ? "testCompleted" : "takeTest"))}</button></div><p class="mt-2 text-[11px] text-slate-400" id="hint">${escapeHTML(translate(done[bookIndex] != null ? "alreadyCompleted" : "noteOptional"))}</p>`;
+      getElementById("ta").value = noteDrafts[lesson.id] || "";
+      if (scroll) lessonPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     function renderQuizQuestion(trackView = true) {
@@ -806,6 +1157,7 @@
         time_to_answer_s: Number(timeToAnswer.toFixed(2))
       });
       renderQuizQuestion(false);
+      scheduleProgressSave();
     }
 
     function renderQuizFeedback() {
@@ -820,6 +1172,7 @@
       if (tq.i < LESSONS[tq.b].questions.length) {
         tq.lock = 0;
         renderQuizQuestion();
+        scheduleProgressSave();
         return;
       }
 
@@ -862,7 +1215,7 @@
 
     function handleGameAction(event) {
       const button = event.target.closest("button");
-      if (!button || run) return;
+      if (!button || run || !progressReady) return;
       const data = button.dataset;
       if (data.b != null) {
         openLessonBook(Number(data.b));
@@ -881,16 +1234,15 @@
           return;
         }
         notes.push({ lessonId: LESSONS[cur].id, x: value });
-        nd[cur] = 1;
+        delete noteDrafts[LESSONS[cur].id];
         getElementById("ta").value = "";
         if (done[cur] == null) {
-          getElementById("tt").disabled = false;
           getElementById("hint").textContent = translate("noteSaved");
         }
         trackEvent("note_saved", { book_id: cur, char_count: value.length, note_count: notes.length });
         renderInterface();
       } else if (button.id === "tt") {
-        if (cur < 0) return;
+        if (cur < 0 || done[cur] != null) return;
         quizAttemptCounts[cur] = (quizAttemptCounts[cur] || 0) + 1;
         analytics.setAttemptNo(quizAttemptCounts[cur]);
         currentQuizStartedAt = Date.now();
@@ -898,6 +1250,7 @@
         quizResult = null;
         tq = { b: cur, i: 0, pts: 0, lock: 0 };
         renderQuizQuestion();
+        scheduleProgressSave();
       } else if (data.a != null && tq) {
         submitQuizAnswer(Number(data.a));
       } else if (data.n != null && tq) {
@@ -975,7 +1328,7 @@
       const failedText = didCollapse ? translate("failedFirst", { index: translate(last.w[0]) }) : "";
       const adviceKey = { wellbeing: "adviceWellbeing", wealth: "adviceWealth", happiness: "adviceHappiness" }[last.w[0]];
       const fixText = simulationSummary.outcome !== "flourishing" ? translate("fix", { advice: translate(adviceKey) }) : "";
-      getElementById("rs").innerHTML = `<p><b class="text-base text-slate-900">${escapeHTML(headline)}</b> ${escapeHTML(failedText)} ${escapeHTML(fixText)}</p><p class="mt-2 text-xs text-slate-500">${escapeHTML(translate("simulationAdvice"))}</p>`;
+      getElementById("rs").innerHTML = `<p><b class="text-base text-slate-900">${escapeHTML(headline)}</b> ${escapeHTML(failedText)} ${escapeHTML(fixText)}</p><p class="mt-2 text-xs text-slate-500">${escapeHTML(translate("simulationAdvice"))}</p><p class="mt-2 text-xs font-bold">${escapeHTML(translate("finalScore", { score: simulationSummary.score }))}</p>`;
       getElementById("final-metrics").innerHTML = metricMarkup(last);
     }
 
@@ -1063,6 +1416,7 @@
         return setStatusMessage(translate("simulationBlocked"));
       }
       run = true;
+      lockAccountActions(true);
       getElementById("language-select").disabled = true;
       getElementById("building-category").disabled = true;
       getElementById("history-open").disabled = true;
@@ -1074,6 +1428,7 @@
         if (!Array.isArray(result.timeline) || !result.timeline.length || !result.summary) throw new Error("Simulation returned no results.");
         TL = result.timeline;
         simulationSummary = result.summary;
+        lastRunId = result.run_id;
         simulationAttemptCount += 1;
         analytics.setAttemptNo(simulationAttemptCount);
         trackEvent("simulation_started", {
@@ -1082,10 +1437,12 @@
           books_completed: Object.keys(done).length,
           rule_id: result.rule_id
         });
+        scheduleProgressSave();
       } catch (error) {
         console.error("Simulation failed:", error);
         getElementById("simulation-status").textContent = translate("simulationError", { error: error.message });
         run = false;
+        lockAccountActions(false);
         getElementById("language-select").disabled = false;
         getElementById("building-category").disabled = false;
         getElementById("history-open").disabled = false;
@@ -1126,6 +1483,7 @@
     function completeCitySimulation() {
       const last = TL[TL.length - 1], didCollapse = last.dead;
       run = false;
+      lockAccountActions(false);
       document.body.classList.remove("run");
       getElementById("fin").disabled = false;
       getElementById("language-select").disabled = false;
@@ -1151,7 +1509,11 @@
       previousSimulationScore = score;
       hasCompletedSimulation = true;
       cityChangesSinceRun = 0;
-      submitLeaderboardScore(score, last, outcome);
+      scheduleProgressSave();
+      refreshProfile().catch(error => {
+        console.error("Profile refresh failed:", error);
+        getElementById("account-status").textContent = translate("accountFailed", { error: error.message });
+      });
     }
 
     // ── Optional host persistence and leaderboard bridge ─────────────────────
@@ -1170,59 +1532,26 @@
 
     function restorePlayerProgress(state) {
       if (state.catalogVersion !== CATALOG_VERSION) return false;
-      if (state.done) done = state.done;
-      if (typeof state.energy === "number") energy = state.energy;
-      if (state.map) map = Object.fromEntries(state.map.map(([x, y, type]) => [`${x},${y}`, type]));
-      if (state.notes) {
-        notes = state.notes;
-        notes.forEach(note => {
-          const index = LESSONS.findIndex(lesson => lesson.id === note.lessonId
-            || (!note.lessonId && lesson.title === note.b));
-          if (index >= 0) { nd[index] = 1; visitedBooks.add(index); }
-        });
-      }
+      const nextDone = state.done || {};
+      if (Object.keys(nextDone).some(key => !LESSONS[Number(key)])) throw new Error("A host score references an unknown lesson");
+      const nextMap = state.map ? Object.fromEntries(state.map.map(([x, y, type]) => {
+        if (!BUILDING_DEFINITIONS[type]) throw new Error("A host city references an unknown building");
+        return [`${x},${y}`, type];
+      })) : {};
+      const nextNotes = (state.notes || []).map(note => {
+        const index = LESSONS.findIndex(lesson => lesson.id === note.lessonId
+          || (!note.lessonId && lesson.title === note.b));
+        if (index < 0) throw new Error("A host note references an unknown lesson");
+        return { lessonId: LESSONS[index].id, x: note.x };
+      });
+      done = nextDone; energy = typeof state.energy === "number" ? state.energy : 6;
+      map = nextMap; notes = nextNotes;
+      notes.forEach(note => {
+        const index = LESSONS.findIndex(lesson => lesson.id === note.lessonId);
+        visitedBooks.add(index);
+      });
       Object.keys(done).forEach(key => visitedBooks.add(Number(key)));
       return true;
-    }
-
-    function renderLeaderboard(documents) {
-      USR.profiles(documents.map(document => document.id)).then(profiles => {
-        getElementById("lb").innerHTML = documents.map((document, index) => {
-          const value = document.data();
-          const playerName = profiles[document.id]?.name || translate("player");
-          const outcomeKey = {
-            collapsed: "outcomeCollapsed",
-            flourishing: "outcomeFlourishing",
-            fragile: "outcomeFragile"
-          }[value.outcome];
-          const outcome = outcomeKey ? translate(outcomeKey) : value.outcome;
-          return `<p class="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2"><span><b class="mr-2 text-slate-400">${index + 1}.</b><b class="text-slate-700">${escapeHTML(playerName)}</b></span><span class="font-bold text-slate-900">${value.score} <span class="font-normal text-slate-400">${escapeHTML(outcome)}</span></span></p>`;
-        }).join("") || escapeHTML(translate("noScores"));
-      }).catch(error => {
-        console.warn("Leaderboard profiles unavailable:", error);
-        getElementById("lb").textContent = translate("scoresUnavailable");
-      });
-    }
-
-    async function submitLeaderboardScore(score, lastState, outcome) {
-      const appendResult = html => getElementById("rs").insertAdjacentHTML("beforeend", html);
-      if (!cons || !DB) {
-        appendResult(`<p class="mt-2 text-xs"><b>${escapeHTML(translate("finalScore", { score }))}</b> ${escapeHTML(translate("scoreNoConsent"))}</p>`);
-        return;
-      }
-      try {
-        const scoreReference = DB.doc(`lb/${UID}`);
-        const oldScore = await scoreReference.get();
-        const bestScore = oldScore.exists ? oldScore.data().score : -1;
-        if (score > bestScore) await scoreReference.set({
-          score, outcome, years: lastState.dead || 100,
-          wb: lastState.wb, we: lastState.we, ha: lastState.ha, at: Date.now()
-        });
-        appendResult(`<p class="mt-2 text-xs"><b>${escapeHTML(translate("finalScore", { score }))}</b> ${escapeHTML(score > bestScore ? translate("scoreNewBest") : translate("yourBest", { score: bestScore }))}</p>`);
-      } catch (error) {
-        appendResult(`<p class="mt-2 text-xs text-rose-600">${escapeHTML(translate("scoreSaveFailed"))}</p>`);
-        console.error("Leaderboard save failed:", error);
-      }
     }
 
     async function initializeHostAccount() {
@@ -1237,39 +1566,288 @@
         const savedProgress = await DB.doc(`data/users/${UID}/save`).get();
         if (savedProgress.exists) {
           const state = savedProgress.data();
-          if (restorePlayerProgress(state)) {
+          if (state.catalogVersion === CATALOG_VERSION) {
             cons = !!state.consent;
+            if (!hadSavedProgress && restorePlayerProgress(state)) {
+              hadSavedProgress = true;
+            }
           } else {
             cons = false;
             setStatusMessage(translate("legacyProgress"));
           }
         }
         renderCityScene();
-        getElementById("who").textContent = translate("hostSignIn", {
-          message: translate(cons ? "hostSaveAuto" : "consentToSave")
-        });
         getElementById("cl").hidden = cons;
         $("#cx").on("change", event => {
           if (!$(event.currentTarget).prop("checked")) return;
           cons = true;
           getElementById("cl").hidden = true;
-          getElementById("who").textContent = translate("hostConnected");
           flushAnalyticsQueue();
           persistPlayerProgress();
         });
-        DB.collection("lb").orderBy("score", "desc").limit(10)
-          .onSnapshot(snapshot => renderLeaderboard(snapshot.docs), error => console.warn("Leaderboard listener failed:", error));
         renderInterface();
       } catch (error) {
         console.warn("Host account integration unavailable:", error);
+        if (currentLocale()) setStatusMessage(translate("progressRestoreFailed", { error: error.message }));
+      }
+    }
+
+    async function accountRequest(url, options = {}) {
+      const response = await fetch(url, { cache: "no-store", ...options });
+      const payload = await response.json();
+      if (!response.ok) {
+        const error = new Error(typeof payload.detail === "string" ? payload.detail : `HTTP ${response.status}`);
+        error.status = response.status;
+        throw error;
+      }
+      return payload;
+    }
+
+    async function accountPost(url, data = {}) {
+      if (!progressReady) throw new Error("Game progress has not finished loading");
+      await flushGameProgress();
+      const csrf = await accountRequest("/api/auth/csrf");
+      return accountRequest(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, csrfToken: csrf.csrfToken })
+      });
+    }
+
+    function accountError(error, operation) {
+      if (error.status === 429) return translate("accountRateLimited");
+      if (error.status === 401) return translate(operation === "google" || operation === "linkGoogle" ? "googleAuthFailed" : "accountInvalid");
+      if (error.status === 422 && operation === "register") return translate("accountInputError");
+      if (error.status === 409 && operation === "register") return translate("accountDuplicate");
+      if (error.status === 409 && operation.startsWith("link")) return translate("accountLinkConflict");
+      return translate("accountFailed", { error: error.message });
+    }
+
+    function renderAccount() {
+      if (!currentLocale() || !profileState) return;
+      getElementById("who").textContent = profileState.authenticated
+        ? profileState.name || translate("player") : translate("guestName");
+      getElementById("account-kind").textContent = translate(profileState.authenticated ? "accountSignedInHint" : "accountGuestHint");
+      getElementById("account-guest-actions").hidden = profileState.authenticated;
+      getElementById("account-user-actions").hidden = !profileState.authenticated;
+      if (getElementById("account-dialog").open && accountMode === "profile") renderProfileDetails();
+    }
+
+    function renderProfileDetails() {
+      const fields = [
+        ["profileName", profileState.name], ["profileId", profileState.id],
+        ["emailAddress", profileState.local_email || profileState.email],
+        ["profileProviders", [
+          profileState.local_linked ? translate("emailAddress") : null,
+          profileState.google_linked ? "Google" : null
+        ].filter(Boolean).join(" · ")],
+        ["profileCreated", profileState.created_at ? historyDate(profileState.created_at) : null],
+        ["profileRuns", profileState.run_count], ["profileBest", profileState.best_score]
+      ];
+      const details = getElementById("profile-details");
+      details.replaceChildren();
+      fields.forEach(([key, value]) => {
+        const term = document.createElement("dt"), description = document.createElement("dd");
+        term.textContent = translate(key);
+        description.textContent = value == null || value === "" ? translate("profileNone") : String(value);
+        details.append(term, description);
+      });
+      getElementById("link-google").hidden = !profileState.local_linked || profileState.google_linked;
+      getElementById("link-local").hidden = !profileState.google_linked || profileState.local_linked;
+    }
+
+    async function loadProfileArchives() {
+      const owner = profileState.id;
+      const section = getElementById("profile-archives"), list = getElementById("profile-archive-list");
+      section.hidden = true;
+      list.replaceChildren();
+      try {
+        const result = await accountRequest("/api/game-state/archives");
+        if (profileState.id !== owner || accountMode !== "profile" || !getElementById("account-dialog").open) return;
+        if (!result.items.length) return;
+        result.items.forEach(item => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "secondary-btn";
+          button.textContent = translate("archiveDownload", { date: historyDate(item.created_at) });
+          button.addEventListener("click", () => downloadState(item.state, `eudapolis-archive-${item.id}.json`));
+          list.append(button);
+        });
+        section.hidden = false;
+      } catch (error) {
+        if (profileState.id !== owner || accountMode !== "profile" || !getElementById("account-dialog").open) return;
+        getElementById("account-dialog-status").textContent = translate("archiveError", { error: error.message });
+        console.error("Could not load archived progress:", error);
+      }
+    }
+
+    async function refreshLeaderboard(page = 1) {
+      if (!currentLocale() || !profileState) return;
+      const board = getElementById("lb"), total = getElementById("leaderboard-total");
+      const requestId = ++leaderboardRequest;
+      board.replaceChildren();
+      total.textContent = "";
+      getElementById("leaderboard-refresh").hidden = !profileState.authenticated;
+      getElementById("leaderboard-pagination").hidden = true;
+      if (!profileState.authenticated) {
+        board.textContent = translate("signInToLeaderboard");
+        return;
+      }
+      board.textContent = translate("accountLoading");
+      try {
+        const response = await accountRequest(`/api/leaderboard?page=${page}`);
+        if (requestId !== leaderboardRequest) return;
+        const lastPage = Math.max(1, Math.ceil(response.total_ranked / response.page_size));
+        if (response.total_ranked && response.page > lastPage) {
+          await refreshLeaderboard(lastPage);
+          return;
+        }
+        board.replaceChildren();
+        total.textContent = translate("registeredTotal", { total: response.total_profiles });
+        if (!response.players.length) {
+          board.textContent = translate("leaderboardEmpty");
+          return;
+        }
+        response.players.forEach((player, index) => {
+          const row = document.createElement("p"), rank = document.createElement("span"),
+            name = document.createElement("span"), score = document.createElement("strong");
+          row.className = `leaderboard-row${player.is_you ? " you" : ""}`;
+          rank.className = "leaderboard-rank";
+          rank.textContent = String((response.page - 1) * response.page_size + index + 1);
+          name.className = "leaderboard-name";
+          name.textContent = player.is_you ? `${player.name} (${translate("leaderboardYou")})` : player.name;
+          score.className = "leaderboard-score";
+          score.textContent = translate("historyScore", { score: player.score });
+          row.append(rank, name, score);
+          board.append(row);
+        });
+        leaderboardPage = response.page;
+        leaderboardPages = Math.max(1, Math.ceil(response.total_ranked / response.page_size));
+        getElementById("leaderboard-pagination").hidden = false;
+        getElementById("leaderboard-page").textContent = translate("lessonPage", { page: leaderboardPage, total: leaderboardPages });
+        getElementById("leaderboard-prev").disabled = leaderboardPage <= 1;
+        getElementById("leaderboard-next").disabled = leaderboardPage >= leaderboardPages;
+      } catch (error) {
+        if (requestId !== leaderboardRequest) return;
+        console.error("Leaderboard loading failed:", error);
+        board.textContent = translate("accountFailed", { error: error.message });
+      }
+    }
+
+    async function refreshProfile({ reloadProgress = false } = {}) {
+      profileState = await accountRequest("/api/profile");
+      if (reloadProgress) await loadGameProgress();
+      renderAccount();
+      await refreshLeaderboard();
+    }
+
+    function lockAccountActions(locked) {
+      ["account-google", "account-login", "account-register", "account-profile", "account-logout"].forEach(id => {
+        getElementById(id).disabled = locked;
+      });
+    }
+
+    function showAccount(mode) {
+      if (run || !progressReady) return;
+      if (accountMode !== mode) {
+        getElementById("local-password").value = "";
+        getElementById("local-confirm").value = "";
+      }
+      accountMode = mode;
+      googleIntent = mode === "linkGoogle" ? "link" : "login";
+      const local = ["login", "register", "linkLocal"].includes(mode);
+      const linking = mode === "linkGoogle" || mode === "linkLocal";
+      const switching = ["login", "register", "google"].includes(mode);
+      getElementById("account-mode-switch").hidden = !switching;
+      [["modal-login", "login"], ["modal-register", "register"], ["modal-google", "google"]].forEach(([id, target]) => {
+        const button = getElementById(id);
+        button.classList.toggle("active", mode === target);
+        button.setAttribute("aria-pressed", String(mode === target));
+      });
+      getElementById("account-back-profile").hidden = !linking;
+      getElementById("account-dialog-title").textContent = translate(
+        mode === "register" ? "localRegister" : mode === "login" ? "localLogin" :
+          mode === "linkGoogle" ? "linkGoogle" : mode === "linkLocal" ? "linkLocal" :
+            mode === "google" ? "signInGoogle" : "profileDetails"
+      );
+      getElementById("profile-details").hidden = mode !== "profile";
+      getElementById("profile-archives").hidden = true;
+      getElementById("profile-links").hidden = mode !== "profile" || !profileState.authenticated;
+      getElementById("profile-preferences").hidden = mode !== "profile";
+      getElementById("local-form").hidden = !local;
+      getElementById("local-name-label").hidden = mode !== "register";
+      getElementById("local-name").hidden = mode !== "register";
+      getElementById("local-name").required = mode === "register";
+      getElementById("local-password").autocomplete = mode === "register" ? "new-password" : "current-password";
+      getElementById("local-confirm-label").hidden = mode !== "register";
+      getElementById("local-confirm").hidden = mode !== "register";
+      getElementById("local-confirm").required = mode === "register";
+      getElementById("password-hint").hidden = mode !== "register";
+      getElementById("account-switch-note").hidden = mode !== "login" && mode !== "google";
+      getElementById("local-submit").textContent = translate(mode === "register" ? "localRegister" : mode === "linkLocal" ? "linkLocal" : "localLogin");
+      getElementById("google-shell").hidden = !["google", "linkGoogle"].includes(mode);
+      getElementById("link-warning").hidden = !linking;
+      getElementById("link-confirm-label").hidden = !linking;
+      getElementById("link-confirm").checked = false;
+      getElementById("account-dialog-status").textContent = "";
+      if (mode === "profile") renderProfileDetails();
+      const dialog = getElementById("account-dialog");
+      if (!dialog.open) dialog.showModal();
+      if (mode === "profile") void loadProfileArchives();
+      if ((mode === "google" || mode === "linkGoogle") && !initializeGoogleOneTap()) {
+        getElementById("google-auth-status").textContent = translate("googleNotConfigured");
+      }
+    }
+
+    async function submitLocalAccount(event) {
+      event.preventDefault();
+      if (run) return;
+      const mode = accountMode;
+      if (mode === "register" && getElementById("local-password").value !== getElementById("local-confirm").value) {
+        getElementById("account-dialog-status").textContent = translate("passwordMismatch");
+        return;
+      }
+      if (mode === "linkLocal" && !getElementById("link-confirm").checked) {
+        getElementById("account-dialog-status").textContent = translate("accountConfirmLink");
+        return;
+      }
+      const button = getElementById("local-submit");
+      button.disabled = true;
+      getElementById("account-dialog-status").textContent = translate("accountLoading");
+      try {
+        const data = { email: getElementById("local-email").value, password: getElementById("local-password").value };
+        if (mode === "register") data.name = getElementById("local-name").value;
+        if (mode === "linkLocal") data.confirmMerge = true;
+        await accountPost(mode === "register" ? "/api/auth/register" : mode === "linkLocal" ? "/api/auth/link/local" : "/api/auth/login", data);
+        getElementById("local-password").value = "";
+        getElementById("local-confirm").value = "";
+        await refreshProfile({ reloadProgress: true });
+        if (getElementById("account-dialog").open && accountMode === mode) {
+          showAccount("profile");
+          getElementById("account-dialog-status").textContent = translate("accountSuccess");
+        } else {
+          getElementById("account-status").textContent = translate("accountSuccess");
+        }
+      } catch (error) {
+        const status = getElementById("account-dialog").open && accountMode === mode
+          ? getElementById("account-dialog-status") : getElementById("account-status");
+        status.textContent = accountError(error, mode);
+      } finally {
+        button.disabled = false;
       }
     }
 
     // ── Google One Tap and Sign in with Google fallback ───────────────────────
     async function handleGoogleCredential(credentialResponse) {
+      if (googleBusy || !getElementById("account-dialog").open ||
+          !["google", "linkGoogle"].includes(accountMode)) return;
       const credential = credentialResponse?.credential;
       if (!credential) {
         getElementById("google-auth-status").textContent = translate("googleCredentialMissing");
+        return;
+      }
+      if (googleIntent === "link" && !getElementById("link-confirm").checked) {
+        getElementById("google-auth-status").textContent = translate("accountConfirmLink");
         return;
       }
       const endpoint = GOOGLE_CONFIG.googleAuthEndpoint;
@@ -1279,33 +1857,26 @@
         return;
       }
       getElementById("google-auth-status").textContent = translate("verifyingGoogle");
+      googleBusy = true;
+      const intent = googleIntent, mode = accountMode;
       try {
-        const csrfResponse = await fetch(`${endpoint}/csrf`, {
-          method: "GET",
-          credentials: "include",
-          cache: "no-store"
-        });
-        if (!csrfResponse.ok) throw new Error(translate("googleSecurityCheckFailed"));
-        const csrfPayload = await csrfResponse.json();
-        if (!csrfPayload.csrfToken) throw new Error(translate("googleTokenMissing"));
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ credential, csrfToken: csrfPayload.csrfToken })
-        });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || result.authenticated !== true || !result.user) {
-          throw new Error(translate("googleAccountUnverified"));
+        await accountPost(intent === "link" ? "/api/auth/link/google" : endpoint,
+          { credential, ...(intent === "link" ? { confirmMerge: true } : {}) });
+        await refreshProfile({ reloadProgress: true });
+        if (getElementById("account-dialog").open && accountMode === mode) {
+          showAccount("profile");
+          getElementById("account-dialog-status").textContent = translate("accountSuccess");
+        } else {
+          getElementById("account-status").textContent = translate("accountSuccess");
         }
-        authenticatedGoogleUser = result.user;
-        const displayName = authenticatedGoogleUser.name || "Google user";
-        getElementById("google-auth-status").textContent = translate("signedInAs", { name: displayName });
-        getElementById("who").textContent = translate("googleAccount", { name: displayName });
         trackEvent("google_login_succeeded", { provider: "google" });
       } catch (error) {
         console.error("Google sign-in failed:", error);
-        getElementById("google-auth-status").textContent = translate("googleAuthFailed");
+        const status = getElementById("account-dialog").open && accountMode === mode
+          ? getElementById("google-auth-status") : getElementById("account-status");
+        status.textContent = accountError(error, intent === "link" ? "linkGoogle" : "google");
+      } finally {
+        googleBusy = false;
       }
     }
 
@@ -1330,7 +1901,6 @@
         type: "standard", theme: "outline", size: "large", shape: "rectangular",
         text: "signin_with", width: Math.min(320, Math.max(220, window.innerWidth - 72))
       });
-      window.google.accounts.id.prompt();
       getElementById("google-auth-status").textContent = translate("googleReady");
       return true;
     }
@@ -1350,6 +1920,46 @@
           .on("change", () => analytics.setAgeGroup($ageGroup.val()));
 
         $(document).on("click", "button", handleGameAction);
+        $("#account-google").on("click", () => showAccount("google"));
+        $("#account-login").on("click", () => showAccount("login"));
+        $("#account-register").on("click", () => showAccount("register"));
+        $("#account-profile").on("click", () => showAccount("profile"));
+        $("#modal-login").on("click", () => showAccount("login"));
+        $("#modal-register").on("click", () => showAccount("register"));
+        $("#modal-google").on("click", () => showAccount("google"));
+        $("#account-back-profile").on("click", () => showAccount("profile"));
+        $("#leaderboard-refresh").on("click", () => refreshLeaderboard(leaderboardPage));
+        $("#leaderboard-prev").on("click", () => refreshLeaderboard(Math.max(1, leaderboardPage - 1)));
+        $("#leaderboard-next").on("click", () => refreshLeaderboard(Math.min(leaderboardPages, leaderboardPage + 1)));
+        $("#link-google").on("click", () => showAccount("linkGoogle"));
+        $("#link-local").on("click", () => showAccount("linkLocal"));
+        $("#local-form").on("submit", submitLocalAccount);
+        $("#account-close").on("click", () => getElementById("account-dialog").close());
+        $("#account-dialog").on("keydown", event => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            getElementById("account-dialog").close();
+          }
+        });
+        $("#account-dialog").on("close", () => {
+          getElementById("local-password").value = "";
+          getElementById("local-confirm").value = "";
+          googleIntent = "login";
+        });
+        $("#account-logout").on("click", async () => {
+          if (run) return;
+          getElementById("account-logout").disabled = true;
+          getElementById("account-status").textContent = translate("accountLoading");
+          try {
+            await accountPost("/api/auth/logout");
+            await refreshProfile({ reloadProgress: true });
+            getElementById("account-status").textContent = translate("accountSuccess");
+          } catch (error) {
+            getElementById("account-status").textContent = accountError(error, "logout");
+          } finally {
+            getElementById("account-logout").disabled = false;
+          }
+        });
         $("#google-login-prompt").on("click", () => {
           if (!currentLocale()) return;
           if (!initializeGoogleOneTap()) {
@@ -1381,7 +1991,16 @@
         $("#building-category").on("change", event => {
           buildingCategory = event.currentTarget.value;
           renderBuildingMenu();
+          scheduleProgressSave();
         });
+        $("#rd").on("input", "#ta", event => {
+          if (cur < 0 || !progressReady) return;
+          noteDrafts[LESSONS[cur].id] = event.currentTarget.value;
+          scheduleProgressSave(500);
+        });
+        $("#progress-retry").on("click", retryGameProgress);
+        $("#progress-download").on("click", downloadProgress);
+        $("#progress-use-saved").on("click", useSavedProgress);
         $("#lesson-level").on("change", event => {
           lessonLevel = event.currentTarget.value;
           lessonPage = 0;
@@ -1421,6 +2040,9 @@
           closeCurrentBook();
           trackEvent("session_end", { duration_s: analytics.getDurationSeconds() });
           flushAnalyticsQueue();
+          if (progressReady && !progressPaused) {
+            void flushGameProgress().catch(error => console.error("Progress remains unsaved:", error));
+          }
         });
         $(window).on("beforeunload", flushAnalyticsQueue);
         window.setInterval(flushAnalyticsQueue, 8000);
@@ -1456,8 +2078,7 @@
           }
           const profileResponse = await fetch("/api/profile");
           if (!profileResponse.ok) throw new Error("User profile could not be loaded.");
-          const profile = await profileResponse.json();
-          if (profile.authenticated) authenticatedGoogleUser = { name: profile.name };
+          profileState = await profileResponse.json();
           const languages = await localeService.loadAvailableLanguages();
           let savedLanguage = null;
           try {
@@ -1470,12 +2091,15 @@
             ?? languages.find(language => language.code === browserLanguage)
             ?? languages.find(language => language.code === "en");
           await loadLanguage(preferredLanguage.code);
+          await loadGameProgress();
+          progressReady = false;
           this.$languageSelect.prop("disabled", false);
           getElementById("history-open").disabled = false;
           setStatusMessage(translate("chooseBuilding"));
         } catch (error) {
           console.error("Game content initialization failed:", error);
           this.$languageSelect.prop("disabled", true);
+          progressStatus("progressRestoreFailed", { error: error.message });
           getElementById("msg").textContent = currentLocale()
             ? translate("contentLoadFailed", { error: error.message })
             : `Game content could not be loaded: ${error.message}`;
@@ -1488,6 +2112,15 @@
           console.error("PlayCanvas could not initialize:", error);
           getElementById("msg").textContent = translate("rendererFailed");
         }
+        try {
+          await restoreLastRun();
+        } catch (error) {
+          progressReady = false;
+          progressStatus("progressRestoreFailed", { error: error.message });
+          console.error("Saved simulation could not be restored:", error);
+          return;
+        }
+        progressReady = true;
         renderInterface();
         appInitialized = true;
         await initializeHostAccount();
