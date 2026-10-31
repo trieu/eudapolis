@@ -375,6 +375,25 @@
         <div id="history-detail-content"></div>
       </section>
     </dialog>
+    <dialog id="content-loading-dialog" class="content-loading-dialog"
+      aria-labelledby="content-loading-title" aria-describedby="content-loading-message">
+      <div class="content-loading-body" role="status" aria-live="polite">
+        <div class="content-loading-heading">
+          <i class="bi bi-arrow-repeat content-loading-icon" aria-hidden="true"></i>
+          <h2 id="content-loading-title" data-i18n="loadingContentTitle">Loading game content</h2>
+        </div>
+        <p id="content-loading-message" data-i18n="loadingContentHelp">
+          The lesson library is large, so the first load may take a little while.
+        </p>
+        <div class="content-loading-progress" role="progressbar"
+          data-i18n-aria-label="loadingContentProgress" aria-valuemin="0" aria-valuemax="100">
+          <span></span>
+        </div>
+        <p class="content-loading-status" data-i18n="loadingContent">
+          Downloading and preparing content…
+        </p>
+      </div>
+    </dialog>
     <dialog id="error-dialog" class="history-dialog error-dialog" aria-labelledby="error-dialog-title" aria-describedby="error-dialog-message">
       <div class="history-header">
         <div class="heading-with-icon"><i class="bi bi-exclamation-triangle heading-icon heading-icon-warning" aria-hidden="true"></i><h2 id="error-dialog-title">We couldn't start the game</h2></div>

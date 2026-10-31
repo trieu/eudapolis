@@ -1,3 +1,5 @@
+import json
+import logging
 import os
 import threading
 import time
@@ -7,9 +9,11 @@ from redis import Redis
 from redis.exceptions import RedisError
 
 
+logger = logging.getLogger(__name__)
 REDIS_URL = os.getenv("REDIS_URL")
 REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", "")
 redis_client = Redis.from_url(REDIS_URL, socket_connect_timeout=1, socket_timeout=1) if REDIS_URL else None
+CONTENT_CACHE_PREFIX = "eudapolis:content:"
 AUTH_RATE_LIMIT = 20
 AUTH_RATE_WINDOW_SECONDS = 300
 AUTH_RATE_SCRIPT = """
@@ -21,6 +25,42 @@ return count
 """
 _auth_attempts = OrderedDict()
 _auth_lock = threading.Lock()
+
+
+def get_json(key: str):
+    """Return a cached JSON value, or None when Redis has no usable value."""
+    if redis_client is None:
+        return None
+    try:
+        value = redis_client.get(key)
+    except RedisError as error:
+        logger.warning("Redis cache read failed for %s: %s", key, error)
+        return None
+    if value is None:
+        return None
+    try:
+        return json.loads(value)
+    except (TypeError, json.JSONDecodeError) as error:
+        logger.warning("Redis cache value is invalid for %s: %s", key, error)
+        try:
+            redis_client.delete(key)
+        except RedisError as delete_error:
+            logger.warning("Redis cache cleanup failed for %s: %s", key, delete_error)
+        return None
+
+
+def set_json(key: str, value, ttl: int) -> None:
+    """Cache a JSON-serializable value for the requested TTL."""
+    if redis_client is None:
+        return
+    try:
+        redis_client.setex(
+            key,
+            ttl,
+            json.dumps(value, ensure_ascii=False, separators=(",", ":")),
+        )
+    except (RedisError, TypeError, ValueError) as error:
+        logger.warning("Redis cache write failed for %s: %s", key, error)
 
 
 def increment_auth_attempt(key: str) -> int:

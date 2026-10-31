@@ -18,6 +18,7 @@ from backend.game_agents.simulation import (
 )
 from backend.utils.database import get_db
 from backend.utils.catalog import load_catalog
+from backend.utils import redis_utils
 from backend.models.building import Building
 from backend.models.lesson import Lesson
 
@@ -57,6 +58,11 @@ def content(language: str, db: Session = Depends(get_db)):
     path = LOCALES / f"{language}.json"
     if not path.is_file():
         raise HTTPException(404, "Language not found")
+    cache_key = f"{redis_utils.CONTENT_CACHE_PREFIX}{language}"
+    cached = redis_utils.get_json(cache_key)
+    if isinstance(cached, dict):
+        return cached
+
     locale = json.loads(path.read_text(encoding="utf-8"))
     catalog = load_catalog()
     category_labels = {
@@ -94,13 +100,15 @@ def content(language: str, db: Session = Depends(get_db)):
     if not buildings or not lessons:
         raise HTTPException(503, CONTENT_UNAVAILABLE_DETAIL)
     lesson_indexes = {lesson.sort_order: index for index, lesson in enumerate(lessons)}
-    return {**locale, "buildingCategories": building_categories, "buildings": {
+    response = {**locale, "buildingCategories": building_categories, "buildings": {
                 b.key: {**b.metadata_json, "name": b.name,
                         "unlockLesson": (lesson_indexes.get(b.metadata_json["unlockLesson"], -2)
                                          if b.metadata_json["unlockLesson"] >= 0 else -1)}
                 for b in buildings},
             "lessons": [{**lesson.content_json, "id": lesson.key, "title": lesson.title,
                          "difficulty": lesson.difficulty} for lesson in lessons]}
+    redis_utils.set_json(cache_key, response, config.query_cache_ttl)
+    return response
 
 
 @router.get("/api/game-rules", response_class=FileResponse)

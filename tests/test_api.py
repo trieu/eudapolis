@@ -15,6 +15,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from backend.utils.database import get_db
+from backend.config import config
 from backend.api_routers import auth as auth_router
 from backend.utils import redis_utils
 from backend.utils.catalog import (
@@ -180,6 +181,39 @@ def test_content_building_categories_follow_catalog(api):
         {"id": category_id, "label": expected_labels[category_id]}
         for category_id in expected_ids
     ]
+
+
+def test_vietnamese_content_uses_redis_query_cache(api, monkeypatch):
+    class FakeRedis:
+        def __init__(self):
+            self.values = {}
+            self.get_calls = []
+            self.set_calls = []
+
+        def get(self, key):
+            self.get_calls.append(key)
+            return self.values.get(key)
+
+        def setex(self, key, ttl, value):
+            self.set_calls.append((key, ttl))
+            self.values[key] = value
+
+        def delete(self, key):
+            self.values.pop(key, None)
+
+    redis = FakeRedis()
+    monkeypatch.setattr("backend.utils.redis_utils.redis_client", redis)
+
+    first = api[0].get("/api/content", params={"language": "vi"})
+    second = api[0].get("/api/content", params={"language": "vi"})
+
+    assert first.status_code == second.status_code == 200
+    assert first.json() == second.json()
+    assert redis.get_calls == [
+        "eudapolis:content:vi",
+        "eudapolis:content:vi",
+    ]
+    assert redis.set_calls == [("eudapolis:content:vi", config.query_cache_ttl)]
 
 
 def test_catalog_requires_minimum_building_coverage():

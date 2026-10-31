@@ -183,6 +183,47 @@ class PanelIconTests(unittest.TestCase):
                 guide = path.parents[1] / "game_rules" / f"{path.stem}.md"
                 self.assertTrue(guide.read_text(encoding="utf-8").strip())
 
+    def test_content_loading_dialog_is_accessible_and_localized(self):
+        dialog = self.page.ids["content-loading-dialog"]
+        self.assertEqual(dialog.attrs.get("aria-labelledby"), "content-loading-title")
+        self.assertEqual(dialog.attrs.get("aria-describedby"), "content-loading-message")
+        self.assertTrue(any(
+            "bi-arrow-repeat" in child.attrs.get("class", "").split()
+            and child.attrs.get("aria-hidden") == "true"
+            for child in descendants(dialog)
+        ))
+        keys = {
+            element.attrs["data-i18n"]
+            for element in descendants(dialog)
+            if "data-i18n" in element.attrs
+        }
+        self.assertEqual(
+            keys,
+            {"loadingContentTitle", "loadingContentHelp", "loadingContent"},
+        )
+        self.assertTrue(any(
+            element.attrs.get("data-i18n-aria-label") == "loadingContentProgress"
+            for element in descendants(dialog)
+        ))
+        for path in (Path(__file__).resolve().parents[1] / "data/locales").glob("*.json"):
+            with self.subTest(locale=path.name):
+                locale = json.loads(path.read_text())
+                self.assertTrue(keys <= locale["ui"].keys())
+                self.assertIn("loadingContentProgress", locale["ui"])
+
+    def test_content_loading_dialog_is_centered_and_fits_small_viewports(self):
+        stylesheet = (Path(__file__).resolve().parents[1] / "public/app.css").read_text()
+        start = stylesheet.index(".content-loading-dialog {")
+        end = stylesheet.index("\n}", start)
+        rules = stylesheet[start:end]
+
+        self.assertIn("position: fixed", rules)
+        self.assertIn("inset: 50% auto auto 50%", rules)
+        self.assertIn("transform: translate(-50%, -50%)", rules)
+        self.assertIn("width: min(calc(100vw - 2rem), 430px)", rules)
+        self.assertIn("max-height: calc(100dvh - 2rem)", rules)
+        self.assertIn("overflow-y: auto", rules)
+
 
 if __name__ == "__main__":
     unittest.main()

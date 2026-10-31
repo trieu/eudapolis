@@ -74,6 +74,15 @@
       const dialog = $("#error-dialog")[0];
       if (!dialog.open) dialog.showModal();
     };
+    const setContentLoading = visible => {
+      const dialog = $("#content-loading-dialog")[0];
+      if (!dialog) return;
+      if (visible && !dialog.open) {
+        dialog.showModal();
+      } else if (!visible && dialog.open) {
+        dialog.close();
+      }
+    };
     const escapeHTML = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const isBuildingUnlocked = type => BUILDING_DEFINITIONS[type].unlockLesson === -1 || (BUILDING_DEFINITIONS[type].unlockLesson >= 0 && (done[BUILDING_DEFINITIONS[type].unlockLesson] ?? -1) >= 3);
     const getBuildingMasteryMultiplier = type => BUILDING_DEFINITIONS[type].unlockLesson === -1 ? 1 : .5 + (done[BUILDING_DEFINITIONS[type].unlockLesson] || 0) / 6;
@@ -163,24 +172,29 @@
       }
 
       async load(languageCode) {
-        const content = await this.requestJSON(`/api/content?language=${encodeURIComponent(languageCode)}`);
-        this.validateContent(content, languageCode);
-        if (this.content && (content.lessons.length !== this.content.lessons.length ||
-            content.lessons.some((lesson, index) => lesson.id !== this.content.lessons[index].id))) {
-          throw new Error(this.translate("languageContentMismatch"));
-        }
-        this.content = content;
-        this.languageCode = languageCode;
+        setContentLoading(true);
         try {
-          localStorage.setItem("eudapolis.language", languageCode);
-        } catch {
-          // Language selection still works when browser storage is unavailable.
+          const content = await this.requestJSON(`/api/content?language=${encodeURIComponent(languageCode)}`);
+          this.validateContent(content, languageCode);
+          if (this.content && (content.lessons.length !== this.content.lessons.length ||
+              content.lessons.some((lesson, index) => lesson.id !== this.content.lessons[index].id))) {
+            throw new Error(this.translate("languageContentMismatch"));
+          }
+          this.content = content;
+          this.languageCode = languageCode;
+          try {
+            localStorage.setItem("eudapolis.language", languageCode);
+          } catch {
+            // Language selection still works when browser storage is unavailable.
+          }
+          this.$languageSelect.val(languageCode);
+          this.applyTranslations();
+          $("#game-rules-open").prop("disabled", false);
+          renderMapMode();
+          return content;
+        } finally {
+          setContentLoading(false);
         }
-        this.$languageSelect.val(languageCode);
-        this.applyTranslations();
-        $("#game-rules-open").prop("disabled", false);
-        renderMapMode();
-        return content;
       }
     }
 

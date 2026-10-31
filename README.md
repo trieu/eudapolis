@@ -60,6 +60,11 @@ The development index still includes the `app.js` version. Set the option to
 including `no-store` for the development index. API and game data responses
 are not included in this cache.
 
+When `REDIS_URL` is configured, `/api/content?language=<code>` caches the
+localized PostgreSQL result in Redis. `QUERY_CACHE_TTL` controls the cache
+lifetime in seconds and defaults to `60`; Redis failures fall back to the
+database instead of failing content requests.
+
 The script does not install dependencies, create `.env`, or delete database
 data. It loads `.env` through Compose and Uvicorn's dotenv parser, rather than
 executing it as a shell script. Existing environment variables take precedence
@@ -137,6 +142,8 @@ the old host save, so retain a separate backup if needed.
 | `POSTGRES_PASSWORD` | `eudapolis-dev-only` | Initial Compose database password |
 | `GOOGLE_CLIENT_ID` | empty | Optional Google OAuth Web client ID |
 | `COOKIE_SECURE` | `false` | Set to `true` for HTTPS |
+| `REDIS_URL` | Redis on `127.0.0.1:6379` | Shared cache and authentication rate-limit connection |
+| `QUERY_CACHE_TTL` | `60` seconds | Lifetime of localized `/api/content` Redis entries |
 | `PORT` | `8686` in `.env.example` (`3000` if unset) | Local API port used by `dev_start.sh` |
 | `DEV_ACCOUNT_EMAIL` | sample email in `.env.example` | Optional local development account email |
 | `DEV_ACCOUNT_PASSWORD` | public example in `.env.example` | Optional development account password |

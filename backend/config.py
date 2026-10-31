@@ -19,6 +19,7 @@ class EudapolisConfig(BaseModel):
     grid_height: int = Field(default=12, ge=12, le=30)
     default_language: str = "vi"
     cache_static_assets: bool = False
+    query_cache_ttl: int = Field(default=60, ge=1, le=86400)
 
     @field_validator("default_language")
     @classmethod
@@ -42,6 +43,7 @@ class EudapolisConfig(BaseModel):
                 ("GRID_HEIGHT", "grid_height"),
                 ("DEFAULT_LANGUAGE", "default_language"),
                 ("CACHE_STATIC_ASSETS", "cache_static_assets"),
+                ("QUERY_CACHE_TTL", "query_cache_ttl"),
             )
             if name in os.environ
         }
