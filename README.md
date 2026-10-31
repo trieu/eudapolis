@@ -110,6 +110,16 @@ Seed the development database manually with:
 ./seed_data.sh --publish
 ```
 
+Create or update the configured game administrator profile separately with:
+
+```sh
+./seed_data.sh admin
+```
+
+This command uses `ADMIN_ACCOUNT_EMAIL`, `ADMIN_ACCOUNT_PASSWORD`, and
+`ADMIN_ACCOUNT_NAME` from `.env`. The administrator profile is not created by
+normal lesson seeding.
+
 The script generates bilingual AI lessons in batches of up to ten. Each
 validated response is atomically saved as local JSON under
 `data/seed/lessons/`, then immediately committed to PostgreSQL in its own

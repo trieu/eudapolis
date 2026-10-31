@@ -1,10 +1,14 @@
 from datetime import datetime
 from uuid import uuid4
 
-from sqlalchemy import DateTime, Integer, JSON, String
+from sqlalchemy import CheckConstraint, DateTime, Integer, JSON, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.models.base import Base, now
+
+PROFILE_ROLE_NORMAL = 1
+PROFILE_ROLE_MODERATOR = 2
+PROFILE_ROLE_ADMIN = 3
 
 
 class UserProfile(Base):
@@ -13,9 +17,25 @@ class UserProfile(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     google_sub: Mapped[str | None] = mapped_column(String(255), unique=True, nullable=True)
     display_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    # 1 = Normal user
+    # 2 = Moderator
+    # 3 = Admin
+    profile_role: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=PROFILE_ROLE_NORMAL,
+        server_default="1",
+    )
     email: Mapped[str | None] = mapped_column(String(320), nullable=True)
     login_email: Mapped[str | None] = mapped_column(String(320), unique=True, nullable=True)
     password_hash: Mapped[str | None] = mapped_column(String(512), nullable=True)
     game_state: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     game_state_revision: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+    __table_args__ = (
+        CheckConstraint(
+            "profile_role IN (1, 2, 3)",
+            name="ck_user_profile_role",
+        ),
+    )

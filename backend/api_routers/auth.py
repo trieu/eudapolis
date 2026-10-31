@@ -283,7 +283,10 @@ def google_login(body: GoogleLogin, request: Request, response: Response, db: Se
     rotate_session(db, response, session, user)
     db.commit()
     response.headers["Cache-Control"] = "no-store"
-    return {"authenticated": True, "user": {"id": user.id, "name": user.display_name, "email": user.email}}
+    return {"authenticated": True, "user": {
+        "id": user.id, "name": user.display_name, "email": user.email,
+        "profile_role": user.profile_role,
+    }}
 
 
 @router.post("/api/auth/link/google")

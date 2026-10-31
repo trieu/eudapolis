@@ -19,7 +19,8 @@ def profile_data(user: UserProfile):
     """Build the public profile representation."""
     return {"id": user.id, "authenticated": is_registered(user), "name": user.display_name,
             "email": user.email, "local_email": user.login_email, "google_linked": bool(user.google_sub),
-            "local_linked": bool(user.login_email), "created_at": utc_timestamp(user.created_at)}
+            "local_linked": bool(user.login_email), "profile_role": user.profile_role,
+            "created_at": utc_timestamp(user.created_at)}
 
 
 def current_session(request: Request, db: Session, *, for_update: bool = False):

@@ -2031,9 +2031,16 @@
     }
 
     function renderProfileDetails() {
+      const profileRoleKeys = {
+        1: "profileRoleNormal",
+        2: "profileRoleModerator",
+        3: "profileRoleAdmin"
+      };
+      const profileRoleKey = profileRoleKeys[profileState.profile_role];
       const fields = [
         ["profileName", profileState.name, "bi-person"],
         ["profileId", profileState.id, "bi-fingerprint"],
+        ["profileRole", profileRoleKey ? translate(profileRoleKey) : profileState.profile_role, "bi-person-badge"],
         ["emailAddress", profileState.local_email || profileState.email, "bi-envelope"],
         ["profileProviders", [
           profileState.local_linked ? translate("emailAddress") : null,

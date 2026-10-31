@@ -202,6 +202,7 @@ Anonymous, Google-authenticated and local email/password profiles.
 | `id` | `varchar(36)` | PK, Python-generated UUID string | Application profile ID |
 | `google_sub` | `varchar(255)` | nullable, unique | Stable verified Google subject; multiple NULLs allowed |
 | `display_name` | `varchar(200)` | nullable | Google display name |
+| `profile_role` | `integer` | `NOT NULL`, Python/server default `1`, check `1`, `2`, or `3` | `1` normal user, `2` moderator, `3` admin |
 | `email` | `varchar(320)` | nullable | Local registration email, or Google email when Google marks it verified |
 | `login_email` | `varchar(320)` | nullable, unique | Normalized local sign-in email; multiple NULLs allowed |
 | `password_hash` | `varchar(512)` | nullable | Salted Argon2 encoded hash; never returned by the API |
@@ -209,7 +210,10 @@ Anonymous, Google-authenticated and local email/password profiles.
 | `game_state_revision` | `integer` | Python default `0` | Optimistic concurrency version of the saved snapshot |
 | `created_at` | `timestamp with time zone` | Python default current UTC time | Profile creation |
 
-`GET /api/profile` creates an anonymous profile if no valid session exists.
+`GET /api/profile` creates an anonymous profile with role `1` if no valid session
+exists. The explicit `./seed_data.sh admin` command creates or updates the
+configured administrator profile with role `3`; normal lesson seeding does not
+create the administrator. Role `2` is reserved for moderators.
 Registration upgrades that profile; login switches to the matched local or
 Google profile without merging. Google and local credentials are never
 automatically linked by email. Explicit linking verifies both identities and

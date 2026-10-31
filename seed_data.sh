@@ -20,5 +20,13 @@ if ! .venv/bin/python -c 'import dotenv, openai, sqlalchemy' 2>/dev/null; then
   exit 1
 fi
 
+if [[ "${1:-}" == "admin" ]]; then
+  if [[ "$#" -ne 1 ]]; then
+    echo "Usage: ./seed_data.sh admin" >&2
+    exit 1
+  fi
+  exec .venv/bin/python -m backend.admin.seed
+fi
+
 export EUDAPOLIS_SEED_WRAPPER=1
 exec .venv/bin/python -m backend.scripts.seed_lessons "$@"

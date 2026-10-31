@@ -615,6 +615,7 @@ def test_anonymous_profile_and_google_login(api, monkeypatch):
     client, factory = api
     profile = client.get("/api/profile").json()
     assert not profile["authenticated"]
+    assert profile["profile_role"] == 1
     assert client.get("/api/profile").json()["id"] == profile["id"]
     csrf = client.get("/api/auth/google/csrf").json()["csrfToken"]
     monkeypatch.setattr("backend.main.GOOGLE_CLIENT_ID", "test-client")
@@ -625,6 +626,7 @@ def test_anonymous_profile_and_google_login(api, monkeypatch):
     login = client.post("/api/auth/google", json={"credential": "test", "csrfToken": csrf})
     assert login.status_code == 200
     assert login.json()["user"]["id"] == profile["id"]
+    assert login.json()["user"]["profile_role"] == 1
     assert client.get("/api/profile").json()["authenticated"]
     assert client.post("/api/auth/google", json={"credential": "test", "csrfToken": csrf}).status_code == 403
     with factory() as db:
