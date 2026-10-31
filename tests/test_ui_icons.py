@@ -166,6 +166,20 @@ class PanelIconTests(unittest.TestCase):
         self.assertIn('searchParams.get("language")', source)
         self.assertNotIn('if (run || tq || !requestedLanguage', handler)
 
+    def test_lesson_locales_use_lesson_wording_and_keys(self):
+        lesson_keys = ("chooseLesson", "lessonNumber", "lessonTitle")
+        copy_keys = ("stepStart", "chooseLesson", "lowEnergy", "lessonNumber", "lessonTitle", "needThreePoints")
+        for path in (Path(__file__).resolve().parents[1] / "data/locales").glob("*.json"):
+            with self.subTest(locale=path.name):
+                ui = json.loads(path.read_text())["ui"]
+                for key in lesson_keys:
+                    self.assertIn(key, ui)
+                for key in ("chooseBook", "bookNumber", "bookTitle"):
+                    self.assertNotIn(key, ui)
+                for key in copy_keys:
+                    self.assertNotRegex(ui[key].lower(), r"\bbooks?\b")
+                    self.assertNotIn("sách", ui[key].lower())
+
     def test_quiz_render_does_not_disable_language_selector(self):
         source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
         start = source.index("    function renderQuizQuestion(")

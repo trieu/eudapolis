@@ -1373,7 +1373,7 @@
             : "text-[10px] text-slate-400";
           detail.textContent = unlocked ? `⚡ ${building.cost}`
             : building.unlockLesson === -2 ? translate("unlockLessonUnavailable")
-              : translate("bookNumber", { number: building.unlockLesson + 1 });
+              : translate("lessonNumber", { number: building.unlockLesson + 1 });
           button.append(icon, name, detail);
           return button;
         });
@@ -1423,7 +1423,7 @@
       $("#rd-empty").prop("hidden", true);
       const lessonPanel = $("#rd")[0];
       lessonPanel.hidden = false;
-      lessonPanel.innerHTML = `<div class="mb-2 flex flex-wrap items-center gap-2"><b class="text-sm text-slate-900">${escapeHTML(translate("bookTitle", { number: bookIndex + 1, title: lesson.title }))}</b><span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">${escapeHTML(lesson.subject)}</span></div><ul class="lesson-list text-xs">${lesson.facts.map(fact => `<li>${escapeHTML(fact)}</li>`).join("")}</ul><textarea id="ta" class="note-area mt-3" maxlength="5000" placeholder="${escapeHTML(translate("notePlaceholder"))}"></textarea><div class="mt-2 flex flex-wrap gap-2"><button id="sv" class="secondary-btn">${escapeHTML(translate("saveNote"))}</button><button id="tt" class="primary-btn !px-3 !py-2 !text-xs" ${done[bookIndex] == null ? "" : "disabled"}>${escapeHTML(translate(done[bookIndex] != null ? "testCompleted" : "takeTest"))}</button></div><p class="mt-2 text-[11px] text-slate-400" id="hint">${escapeHTML(translate(done[bookIndex] != null ? "alreadyCompleted" : "noteOptional"))}</p>`;
+      lessonPanel.innerHTML = `<div class="mb-2 flex flex-wrap items-center gap-2"><b class="text-sm text-slate-900">${escapeHTML(translate("lessonTitle", { number: bookIndex + 1, title: lesson.title }))}</b><span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">${escapeHTML(lesson.subject)}</span></div><ul class="lesson-list text-xs">${lesson.facts.map(fact => `<li>${escapeHTML(fact)}</li>`).join("")}</ul><textarea id="ta" class="note-area mt-3" maxlength="5000" placeholder="${escapeHTML(translate("notePlaceholder"))}"></textarea><div class="mt-2 flex flex-wrap gap-2"><button id="sv" class="secondary-btn">${escapeHTML(translate("saveNote"))}</button><button id="tt" class="primary-btn !px-3 !py-2 !text-xs" ${done[bookIndex] == null ? "" : "disabled"}>${escapeHTML(translate(done[bookIndex] != null ? "testCompleted" : "takeTest"))}</button></div><p class="mt-2 text-[11px] text-slate-400" id="hint">${escapeHTML(translate(done[bookIndex] != null ? "alreadyCompleted" : "noteOptional"))}</p>`;
       $("#ta").val(noteDrafts[lesson.id] || "");
       if (scroll) lessonPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
