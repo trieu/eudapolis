@@ -123,6 +123,13 @@ class PanelIconTests(unittest.TestCase):
         )
         self.assertEqual(map_legend.attrs.get("data-i18n-aria-label"), "mapLegend")
 
+    def test_lesson_cards_show_unlock_previews(self):
+        source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
+        for marker in ("lessonUnlockMarkup", "lessonUnlockPass", "lessonUnlockEarned",
+                       "lessonUnlockMissed", "lesson-unlock-buildings", "lesson-unlock-none"):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, source)
+
     def test_reset_view_is_next_to_rotate_and_separate_from_zoom_controls(self):
         city = self.page.ids["city-section"]
         toolbar = next(

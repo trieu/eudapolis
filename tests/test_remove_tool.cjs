@@ -37,6 +37,7 @@ function createHarness() {
       market: { name: "Market", icon: "M", cost: 4, category: "commerce" },
     },
     BUILDING_CATEGORIES: { housing: "housing", commerce: "commerce" },
+    BUILDING_CATEGORY_ICONS: { housing: "bi-house", commerce: "bi-shop", other: "bi-grid" },
     categoryForBuilding: building => building.category,
     isBuildingUnlocked: type => type === "home",
     $: createJQueryMock(getElementById),

@@ -280,8 +280,10 @@ template-generated capacity-planning exercises, not 1,080 independently authored
 or real-world-validated curricula. Each has two scored questions, explanatory
 feedback and stable IDs. Notes are optional; players can start a lesson's test
 directly and still have one completed attempt per lesson. Players may choose any difficulty and page through
-the library, with up to 10 lessons per page. The build menu groups buildings
-by type; choose a category to view its buildings and the remove tool.
+the library, with up to 6 lessons per page. Lesson cards show the icons and names
+of buildings unlocked by that lesson, the 3/6 threshold and the completed result.
+The build menu groups buildings by type; choose a category to view its buildings
+and the remove tool.
 Initial building unlocks correspond to the first twelve easy
 lessons. The existing eight building models are retained; other types use
 category-colored generic 3D models and contribute their configured impacts.

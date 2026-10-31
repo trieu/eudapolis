@@ -19,6 +19,12 @@
       utilities: "buildingCategoryUtilities", culture: "buildingCategoryCulture",
       other: "buildingCategoryOther"
     };
+    const BUILDING_CATEGORY_ICONS = {
+      housing: "bi-house", industry: "bi-factory", commerce: "bi-shop",
+      transport: "bi-signpost-2", green: "bi-tree", health: "bi-heart-pulse",
+      civic: "bi-building", education: "bi-mortarboard", safety: "bi-shield-check",
+      utilities: "bi-lightning-charge", culture: "bi-palette", other: "bi-grid"
+    };
     const categoryForBuilding = building =>
       Object.hasOwn(BUILDING_CATEGORIES, building.category) ? building.category : "other";
     let appInitialized = false;
@@ -1127,6 +1133,22 @@
       ).join("") + `<div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-[11px]"><span class="font-semibold text-slate-500">${escapeHTML(translate("population"))}</span><b class="text-slate-900">${metrics ? metrics.pop.toLocaleString() : "—"}</b></div>`);
     }
 
+    function lessonUnlockMarkup(lessonIndex) {
+      const unlocks = Object.values(BUILDING_DEFINITIONS)
+        .filter(building => building.unlockLesson === lessonIndex);
+      if (!unlocks.length) {
+        return `<span class="lesson-unlock lesson-unlock-none"><i class="bi bi-lightning-charge" aria-hidden="true"></i>${escapeHTML(translate("lessonEnergyOnly"))}</span>`;
+      }
+      const completedScore = done[lessonIndex];
+      const passed = completedScore != null && completedScore >= 3;
+      const failed = completedScore != null && !passed;
+      const stateLabel = translate(passed ? "lessonUnlockEarned" : failed ? "lessonUnlockMissed" : "lessonUnlockPass");
+      const buildingMarkup = unlocks.map(building =>
+        `<span class="lesson-unlock-building"><span class="lesson-unlock-building-icon" aria-hidden="true">${escapeHTML(building.icon)}</span><span>${escapeHTML(building.name)}</span></span>`
+      ).join("");
+      return `<span class="lesson-unlock${passed ? " lesson-unlock-earned" : failed ? " lesson-unlock-missed" : ""}"><span class="lesson-unlock-heading"><i class="bi ${passed ? "bi-unlock-fill" : "bi-lock"}" aria-hidden="true"></i><span>${escapeHTML(stateLabel)}</span></span><span class="lesson-unlock-buildings">${buildingMarkup}</span></span>`;
+    }
+
     function renderInterface() {
       renderCityStats();
       refreshCityMetrics();
@@ -1145,7 +1167,7 @@
       $("#bk").prop(
         "innerHTML",
         visibleLessons.slice(lessonPage * LESSON_PAGE_SIZE, (lessonPage + 1) * LESSON_PAGE_SIZE).map(({ lesson, index }) =>
-          `<button class="ui-btn lesson-card w-full${done[index] != null ? " lesson-completed" : ""}" data-b="${index}"><span class="lesson-card-icon text-base">${done[index] != null ? "✅" : "📖"}</span><span class="min-w-0 flex-1"><span class="block text-xs font-bold">${index + 1}. ${escapeHTML(lesson.title)}</span><span class="block text-[10px] text-slate-400">${escapeHTML(lesson.subject)}${done[index] != null ? ` · ${escapeHTML(translate("score", { score: done[index] }))}` : ""}</span></span><i class="bi bi-chevron-right lesson-card-arrow text-xs" aria-hidden="true"></i></button>`
+          `<button class="ui-btn lesson-card w-full${done[index] != null ? " lesson-completed" : ""}" data-b="${index}"><span class="lesson-card-icon text-base">${done[index] != null ? "✅" : "📖"}</span><span class="min-w-0 flex-1"><span class="block text-xs font-bold">${index + 1}. ${escapeHTML(lesson.title)}</span><span class="block text-[10px] text-slate-400">${escapeHTML(lesson.subject)}${done[index] != null ? ` · ${escapeHTML(translate("score", { score: done[index] }))}` : ""}</span>${lessonUnlockMarkup(index)}</span><i class="bi bi-chevron-right lesson-card-arrow text-xs" aria-hidden="true"></i></button>`
         ).join("")
       );
       $("#lesson-page").text(translate("lessonPage", { page: lessonPage + 1, total: pageCount }));
@@ -1177,12 +1199,6 @@
           return option;
         }));
       categorySelect.value = buildingCategory;
-      const categoryIcons = {
-        housing: "bi-house", industry: "bi-factory", commerce: "bi-shop",
-        transport: "bi-signpost-2", green: "bi-tree", health: "bi-heart-pulse",
-        civic: "bi-building", education: "bi-mortarboard", safety: "bi-shield-check",
-        utilities: "bi-lightning-charge", culture: "bi-palette", other: "bi-grid"
-      };
       const categoryStats = Object.entries(BUILDING_CATEGORIES)
         .filter(([category]) => availableCategories.has(category))
         .map(([category, label]) => ({
@@ -1202,7 +1218,7 @@
         button.setAttribute("aria-pressed", String(item.category === buildingCategory));
         button.setAttribute("aria-label", `${item.label}: ${item.unlocked}`);
         const icon = document.createElement("i");
-        icon.className = `bi ${categoryIcons[item.category] || categoryIcons.other}`;
+        icon.className = `bi ${BUILDING_CATEGORY_ICONS[item.category] || BUILDING_CATEGORY_ICONS.other}`;
         icon.setAttribute("aria-hidden", "true");
         const name = document.createElement("span");
         name.textContent = item.label;
