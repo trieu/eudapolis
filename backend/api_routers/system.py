@@ -409,7 +409,7 @@ def list_lessons(
     language_code: str | None = Query(default=None, max_length=16),
     search: str | None = Query(default=None, max_length=120),
     page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=50, ge=1, le=100),
+    page_size: int = Query(default=12, ge=1, le=100),
     _: UserProfile = Depends(require_manager),
     db: Session = Depends(get_db),
 ):

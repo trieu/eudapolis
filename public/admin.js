@@ -30,6 +30,7 @@
     let csrfToken = '';
     let lessonPage = 1;
     let lessonPages = 1;
+    const lessonPageSize = 12;
     let buildingPage = 1;
     let buildingPages = 1;
     const buildingPageSize = 12;
@@ -439,7 +440,10 @@
     });
 
     function lessonQuery() {
-        const params = new URLSearchParams({ page: String(lessonPage), page_size: '50' });
+        const params = new URLSearchParams({
+            page: String(lessonPage),
+            page_size: String(lessonPageSize)
+        });
         const values = {
             status: $('#lessonStatusFilter').val(),
             difficulty: $('#lessonDifficultyFilter').val(),

@@ -191,6 +191,45 @@ def test_lesson_catalog_sorts_by_order_then_language_across_pages(system_api):
     ]
 
 
+def test_lesson_list_defaults_to_twelve_and_paginates(system_api):
+    client, fixture_data = system_api
+    with fixture_data["factory"]() as db:
+        db.add_all([
+            Lesson(
+                key=f"page-lesson-{index}",
+                language_code="en",
+                title=f"Page lesson {index}",
+                difficulty="easy",
+                creator_type="human",
+                impact_scores={},
+                content_json={},
+                answer_key_json={},
+                metadata_json={},
+                status="draft",
+                sort_order=index,
+            )
+            for index in range(12)
+        ])
+        db.commit()
+
+    pages = [
+        session_request(
+            client,
+            "GET",
+            f"/api/system/lessons?page={page}",
+            "moderator-token",
+        ).json()
+        for page in (1, 2)
+    ]
+    assert pages[0]["page_size"] == 12
+    assert pages[0]["total"] == 13
+    assert pages[0]["pages"] == 2
+    assert len(pages[0]["items"]) == 12
+    assert len(pages[1]["items"]) == 1
+    ids = [lesson["id"] for page in pages for lesson in page["items"]]
+    assert len(ids) == len(set(ids)) == 13
+
+
 def test_admin_cannot_delete_self(system_api):
     client, ids = system_api
     response = session_request(

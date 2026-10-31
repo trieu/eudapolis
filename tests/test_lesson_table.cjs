@@ -17,6 +17,10 @@ const helperCode = source.slice(
   source.indexOf("    function buildingImpactMarkup("),
   source.indexOf("    async function apiRequest(")
 );
+const queryBuilderCode = source.slice(
+  source.indexOf("    function lessonQuery()"),
+  source.indexOf("    function renderLessons(")
+);
 const rendererCode = source.slice(
   source.indexOf("    function renderLessons("),
   source.indexOf("    async function loadLessons(")
@@ -67,13 +71,14 @@ function createHarness() {
   const state = {
     $,
     Handlebars: { SafeString },
+    URLSearchParams,
     renderTemplate: (templateId, data = {}) => JSON.stringify({ templateId, data }),
     lessonsById: new Map(),
     lessonPage: 1,
     lessonPages: 1,
   };
   vm.createContext(state);
-  vm.runInContext(`${helperCode}\n${rendererCode}`, state);
+  vm.runInContext(`const lessonPageSize = 12;\n${helperCode}\n${queryBuilderCode}\n${rendererCode}`, state);
   return { state, element };
 }
 
@@ -132,4 +137,22 @@ test("lesson badges preserve unfamiliar language and creator values with neutral
     icon: "bi-person-badge",
     style: "bg-slate-100 text-slate-600 ring-slate-200",
   });
+});
+
+test("lesson pagination requests twelve items and keeps filters in the page query", () => {
+  const { state, element } = createHarness();
+  state.lessonPage = 3;
+  element("#lessonStatusFilter").value = "published";
+  element("#lessonDifficultyFilter").value = "hard";
+  element("#lessonLanguageFilter").value = "vi";
+  element("#globalSearch").value = "parks";
+
+  const query = state.lessonQuery();
+  assert.equal(query.get("page"), "3");
+  assert.equal(query.get("page_size"), "12");
+  assert.equal(query.get("status"), "published");
+  assert.equal(query.get("difficulty"), "hard");
+  assert.equal(query.get("language_code"), "vi");
+  assert.equal(query.get("search"), "parks");
+  assert.match(source, /const lessonPageSize = 12/);
 });
