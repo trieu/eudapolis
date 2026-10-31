@@ -22,7 +22,7 @@ Kết quả của bạn phụ thuộc vào các quyết định quy hoạch, v�
 
 Năng lượng là tài nguyên bạn cần để xây dựng thành phố.
 
-- Khi bắt đầu, bạn có sẵn **6 năng lượng xây dựng**. Thanh năng lượng trên màn hình cho biết bạn còn lại bao nhiêu.
+- Khi bắt đầu, bạn có sẵn **6 điểm năng lượng xây dựng**. Thanh năng lượng trên màn hình cho biết bạn còn lại bao nhiêu.
 - Mở **Thư viện học tập**, chọn độ khó và bài học bạn muốn tìm hiểu. Đọc nội dung bài học rồi hoàn thành bài kiểm tra. Bạn có thể ghi chú nếu cần, nhưng đây là phần không bắt buộc.
 - Mỗi bài học chỉ có **một lượt kiểm tra**. Điểm số từ 0 đến 6 sẽ được cộng trực tiếp vào năng lượng của bạn.
 - Đạt **ít nhất 3 điểm** sẽ mở khóa những công trình được liên kết với bài học đó, nếu có. Điểm thành thạo càng cao cũng có thể giúp các công trình liên quan hoạt động hiệu quả hơn.

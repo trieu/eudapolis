@@ -18,7 +18,7 @@ Your results depend on your planning decisions, building placement, simulation r
 
 Energy is the resource you need to construct buildings and develop your city.
 
-- Every new city starts with **6 building energy**. The energy indicator shows how much you have left.
+- Every new city starts with **6 points building energy**. The energy indicator shows how much you have left.
 - Open the **Learning Library** and choose a difficulty level and lesson. Read the lesson, then complete its quiz. Taking notes is optional.
 - Each lesson has **one quiz attempt**. Your score, from 0 to 6, is added directly to your available energy.
 - Scoring **at least 3 points** unlocks buildings associated with that lesson, if any. Higher mastery scores may also improve the effectiveness of related buildings.
