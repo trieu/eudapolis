@@ -11,22 +11,29 @@
     const CATALOG_VERSION = "scenarios-v1", LESSON_PAGE_SIZE = 6;
     let lessonLevel = "easy", lessonPage = 0;
     let buildingCategory = "housing";
-    const BUILDING_CATEGORIES = {
-      housing: "buildingCategoryHousing", industry: "buildingCategoryIndustry",
-      commerce: "buildingCategoryCommerce", transport: "buildingCategoryTransport",
-      green: "buildingCategoryGreen", health: "buildingCategoryHealth", civic: "buildingCategoryCivic",
-      education: "buildingCategoryEducation", safety: "buildingCategorySafety",
-      utilities: "buildingCategoryUtilities", culture: "buildingCategoryCulture",
-      other: "buildingCategoryOther"
-    };
+    const BUILDING_CATEGORIES = { other: "Other" };
     const BUILDING_CATEGORY_ICONS = {
-      housing: "bi-house", industry: "bi-factory", commerce: "bi-shop",
-      transport: "bi-signpost-2", green: "bi-tree", health: "bi-heart-pulse",
-      civic: "bi-building", education: "bi-mortarboard", safety: "bi-shield-check",
-      utilities: "bi-lightning-charge", culture: "bi-palette", other: "bi-grid"
+      housing: "bi-house", local_business: "bi-shop", industry_logistics: "bi-factory",
+      transport_networks: "bi-signpost-2", public_transit: "bi-bus-front",
+      green_space: "bi-tree", healthcare: "bi-heart-pulse", education: "bi-mortarboard",
+      community_services: "bi-people", culture_recreation: "bi-palette",
+      water_supply: "bi-droplet", sanitation_waste: "bi-recycle",
+      energy_utilities: "bi-lightning-charge", emergency_response: "bi-life-preserver",
+      public_safety: "bi-shield-check", food_systems: "bi-basket",
+      flood_protection: "bi-water", climate_adaptation: "bi-tree-fill",
+      digital_connectivity: "bi-wifi", civic_governance: "bi-building",
+      other: "bi-grid"
     };
     const categoryForBuilding = building =>
       Object.hasOwn(BUILDING_CATEGORIES, building.category) ? building.category : "other";
+    function configureBuildingCategories(categories) {
+      Object.keys(BUILDING_CATEGORIES).forEach(category => {
+        if (category !== "other") delete BUILDING_CATEGORIES[category];
+      });
+      categories.forEach(category => {
+        BUILDING_CATEGORIES[category.id] = category.label;
+      });
+    }
     let appInitialized = false;
 
     let map = {}, energy = 6, sel = "home", previousBuilding = "home", hv = null, done = {}, notes = [], noteDrafts = {}, cur = -1, tq = null, quizResult = null;
@@ -121,6 +128,11 @@
         if (
           content.language?.code !== languageCode ||
           !content.ui ||
+          !Array.isArray(content.buildingCategories) ||
+          content.buildingCategories.some(category =>
+            !category || typeof category.id !== "string" || !category.id ||
+            typeof category.label !== "string" || !category.label
+          ) ||
           !content.buildings ||
           !Array.isArray(content.lessons) ||
           content.lessons.some(lesson => !lesson.id || !Array.isArray(lesson.facts) || !Array.isArray(lesson.questions))
@@ -196,6 +208,7 @@
 
     async function loadLanguage(languageCode) {
       const content = await localeService.load(languageCode);
+      configureBuildingCategories(content.buildingCategories);
       BUILDING_DEFINITIONS = content.buildings;
       LESSONS = content.lessons;
 
@@ -1195,7 +1208,7 @@
         .map(([category, label]) => {
           const option = document.createElement("option");
           option.value = category;
-          option.textContent = translate(label);
+          option.textContent = label;
           return option;
         }));
       categorySelect.value = buildingCategory;
@@ -1203,7 +1216,7 @@
         .filter(([category]) => availableCategories.has(category))
         .map(([category, label]) => ({
           category,
-          label: translate(label),
+          label,
           unlocked: definitions.filter(([type, building]) =>
             categoryForBuilding(building) === category && isBuildingUnlocked(type)
           ).length

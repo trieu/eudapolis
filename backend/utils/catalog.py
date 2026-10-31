@@ -1,20 +1,86 @@
 """Generate playable, localized exercises from the curated development catalog."""
 
 import json
+from collections import Counter
 from pathlib import Path
 from typing import Any, Iterator, Mapping
 
 
 CATALOG = Path(__file__).resolve().parents[2] / "data" / "seed" / "catalog.json"
 DIFFICULTIES = ("easy", "medium", "hard")
-SCENARIOS_PER_TOPIC = 30
+SCENARIOS_PER_CATEGORY = 30
 QUESTIONS_PER_LESSON = 2
 METRICS = ("wellbeing", "wealth", "happiness")
+MIN_BUILDINGS_PER_CATEGORY = 3
 
 
 def load_catalog() -> dict[str, Any]:
     """Load the curated catalog from disk."""
-    return json.loads(CATALOG.read_text(encoding="utf-8"))
+    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    validate_catalog(catalog)
+    return catalog
+
+
+def validate_catalog(catalog: Mapping[str, Any]) -> None:
+    """Validate category/building references and minimum category coverage."""
+    categories = catalog.get("categories")
+    buildings = catalog.get("buildings")
+    if not isinstance(categories, list) or not categories:
+        raise ValueError("Catalog must contain a non-empty categories array")
+    if not isinstance(buildings, list) or not buildings:
+        raise ValueError("Catalog must contain a non-empty buildings array")
+
+    category_ids = []
+    for category in categories:
+        if not isinstance(category, Mapping):
+            raise ValueError("Invalid category entry")
+        category_id = category.get("id")
+        if not isinstance(category_id, str) or not category_id:
+            raise ValueError("Category ID is required")
+        if not category.get("en") or not category.get("vi"):
+            raise ValueError(f"Missing category translation: {category_id}")
+        if "impacts" not in category:
+            raise ValueError(f"Missing impacts for category {category_id}")
+        category_ids.append(category_id)
+    if len(category_ids) != len(set(category_ids)):
+        raise ValueError("Duplicate category IDs in catalog")
+
+    building_ids = []
+    category_set = set(category_ids)
+    for building in buildings:
+        if not isinstance(building, Mapping):
+            raise ValueError("Invalid building entry")
+        building_id = building.get("id")
+        category_id = building.get("category")
+        if not isinstance(building_id, str) or not building_id:
+            raise ValueError("Building ID is required")
+        if not isinstance(category_id, str) or category_id not in category_set:
+            raise ValueError(f"Invalid building category: {building_id}")
+        unlock = building.get("unlock")
+        unlock_category_id = building.get("unlockCategoryId")
+        expected_unlock = category_ids.index(category_id)
+        if not isinstance(unlock, int) or isinstance(unlock, bool):
+            raise ValueError(f"Invalid unlock index: {building_id}")
+        if unlock == -1:
+            if unlock_category_id is not None:
+                raise ValueError(f"Invalid initial unlock category: {building_id}")
+        elif unlock != expected_unlock or unlock_category_id != category_id:
+            raise ValueError(f"Building unlock does not match category: {building_id}")
+        building_ids.append(building_id)
+    if len(building_ids) != len(set(building_ids)):
+        raise ValueError("Duplicate building IDs in catalog")
+
+    counts = Counter(building["category"] for building in buildings)
+    underfilled = sorted(
+        category_id
+        for category_id in category_ids
+        if counts[category_id] < MIN_BUILDINGS_PER_CATEGORY
+    )
+    if underfilled:
+        raise ValueError(
+            "Categories must have at least "
+            f"{MIN_BUILDINGS_PER_CATEGORY} buildings: {', '.join(underfilled)}"
+        )
 
 
 def impact_scores(values: list[int | float]) -> dict[str, int | float]:
@@ -23,7 +89,7 @@ def impact_scores(values: list[int | float]) -> dict[str, int | float]:
 
 
 def _build_question_content(
-    topic: str,
+    category: str,
     language: str,
     difficulty: str,
     number: int,
@@ -36,11 +102,11 @@ def _build_question_content(
     if difficulty == "easy":
         answer = units * capacity
         if language == "en":
-            prompt = (f"{topic}: {units} service points can each serve {capacity} people. "
+            prompt = (f"{category}: {units} service points can each serve {capacity} people. "
                       "How many people can they serve in total?")
             explanation = f"Multiply service points by capacity: {units} × {capacity} = {answer}."
         else:
-            prompt = (f"{topic}: {units} điểm dịch vụ, mỗi điểm phục vụ được {capacity} người. "
+            prompt = (f"{category}: {units} điểm dịch vụ, mỗi điểm phục vụ được {capacity} người. "
                       "Tổng cộng có thể phục vụ bao nhiêu người?")
             explanation = f"Nhân số điểm dịch vụ với sức chứa: {units} × {capacity} = {answer}."
     elif difficulty == "medium":
@@ -49,11 +115,11 @@ def _build_question_content(
         demand = existing + gap
         answer = gap
         if language == "en":
-            prompt = (f"{topic}: {units} service points each serve {capacity} people, "
+            prompt = (f"{category}: {units} service points each serve {capacity} people, "
                       f"but {demand} people need service. How many people lack capacity?")
             explanation = f"Capacity is {units} × {capacity} = {existing}; the gap is {demand} − {existing} = {answer}."
         else:
-            prompt = (f"{topic}: {units} điểm dịch vụ, mỗi điểm phục vụ {capacity} người, "
+            prompt = (f"{category}: {units} điểm dịch vụ, mỗi điểm phục vụ {capacity} người, "
                       f"nhưng có {demand} người cần dịch vụ. Còn thiếu năng lực phục vụ bao nhiêu người?")
             explanation = f"Năng lực là {units} × {capacity} = {existing}; phần thiếu là {demand} − {existing} = {answer}."
     else:
@@ -63,13 +129,13 @@ def _build_question_content(
         gap = demand - upgraded
         answer = (gap + capacity - 1) // capacity
         if language == "en":
-            prompt = (f"{topic}: {units} existing service points each serve {capacity} people. "
+            prompt = (f"{category}: {units} existing service points each serve {capacity} people. "
                       f"An upgrade adds {upgrade} places to each existing point. Demand is {demand} people; "
                       f"each new point serves {capacity}. What is the minimum number of new points needed?")
             explanation = (f"Upgraded capacity is {upgraded}; the remaining gap is {gap}. "
                            f"Divide {gap} by {capacity} and round up to {answer}.")
         else:
-            prompt = (f"{topic}: {units} điểm dịch vụ hiện có, mỗi điểm phục vụ {capacity} người. "
+            prompt = (f"{category}: {units} điểm dịch vụ hiện có, mỗi điểm phục vụ {capacity} người. "
                       f"Nâng cấp thêm {upgrade} chỗ cho mỗi điểm hiện có. Nhu cầu là {demand} người; "
                       f"mỗi điểm mới phục vụ {capacity} người. Cần ít nhất bao nhiêu điểm mới?")
             explanation = (f"Năng lực sau nâng cấp là {upgraded}; còn thiếu {gap}. "
@@ -78,17 +144,17 @@ def _build_question_content(
     return answer, prompt, explanation
 
 
-def make_question(topic_id: str, topic: str, language: str, difficulty: str,
+def make_question(category_id: str, category: str, language: str, difficulty: str,
                   number: int, question_index: int) -> dict[str, Any]:
     """Build one deterministic, localized multiple-choice question."""
     answer, prompt, explanation = _build_question_content(
-        topic, language, difficulty, number, question_index
+        category, language, difficulty, number, question_index
     )
     values = [answer, answer + 1, answer + 2]
     shift = (number + question_index) % len(values)
     values = values[shift:] + values[:shift]
     return {
-        "id": f"{topic_id}-{difficulty}-{number + 1:03d}-{question_index + 1}",
+        "id": f"{category_id}-{difficulty}-{number + 1:03d}-{question_index + 1}",
         "prompt": prompt,
         "options": [
             {"text": str(value), "score": 3 if value == answer else 0, "feedback": explanation}
@@ -112,30 +178,30 @@ def _lesson_facts(language: str) -> list[str]:
     ]
 
 
-def make_lesson(topic: Mapping[str, Any], language: str, difficulty: str,
+def make_lesson(category: Mapping[str, Any], language: str, difficulty: str,
                 number: int, sort_order: int) -> dict[str, Any]:
     """Build one localized lesson and its deterministic questions."""
-    name = topic[language]
+    name = category[language]
     return {
-        "id": f"{topic['id']}-{difficulty}-{number + 1:03d}",
+        "id": f"{category['id']}-{difficulty}-{number + 1:03d}",
         "title": f"{name}: {'scenario' if language == 'en' else 'tình huống'} {number + 1}",
         "subject": name,
         "difficulty": difficulty,
         "facts": _lesson_facts(language),
         "questions": [
-            make_question(topic["id"], name, language, difficulty, number, question_index)
+            make_question(category["id"], name, language, difficulty, number, question_index)
             for question_index in range(QUESTIONS_PER_LESSON)
         ],
         "sort_order": sort_order,
-        "impact_scores": impact_scores(topic["impacts"]),
+        "impact_scores": impact_scores(category["impacts"]),
     }
 
 
 def generate_lessons(catalog: Mapping[str, Any], language: str) -> Iterator[dict[str, Any]]:
-    """Yield every difficulty/topic lesson in stable catalog order."""
+    """Yield every difficulty/category lesson in stable catalog order."""
     sort_order = 0
     for difficulty in DIFFICULTIES:
-        for number in range(SCENARIOS_PER_TOPIC):
-            for topic in catalog["topics"]:
-                yield make_lesson(topic, language, difficulty, number, sort_order)
+        for number in range(SCENARIOS_PER_CATEGORY):
+            for category in catalog["categories"]:
+                yield make_lesson(category, language, difficulty, number, sort_order)
                 sort_order += 1

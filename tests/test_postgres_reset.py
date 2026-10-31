@@ -73,8 +73,8 @@ def test_reset_script_rebuilds_isolated_database(tmp_path):
             output, _ = process.communicate(timeout=10)
             pytest.fail(f"Reset startup failed: {output}")
         assert response.status_code == 200
-        assert len(response.json()["lessons"]) == 1080
-        assert len(response.json()["buildings"]) == 51
+        assert len(response.json()["lessons"]) == 1800
+        assert len(response.json()["buildings"]) == 72
         test_engine = create_engine(test_url)
         with test_engine.connect() as connection:
             assert connection.execute(text("SELECT to_regclass('public.reset_verification_marker')")).scalar_one() is None

@@ -272,11 +272,11 @@ retrieve it from the private archives API. There is currently no in-app import
 of these JSON backups. Simulation histories are merged as described below.
 
 `data/locales/*.json` contains only language metadata and UI text. The
-[`data/seed/catalog.json`](data/seed/catalog.json) supplies 51 modern-city
-building types and 12 bilingual scenario themes. The generator produces
-**1,080 distinct logical scenario exercises**, each available in English and
-Vietnamese: 360 easy, 360 medium and 360 hard. They are illustrative
-template-generated capacity-planning exercises, not 1,080 independently authored
+[`data/seed/catalog.json`](data/seed/catalog.json) supplies 72 modern-city
+building types and 20 bilingual building categories. The generator produces
+**1,800 distinct logical category exercises**, each available in English and
+Vietnamese: 600 easy, 600 medium and 600 hard. They are illustrative
+template-generated capacity-planning exercises, not 1,800 independently authored
 or real-world-validated curricula. Each has two scored questions, explanatory
 feedback and stable IDs. Notes are optional; players can start a lesson's test
 directly and still have one completed attempt per lesson. Players may choose any difficulty and page through

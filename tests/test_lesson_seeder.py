@@ -64,7 +64,7 @@ def make_lesson(title="Community planning"):
 def make_record(title="Community planning"):
     return LessonMapper().to_entity(
         draft=make_lesson(title),
-        topic={
+        category={
             "id": "community",
             "en": "Community services",
             "impacts": [0, 0, 1],
@@ -134,7 +134,7 @@ class FakeLessonGenerator:
         self.calls = 0
         self.fail_on_call = fail_on_call
 
-    def generate_batch(self, topic, language_code, difficulty, scenario_numbers):
+    def generate_batch(self, category, language_code, difficulty, scenario_numbers):
         self.calls += 1
         if self.calls == self.fail_on_call:
             raise RuntimeError("simulated interruption")
@@ -159,8 +159,8 @@ def test_generation_commits_each_cached_batch_and_resumes(tmp_path):
     factory = sessionmaker(bind=engine, expire_on_commit=False)
     repository = LessonRepository(factory)
     cache = LessonGenerationCache(tmp_path / "lessons")
-    topic_catalog = {
-        "topics": [{
+    category_catalog = {
+        "categories": [{
             "id": "community",
             "en": "Community services",
             "impacts": [0, 0, 1],
@@ -179,9 +179,9 @@ def test_generation_commits_each_cached_batch_and_resumes(tmp_path):
     try:
         try:
             interrupted_seeder.run(
-                catalog=topic_catalog,
+                catalog=category_catalog,
                 languages=["en"],
-                scenarios_per_topic=3,
+                scenarios_per_category=3,
                 batch_size=2,
                 workers=1,
             )
@@ -206,9 +206,9 @@ def test_generation_commits_each_cached_batch_and_resumes(tmp_path):
             reasoning_effort="low",
         )
         summary = seeder.run(
-            catalog=topic_catalog,
+            catalog=category_catalog,
             languages=["en"],
-            scenarios_per_topic=3,
+            scenarios_per_category=3,
             batch_size=2,
             workers=1,
         )
@@ -222,9 +222,9 @@ def test_generation_commits_each_cached_batch_and_resumes(tmp_path):
             assert len(session.scalars(select(Lesson)).all()) == 9
 
         cached_summary = seeder.run(
-            catalog=topic_catalog,
+            catalog=category_catalog,
             languages=["en"],
-            scenarios_per_topic=3,
+            scenarios_per_category=3,
             batch_size=2,
             workers=1,
         )
@@ -240,8 +240,8 @@ def test_dry_run_caches_batches_without_database_writes(tmp_path):
     factory = sessionmaker(bind=engine, expire_on_commit=False)
     repository = LessonRepository(factory)
     cache = LessonGenerationCache(tmp_path / "lessons")
-    topic_catalog = {
-        "topics": [{
+    category_catalog = {
+        "categories": [{
             "id": "community",
             "en": "Community services",
             "impacts": [0, 0, 1],
@@ -258,9 +258,9 @@ def test_dry_run_caches_batches_without_database_writes(tmp_path):
 
     try:
         summary = seeder.run(
-            catalog=topic_catalog,
+            catalog=category_catalog,
             languages=["en"],
-            scenarios_per_topic=1,
+            scenarios_per_category=1,
             batch_size=1,
             dry_run=True,
             workers=1,
@@ -282,7 +282,7 @@ def test_concurrent_batches_commit_before_other_requests_finish(tmp_path):
     first_committed = threading.Event()
 
     class ConcurrentGenerator:
-        def generate_batch(self, topic, language_code, difficulty, scenario_numbers):
+        def generate_batch(self, category, language_code, difficulty, scenario_numbers):
             number = scenario_numbers[0]
             if number == 1:
                 assert second_started.wait(5), "Second request did not start concurrently"
@@ -308,9 +308,9 @@ def test_concurrent_batches_commit_before_other_requests_finish(tmp_path):
         model_name="test-model",
         reasoning_effort="low",
     )
-    catalog = {"topics": [{"id": "community", "en": "Community services", "impacts": [0, 0, 1]}]}
+    catalog = {"categories": [{"id": "community", "en": "Community services", "impacts": [0, 0, 1]}]}
     try:
-        summary = seeder.run(catalog, ["en"], scenarios_per_topic=2, batch_size=1, max_batches=2, workers=2)
+        summary = seeder.run(catalog, ["en"], scenarios_per_category=2, batch_size=1, max_batches=2, workers=2)
         assert summary.batches == 2
         assert summary.created == 2
         assert len(list((tmp_path / "lessons").rglob("*.json"))) == 2
@@ -333,7 +333,7 @@ def test_concurrent_failure_commits_other_inflight_batches_and_stops_scheduling(
             self.calls = []
             self.lock = threading.Lock()
 
-        def generate_batch(self, topic, language_code, difficulty, scenario_numbers):
+        def generate_batch(self, category, language_code, difficulty, scenario_numbers):
             with self.lock:
                 self.calls.append(scenario_numbers[0])
             both_started.wait()
@@ -352,10 +352,10 @@ def test_concurrent_failure_commits_other_inflight_batches_and_stops_scheduling(
         model_name="test-model",
         reasoning_effort="low",
     )
-    catalog = {"topics": [{"id": "community", "en": "Community services", "impacts": [0, 0, 1]}]}
+    catalog = {"categories": [{"id": "community", "en": "Community services", "impacts": [0, 0, 1]}]}
     try:
         with pytest.raises(RuntimeError, match="simulated failure"):
-            seeder.run(catalog, ["en"], scenarios_per_topic=3, batch_size=1, workers=2)
+            seeder.run(catalog, ["en"], scenarios_per_category=3, batch_size=1, workers=2)
         assert sorted(generator.calls) == [1, 2]
         assert len(list((tmp_path / "lessons").rglob("*.json"))) == 1
         with factory() as session:
@@ -375,7 +375,7 @@ def test_invalid_worker_count_rejected_before_generation(tmp_path):
         model_name="test-model",
         reasoning_effort="low",
     )
-    catalog = {"topics": [{"id": "community", "en": "Community services", "impacts": [0, 0, 1]}]}
+    catalog = {"categories": [{"id": "community", "en": "Community services", "impacts": [0, 0, 1]}]}
     for workers in (0, 17):
         with pytest.raises(ValueError, match="Workers must be between 1 and 16"):
             seeder.run(catalog, ["en"], workers=workers)
@@ -393,16 +393,16 @@ def test_database_failure_keeps_cache_for_retry(tmp_path):
 
     generator = FakeLessonGenerator()
     cache = LessonGenerationCache(tmp_path / "lessons")
-    catalog = {"topics": [{"id": "community", "en": "Community services", "impacts": [0, 0, 1]}]}
+    catalog = {"categories": [{"id": "community", "en": "Community services", "impacts": [0, 0, 1]}]}
     seeder = LessonSeeder(generator, FailingRepository(factory), LessonMapper(), cache, "test-model", "low")
     try:
         with pytest.raises(RuntimeError, match="database unavailable"):
-            seeder.run(catalog, ["en"], scenarios_per_topic=1, max_batches=1, workers=1)
+            seeder.run(catalog, ["en"], scenarios_per_category=1, max_batches=1, workers=1)
         assert generator.calls == 1
         assert len(list((tmp_path / "lessons").rglob("*.json"))) == 1
 
         seeder.repository = LessonRepository(factory)
-        summary = seeder.run(catalog, ["en"], scenarios_per_topic=1, max_batches=1, workers=1)
+        summary = seeder.run(catalog, ["en"], scenarios_per_category=1, max_batches=1, workers=1)
         assert summary.created == 1
         assert generator.calls == 1
         with factory() as session:

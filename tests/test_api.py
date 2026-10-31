@@ -17,7 +17,13 @@ from sqlalchemy.pool import StaticPool
 from backend.utils.database import get_db
 from backend.api_routers import auth as auth_router
 from backend.utils import redis_utils
-from backend.utils.catalog import DIFFICULTIES, SCENARIOS_PER_TOPIC, generate_lessons, load_catalog
+from backend.utils.catalog import (
+    DIFFICULTIES,
+    SCENARIOS_PER_CATEGORY,
+    generate_lessons,
+    load_catalog,
+    validate_catalog,
+)
 from backend.utils.accounts import seed_dev_account, verify_password
 from backend.main import app
 from backend import main as app_module
@@ -137,7 +143,8 @@ def city():
                            {"x": 7, "y": 0, "type": "school"},
                            {"x": 8, "y": 0, "type": "hall"}],
             "mastery": {f"{key}-easy-001": 3 for key in
-                        ("jobs", "transport", "green", "health", "community", "education")}}
+                        ("local_business", "industry_logistics", "transport_networks", "green_space", "healthcare",
+                         "community_services", "education")}}
 
 
 def test_seed_content_and_languages(api):
@@ -146,15 +153,45 @@ def test_seed_content_and_languages(api):
     for language in ("en", "vi"):
         response = client.get("/api/content", params={"language": language})
         assert response.status_code == 200
-        assert len(response.json()["buildings"]) == 51
-        assert len(response.json()["lessons"]) == 1080
+        assert len(response.json()["buildings"]) == 72
+        assert len(response.json()["lessons"]) == 1800
         assert Counter(lesson["difficulty"] for lesson in response.json()["lessons"]) == {
-            "easy": 360, "medium": 360, "hard": 360
+            "easy": 600, "medium": 600, "hard": 600
         }
     assert client.get("/api/content", params={"language": "../en"}).status_code == 400
     with factory() as db:
-        assert len(db.scalars(select(Building)).all()) == 102
-        assert len(db.scalars(select(Lesson)).all()) == 2160
+        assert len(db.scalars(select(Building)).all()) == 144
+        assert len(db.scalars(select(Lesson)).all()) == 3600
+
+
+def test_content_building_categories_follow_catalog(api):
+    client, _factory = api
+    catalog = load_catalog()
+    expected_ids = list(dict.fromkeys(item["category"] for item in catalog["buildings"]))
+    expected_labels = {
+        category["id"]: category["en"]
+        for category in catalog["categories"]
+    }
+
+    response = client.get("/api/content", params={"language": "en"})
+
+    assert response.status_code == 200
+    assert response.json()["buildingCategories"] == [
+        {"id": category_id, "label": expected_labels[category_id]}
+        for category_id in expected_ids
+    ]
+
+
+def test_catalog_requires_minimum_building_coverage():
+    catalog = load_catalog()
+    category = catalog["categories"][0]["id"]
+    catalog["buildings"] = [
+        building for building in catalog["buildings"]
+        if building["category"] != category
+    ]
+
+    with pytest.raises(ValueError, match="at least 3 buildings"):
+        validate_catalog(catalog)
 
 
 def test_dev_frontend_adds_app_cache_version(api, monkeypatch):
@@ -174,7 +211,7 @@ def test_incomplete_published_lessons_remain_playable(api):
     with factory() as db:
         missing_unlock_lesson = db.scalar(select(Lesson).where(
             Lesson.language_code == "en",
-            Lesson.sort_order == 5,
+            Lesson.sort_order == 7,
         ))
         assert missing_unlock_lesson is not None
         db.delete(missing_unlock_lesson)
@@ -184,8 +221,8 @@ def test_incomplete_published_lessons_remain_playable(api):
     assert content.status_code == 200
     data = content.json()
     assert data["buildings"]["school"]["unlockLesson"] == -2
-    assert data["lessons"][5]["id"] == "housing-easy-001"
-    assert data["buildings"]["apartment"]["unlockLesson"] == 5
+    assert data["lessons"][5]["id"] == "green_space-easy-001"
+    assert data["buildings"]["apartment"]["unlockLesson"] == 0
 
     metrics = client.post(
         "/api/simulation/metrics",
@@ -207,7 +244,7 @@ def test_incomplete_published_lessons_remain_playable(api):
     vietnamese = client.get("/api/content", params={"language": "vi"})
     assert vietnamese.status_code == 200
     assert vietnamese.json()["buildings"]["school"]["unlockLesson"] == -2
-    assert vietnamese.json()["buildings"]["apartment"]["unlockLesson"] == 5
+    assert vietnamese.json()["buildings"]["apartment"]["unlockLesson"] == 0
 
 
 def test_simulation_without_unavailable_unplaced_buildings(api):
@@ -293,7 +330,7 @@ def test_generated_lessons_have_correct_bilingual_answers():
     assert [item["id"] for item in lessons_en] == [item["id"] for item in lessons_vi]
     assert len({item["id"] for item in lessons_en}) == len(lessons_en)
     assert len({q["id"] for item in lessons_en for q in item["questions"]}) == len(lessons_en) * 2
-    assert Counter(item["difficulty"] for item in lessons_en) == dict.fromkeys(DIFFICULTIES, 360)
+    assert Counter(item["difficulty"] for item in lessons_en) == dict.fromkeys(DIFFICULTIES, 600)
     for english, vietnamese in zip(lessons_en, lessons_vi):
         assert english["difficulty"] == vietnamese["difficulty"]
         assert [[option["score"] for option in question["options"]] for question in english["questions"]] == [
@@ -301,7 +338,7 @@ def test_generated_lessons_have_correct_bilingual_answers():
         ]
     for lesson in lessons_en:
         number = int(lesson["id"].rsplit("-", 1)[1]) - 1
-        assert 0 <= number < SCENARIOS_PER_TOPIC
+        assert 0 <= number < SCENARIOS_PER_CATEGORY
         for index, question in enumerate(lesson["questions"]):
             units, capacity = 2 + (number + index) % 8, 5 + number + index
             if lesson["difficulty"] == "easy":
@@ -387,7 +424,7 @@ def test_metrics_use_building_lesson_and_demographics_data(api):
     assert changed["pop"] == 50
     assert changed["wb"] < baseline["wb"]
     before = changed["we"]
-    payload["mastery"]["jobs-easy-001"] = 6
+    payload["mastery"]["local_business-easy-001"] = 6
     assert client.post("/api/simulation/metrics", json=payload).json()["we"] > before
 
 
@@ -641,11 +678,11 @@ def sample_game_state():
     return {
         "schemaVersion": 1, "catalogVersion": "scenarios-v1",
         "placements": [{"x": 1, "y": 0, "type": "home"}],
-        "mastery": {"jobs-easy-001": 3}, "energy": 7,
-        "notes": [{"lessonId": "jobs-easy-001", "x": "My note"}],
-        "drafts": {"jobs-easy-001": "unfinished note"},
-        "selectedBuilding": "home", "currentLesson": "jobs-easy-001",
-        "quiz": {"lessonId": "jobs-easy-001", "question": 0, "points": 3,
+        "mastery": {"local_business-easy-001": 3}, "energy": 7,
+        "notes": [{"lessonId": "local_business-easy-001", "x": "My note"}],
+        "drafts": {"local_business-easy-001": "unfinished note"},
+        "selectedBuilding": "home", "currentLesson": "local_business-easy-001",
+        "quiz": {"lessonId": "local_business-easy-001", "question": 0, "points": 3,
                  "locked": True, "selectedOption": 0},
         "quizResult": None, "lessonLevel": "easy", "lessonPage": 0,
         "buildingCategory": "housing", "lastRunId": None,
@@ -664,7 +701,7 @@ def test_expanded_grid_save_simulation_and_bounds(api):
     state = {
         **sample_game_state(),
         "placements": placements,
-        "mastery": {"jobs-easy-001": 3, "transport-easy-001": 3},
+        "mastery": {"local_business-easy-001": 3, "transport_networks-easy-001": 3},
         "camera": {"zoom": 10, "yaw": 0, "pitch": .86,
                    "targetX": GRID_WIDTH * GRID_CELL_SIZE / 2,
                    "targetZ": GRID_HEIGHT * GRID_CELL_SIZE / 2, "mode": "pan"},

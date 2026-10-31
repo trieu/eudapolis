@@ -24,7 +24,6 @@ import logging
 import math
 import os
 import random
-import re
 import tempfile
 import time
 
@@ -44,6 +43,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from backend.models.base import Base
 from backend.models.lesson import Lesson
 from backend.scripts.seed import seed_database
+from backend.utils.catalog import validate_catalog
 
 
 # ============================================================
@@ -58,7 +58,7 @@ LESSON_CACHE_DIR = PROJECT_ROOT / "data" / "seed" / "lessons"
 DIFFICULTIES = ("easy", "medium", "hard")
 ReasoningEffort = Literal["none", "low", "medium", "high", "xhigh", "max"]
 
-SCENARIOS_PER_TOPIC = 30
+SCENARIOS_PER_CATEGORY = 30
 
 LESSONS_PER_REQUEST = 10
 DEFAULT_WORKERS = 5
@@ -328,8 +328,8 @@ class SeedSummary:
 
 @dataclass(frozen=True)
 class LessonBatch:
-    topic: dict[str, Any]
-    topic_index: int
+    category: dict[str, Any]
+    category_index: int
     language_code: str
     difficulty: str
     difficulty_index: int
@@ -344,14 +344,14 @@ class LessonGenerationCache:
         self,
         language_code: str,
         difficulty: str,
-        topic_id: str,
+        category_id: str,
         scenario_numbers: list[int],
     ) -> Path:
         return (
             self.directory
             / language_code
             / difficulty
-            / f"{topic_id}-{scenario_numbers[0]:03d}-{scenario_numbers[-1]:03d}.json"
+            / f"{category_id}-{scenario_numbers[0]:03d}-{scenario_numbers[-1]:03d}.json"
         )
 
     def load(
@@ -359,7 +359,7 @@ class LessonGenerationCache:
         *,
         language_code: str,
         difficulty: str,
-        topic_id: str,
+        category_id: str,
         scenario_numbers: list[int],
         catalog_hash: str,
         model_name: str,
@@ -369,7 +369,7 @@ class LessonGenerationCache:
         path = self.batch_path(
             language_code,
             difficulty,
-            topic_id,
+            category_id,
             scenario_numbers,
         )
         if refresh or not path.exists():
@@ -380,7 +380,7 @@ class LessonGenerationCache:
             expected_metadata = {
                 "cache_version": 1,
                 "catalog_hash": catalog_hash,
-                "topic_id": topic_id,
+                "category_id": category_id,
                 "language_code": language_code,
                 "difficulty": difficulty,
                 "scenario_numbers": scenario_numbers,
@@ -424,21 +424,21 @@ class LessonGenerationCache:
         *,
         language_code: str,
         difficulty: str,
-        topic_id: str,
+        category_id: str,
         scenario_numbers: list[int],
         catalog_hash: str,
     ) -> None:
         path = self.batch_path(
             language_code,
             difficulty,
-            topic_id,
+            category_id,
             scenario_numbers,
         )
         path.parent.mkdir(parents=True, exist_ok=True)
         payload = {
             "cache_version": 1,
             "catalog_hash": catalog_hash,
-            "topic_id": topic_id,
+            "category_id": category_id,
             "language_code": language_code,
             "difficulty": difficulty,
             "scenario_numbers": scenario_numbers,
@@ -485,7 +485,7 @@ class LessonGenerationCache:
 class LessonContentGenerator(Protocol):
     def generate_batch(
         self,
-        topic: dict[str, Any],
+        category: dict[str, Any],
         language_code: str,
         difficulty: str,
         scenario_numbers: list[int],
@@ -583,7 +583,7 @@ IMPORTANT RULES:
   increases a server-calculated metric by a specific amount.
 - Return all user-facing strings in the requested language.
 - Do not mix languages.
-- Follow the supplied topic as the authoritative curriculum scope.
+- Follow the supplied category as the authoritative curriculum scope.
 
 Return only the structured output matching the supplied schema.
 """
@@ -600,7 +600,7 @@ Return only the structured output matching the supplied schema.
 
     def generate_batch(
         self,
-        topic: dict[str, Any],
+        category: dict[str, Any],
         language_code: str,
         difficulty: str,
         scenario_numbers: list[int],
@@ -612,9 +612,9 @@ Return only the structured output matching the supplied schema.
         )
 
         # The model must never generate or modify impact scores.
-        topic_context = {
+        category_context = {
             key: value
-            for key, value in topic.items()
+            for key, value in category.items()
             if key.lower() not in {
                 "impacts",
                 "impact_scores",
@@ -625,7 +625,7 @@ Return only the structured output matching the supplied schema.
             "language_code": language_code,
             "language_name": language_name,
             "difficulty": difficulty,
-            "topic": topic_context,
+            "category": category_context,
             "scenario_numbers": scenario_numbers,
             "questions_per_lesson": QUESTIONS_PER_LESSON,
             "options_per_question": OPTIONS_PER_QUESTION,
@@ -639,14 +639,14 @@ The requested scenario numbers are:
 
 Respect each scenario number exactly.
 
-Topic and curriculum context:
+Category and curriculum context:
 
 {json.dumps(user_payload, ensure_ascii=False, indent=2)}
 
 Additional requirements:
 
 1. Generate exactly one lesson for each requested number.
-2. All lessons must belong to the same topic and difficulty.
+2. All lessons must belong to the same category and difficulty.
 3. Avoid repeating scenarios or question concepts.
 4. Ensure the answer is objectively defensible.
 5. Randomize the position of correct answers.
@@ -757,35 +757,7 @@ class CatalogLoader:
             self.path.read_text(encoding="utf-8")
         )
 
-        topics = catalog.get("topics")
-
-        if not isinstance(topics, list) or not topics:
-            raise ValueError(
-                "Catalog must contain a non-empty topics array"
-            )
-
-        topic_ids = []
-
-        for topic in topics:
-            if not isinstance(topic, dict):
-                raise ValueError("Invalid topic entry")
-
-            if not isinstance(topic.get("id"), str) or not re.fullmatch(
-                r"[a-z0-9_-]+",
-                topic["id"],
-            ):
-                raise ValueError("Topic ID is required")
-
-            topic_ids.append(str(topic["id"]))
-
-            if "impacts" not in topic:
-                raise ValueError(
-                    f"Missing impacts for topic {topic['id']}"
-                )
-
-        if len(topic_ids) != len(set(topic_ids)):
-            raise ValueError("Duplicate topic IDs in catalog")
-
+        validate_catalog(catalog)
         return catalog
 
 
@@ -892,7 +864,7 @@ class LessonMapper:
     def to_entity(
         self,
         draft: GeneratedLesson,
-        topic: dict[str, Any],
+        category: dict[str, Any],
         language_code: str,
         difficulty: str,
         sort_order: int,
@@ -901,10 +873,10 @@ class LessonMapper:
         publish: bool,
     ) -> Lesson:
 
-        topic_id = str(topic["id"])
+        category_id = str(category["id"])
 
         key = (
-            f"{topic_id}-{difficulty}-"
+            f"{category_id}-{difficulty}-"
             f"{draft.scenario_number:03d}"
         )
 
@@ -913,7 +885,7 @@ class LessonMapper:
                 f"Lesson key exceeds 80 characters: {key}"
             )
 
-        subject = topic[language_code]
+        subject = category[language_code]
 
         public_questions = []
         private_questions = []
@@ -993,7 +965,7 @@ class LessonMapper:
 
         metadata = {
             "source": "ai_generation",
-            "topic_id": topic_id,
+            "category_id": category_id,
             "scenario_number": draft.scenario_number,
             "generator": {
                 "provider": "openai",
@@ -1014,7 +986,7 @@ class LessonMapper:
             creator_type="ai",
             creator_id=model_name,
             impact_scores=ImpactScoreMapper.map(
-                topic["impacts"]
+                category["impacts"]
             ),
             content_json=content,
             answer_key_json=answer_key,
@@ -1172,7 +1144,7 @@ class LessonSeeder:
         self,
         catalog: dict[str, Any],
         languages: list[str],
-        scenarios_per_topic: int = SCENARIOS_PER_TOPIC,
+        scenarios_per_category: int = SCENARIOS_PER_CATEGORY,
         batch_size: int = LESSONS_PER_REQUEST,
         publish: bool = False,
         force: bool = False,
@@ -1181,7 +1153,7 @@ class LessonSeeder:
         refresh_cache: bool = False,
         workers: int = DEFAULT_WORKERS,
     ) -> SeedSummary:
-        if scenarios_per_topic < 1:
+        if scenarios_per_category < 1:
             raise ValueError("Scenario count must be positive")
         if not 1 <= batch_size <= 10:
             raise ValueError("Batch size must be between 1 and 10")
@@ -1192,21 +1164,21 @@ class LessonSeeder:
         if not 1 <= workers <= MAX_WORKERS:
             raise ValueError(f"Workers must be between 1 and {MAX_WORKERS}")
 
-        topics = catalog["topics"]
-        topic_ids = [topic["id"] for topic in topics]
-        if not topics or len(topic_ids) != len(set(topic_ids)):
-            raise ValueError("Catalog topics must be non-empty and unique")
+        categories = catalog["categories"]
+        category_ids = [category["id"] for category in categories]
+        if not categories or len(category_ids) != len(set(category_ids)):
+            raise ValueError("Catalog categories must be non-empty and unique")
         for language in languages:
-            for topic in topics:
-                if not topic.get(language):
-                    raise ValueError(f"Missing translation: {topic['id']} / {language}")
+            for category in categories:
+                if not category.get(language):
+                    raise ValueError(f"Missing translation: {category['id']} / {language}")
 
-        topic_count = len(topics)
+        category_count = len(categories)
         total_batches = (
             len(languages)
             * len(DIFFICULTIES)
-            * topic_count
-            * math.ceil(scenarios_per_topic / batch_size)
+            * category_count
+            * math.ceil(scenarios_per_category / batch_size)
         )
         summary = SeedSummary(total_batches=total_batches)
         catalog_hash = hashlib.sha256(
@@ -1219,17 +1191,17 @@ class LessonSeeder:
         ).hexdigest()
         batches = (
             LessonBatch(
-                topic=topic,
-                topic_index=topic_index,
+                category=category,
+                category_index=category_index,
                 language_code=language,
                 difficulty=difficulty,
                 difficulty_index=difficulty_index,
-                scenario_numbers=list(range(start, min(start + batch_size, scenarios_per_topic + 1))),
+                scenario_numbers=list(range(start, min(start + batch_size, scenarios_per_category + 1))),
             )
             for language in languages
             for difficulty_index, difficulty in enumerate(DIFFICULTIES)
-            for topic_index, topic in enumerate(topics)
-            for start in range(1, scenarios_per_topic + 1, batch_size)
+            for category_index, category in enumerate(categories)
+            for start in range(1, scenarios_per_category + 1, batch_size)
         )
         batches = iter(itertools.islice(batches, max_batches)) if max_batches else iter(batches)
         failure: Exception | None = None
@@ -1242,8 +1214,8 @@ class LessonSeeder:
                 if batch is None:
                     return False
                 future = executor.submit(
-                    self._prepare_batch, batch, catalog_hash, scenarios_per_topic,
-                    topic_count, publish, refresh_cache,
+                    self._prepare_batch, batch, catalog_hash, scenarios_per_category,
+                    category_count, publish, refresh_cache,
                 )
                 pending[future] = batch
                 return True
@@ -1266,15 +1238,15 @@ class LessonSeeder:
                         summary.generated += len(records)
                         summary.batches += 1
                         logger.info(
-                            "Batch completed: topic=%s language=%s difficulty=%s "
+                            "Batch completed: category=%s language=%s difficulty=%s "
                             "scenarios=%s (%d/%d batches)",
-                            batch.topic["id"], batch.language_code, batch.difficulty,
+                            batch.category["id"], batch.language_code, batch.difficulty,
                             batch.scenario_numbers, summary.batches, total_batches,
                         )
                     except Exception as error:
                         logger.exception(
-                            "Batch failed: topic=%s language=%s difficulty=%s scenarios=%s",
-                            batch.topic["id"], batch.language_code, batch.difficulty,
+                            "Batch failed: category=%s language=%s difficulty=%s scenarios=%s",
+                            batch.category["id"], batch.language_code, batch.difficulty,
                             batch.scenario_numbers,
                         )
                         if failure is None:
@@ -1293,8 +1265,8 @@ class LessonSeeder:
         self,
         batch: LessonBatch,
         catalog_hash: str,
-        scenarios_per_topic: int,
-        topic_count: int,
+        scenarios_per_category: int,
+        category_count: int,
         publish: bool,
         refresh_cache: bool,
     ) -> list[Lesson]:
@@ -1302,7 +1274,7 @@ class LessonSeeder:
         cache_args = {
             "language_code": batch.language_code,
             "difficulty": batch.difficulty,
-            "topic_id": batch.topic["id"],
+            "category_id": batch.category["id"],
             "scenario_numbers": batch.scenario_numbers,
             "catalog_hash": catalog_hash,
         }
@@ -1315,11 +1287,11 @@ class LessonSeeder:
         cached = generation is not None
         if generation is None:
             logger.info(
-                "Requesting topic=%s language=%s difficulty=%s scenarios=%s",
-                batch.topic["id"], batch.language_code, batch.difficulty, batch.scenario_numbers,
+                "Requesting category=%s language=%s difficulty=%s scenarios=%s",
+                batch.category["id"], batch.language_code, batch.difficulty, batch.scenario_numbers,
             )
             generation = self.generator.generate_batch(
-                topic=batch.topic,
+                category=batch.category,
                 language_code=batch.language_code,
                 difficulty=batch.difficulty,
                 scenario_numbers=batch.scenario_numbers,
@@ -1336,13 +1308,13 @@ class LessonSeeder:
             draft = drafts[scenario_number]
             self.validator.validate(draft, scenario_number)
             sort_order = (
-                batch.difficulty_index * scenarios_per_topic * topic_count
-                + (scenario_number - 1) * topic_count
-                + batch.topic_index
+                batch.difficulty_index * scenarios_per_category * category_count
+                + (scenario_number - 1) * category_count
+                + batch.category_index
             )
             records.append(self.mapper.to_entity(
                 draft=draft,
-                topic=batch.topic,
+                category=batch.category,
                 language_code=batch.language_code,
                 difficulty=batch.difficulty,
                 sort_order=sort_order,
@@ -1383,7 +1355,7 @@ def build_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--scenarios",
         type=int,
-        default=SCENARIOS_PER_TOPIC,
+        default=SCENARIOS_PER_CATEGORY,
     )
 
     parser.add_argument(
@@ -1488,7 +1460,7 @@ def main() -> None:
         summary = seeder.run(
             catalog=catalog,
             languages=args.languages,
-            scenarios_per_topic=args.scenarios,
+            scenarios_per_category=args.scenarios,
             batch_size=args.batch_size,
             publish=args.publish,
             force=args.force,

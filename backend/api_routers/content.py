@@ -17,6 +17,7 @@ from backend.game_agents.simulation import (
     RIVER,
 )
 from backend.utils.database import get_db
+from backend.utils.catalog import load_catalog
 from backend.models.building import Building
 from backend.models.lesson import Lesson
 
@@ -57,6 +58,27 @@ def content(language: str, db: Session = Depends(get_db)):
     if not path.is_file():
         raise HTTPException(404, "Language not found")
     locale = json.loads(path.read_text(encoding="utf-8"))
+    catalog = load_catalog()
+    category_labels = {
+        category["id"]: category[language]
+        for category in catalog["categories"]
+        if language in category
+    }
+    category_ids = list(dict.fromkeys(
+        building["category"]
+        for building in catalog["buildings"]
+        if building["category"] in category_labels
+    ))
+    catalog_category_ids = {
+        building["category"]
+        for building in catalog["buildings"]
+    }
+    if set(category_ids) != catalog_category_ids:
+        raise HTTPException(500, "Building categories do not match the catalog categories")
+    building_categories = [
+        {"id": category_id, "label": category_labels[category_id]}
+        for category_id in category_ids
+    ]
     buildings = list(db.scalars(select(Building).where(Building.language_code == language).order_by(Building.id)))
     lesson_query = select(Lesson).where(
         Lesson.language_code == language,
@@ -72,7 +94,7 @@ def content(language: str, db: Session = Depends(get_db)):
     if not buildings or not lessons:
         raise HTTPException(503, CONTENT_UNAVAILABLE_DETAIL)
     lesson_indexes = {lesson.sort_order: index for index, lesson in enumerate(lessons)}
-    return {**locale, "buildings": {
+    return {**locale, "buildingCategories": building_categories, "buildings": {
                 b.key: {**b.metadata_json, "name": b.name,
                         "unlockLesson": (lesson_indexes.get(b.metadata_json["unlockLesson"], -2)
                                          if b.metadata_json["unlockLesson"] >= 0 else -1)}

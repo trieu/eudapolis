@@ -188,9 +188,9 @@ English row's impact is multiplied by submitted mastery divided by 6 and by
 The API combines `content` with the authoritative `key`, `title`, and
 `difficulty` columns. The answer endpoint grades one submitted option without
 returning the answer key in the content response. Lessons with status `draft`
-or `archived` are excluded from the game API. The AI seeder can generate 1,080
-logical lessons per language (360 per difficulty) from twelve themes and 30
-scenarios per theme and difficulty; generated lessons remain drafts unless
+or `archived` are excluded from the game API. The AI seeder can generate 1,800
+logical lessons per language (600 per difficulty) from twenty categories and 30
+scenarios per category and difficulty; generated lessons remain drafts unless
 `--publish` is supplied.
 
 ## `edp_user_profiles`
