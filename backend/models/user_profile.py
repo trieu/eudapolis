@@ -13,7 +13,7 @@ PROFILE_ROLE_ADMIN = 3
 PROFILE_STATUS_PENDING = 0
 PROFILE_STATUS_ACTIVE = 1
 PROFILE_STATUS_INACTIVE = 2
-PROFILE_STATUS_DELETED = 3
+PROFILE_STATUS_BANNED = 3
 
 
 class UserProfile(Base):
@@ -42,8 +42,8 @@ class UserProfile(Base):
     profile_status: Mapped[int] = mapped_column(
         Integer,
         nullable=False,
-        default=PROFILE_STATUS_ACTIVE,
-        server_default="1",
+        default=PROFILE_STATUS_PENDING,
+        server_default="0",
     )
 
     __table_args__ = (

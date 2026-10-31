@@ -1,26 +1,108 @@
 # Eudapolis
 
-Eudapolis is an educational city-planning game. Players complete lessons,
-place buildings, and test a city against a century of growth and shocks.
-Wellbeing, Wealth and Happiness are calculated by the server.
+Eudapolis is an educational city-planning game. Players study lessons, build a city, and simulate 100 years of growth and unexpected events. The simulation calculates the city’s Health/Wellbeing, Wealth, Happiness, and Resilience scores.
 
-The FastAPI application is assembled in `backend/main.py`; endpoint handlers
-are grouped under `backend/api_routers/` by content, simulation, game state,
-authentication, and frontend serving.
+> **Scope:** Eudapolis is a game and development/UAT simulation, not a real-world urban-planning or forecasting tool. Its current forecasting model and training data are synthetic.
 
-## Local development
+## 1. Product at a glance
 
-Requirements: Python 3.10 or later with `venv`, a running Docker engine, and
-the Docker Compose plugin. PlayCanvas, Tailwind, Bootstrap Icons and Google
-Identity Services are loaded by the browser from CDNs, so the browser needs
-network access.
+### Player journey
 
-On a narrow screen, drag the map to move around and use the + / − controls
-to zoom. The drag-mode button switches between moving and rotating the map;
-reset returns to the default view. Tap a land tile to place the selected
-building. The map uses single-finger gestures; pinch-to-zoom is not supported.
+1. **Learn:** Choose a lesson and difficulty, review the material, then complete its one-attempt quiz.
+2. **Earn and unlock:** A lesson score ranges from 0–6. A score of at least 3 meets the lesson unlock threshold; lesson mastery can also affect related building impacts.
+3. **Build:** Spend energy to place unlocked buildings on the map. A city needs at least one residential building before simulation.
+4. **Simulate:** Run the city through ten decades and review events, metrics, resilience, score, and outcome.
+5. **Improve:** Use the timeline and weakest metric to adjust the layout and run another simulation.
 
-First-time setup:
+Players can choose any difficulty and browse the lesson library. Each lesson has one completed quiz attempt; notes are optional. Lesson cards show their associated building unlocks and the 3/6 threshold.
+
+### City metrics and outcome
+
+- **Health / Wellbeing, Wealth, and Happiness** describe the city’s quality of life and economic condition.
+- **Resilience** measures the city’s ability to withstand shocks over the simulation.
+- A city reaches **Flourishing** only when all three final metrics **and** final Resilience are at least 70. Otherwise, a surviving city does not meet the Flourishing condition; if Resilience reaches 0, the city collapses.
+
+**Terminology note:** The project uses both `Health` and `Wellbeing` for the first dimension in different parts of the product and technical data. Keep the labels consistent when changing UI text, API fields, catalog content, or simulation rules.
+
+## 2. Building and lesson content
+
+The catalog at `data/seed/catalog.json` defines **72 building types** and **20 bilingual building categories**. `data/locales/*.json` contains UI translations; it does not define building or lesson simulation parameters.
+
+The lesson generator creates **1,800 distinct logical category exercises**: 600 each for easy, medium, and hard. Each exercise is available in English and Vietnamese and has two scored questions, feedback, and a stable ID. These are template-generated capacity-planning exercises, not 1,800 independently authored or real-world-validated curricula.
+
+Key content rules:
+
+- English rows are the canonical simulation parameters; translated rows provide display content.
+- Seeding inserts missing rows but does **not** update existing rows. Keep IDs, lesson order, and unlock indices aligned across languages.
+- Initial building unlocks correspond to the first 12 easy lessons. The build menu groups buildings by category.
+- The original eight building models are retained. Other building types use category-colored generic 3D models and apply their configured impacts.
+- Homes, apartments, affordable housing, and shelters provide population capacity. Their `residentMultiplier` scales the demographic people-per-home value; proximity effects are weighted by the same multiplier.
+- The in-game **Game rules** guide is sourced from `data/game_rules/en.md` and `data/game_rules/vi.md`. Keep both guides aligned with implemented behavior.
+
+### Placement rules
+
+- A tile can contain only one building; placements must fit the configured grid and cannot overlap.
+- Only bridges may be placed on river cells; other buildings must be placed on land.
+- Buildings must be unlocked by the mastery scores submitted with the simulation request.
+- At least one residential building is required to run a simulation.
+
+On narrow screens, drag the map to pan and use the `+` / `−` controls to zoom. The drag-mode control switches between panning and rotation; reset restores the default view. The map uses single-finger gestures; pinch-to-zoom is not supported.
+
+## 3. Simulation design
+
+### Inputs and execution
+
+The main simulation data is stored in:
+
+- `edp_simulation_rules`: rule version, hyperparameters, metadata, engine type, and model/agent configuration.
+- `edp_weather_data`: includes flood severity.
+- `edp_economics_data`: includes recession severity.
+- `edp_demographics_data`: includes population growth and household size.
+
+A simulation rule references the input records used for a run. Building and lesson records store localized content, creator metadata, and Health/Wellbeing, Wealth, and Happiness impact scores.
+
+The default `uat-hybrid` rule on a newly seeded database uses a trained multi-output linear forecaster followed by a deterministic game kernel:
+
+1. The model estimates flood severity, recession severity, and demographic growth for each decade.
+2. The deterministic kernel applies the forecasts, building placement constraints, building and lesson impacts, events, resilience changes, and final scoring.
+
+The older deterministic `baseline` rule remains selectable by ID. The active rule with the highest ID is selected by default when no `rule_id` is supplied.
+
+### Impact and scoring behavior
+
+Building impact scores weight effects such as service coverage, pollution, employment, and connectivity. Lesson impacts are scaled by mastery; their combined contribution is clamped to **−10 through +10 per metric** so that adding many lessons cannot overwhelm the score. Additional building types contribute per home-equivalent of population and are scaled by mastery.
+
+A simulation response includes the selected rule ID and version, decade-by-decade timeline, final outcome, score, and saved run ID. It also includes the pinned model identity, SHA-256 checksum, and forecast intervals for each simulated decade when a model is used.
+
+### Model limitations
+
+The supplied model and datasets are **synthetic and intended for development/UAT only**. They are not real-city predictions, validated climate/economic/demographic science, or planning advice; the current engine does not execute LLM agents.
+
+The v2 model is trained on 1,200 synthetic scenarios and calibrated on 400 separate synthetic scenarios. Its reported error improvements over v1 apply only to the synthetic benchmark. Forecast intervals use empirical 10th/90th-percentile residuals from synthetic calibration data; they are not validated real-world confidence intervals. The model is trained across ten decades and bounded input ranges, so inputs outside those ranges are extrapolations.
+
+Training is offline; inference does not retrain. The JSON artifact is checked against the checksum stored in the rule. Do not replace an artifact referenced by an existing rule: publish a new model artifact and rule version instead. See `docs/TECHNICAL_DESIGN_SIMULATION.md` and `docs/FORECAST_TRAINING.md` for implementation details.
+
+**Reproducibility limitation:** Saved runs retain the submitted city and result, including model identity, but do not snapshot the source datasets or complete rule contents. Editing referenced data or rules can therefore prevent exact reproduction of an earlier run. Production use requires immutable/versioned rules and datasets, run lineage, validated model inputs, and evaluation data.
+
+## 4. Architecture and key components
+
+- **Backend:** FastAPI application assembled in `backend/main.py`; endpoint handlers are grouped in `backend/api_routers/` by content, simulation, game state, authentication, and frontend serving.
+- **Frontend:** Browser-based PlayCanvas game. Tailwind, Bootstrap Icons, and Google Identity Services are loaded from CDNs, so browsers need network access.
+- **Database:** PostgreSQL stores profiles, sessions, buildings, lessons, simulation rules/data, and run history.
+- **Cache and rate limiting:** Redis is optional for localized content caching and shared authentication rate limits.
+- **Static assets:** Files are served from `public/`; optional per-process caching is controlled by `CACHE_STATIC_ASSETS`.
+
+The database schema reference is `docs/database_schema.md`. SQL files describing a broader architecture are reference designs, not migrations for the current simplified schema.
+
+## 5. Local development
+
+### Requirements
+
+- Python 3.10 or later, with `venv`.
+- Docker Engine and the Docker Compose plugin.
+- Browser network access for frontend libraries and Google Identity Services loaded from CDNs.
+
+### First-time setup
 
 ```sh
 cp .env.example .env
@@ -28,496 +110,213 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-Review `.env`, then start both services:
+Review `.env`, then start the application:
 
 ```sh
 ./dev_start.sh
 ```
 
-The script works from any directory, checks prerequisites, starts PostgreSQL
-with Compose, waits for its health check, and runs Uvicorn in the foreground
-with backend auto-reload. With the example `.env`, open
-<http://127.0.0.1:8686> and <http://127.0.0.1:8686/docs>. `PORT` changes the
-API port. Ctrl+C stops the
-API; PostgreSQL and Redis keep running. Stop the services separately when finished:
+With the example `.env`, open:
+
+- Game: <http://127.0.0.1:8686>
+- API documentation: <http://127.0.0.1:8686/docs>
+
+`PORT` sets the local API port. The example file uses `8686`; if `PORT` is unset, the application configuration defaults to `3000`. The startup script checks prerequisites, starts PostgreSQL and Redis through Compose, waits for PostgreSQL health, then runs Uvicorn in the foreground with auto-reload. Press `Ctrl+C` to stop the API; containers keep running.
+
+Stop the supporting services separately:
 
 ```sh
 docker compose stop postgres redis
 ```
 
-Development startup starts PostgreSQL and Redis, marks the frontend as
-development-only, and adds the
-current `app.js` modification time to its script URL, so reloading the page
-does not reuse a stale browser module.
+`dev_start.sh` works from any directory. It does not install dependencies, create `.env`, or delete database data. It loads `.env` through Compose and Uvicorn's dotenv parser; existing environment variables take precedence. Development mode marks the frontend as development-only and versions the `app.js` URL using its modification time to avoid stale browser modules.
 
-`CACHE_STATIC_ASSETS=true` caches files from `public/` in each Python process
-and lets browsers store them with `Cache-Control: public, max-age=0,
-must-revalidate` and content-based ETags. Files are checked for changes on
-every request; byte-range requests retain the framework's disk streaming
-behavior. Each worker keeps its own cached copies, so size memory accordingly.
-The development index still includes the `app.js` version. Set the option to
-`false` (the default when unset) to retain the previous static-file behavior,
-including `no-store` for the development index. API and game data responses
-are not included in this cache.
+### Useful configuration
 
-When `REDIS_URL` is configured, `/api/content?language=<code>` caches the
-localized PostgreSQL result in Redis. `QUERY_CACHE_TTL` controls the cache
-lifetime in seconds and defaults to `60`; Redis failures fall back to the
-database instead of failing content requests.
+| Variable | Development default / behavior | Purpose |
+|---|---|---|
+| `DATABASE_URL` | PostgreSQL at `127.0.0.1:5601`, database `eudapolis` | SQLAlchemy `postgresql+psycopg` connection URL |
+| `POSTGRES_DB` | `eudapolis` | Initial Compose database |
+| `POSTGRES_USER` | `eudapolis` | Initial Compose user |
+| `POSTGRES_PASSWORD` | `eudapolis-dev-only` | Local-only database password |
+| `REDIS_URL` | Redis at `127.0.0.1:6379` | Shared content cache and auth rate-limit connection |
+| `QUERY_CACHE_TTL` | `60` seconds | Redis lifetime for localized `/api/content` results |
+| `PORT` | `8686` in `.env.example`; `3000` if unset | Local API port used by `dev_start.sh` |
+| `GRID_WIDTH` | `15` (allowed: 15–30) | Playable map width |
+| `GRID_HEIGHT` | `12` (allowed: 12–30) | Playable map height |
+| `DEFAULT_LANGUAGE` | `vi` | Default locale (`vi` or `en`) |
+| `GOOGLE_CLIENT_ID` | Empty | Optional Google OAuth Web client ID |
+| `COOKIE_SECURE` | `false` | Set to `true` when serving over HTTPS |
+| `DEV_ACCOUNT_EMAIL` / `DEV_ACCOUNT_PASSWORD` | Sample values in `.env.example` | Optional local development account |
+| `DEV_ACCOUNT_NAME` | `Development player` | Development account display name |
 
-The script does not install dependencies, create `.env`, or delete database
-data. It loads `.env` through Compose and Uvicorn's dotenv parser, rather than
-executing it as a shell script. Existing environment variables take precedence
-over `.env` for Compose and Uvicorn; `PORT` follows the same precedence.
+The language code must have matching files in both `data/locales/` and `data/game_rules/`. A language already selected in the browser takes precedence over the default. Restart the API after changing grid or locale settings and reload open game tabs; all application instances must use the same settings.
 
-`GRID_WIDTH` (15–30) and `GRID_HEIGHT` (12–30) configure the playable map;
-the defaults are 15 × 12. The existing river is preserved and continues
-straight through any added rows. `DEFAULT_LANGUAGE=vi` selects Vietnamese;
-`en` selects English. The language code must match filenames in both
-`data/locales/` and `data/game_rules/`. A language previously chosen in the
-browser takes precedence. Restart the API after changing these
-settings and reload open game tabs. All application instances must use the
-same settings.
+Increasing the grid preserves saved cities. Before reducing a previously larger grid, check saved cities and camera positions: incompatible progress will fail to load rather than being overwritten. Restore the previous dimensions to access it.
 
-Increasing the grid preserves existing saved cities. Before reducing it from a
-larger configured size, check saved cities and camera positions: incompatible
-progress will fail to load rather than being overwritten. Restore the previous
-dimensions to access it.
+PostgreSQL 18 binds to `127.0.0.1:5601` and stores data in the Compose volume `eudapolis_postgres`. Default credentials are for local development only. If credentials change, update both `DATABASE_URL` and the Compose `POSTGRES_*` variables; changing `POSTGRES_PASSWORD` does not change the password in an existing volume. URL-encode special characters in `DATABASE_URL`. `docker compose down` preserves the volume; do not use `-v` unless you intend to delete the database.
 
-### Reset the development database
+### Optional caching
 
-The lesson schema has changed and `create_all()` cannot upgrade the previous
-database. To replace the old development database, first stop other API
-instances and back up anything you want to keep, then run:
+- `CACHE_STATIC_ASSETS=true` caches files from `public/` in each Python worker. Each worker holds its own copy, so account for memory per worker. API and game-data responses are not included.
+- When `REDIS_URL` is configured, `/api/content?language=<code>` caches localized PostgreSQL results in Redis. `QUERY_CACHE_TTL` defaults to 60 seconds. Cache failures fall back to PostgreSQL rather than failing the content request.
+
+## 6. Database reset and content seeding
+
+### Schema changes
+
+Application startup creates missing tables and inserts missing baseline rows; it does **not** migrate existing tables or overwrite existing records. `create_all()` is not a schema migration tool. Back up data and use a controlled migration process before changing a populated environment or starting multiple workers.
+
+### Destructive development reset
+
+The lesson schema has changed and cannot be upgraded by `create_all()`. To rebuild the local development database:
 
 ```sh
 ./dev_start.sh reset -y
 ```
 
-**This permanently drops and recreates the entire configured development
-database**, including all profiles, sessions, custom content and other tables;
-the PostgreSQL volume itself remains. It creates an empty schema and starts
-the API; it does not seed any records. This is intentionally not an automatic
-migration and must never be used on shared or production data. The command accepts only a
-`postgresql+psycopg` URL with no query parameters pointing to localhost port
-5601, and verifies that the database name and user match the running Compose
-container. `reset` without `-y` is rejected. Normal `./dev_start.sh` never
-deletes data.
+> **Destructive:** This permanently drops and recreates the entire configured development database, including profiles, sessions, custom content, and other tables. The PostgreSQL volume remains, but the database schema is empty and no records are seeded. This command is for local development only—never use it against shared or production data. It accepts only a `postgresql+psycopg` URL without query parameters that points to localhost port `5601`, and checks the database name and user against the running Compose container. The `-y` confirmation is required.
 
-Seed the development database manually with:
+### Seed content
 
 ```sh
 ./seed_data.sh --publish
 ```
 
-Create or update the configured game administrator profile separately with:
+This generates bilingual lessons and writes each validated batch to local JSON under `data/seed/lessons/`, then commits it to PostgreSQL in its own transaction. It processes up to 10 lessons per batch, runs up to three requests concurrently by default, and supports up to 16 workers.
+
+Useful options:
+
+- `--publish`: publish lessons for players; without it, lessons remain drafts.
+- `--dry-run`: generate/cache JSON only; do not write to PostgreSQL.
+- `--workers N`: set request concurrency (`1` for sequential execution, up to `16`).
+- `--max-batches N`: stop after committing a subset; rerun to resume.
+
+Set `OPENAI_API_KEY` (or `OPEN_AI_KEY`) and `DATABASE_URL` in `.env` first. Completed batches are reused after interruption, avoiding repeat provider requests. On failure, no new batches are scheduled, but already-running batches may finish and commit. Run only one seeder process against a given cache and database at a time. Application startup and `dev_start.sh` do not seed content.
+
+Create or update the configured administrator account separately:
 
 ```sh
 ./seed_data.sh admin
 ```
 
-This command uses `ADMIN_ACCOUNT_EMAIL`, `ADMIN_ACCOUNT_PASSWORD`, and
-`ADMIN_ACCOUNT_NAME` from `.env`. The administrator profile is not created by
-normal lesson seeding.
+This uses `ADMIN_ACCOUNT_EMAIL`, `ADMIN_ACCOUNT_PASSWORD`, and `ADMIN_ACCOUNT_NAME`; normal lesson seeding does not create the administrator profile.
 
-The script generates bilingual AI lessons in batches of up to ten. Each
-validated response is atomically saved as local JSON under
-`data/seed/lessons/`, then immediately committed to PostgreSQL in its own
-transaction as soon as it finishes, while other requests may still be running.
-By default, up to three requests run concurrently; use `--workers 1` for
-sequential execution or `--workers N` (up to 16) to adjust concurrency for
-the provider's rate limits. On failure, no new requests are scheduled, but
-already-running batches can finish and be committed. Completed batches are
-reused if generation is interrupted, so rerunning the script resumes without
-repeating successful OpenAI requests. Set `OPENAI_API_KEY` (or `OPEN_AI_KEY`) and
-`DATABASE_URL` in `.env` before running. `--publish` makes lessons available to
-players; without it they remain drafts. `--dry-run` only caches generated JSON
-and never writes to PostgreSQL. `--max-batches` can intentionally stop after
-committing a subset; rerun the script to resume. `./dev_start.sh` and
-application startup never seed records.
-Run only one seeder process against a given cache and database at a time.
+**Legacy progress warning:** Old lesson progress uses positional lesson references and cannot be mapped safely to the new catalog. Optional host-bridge saves from the old catalog are not loaded automatically. Back up old progress separately before accepting a new save, which may replace the old host save.
 
-Previously saved progress from the old lesson catalog uses positional lesson
-references and cannot safely be mapped. Optional host-bridge saves from the old
-catalog are not loaded automatically. Agreeing to save new progress can replace
-the old host save, so retain a separate backup if needed.
+## 7. API overview
 
-### Configuration
+Interactive API documentation is available at `/docs`.
 
-| Variable | Development default | Purpose |
-|---|---|---|
-| `DATABASE_URL` | PostgreSQL on `127.0.0.1:5601`, database `eudapolis` | SQLAlchemy `postgresql+psycopg` connection URL |
-| `POSTGRES_DB` | `eudapolis` | Initial Compose database |
-| `POSTGRES_USER` | `eudapolis` | Initial Compose database user |
-| `POSTGRES_PASSWORD` | `eudapolis-dev-only` | Initial Compose database password |
-| `GOOGLE_CLIENT_ID` | empty | Optional Google OAuth Web client ID |
-| `COOKIE_SECURE` | `false` | Set to `true` for HTTPS |
-| `REDIS_URL` | Redis on `127.0.0.1:6379` | Shared cache and authentication rate-limit connection |
-| `QUERY_CACHE_TTL` | `60` seconds | Lifetime of localized `/api/content` Redis entries |
-| `PORT` | `8686` in `.env.example` (`3000` if unset) | Local API port used by `dev_start.sh` |
-| `DEV_ACCOUNT_EMAIL` | sample email in `.env.example` | Optional local development account email |
-| `DEV_ACCOUNT_PASSWORD` | public example in `.env.example` | Optional development account password |
-| `DEV_ACCOUNT_NAME` | `Development player` | Development account display name |
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/languages` | List supported UI languages. |
+| `GET /api/config` | Return grid, river, cell size, and default locale. |
+| `GET /api/content?language=en` | Return UI translations, buildings, and lessons in the game format. |
+| `GET /api/game-rules?language=en` | Return the localized Markdown game guide. Invalid language: `400`; missing guide: `404`. |
+| `POST /api/simulation/metrics` | Calculate current city metrics. |
+| `POST /api/simulation/run` | Run and save a simulation; returns rule/model details, timeline, outcome, score, and run ID. |
+| `GET /api/profile` | Get or create the current anonymous/server profile and account summary. |
+| `GET /api/game-state` / `PUT /api/game-state` | Read or save current game state using revision-based conflict protection. |
+| `GET /api/game-state/archives` | List private saved-state backups from account linking. |
+| `GET /api/simulation/runs` / `GET /api/simulation/runs/{id}` | List the current profile's runs or retrieve one owned run. |
+| `GET /api/leaderboard?page=1` | Return registered players' best scores; authentication required. |
+| `GET /admin` and `/api/system/*` | Protected administration workspace and management APIs. |
 
-PostgreSQL 18 binds to `127.0.0.1:5601` and stores its files in the Compose
-volume `eudapolis_postgres` under `/var/lib/postgresql`. The default credentials
-are **only for local development**. If changing them, update both `DATABASE_URL`
-and the Compose `POSTGRES_*` variables; URL-encode special characters in the
-URL. These database initialization settings only apply when the volume is
-first created: changing `.env` does not change an existing database's password.
-`docker compose down` stops and removes the container without removing its
-volume; do not use `-v` unless you intend to delete the database.
+Simulation requests contain building placements and lesson mastery, for example:
 
-On startup the app creates missing tables and inserts missing baseline data.
-It does not overwrite existing rows. This bootstrap is intended for a fresh
-database, not schema migration: use a migration tool and a controlled deployment
-process before changing a populated production schema or running multiple
-startup workers. Back up the database before schema or data changes.
-The email-account and game-progress features add columns to
-`edp_user_profiles` and `edp_user_sessions`. `create_all()` does not add
-them to existing tables.
-For this development project, back up any needed data and use the explicit
-`./dev_start.sh reset -y` command below to rebuild the database.
-The [database schema reference](docs/database_schema.md) documents the actual
-tables, JSON contracts, foreign keys, defaults and operational limitations.
-
-### Troubleshooting
-
-- **Missing `.env` or dependencies:** repeat the first-time setup above. The
-  startup script reports the missing prerequisite and exits.
-- **Database unhealthy or port 5601 already in use:** check
-  `docker compose ps` and `docker compose logs postgres`, then resolve the
-  port conflict without stopping unrelated services.
-- **Database authentication failed:** check that `DATABASE_URL` matches the
-  database credentials already stored in the Compose volume; changing
-  `POSTGRES_PASSWORD` alone does not update an existing user.
-- **API port in use:** set `PORT` to an available port in `.env` or the
-  environment before running the script.
-- **Model checksum mismatch:** restore the model version expected by the rule
-  or deploy a new versioned rule and artifact; do not silently overwrite it.
-
-## API and content
-
-Interactive API documentation is at `/docs`.
-
-- `GET /api/languages` lists UI languages.
-- `GET /api/config` returns the configured grid, river, cell size and default
-  locale for the browser.
-- `GET /api/content?language=en` combines UI translations with database
-  buildings and lessons in the format expected by the game.
-- `GET /api/game-rules?language=en` serves the corresponding Markdown guide.
-  An invalid language code returns `400`; a missing guide returns `404`.
-- `POST /api/simulation/metrics` computes the current city metrics.
-- `POST /api/simulation/run` returns the selected rule ID and version, the
-  decade-by-decade timeline, final outcome, score, and saved run ID. It saves
-  each successful run to the current profile; a failed validation or save does
-  not return a successful run. Both endpoints accept:
-
-  ```json
-  {"placements":[{"x":1,"y":0,"type":"home"}],"mastery":{"jobs-easy-001":6}}
-  ```
-
-  `mastery` maps lesson IDs to scores from 0 to 6. An optional `rule_id`
-  selects a particular rule; otherwise the most recently inserted active rule
-  is used. Placements must fit the configured map, cannot overlap, only bridges
-  may be placed on river cells, and buildings must be unlocked by the submitted
-  mastery scores. The simulation requires at least one residential building. Mastery is
-  currently submitted by the browser and is not independently verified; energy
-  and gameplay are client-controlled.
-- `GET /api/profile` creates or retrieves a server-side anonymous profile.
-  It returns account details, connected providers and simulation statistics
-  for the current session, never the password hash.
-- `GET /api/auth/csrf` issues a one-use session-bound token. Send it as
-  `csrfToken` with `POST /api/auth/register`, `/api/auth/login`,
-  `/api/auth/google`, `/api/auth/link/google`, `/api/auth/link/local`, and
-  `/api/auth/logout`. Register accepts `name`, `email` and `password`; login
-  accepts `email` and `password`. Google authentication accepts a verified ID
-  credential. Registration upgrades the current guest profile; logging in to
-  an existing account switches to it without merging the guest profile.
-- `GET /api/leaderboard?page=1` requires an authenticated Google or email
-  account and returns registered profile count plus ranked players' display
-  names and **best** saved simulation score, 10 per page. Guests can play but
-  cannot view the leaderboard. Registered users' names and best scores are
-  visible to other signed-in users; email addresses are not included.
-- `GET /api/game-state` returns the current profile's saved state and revision.
-  `PUT /api/game-state` saves a validated state with its expected revision; a
-  stale revision returns `409` rather than overwriting another tab's changes.
-  `GET /api/game-state/archives` returns private backups from account links.
-- `GET /admin` serves the protected administration workspace. It uses the
-  local email/password login flow only; Google sign-in is not loaded on this
-  page. The `/api/system/*` endpoints require a local profile with role `2`
-  (moderator) or `3` (admin). Moderators and admins can manage lessons and
-  buildings; only admins can manage profiles, and an admin cannot delete the
-  profile used by their current session. Mutating system requests require the
-  one-use CSRF token. Admins can create profiles with
-  `POST /api/system/profiles`; lesson and building copy operations are
-  available at `POST /api/system/lessons/{id}/copy` and
-  `POST /api/system/buildings/{id}/copy`. `GET /api/system/insights`
-  returns SQL-backed lesson status, publication coverage by language, difficulty
-  distribution, building category/language coverage, and a leaderboard of
-  registered profiles with at least one valid simulation score (0–100). The
-  leaderboard shows each player's best score; its run count and average-score
-  summary only include valid scored simulations.
-- `GET /api/simulation/runs?page=1` returns the current profile's run summaries,
-  newest first, 10 per page. `GET /api/simulation/runs/{id}` returns the saved
-  input and full result for one run owned by that profile. Both endpoints
-  require a valid session and return `Cache-Control: no-store`; another
-  profile's run is not accessible. The simulation panel's **View history**
-  dialog shows these results without changing the current city.
-
-Completed runs are stored for guests as well as Google users, including the
-city layout and lesson mastery submitted to the simulator. Guest access depends
-on the browser's session cookie, which expires after seven days; losing or
-clearing it loses access to that anonymous profile. A first Google login
-upgrades the current anonymous profile, retaining its runs. Signing in to an
-already-existing Google profile switches to that profile and does not merge
-the current anonymous runs. Logout ends the current session. No automatic
-retention or deletion process is currently implemented; establish one and
-disclose it before production use.
-
-### Game progress
-
-The app automatically saves the current city layout, energy, lesson mastery,
-notes and unfinished note drafts, selected lesson/building, in-progress quiz,
-camera, and the most recent simulation reference. State is mirrored on the
-current `edp_user_sessions` row and stored on the profile. A guest can reload
-in the same session; guest access is lost if the session cookie expires or is
-cleared. A registered player can sign back in and resume across sessions and
-devices. If an account already has saved progress, its city wins over the
-current guest city when signing in; the guest profile is not overwritten.
-If the account has no saved state, the guest city is copied to it, but the
-guest's simulation history is not merged.
-
-The save indicator reports loading, saving, failures and conflicts. A pending
-recovery copy is stored in browser local storage for the current tab and
-profile; it can include notes and drafts, so use care on shared devices. If
-another tab has changed the server state, saving pauses instead of overwriting
-it. Download the unsaved copy or explicitly choose the saved version. Network
-errors can be retried. Browser storage may be unavailable or cleared, so keep
-the page open until the indicator confirms saving. `lastRunId` points to an
-owned simulation result; history and state have no automatic retention policy.
-
-If explicitly linking Google and email accounts with different saved cities,
-the email account's city remains active and the Google city's state is kept in
-`edp_game_state_archives`. Download the backup from the profile dialog or
-retrieve it from the private archives API. There is currently no in-app import
-of these JSON backups. Simulation histories are merged as described below.
-
-`data/locales/*.json` contains only language metadata and UI text. The
-[`data/seed/catalog.json`](data/seed/catalog.json) supplies 72 modern-city
-building types and 20 bilingual building categories. The generator produces
-**1,800 distinct logical category exercises**, each available in English and
-Vietnamese: 600 easy, 600 medium and 600 hard. They are illustrative
-template-generated capacity-planning exercises, not 1,800 independently authored
-or real-world-validated curricula. Each has two scored questions, explanatory
-feedback and stable IDs. Notes are optional; players can start a lesson's test
-directly and still have one completed attempt per lesson. Players may choose any difficulty and page through
-the library, with up to 6 lessons per page. Lesson cards show the icons and names
-of buildings unlocked by that lesson, the 3/6 threshold and the completed result.
-The build menu groups buildings by type; choose a category to view its buildings
-and the remove tool.
-Initial building unlocks correspond to the first twelve easy
-lessons. The existing eight building models are retained; other types use
-category-colored generic 3D models and contribute their configured impacts.
-Homes, apartments, affordable housing and shelters also provide population
-capacity: their `residentMultiplier` multiplies the demographic people-per-home
-value, and proximity effects are weighted by those multipliers.
-
-The **Game rules** button beside the city map opens an in-game guide covering
-energy, lesson unlocks, placement, simulation outcomes and example strategies.
-Its source is [`data/game_rules/en.md`](data/game_rules/en.md) and
-[`data/game_rules/vi.md`](data/game_rules/vi.md). The dialog uses Marked to render
-Markdown and permits only safe formatting and HTTP(S) or email links. Unsafe
-HTML, images and unsupported elements are not displayed. Keep both guides
-consistent with the implemented game rules.
-The account and leaderboard panels are separate; guests can play without signing
-in, but only signed-in players can view leaderboard rankings.
-
-Seeding inserts missing rows, but does not update existing rows. Keep IDs,
-lesson ordering and unlock indices consistent across languages. English rows
-are the canonical simulation parameters; translated rows provide display
-content. Metadata contains quiz content and building unlock/cost information.
-Generated question scenarios use hypothetical capacities, not real forecasts.
-
-## Simulation data and extension
-
-`edp_simulation_rules` versions a rule, its hyperparameters, metadata, engine
-type and agent/model configuration. Each rule references records in
-`edp_weather_data`, `edp_economics_data`, and `edp_demographics_data`; the
-simulator reads the referenced flood severity, recession severity, population
-growth and household size for each run. `edp_buildings` and `edp_lessons`
-store per-language content, human/AI creator attribution, metadata and
-Wellbeing/Wealth/Happiness impact scores. The core building impact scores
-weight their respective coverage, pollution, employment and connectivity
-effects; lesson impacts are scaled by mastery, with their combined contribution
-clamped to -10 through 10 per metric so a large catalog cannot saturate scores
-just through lesson count. Additional building types add
-their scores per home-equivalent of population, scaled by mastery.
-
-The default `uat-hybrid` rule for newly seeded databases uses a trained multi-output linear forecaster
-followed by the deterministic game kernel, as proposed in
-[the technical design](docs/TECHNICAL_DESIGN_SIMULATION.md). The model forecasts flood
-severity, recession severity and demographic growth from the three referenced
-database records and the decade; the kernel applies the forecasts, placement
-constraints, impact scores, events and scoring. Flourishing requires all three
-final scores **and** resilience to reach 70. This corrects the former
-resilience-only outcome classification. The older `baseline` deterministic rule
-remains selectable by ID.
-
-The model and its training data are **synthetic and for development/UAT only**,
-not predictions of real cities. They do not execute LLM agents, provide planning
-advice or represent validated climate, economic or demographic science. The
-response includes the pinned model ID, SHA-256 and forecast intervals for each
-simulated decade. Intervals use empirical 10th/90th percentile residuals from
-synthetic calibration data; the middle value is the linear model's point estimate,
-not a calibrated real-world median. Forecasts are bounded to 0–100 severity
-and -0.1–0.2 growth per decade. Training covers severity 10–70, growth 0.01–0.09
-and ten decades; values outside the training range are extrapolations.
-
-The version 2 model trains on 1,200 independently generated synthetic scenarios
-across all ten decades and calibrates intervals on 400 separate scenarios. On
-the 400 rows of the earlier dataset's held-out scenarios, its mean absolute
-errors are approximately 0.2053 for flood severity, 0.1951 for recession
-severity, and 0.00007951 for growth. The v1 model scores approximately 0.2075,
-0.1972, and 0.00007995 on the same rows. These small improvements establish
-accuracy only for this synthetic benchmark, not real-world conditions.
-
-For offline training with a user-supplied CSV, see
-[forecast training](docs/FORECAST_TRAINING.md) and its
-[illustrative synthetic CSV](docs/forecast_training_sample.csv). The offline
-trainer validates the file and produces a candidate artifact; it does not
-deploy real-data models or establish real-world validity.
-
-The versioned model artifacts and v1 dataset are in `data/ml/`. To retrain v2:
-
-```sh
-python -m backend.game_agents.train_default_model
+```json
+{
+  "placements": [{"x": 1, "y": 0, "type": "home"}],
+  "mastery": {"jobs-easy-001": 6}
+}
 ```
 
-The trainer uses a separate seed from v1 and refuses to publish unless all
-three benchmark errors improve on v1. The original v1 trainer remains available
-as `python -m backend.game_agents.train_uat_model`; its model and dataset are
-retained for older rules. Training is offline; inference never retrains. The JSON artifact is checked
-against the checksum in the database rule and no pickle or arbitrary code is
-loaded. Rebuilding an artifact can change its hash: publish a new model and
-rule version instead of replacing a model referenced by an existing rule. Seed
-data installs v2 as active on a new database, while an existing installation
-gets it as an inactive, explicitly selectable rule on its next seed. Activating
-v2 for default runs requires an intentional database configuration change; the
-default selection uses the active rule with the highest ID. The v1 rule remains
-selectable by ID.
+`mastery` maps lesson IDs to scores from 0–6. An optional `rule_id` selects a specific simulation rule; otherwise the active rule with the highest ID is used. Placements must fit the configured grid, must not overlap, and must respect river/building and unlock rules. The simulation requires at least one residential building.
 
-Saved runs contain the submitted city and returned result, including forecast
-model identity, but the source records and rules are editable and are not
-snapshotted. The model hash and rule ID alone are insufficient to reproduce a
-run after database edits. Production needs versioned datasets and rules, agent traces,
-real training and evaluation data, deployment controls and validated
-uncertainty. The SQL files under `docs/` describe a broader proposed architecture;
-they are reference designs, not migrations compatible with this simplified
-schema. Unknown engine types and missing or altered model artifacts fail
-explicitly rather than silently falling back.
+> **Trust boundary:** Mastery is currently submitted by the browser and is not independently verified. Energy and gameplay are client-controlled. Do not treat client-submitted mastery, city state, or leaderboard scores as trusted competitive results.
 
-## Google sign-in and security
+Admin access uses local email/password login on `/admin`; Google sign-in is not loaded on that page. `/api/system/*` requires role `2` (moderator) or `3` (admin). Moderators and admins can manage lessons and buildings; only admins can manage profiles. Mutating system requests require a one-use CSRF token. `/api/system/insights` reports lesson status, publication and difficulty coverage, building category/language coverage, and valid scored-run leaderboard data.
 
-Google sign-in is optional. Create a Google OAuth Web client, add the exact
-local and production origins in Google Cloud, and set `GOOGLE_CLIENT_ID` in
-`.env` before starting the API. The browser obtains a CSRF token and the
-backend verifies the ID token's signature, expiry, issuer and audience. Sessions
-are opaque, hashed in PostgreSQL and use HttpOnly, SameSite=Lax cookies. Set
-`COOKIE_SECURE=true` when serving over HTTPS. Configure TLS, rate limits,
-appropriate database credentials, backups, privacy/retention policies and
-security monitoring before production. Login does not transfer the optional
-host application's separate progress data.
+## 8. Accounts, sessions, and saved progress
 
-### Email sign-in and account linking
+### Guest and registered players
 
-Email/password registration is **development/UAT only**: email ownership is
-not verified, and password reset is not implemented. Passwords must contain
-12–256 characters and are stored as salted Argon2 hashes, never plaintext.
-Email addresses are normalized for local sign-in and unique in `login_email`.
-Sessions use opaque cookies and are rotated after login and registration.
-Sign-in, registration, linking and logout use single-use CSRF tokens.
+- Guests can play and save runs. Guest access depends on a browser session cookie that expires after **seven days**; clearing or losing it removes access to that anonymous profile.
+- A first Google login upgrades the current guest profile and retains its runs.
+- Logging in to an existing account switches to that account; guest history is not merged. If the account has saved city state, that state takes precedence. If it has no saved state, the guest city can be copied, but guest run history is still not merged.
+- Only signed-in Google or email users can view the leaderboard. It shows registered display names and best scores (10 players per page); email addresses are not exposed.
+- Completed runs are private to their owner. Run endpoints require a valid session and do not allow access to another profile's runs.
 
-The sample `.env.example` defines an optional default development account.
-When both `DEV_ACCOUNT_EMAIL` and `DEV_ACCOUNT_PASSWORD` are set, startup
-creates that account if its login email does not exist; it does not overwrite
-existing credentials. The example password is public and **must never be used
-outside local development**. To disable the default account, leave both fields
-empty. The bootstrap rejects a non-local database host or `COOKIE_SECURE=true`
-when these variables are set. Change both the sample email and password before
-using the account, and never commit real passwords.
+### What is saved
 
-Google and email accounts are never linked automatically by matching email.
-From the profile dialog, a signed-in email user can explicitly verify Google
-and link it; a signed-in Google user can verify an existing email account's
-password to link it. Linking requires the user to confirm merging profiles.
-Their saved simulation runs move to the email profile, and sessions on the
-merged Google profile are revoked. Other account types already linked to a
-different identity are rejected. Logging into a separate existing account
-does not merge the current guest's history.
+The game automatically saves the city layout, energy, lesson mastery, notes and unfinished note drafts, selected lesson/building, in-progress quiz, camera position, and most recent simulation reference. State is stored on the profile and mirrored on the current `edp_user_sessions` row.
 
-Authentication attempts are limited per client address to 20 requests per
-five minutes. When `REDIS_URL` is configured, the limit uses an atomic Redis
-counter shared across workers and hosts; if Redis is unavailable, auth
-requests fail with `503` rather than silently bypassing the limit. Without
-`REDIS_URL`, standalone and test runs use a process-local limiter. The
-limiter does not trust forwarded IP headers. Production still requires proper
-email verification and recovery, abuse controls, TLS and a reviewed account
-security design. Scores currently depend on client-submitted mastery and are
-not suitable for a trusted competitive leaderboard.
+The save indicator reports loading, saving, errors, and conflicts. Saves use a revision check: a stale revision returns `409` rather than overwriting newer state. If another tab has changed the state, saving pauses; download the unsaved recovery copy or explicitly choose the saved version. A pending recovery copy is stored in browser local storage for the current tab/profile and may contain notes or drafts, so use care on shared devices. Keep the page open until the save indicator confirms success.
 
-Analytics remain browser-console events unless the optional consent-gated host
-bridge is available. The browser stores an anonymous analytics ID and language
-preference locally. The PostgreSQL leaderboard uses saved simulations and no
-longer reads or writes the optional host leaderboard.
+When distinct Google and email accounts are explicitly linked, the user confirms the merge. Saved simulation runs move to the email profile and sessions on the merged Google profile are revoked. If the accounts have different cities, the email account's city remains active and the other city is retained in `edp_game_state_archives`; download it from the profile dialog or private archives API. There is no in-app JSON-backup import. The run histories are merged during explicit account linking.
 
-## Production deployment
+No automatic retention or deletion process is currently implemented. Define and disclose a retention policy before production use.
 
-**This project is not production-ready as supplied.** The Compose file and
-`dev_start.sh` are for local development; they expose development credentials,
-use auto-reload and start a synthetic UAT model. Before serving real users:
+## 9. Authentication and security
 
-1. Provision PostgreSQL 18+ with private networking, least-privilege
-   credentials, TLS where appropriate, monitoring, backups and tested restores.
-   Supply `DATABASE_URL` from a secret manager, not a committed `.env`. Use a
-   valid SQLAlchemy `postgresql+psycopg` URL; encode special characters.
-2. Introduce and test database migrations and a controlled single-process
-   bootstrap. The application calls `create_all()` but does not seed data on
-   startup, coordinate concurrent initializations or upgrade existing tables.
-   Run `seed_data.sh` manually for development content. Deploy matching schema,
-   seed content, locale files and model artifacts before scaling workers.
-3. Use a reviewed, pinned dependency set and deploy the application behind a
-   TLS-terminating reverse proxy or managed application platform. Supply
-   `DATABASE_URL`, `GOOGLE_CLIENT_ID` if sign-in is enabled, and
-   `COOKIE_SECURE=true` in the process environment. For example, after
-   provisioning and bootstrap, run one foreground worker with:
+- Google sign-in is optional. Configure a Google OAuth Web client, allow the exact local/production origins in Google Cloud, and set `GOOGLE_CLIENT_ID`.
+- The backend validates Google ID-token signature, expiry, issuer, and audience. Sessions use opaque, hashed PostgreSQL tokens and HttpOnly, SameSite=Lax cookies. Set `COOKIE_SECURE=true` over HTTPS.
+- Registration, login, Google auth/linking, and logout require a one-use, session-bound CSRF token from `GET /api/auth/csrf`.
+- Email/password registration is development/UAT only: email ownership is not verified and password reset is not implemented. Passwords must be 12–256 characters and are stored as salted Argon2 hashes.
+- Google and email accounts are not linked automatically by matching email. Account linking requires verification of both identities and explicit user confirmation.
+- Auth attempts are limited to 20 per client address per five minutes. With Redis, the counter is atomic and shared across workers/hosts; if Redis is configured but unavailable, auth requests fail with `503`. Without Redis, the limiter is process-local.
+- The optional default development account is created only when both `DEV_ACCOUNT_EMAIL` and `DEV_ACCOUNT_PASSWORD` are set. The sample credentials are public and must never be used outside local development.
 
-   ```sh
-   .venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 3000
-   ```
+Before production, add email verification and recovery, TLS, robust abuse controls, session/profile cleanup, privacy and retention policies, monitoring, and a reviewed account-security design. The limiter does not trust forwarded IP headers; configure proxy and network boundaries deliberately.
 
-   Here `--port` is explicit; the API does not independently read `PORT`.
-   Configure proxy forwarding and network access appropriately for the
-   deployment rather than exposing the development database port publicly.
-4. Replace or explicitly disable the synthetic UAT rule with an approved,
-   versioned ruleset and validated input data and model. Set active rules
-   deliberately: the highest-ID active rule is selected by default. Record
-   immutable data/rule snapshots and run lineage if results must be auditable.
-5. Add application-level security and operational controls: rate limits,
-   request limits, session and profile retention/cleanup, abuse monitoring,
-   access control, and legal/privacy review. Quiz mastery and city progress are
-   client-controlled and not suitable for trusted scoring or leaderboards.
-   Validate Google sign-in and CSRF behavior with real credentials and the
-   intended origins. Serve HTTPS and use secure cookies.
-6. Monitor API and database health, logs, latency, disk and errors; exercise
-   backup restoration and rollback. Validate API, UI and PostgreSQL integration
-   in a production-like environment before release.
+## 10. Production readiness
 
-## Tests
+> **Eudapolis is not production-ready as supplied.** The Compose setup and `dev_start.sh` are for local development, use development credentials and auto-reload, and install a synthetic UAT model.
+
+Before a real release:
+
+1. Provision private PostgreSQL with least-privilege credentials, backups, tested restores, monitoring, and TLS where appropriate. Load secrets from a secret manager, not a committed `.env`.
+2. Add and test database migrations. Replace the startup `create_all()` bootstrap with a controlled, single-process migration/bootstrap process before scaling workers.
+3. Pin and review dependencies. Deploy behind a TLS-terminating reverse proxy or managed application platform; set `COOKIE_SECURE=true` and configure proxy forwarding deliberately.
+4. Deploy matching schema, seed content, locale files, rule versions, and model artifacts before starting workers. Seed content manually; application startup does not seed.
+5. Replace or explicitly disable the synthetic UAT rule. Approve and version the ruleset, input data, and model; set the active rule deliberately. Use immutable data/rule snapshots and run lineage for auditable results.
+6. Add request limits, rate limits, abuse monitoring, role/access reviews, retention and deletion jobs, privacy/legal review, and secure account recovery.
+7. Test API, UI, database, authentication, backup restore, and rollback in a production-like environment; monitor health, latency, storage, and errors.
+
+A minimal single-worker launch after provisioning and bootstrap is:
+
+```sh
+.venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 3000
+```
+
+The command's port is explicit; the API process does not independently read `PORT`. Do not expose the development database port publicly.
+
+## 11. Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| Missing `.env` or Python packages | Repeat first-time setup; the startup script reports missing prerequisites. |
+| PostgreSQL unhealthy or port `5601` busy | Run `docker compose ps` and `docker compose logs postgres`; resolve the port conflict without stopping unrelated services. |
+| Database authentication failure | Ensure `DATABASE_URL` matches credentials stored in the existing Compose volume; changing `POSTGRES_PASSWORD` alone does not update an existing database user. |
+| API port already in use | Set `PORT` to an available port before starting. |
+| Model checksum mismatch | Restore the artifact expected by the rule or deploy a new versioned artifact and rule; do not silently replace it. |
+| Save conflict / `409` | Retrieve the current saved version and resolve it explicitly; do not overwrite a newer revision. |
+
+## 12. Tests and useful references
+
+Run the test suite:
 
 ```sh
 python -m pytest -q
 ```
 
-The API tests use an isolated in-memory SQLite database. PostgreSQL-specific
-deployment must also be tested against a PostgreSQL service.
+API tests use an isolated in-memory SQLite database. Also test PostgreSQL-specific behavior against a PostgreSQL service before deployment.
+
+Related documentation:
+
+- `docs/database_schema.md` — current tables, JSON contracts, foreign keys, defaults, and limitations.
+- `docs/TECHNICAL_DESIGN_SIMULATION.md` — simulation architecture and design.
+- `docs/FORECAST_TRAINING.md` — offline model training with a supplied CSV.
+- `docs/forecast_training_sample.csv` — illustrative synthetic training data.
+- `data/game_rules/en.md` and `data/game_rules/vi.md` — player-facing game rules.
