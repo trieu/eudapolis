@@ -38,6 +38,7 @@
 
     let map = {}, energy = 6, sel = "home", previousBuilding = "home", hv = null, done = {}, notes = [], noteDrafts = {}, cur = -1, tq = null, quizResult = null;
     let stress = 0, run = false, collapsed = 0, TL = [], simulationSummary = null;
+    let lowEnergyDialogShown = false;
     let DB = null, USR = null, UID = null, cons = false, analyticsQueue = [], analyticsDirty = false, saveTimer = 0;
     let currentBookOpenedAt = null, currentQuizStartedAt = 0, currentQuestionStartedAt = 0;
     const visitedBooks = new Set(), quizAttemptCounts = {},
@@ -83,6 +84,19 @@
         dialog.close();
       }
     };
+    function updateLowEnergyGuidance() {
+      const dialog = $("#low-energy-dialog")[0];
+      if (!dialog) return;
+      if (energy >= 2) {
+        lowEnergyDialogShown = false;
+        if (dialog.open) dialog.close();
+        return;
+      }
+      if (lowEnergyDialogShown) return;
+      lowEnergyDialogShown = true;
+      $("#low-energy-value").text(energy);
+      if (!dialog.open) dialog.showModal();
+    }
     const escapeHTML = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const isBuildingUnlocked = type => BUILDING_DEFINITIONS[type].unlockLesson === -1 || (BUILDING_DEFINITIONS[type].unlockLesson >= 0 && (done[BUILDING_DEFINITIONS[type].unlockLesson] ?? -1) >= 3);
     const getBuildingMasteryMultiplier = type => BUILDING_DEFINITIONS[type].unlockLesson === -1 ? 1 : .5 + (done[BUILDING_DEFINITIONS[type].unlockLesson] || 0) / 6;
@@ -310,9 +324,12 @@
 
     // ── PlayCanvas scene ─────────────────────────────────────────────────────
     const canvas = $("#city3d")[0];
+    const buildingMarkersRoot = $("#city-building-markers")[0];
     let app, cameraEntity, terrainRoot, effectsRoot, buildingsRoot, hoverRoot, hoverTile;
-    const defaultMapZoom = () => matchMedia("(max-width: 767px)").matches ? 10 : 13.6;
-    let zoom = defaultMapZoom(), yaw = 0, pitch = .86, dragState = null, hovered = null;
+    let buildingMarkers = [];
+    const MIN_MAP_PITCH = .55, DEFAULT_MAP_PITCH = .92;
+    const defaultMapZoom = () => matchMedia("(max-width: 767px)").matches ? 10 : 9.6;
+    let zoom = defaultMapZoom(), yaw = 0, pitch = DEFAULT_MAP_PITCH, dragState = null, hovered = null;
     let cameraTargetX = 0, cameraTargetZ = 0;
     let mapMode = matchMedia("(max-width: 767px)").matches ? "pan" : "rotate";
     const mats = {};
@@ -374,6 +391,7 @@
       cameraEntity.setPosition(cameraTargetX + Math.sin(yaw) * horizontal, radius * Math.sin(pitch), cameraTargetZ + Math.cos(yaw) * horizontal);
       cameraEntity.lookAt(cameraTargetX, 0, cameraTargetZ);
       cameraEntity.camera.orthoHeight = zoom;
+      updateBuildingMarkers();
     }
 
     function initializePlayCanvasScene() {
@@ -391,7 +409,7 @@
         orthoHeight: zoom,
         nearClip: .1,
         farClip: 100,
-        clearColor: new pc.Color(.035, .065, .10)
+        clearColor: new pc.Color(.72, .83, .88)
       });
       app.root.addChild(cameraEntity);
       updateCameraPose();
@@ -430,7 +448,10 @@
       }
       hoverTile = addScenePrimitive(hoverRoot, "Hover tile", "box", [0, .105, 0], [CELL * .88, .025, CELL * .88], createMaterial("hover", "#7dd3fc", { opacity: .38, emissive: "#0c4a6e" }));
       hoverTile.enabled = false;
-      window.addEventListener("resize", () => app.resizeCanvas());
+      window.addEventListener("resize", () => {
+        app.resizeCanvas();
+        updateBuildingMarkers();
+      });
       app.start();
       renderCityScene();
       // Keep native pointer events for pointer capture and unmodified map coordinates.
@@ -444,7 +465,7 @@
       canvas.addEventListener("wheel", event => {
         event.preventDefault(); zoom = Math.max(6.4, Math.min(21, zoom + Math.sign(event.deltaY) * .75)); updateCameraPose(); scheduleProgressSave(500);
       }, { passive: false });
-      $("#camera-reset").on("click", () => { yaw = 0; pitch = .86; zoom = defaultMapZoom(); cameraTargetX = cameraTargetZ = 0; updateCameraPose(); scheduleProgressSave(); });
+      $("#camera-reset").on("click", () => { yaw = 0; pitch = DEFAULT_MAP_PITCH; zoom = defaultMapZoom(); cameraTargetX = cameraTargetZ = 0; updateCameraPose(); scheduleProgressSave(); });
       $("#map-mode").on("click", () => { mapMode = mapMode === "pan" ? "rotate" : "pan"; renderMapMode(); scheduleProgressSave(); });
       $("#zoom-in").on("click", () => { zoom = Math.max(6.4, zoom - .8); updateCameraPose(); scheduleProgressSave(); });
       $("#zoom-out").on("click", () => { zoom = Math.min(21, zoom + .8); updateCameraPose(); scheduleProgressSave(); });
@@ -496,13 +517,18 @@
             }
           } else {
             yaw -= dx * .008;
-            pitch = Math.max(.28, Math.min(1.34, pitch + dy * .006));
+            pitch = Math.max(MIN_MAP_PITCH, Math.min(1.34, pitch + dy * .006));
           }
           updateCameraPose();
         }
         dragState.lastX = event.clientX; dragState.lastY = event.clientY;
       } else {
-        const tile = pickGridCellFromPointer(event);
+        const marker = buildingMarkers.find(item =>
+          Number.isFinite(item.screenX) && Number.isFinite(item.screenY) &&
+          Math.abs(event.clientX - item.screenX) <= 22 &&
+          Math.abs(event.clientY - item.screenY) <= 22
+        );
+        const tile = marker ? [marker.x, marker.y] : pickGridCellFromPointer(event);
         if (!isSameGridCell(tile, hovered)) updateHoveredGridCell(tile);
       }
     }
@@ -521,6 +547,10 @@
       if (!hoverTile) return;
       hoverTile.enabled = !!tile && !run;
       if (tile) hoverTile.setPosition(gridXToWorld(tile[0]), .105, gridYToWorld(tile[1]));
+      const hoveredKey = tile ? `${tile[0]},${tile[1]}` : "";
+      buildingMarkers.forEach(marker =>
+        marker.element.classList.toggle("is-hovered", marker.key === hoveredKey)
+      );
     }
 
     function addBuildingInfluenceZone(x, y, type) {
@@ -594,9 +624,15 @@
         addScenePrimitive(group, "Flag pole", "cylinder", [.39, 1.1, -.12], [.045, .72, .045], dark);
         addScenePrimitive(group, "School flag", "box", [.52, 1.36, -.12], [.26, .16, .035], red);
       } else {
-        const colors = { housing: "#b4533c", health: "#dc5151", education: "#3478b9",
-          commerce: "#e7b94f", industry: "#64748b", transport: "#2563eb", safety: "#dc2626",
-          utilities: "#0d9488", culture: "#8b5cf6", green: "#2f855a", civic: "#64748b" };
+        const colors = {
+          housing: "#b4533c", local_business: "#d49a24", industry_logistics: "#64748b",
+          transport_networks: "#2563eb", public_transit: "#0891b2", green_space: "#2f855a",
+          healthcare: "#dc5151", education: "#3478b9", community_services: "#0d9488",
+          culture_recreation: "#8b5cf6", water_supply: "#0284c7", sanitation_waste: "#65a30d",
+          energy_utilities: "#ca8a04", emergency_response: "#ea580c", public_safety: "#dc2626",
+          food_systems: "#65a30d", flood_protection: "#0e7490", climate_adaptation: "#059669",
+          digital_connectivity: "#4f46e5", civic_governance: "#475569"
+        };
         const color = colors[BUILDING_DEFINITIONS[type].category] || "#64748b";
         const accent = createMaterial(`catalog-${BUILDING_DEFINITIONS[type].category}`, color);
         addScenePrimitive(group, "Building body", "box", [0, .4, 0], [.86, .75, .8], stone);
@@ -606,14 +642,61 @@
       }
     }
 
+    function updateBuildingMarkers() {
+      if (!cameraEntity?.camera || !buildingMarkersRoot || !buildingMarkers.length) return;
+      const canvasRect = canvas.getBoundingClientRect();
+      const stageRect = buildingMarkersRoot.getBoundingClientRect();
+      buildingMarkers.forEach(marker => {
+        const screen = cameraEntity.camera.worldToScreen(new pc.Vec3(
+          gridXToWorld(marker.x),
+          1.8,
+          gridYToWorld(marker.y)
+        ));
+        const left = screen.x + canvasRect.left - stageRect.left;
+        const top = screen.y + canvasRect.top - stageRect.top;
+        const visible = Number.isFinite(left) && Number.isFinite(top) &&
+          left >= -36 && left <= stageRect.width + 36 &&
+          top >= -36 && top <= stageRect.height + 36;
+        marker.element.hidden = !visible;
+        if (visible) {
+          marker.screenX = canvasRect.left + screen.x;
+          marker.screenY = canvasRect.top + screen.y;
+          marker.element.style.left = `${left}px`;
+          marker.element.style.top = `${top}px`;
+        } else {
+          marker.screenX = marker.screenY = Number.NaN;
+        }
+      });
+    }
+
     function renderCityScene() {
       if (!app || !buildingsRoot) return;
       clearEntityChildren(effectsRoot); clearEntityChildren(buildingsRoot);
+      buildingMarkersRoot?.replaceChildren();
+      buildingMarkers = [];
       for (const key of Object.keys(map)) {
         const [x, y] = key.split(",").map(Number), type = map[key];
         createBuildingModel(x, y, type);
+        const definition = BUILDING_DEFINITIONS[type];
+        if (definition && buildingMarkersRoot) {
+          const marker = document.createElement("span");
+          marker.className = "city-building-marker";
+          marker.title = definition.name;
+          marker.setAttribute("aria-hidden", "true");
+          marker.dataset.tile = key;
+          const icon = document.createElement("span");
+          icon.className = "city-building-marker-icon";
+          icon.textContent = definition.icon;
+          const label = document.createElement("span");
+          label.className = "city-building-marker-label";
+          label.textContent = definition.name;
+          marker.append(icon, label);
+          buildingMarkersRoot.append(marker);
+          buildingMarkers.push({ key, x, y, element: marker });
+        }
       }
       if (hovered) updateHoveredGridCell(hovered);
+      updateBuildingMarkers();
     }
 
     // ── Analytics event envelope ─────────────────────────────────────────────
@@ -840,8 +923,9 @@
       lessonLevel = state.lessonLevel; lessonPage = state.lessonPage; buildingCategory = state.buildingCategory;
       if (state.camera) {
         ({ zoom, yaw, pitch, targetX: cameraTargetX, targetZ: cameraTargetZ, mode: mapMode } = state.camera);
+        pitch = Math.max(MIN_MAP_PITCH, Math.min(1.34, pitch));
       } else {
-        zoom = defaultMapZoom(); yaw = 0; pitch = .86; cameraTargetX = cameraTargetZ = 0;
+        zoom = defaultMapZoom(); yaw = 0; pitch = DEFAULT_MAP_PITCH; cameraTargetX = cameraTargetZ = 0;
         mapMode = matchMedia("(max-width: 767px)").matches ? "pan" : "rotate";
       }
       updateCameraPose();
@@ -1180,6 +1264,7 @@
       renderCityStats();
       refreshCityMetrics();
       $("#en").text(energy);
+      updateLowEnergyGuidance();
       const homes = countResidences();
       $("#gd").text(!Object.keys(done).length
         ? translate("stepStart")
@@ -2333,6 +2418,12 @@
         $("#progress-retry").on("click", retryGameProgress);
         $("#progress-download").on("click", downloadProgress);
         $("#progress-use-saved").on("click", useSavedProgress);
+        $("#low-energy-dismiss").on("click", () => $("#low-energy-dialog")[0].close());
+        $("#low-energy-lessons").on("click", () => {
+          $("#low-energy-dialog")[0].close();
+          $("#learning-section")[0].scrollIntoView({ behavior: "smooth", block: "start" });
+          $("#lesson-level")[0].focus({ preventScroll: true });
+        });
         $("#lesson-level").on("change", event => {
           lessonLevel = event.currentTarget.value;
           lessonPage = 0;
@@ -2383,21 +2474,31 @@
       async handleLanguageChange() {
         const requestedLanguage = this.$languageSelect.val();
         const previousLanguage = currentLanguage();
-        if (run || tq) {
+        if (run || tq || !requestedLanguage || requestedLanguage === previousLanguage) {
           this.$languageSelect.val(previousLanguage);
           return;
         }
 
         this.$languageSelect.prop("disabled", true);
         try {
-          await loadLanguage(requestedLanguage);
-          setStatusMessage(translate("chooseBuilding"));
+          localStorage.setItem("eudapolis.language", requestedLanguage);
+          setStatusMessage(translate("languageReloading"));
+          if (progressReady &&
+              (progressPromise || stateFingerprint(gameSnapshot()) !== progressSaved)) {
+            await flushGameProgress();
+          }
+          window.location.reload();
         } catch (error) {
           console.error("Language change failed:", error);
+          try {
+            if (previousLanguage) localStorage.setItem("eudapolis.language", previousLanguage);
+            else localStorage.removeItem("eudapolis.language");
+          } catch (storageError) {
+            console.warn("Could not restore the previous language preference:", storageError);
+          }
           this.$languageSelect.val(previousLanguage);
           setStatusMessage(translate("unsupportedLanguage"));
           showErrorDialog(error.message || translate("unsupportedLanguage"));
-        } finally {
           this.$languageSelect.prop("disabled", run || Boolean(tq));
         }
       }

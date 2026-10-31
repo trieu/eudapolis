@@ -117,6 +117,7 @@
           <canvas id="city3d"
             aria-label="Interactive 3D city map. Tap a tile to build; use the map controls to move, rotate and zoom."
             data-i18n-aria-label="cityMapAria"></canvas>
+          <div id="city-building-markers" class="city-building-markers" aria-hidden="true"></div>
           <div class="map-vignette"></div>
         </div>
         <p id="map-help" class="map-help" aria-live="polite"></p>
@@ -392,6 +393,34 @@
         <p class="content-loading-status" data-i18n="loadingContent">
           Downloading and preparing content…
         </p>
+      </div>
+    </dialog>
+    <dialog id="low-energy-dialog" class="history-dialog low-energy-dialog" role="alertdialog"
+      aria-labelledby="low-energy-title" aria-describedby="low-energy-message">
+      <div class="history-header">
+        <div class="heading-with-icon">
+          <i class="bi bi-lightning-charge heading-icon heading-icon-warning" aria-hidden="true"></i>
+          <h2 id="low-energy-title" data-i18n="lowEnergyTitle">Building energy is low</h2>
+        </div>
+      </div>
+      <div class="low-energy-current">
+        <span data-i18n="lowEnergyCurrent">Available building energy</span>
+        <strong id="low-energy-value">0</strong>
+      </div>
+      <p id="low-energy-message" class="low-energy-message" data-i18n="lowEnergyEarnGuidance">
+        Complete an unused lesson quiz. Its score from 0 to 6 is added to your energy. Each lesson has one quiz attempt.
+      </p>
+      <p class="low-energy-refund" data-i18n="lowEnergyRefundGuidance">
+        You can also remove a building to get half its original energy cost back, rounded down.
+      </p>
+      <div class="low-energy-actions">
+        <button type="button" id="low-energy-lessons" class="primary-btn icon-button">
+          <i class="bi bi-journal-bookmark" aria-hidden="true"></i>
+          <span data-i18n="lowEnergyGoToLessons">Go to Learning Library</span>
+        </button>
+        <button type="button" id="low-energy-dismiss" class="secondary-btn" data-i18n="lowEnergyDismiss">
+          Continue planning
+        </button>
       </div>
     </dialog>
     <dialog id="error-dialog" class="history-dialog error-dialog" aria-labelledby="error-dialog-title" aria-describedby="error-dialog-message">

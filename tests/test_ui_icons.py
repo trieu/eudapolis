@@ -123,6 +123,46 @@ class PanelIconTests(unittest.TestCase):
         )
         self.assertEqual(map_legend.attrs.get("data-i18n-aria-label"), "mapLegend")
 
+    def test_city_canvas_has_catalog_icon_overlay_and_hover_labels(self):
+        city = self.page.ids["city-section"]
+        map_stage = next(
+            element for element in descendants(city)
+            if "map-stage" in element.attrs.get("class", "").split()
+        )
+        self.assertIn("city3d", {element.attrs.get("id") for element in descendants(map_stage)})
+        markers = self.page.ids["city-building-markers"]
+        self.assertIn(markers, list(descendants(map_stage)))
+        self.assertEqual(markers.attrs.get("aria-hidden"), "true")
+
+        source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
+        for marker in ("worldToScreen", "definition.icon", "city-building-marker-label",
+                       "is-hovered", "MIN_MAP_PITCH"):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, source)
+
+    def test_map_help_explains_hover_building_icons_in_each_language(self):
+        for path in (Path(__file__).resolve().parents[1] / "data/locales").glob("*.json"):
+            with self.subTest(locale=path.name):
+                ui = json.loads(path.read_text())["ui"]
+                for key in ("mapPanHelp", "mapRotateHelp", "mapRemovePanHelp", "mapRemoveRotateHelp"):
+                    self.assertTrue(ui[key])
+                    self.assertTrue("hover" in ui[key].lower() or "chuột" in ui[key].lower())
+
+    def test_language_change_persists_preference_and_reloads_after_saving_progress(self):
+        source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
+        start = source.index("      async handleLanguageChange()")
+        end = source.index("      async initialize()", start)
+        handler = source[start:end]
+
+        self.assertIn('localStorage.setItem("eudapolis.language", requestedLanguage)', handler)
+        self.assertIn("await flushGameProgress()", handler)
+        self.assertIn("window.location.reload()", handler)
+        self.assertLess(
+            handler.index('localStorage.setItem("eudapolis.language", requestedLanguage)'),
+            handler.index("window.location.reload()"),
+        )
+        self.assertNotIn("await loadLanguage(requestedLanguage)", handler)
+
     def test_lesson_cards_show_unlock_previews(self):
         source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
         for marker in ("lessonUnlockMarkup", "lessonUnlockPass", "lessonUnlockEarned",
@@ -210,6 +250,43 @@ class PanelIconTests(unittest.TestCase):
                 locale = json.loads(path.read_text())
                 self.assertTrue(keys <= locale["ui"].keys())
                 self.assertIn("loadingContentProgress", locale["ui"])
+
+    def test_low_energy_dialog_is_accessible_and_localized(self):
+        dialog = self.page.ids["low-energy-dialog"]
+        self.assertEqual(dialog.attrs.get("role"), "alertdialog")
+        self.assertEqual(dialog.attrs.get("aria-labelledby"), "low-energy-title")
+        self.assertEqual(dialog.attrs.get("aria-describedby"), "low-energy-message")
+        self.assertTrue(any(
+            "bi-lightning-charge" in child.attrs.get("class", "").split()
+            and child.attrs.get("aria-hidden") == "true"
+            for child in descendants(dialog)
+        ))
+        keys = {
+            element.attrs["data-i18n"]
+            for element in descendants(dialog)
+            if "data-i18n" in element.attrs
+        }
+        expected = {
+            "lowEnergyTitle", "lowEnergyCurrent", "lowEnergyEarnGuidance",
+            "lowEnergyRefundGuidance", "lowEnergyGoToLessons", "lowEnergyDismiss",
+        }
+        self.assertEqual(keys, expected)
+        self.assertTrue({"low-energy-lessons", "low-energy-dismiss"} <= {
+            element.attrs.get("id") for element in descendants(dialog)
+        })
+        for path in (Path(__file__).resolve().parents[1] / "data/locales").glob("*.json"):
+            with self.subTest(locale=path.name):
+                locale = json.loads(path.read_text())
+                self.assertTrue(expected <= locale["ui"].keys())
+
+    def test_low_energy_modal_is_shown_only_below_two_energy(self):
+        source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
+        start = source.index("    function updateLowEnergyGuidance()")
+        end = source.index("    const escapeHTML", start)
+        logic = source[start:end]
+        self.assertIn("energy >= 2", logic)
+        self.assertIn("lowEnergyDialogShown", logic)
+        self.assertIn("dialog.showModal()", logic)
 
     def test_content_loading_dialog_is_centered_and_fits_small_viewports(self):
         stylesheet = (Path(__file__).resolve().parents[1] / "public/app.css").read_text()
