@@ -1,10 +1,10 @@
 from datetime import datetime
 from uuid import uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, Integer, JSON, String
+from sqlalchemy import CheckConstraint, DateTime, Integer, JSON, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
-from backend.models.base import Base, now
+from backend.models.base import Base
 
 PROFILE_ROLE_NORMAL = 1
 PROFILE_ROLE_MODERATOR = 2
@@ -36,8 +36,21 @@ class UserProfile(Base):
     password_hash: Mapped[str | None] = mapped_column(String(512), nullable=True)
     game_state: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     game_state_revision: Mapped[int] = mapped_column(Integer, default=0)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
+    # SQL expression default also supports databases created before the server default.
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=func.now(),
+        server_default=func.now(),
+    )
+    # PostgreSQL NOW() on insert and ORM UPDATE statements.
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+    # Updated only by successful authentication/linking flows.
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     profile_status: Mapped[int] = mapped_column(
         Integer,

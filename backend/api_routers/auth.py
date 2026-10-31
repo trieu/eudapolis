@@ -1,4 +1,5 @@
 import secrets
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from google.auth.exceptions import GoogleAuthError
 from google.auth.transport import requests as google_requests
@@ -20,13 +21,26 @@ from backend.api_routers.dependencies import (
 from backend.utils.database import get_db
 from backend.models.game_state_archive import GameStateArchive
 from backend.models.simulation_run import SimulationRun
-from backend.models.user_profile import UserProfile
+from backend.models.user_profile import (
+    PROFILE_STATUS_ACTIVE,
+    PROFILE_STATUS_BANNED,
+    PROFILE_STATUS_INACTIVE,
+    UserProfile,
+)
 from backend.models.user_session import UserSession
 from backend.utils import redis_utils
 from backend.utils.redis_utils import RedisError
 
 
 router = APIRouter()
+
+
+def mark_authenticated(user: UserProfile) -> None:
+    """Record a successful authentication and activate a pending profile."""
+    if user.profile_status in (PROFILE_STATUS_INACTIVE, PROFILE_STATUS_BANNED):
+        raise HTTPException(403, "This account is not available for sign-in")
+    user.profile_status = PROFILE_STATUS_ACTIVE
+    user.last_login_at = datetime.now(timezone.utc)
 
 
 def throttle_auth(request: Request):
@@ -208,6 +222,7 @@ def register(body: Registration, request: Request, response: Response, db: Sessi
         raise HTTPException(409, "An account already uses this email")
     user.login_email, user.email, user.display_name = normalized, normalized, name
     user.password_hash = hasher.hash(body.password)
+    mark_authenticated(user)
     try:
         rotate_session(db, response, session, user)
         db.commit()
@@ -227,6 +242,7 @@ def local_login(body: LocalLogin, request: Request, response: Response, db: Sess
     user = db.scalar(select(UserProfile).where(UserProfile.login_email == normalized))
     if not verify_password(body.password, user.password_hash if user else None) or user is None:
         raise HTTPException(401, "Invalid email or password")
+    mark_authenticated(user)
     if user.password_hash and hasher.check_needs_rehash(user.password_hash):
         user.password_hash = hasher.hash(body.password)
     rotate_session(db, response, session, user)
@@ -279,13 +295,16 @@ def google_login(body: GoogleLogin, request: Request, response: Response, db: Se
     if not user.login_email:
         user.display_name = payload.get("name") or "Google user"
         user.email = payload.get("email") if payload.get("email_verified") else None
+    mark_authenticated(user)
     db.flush()
     rotate_session(db, response, session, user)
     db.commit()
     response.headers["Cache-Control"] = "no-store"
     return {"authenticated": True, "user": {
         "id": user.id, "name": user.display_name, "email": user.email,
-        "profile_role": user.profile_role,
+        "profile_role": user.profile_role, "profile_status": user.profile_status,
+        "created_at": user.created_at, "updated_at": user.updated_at,
+        "last_login_at": user.last_login_at,
     }}
 
 
@@ -310,6 +329,7 @@ def link_google(body: GoogleLink, request: Request, response: Response, db: Sess
         raise HTTPException(409, "Account is already linked to another Google identity")
     else:
         local.google_sub = payload["sub"]
+    mark_authenticated(local)
     try:
         rotate_session(db, response, session, local)
         db.commit()
@@ -338,6 +358,7 @@ def link_local(body: LocalLink, request: Request, response: Response, db: Sessio
     if google.id != local.id and not body.confirmMerge:
         raise HTTPException(409, "Confirm merging the profiles and their simulation history")
     merge_google_profile(db, local, google)
+    mark_authenticated(local)
     if google.id == local.id:
         rotate_session(db, response, session, local)
     else:

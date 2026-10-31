@@ -6,7 +6,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.api_routers.common import COOKIE_NAME, COOKIE_SECURE, digest, utc_timestamp
-from backend.models.user_profile import UserProfile
+from backend.models.user_profile import (
+    PROFILE_STATUS_ACTIVE,
+    PROFILE_STATUS_BANNED,
+    PROFILE_STATUS_INACTIVE,
+    PROFILE_STATUS_PENDING,
+    UserProfile,
+)
 from backend.models.user_session import UserSession
 
 
@@ -17,10 +23,13 @@ def is_registered(user: UserProfile):
 
 def profile_data(user: UserProfile):
     """Build the public profile representation."""
-    return {"id": user.id, "authenticated": is_registered(user), "name": user.display_name,
+    return {"id": user.id, "authenticated": is_registered(user) and user.profile_status == PROFILE_STATUS_ACTIVE, "name": user.display_name,
             "email": user.email, "local_email": user.login_email, "google_linked": bool(user.google_sub),
             "local_linked": bool(user.login_email), "profile_role": user.profile_role,
-            "created_at": utc_timestamp(user.created_at)}
+            "profile_status": user.profile_status,
+            "created_at": utc_timestamp(user.created_at),
+            "updated_at": utc_timestamp(user.updated_at),
+            "last_login_at": utc_timestamp(user.last_login_at) if user.last_login_at else None}
 
 
 def current_session(request: Request, db: Session, *, for_update: bool = False):
@@ -51,7 +60,7 @@ def ensure_session(request: Request, response: Response, db: Session):
     session = current_session(request, db, for_update=True)
     if session:
         return session
-    profile = UserProfile()
+    profile = UserProfile(profile_status=PROFILE_STATUS_PENDING)
     db.add(profile)
     db.flush()
     return create_session(response, db, profile)
@@ -62,4 +71,9 @@ def require_session(request: Request, db: Session):
     session = current_session(request, db)
     if session is None:
         raise HTTPException(401, "A valid profile session is required")
+    profile = db.get(UserProfile, session.profile_id)
+    if profile is None:
+        raise HTTPException(401, "Session profile is missing")
+    if profile.profile_status in (PROFILE_STATUS_INACTIVE, PROFILE_STATUS_BANNED):
+        raise HTTPException(403, "This account is not available")
     return session

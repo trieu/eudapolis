@@ -9,7 +9,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.models.user_profile import UserProfile
+from backend.models.user_profile import PROFILE_STATUS_ACTIVE, UserProfile
 
 hasher = PasswordHasher()
 _dummy_hash = hasher.hash("not-a-real-user-password")
@@ -53,5 +53,7 @@ def seed_dev_account(db: Session, database_url):
     if db.scalar(select(UserProfile.id).where(UserProfile.login_email == normalized)):
         return
     db.add(UserProfile(display_name=os.getenv("DEV_ACCOUNT_NAME", "Development player"),
-                       email=normalized, login_email=normalized, password_hash=hasher.hash(password)))
+                       email=normalized, login_email=normalized,
+                       password_hash=hasher.hash(password),
+                       profile_status=PROFILE_STATUS_ACTIVE))
     db.commit()

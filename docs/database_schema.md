@@ -12,9 +12,9 @@ implementation.
 - Unless noted nullable, every column is `NOT NULL`. `id` columns on data,
   rules, building and lesson tables are PostgreSQL `integer` primary keys
   backed by sequences. JSON columns use PostgreSQL **`json`**, not `jsonb`.
-- Defaults below are Python/SQLAlchemy insert defaults, **not PostgreSQL server
-  defaults**, except sequence-backed integer IDs. Raw SQL inserts must supply
-  required values.
+- Defaults below are Python/SQLAlchemy insert defaults unless explicitly marked
+  as PostgreSQL server defaults. Raw SQL inserts must supply required values
+  unless a server default is listed.
 - `metadata` is the actual SQL column name. The Python attribute is
   `metadata_json` because `metadata` is reserved by SQLAlchemy.
 - Application startup creates missing tables but does not insert seed data or
@@ -208,12 +208,20 @@ Anonymous, Google-authenticated and local email/password profiles.
 | `password_hash` | `varchar(512)` | nullable | Salted Argon2 encoded hash; never returned by the API |
 | `game_state` | `json` | nullable | Most recent game snapshot for the profile |
 | `game_state_revision` | `integer` | Python default `0` | Optimistic concurrency version of the saved snapshot |
-| `created_at` | `timestamp with time zone` | Python default current UTC time | Profile creation |
+| `created_at` | `timestamp with time zone` | `NOT NULL`; SQLAlchemy inserts PostgreSQL `NOW()` and the column has server default `NOW()` | Profile creation timestamp; immutable after insert. The insert expression also supports existing databases created before the server default was added. |
+| `updated_at` | `timestamp with time zone` | PostgreSQL `NOW()`, `NOT NULL`; SQLAlchemy emits `NOW()` on ORM updates | Profile modification timestamp |
+| `last_login_at` | `timestamp with time zone` | nullable | Last successful authentication, managed by the authentication service |
+| `profile_status` | `integer` | `NOT NULL`, server default `0`, check `0`, `1`, `2`, or `3` | Account lifecycle: `0` pending, `1` active, `2` inactive, `3` banned |
 
 `GET /api/profile` creates an anonymous profile with role `1` if no valid session
 exists. The explicit `./seed_data.sh admin` command creates or updates the
 configured administrator profile with role `3`; normal lesson seeding does not
 create the administrator. Role `2` is reserved for moderators.
+Anonymous profiles start with status `pending`. Registration, successful local
+authentication, successful Google authentication, and verified account-linking
+operations set the profile to `active` and update `last_login_at`. Inactive and
+banned profiles cannot sign in. The public profile API and admin profile APIs
+return the lifecycle timestamps/status fields but never return `password_hash`.
 Registration upgrades that profile; login switches to the matched local or
 Google profile without merging. Google and local credentials are never
 automatically linked by email. Explicit linking verifies both identities and
@@ -221,8 +229,8 @@ requires confirmation before transferring simulation history to the local
 profile. The merged Google profile and its sessions are removed. Anonymous
 profiles and expired sessions are not automatically deleted.
 
-The local account and game-state columns require a fresh development database (or an
-independently managed migration). `create_all()` does not alter an existing
+The local account, game-state, and profile lifecycle columns require a fresh
+development database (or an independently managed migration). `create_all()` does not alter an existing
 table. No automatic account-schema migration is included.
 
 ## `edp_user_sessions`

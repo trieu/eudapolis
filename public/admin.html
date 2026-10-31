@@ -271,6 +271,13 @@
                                 <tbody id="buildingsTableBody" aria-busy="false"><tr><td colspan="6" class="table-cell py-10 text-center" role="status"><i class="bi bi-buildings text-xl text-amber-300" aria-hidden="true"></i><p class="mt-2 text-sm font-semibold text-slate-700">Sign in to load buildings</p><p class="mt-1 text-xs text-slate-400">The city catalog will appear here after authentication.</p></td></tr></tbody>
                             </table>
                         </div>
+                        <div class="flex items-center justify-between border-t border-slate-100 px-5 py-3">
+                            <p id="buildingPaginationInfo" class="text-[11px] text-slate-400" aria-live="polite">Waiting for building data</p>
+                            <div class="flex gap-1">
+                                <button id="buildingPrevious" class="btn-secondary min-h-8 px-2.5 text-xs" type="button" disabled><i class="bi bi-chevron-left" aria-hidden="true"></i> Previous</button>
+                                <button id="buildingNext" class="btn-secondary min-h-8 px-2.5 text-xs" type="button" disabled>Next <i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                            </div>
+                        </div>
                     </div>
                     <div class="mt-4 flex items-start gap-3 rounded-xl border border-amber-100 bg-amber-50/70 p-4"><i class="bi bi-lightbulb mt-0.5 text-amber-700"></i><p class="text-xs leading-5 text-amber-950"><strong>Catalog note:</strong> the current building model has no publication status or sort-order column. The interface therefore does not invent lifecycle controls for buildings.</p></div>
                 </section>
@@ -282,11 +289,18 @@
                     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-200/40">
                         <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"><div><h2 class="text-sm font-bold text-slate-900">Player directory</h2><p class="mt-1 text-xs text-slate-400">Search by display name, email, or profile ID.</p></div><select id="playerProviderFilter" class="field min-h-9 w-auto min-w-36 py-1.5 text-xs" aria-label="Filter by sign-in provider"><option value="">All sign-in methods</option><option value="google">Google linked</option><option value="local">Email / local</option></select></div>
                         <div class="admin-table-scroll overflow-x-auto" role="region" aria-label="Player profiles table; scroll horizontally to view all columns" tabindex="0">
-                            <table id="playersTable" class="admin-table w-full min-w-[1120px]">
-                                <caption class="sr-only">Player profiles with sign-in, state revision, and account details</caption>
-                                <thead class="bg-slate-50/80"><tr><th class="table-head" scope="col">Player</th><th class="table-head" scope="col">Login email</th><th class="table-head" scope="col">Role</th><th class="table-head" scope="col">Sign-in</th><th class="table-head" scope="col">State revision</th><th class="table-head" scope="col">Created</th><th class="table-head text-right" scope="col">Actions</th></tr></thead>
-                                <tbody id="playersTableBody" aria-busy="false"><tr><td colspan="7" class="table-cell py-10 text-center" role="status"><i class="bi bi-people text-xl text-slate-300" aria-hidden="true"></i><p class="mt-2 text-sm font-semibold text-slate-700">Sign in to load player profiles</p><p class="mt-1 text-xs text-slate-400">Player accounts are available to administrators.</p></td></tr></tbody>
+                            <table id="playersTable" class="admin-table w-full min-w-[1500px]">
+                                <caption class="sr-only">Player profiles with lifecycle timestamps, status, sign-in, state revision, and account details</caption>
+                                <thead class="bg-slate-50/80"><tr><th class="table-head" scope="col">Player</th><th class="table-head" scope="col">Login email</th><th class="table-head" scope="col">Role</th><th class="table-head" scope="col">Status</th><th class="table-head" scope="col">Sign-in</th><th class="table-head" scope="col">State revision</th><th class="table-head" scope="col">Created</th><th class="table-head" scope="col">Updated</th><th class="table-head" scope="col">Last sign-in</th><th class="table-head text-right" scope="col">Actions</th></tr></thead>
+                                <tbody id="playersTableBody" aria-busy="false"><tr><td colspan="10" class="table-cell py-10 text-center" role="status"><i class="bi bi-people text-xl text-slate-300" aria-hidden="true"></i><p class="mt-2 text-sm font-semibold text-slate-700">Sign in to load player profiles</p><p class="mt-1 text-xs text-slate-400">Player accounts are available to administrators.</p></td></tr></tbody>
                             </table>
+                        </div>
+                        <div class="flex items-center justify-between border-t border-slate-100 px-5 py-3">
+                            <p id="playerPaginationInfo" class="text-[11px] text-slate-400" aria-live="polite">Waiting for player data</p>
+                            <div class="flex gap-1">
+                                <button id="playerPrevious" class="btn-secondary min-h-8 px-2.5 text-xs" type="button" disabled><i class="bi bi-chevron-left" aria-hidden="true"></i> Previous</button>
+                                <button id="playerNext" class="btn-secondary min-h-8 px-2.5 text-xs" type="button" disabled>Next <i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                            </div>
                         </div>
                     </div>
                     <div class="mt-4 flex items-start gap-3 rounded-xl border border-violet-100 bg-violet-50/60 p-4"><i class="bi bi-shield-check mt-0.5 text-violet-700"></i><p class="text-xs leading-5 text-violet-950"><strong>Security:</strong> <code>password_hash</code> is never returned, logged, or placed in browser state. Password resets are administrator-only, revoke active sessions, and record actor, target, and time in application logs.</p></div>
@@ -376,9 +390,12 @@
                     <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Profile ID</p><p id="playerDetailId" class="mt-1 break-all font-mono text-xs text-slate-700">—</p></div>
                     <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Display name</p><p id="playerDetailName" class="mt-1 text-sm font-semibold text-slate-800">—</p></div>
                     <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Created at</p><p id="playerDetailCreated" class="mt-1 text-xs text-slate-700">—</p></div>
+                    <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Updated at</p><p id="playerDetailUpdated" class="mt-1 text-xs text-slate-700">—</p></div>
+                    <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Last sign-in</p><p id="playerDetailLastLogin" class="mt-1 text-xs text-slate-700">—</p></div>
                     <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Contact email</p><p id="playerDetailEmail" class="mt-1 break-all text-xs text-slate-700">—</p></div>
                     <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Login email</p><p id="playerDetailLoginEmail" class="mt-1 break-all text-xs text-slate-700">—</p></div>
                     <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Role</p><p id="playerDetailRole" class="mt-1 text-xs text-slate-700">—</p></div>
+                    <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Status</p><p id="playerDetailStatus" class="mt-1 text-xs text-slate-700">—</p></div>
                     <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Google subject</p><p id="playerDetailGoogleSub" class="mt-1 break-all font-mono text-xs text-slate-700">—</p></div>
                 </div>
                 <section class="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4" aria-labelledby="playerPerformanceTitle">
@@ -519,8 +536,13 @@
             <i class="bi bi-shield-check" aria-hidden="true"></i>{{label}}
         </span>
     </script>
+    <script id="admin-template-profile-status-badge" type="text/x-handlebars-template">
+        <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ring-1 ring-inset {{style}}">
+            <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>{{label}}
+        </span>
+    </script>
     <script id="admin-template-table-action" type="text/x-handlebars-template">
-        <button class="{{actionClass}} {{tone}} min-h-8 whitespace-nowrap px-2.5 text-xs" type="button" data-admin-{{type}}="{{label}}" data-id="{{id}}">
+        <button class="table-action {{actionClass}} {{tone}}" type="button" data-admin-{{type}}="{{label}}" data-id="{{id}}">
             <i class="bi {{icon}}" aria-hidden="true"></i>{{actionLabel}}
         </button>
     </script>
@@ -671,14 +693,17 @@
                 <td class="table-cell"><div class="font-semibold">{{displayName}}</div><div class="mt-1 text-[10px] text-slate-400">{{id}}</div></td>
                 <td class="table-cell">{{email}}</td>
                 <td class="table-cell">{{{roleMarkup}}}</td>
+                <td class="table-cell">{{{statusMarkup}}}</td>
                 <td class="table-cell">{{signInMethod}}</td>
                 <td class="table-cell"><span class="rounded bg-slate-100 px-2 py-1 font-mono text-[10px] text-slate-600">rev {{stateRevision}}</span></td>
-                <td class="table-cell">{{created_at}}</td>
-                <td class="table-cell text-right"><div class="flex justify-end gap-1"><button class="btn-secondary min-h-8 px-2.5 text-xs" type="button" data-open-player="{{id}}"><i class="bi bi-eye" aria-hidden="true"></i>Inspect</button>{{{resetPasswordAction}}}{{{deleteAction}}}</div></td>
+                <td class="table-cell whitespace-nowrap text-xs">{{createdAt}}</td>
+                <td class="table-cell whitespace-nowrap text-xs">{{updatedAt}}</td>
+                <td class="table-cell whitespace-nowrap text-xs">{{lastLoginAt}}</td>
+                <td class="table-cell text-right"><div class="flex flex-wrap justify-end gap-1.5"><button class="table-action btn-secondary" type="button" data-open-player="{{id}}"><i class="bi bi-eye" aria-hidden="true"></i>Inspect</button>{{{resetPasswordAction}}}{{{deleteAction}}}</div></td>
             </tr>
             {{/each}}
         {{else}}
-        <tr><td colspan="7" class="table-cell py-10 text-center" role="status"><i class="bi bi-people text-xl text-slate-300" aria-hidden="true"></i><p class="mt-2 text-sm font-semibold text-slate-700">No player profiles found</p><p class="mt-1 text-xs text-slate-400">Player accounts will appear here when available.</p></td></tr>
+        <tr><td colspan="10" class="table-cell py-10 text-center" role="status"><i class="bi bi-people text-xl text-slate-300" aria-hidden="true"></i><p class="mt-2 text-sm font-semibold text-slate-700">No player profiles found</p><p class="mt-1 text-xs text-slate-400">Player accounts will appear here when available.</p></td></tr>
         {{/if}}
     </script>
 

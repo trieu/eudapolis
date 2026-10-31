@@ -229,6 +229,38 @@ def test_manager_can_copy_lesson_and_building(system_api):
     assert copied_building.json()["name"] == "Copied library"
 
 
+def test_profile_list_defaults_to_ten_and_pages_stably(system_api):
+    client, fixture_data = system_api
+    with fixture_data["factory"]() as db:
+        db.add_all([
+            UserProfile(
+                display_name=f"Player {index}",
+                login_email=f"player-{index}@example.com",
+                created_at=datetime(2025, 1, 1, tzinfo=timezone.utc) + timedelta(minutes=index),
+            )
+            for index in range(9)
+        ])
+        db.commit()
+
+    pages = [
+        session_request(
+            client,
+            "GET",
+            f"/api/system/profiles?page={page}",
+            "moderator-token",
+        ).json()
+        for page in (1, 2)
+    ]
+    assert pages[0]["page_size"] == 10
+    assert pages[0]["total"] == 12
+    assert pages[0]["pages"] == 2
+    assert len(pages[0]["items"]) == 10
+    assert len(pages[1]["items"]) == 2
+    ids = [profile["id"] for page in pages for profile in page["items"]]
+    assert len(ids) == len(set(ids)) == 12
+    assert all("password_hash" not in profile for page in pages for profile in page["items"])
+
+
 def test_building_category_filter_uses_catalog_purpose_codes(system_api):
     client, fixture_data = system_api
     with fixture_data["factory"]() as db:
@@ -276,6 +308,42 @@ def test_building_category_filter_uses_catalog_purpose_codes(system_api):
     ).json()
     assert no_matches["total"] == 0
     assert no_matches["category_purpose_codes"] == expected_codes
+
+
+def test_building_list_defaults_to_twelve_and_pages_stably(system_api):
+    client, fixture_data = system_api
+    with fixture_data["factory"]() as db:
+        db.add_all([
+            Building(
+                key=f"page-building-{index}",
+                language_code="en",
+                name=f"Page building {index}",
+                purpose="housing",
+                creator_type="human",
+                impact_scores={},
+                metadata_json={"category": "housing"},
+            )
+            for index in range(12)
+        ])
+        db.commit()
+
+    pages = [
+        session_request(
+            client,
+            "GET",
+            f"/api/system/buildings?page={page}",
+            "moderator-token",
+        ).json()
+        for page in (1, 2)
+    ]
+    assert pages[0]["page_size"] == 12
+    assert pages[0]["total"] == 13
+    assert pages[0]["pages"] == 2
+    assert len(pages[0]["items"]) == 12
+    assert len(pages[1]["items"]) == 1
+    ids = [building["id"] for page in pages for building in page["items"]]
+    assert len(ids) == len(set(ids)) == 13
+    assert pages[0]["category_purpose_codes"] == pages[1]["category_purpose_codes"]
 
 
 def test_manager_can_read_game_insights(system_api):
@@ -406,6 +474,10 @@ def test_admin_can_create_profile(system_api):
     )
     assert response.status_code == 200
     assert response.json()["profile_role"] == 2
+    assert response.json()["profile_status"] == 1
+    assert response.json()["created_at"]
+    assert response.json()["updated_at"]
+    assert response.json()["last_login_at"] is None
     assert response.json()["has_local_password"] is True
     assert "password_hash" not in response.json()
 

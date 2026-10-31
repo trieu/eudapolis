@@ -367,8 +367,10 @@ class AdminIconTests(unittest.TestCase):
         admin_html = (Path(__file__).resolve().parents[1] / "public/admin.html").read_text()
         profile_template = admin_html.split('id="admin-template-profiles-table"', 1)[1].split("</script>", 1)[0]
         profile_rows = profile_template.split("{{else}}", 1)[0].split("{{#each items}}", 1)[1]
-        self.assertEqual(profile_rows.count("<td"), 7)
+        self.assertEqual(profile_rows.count("<td"), 10)
         self.assertIn("{{stateRevision}}", profile_rows)
+        self.assertIn("{{statusMarkup}}", profile_rows)
+        self.assertIn("{{lastLoginAt}}", profile_rows)
 
     def test_building_and_lesson_filters_share_responsive_catalog_layout(self):
         wrappers = [

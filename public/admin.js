@@ -30,6 +30,12 @@
     let csrfToken = '';
     let lessonPage = 1;
     let lessonPages = 1;
+    let buildingPage = 1;
+    let buildingPages = 1;
+    const buildingPageSize = 12;
+    let profilePage = 1;
+    const profilePageSize = 10;
+    let profilePages = 1;
     let lessonsById = new Map();
     let buildingsById = new Map();
     const buildingLanguages = new Set();
@@ -118,6 +124,23 @@
             label: status,
             style: styles[status] || 'bg-slate-100 text-slate-600 ring-slate-200'
         }));
+    }
+
+    function profileStatusBadge(status) {
+        const presentations = {
+            0: { label: 'Pending', style: 'bg-amber-50 text-amber-700 ring-amber-200' },
+            1: { label: 'Active', style: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
+            2: { label: 'Inactive', style: 'bg-slate-100 text-slate-600 ring-slate-200' },
+            3: { label: 'Banned', style: 'bg-rose-50 text-rose-700 ring-rose-200' }
+        };
+        const presentation = presentations[status] || presentations[0];
+        return new Handlebars.SafeString(renderTemplate('admin-template-profile-status-badge', presentation));
+    }
+
+    function formatAdminDate(value) {
+        if (!value) return '—';
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
     }
 
     function roleBadge(role) {
@@ -274,11 +297,14 @@
         const values = {
             playerDetailId: data.id || '—',
             playerDetailName: data.display_name || '—',
-            playerDetailCreated: data.created_at || '—',
+            playerDetailCreated: formatAdminDate(data.created_at),
+            playerDetailUpdated: formatAdminDate(data.updated_at),
+            playerDetailLastLogin: formatAdminDate(data.last_login_at),
             playerDetailEmail: data.email || '—',
             playerDetailLoginEmail: data.login_email || '—',
             playerDetailGoogleSub: data.google_sub || 'Not linked',
             playerDetailRole: roleNames[data.profile_role] || 'Unknown',
+            playerDetailStatus: profileStatusBadge(data.profile_status),
             playerDetailRevision: data.game_state_revision || '0'
         };
         Object.entries(values).forEach(([id, value]) => $(`#${$.escapeSelector(id)}`).text(value));
@@ -471,6 +497,10 @@
         $('#buildingResultsInfo').text(
             `${data.total} ${data.total === 1 ? 'building entry' : 'building entries'}${hasActiveFilters ? ' match your filters' : ' in the catalog'}`
         );
+        buildingPages = data.pages;
+        $('#buildingPaginationInfo').text(`Page ${data.page} of ${data.pages} · ${data.total} building ${data.total === 1 ? 'entry' : 'entries'}`);
+        $('#buildingPrevious').prop('disabled', data.page <= 1);
+        $('#buildingNext').prop('disabled', data.page >= data.pages);
         $('#buildingClearFilters').prop('hidden', !hasActiveFilters);
         const buildingItems = items.map(item => ({
             ...item,
@@ -503,16 +533,26 @@
     async function loadBuildings() {
         const params = new URLSearchParams();
         const values = {
+            page: String(buildingPage),
+            page_size: String(buildingPageSize),
             language_code: $('#buildingLanguageFilter').val(),
             category_purpose_code: $('#buildingCategoryPurposeCodeFilter').val(),
             creator_type: $('#buildingCreatorFilter').val(),
             search: $('#globalSearch').val().trim()
         };
-        Object.entries(values).forEach(([key, value]) => { if (value) params.set(key, value); });
+        Object.entries(values).forEach(([key, value]) => {
+            if (value || key === 'page' || key === 'page_size') params.set(key, value);
+        });
         const $tableBody = $('#buildingsTableBody');
         $tableBody.attr('aria-busy', 'true');
         try {
-            renderBuildings(await apiRequest(`/api/system/buildings?${params}`));
+            let data = await apiRequest(`/api/system/buildings?${params}`);
+            if (buildingPage > data.pages) {
+                buildingPage = data.pages;
+                params.set('page', String(buildingPage));
+                data = await apiRequest(`/api/system/buildings?${params}`);
+            }
+            renderBuildings(data);
         } catch (error) {
             if (!buildingsById.size) {
                 $tableBody.html(renderTemplate('admin-template-building-error'));
@@ -531,9 +571,13 @@
             email: item.login_email || '—',
             stateRevision: item.game_state_revision ?? 0,
             roleMarkup: roleBadge(item.profile_role),
+            statusMarkup: profileStatusBadge(item.profile_status),
             signInMethod: item.google_sub
                 ? item.has_local_password ? 'Google + local' : 'Google'
                 : item.has_local_password && item.login_email ? 'Email / local' : 'Guest',
+            createdAt: formatAdminDate(item.created_at),
+            updatedAt: formatAdminDate(item.updated_at),
+            lastLoginAt: formatAdminDate(item.last_login_at),
             resetPasswordAction: adminProfile?.profile_role === 3
                 && String(item.id) !== String(adminProfile.id)
                 && item.has_local_password
@@ -547,13 +591,27 @@
         $('#playersTableBody')
             .html(renderTemplate('admin-template-profiles-table', { items }))
             .attr('aria-busy', 'false');
+        profilePages = data.pages;
+        const pageCount = data.total === 1 ? 'profile' : 'profiles';
+        $('#playerPaginationInfo').text(`Page ${data.page} of ${data.pages} · ${data.total} ${pageCount}`);
+        $('#playerPrevious').prop('disabled', data.page <= 1);
+        $('#playerNext').prop('disabled', data.page >= data.pages);
     }
 
     async function loadProfiles() {
         const $tableBody = $('#playersTableBody');
         $tableBody.attr('aria-busy', 'true');
         try {
-            const data = await apiRequest('/api/system/profiles?page_size=100');
+            const params = new URLSearchParams({
+                page: String(profilePage),
+                page_size: String(profilePageSize)
+            });
+            let data = await apiRequest(`/api/system/profiles?${params}`);
+            if (profilePage > data.pages) {
+                profilePage = data.pages;
+                params.set('page', String(profilePage));
+                data = await apiRequest(`/api/system/profiles?${params}`);
+            }
             renderProfiles(data);
         } finally {
             $tableBody.attr('aria-busy', 'false');
@@ -592,6 +650,7 @@
             await apiRequest('/api/system/profiles', { method: 'POST', body: JSON.stringify(payload) });
             closeModal('#profileModal');
             showToast('Profile created.');
+            profilePage = 1;
             await Promise.all([loadSummary(), loadProfiles()]);
             return;
         }
@@ -793,6 +852,7 @@
             lessonPage = 1;
             void loadLessons().catch(error => showToast(error.message));
         } else if (page === 'buildings') {
+            buildingPage = 1;
             void loadBuildings().catch(error => showToast(error.message));
         }
     });
@@ -804,9 +864,11 @@
         void loadLessons().catch(error => showToast(error.message));
     });
     $('#buildingLanguageFilter, #buildingCategoryPurposeCodeFilter, #buildingCreatorFilter').on('input change', () => {
+        buildingPage = 1;
         void loadBuildings().catch(error => showToast(error.message));
     });
     $('#buildingClearFilters').on('click', () => {
+        buildingPage = 1;
         $('#buildingLanguageFilter').val('');
         $('#buildingCategoryPurposeCodeFilter').val('');
         $('#buildingCreatorFilter').val('');
@@ -824,6 +886,30 @@
         if (lessonPage < lessonPages) {
             lessonPage += 1;
             void loadLessons().catch(error => showToast(error.message));
+        }
+    });
+    $('#buildingPrevious').on('click', () => {
+        if (buildingPage > 1) {
+            buildingPage -= 1;
+            void loadBuildings().catch(error => showToast(error.message));
+        }
+    });
+    $('#buildingNext').on('click', () => {
+        if (buildingPage < buildingPages) {
+            buildingPage += 1;
+            void loadBuildings().catch(error => showToast(error.message));
+        }
+    });
+    $('#playerPrevious').on('click', () => {
+        if (profilePage > 1) {
+            profilePage -= 1;
+            void loadProfiles().catch(error => showToast(error.message));
+        }
+    });
+    $('#playerNext').on('click', () => {
+        if (profilePage < profilePages) {
+            profilePage += 1;
+            void loadProfiles().catch(error => showToast(error.message));
         }
     });
     $('#adminLoginForm').on('submit', event => {

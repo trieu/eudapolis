@@ -616,6 +616,10 @@ def test_anonymous_profile_and_google_login(api, monkeypatch):
     profile = client.get("/api/profile").json()
     assert not profile["authenticated"]
     assert profile["profile_role"] == 1
+    assert profile["profile_status"] == 0
+    assert profile["created_at"]
+    assert profile["updated_at"]
+    assert profile["last_login_at"] is None
     assert client.get("/api/profile").json()["id"] == profile["id"]
     csrf = client.get("/api/auth/google/csrf").json()["csrfToken"]
     monkeypatch.setattr("backend.main.GOOGLE_CLIENT_ID", "test-client")
@@ -627,6 +631,8 @@ def test_anonymous_profile_and_google_login(api, monkeypatch):
     assert login.status_code == 200
     assert login.json()["user"]["id"] == profile["id"]
     assert login.json()["user"]["profile_role"] == 1
+    assert login.json()["user"]["profile_status"] == 1
+    assert login.json()["user"]["last_login_at"]
     assert client.get("/api/profile").json()["authenticated"]
     assert client.post("/api/auth/google", json={"credential": "test", "csrfToken": csrf}).status_code == 403
     with factory() as db:
@@ -898,6 +904,10 @@ def test_local_registration_login_csrf_and_session_rotation(api):
     assert result.status_code == 200
     assert result.json()["id"] == old_profile["id"]
     assert result.json()["local_email"] == "alice@example.com"
+    assert result.json()["profile_status"] == 1
+    assert result.json()["last_login_at"]
+    assert result.json()["created_at"]
+    assert result.json()["updated_at"]
     assert client.get(f"/api/simulation/runs/{run_id}").status_code == 200
     with factory() as db:
         user = db.get(UserProfile, old_profile["id"])

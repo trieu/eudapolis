@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from backend.models.game_state_archive import GameStateArchive
 from backend.models.simulation_run import SimulationRun
-from backend.models.user_profile import PROFILE_ROLE_NORMAL, UserProfile
+from backend.models.user_profile import PROFILE_ROLE_NORMAL, PROFILE_STATUS_ACTIVE, UserProfile
 from backend.models.user_session import UserSession
 
 
@@ -48,12 +48,14 @@ class ProfileDAO:
             profile = UserProfile(
                 login_email=login_email,
                 profile_role=profile_role or PROFILE_ROLE_NORMAL,
+                profile_status=PROFILE_STATUS_ACTIVE,
             )
             self._db.add(profile)
 
         profile.display_name = display_name
         profile.email = email
         profile.password_hash = password_hash
+        profile.profile_status = PROFILE_STATUS_ACTIVE
         if profile_role is not None:
             profile.profile_role = profile_role
         self._db.commit()

@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import create_engine, select
+from sqlalchemy import MetaData, create_engine, select
 from sqlalchemy.orm import Session
 
 from backend.admin.profile_dao import ProfileDAO
@@ -59,6 +59,24 @@ def test_delete_by_id_removes_profile_and_related_data(db):
 
 def test_delete_by_id_returns_false_for_missing_profile(db):
     assert ProfileDAO(db).delete_by_id(str(uuid4())) is False
+
+
+def test_created_at_insert_expression_supports_existing_schema_without_server_default():
+    engine = create_engine("sqlite://")
+    legacy_metadata = MetaData()
+    legacy_profile_table = UserProfile.__table__.to_metadata(legacy_metadata)
+    legacy_profile_table.c.created_at.server_default = None
+    legacy_metadata.create_all(engine)
+
+    try:
+        with Session(engine) as session:
+            profile = UserProfile()
+            session.add(profile)
+            session.flush()
+            assert profile.created_at is not None
+            assert profile.updated_at is not None
+    finally:
+        engine.dispose()
 
 
 def test_upsert_by_login_email_creates_and_updates_profile(db):

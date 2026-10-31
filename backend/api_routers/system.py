@@ -23,6 +23,9 @@ from backend.models.simulation_run import SimulationRun
 from backend.models.user_profile import (
     PROFILE_ROLE_ADMIN,
     PROFILE_ROLE_MODERATOR,
+    PROFILE_STATUS_ACTIVE,
+    PROFILE_STATUS_BANNED,
+    PROFILE_STATUS_INACTIVE,
     UserProfile,
 )
 from backend.utils.catalog import load_catalog
@@ -43,6 +46,8 @@ def _profile_or_401(request: Request, db: Session) -> UserProfile:
     profile = db.get(UserProfile, session.profile_id)
     if profile is None:
         raise HTTPException(401, "Administrator profile is missing")
+    if profile.profile_status in (PROFILE_STATUS_INACTIVE, PROFILE_STATUS_BANNED):
+        raise HTTPException(403, "This account is not available")
     return profile
 
 
@@ -130,9 +135,12 @@ def _profile_data(profile: UserProfile, *, include_game_state: bool = False) -> 
         "login_email": profile.login_email,
         "google_sub": profile.google_sub,
         "profile_role": profile.profile_role,
-        "game_state_revision": profile.game_state_revision,
+        "profile_status": profile.profile_status,
         "has_local_password": profile.password_hash is not None,
+        "game_state_revision": profile.game_state_revision,
         "created_at": utc_timestamp(profile.created_at),
+        "updated_at": utc_timestamp(profile.updated_at),
+        "last_login_at": utc_timestamp(profile.last_login_at) if profile.last_login_at else None,
     }
     if include_game_state:
         data["game_state"] = profile.game_state
@@ -176,6 +184,7 @@ class ProfileUpdate(SystemModel):
     email: str | None = Field(default=None, max_length=320)
     login_email: str | None = Field(default=None, max_length=320)
     profile_role: int | None = Field(default=None, ge=1, le=3)
+    profile_status: int | None = Field(default=None, ge=0, le=3)
     csrfToken: str = Field(min_length=1, max_length=256)
 
 
@@ -518,6 +527,8 @@ def list_buildings(
     category_purpose_code: str | None = Query(default=None, max_length=80),
     creator_type: str | None = Query(default=None, max_length=10),
     search: str | None = Query(default=None, max_length=120),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=12, ge=1, le=100),
     _: UserProfile = Depends(require_manager),
     db: Session = Depends(get_db),
 ):
@@ -536,10 +547,14 @@ def list_buildings(
     if search:
         term = f"%{search.strip()}%"
         filters.append(or_(Building.key.ilike(term), Building.name.ilike(term)))
-    items = db.scalars(select(Building).where(*filters).order_by(Building.id)).all()
+    total = db.scalar(select(func.count()).select_from(Building).where(*filters)) or 0
+    items = db.scalars(
+        select(Building).where(*filters).order_by(Building.id.asc())
+        .offset((page - 1) * page_size).limit(page_size)
+    ).all()
     return {
         "items": [_building_data(item) for item in items],
-        "total": len(items),
+        **_page_data(page, page_size, total),
         "category_purpose_codes": list(_category_purpose_codes()),
     }
 
@@ -630,7 +645,7 @@ def list_profiles(
     search: str | None = Query(default=None, max_length=120),
     profile_role: int | None = Query(default=None, ge=1, le=3),
     page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=50, ge=1, le=100),
+    page_size: int = Query(default=10, ge=1, le=100),
     _: UserProfile = Depends(require_manager),
     db: Session = Depends(get_db),
 ):
@@ -647,7 +662,10 @@ def list_profiles(
         ))
     total = db.scalar(select(func.count()).select_from(UserProfile).where(*filters)) or 0
     items = db.scalars(
-        select(UserProfile).where(*filters).order_by(UserProfile.created_at.desc())
+        select(UserProfile).where(*filters).order_by(
+            UserProfile.created_at.desc(),
+            UserProfile.id.asc(),
+        )
         .offset((page - 1) * page_size).limit(page_size)
     ).all()
     return {"items": [_profile_data(item) for item in items], **_page_data(page, page_size, total)}
@@ -672,6 +690,7 @@ def create_profile(
         email=email,
         login_email=login_email,
         profile_role=body.profile_role,
+        profile_status=PROFILE_STATUS_ACTIVE,
         password_hash=hasher.hash(body.password),
     )
     if not profile.display_name:

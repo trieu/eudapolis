@@ -71,7 +71,7 @@ function createHarness() {
     tableAction: (type, id) => `<button data-action="${type}" data-id="${id}">${type}</button>`,
   };
   vm.createContext(state);
-  vm.runInContext(`${helperCode}\n${rendererCode}`, state);
+  vm.runInContext(`let buildingPages = 1;\n${helperCode}\n${rendererCode}`, state);
   return { state, element };
 }
 
@@ -103,6 +103,9 @@ test("building rows pass catalog values and Handlebars-rendered markup to the ta
   const { state, element } = createHarness();
   state.renderBuildings({
     total: 1,
+    page: 1,
+    pages: 1,
+    page_size: 12,
     category_purpose_codes: ["housing", "green_space"],
     items: [{
       id: 8,
@@ -139,12 +142,15 @@ test("empty filtered results retain language choices and provide recovery guidan
   const { state, element } = createHarness();
   state.renderBuildings({
     total: 2,
+    page: 1,
+    pages: 1,
+    page_size: 12,
     category_purpose_codes: ["housing", "green_space"],
     items: [{ id: 1, language_code: "en" }, { id: 2, language_code: "vi" }],
   });
   element("#buildingLanguageFilter").value = "en";
   element("#buildingCreatorFilter").value = "ai";
-  state.renderBuildings({ total: 0, items: [], category_purpose_codes: ["housing", "green_space"] });
+  state.renderBuildings({ total: 0, page: 1, pages: 1, page_size: 12, items: [], category_purpose_codes: ["housing", "green_space"] });
 
   const rows = JSON.parse(element("#buildingsTableBody").innerHTML);
   const languages = JSON.parse(element("#buildingLanguageFilter").innerHTML);
@@ -160,9 +166,9 @@ test("empty filtered results retain language choices and provide recovery guidan
 test("category purpose selector uses canonical codes even when the filter has no matches", () => {
   const { state, element } = createHarness();
   const categoryCodes = ["housing", "industry_logistics", "green_space"];
-  state.renderBuildings({ total: 1, items: [{ id: 1, language_code: "en" }], category_purpose_codes: categoryCodes });
+  state.renderBuildings({ total: 1, page: 1, pages: 1, page_size: 12, items: [{ id: 1, language_code: "en" }], category_purpose_codes: categoryCodes });
   element("#buildingCategoryPurposeCodeFilter").value = "industry_logistics";
-  state.renderBuildings({ total: 0, items: [], category_purpose_codes: categoryCodes });
+  state.renderBuildings({ total: 0, page: 1, pages: 1, page_size: 12, items: [], category_purpose_codes: categoryCodes });
 
   const options = JSON.parse(element("#buildingCategoryPurposeCodeFilter").innerHTML);
   const rows = JSON.parse(element("#buildingsTableBody").innerHTML);
@@ -174,7 +180,7 @@ test("category purpose selector uses canonical codes even when the filter has no
 
 test("empty catalog action and all dynamic HTML sinks use Handlebars templates", () => {
   const { state, element } = createHarness();
-  state.renderBuildings({ total: 0, items: [], category_purpose_codes: ["housing"] });
+  state.renderBuildings({ total: 0, page: 1, pages: 1, page_size: 12, items: [], category_purpose_codes: ["housing"] });
 
   const rendered = JSON.parse(element("#buildingsTableBody").innerHTML);
   assert.equal(rendered.data.hasActiveFilters, false);
@@ -187,6 +193,50 @@ test("empty catalog action and all dynamic HTML sinks use Handlebars templates",
   assert.ok(htmlSinks.length > 0);
   assert.ok(htmlSinks.every(line => /\.html\(renderTemplate\(/.test(line)));
   assert.doesNotMatch(source, /escapeHTML/);
+});
+
+test("building pagination reports total results and disables navigation at page boundaries", () => {
+  const { state, element } = createHarness();
+  state.renderBuildings({
+    total: 25,
+    page: 2,
+    pages: 3,
+    page_size: 12,
+    items: [{ id: 13, language_code: "en" }],
+    category_purpose_codes: ["housing"],
+  });
+
+  assert.equal(element("#buildingPaginationInfo").textContent, "Page 2 of 3 · 25 building entries");
+  assert.equal(element("#buildingPrevious").props.disabled, false);
+  assert.equal(element("#buildingNext").props.disabled, false);
+  assert.equal(vm.runInContext("buildingPages", state), 3);
+
+  state.renderBuildings({
+    total: 25,
+    page: 1,
+    pages: 3,
+    page_size: 12,
+    items: [],
+    category_purpose_codes: ["housing"],
+  });
+  assert.equal(element("#buildingPrevious").props.disabled, true);
+  assert.equal(element("#buildingNext").props.disabled, false);
+
+  state.renderBuildings({
+    total: 25,
+    page: 3,
+    pages: 3,
+    page_size: 12,
+    items: [],
+    category_purpose_codes: ["housing"],
+  });
+  assert.equal(element("#buildingPrevious").props.disabled, false);
+  assert.equal(element("#buildingNext").props.disabled, true);
+  assert.match(source, /const buildingPageSize = 12/);
+  assert.match(source, /page_size: String\(buildingPageSize\)/);
+  assert.match(source, /\$\('#buildingPrevious'\)\.on\('click'/);
+  assert.match(source, /\$\('#buildingNext'\)\.on\('click'/);
+  assert.match(html, /id="buildingPaginationInfo"/);
 });
 
 test("impact metrics receive distinct visual classes and category code has a larger code treatment", () => {

@@ -2037,16 +2037,26 @@
         3: "profileRoleAdmin"
       };
       const profileRoleKey = profileRoleKeys[profileState.profile_role];
+      const profileStatusKeys = {
+        0: "profileStatusPending",
+        1: "profileStatusActive",
+        2: "profileStatusInactive",
+        3: "profileStatusBanned"
+      };
+      const profileStatusKey = profileStatusKeys[profileState.profile_status];
       const fields = [
         ["profileName", profileState.name, "bi-person"],
         ["profileId", profileState.id, "bi-fingerprint"],
         ["profileRole", profileRoleKey ? translate(profileRoleKey) : profileState.profile_role, "bi-person-badge"],
+        ["profileStatus", profileStatusKey ? translate(profileStatusKey) : profileState.profile_status, "bi-person-check"],
         ["emailAddress", profileState.local_email || profileState.email, "bi-envelope"],
         ["profileProviders", [
           profileState.local_linked ? translate("emailAddress") : null,
           profileState.google_linked ? "Google" : null
         ].filter(Boolean).join(" · "), "bi-shield-check"],
         ["profileCreated", profileState.created_at ? historyDate(profileState.created_at) : null, "bi-calendar3"],
+        ["profileUpdated", profileState.updated_at ? historyDate(profileState.updated_at) : null, "bi-calendar2-check"],
+        ["profileLastLogin", profileState.last_login_at ? historyDate(profileState.last_login_at) : null, "bi-box-arrow-in-right"],
         ["profileRuns", profileState.run_count, "bi-bar-chart"],
         ["profileBest", profileState.best_score, "bi-trophy"]
       ];
