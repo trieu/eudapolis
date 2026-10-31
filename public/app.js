@@ -8,7 +8,7 @@
     let W, H, CELL, RX;
     let BUILDING_DEFINITIONS = {};
     let LESSONS = [];
-    const CATALOG_VERSION = "scenarios-v1", LESSON_PAGE_SIZE = 10;
+    const CATALOG_VERSION = "scenarios-v1", LESSON_PAGE_SIZE = 6;
     let lessonLevel = "easy", lessonPage = 0;
     let buildingCategory = "housing";
     const BUILDING_CATEGORIES = {
@@ -382,8 +382,8 @@
       addScenePrimitive(terrainRoot, "Terrain base", "box", [0, -.22, 0], [W * CELL + .5, .32, H * CELL + .5], base);
       const landColors = ["#799b80", "#82a487", "#78977e", "#85a88a"];
       const landMats = landColors.map((c, i) => createMaterial("land" + i, c));
-      const water = createMaterial("water", "#2785b6", { gloss: 88, metalness: .1 });
-      const bank = createMaterial("bank", "#b6aa83");
+      const water = createMaterial("water", "#0284c7", { gloss: 92, metalness: .12, emissive: "#075985" });
+      const bank = createMaterial("bank", "#f59e0b", { gloss: 55 });
       for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
           const river = x === RX[y];
@@ -391,7 +391,7 @@
           addScenePrimitive(terrainRoot, `Tile ${x}-${y}`, "box", [gridXToWorld(x), -.015, gridYToWorld(y)], [CELL * .965, .16, CELL * .965], tileMat);
           if (river) {
             addScenePrimitive(terrainRoot, `River bank ${x}-${y}`, "box", [gridXToWorld(x), .006, gridYToWorld(y)], [CELL * .99, .018, CELL * .99], bank);
-            addScenePrimitive(terrainRoot, `River water ${x}-${y}`, "box", [gridXToWorld(x), .025, gridYToWorld(y)], [CELL * .88, .018, CELL * .88], water);
+            addScenePrimitive(terrainRoot, `River water ${x}-${y}`, "box", [gridXToWorld(x), .03, gridYToWorld(y)], [CELL * .86, .026, CELL * .86], water);
           }
         }
       }
@@ -491,11 +491,14 @@
     }
 
     function addBuildingInfluenceZone(x, y, type) {
-      const color = type === "factory" ? "#ef4444" : "#22c55e";
-      const mat = createMaterial(`zone-${type}`, color, { opacity: .16, emissive: type === "factory" ? "#7f1d1d" : "#14532d" });
+      const color = type === "factory" ? "#f97316" : "#22c55e";
+      const mat = createMaterial(`zone-${type}`, color, {
+        opacity: .28,
+        emissive: type === "factory" ? "#9a3412" : "#166534"
+      });
       const left = Math.max(-W * CELL / 2, gridXToWorld(x) - 2.5 * CELL), right = Math.min(W * CELL / 2, gridXToWorld(x) + 2.5 * CELL);
       const top = Math.max(-H * CELL / 2, gridYToWorld(y) - 2.5 * CELL), bottom = Math.min(H * CELL / 2, gridYToWorld(y) + 2.5 * CELL);
-      addScenePrimitive(effectsRoot, `${type} influence`, "box", [(left + right) / 2, .09, (top + bottom) / 2], [right - left, .012, bottom - top], mat);
+      addScenePrimitive(effectsRoot, `${type} influence`, "box", [(left + right) / 2, .1, (top + bottom) / 2], [right - left, .025, bottom - top], mat);
     }
 
     function createBuildingModel(x, y, type) {
@@ -1142,7 +1145,7 @@
       $("#bk").prop(
         "innerHTML",
         visibleLessons.slice(lessonPage * LESSON_PAGE_SIZE, (lessonPage + 1) * LESSON_PAGE_SIZE).map(({ lesson, index }) =>
-          `<button class="ui-btn w-full" data-b="${index}"><span class="text-base">${done[index] != null ? "✅" : "📖"}</span><span class="min-w-0 flex-1"><span class="block text-xs font-bold">${index + 1}. ${escapeHTML(lesson.title)}</span><span class="block text-[10px] text-slate-400">${escapeHTML(lesson.subject)}${done[index] != null ? ` · ${escapeHTML(translate("score", { score: done[index] }))}` : ""}</span></span><span class="text-xs text-slate-400">›</span></button>`
+          `<button class="ui-btn lesson-card w-full${done[index] != null ? " lesson-completed" : ""}" data-b="${index}"><span class="lesson-card-icon text-base">${done[index] != null ? "✅" : "📖"}</span><span class="min-w-0 flex-1"><span class="block text-xs font-bold">${index + 1}. ${escapeHTML(lesson.title)}</span><span class="block text-[10px] text-slate-400">${escapeHTML(lesson.subject)}${done[index] != null ? ` · ${escapeHTML(translate("score", { score: done[index] }))}` : ""}</span></span><i class="bi bi-chevron-right lesson-card-arrow text-xs" aria-hidden="true"></i></button>`
         ).join("")
       );
       $("#lesson-page").text(translate("lessonPage", { page: lessonPage + 1, total: pageCount }));
@@ -1174,6 +1177,41 @@
           return option;
         }));
       categorySelect.value = buildingCategory;
+      const categoryIcons = {
+        housing: "bi-house", industry: "bi-factory", commerce: "bi-shop",
+        transport: "bi-signpost-2", green: "bi-tree", health: "bi-heart-pulse",
+        civic: "bi-building", education: "bi-mortarboard", safety: "bi-shield-check",
+        utilities: "bi-lightning-charge", culture: "bi-palette", other: "bi-grid"
+      };
+      const categoryStats = Object.entries(BUILDING_CATEGORIES)
+        .filter(([category]) => availableCategories.has(category))
+        .map(([category, label]) => ({
+          category,
+          label: translate(label),
+          unlocked: definitions.filter(([type, building]) =>
+            categoryForBuilding(building) === category && isBuildingUnlocked(type)
+          ).length
+        }))
+        .filter(item => item.unlocked > 0);
+      const categoryBadges = $("#building-category-badges")[0];
+      categoryBadges.replaceChildren(...categoryStats.map(item => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `building-category-badge${item.category === buildingCategory ? " active" : ""}`;
+        button.dataset.c = item.category;
+        button.setAttribute("aria-pressed", String(item.category === buildingCategory));
+        button.setAttribute("aria-label", `${item.label}: ${item.unlocked}`);
+        const icon = document.createElement("i");
+        icon.className = `bi ${categoryIcons[item.category] || categoryIcons.other}`;
+        icon.setAttribute("aria-hidden", "true");
+        const name = document.createElement("span");
+        name.textContent = item.label;
+        const count = document.createElement("span");
+        count.className = "building-category-badge-count";
+        count.textContent = item.unlocked;
+        button.append(icon, name, count);
+        return button;
+      }));
       $("#building-selection").text(translate("buildingSelection", {
         building: sel === "erase" ? translate("removeBuildings") : BUILDING_DEFINITIONS[sel].name
       }));
@@ -1418,6 +1456,10 @@
       const data = button.dataset;
       if (data.b != null) {
         openLessonBook(Number(data.b));
+      } else if (data.c != null) {
+        buildingCategory = data.c;
+        renderBuildingMenu();
+        scheduleProgressSave();
       } else if (data.t != null) {
         selectBuildingTool(data.t);
       } else if (button.id === "sv") {
@@ -1849,27 +1891,38 @@
       $("#account-kind").text(
         translate(profileState.authenticated ? "accountSignedInHint" : "accountGuestHint")
       );
+      $("#account-guest-description").prop("hidden", profileState.authenticated);
       $("#account-guest-actions").prop("hidden", profileState.authenticated);
       $("#account-user-actions").prop("hidden", !profileState.authenticated);
+      $("#account-main-actions").toggleClass("is-authenticated", profileState.authenticated);
       if ($("#account-dialog").prop("open") && accountMode === "profile") renderProfileDetails();
     }
 
     function renderProfileDetails() {
       const fields = [
-        ["profileName", profileState.name], ["profileId", profileState.id],
-        ["emailAddress", profileState.local_email || profileState.email],
+        ["profileName", profileState.name, "bi-person"],
+        ["profileId", profileState.id, "bi-fingerprint"],
+        ["emailAddress", profileState.local_email || profileState.email, "bi-envelope"],
         ["profileProviders", [
           profileState.local_linked ? translate("emailAddress") : null,
           profileState.google_linked ? "Google" : null
-        ].filter(Boolean).join(" · ")],
-        ["profileCreated", profileState.created_at ? historyDate(profileState.created_at) : null],
-        ["profileRuns", profileState.run_count], ["profileBest", profileState.best_score]
+        ].filter(Boolean).join(" · "), "bi-shield-check"],
+        ["profileCreated", profileState.created_at ? historyDate(profileState.created_at) : null, "bi-calendar3"],
+        ["profileRuns", profileState.run_count, "bi-bar-chart"],
+        ["profileBest", profileState.best_score, "bi-trophy"]
       ];
       const details = $("#profile-details")[0];
       details.replaceChildren();
-      fields.forEach(([key, value]) => {
-        const term = document.createElement("dt"), description = document.createElement("dd");
-        term.textContent = translate(key);
+      fields.forEach(([key, value, iconClass]) => {
+        const term = document.createElement("dt");
+        const icon = document.createElement("i");
+        const label = document.createElement("span");
+        const description = document.createElement("dd");
+        term.className = "profile-term";
+        icon.className = `bi ${iconClass} profile-term-icon`;
+        icon.setAttribute("aria-hidden", "true");
+        label.textContent = translate(key);
+        term.append(icon, label);
         description.textContent = value == null || value === "" ? translate("profileNone") : String(value);
         details.append(term, description);
       });
@@ -1965,7 +2018,7 @@
     }
 
     function lockAccountActions(locked) {
-      $("#account-google, #account-login, #account-register, #account-profile, #account-logout")
+      $("#account-login, #account-register, #account-profile, #account-logout")
         .prop("disabled", locked);
     }
 
@@ -2142,7 +2195,6 @@
           .on("change", () => analytics.setAgeGroup($ageGroup.val()));
 
         $(document).on("click", "button", handleGameAction);
-        $("#account-google").on("click", () => showAccount("google"));
         $("#account-login").on("click", () => showAccount("login"));
         $("#account-register").on("click", () => showAccount("register"));
         $("#account-profile").on("click", () => showAccount("profile"));

@@ -78,12 +78,85 @@ class PanelIconTests(unittest.TestCase):
                 self.assertTrue(any(child.attrs.get("data-i18n") == "closeHistory" for child in children))
                 self.assertTrue(any("bi-x-lg" in child.attrs.get("class", "").split() for child in children))
 
+    def test_account_mode_buttons_have_bootstrap_icons(self):
+        expected = {
+            "modal-login": "bi-box-arrow-in-right",
+            "modal-register": "bi-person-plus",
+            "modal-google": "bi-google",
+        }
+        for button_id, icon_class in expected.items():
+            with self.subTest(button_id=button_id):
+                button = self.page.ids[button_id]
+                icons = [
+                    child for child in descendants(button)
+                    if icon_class in child.attrs.get("class", "").split()
+                ]
+                self.assertEqual(len(icons), 1)
+                self.assertEqual(icons[0].attrs.get("aria-hidden"), "true")
+
+    def test_profile_details_rendering_defines_an_icon_for_each_field(self):
+        source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
+        for icon_class in (
+            "bi-person", "bi-fingerprint", "bi-envelope", "bi-shield-check",
+            "bi-calendar3", "bi-bar-chart", "bi-trophy",
+        ):
+            with self.subTest(icon_class=icon_class):
+                self.assertIn(icon_class, source)
+
+    def test_map_legend_uses_semantic_bootstrap_icons(self):
+        legend = self.page.ids["city-section"]
+        icons = {
+            child.attrs.get("class", "").split()[1]
+            for child in descendants(legend)
+            if "legend-icon" in child.attrs.get("class", "").split()
+        }
+        self.assertEqual(icons, {"bi-droplet-fill", "bi-buildings-fill", "bi-tree-fill"})
+        for child in descendants(legend):
+            if "legend-icon" in child.attrs.get("class", "").split():
+                self.assertEqual(child.attrs.get("aria-hidden"), "true")
+
+    def test_map_legend_has_localized_accessible_label(self):
+        legend = self.page.ids["city-section"]
+        map_legend = next(
+            element for element in descendants(legend)
+            if "map-legend" in element.attrs.get("class", "").split()
+        )
+        self.assertEqual(map_legend.attrs.get("data-i18n-aria-label"), "mapLegend")
+
+    def test_reset_view_is_next_to_rotate_and_separate_from_zoom_controls(self):
+        city = self.page.ids["city-section"]
+        toolbar = next(
+            element for element in descendants(city)
+            if "map-toolbar" in element.attrs.get("class", "").split()
+        )
+        view_actions = next(
+            element for element in descendants(toolbar)
+            if "map-view-actions" in element.attrs.get("class", "").split()
+        )
+        action_ids = {
+            element.attrs.get("id") for element in descendants(view_actions)
+            if element.attrs.get("id")
+        }
+        self.assertEqual(action_ids, {"map-mode", "map-mode-label", "camera-reset"})
+        reset = self.page.ids["camera-reset"]
+        self.assertTrue(any("bi-arrow-counterclockwise" in child.attrs.get("class", "").split()
+                            for child in descendants(reset)))
+        self.assertTrue(any(child.attrs.get("data-i18n") == "resetView"
+                            for child in descendants(reset)))
+
     def test_account_actions_and_leaderboard_are_separate(self):
         account = {element.attrs.get("id") for element in descendants(self.page.ids["account-section"])}
         leaderboard = {element.attrs.get("id") for element in descendants(self.page.ids["leaderboard-section"])}
-        self.assertTrue({"account-register", "account-login", "account-google", "account-profile", "account-logout"} <= account)
+        self.assertTrue({"account-register", "account-login", "account-profile", "account-logout"} <= account)
+        self.assertNotIn("account-google", account)
         self.assertTrue({"lb", "leaderboard-refresh", "leaderboard-prev", "leaderboard-next"} <= leaderboard)
         self.assertNotIn("lb", account)
+        main_actions = self.page.ids["account-main-actions"]
+        self.assertIn("account-main-actions", main_actions.attrs.get("id", ""))
+        self.assertIn("account-register", {element.attrs.get("id") for element in descendants(main_actions)})
+        self.assertIn("account-login", {element.attrs.get("id") for element in descendants(main_actions)})
+        self.assertIn("account-profile", {element.attrs.get("id") for element in descendants(main_actions)})
+        self.assertIn("account-logout", {element.attrs.get("id") for element in descendants(main_actions)})
 
     def test_game_rules_dialog_content_is_localized(self):
         dialog = self.page.ids["game-rules-dialog"]
