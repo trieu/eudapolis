@@ -84,7 +84,7 @@
         dialog.close();
       }
     };
-    function updateLowEnergyGuidance() {
+    function showLowEnergyGuidance(force = false) {
       const dialog = $("#low-energy-dialog")[0];
       if (!dialog) return;
       if (energy >= 2) {
@@ -92,7 +92,7 @@
         if (dialog.open) dialog.close();
         return;
       }
-      if (lowEnergyDialogShown) return;
+      if (lowEnergyDialogShown && !force) return;
       lowEnergyDialogShown = true;
       $("#low-energy-value").text(energy);
       if (!dialog.open) dialog.showModal();
@@ -1264,7 +1264,6 @@
       renderCityStats();
       refreshCityMetrics();
       $("#en").text(energy);
-      updateLowEnergyGuidance();
       const homes = countResidences();
       $("#gd").text(!Object.keys(done).length
         ? translate("stepStart")
@@ -1397,6 +1396,11 @@
       renderInterface();
     }
 
+    function selectPaletteBuilding(type) {
+      selectBuildingTool(type);
+      if (energy < 2) showLowEnergyGuidance(true);
+    }
+
     function openLessonBook(bookIndex) {
       closeCurrentBook();
       cur = bookIndex;
@@ -1426,7 +1430,6 @@
 
     function renderQuizQuestion(trackView = true) {
       const lesson = LESSONS[tq.b], question = lesson.questions[tq.i];
-      $("#language-select").prop("disabled", true);
       if (trackView) {
         currentQuestionStartedAt = Date.now();
         trackEvent("question_viewed", { book_id: tq.b, q_index: tq.i });
@@ -1589,7 +1592,8 @@
         renderBuildingMenu();
         scheduleProgressSave();
       } else if (data.t != null) {
-        selectBuildingTool(data.t);
+        if (button.closest("#pal")) selectPaletteBuilding(data.t);
+        else selectBuildingTool(data.t);
       } else if (button.id === "sv") {
         const value = $("#ta").val().trim();
         if (cur < 0) return;
@@ -2471,22 +2475,35 @@
         window.setInterval(flushAnalyticsQueue, 8000);
       }
 
-      async handleLanguageChange() {
+      handleLanguageChange() {
         const requestedLanguage = this.$languageSelect.val();
         const previousLanguage = currentLanguage();
-        if (run || tq || !requestedLanguage || requestedLanguage === previousLanguage) {
+        if (run || !requestedLanguage || requestedLanguage === previousLanguage) {
           this.$languageSelect.val(previousLanguage);
           return;
         }
 
         this.$languageSelect.prop("disabled", true);
         try {
-          localStorage.setItem("eudapolis.language", requestedLanguage);
-          setStatusMessage(translate("languageReloading"));
-          if (progressReady &&
-              (progressPromise || stateFingerprint(gameSnapshot()) !== progressSaved)) {
-            await flushGameProgress();
+          let preferenceSaved = false;
+          try {
+            localStorage.setItem("eudapolis.language", requestedLanguage);
+            preferenceSaved = true;
+          } catch (error) {
+            console.warn("Could not save the language preference locally:", error);
           }
+          try {
+            const reloadUrl = new URL(window.location.href);
+            reloadUrl.searchParams.set("language", requestedLanguage);
+            window.history.replaceState(window.history.state, "", reloadUrl);
+            preferenceSaved = true;
+          } catch (error) {
+            console.warn("Could not save the language preference in the page URL:", error);
+          }
+          if (!preferenceSaved) throw new Error("The selected language could not be saved.");
+
+          if (progressReady) writeProgressShadow(gameSnapshot(), progressLastAttempt);
+          setStatusMessage(translate("languageReloading"));
           window.location.reload();
         } catch (error) {
           console.error("Language change failed:", error);
@@ -2518,11 +2535,11 @@
           if (!profileResponse.ok) throw new Error("User profile could not be loaded.");
           profileState = await profileResponse.json();
           const languages = await localeService.loadAvailableLanguages();
-          let savedLanguage = null;
+          let savedLanguage = new URL(window.location.href).searchParams.get("language");
           try {
-            savedLanguage = localStorage.getItem("eudapolis.language");
+            savedLanguage ||= localStorage.getItem("eudapolis.language");
           } catch {
-            // Use the configured language when local storage is unavailable.
+            // The URL preference and configured language remain available.
           }
           const preferredLanguage = selectInitialLanguage(languages, savedLanguage, applicationConfig.default_language);
           await loadLanguage(preferredLanguage.code);

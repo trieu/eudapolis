@@ -148,20 +148,30 @@ class PanelIconTests(unittest.TestCase):
                     self.assertTrue(ui[key])
                     self.assertTrue("hover" in ui[key].lower() or "chuột" in ui[key].lower())
 
-    def test_language_change_persists_preference_and_reloads_after_saving_progress(self):
+    def test_language_change_persists_preference_and_reloads_without_waiting_for_network(self):
         source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
-        start = source.index("      async handleLanguageChange()")
+        start = source.index("      handleLanguageChange()")
         end = source.index("      async initialize()", start)
         handler = source[start:end]
 
         self.assertIn('localStorage.setItem("eudapolis.language", requestedLanguage)', handler)
-        self.assertIn("await flushGameProgress()", handler)
+        self.assertIn('reloadUrl.searchParams.set("language", requestedLanguage)', handler)
+        self.assertIn("writeProgressShadow(gameSnapshot(), progressLastAttempt)", handler)
         self.assertIn("window.location.reload()", handler)
         self.assertLess(
-            handler.index('localStorage.setItem("eudapolis.language", requestedLanguage)'),
+            handler.index('reloadUrl.searchParams.set("language", requestedLanguage)'),
             handler.index("window.location.reload()"),
         )
+        self.assertNotIn("await flushGameProgress()", handler)
         self.assertNotIn("await loadLanguage(requestedLanguage)", handler)
+        self.assertIn('searchParams.get("language")', source)
+        self.assertNotIn('if (run || tq || !requestedLanguage', handler)
+
+    def test_quiz_render_does_not_disable_language_selector(self):
+        source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
+        start = source.index("    function renderQuizQuestion(")
+        end = source.index("    function renderQuizFeedback()", start)
+        self.assertNotIn('#language-select").prop("disabled", true)', source[start:end])
 
     def test_lesson_cards_show_unlock_previews(self):
         source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
@@ -281,12 +291,31 @@ class PanelIconTests(unittest.TestCase):
 
     def test_low_energy_modal_is_shown_only_below_two_energy(self):
         source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
-        start = source.index("    function updateLowEnergyGuidance()")
+        start = source.index("    function showLowEnergyGuidance")
         end = source.index("    const escapeHTML", start)
         logic = source[start:end]
         self.assertIn("energy >= 2", logic)
         self.assertIn("lowEnergyDialogShown", logic)
         self.assertIn("dialog.showModal()", logic)
+
+    def test_low_energy_guidance_reopens_from_palette_building_selection(self):
+        source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
+        start = source.index("    function selectPaletteBuilding(")
+        end = source.index("    function openLessonBook(", start)
+        selection = source[start:end]
+        self.assertIn("if (energy < 2) showLowEnergyGuidance(true)", selection)
+
+        start = source.index("    function handleGameAction(event)")
+        end = source.index("    // ── Century simulation", start)
+        handler = source[start:end]
+        self.assertIn('button.closest("#pal")', handler)
+        self.assertIn("selectPaletteBuilding(data.t)", handler)
+
+    def test_low_energy_dialog_is_not_opened_by_general_interface_renders(self):
+        source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
+        start = source.index("    function renderInterface()")
+        end = source.index("    function renderBuildingMenu()", start)
+        self.assertNotIn("showLowEnergyGuidance(", source[start:end])
 
     def test_content_loading_dialog_is_centered_and_fits_small_viewports(self):
         stylesheet = (Path(__file__).resolve().parents[1] / "public/app.css").read_text()

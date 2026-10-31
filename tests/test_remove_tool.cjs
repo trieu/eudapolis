@@ -82,6 +82,29 @@ test("selecting a building exits removal mode", () => {
   assert.equal(state.message, "selectedBuilding:Home");
 });
 
+test("selecting a palette building below two energy opens low-energy guidance", () => {
+  const { state } = createHarness();
+  const shown = [];
+  state.energy = 1;
+  state.showLowEnergyGuidance = force => shown.push(force);
+
+  state.selectPaletteBuilding("market");
+
+  assert.equal(state.sel, "market");
+  assert.deepEqual(shown, [true]);
+});
+
+test("selecting a palette building with two or more energy does not open guidance", () => {
+  const { state } = createHarness();
+  const shown = [];
+  state.showLowEnergyGuidance = force => shown.push(force);
+
+  state.selectPaletteBuilding("market");
+
+  assert.equal(state.sel, "market");
+  assert.deepEqual(shown, []);
+});
+
 test("removing a building retains the rounded-down energy refund", () => {
   const { state, events } = createHarness();
   state.selectBuildingTool("erase");
