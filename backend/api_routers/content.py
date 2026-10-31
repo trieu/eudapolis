@@ -2,11 +2,12 @@ import json
 import re
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.api_routers.common import LOCALES
+from backend.api_routers.common import LOCALES, ROOT
 from backend.game_agents.simulation import CONTENT_UNAVAILABLE_DETAIL
 from backend.utils.database import get_db
 from backend.models.building import Building
@@ -14,6 +15,7 @@ from backend.models.lesson import Lesson
 
 
 router = APIRouter()
+GAME_RULES = ROOT / "data" / "game_rules"
 
 
 @router.get("/api/languages")
@@ -60,6 +62,21 @@ def content(language: str, db: Session = Depends(get_db)):
                 for b in buildings},
             "lessons": [{**lesson.content_json, "id": lesson.key, "title": lesson.title,
                          "difficulty": lesson.difficulty} for lesson in lessons]}
+
+
+@router.get("/api/game-rules", response_class=FileResponse)
+def game_rules(language: str):
+    """Serve the Markdown game guide for the requested language."""
+    if not re.fullmatch(r"[a-z]{2}(?:-[A-Z]{2})?", language):
+        raise HTTPException(400, "Invalid language code")
+    path = GAME_RULES / f"{language}.md"
+    if not path.is_file():
+        raise HTTPException(404, "Game rules not found")
+    return FileResponse(
+        path,
+        media_type="text/markdown",
+        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+    )
 
 
 class LessonAnswer(BaseModel):

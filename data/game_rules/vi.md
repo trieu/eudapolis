@@ -1,0 +1,104 @@
+# HƯỚNG DẪN CHƠI EUDAPOLIS
+
+## Mục tiêu của trò chơi
+
+Trong Eudapolis, bạn sẽ học cách quy hoạch và xây dựng một thành phố, sau đó thử xem thành phố đó có thể phát triển và vượt qua những biến cố trong suốt 100 năm hay không.
+
+Đây là một trò chơi mô phỏng, không phải công cụ dự báo cho các thành phố ngoài đời thực. Kết quả phụ thuộc vào công trình bạn xây dựng, vị trí đặt chúng và dữ liệu mô phỏng đang được sử dụng. Vì vậy, những chiến lược trong hướng dẫn chỉ mang tính gợi ý, không đảm bảo bạn sẽ luôn chiến thắng.
+
+## 1. Học bài để kiếm năng lượng
+
+Năng lượng là tài nguyên bạn cần để xây dựng thành phố.
+
+- Khi bắt đầu, bạn có sẵn **6 năng lượng xây dựng**. Thanh năng lượng trên màn hình cho biết bạn còn lại bao nhiêu.
+- Mở **Thư viện học tập**, chọn độ khó và bài học bạn muốn tìm hiểu. Đọc nội dung bài học rồi hoàn thành bài kiểm tra. Bạn có thể ghi chú nếu cần, nhưng đây là phần không bắt buộc.
+- Mỗi bài học chỉ có **một lượt kiểm tra**. Điểm số từ 0 đến 6 sẽ được cộng trực tiếp vào năng lượng của bạn.
+- Đạt **ít nhất 3 điểm** sẽ mở khóa những công trình được liên kết với bài học đó, nếu có. Điểm thành thạo càng cao cũng có thể giúp các công trình liên quan hoạt động hiệu quả hơn.
+
+**Ví dụ:** Nếu đạt 4 điểm, bạn nhận được 4 năng lượng. Những công trình gắn với bài học cũng sẽ được mở khóa nếu đáp ứng điều kiện. Vì mỗi bài học chỉ có một lượt kiểm tra, hãy đọc kỹ câu hỏi trước khi trả lời.
+
+## 2. Xây dựng thành phố
+
+Sau khi có năng lượng và mở khóa công trình, bạn có thể bắt đầu xây dựng.
+
+- Mở menu **Xây dựng**, chọn nhóm công trình rồi chọn công trình muốn đặt. Sau đó, nhấp hoặc chạm vào một ô trống trên bản đồ. Năng lượng tương ứng với chi phí xây dựng sẽ được trừ ngay khi công trình được đặt.
+- **Cầu chỉ có thể xây trên ô sông.** Các công trình còn lại được đặt trên đất liền. Mỗi ô bản đồ chỉ chứa được một công trình.
+- Trước khi chạy mô phỏng, thành phố phải có ít nhất **một công trình nhà ở**. Lưu ý rằng nhà riêng, chung cư và các loại hình nhà ở khác có sức chứa dân số khác nhau.
+- Sử dụng các nút điều khiển để di chuyển, xoay hoặc phóng to, thu nhỏ bản đồ.
+- Muốn phá bỏ công trình, chọn **Xóa công trình**, sau đó nhấp hoặc chạm vào công trình cần xóa. Bạn sẽ được hoàn lại một nửa chi phí năng lượng ban đầu, làm tròn xuống. Chọn lại nút Xóa công trình hoặc chọn một công trình để thoát chế độ xóa.
+
+**Ví dụ:** Một công trình có giá 3 năng lượng sẽ chỉ hoàn lại 1 năng lượng khi bị xóa.
+
+Trước khi xây, hãy kiểm tra chi phí và điều kiện mở khóa hiển thị trong trò chơi.
+
+## 3. Hiểu các chỉ số của thành phố
+
+Thành phố được đánh giá dựa trên ba yếu tố chính: **Sức khỏe, Thịnh vượng và Hạnh phúc**.
+
+Các chỉ số này chịu ảnh hưởng bởi loại công trình, vị trí xây dựng và mức độ thành thạo các bài học. Khi dân số tăng, nhu cầu về việc làm và dịch vụ công cộng cũng tăng theo.
+
+Một số ví dụ để bạn dễ hình dung:
+
+- **Công viên và chợ:** Đặt gần khu dân cư có thể giúp người dân tiếp cận các tiện ích địa phương dễ dàng hơn.
+- **Nhà máy:** Tạo việc làm và hỗ trợ kinh tế, nhưng cũng có thể làm tăng ô nhiễm ở những khu dân cư lân cận.
+- **Phòng khám và trường học:** Cung cấp các dịch vụ thiết yếu, nhưng mỗi công trình chỉ phục vụ được một số lượng dân cư nhất định.
+- **Cầu:** Khi thành phố có công trình ở cả hai bên sông, cầu giúp kết nối các khu vực và tránh điểm phạt do bị cô lập.
+
+Bạn cũng có thể xem phần chú giải trên bản đồ để nhận biết sông và các vùng chịu ảnh hưởng của công trình.
+
+**Điều quan trọng:** Đừng chỉ tập trung tăng một chỉ số. Chẳng hạn, xây thêm nhiều nhà ở có thể giúp dân số tăng nhanh, nhưng nếu trường học, phòng khám và các dịch vụ khác không theo kịp, chất lượng sống của người dân có thể bị ảnh hưởng.
+
+## 4. Chạy mô phỏng và xem kết quả
+
+Khi thành phố đã có ít nhất một công trình nhà ở, bạn có thể chọn **Hoàn thành thành phố** để bắt đầu mô phỏng.
+
+Kết quả sẽ cho bạn thấy thành phố thay đổi như thế nào qua từng thập kỷ, những biến cố xảy ra, chỉ số nào đang yếu nhất và thành phố có thể chống chịu tốt đến đâu.
+
+Một số tình huống bạn có thể gặp:
+
+- Suy thoái kinh tế có thể làm giảm mức độ thịnh vượng.
+- Phòng khám và công viên có thể giúp giảm thiệt hại do lũ lụt.
+- Khi mức độ hạnh phúc thấp, các biến cố gây bất ổn có thể khiến thành phố chịu thiệt hại nặng hơn.
+
+Thời điểm và mức độ ảnh hưởng của từng biến cố phụ thuộc vào bộ quy tắc và dữ liệu mô phỏng đang được áp dụng.
+
+### Khả năng chống chịu và điều kiện chiến thắng
+
+Khả năng chống chịu của thành phố sẽ thay đổi theo thời gian. Giá trị này phụ thuộc vào chỉ số yếu nhất và những điểm phạt do các biến cố gây ra.
+
+Nếu khả năng chống chịu giảm về **0**, thành phố sẽ sụp đổ và lượt mô phỏng kết thúc.
+
+Để đạt kết quả **Thịnh vượng**, thành phố cần đáp ứng đồng thời cả bốn điều kiện sau vào cuối mô phỏng:
+
+- Sức khỏe đạt ít nhất **70**.
+- Thịnh vượng đạt ít nhất **70**.
+- Hạnh phúc đạt ít nhất **70**.
+- Khả năng chống chịu đạt ít nhất **70**.
+
+Nếu thành phố tồn tại đến cuối mô phỏng nhưng không đạt đủ cả bốn điều kiện, thành phố sẽ được xếp vào trạng thái **Mong manh**.
+
+Điểm số cuối cùng được tính dựa trên mức trung bình của ba chỉ số chính, khả năng chống chịu và mức độ thành thạo bài học trung bình. Nếu thành phố sụp đổ quá sớm, điểm số sẽ bị giảm.
+
+Sau khi hoàn tất, chọn **Xem kết quả** hoặc **Xem lịch sử** để xem lại những lượt mô phỏng trước đó.
+
+## 5. Một vài chiến lược bạn nên thử
+
+Không có một công thức xây dựng thành phố nào luôn đúng. Hãy thử nghiệm, quan sát kết quả và điều chỉnh chiến lược qua từng lượt chơi.
+
+1. **Bắt đầu từ những điều cơ bản.** Xây một ngôi nhà trước, sau đó hoàn thành các bài học để kiếm thêm năng lượng và mở khóa công trình mới. Luôn kiểm tra chi phí trước khi xây.
+
+2. **Quan tâm đến vị trí công trình.** Thử đặt công viên gần khu dân cư và nhà máy ở xa hơn. Quan sát các chỉ số thay đổi ra sao thay vì mặc định rằng mọi cách bố trí đều mang lại hiệu quả tốt.
+
+3. **Cân bằng việc làm và dịch vụ công cộng.** Nhà máy, chợ và trường học có thể góp phần tạo nên một nền kinh tế đa dạng hơn, giúp thành phố có thêm khả năng ứng phó với suy thoái. Trong khi đó, phòng khám và công viên có thể hỗ trợ thành phố khi xảy ra lũ lụt.
+
+4. **Ưu tiên xử lý chỉ số yếu nhất.** Nếu sức khỏe thấp, hãy cân nhắc xây thêm phòng khám hoặc công viên. Nếu thịnh vượng thấp, hãy xem xét các công trình tạo việc làm và trường học. Nếu hạnh phúc thấp, hãy chú ý hơn đến tiện ích và khả năng kết nối giữa các khu vực.
+
+5. **Chạy thử, xem kết quả rồi điều chỉnh.** Đọc các sự kiện xảy ra qua từng thập kỷ để tìm ra nguyên nhân khiến thành phố suy yếu. Sau đó, tập trung cải thiện chỉ số thấp nhất và chạy lại mô phỏng. Đừng quên rằng khi dân số tăng, những dịch vụ từng đáp ứng đủ nhu cầu ban đầu có thể trở nên quá tải.
+
+## 6. Lưu tiến trình và quản lý tài khoản
+
+Eudapolis tự động lưu tiến trình trong quá trình chơi. Bạn nên kiểm tra trạng thái lưu để biết dữ liệu đã được ghi nhận thành công hay chưa, tránh mất tiến trình do lỗi hoặc xung đột khi lưu.
+
+Nếu đang chơi với tư cách khách, tiến trình và lịch sử chơi chỉ khả dụng trong thời gian phiên khách còn hiệu lực.
+
+Để sử dụng bảng xếp hạng, bạn cần đăng ký hoặc đăng nhập tài khoản. Lưu ý: khi đăng nhập vào một tài khoản đã có, hồ sơ khách hiện tại có thể được thay thế bằng tài khoản đó. **Lịch sử chơi của hồ sơ khách không mặc nhiên được gộp vào tài khoản mới đăng nhập.**

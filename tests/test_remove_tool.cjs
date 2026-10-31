@@ -1,0 +1,94 @@
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+const { createJQueryMock } = require("./dom_jquery_mock.cjs");
+
+const source = readFileSync(path.join(__dirname, "../public/app.js"), "utf8");
+const menuCode = source.slice(
+  source.indexOf("    function renderBuildingMenu()"),
+  source.indexOf("    function openLessonBook(")
+);
+const placementCode = source.slice(
+  source.indexOf("    function handleTilePlacement("),
+  source.indexOf("    // ── Learning, assessment and interface")
+);
+
+function createHarness() {
+  const elements = new Map();
+  function makeElement() {
+    return {
+      attributes: {}, dataset: {}, children: [], hidden: false,
+      setAttribute(name, value) { this.attributes[name] = value; },
+      replaceChildren(...children) { this.children = children; },
+      append(...children) { this.children.push(...children); },
+    };
+  }
+  function getElementById(id) {
+    if (!elements.has(id)) elements.set(id, makeElement());
+    return elements.get(id);
+  }
+  const events = [];
+  const state = {
+    sel: "home", previousBuilding: "home", buildingCategory: "commerce",
+    BUILDING_DEFINITIONS: {
+      home: { name: "Home", icon: "H", cost: 3, category: "housing" },
+      market: { name: "Market", icon: "M", cost: 4, category: "commerce" },
+    },
+    BUILDING_CATEGORIES: { housing: "housing", commerce: "commerce" },
+    categoryForBuilding: building => building.category,
+    isBuildingUnlocked: type => type === "home",
+    $: createJQueryMock(getElementById),
+    document: { createElement: makeElement },
+    translate: (key, values) => values ? `${key}:${values.building}` : key,
+    trackEvent: (name, data) => events.push({ name, data }),
+    setStatusMessage: message => { state.message = message; },
+    renderMapMode() {},
+    renderInterface: () => state.renderBuildingMenu(),
+    run: false, progressReady: true, stress: 0, collapsed: 0,
+    map: { "0,0": "home" }, energy: 2, RX: [5],
+    recordCityEditAfterSimulation() {}, renderCityScene() {}, trackCityMetricsChanged() {},
+  };
+  vm.createContext(state);
+  vm.runInContext(menuCode + placementCode, state);
+  return { state, getElementById, events };
+}
+
+test("remove mode is separate from categories and toggles back to the prior building", () => {
+  const { state, getElementById } = createHarness();
+  state.renderBuildingMenu();
+  assert.equal(getElementById("pal").children.length, 1);
+  assert.equal(getElementById("remove-building-mode").attributes["aria-pressed"], "false");
+  assert.equal(getElementById("remove-mode-notice").hidden, true);
+  state.selectBuildingTool("erase");
+  assert.equal(state.sel, "erase");
+  assert.equal(getElementById("remove-building-mode").attributes["aria-pressed"], "true");
+  assert.equal(getElementById("remove-mode-notice").hidden, false);
+  assert.equal(getElementById("remove-tool-help").textContent, "removeToolActiveHelp");
+  state.selectBuildingTool("erase");
+  assert.equal(state.sel, "home");
+  assert.equal(state.buildingCategory, "housing");
+  assert.equal(getElementById("remove-mode-notice").hidden, true);
+});
+
+test("selecting a building exits removal mode", () => {
+  const { state } = createHarness();
+  state.selectBuildingTool("erase");
+  state.selectBuildingTool("home");
+  assert.equal(state.sel, "home");
+  assert.equal(state.previousBuilding, "home");
+  assert.equal(state.message, "selectedBuilding:Home");
+});
+
+test("removing a building retains the rounded-down energy refund", () => {
+  const { state, events } = createHarness();
+  state.selectBuildingTool("erase");
+  state.handleTilePlacement(0, 0);
+  assert.equal(state.energy, 3);
+  assert.equal(state.map["0,0"], undefined);
+  assert.equal(events.find(event => event.name === "building_removed").data.refund, 1);
+  state.handleTilePlacement(0, 0);
+  assert.equal(state.energy, 3);
+  assert.equal(state.message, "noBuildingHere");
+});

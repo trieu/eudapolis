@@ -48,6 +48,25 @@ select:focus-visible,
   border-radius: 18px;
   box-shadow: 0 8px 28px rgba(15, 23, 42, 0.045);
 }
+.heading-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.heading-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 2.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 1.1rem;
+}
+.heading-icon-warning { background: #fff7ed; color: #c2410c; }
 .map-stage {
   position: relative;
   min-height: 340px;
@@ -250,7 +269,6 @@ select:focus-visible,
 .timeline {
   display: block;
   width: 100%;
-  max-width: 720px;
   height: auto;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -294,6 +312,21 @@ select:focus-visible,
   box-shadow: 0 20px 60px rgba(15, 23, 42, 0.35);
 }
 .history-dialog::backdrop { background: rgba(15, 23, 42, 0.65); }
+.simulation-dialog { width: min(94vw, 960px); }
+.game-rules-dialog { width: min(94vw, 760px); }
+.game-rules-status { margin-top: 1rem; color: #475569; font-size: 0.875rem; }
+.game-rules-status:empty { display: none; }
+.game-rules-content { display: grid; gap: 0.75rem; padding-top: 1rem; color: #475569; font-size: 0.875rem; }
+.game-rules-content h3, .game-rules-content h4, .game-rules-content h5, .game-rules-content h6 { margin-top: 0.5rem; color: #0f172a; font-size: 0.95rem; font-weight: 800; }
+.game-rules-content ol, .game-rules-content ul { display: grid; gap: 0.5rem; padding-left: 1.4rem; }
+.game-rules-content ol { list-style: decimal; }
+.game-rules-content ul { list-style: disc; }
+.game-rules-content a { color: #1d4ed8; text-decoration: underline; overflow-wrap: anywhere; }
+.game-rules-content strong { font-weight: 700; }
+.game-rules-content pre { overflow-x: auto; padding: 0.75rem; border-radius: 8px; background: #f1f5f9; }
+.game-rules-content blockquote { padding-left: 0.75rem; border-left: 3px solid #93c5fd; }
+.game-rules-content table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.game-rules-content th, .game-rules-content td { padding: 0.5rem; border: 1px solid #cbd5e1; text-align: left; }
 .error-dialog { width: min(94vw, 480px); }
 .error-dialog > p { margin: 1rem 0; color: #475569; overflow-wrap: anywhere; }
 .error-dialog > .error-dialog-help { margin-top: -0.5rem; color: #64748b; font-size: 0.85rem; }
@@ -334,6 +367,7 @@ select:focus-visible,
 .history-detail-log { display: grid; gap: 0.5rem; margin-top: 0.75rem; }
 .history-detail-log p { border-radius: 8px; padding: 0.65rem; background: #f8fafc; font-size: 0.8rem; }
 .account-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.account-guest-description { margin-bottom: 0.75rem; color: #475569; font-size: 0.75rem; }
 .account-identity { display: flex; align-items: center; gap: 0.75rem; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.75rem; background: #f8fafc; }
 .account-avatar { color: #2563eb; font-size: 1.8rem; line-height: 1; }
 .account-name { font-size: 0.95rem; font-weight: 800; color: #0f172a; overflow-wrap: anywhere; }
@@ -371,6 +405,7 @@ select:focus-visible,
   .history-header { top: -1rem; margin: -1rem -1rem 0; padding: 1rem; }
 }
 .run #pal,
+.run #remove-building-mode,
 .run #bk,
 .run #rd {
   pointer-events: none;
@@ -397,6 +432,41 @@ select:focus-visible,
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+.remove-tool {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e2e8f0;
+}
+.remove-tool-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #475569;
+  font-weight: 700;
+}
+.remove-tool-button:hover { background: #f8fafc; }
+.remove-tool-button[aria-pressed="true"] {
+  border-color: #b91c1c;
+  background: #fef2f2;
+  color: #991b1b;
+  box-shadow: inset 0 0 0 1px #b91c1c;
+}
+.remove-tool-help { margin-top: 0.4rem; color: #64748b; font-size: 0.75rem; }
+.remove-mode-notice {
+  margin-bottom: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 .google-shell {
   min-width: 0;

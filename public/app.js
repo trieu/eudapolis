@@ -5,7 +5,6 @@
     if (!$) throw new Error("jQuery must load before the Eudapolis application.");
 
     const analytics = createAnalytics({ storageKey: 'eudapolis.anonymous_user_id' });
-    const getElementById = id => document.getElementById(id);
     const W = 12, H = 9, CELL = 1.18, RX = [5, 5, 6, 6, 5, 4, 4, 5, 5];
     let BUILDING_DEFINITIONS = {};
     let LESSONS = [];
@@ -24,7 +23,7 @@
       Object.hasOwn(BUILDING_CATEGORIES, building.category) ? building.category : "other";
     let appInitialized = false;
 
-    let map = {}, energy = 6, sel = "home", hv = null, done = {}, notes = [], noteDrafts = {}, cur = -1, tq = null, quizResult = null;
+    let map = {}, energy = 6, sel = "home", previousBuilding = "home", hv = null, done = {}, notes = [], noteDrafts = {}, cur = -1, tq = null, quizResult = null;
     let stress = 0, run = false, collapsed = 0, TL = [], simulationSummary = null;
     let DB = null, USR = null, UID = null, cons = false, analyticsQueue = [], analyticsDirty = false, saveTimer = 0;
     let currentBookOpenedAt = null, currentQuizStartedAt = 0, currentQuestionStartedAt = 0;
@@ -56,10 +55,10 @@
       progressTabId = null;
       progressStorageAvailable = false;
     }
-    const setStatusMessage = message => { getElementById("msg").textContent = message; };
+    const setStatusMessage = message => { $("#msg").text(message); };
     const showErrorDialog = message => {
-      getElementById("error-dialog-message").textContent = message;
-      const dialog = getElementById("error-dialog");
+      $("#error-dialog-message").text(message);
+      const dialog = $("#error-dialog")[0];
       if (!dialog.open) dialog.showModal();
     };
     const escapeHTML = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -160,6 +159,7 @@
         }
         this.$languageSelect.val(languageCode);
         this.applyTranslations();
+        $("#game-rules-open").prop("disabled", false);
         renderMapMode();
         return content;
       }
@@ -189,10 +189,76 @@
           renderSimulationSummary();
         }
       }
+      if ($("#game-rules-dialog").prop("open")) void loadGameRules();
+    }
+
+    let gameRulesRequest = 0;
+
+    function renderGameRules(markdown) {
+      if (typeof window.marked?.parse !== "function") throw new Error("Markdown parser is unavailable.");
+      const template = document.createElement("template");
+      template.innerHTML = window.marked.parse(markdown);
+      const fragment = document.createDocumentFragment();
+      const allowed = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li",
+        "strong", "em", "del", "blockquote", "pre", "code", "br", "hr", "a",
+        "table", "thead", "tbody", "tr", "th", "td"]);
+      const headings = { h1: "h3", h2: "h3", h3: "h4", h4: "h5", h5: "h6", h6: "h6" };
+      function appendSafeNode(parent, node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          parent.append(document.createTextNode(node.textContent));
+          return;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+        const tag = node.tagName.toLowerCase();
+        if (!allowed.has(tag)) return;
+        const element = document.createElement(headings[tag] || tag);
+        if (tag === "a" && node.hasAttribute("href")) {
+          const href = node.getAttribute("href");
+          try {
+            const url = new URL(href, window.location.href);
+            if (["http:", "https:", "mailto:"].includes(url.protocol)) element.setAttribute("href", href);
+            else console.warn("Unsupported link protocol in game rules:", url.protocol);
+          } catch (error) {
+            if (!(error instanceof TypeError)) throw error;
+            console.warn("Invalid link in game rules:", href);
+          }
+        }
+        if (tag === "ol" && /^[1-9]\d*$/.test(node.getAttribute("start") || "")) {
+          element.setAttribute("start", node.getAttribute("start"));
+        }
+        for (const child of node.childNodes) appendSafeNode(element, child);
+        parent.append(element);
+      }
+      for (const child of template.content.childNodes) appendSafeNode(fragment, child);
+      $("#game-rules-content")[0].replaceChildren(fragment);
+    }
+
+    async function loadGameRules() {
+      const dialog = $("#game-rules-dialog")[0];
+      const requestId = ++gameRulesRequest, language = currentLanguage();
+      const $status = $("#game-rules-status");
+      const $retry = $("#game-rules-retry");
+      $("#game-rules-content")[0].replaceChildren();
+      $status.text(translate("rulesLoading"));
+      $retry.prop("hidden", true);
+      try {
+        const response = await fetch(`/api/game-rules?language=${encodeURIComponent(language)}`, { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const markdown = await response.text();
+        if (!markdown.trim()) throw new Error("Game rules are empty.");
+        if (!dialog.open || requestId !== gameRulesRequest || language !== currentLanguage()) return;
+        renderGameRules(markdown);
+        $status.text("");
+      } catch (error) {
+        if (!dialog.open || requestId !== gameRulesRequest || language !== currentLanguage()) return;
+        console.error("Could not load game rules:", error);
+        $status.text(translate("rulesLoadError", { error: error.message }));
+        $retry.prop("hidden", false);
+      }
     }
 
     // ── PlayCanvas scene ─────────────────────────────────────────────────────
-    const canvas = getElementById("city3d");
+    const canvas = $("#city3d")[0];
     let app, cameraEntity, terrainRoot, effectsRoot, buildingsRoot, hoverRoot, hoverTile;
     const defaultMapZoom = () => matchMedia("(max-width: 767px)").matches ? 10 : 13.6;
     let zoom = defaultMapZoom(), yaw = 0, pitch = .86, dragState = null, hovered = null;
@@ -203,12 +269,15 @@
     function renderMapMode() {
       if (!currentLocale()) return;
       const label = translate(mapMode === "pan" ? "mapPan" : "mapRotate");
-      const button = getElementById("map-mode");
-      getElementById("map-mode-label").textContent = label;
-      button.setAttribute("aria-pressed", String(mapMode === "pan"));
-      button.setAttribute("aria-label", translate("mapModeSwitch", { mode: label }));
-      button.querySelector("i").className = `bi ${mapMode === "pan" ? "bi-arrows-move" : "bi-arrow-repeat"}`;
-      getElementById("map-help").textContent = translate(mapMode === "pan" ? "mapPanHelp" : "mapRotateHelp");
+      const $button = $("#map-mode");
+      $("#map-mode-label").text(label);
+      $button.attr("aria-pressed", String(mapMode === "pan"));
+      $button.attr("aria-label", translate("mapModeSwitch", { mode: label }));
+      $button.find("i").attr("class", `bi ${mapMode === "pan" ? "bi-arrows-move" : "bi-arrow-repeat"}`);
+      const helpKey = sel === "erase"
+        ? (mapMode === "pan" ? "mapRemovePanHelp" : "mapRemoveRotateHelp")
+        : (mapMode === "pan" ? "mapPanHelp" : "mapRotateHelp");
+      $("#map-help").text(translate(helpKey));
     }
 
     function createMaterial(key, hex, options = {}) {
@@ -607,10 +676,10 @@
     function progressStatus(key, values = {}, options = {}) {
       progressStatusState = { key, values, options };
       if (!currentLocale()) return;
-      getElementById("progress-status").textContent = translate(key, values);
-      getElementById("progress-retry").hidden = !options.retry;
-      getElementById("progress-download").hidden = !options.conflict;
-      getElementById("progress-use-saved").hidden = !options.conflict;
+      $("#progress-status").text(translate(key, values));
+      $("#progress-retry").prop("hidden", !options.retry);
+      $("#progress-download").prop("hidden", !options.conflict);
+      $("#progress-use-saved").prop("hidden", !options.conflict);
     }
 
     function writeProgressShadow(state, sent = progressLastAttempt) {
@@ -696,6 +765,7 @@
       }
       map = nextMap; energy = state.energy; done = nextDone; notes = state.notes;
       noteDrafts = state.drafts; sel = state.selectedBuilding; cur = nextCur; tq = nextQuiz; quizResult = nextResult;
+      previousBuilding = sel === "erase" ? "home" : sel;
       visitedBooks.clear();
       notes.forEach(note => { visitedBooks.add(indexOf(note.lessonId)); });
       Object.keys(done).forEach(key => visitedBooks.add(Number(key)));
@@ -712,13 +782,15 @@
       cityChangesSinceRun = state.cityChangesSinceRun; simulationAttemptCount = state.simulationAttemptCount;
       currentQuizStartedAt = currentQuestionStartedAt = Date.now();
       stress = collapsed = 0; TL = []; simulationSummary = null; hasCompletedSimulation = false;
-      getElementById("lesson-level").value = lessonLevel;
-      getElementById("rd").hidden = true; getElementById("rd-empty").hidden = true;
-      if (tq) { getElementById("rd").hidden = false; renderQuizQuestion(false); }
-      else if (quizResult) { getElementById("rd").hidden = false; renderQuizResult(); }
+      $("#lesson-level").val(lessonLevel);
+      $("#rd, #rd-empty").prop("hidden", true);
+      if (tq) { $("#rd").prop("hidden", false); renderQuizQuestion(false); }
+      else if (quizResult) { $("#rd").prop("hidden", false); renderQuizResult(); }
       else if (cur >= 0) renderLessonContent(cur, false);
-      else getElementById("rd-empty").hidden = false;
-      getElementById("sm").hidden = true;
+      else $("#rd-empty").prop("hidden", false);
+      $("#sm").prop("hidden", true);
+      $("#simulation-results-open").prop("hidden", true);
+      setSimulationStatus("");
       lastMetricsRequest = "";
     }
 
@@ -736,10 +808,11 @@
       const last = TL[TL.length - 1];
       collapsed = last.dead; stress = (100 - last.R) / 100;
       previousSimulationScore = result.summary.score;
-      getElementById("sm").hidden = false;
+      $("#sm").prop("hidden", false);
       drawSimulationChart(TL.length);
       renderSimulationLog();
       renderSimulationSummary();
+      $("#simulation-results-open").prop("hidden", false);
     }
 
     async function loadGameProgress({ ignoreShadow = false } = {}) {
@@ -1014,38 +1087,41 @@
         [translate("wealth"), metrics?.we, "#f59e0b"],
         [translate("happiness"), metrics?.ha, "#ec4899"]
       ];
-      getElementById("st").innerHTML = stats.map(([name, value, color]) =>
+      $("#st").prop("innerHTML", stats.map(([name, value, color]) =>
         `<div class="min-w-0"><div class="flex items-center justify-between gap-2 text-[11px]"><span class="truncate font-semibold text-slate-600">${escapeHTML(name)}</span><b class="text-slate-900">${value ?? "—"}</b></div><div class="stat-track"><i style="width:${value == null ? 0 : Math.max(2, value)}%;background:${color}"></i></div></div>`
-      ).join("") + `<div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-[11px]"><span class="font-semibold text-slate-500">${escapeHTML(translate("population"))}</span><b class="text-slate-900">${metrics ? metrics.pop.toLocaleString() : "—"}</b></div>`;
+      ).join("") + `<div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-[11px]"><span class="font-semibold text-slate-500">${escapeHTML(translate("population"))}</span><b class="text-slate-900">${metrics ? metrics.pop.toLocaleString() : "—"}</b></div>`);
     }
 
     function renderInterface() {
       renderCityStats();
       refreshCityMetrics();
-      getElementById("en").textContent = energy;
+      $("#en").text(energy);
       const homes = countResidences();
-      getElementById("gd").textContent = !Object.keys(done).length
+      $("#gd").text(!Object.keys(done).length
         ? translate("stepStart")
         : !homes ? translate("stepPlaceHome")
           : energy < 2 ? translate("lowEnergy")
-            : translate("keepBuilding");
+            : translate("keepBuilding"));
       renderBuildingMenu();
       const visibleLessons = LESSONS.map((lesson, index) => ({ lesson, index }))
         .filter(({ lesson }) => lesson.difficulty === lessonLevel);
       const pageCount = Math.max(1, Math.ceil(visibleLessons.length / LESSON_PAGE_SIZE));
       lessonPage = Math.min(lessonPage, pageCount - 1);
-      getElementById("bk").innerHTML = visibleLessons.slice(lessonPage * LESSON_PAGE_SIZE, (lessonPage + 1) * LESSON_PAGE_SIZE).map(({ lesson, index }) =>
-        `<button class="ui-btn w-full" data-b="${index}"><span class="text-base">${done[index] != null ? "✅" : "📖"}</span><span class="min-w-0 flex-1"><span class="block text-xs font-bold">${index + 1}. ${escapeHTML(lesson.title)}</span><span class="block text-[10px] text-slate-400">${escapeHTML(lesson.subject)}${done[index] != null ? ` · ${escapeHTML(translate("score", { score: done[index] }))}` : ""}</span></span><span class="text-xs text-slate-400">›</span></button>`
-      ).join("");
-      getElementById("lesson-page").textContent = translate("lessonPage", { page: lessonPage + 1, total: pageCount });
-      getElementById("lesson-prev").disabled = lessonPage === 0;
-      getElementById("lesson-next").disabled = lessonPage >= pageCount - 1;
-      getElementById("nt").innerHTML = notes.length
+      $("#bk").prop(
+        "innerHTML",
+        visibleLessons.slice(lessonPage * LESSON_PAGE_SIZE, (lessonPage + 1) * LESSON_PAGE_SIZE).map(({ lesson, index }) =>
+          `<button class="ui-btn w-full" data-b="${index}"><span class="text-base">${done[index] != null ? "✅" : "📖"}</span><span class="min-w-0 flex-1"><span class="block text-xs font-bold">${index + 1}. ${escapeHTML(lesson.title)}</span><span class="block text-[10px] text-slate-400">${escapeHTML(lesson.subject)}${done[index] != null ? ` · ${escapeHTML(translate("score", { score: done[index] }))}` : ""}</span></span><span class="text-xs text-slate-400">›</span></button>`
+        ).join("")
+      );
+      $("#lesson-page").text(translate("lessonPage", { page: lessonPage + 1, total: pageCount }));
+      $("#lesson-prev").prop("disabled", lessonPage === 0);
+      $("#lesson-next").prop("disabled", lessonPage >= pageCount - 1);
+      $("#nt").prop("innerHTML", notes.length
         ? notes.map(note => {
           const lesson = LESSONS.find(item => item.id === note.lessonId);
           return `<p class="rounded-lg bg-slate-50 p-3 leading-relaxed"><b class="block text-slate-700">${escapeHTML(lesson?.title ?? note.b ?? "")}</b><span class="mt-1 block">${escapeHTML(note.x)}</span></p>`;
         }).join("")
-        : escapeHTML(translate("noNotes"));
+        : escapeHTML(translate("noNotes")));
       persistPlayerProgress();
       scheduleProgressSave();
     }
@@ -1056,7 +1132,7 @@
       if (!availableCategories.has(buildingCategory)) {
         buildingCategory = Object.keys(BUILDING_CATEGORIES).find(category => availableCategories.has(category));
       }
-      const categorySelect = getElementById("building-category");
+      const categorySelect = $("#building-category")[0];
       categorySelect.replaceChildren(...Object.entries(BUILDING_CATEGORIES)
         .filter(([category]) => availableCategories.has(category))
         .map(([category, label]) => {
@@ -1066,11 +1142,16 @@
           return option;
         }));
       categorySelect.value = buildingCategory;
-      getElementById("building-selection").textContent = translate("buildingSelection", {
-        building: sel === "erase" ? translate("remove") : BUILDING_DEFINITIONS[sel].name
-      });
+      $("#building-selection").text(translate("buildingSelection", {
+        building: sel === "erase" ? translate("removeBuildings") : BUILDING_DEFINITIONS[sel].name
+      }));
+      const removing = sel === "erase";
+      $("#remove-building-mode").attr("aria-pressed", String(removing));
+      $("#remove-tool-help").text(translate(removing ? "removeToolActiveHelp" : "removeToolHelp"));
+      $("#remove-mode-notice").prop("hidden", !removing);
+      renderMapMode();
 
-      const palette = getElementById("pal");
+      const palette = $("#pal")[0];
       const buttons = definitions.filter(([, building]) => categoryForBuilding(building) === buildingCategory)
         .map(([type, building]) => {
           const button = document.createElement("button");
@@ -1099,12 +1180,23 @@
           button.append(icon, name, detail);
           return button;
         });
-      const remove = document.createElement("button");
-      remove.className = `ui-btn ${sel === "erase" ? "on" : ""}`;
-      remove.dataset.t = "erase";
-      remove.setAttribute("aria-pressed", String(sel === "erase"));
-      remove.textContent = `🧽 ${translate("remove")}`;
-      palette.replaceChildren(...buttons, remove);
+      palette.replaceChildren(...buttons);
+    }
+
+    function selectBuildingTool(type) {
+      if (type === "erase" && sel === "erase") {
+        sel = previousBuilding;
+        buildingCategory = categoryForBuilding(BUILDING_DEFINITIONS[sel]);
+      } else {
+        if (type === "erase") previousBuilding = sel;
+        else previousBuilding = type;
+        sel = type;
+      }
+      trackEvent("building_selected", { type: sel });
+      setStatusMessage(sel === "erase"
+        ? translate("eraseMode")
+        : translate("selectedBuilding", { building: BUILDING_DEFINITIONS[sel].name }));
+      renderInterface();
     }
 
     function openLessonBook(bookIndex) {
@@ -1126,11 +1218,11 @@
 
     function renderLessonContent(bookIndex, scroll = true) {
       const lesson = LESSONS[bookIndex];
-      getElementById("rd-empty").hidden = true;
-      const lessonPanel = getElementById("rd");
+      $("#rd-empty").prop("hidden", true);
+      const lessonPanel = $("#rd")[0];
       lessonPanel.hidden = false;
       lessonPanel.innerHTML = `<div class="mb-2 flex flex-wrap items-center gap-2"><b class="text-sm text-slate-900">${escapeHTML(translate("bookTitle", { number: bookIndex + 1, title: lesson.title }))}</b><span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">${escapeHTML(lesson.subject)}</span></div><ul class="lesson-list text-xs">${lesson.facts.map(fact => `<li>${escapeHTML(fact)}</li>`).join("")}</ul><textarea id="ta" class="note-area mt-3" maxlength="5000" placeholder="${escapeHTML(translate("notePlaceholder"))}"></textarea><div class="mt-2 flex flex-wrap gap-2"><button id="sv" class="secondary-btn">${escapeHTML(translate("saveNote"))}</button><button id="tt" class="primary-btn !px-3 !py-2 !text-xs" ${done[bookIndex] == null ? "" : "disabled"}>${escapeHTML(translate(done[bookIndex] != null ? "testCompleted" : "takeTest"))}</button></div><p class="mt-2 text-[11px] text-slate-400" id="hint">${escapeHTML(translate(done[bookIndex] != null ? "alreadyCompleted" : "noteOptional"))}</p>`;
-      getElementById("ta").value = noteDrafts[lesson.id] || "";
+      $("#ta").val(noteDrafts[lesson.id] || "");
       if (scroll) lessonPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
@@ -1141,16 +1233,19 @@
         currentQuestionStartedAt = Date.now();
         trackEvent("question_viewed", { book_id: tq.b, q_index: tq.i });
       }
-      getElementById("rd").innerHTML = `<div class="mb-3 flex items-center justify-between gap-3"><b class="text-sm text-slate-900">${escapeHTML(lesson.title)}</b><span class="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-500">${escapeHTML(translate("questionProgress", { current: tq.i + 1, total: lesson.questions.length }))}</span></div><p class="mb-3 text-sm font-semibold text-slate-800">${escapeHTML(question.prompt)}</p><div class="grid gap-2" id="ans">${question.options.map((option, optionIndex) => {
-        const answerMarker = tq.lock
-          ? tq.answerResult && option.id === tq.answerResult.correct_option_id
-            ? "✓ "
-            : optionIndex === tq.selectedOptionIndex && tq.answerResult ? "✕ " : ""
-          : "";
-        const selectedClass = tq.lock && tq.answerResult &&
-          option.id === tq.answerResult.correct_option_id ? " on" : "";
-        return `<button class="ui-btn w-full${selectedClass}" data-a="${optionIndex}" ${tq.lock ? "disabled" : ""}>${answerMarker}${escapeHTML(option.text)}</button>`;
-      }).join("")}</div><p id="fb" class="mt-3 text-xs text-slate-600"></p>`;
+      $("#rd").prop(
+        "innerHTML",
+        `<div class="mb-3 flex items-center justify-between gap-3"><b class="text-sm text-slate-900">${escapeHTML(lesson.title)}</b><span class="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-500">${escapeHTML(translate("questionProgress", { current: tq.i + 1, total: lesson.questions.length }))}</span></div><p class="mb-3 text-sm font-semibold text-slate-800">${escapeHTML(question.prompt)}</p><div class="grid gap-2" id="ans">${question.options.map((option, optionIndex) => {
+          const answerMarker = tq.lock
+            ? tq.answerResult && option.id === tq.answerResult.correct_option_id
+              ? "✓ "
+              : optionIndex === tq.selectedOptionIndex && tq.answerResult ? "✕ " : ""
+            : "";
+          const selectedClass = tq.lock && tq.answerResult &&
+            option.id === tq.answerResult.correct_option_id ? " on" : "";
+          return `<button class="ui-btn w-full${selectedClass}" data-a="${optionIndex}" ${tq.lock ? "disabled" : ""}>${answerMarker}${escapeHTML(option.text)}</button>`;
+        }).join("")}</div><p id="fb" class="mt-3 text-xs text-slate-600"></p>`
+      );
       if (tq.lock && tq.answerResult) renderQuizFeedback();
       else if (tq.lock && !tq.answerPending) void restoreQuizAnswerResult();
     }
@@ -1229,7 +1324,10 @@
 
     function renderQuizFeedback() {
       const feedbackKey = tq.answerResult.is_correct ? "mostAccurate" : "notAccurate";
-      getElementById("fb").innerHTML = `<div class="rounded-xl bg-slate-50 p-3"><b>${escapeHTML(translate(feedbackKey))}.</b> ${escapeHTML(tq.answerResult.feedback)}<div class="mt-3"><button class="primary-btn !px-3 !py-2 !text-xs" data-n="1">${escapeHTML(translate(tq.i + 1 < LESSONS[tq.b].questions.length ? "nextQuestion" : "seeResult"))}</button></div></div>`;
+      $("#fb").prop(
+        "innerHTML",
+        `<div class="rounded-xl bg-slate-50 p-3"><b>${escapeHTML(translate(feedbackKey))}.</b> ${escapeHTML(tq.answerResult.feedback)}<div class="mt-3"><button class="primary-btn !px-3 !py-2 !text-xs" data-n="1">${escapeHTML(translate(tq.i + 1 < LESSONS[tq.b].questions.length ? "nextQuestion" : "seeResult"))}</button></div></div>`
+      );
     }
 
     function advanceQuiz() {
@@ -1276,7 +1374,10 @@
       const unlockedText = unlockedBuildings.length
         ? translate("unlockedBuildings", { buildings: unlockedBuildings.map(type => `${BUILDING_DEFINITIONS[type].icon} ${BUILDING_DEFINITIONS[type].name}`).join(", ") })
         : translate(score < 3 ? "needThreePoints" : "noBuildingsUnlocked");
-      getElementById("rd").innerHTML = `<div class="rounded-xl bg-emerald-50 p-4"><b class="text-base text-emerald-900">${escapeHTML(translate("result", { score }))}</b><p class="mt-1 text-xs text-emerald-800">${escapeHTML(translate("energyEarned", { score }))}</p><p class="mt-2 text-xs text-slate-600">${escapeHTML(unlockedText)}</p></div>`;
+      $("#rd").prop(
+        "innerHTML",
+        `<div class="rounded-xl bg-emerald-50 p-4"><b class="text-base text-emerald-900">${escapeHTML(translate("result", { score }))}</b><p class="mt-1 text-xs text-emerald-800">${escapeHTML(translate("energyEarned", { score }))}</p><p class="mt-2 text-xs text-slate-600">${escapeHTML(unlockedText)}</p></div>`
+      );
     }
 
     function handleGameAction(event) {
@@ -1286,14 +1387,9 @@
       if (data.b != null) {
         openLessonBook(Number(data.b));
       } else if (data.t != null) {
-        sel = data.t;
-        trackEvent("building_selected", { type: sel });
-        setStatusMessage(sel === "erase"
-          ? translate("eraseMode")
-          : translate("selectedBuilding", { building: BUILDING_DEFINITIONS[sel].name }));
-        renderInterface();
+        selectBuildingTool(data.t);
       } else if (button.id === "sv") {
-        const value = getElementById("ta")?.value.trim();
+        const value = $("#ta").val().trim();
         if (cur < 0) return;
         if (!value) {
           setStatusMessage(translate("noteMustNotBeEmpty"));
@@ -1301,9 +1397,9 @@
         }
         notes.push({ lessonId: LESSONS[cur].id, x: value });
         delete noteDrafts[LESSONS[cur].id];
-        getElementById("ta").value = "";
+        $("#ta").val("");
         if (done[cur] == null) {
-          getElementById("hint").textContent = translate("noteSaved");
+          $("#hint").text(translate("noteSaved"));
         }
         trackEvent("note_saved", { book_id: cur, char_count: value.length, note_count: notes.length });
         renderInterface();
@@ -1327,21 +1423,35 @@
     }
 
     // ── Century simulation ───────────────────────────────────────────────────
+    let simulationChartPointCount = 0;
+
     function drawSimulationChart(pointCount) {
-      const chart = getElementById("tl"), context = chart.getContext("2d"), foreground = "#475569";
-      const xFor = index => 20 + index * 44, yFor = value => 160 - value * 1.5;
-      context.setTransform(chart.width / 480, 0, 0, chart.height / 180, 0, 0);
-      context.clearRect(0, 0, 480, 180);
-      context.font = "11px ui-sans-serif,system-ui";
+      const chart = $("#tl")[0], context = chart.getContext("2d"), foreground = "#475569";
+      simulationChartPointCount = pointCount;
+      const width = chart.clientWidth;
+      if (!width) return;
+      const height = Math.max(200, Math.min(320, Math.round(width * 0.45)));
+      const pixelRatio = window.devicePixelRatio || 1;
+      chart.width = Math.round(width * pixelRatio);
+      chart.height = Math.round(height * pixelRatio);
+      const left = 32, right = width - 18, top = 18, bottom = height - 28;
+      const xFor = index => left + index * (right - left) / 10;
+      const yFor = value => bottom - value * (bottom - top) / 100;
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      context.clearRect(0, 0, width, height);
+      context.font = "12px ui-sans-serif,system-ui";
       context.fillStyle = foreground;
       context.strokeStyle = "#dbe3ee";
       [0, 50, 100].forEach(value => {
-        context.beginPath(); context.moveTo(20, yFor(value)); context.lineTo(460, yFor(value));
+        context.beginPath(); context.moveTo(left, yFor(value)); context.lineTo(right, yFor(value));
         context.stroke(); context.fillText(value, 2, yFor(value) + 4);
       });
       context.setLineDash([4, 4]); context.strokeStyle = "#2563eb";
-      context.beginPath(); context.moveTo(20, yFor(70)); context.lineTo(460, yFor(70));
-      context.stroke(); context.setLineDash([]); context.fillText(translate("chartGoal"), 410, yFor(70) - 3);
+      context.beginPath(); context.moveTo(left, yFor(70)); context.lineTo(right, yFor(70));
+      context.stroke(); context.setLineDash([]);
+      context.textAlign = "right";
+      context.fillText(translate("chartGoal"), right, yFor(70) - 3);
+      context.textAlign = "start";
       [["wb", "#14b8a6"], ["we", "#f59e0b"], ["ha", "#ec4899"], ["R", foreground]].forEach(([key, color]) => {
         context.strokeStyle = color; context.lineWidth = key === "R" ? 3 : 2;
         context.setLineDash(key === "R" ? [6, 3] : []); context.beginPath();
@@ -1351,7 +1461,19 @@
         context.stroke();
       });
       context.setLineDash([]); context.lineWidth = 1;
-      for (let decade = 1; decade <= 10; decade++) context.fillText(decade * 10, xFor(decade) - 6, 176);
+      context.textAlign = "center";
+      for (let decade = 1; decade <= 10; decade++) context.fillText(decade * 10, xFor(decade), height - 7);
+      context.textAlign = "start";
+    }
+
+    function setSimulationStatus(message) {
+      $("#simulation-status, #simulation-dialog-status").text(message);
+    }
+
+    function openSimulationResults() {
+      const dialog = $("#simulation-dialog")[0];
+      if (!dialog.open) dialog.showModal();
+      if (!$("#sm").prop("hidden")) drawSimulationChart(simulationChartPointCount);
     }
 
     function getSimulationEventDescription(state) {
@@ -1375,7 +1497,7 @@
     }
 
     function renderSimulationLog(pointCount = TL.length) {
-      getElementById("log").innerHTML = simulationLogMarkup(TL.slice(0, pointCount));
+      $("#log").prop("innerHTML", simulationLogMarkup(TL.slice(0, pointCount)));
     }
 
     function metricMarkup(state) {
@@ -1394,8 +1516,11 @@
       const failedText = didCollapse ? translate("failedFirst", { index: translate(last.w[0]) }) : "";
       const adviceKey = { wellbeing: "adviceWellbeing", wealth: "adviceWealth", happiness: "adviceHappiness" }[last.w[0]];
       const fixText = simulationSummary.outcome !== "flourishing" ? translate("fix", { advice: translate(adviceKey) }) : "";
-      getElementById("rs").innerHTML = `<p><b class="text-base text-slate-900">${escapeHTML(headline)}</b> ${escapeHTML(failedText)} ${escapeHTML(fixText)}</p><p class="mt-2 text-xs text-slate-500">${escapeHTML(translate("simulationAdvice"))}</p><p class="mt-2 text-xs font-bold">${escapeHTML(translate("finalScore", { score: simulationSummary.score }))}</p>`;
-      getElementById("final-metrics").innerHTML = metricMarkup(last);
+      $("#rs").prop(
+        "innerHTML",
+        `<p><b class="text-base text-slate-900">${escapeHTML(headline)}</b> ${escapeHTML(failedText)} ${escapeHTML(fixText)}</p><p class="mt-2 text-xs text-slate-500">${escapeHTML(translate("simulationAdvice"))}</p><p class="mt-2 text-xs font-bold">${escapeHTML(translate("finalScore", { score: simulationSummary.score }))}</p>`
+      );
+      $("#final-metrics").prop("innerHTML", metricMarkup(last));
     }
 
     async function historyJSON(url) {
@@ -1417,18 +1542,18 @@
     }
 
     async function loadHistory(page = 1) {
-      const dialog = getElementById("history-dialog"), requestId = ++historyRequest;
-      getElementById("history-status").textContent = translate("historyLoading");
-      getElementById("history-list").replaceChildren();
-      getElementById("history-detail").hidden = true;
-      getElementById("history-pagination").hidden = true;
+      const dialog = $("#history-dialog")[0], requestId = ++historyRequest;
+      $("#history-status").text(translate("historyLoading"));
+      $("#history-list")[0].replaceChildren();
+      $("#history-detail").prop("hidden", true);
+      $("#history-pagination").prop("hidden", true);
       try {
         const result = await historyJSON(`/api/simulation/runs?page=${page}`);
         if (!dialog.open || requestId !== historyRequest) return;
         historyPage = result.page;
         historyPages = Math.max(1, Math.ceil(result.total / result.page_size));
-        getElementById("history-status").textContent = result.total ? "" : translate("historyEmpty");
-        const list = getElementById("history-list");
+        $("#history-status").text(result.total ? "" : translate("historyEmpty"));
+        const list = $("#history-list")[0];
         result.items.forEach(item => {
           const button = document.createElement("button");
           button.type = "button";
@@ -1441,36 +1566,39 @@
           list.append(button);
         });
         if (result.total) {
-          getElementById("history-pagination").hidden = false;
-          getElementById("history-page").textContent = translate("lessonPage", { page: historyPage, total: historyPages });
-          getElementById("history-prev").disabled = historyPage <= 1;
-          getElementById("history-next").disabled = historyPage >= historyPages;
+          $("#history-pagination").prop("hidden", false);
+          $("#history-page").text(translate("lessonPage", { page: historyPage, total: historyPages }));
+          $("#history-prev").prop("disabled", historyPage <= 1);
+          $("#history-next").prop("disabled", historyPage >= historyPages);
         }
       } catch (error) {
         if (!dialog.open || requestId !== historyRequest) return;
         console.error("History loading failed:", error);
-        getElementById("history-status").textContent = translate("historyError", { error: error.message });
+        $("#history-status").text(translate("historyError", { error: error.message }));
       }
     }
 
     async function loadHistoryDetail(id) {
-      const dialog = getElementById("history-dialog"), requestId = ++historyRequest;
-      getElementById("history-detail").hidden = true;
-      getElementById("history-status").textContent = translate("historyLoading");
+      const dialog = $("#history-dialog")[0], requestId = ++historyRequest;
+      $("#history-detail").prop("hidden", true);
+      $("#history-status").text(translate("historyLoading"));
       try {
         const result = await historyJSON(`/api/simulation/runs/${encodeURIComponent(id)}`);
         if (!dialog.open || requestId !== historyRequest) return;
         const last = result.timeline[result.timeline.length - 1];
         const heading = `${historyDate(result.created_at)} · ${historyOutcome(result.summary.outcome)}`;
         const metadata = `${translate("historyScore", { score: result.summary.score })} · ${translate("historyYear", { year: last.yr })} · ${translate("historyRule", { id: result.rule_id, version: result.rule_version })}`;
-        getElementById("history-detail-content").innerHTML = `<p class="mt-2 text-sm"><b>${escapeHTML(heading)}</b><br>${escapeHTML(metadata)}</p><div class="simulation-metrics">${metricMarkup(last)}</div><div class="history-detail-log">${simulationLogMarkup(result.timeline)}</div>`;
-        getElementById("history-status").textContent = translate("historyLoaded");
-        getElementById("history-detail").hidden = false;
-        getElementById("history-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        $("#history-detail-content").prop(
+          "innerHTML",
+          `<p class="mt-2 text-sm"><b>${escapeHTML(heading)}</b><br>${escapeHTML(metadata)}</p><div class="simulation-metrics">${metricMarkup(last)}</div><div class="history-detail-log">${simulationLogMarkup(result.timeline)}</div>`
+        );
+        $("#history-status").text(translate("historyLoaded"));
+        $("#history-detail").prop("hidden", false);
+        $("#history-detail")[0].scrollIntoView({ behavior: "smooth", block: "nearest" });
       } catch (error) {
         if (!dialog.open || requestId !== historyRequest) return;
         console.error("History detail loading failed:", error);
-        getElementById("history-status").textContent = translate("historyDetailError", { error: error.message });
+        $("#history-status").text(translate("historyDetailError", { error: error.message }));
       }
     }
 
@@ -1478,16 +1606,15 @@
       if (run) return;
       if (!countResidences()) {
         trackEvent("simulation_blocked", { reason: "no_homes" });
-        getElementById("simulation-status").textContent = translate("simulationBlocked");
+        setSimulationStatus(translate("simulationBlocked"));
         return setStatusMessage(translate("simulationBlocked"));
       }
       run = true;
       lockAccountActions(true);
-      getElementById("language-select").disabled = true;
-      getElementById("building-category").disabled = true;
-      getElementById("history-open").disabled = true;
-      getElementById("fin").disabled = true;
-      getElementById("simulation-status").textContent = translate("simulationRunning");
+      $("#language-select, #building-category, #history-open, #fin").prop("disabled", true);
+      setSimulationStatus(translate("simulationRunning"));
+      $("#sm").prop("hidden", true);
+      openSimulationResults();
       try {
         const input = cityInput();
         const result = await postCity("/api/simulation/run", input);
@@ -1506,24 +1633,20 @@
         scheduleProgressSave();
       } catch (error) {
         console.error("Simulation failed:", error);
-        getElementById("simulation-status").textContent = translate("simulationError", { error: error.message });
+        setSimulationStatus(translate("simulationError", { error: error.message }));
+        $("#sm").prop("hidden", !hasCompletedSimulation);
         run = false;
         lockAccountActions(false);
-        getElementById("language-select").disabled = false;
-        getElementById("building-category").disabled = false;
-        getElementById("history-open").disabled = false;
-        getElementById("fin").disabled = false;
+        $("#language-select, #building-category, #history-open, #fin").prop("disabled", false);
         return;
       }
       document.body.classList.add("run");
-      getElementById("sm").hidden = false;
-      getElementById("ttl").textContent = translate("cityOverCentury");
-      getElementById("log").innerHTML = "";
-      getElementById("rs").innerHTML = "";
-      getElementById("final-metrics").innerHTML = "";
+      $("#sm").prop("hidden", false);
+      $("#simulation-results-open").prop("hidden", false);
+      $("#ttl").text(translate("cityOverCentury"));
+      $("#log, #rs, #final-metrics").prop("innerHTML", "");
       stress = 0; collapsed = 0;
       drawSimulationChart(0);
-      getElementById("sm").scrollIntoView({ behavior: "smooth", block: "start" });
       let pointCount = 0;
       const interval = setInterval(() => {
         const state = TL[pointCount++];
@@ -1541,7 +1664,7 @@
           resilience: state.R
         });
         renderSimulationLog(pointCount);
-        getElementById("simulation-status").textContent = translate("currentYear", { year: state.yr });
+        setSimulationStatus(translate("currentYear", { year: state.yr }));
         if (pointCount >= TL.length) { clearInterval(interval); completeCitySimulation(); }
       }, 750);
     }
@@ -1551,11 +1674,8 @@
       run = false;
       lockAccountActions(false);
       document.body.classList.remove("run");
-      getElementById("fin").disabled = false;
-      getElementById("language-select").disabled = false;
-      getElementById("building-category").disabled = false;
-      getElementById("history-open").disabled = false;
-      getElementById("simulation-status").textContent = translate("simulationSaved");
+      $("#language-select, #building-category, #history-open, #fin").prop("disabled", false);
+      setSimulationStatus(translate("simulationSaved"));
       renderSimulationLog();
       renderSimulationSummary();
       const { score, outcome } = simulationSummary;
@@ -1578,7 +1698,7 @@
       scheduleProgressSave();
       refreshProfile().catch(error => {
         console.error("Profile refresh failed:", error);
-        getElementById("account-status").textContent = translate("accountFailed", { error: error.message });
+        $("#account-status").text(translate("accountFailed", { error: error.message }));
       });
     }
 
@@ -1643,11 +1763,11 @@
           }
         }
         renderCityScene();
-        getElementById("cl").hidden = cons;
+        $("#cl").prop("hidden", cons);
         $("#cx").on("change", event => {
           if (!$(event.currentTarget).prop("checked")) return;
           cons = true;
-          getElementById("cl").hidden = true;
+          $("#cl").prop("hidden", true);
           flushAnalyticsQueue();
           persistPlayerProgress();
         });
@@ -1691,12 +1811,14 @@
 
     function renderAccount() {
       if (!currentLocale() || !profileState) return;
-      getElementById("who").textContent = profileState.authenticated
-        ? profileState.name || translate("player") : translate("guestName");
-      getElementById("account-kind").textContent = translate(profileState.authenticated ? "accountSignedInHint" : "accountGuestHint");
-      getElementById("account-guest-actions").hidden = profileState.authenticated;
-      getElementById("account-user-actions").hidden = !profileState.authenticated;
-      if (getElementById("account-dialog").open && accountMode === "profile") renderProfileDetails();
+      $("#who").text(profileState.authenticated
+        ? profileState.name || translate("player") : translate("guestName"));
+      $("#account-kind").text(
+        translate(profileState.authenticated ? "accountSignedInHint" : "accountGuestHint")
+      );
+      $("#account-guest-actions").prop("hidden", profileState.authenticated);
+      $("#account-user-actions").prop("hidden", !profileState.authenticated);
+      if ($("#account-dialog").prop("open") && accountMode === "profile") renderProfileDetails();
     }
 
     function renderProfileDetails() {
@@ -1710,7 +1832,7 @@
         ["profileCreated", profileState.created_at ? historyDate(profileState.created_at) : null],
         ["profileRuns", profileState.run_count], ["profileBest", profileState.best_score]
       ];
-      const details = getElementById("profile-details");
+      const details = $("#profile-details")[0];
       details.replaceChildren();
       fields.forEach(([key, value]) => {
         const term = document.createElement("dt"), description = document.createElement("dd");
@@ -1718,18 +1840,18 @@
         description.textContent = value == null || value === "" ? translate("profileNone") : String(value);
         details.append(term, description);
       });
-      getElementById("link-google").hidden = !profileState.local_linked || profileState.google_linked;
-      getElementById("link-local").hidden = !profileState.google_linked || profileState.local_linked;
+      $("#link-google").prop("hidden", !profileState.local_linked || profileState.google_linked);
+      $("#link-local").prop("hidden", !profileState.google_linked || profileState.local_linked);
     }
 
     async function loadProfileArchives() {
       const owner = profileState.id;
-      const section = getElementById("profile-archives"), list = getElementById("profile-archive-list");
-      section.hidden = true;
+      const $section = $("#profile-archives"), list = $("#profile-archive-list")[0];
+      $section.prop("hidden", true);
       list.replaceChildren();
       try {
         const result = await accountRequest("/api/game-state/archives");
-        if (profileState.id !== owner || accountMode !== "profile" || !getElementById("account-dialog").open) return;
+        if (profileState.id !== owner || accountMode !== "profile" || !$("#account-dialog").prop("open")) return;
         if (!result.items.length) return;
         result.items.forEach(item => {
           const button = document.createElement("button");
@@ -1739,22 +1861,22 @@
           button.addEventListener("click", () => downloadState(item.state, `eudapolis-archive-${item.id}.json`));
           list.append(button);
         });
-        section.hidden = false;
+        $section.prop("hidden", false);
       } catch (error) {
-        if (profileState.id !== owner || accountMode !== "profile" || !getElementById("account-dialog").open) return;
-        getElementById("account-dialog-status").textContent = translate("archiveError", { error: error.message });
+        if (profileState.id !== owner || accountMode !== "profile" || !$("#account-dialog").prop("open")) return;
+        $("#account-dialog-status").text(translate("archiveError", { error: error.message }));
         console.error("Could not load archived progress:", error);
       }
     }
 
     async function refreshLeaderboard(page = 1) {
       if (!currentLocale() || !profileState) return;
-      const board = getElementById("lb"), total = getElementById("leaderboard-total");
+      const board = $("#lb")[0], total = $("#leaderboard-total")[0];
       const requestId = ++leaderboardRequest;
       board.replaceChildren();
       total.textContent = "";
-      getElementById("leaderboard-refresh").hidden = !profileState.authenticated;
-      getElementById("leaderboard-pagination").hidden = true;
+      $("#leaderboard-refresh").prop("hidden", !profileState.authenticated);
+      $("#leaderboard-pagination").prop("hidden", true);
       if (!profileState.authenticated) {
         board.textContent = translate("signInToLeaderboard");
         return;
@@ -1789,10 +1911,12 @@
         });
         leaderboardPage = response.page;
         leaderboardPages = Math.max(1, Math.ceil(response.total_ranked / response.page_size));
-        getElementById("leaderboard-pagination").hidden = false;
-        getElementById("leaderboard-page").textContent = translate("lessonPage", { page: leaderboardPage, total: leaderboardPages });
-        getElementById("leaderboard-prev").disabled = leaderboardPage <= 1;
-        getElementById("leaderboard-next").disabled = leaderboardPage >= leaderboardPages;
+        $("#leaderboard-pagination").prop("hidden", false);
+        $("#leaderboard-page").text(
+          translate("lessonPage", { page: leaderboardPage, total: leaderboardPages })
+        );
+        $("#leaderboard-prev").prop("disabled", leaderboardPage <= 1);
+        $("#leaderboard-next").prop("disabled", leaderboardPage >= leaderboardPages);
       } catch (error) {
         if (requestId !== leaderboardRequest) return;
         console.error("Leaderboard loading failed:", error);
@@ -1808,60 +1932,60 @@
     }
 
     function lockAccountActions(locked) {
-      ["account-google", "account-login", "account-register", "account-profile", "account-logout"].forEach(id => {
-        getElementById(id).disabled = locked;
-      });
+      $("#account-google, #account-login, #account-register, #account-profile, #account-logout")
+        .prop("disabled", locked);
     }
 
     function showAccount(mode) {
       if (run || !progressReady) return;
       if (accountMode !== mode) {
-        getElementById("local-password").value = "";
-        getElementById("local-confirm").value = "";
+        $("#local-password, #local-confirm").val("");
       }
       accountMode = mode;
       googleIntent = mode === "linkGoogle" ? "link" : "login";
       const local = ["login", "register", "linkLocal"].includes(mode);
       const linking = mode === "linkGoogle" || mode === "linkLocal";
       const switching = ["login", "register", "google"].includes(mode);
-      getElementById("account-mode-switch").hidden = !switching;
+      $("#account-mode-switch").prop("hidden", !switching);
       [["modal-login", "login"], ["modal-register", "register"], ["modal-google", "google"]].forEach(([id, target]) => {
-        const button = getElementById(id);
-        button.classList.toggle("active", mode === target);
-        button.setAttribute("aria-pressed", String(mode === target));
+        $("#" + $.escapeSelector(id))
+          .toggleClass("active", mode === target)
+          .attr("aria-pressed", String(mode === target));
       });
-      getElementById("account-back-profile").hidden = !linking;
-      getElementById("account-dialog-title").textContent = translate(
+      $("#account-back-profile").prop("hidden", !linking);
+      $("#account-dialog-title").text(translate(
         mode === "register" ? "localRegister" : mode === "login" ? "localLogin" :
           mode === "linkGoogle" ? "linkGoogle" : mode === "linkLocal" ? "linkLocal" :
             mode === "google" ? "signInGoogle" : "profileDetails"
+      ));
+      $("#profile-details").prop("hidden", mode !== "profile");
+      $("#profile-archives").prop("hidden", true);
+      $("#profile-links").prop("hidden", mode !== "profile" || !profileState.authenticated);
+      $("#profile-preferences").prop("hidden", mode !== "profile");
+      $("#local-form").prop("hidden", !local);
+      $("#local-name-label").prop("hidden", mode !== "register");
+      $("#local-name").prop("hidden", mode !== "register");
+      $("#local-name").prop("required", mode === "register");
+      $("#local-password").prop("autocomplete", mode === "register" ? "new-password" : "current-password");
+      $("#local-confirm-label").prop("hidden", mode !== "register");
+      $("#local-confirm").prop("hidden", mode !== "register");
+      $("#local-confirm").prop("required", mode === "register");
+      $("#password-hint").prop("hidden", mode !== "register");
+      $("#account-switch-note").prop("hidden", mode !== "login" && mode !== "google");
+      $("#local-submit").text(
+        translate(mode === "register" ? "localRegister" : mode === "linkLocal" ? "linkLocal" : "localLogin")
       );
-      getElementById("profile-details").hidden = mode !== "profile";
-      getElementById("profile-archives").hidden = true;
-      getElementById("profile-links").hidden = mode !== "profile" || !profileState.authenticated;
-      getElementById("profile-preferences").hidden = mode !== "profile";
-      getElementById("local-form").hidden = !local;
-      getElementById("local-name-label").hidden = mode !== "register";
-      getElementById("local-name").hidden = mode !== "register";
-      getElementById("local-name").required = mode === "register";
-      getElementById("local-password").autocomplete = mode === "register" ? "new-password" : "current-password";
-      getElementById("local-confirm-label").hidden = mode !== "register";
-      getElementById("local-confirm").hidden = mode !== "register";
-      getElementById("local-confirm").required = mode === "register";
-      getElementById("password-hint").hidden = mode !== "register";
-      getElementById("account-switch-note").hidden = mode !== "login" && mode !== "google";
-      getElementById("local-submit").textContent = translate(mode === "register" ? "localRegister" : mode === "linkLocal" ? "linkLocal" : "localLogin");
-      getElementById("google-shell").hidden = !["google", "linkGoogle"].includes(mode);
-      getElementById("link-warning").hidden = !linking;
-      getElementById("link-confirm-label").hidden = !linking;
-      getElementById("link-confirm").checked = false;
-      getElementById("account-dialog-status").textContent = "";
+      $("#google-shell").prop("hidden", !["google", "linkGoogle"].includes(mode));
+      $("#link-warning").prop("hidden", !linking);
+      $("#link-confirm-label").prop("hidden", !linking);
+      $("#link-confirm").prop("checked", false);
+      $("#account-dialog-status").text("");
       if (mode === "profile") renderProfileDetails();
-      const dialog = getElementById("account-dialog");
+      const dialog = $("#account-dialog")[0];
       if (!dialog.open) dialog.showModal();
       if (mode === "profile") void loadProfileArchives();
       if ((mode === "google" || mode === "linkGoogle") && !initializeGoogleOneTap()) {
-        getElementById("google-auth-status").textContent = translate("googleNotConfigured");
+        $("#google-auth-status").text(translate("googleNotConfigured"));
       }
     }
 
@@ -1869,78 +1993,77 @@
       event.preventDefault();
       if (run) return;
       const mode = accountMode;
-      if (mode === "register" && getElementById("local-password").value !== getElementById("local-confirm").value) {
-        getElementById("account-dialog-status").textContent = translate("passwordMismatch");
+      if (mode === "register" && $("#local-password").val() !== $("#local-confirm").val()) {
+        $("#account-dialog-status").text(translate("passwordMismatch"));
         return;
       }
-      if (mode === "linkLocal" && !getElementById("link-confirm").checked) {
-        getElementById("account-dialog-status").textContent = translate("accountConfirmLink");
+      if (mode === "linkLocal" && !$("#link-confirm").prop("checked")) {
+        $("#account-dialog-status").text(translate("accountConfirmLink"));
         return;
       }
-      const button = getElementById("local-submit");
-      button.disabled = true;
-      getElementById("account-dialog-status").textContent = translate("accountLoading");
+      const $button = $("#local-submit");
+      $button.prop("disabled", true);
+      $("#account-dialog-status").text(translate("accountLoading"));
       try {
-        const data = { email: getElementById("local-email").value, password: getElementById("local-password").value };
-        if (mode === "register") data.name = getElementById("local-name").value;
+        const data = { email: $("#local-email").val(), password: $("#local-password").val() };
+        if (mode === "register") data.name = $("#local-name").val();
         if (mode === "linkLocal") data.confirmMerge = true;
         await accountPost(mode === "register" ? "/api/auth/register" : mode === "linkLocal" ? "/api/auth/link/local" : "/api/auth/login", data);
-        getElementById("local-password").value = "";
-        getElementById("local-confirm").value = "";
+        $("#local-password, #local-confirm").val("");
         await refreshProfile({ reloadProgress: true });
-        if (getElementById("account-dialog").open && accountMode === mode) {
+        if ($("#account-dialog").prop("open") && accountMode === mode) {
           showAccount("profile");
-          getElementById("account-dialog-status").textContent = translate("accountSuccess");
+          $("#account-dialog-status").text(translate("accountSuccess"));
         } else {
-          getElementById("account-status").textContent = translate("accountSuccess");
+          $("#account-status").text(translate("accountSuccess"));
         }
       } catch (error) {
-        const status = getElementById("account-dialog").open && accountMode === mode
-          ? getElementById("account-dialog-status") : getElementById("account-status");
-        status.textContent = accountError(error, mode);
+        const $status = $("#account-dialog").prop("open") && accountMode === mode
+          ? $("#account-dialog-status") : $("#account-status");
+        $status.text(accountError(error, mode));
       } finally {
-        button.disabled = false;
+        $button.prop("disabled", false);
       }
     }
 
     // ── Google One Tap and Sign in with Google fallback ───────────────────────
     async function handleGoogleCredential(credentialResponse) {
-      if (googleBusy || !getElementById("account-dialog").open ||
+      if (googleBusy || !$("#account-dialog").prop("open") ||
           !["google", "linkGoogle"].includes(accountMode)) return;
       const credential = credentialResponse?.credential;
       if (!credential) {
-        getElementById("google-auth-status").textContent = translate("googleCredentialMissing");
+        $("#google-auth-status").text(translate("googleCredentialMissing"));
         return;
       }
-      if (googleIntent === "link" && !getElementById("link-confirm").checked) {
-        getElementById("google-auth-status").textContent = translate("accountConfirmLink");
+      if (googleIntent === "link" && !$("#link-confirm").prop("checked")) {
+        $("#google-auth-status").text(translate("accountConfirmLink"));
         return;
       }
       const endpoint = GOOGLE_CONFIG.googleAuthEndpoint;
       if (!endpoint) {
-        getElementById("google-auth-status").textContent = translate("googleEndpointMissing");
+        $("#google-auth-status").text(translate("googleEndpointMissing"));
         console.warn("Google credential received but no server verification endpoint is configured. The credential was not stored or logged.");
         return;
       }
-      getElementById("google-auth-status").textContent = translate("verifyingGoogle");
+      $("#google-auth-status").text(translate("verifyingGoogle"));
       googleBusy = true;
       const intent = googleIntent, mode = accountMode;
       try {
         await accountPost(intent === "link" ? "/api/auth/link/google" : endpoint,
           { credential, ...(intent === "link" ? { confirmMerge: true } : {}) });
         await refreshProfile({ reloadProgress: true });
-        if (getElementById("account-dialog").open && accountMode === mode) {
+        if ($("#account-dialog").prop("open") && accountMode === mode) {
           showAccount("profile");
-          getElementById("account-dialog-status").textContent = translate("accountSuccess");
+          $("#account-dialog-status").text(translate("accountSuccess"));
         } else {
-          getElementById("account-status").textContent = translate("accountSuccess");
+          $("#account-status").text(translate("accountSuccess"));
         }
         trackEvent("google_login_succeeded", { provider: "google" });
       } catch (error) {
         console.error("Google sign-in failed:", error);
-        const status = getElementById("account-dialog").open && accountMode === mode
-          ? getElementById("google-auth-status") : getElementById("account-status");
-        status.textContent = accountError(error, intent === "link" ? "linkGoogle" : "google");
+        const $status = $("#account-dialog").prop("open") && accountMode === mode
+          ? $("#google-auth-status") : $("#account-status");
+        $status.text(accountError(error, intent === "link" ? "linkGoogle" : "google"));
       } finally {
         googleBusy = false;
       }
@@ -1952,7 +2075,7 @@
       if (!window.google?.accounts?.id) return false;
       const clientId = GOOGLE_CONFIG.googleClientId;
       if (!clientId || clientId.startsWith("YOUR_GOOGLE_CLIENT_ID")) {
-        getElementById("google-auth-status").textContent = translate("googleNeedsConfig");
+        $("#google-auth-status").text(translate("googleNeedsConfig"));
         return false;
       }
       googleIdentityInitialized = true;
@@ -1963,11 +2086,11 @@
         cancel_on_tap_outside: true,
         context: "signin"
       });
-      window.google.accounts.id.renderButton(getElementById("google-signin-button"), {
+      window.google.accounts.id.renderButton($("#google-signin-button")[0], {
         type: "standard", theme: "outline", size: "large", shape: "rectangular",
         text: "signin_with", width: Math.min(320, Math.max(220, window.innerWidth - 72))
       });
-      getElementById("google-auth-status").textContent = translate("googleReady");
+      $("#google-auth-status").text(translate("googleReady"));
       return true;
     }
 
@@ -2000,38 +2123,37 @@
         $("#link-google").on("click", () => showAccount("linkGoogle"));
         $("#link-local").on("click", () => showAccount("linkLocal"));
         $("#local-form").on("submit", submitLocalAccount);
-        $("#account-close").on("click", () => getElementById("account-dialog").close());
-        $("#error-close").on("click", () => getElementById("error-dialog").close());
+        $("#account-close").on("click", () => $("#account-dialog")[0].close());
+        $("#error-close").on("click", () => $("#error-dialog")[0].close());
         $("#error-retry").on("click", () => window.location.reload());
         $("#account-dialog").on("keydown", event => {
           if (event.key === "Escape") {
             event.preventDefault();
-            getElementById("account-dialog").close();
+            $("#account-dialog")[0].close();
           }
         });
         $("#account-dialog").on("close", () => {
-          getElementById("local-password").value = "";
-          getElementById("local-confirm").value = "";
+          $("#local-password, #local-confirm").val("");
           googleIntent = "login";
         });
         $("#account-logout").on("click", async () => {
           if (run) return;
-          getElementById("account-logout").disabled = true;
-          getElementById("account-status").textContent = translate("accountLoading");
+          $("#account-logout").prop("disabled", true);
+          $("#account-status").text(translate("accountLoading"));
           try {
             await accountPost("/api/auth/logout");
             await refreshProfile({ reloadProgress: true });
-            getElementById("account-status").textContent = translate("accountSuccess");
+            $("#account-status").text(translate("accountSuccess"));
           } catch (error) {
-            getElementById("account-status").textContent = accountError(error, "logout");
+            $("#account-status").text(accountError(error, "logout"));
           } finally {
-            getElementById("account-logout").disabled = false;
+            $("#account-logout").prop("disabled", false);
           }
         });
         $("#google-login-prompt").on("click", () => {
           if (!currentLocale()) return;
           if (!initializeGoogleOneTap()) {
-            getElementById("google-auth-status").textContent = translate("googleNotConfigured");
+            $("#google-auth-status").text(translate("googleNotConfigured"));
             return;
           }
           window.google.accounts.id.prompt();
@@ -2043,19 +2165,33 @@
 
         this.$languageSelect.on("change", () => this.handleLanguageChange());
         $("#history-open").on("click", () => {
-          getElementById("history-dialog").showModal();
+          $("#history-dialog")[0].showModal();
           loadHistory(1);
         });
-        $("#history-close").on("click", () => getElementById("history-dialog").close());
+        $("#history-close").on("click", () => $("#history-dialog")[0].close());
         $("#history-dialog").on("keydown", event => {
           if (event.key === "Escape") {
             event.preventDefault();
-            getElementById("history-dialog").close();
+            $("#history-dialog")[0].close();
           }
         });
         $("#history-dialog").on("close", () => { historyRequest += 1; });
         $("#history-prev").on("click", () => loadHistory(Math.max(1, historyPage - 1)));
         $("#history-next").on("click", () => loadHistory(Math.min(historyPages, historyPage + 1)));
+        $("#game-rules-open").on("click", () => {
+          $("#game-rules-dialog")[0].showModal();
+          void loadGameRules();
+        });
+        $("#game-rules-close").on("click", () => $("#game-rules-dialog")[0].close());
+        $("#game-rules-dialog").on("close", () => { gameRulesRequest += 1; });
+        $("#game-rules-retry").on("click", () => { void loadGameRules(); });
+        $("#simulation-results-open").on("click", openSimulationResults);
+        $("#simulation-close").on("click", () => $("#simulation-dialog")[0].close());
+        $(window).on("resize", () => {
+          if ($("#simulation-dialog").prop("open") && !$("#sm").prop("hidden")) {
+            drawSimulationChart(simulationChartPointCount);
+          }
+        });
         $("#building-category").on("change", event => {
           buildingCategory = event.currentTarget.value;
           renderBuildingMenu();
@@ -2164,15 +2300,15 @@
           await loadGameProgress();
           progressReady = false;
           this.$languageSelect.prop("disabled", false);
-          getElementById("history-open").disabled = false;
+          $("#history-open").prop("disabled", false);
           setStatusMessage(translate("chooseBuilding"));
         } catch (error) {
           console.error("Game content initialization failed:", error);
           this.$languageSelect.prop("disabled", !currentLocale());
           progressStatus("progressRestoreFailed", { error: error.message });
-          getElementById("msg").textContent = currentLocale()
+          $("#msg").text(currentLocale()
             ? translate("contentLoadFailed", { error: error.message })
-            : `Game content could not be loaded: ${error.message}`;
+            : `Game content could not be loaded: ${error.message}`);
           showErrorDialog(error.message || "Game content could not be loaded.");
           return;
         }
@@ -2181,7 +2317,7 @@
           initializePlayCanvasScene();
         } catch (error) {
           console.error("PlayCanvas could not initialize:", error);
-          getElementById("msg").textContent = translate("rendererFailed");
+          $("#msg").text(translate("rendererFailed"));
         }
         try {
           await restoreLastRun();

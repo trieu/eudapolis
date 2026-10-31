@@ -1,0 +1,108 @@
+# EUDAPOLIS — PLAYER GUIDE
+
+## Game Objective
+
+In Eudapolis, you will learn how to plan and build a city, then test whether it can grow and survive unexpected challenges over the course of 100 years.
+
+This is a city-building simulation game, not a real-world urban forecasting tool. Results depend on your buildings, their placement, and the simulation data being used. The strategies in this guide are suggestions to help you get started, not guaranteed paths to victory.
+
+## 1. Learn and Earn Energy
+
+Energy is the resource you need to construct buildings and develop your city.
+
+- Every new city starts with **6 building energy**. The energy indicator shows how much you have left.
+- Open the **Learning Library** and choose a difficulty level and lesson. Read the lesson, then complete its quiz. Taking notes is optional.
+- Each lesson has **one quiz attempt**. Your score, from 0 to 6, is added directly to your available energy.
+- Scoring **at least 3 points** unlocks buildings associated with that lesson, if any. Higher mastery scores may also improve the effectiveness of related buildings.
+
+**Example:** A score of 4 earns you 4 energy. Any buildings linked to that lesson will also become available, provided the unlock conditions are met.
+
+Read each question carefully before answering. Once you complete a lesson quiz, you cannot retake it.
+
+## 2. Build Your City
+
+Once you have enough energy and have unlocked buildings, you can start developing your city.
+
+- Open the **Build** menu, choose a building category, and select the building you want. Then click or tap an empty tile on the map. The building's energy cost will be deducted immediately.
+- **Bridges can only be placed on river tiles.** All other buildings must be placed on land. Each tile can hold only one building.
+- Your city must have at least **one residential building** before you can run a simulation. Houses, apartments, and other residential buildings may have different population capacities.
+- Use the map controls to pan, rotate, zoom in, or zoom out.
+- To remove a building, select **Remove Building** and click or tap the building you want to demolish. You will receive a refund of half its original energy cost, rounded down. Select Remove Building again or choose another building to exit removal mode.
+
+**Example:** Removing a building that originally cost 3 energy gives you 1 energy back.
+
+Always check the displayed building costs and unlock requirements before construction.
+
+## 3. Understand Your City's Indicators
+
+Your city is evaluated across three main dimensions: **Health, Wealth, and Happiness**.
+
+These indicators are influenced by building types, their placement, and your lesson mastery. As your population grows, demand for jobs and public services grows as well.
+
+Here are some examples of how buildings affect your city:
+
+- **Parks and Markets:** Placing them near residential areas can improve access to local amenities.
+- **Factories:** Create jobs and support the economy, but may also increase pollution around nearby residential areas.
+- **Clinics and Schools:** Provide essential public services, but each building has a limited service capacity.
+- **Bridges:** Connect areas on opposite sides of a river and help prevent isolation penalties when your city develops on both banks.
+
+You can also use the map legend to identify rivers and areas affected by different buildings.
+
+**Keep all three indicators in balance.** Focusing on just one can create problems elsewhere. For example, adding more housing may increase your population, but if schools, clinics, and other services cannot keep up, residents' quality of life may suffer.
+
+## 4. Run the Simulation and Review Results
+
+Once your city has at least one residential building, select **Complete City** to start the simulation.
+
+You will see how your city changes over each decade, which events occur, which indicator is performing worst, and how well your city withstands challenges.
+
+Some situations you may encounter include:
+
+- An economic recession may reduce your city's wealth.
+- Clinics and parks may help reduce damage caused by flooding.
+- Low happiness may make social unrest more damaging to your city.
+
+The timing and severity of these events depend on the simulation rules and datasets currently in use.
+
+### Resilience and Victory Conditions
+
+Your city's **Resilience** changes over time. It is influenced by your weakest indicator and penalties caused by simulation events.
+
+If Resilience drops to **0**, your city collapses and the simulation run ends.
+
+To achieve a **Prosperous** result, your city must meet all four conditions at the end of the simulation:
+
+- Health must be at least **70**.
+- Wealth must be at least **70**.
+- Happiness must be at least **70**.
+- Final Resilience must be at least **70**.
+
+If your city survives until the end but fails to meet all four conditions, it will be classified as **Fragile**.
+
+Your final score combines the average of your three main indicators, your final resilience, and your average lesson mastery. An early city collapse will reduce your score.
+
+After a simulation is complete, select **View Results** or **View History** to review your completed runs.
+
+## 5. Strategies Worth Trying
+
+There is no single perfect way to build a city. Experiment with different layouts, observe the results, and adjust your strategy as you play.
+
+1. **Start with the basics.** Build one house first, then complete lessons to earn more energy and unlock additional buildings. Always check construction costs before placing a building.
+
+2. **Think carefully about building placement.** Try placing parks near residential areas and factories farther away. Compare how your indicators change instead of assuming every placement will have a positive effect.
+
+3. **Balance jobs and public services.** Factories, markets, and schools can help create a more diverse economy and improve your city's ability to handle economic downturns. Clinics and parks may help your city cope with flooding.
+
+4. **Focus on your weakest indicator.** If Health is low, consider adding clinics or parks. If Wealth is low, look at buildings that support employment and education. If Happiness is low, consider improving local amenities and connections between neighborhoods.
+
+5. **Simulate, review, and improve.** Study the events that occur in each decade to understand why your city becomes weaker. Then focus on the weakest indicator and run another simulation. Remember that as your population grows, services that were sufficient at the beginning may no longer meet demand.
+
+## 6. Save Your Progress and Manage Your Account
+
+Eudapolis automatically saves your progress while you play. Check the save status to make sure your data has been recorded successfully and to identify potential saving errors or conflicts.
+
+When playing as a guest, your progress and simulation history are available only while your guest session remains active.
+
+To access the leaderboard, you need to register or sign in to an account.
+
+**Important:** Signing in to an existing account may replace your current guest profile. Your guest progress and history are not automatically merged into the account you sign in with.

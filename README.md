@@ -162,6 +162,8 @@ Interactive API documentation is at `/docs`.
 - `GET /api/languages` lists UI languages.
 - `GET /api/content?language=en` combines UI translations with database
   buildings and lessons in the format expected by the game.
+- `GET /api/game-rules?language=en` serves the corresponding Markdown guide.
+  An invalid language code returns `400`; a missing guide returns `404`.
 - `POST /api/simulation/metrics` computes the current city metrics.
 - `POST /api/simulation/run` returns the selected rule ID and version, the
   decade-by-decade timeline, final outcome, score, and saved run ID. It saves
@@ -260,6 +262,16 @@ category-colored generic 3D models and contribute their configured impacts.
 Homes, apartments, affordable housing and shelters also provide population
 capacity: their `residentMultiplier` multiplies the demographic people-per-home
 value, and proximity effects are weighted by those multipliers.
+
+The **Game rules** button beside the city map opens an in-game guide covering
+energy, lesson unlocks, placement, simulation outcomes and example strategies.
+Its source is [`data/game_rules/en.md`](data/game_rules/en.md) and
+[`data/game_rules/vi.md`](data/game_rules/vi.md). The dialog uses Marked to render
+Markdown and permits only safe formatting and HTTP(S) or email links. Unsafe
+HTML, images and unsupported elements are not displayed. Keep both guides
+consistent with the implemented game rules.
+The account and leaderboard panels are separate; guests can play without signing
+in, but only signed-in players can view leaderboard rankings.
 
 Seeding inserts missing rows, but does not update existing rows. Keep IDs,
 lesson ordering and unlock indices consistent across languages. English rows

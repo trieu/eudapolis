@@ -29,7 +29,6 @@
       }
     }
   </script>
-
 </head>
 
 <body>
@@ -62,7 +61,7 @@
     <section class="city-overview mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <div class="stat-card">
         <div class="flex items-center justify-between"><span data-i18n="energy" class="energy-title-full text-xs font-bold text-slate-500">BUILDING
-            ENERGY</span><span data-i18n="energyShort" class="energy-title-mobile text-xs font-bold text-slate-500">Energy</span><span class="energy-icon text-lg">⚡</span></div>
+            ENERGY</span><span data-i18n="energyShort" class="energy-title-mobile text-xs font-bold text-slate-500">Energy</span><i class="bi bi-lightning-charge-fill energy-icon text-lg" aria-hidden="true"></i></div>
         <div class="mt-1 flex items-baseline gap-2"><strong id="en"
             class="text-3xl font-black tracking-tight text-slate-900">6</strong><span
             data-i18n="energyAvailable" class="text-xs text-slate-500">available to spend</span></div>
@@ -81,16 +80,23 @@
     </nav>
 
     <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(340px,.85fr)]">
-      <section id="city-section" class="panel desktop-map-sticky min-w-0 overflow-hidden p-3 sm:p-4">
+      <div class="grid min-w-0 content-start gap-5">
+        <section id="city-section" class="panel min-w-0 overflow-hidden p-3 sm:p-4">
         <div class="city-heading mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
-          <div>
+          <div class="heading-with-icon">
+            <i class="bi bi-buildings heading-icon" aria-hidden="true"></i>
+            <div>
             <p data-i18n="urbanSandbox" class="eyebrow">Urban planning sandbox</p>
             <h1 data-i18n="cityFromAbove" class="mt-1 text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">Your city, from above</h1>
+            </div>
           </div>
-          <div class="city-badges flex flex-wrap items-center gap-2"><span
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="game-rules-open" class="secondary-btn icon-button" disabled><i class="bi bi-question-circle" aria-hidden="true"></i><span data-i18n="gameRules">Game rules</span></button>
+            <div class="city-badges flex flex-wrap items-center gap-2"><span
               data-i18n="grid" class="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">12 × 9
               GRID</span><span data-i18n="region" class="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600">RIVER
               VALLEY</span></div>
+          </div>
         </div>
         <div class="map-toolbar">
           <button type="button" class="map-mode" id="map-mode" aria-pressed="false">
@@ -102,6 +108,7 @@
             <button type="button" class="map-control" id="camera-reset" aria-label="Reset camera" title="Reset view" data-i18n-aria-label="resetView" data-i18n-title="resetView">↻</button>
           </div>
         </div>
+        <p id="remove-mode-notice" class="remove-mode-notice" data-i18n="removeModeActive" role="status" hidden>Removal mode on: tap a building on the map to remove it.</p>
         <div class="map-stage">
           <canvas id="city3d"
             aria-label="Interactive 3D city map. Tap a tile to build; use the map controls to move, rotate and zoom."
@@ -124,27 +131,15 @@
           <button type="button" id="progress-download" class="secondary-btn" data-i18n="progressDownload" hidden>Download unsaved progress</button>
           <button type="button" id="progress-use-saved" class="secondary-btn" data-i18n="progressUseSaved" hidden>Use saved version</button>
         </div>
-        <div class="mt-4">
-          <div class="mb-2 flex items-center justify-between">
-            <h2 data-i18n="buildMenu" class="text-sm font-extrabold text-slate-900">Build menu</h2><span class="tag" data-i18n="energyCosts">Costs are shown in
-              energy</span>
-          </div>
-          <div class="mb-3 flex flex-wrap items-center gap-2">
-            <label for="building-category" data-i18n="buildingCategory" class="text-xs font-bold text-slate-600">Building type</label>
-            <select id="building-category" class="rounded-lg border border-slate-300 px-2 py-1 text-xs"></select>
-            <span id="building-selection" class="text-xs text-slate-500" aria-live="polite"></span>
-          </div>
-          <div id="pal" class="build-menu-scroll"></div>
-        </div>
-      </section>
+        </section>
 
-      <aside class="grid min-w-0 gap-5">
+        <div class="grid gap-5">
         <section id="learning-section" class="panel p-4">
           <div class="mb-3 flex items-center justify-between">
             <div>
               <p data-i18n="knowledgeUnlocks" class="eyebrow">Knowledge unlocks capacity</p>
               <h2 data-i18n="learningLibrary" class="mt-1 text-base font-extrabold text-slate-900">Learning library</h2>
-            </div><span class="text-xl">📚</span>
+            </div><i class="bi bi-journal-bookmark heading-icon" aria-hidden="true"></i>
           </div>
           <p data-i18n="learningDescription" class="mb-3 text-xs text-slate-500">Read each short lesson and pass its test to earn energy and unlock buildings. Notes are optional.</p>
           <label for="lesson-level" data-i18n="lessonLevel" class="text-xs font-bold text-slate-600">Difficulty</label>
@@ -166,7 +161,7 @@
             <div>
               <p data-i18n="selectedLesson" class="eyebrow">Selected lesson</p>
               <h2 data-i18n="readAndTest" class="mt-1 text-base font-extrabold text-slate-900">Read & test</h2>
-            </div><span class="text-xl">✍️</span>
+            </div><i class="bi bi-pencil-square heading-icon" aria-hidden="true"></i>
           </div>
           <div id="rd" class="text-sm text-slate-700" hidden></div>
           <div id="rd-empty"
@@ -179,17 +174,38 @@
             <div>
               <p data-i18n="yourThinking" class="eyebrow">Your thinking</p>
               <h2 data-i18n="notebook" class="mt-1 text-base font-extrabold text-slate-900">Notebook</h2>
-            </div><span class="text-xl">🗒️</span>
+            </div><i class="bi bi-journal-text heading-icon" aria-hidden="true"></i>
           </div>
           <div id="nt" data-i18n="noNotes" class="space-y-2 text-xs text-slate-500">No notes yet.</div>
         </section>
+        </div>
+      </div>
 
+      <aside class="grid min-w-0 content-start gap-5">
+        <section class="panel p-4">
+          <div class="mb-2 flex items-center justify-between">
+            <div class="heading-with-icon"><i class="bi bi-tools heading-icon" aria-hidden="true"></i><h2 data-i18n="buildMenu" class="text-sm font-extrabold text-slate-900">Build menu</h2></div><span class="tag" data-i18n="energyCosts">Costs are shown in
+              energy</span>
+          </div>
+          <div class="mb-3 flex flex-wrap items-center gap-2">
+            <label for="building-category" data-i18n="buildingCategory" class="text-xs font-bold text-slate-600">Building type</label>
+            <select id="building-category" class="rounded-lg border border-slate-300 px-2 py-1 text-xs"></select>
+            <span id="building-selection" class="text-xs text-slate-500" aria-live="polite"></span>
+          </div>
+          <div id="pal" class="build-menu-scroll"></div>
+          <div class="remove-tool">
+            <button type="button" id="remove-building-mode" class="remove-tool-button" data-t="erase" aria-pressed="false" aria-describedby="remove-tool-help">
+              <i class="bi bi-trash3" aria-hidden="true"></i><span data-i18n="removeBuildings">Remove buildings</span>
+            </button>
+            <p id="remove-tool-help" class="remove-tool-help"></p>
+          </div>
+        </section>
         <section id="account-section" class="panel p-4">
           <div class="mb-3 flex items-center justify-between">
             <div>
               <p data-i18n="playerProfile" class="eyebrow">Player profile</p>
-              <h2 data-i18n="accountLeaderboard" class="mt-1 text-base font-extrabold text-slate-900">Account & leaderboard</h2>
-            </div><span class="text-xl">🏆</span>
+              <h2 data-i18n="accountTitle" class="mt-1 text-base font-extrabold text-slate-900">Your account</h2>
+            </div><i class="bi bi-person-vcard heading-icon" aria-hidden="true"></i>
           </div>
           <div class="account-identity">
             <i class="bi bi-person-circle account-avatar" aria-hidden="true"></i>
@@ -198,18 +214,24 @@
               <p id="account-kind" class="account-kind"></p>
             </div>
           </div>
-          <div id="account-guest-actions" class="account-actions mt-3">
+          <div id="account-guest-actions" class="account-guest mt-3">
+            <p data-i18n="accountGuestDescription" class="account-guest-description">Guest progress is available while this session remains valid. Sign in to view the leaderboard.</p>
+            <div class="account-actions">
             <button type="button" id="account-register" class="primary-btn"><i class="bi bi-person-plus" aria-hidden="true"></i><span data-i18n="localRegister">Register</span></button>
             <button type="button" id="account-login" class="secondary-btn icon-button"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><span data-i18n="localLogin">Sign in</span></button>
             <button type="button" id="account-google" class="secondary-btn icon-button"><i class="bi bi-google" aria-hidden="true"></i><span data-i18n="continueGoogle">Continue with Google</span></button>
+            </div>
           </div>
           <div id="account-user-actions" class="account-actions mt-3" hidden>
             <button type="button" id="account-logout" class="secondary-btn icon-button"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span data-i18n="signOut">Sign out</span></button>
           </div>
           <button type="button" id="account-profile" class="secondary-btn icon-button mt-2"><i class="bi bi-person-lines-fill" aria-hidden="true"></i><span data-i18n="viewProfile">View profile</span></button>
-          <div class="my-3 border-t border-slate-100"></div>
-          <div class="leaderboard-heading"><div><b data-i18n="leaderboard" class="text-sm font-bold text-slate-700">Leaderboard</b>
+          <p id="account-status" class="mt-2 text-xs text-slate-600" role="status" aria-live="polite"></p>
+        </section>
+        <section id="leaderboard-section" class="panel p-4" aria-labelledby="leaderboard-title">
+          <div class="leaderboard-heading"><div class="heading-with-icon"><i class="bi bi-trophy heading-icon" aria-hidden="true"></i><div><h2 id="leaderboard-title" data-i18n="leaderboard" class="text-sm font-bold text-slate-700">Leaderboard</h2>
             <p data-i18n="leaderboardBestHint" class="text-xs text-slate-500">Ranked by best simulation score</p></div>
+            </div>
             <button type="button" id="leaderboard-refresh" class="secondary-btn icon-button" hidden><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span data-i18n="refreshLeaderboard">Refresh</span></button></div>
           <p id="leaderboard-total" class="mb-2 text-xs text-slate-500"></p>
           <div id="lb" class="space-y-1 text-xs text-slate-500" aria-live="polite"></div>
@@ -218,26 +240,45 @@
             <span id="leaderboard-page"></span>
             <button type="button" id="leaderboard-next" class="secondary-btn" data-i18n="nextPage">Next</button>
           </div>
-          <p id="account-status" class="mt-2 text-xs text-slate-600" role="status" aria-live="polite"></p>
         </section>
-      </aside>
-    </div>
-
-    <section id="simulation-section" class="panel mt-5 p-4 sm:p-5">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+        <section id="simulation-section" class="panel p-4">
+      <div class="flex flex-col gap-3">
+        <div class="heading-with-icon items-start">
+          <i class="bi bi-graph-up-arrow heading-icon" aria-hidden="true"></i>
+          <div>
           <p data-i18n="longTermTest" class="eyebrow">Long-term resilience test</p>
           <h2 data-i18n="surviveCentury" class="mt-1 text-lg font-extrabold text-slate-900">Can your city survive 100 years?</h2>
           <p data-i18n="simulationDescription" class="mt-1 max-w-2xl text-xs text-slate-500">Run a century of growth and stress events. The weakest
             wellbeing, wealth, or happiness index shapes the city's resilience.</p>
+          </div>
         </div>
         <div class="simulation-actions">
           <button type="button" class="secondary-btn icon-button" id="history-open" disabled><i class="bi bi-clock-history" aria-hidden="true"></i><span data-i18n="viewHistory">View history</span></button>
+          <button type="button" class="secondary-btn icon-button" id="simulation-results-open" hidden><i class="bi bi-graph-up" aria-hidden="true"></i><span data-i18n="viewSimulationResults">View results</span></button>
           <button type="button" class="primary-btn shrink-0" id="fin"><i class="bi bi-play-fill" aria-hidden="true"></i><span data-i18n="runSimulation">Finish city · Run 100 years</span></button>
         </div>
       </div>
       <p data-i18n="historyPrivacy" class="mt-3 text-xs text-slate-500">Completed runs are saved to this profile. Guest history is available while its session remains valid.</p>
       <p id="simulation-status" class="mt-2 text-sm text-slate-600" role="status" aria-live="polite"></p>
+        </section>
+      </aside>
+    </div>
+
+    <dialog id="game-rules-dialog" class="history-dialog game-rules-dialog" aria-labelledby="game-rules-title">
+      <div class="history-header">
+        <div class="heading-with-icon"><i class="bi bi-book heading-icon" aria-hidden="true"></i><h2 id="game-rules-title" data-i18n="gameRules">Game rules</h2></div>
+        <button type="button" id="game-rules-close" class="secondary-btn icon-button"><i class="bi bi-x-lg" aria-hidden="true"></i><span data-i18n="closeHistory">Close</span></button>
+      </div>
+      <p id="game-rules-status" class="game-rules-status" role="status" aria-live="polite"></p>
+      <button type="button" id="game-rules-retry" class="secondary-btn icon-button" hidden><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span data-i18n="rulesRetry">Retry</span></button>
+      <div id="game-rules-content" class="game-rules-content"></div>
+    </dialog>
+    <dialog id="simulation-dialog" class="history-dialog simulation-dialog" aria-labelledby="simulation-dialog-title">
+      <div class="history-header">
+        <div class="heading-with-icon"><i class="bi bi-graph-up-arrow heading-icon" aria-hidden="true"></i><h2 id="simulation-dialog-title" data-i18n="cityOverCentury">Your city over 100 years</h2></div>
+        <button type="button" id="simulation-close" class="secondary-btn icon-button"><i class="bi bi-x-lg" aria-hidden="true"></i><span data-i18n="closeHistory">Close</span></button>
+      </div>
+      <p id="simulation-dialog-status" class="mt-3 text-sm text-slate-600" role="status" aria-live="polite"></p>
       <div class="mt-4" id="sm" hidden>
         <div id="rs" class="simulation-summary" aria-live="polite"></div>
         <div id="final-metrics" class="simulation-metrics" aria-live="polite"></div>
@@ -252,11 +293,11 @@
               class="mr-1 inline-block h-2 w-2 rounded-full border border-slate-500"></i><span data-i18n="resilience">Resilience</span></span></div>
         <div id="log" class="mt-3 grid gap-2 sm:grid-cols-2"></div>
       </div>
-    </section>
+    </dialog>
     <dialog id="account-dialog" class="history-dialog" aria-labelledby="account-dialog-title">
       <div class="history-header">
-        <h2 id="account-dialog-title" data-i18n="profileDetails">Profile details</h2>
-        <button type="button" id="account-close" class="secondary-btn" data-i18n="closeHistory">Close</button>
+        <div class="heading-with-icon"><i class="bi bi-person-vcard heading-icon" aria-hidden="true"></i><h2 id="account-dialog-title" data-i18n="profileDetails">Profile details</h2></div>
+        <button type="button" id="account-close" class="secondary-btn icon-button"><i class="bi bi-x-lg" aria-hidden="true"></i><span data-i18n="closeHistory">Close</span></button>
       </div>
       <p data-i18n="accountNotice" class="mt-3 text-xs text-slate-500">Registered players' names and best scores are visible to signed-in players. Email accounts are for development and are not verified.</p>
       <p id="account-switch-note" data-i18n="accountSwitchNote" class="mt-2 text-xs text-slate-500" hidden>Signing in to an existing account switches profiles; guest simulation history is not merged.</p>
@@ -306,9 +347,9 @@
     </dialog>
     <dialog id="history-dialog" class="history-dialog" aria-labelledby="history-title">
       <div class="history-header">
-        <div><p data-i18n="longTermTest" class="eyebrow">Long-term resilience test</p>
-          <h2 id="history-title" data-i18n="historyTitle">Simulation history</h2></div>
-        <button type="button" id="history-close" class="secondary-btn" data-i18n="closeHistory">Close</button>
+        <div class="heading-with-icon"><i class="bi bi-clock-history heading-icon" aria-hidden="true"></i><div><p data-i18n="longTermTest" class="eyebrow">Long-term resilience test</p>
+          <h2 id="history-title" data-i18n="historyTitle">Simulation history</h2></div></div>
+        <button type="button" id="history-close" class="secondary-btn icon-button"><i class="bi bi-x-lg" aria-hidden="true"></i><span data-i18n="closeHistory">Close</span></button>
       </div>
       <p data-i18n="historyReadOnly" class="history-intro">Review past results without changing your current city.</p>
       <p id="history-status" role="status" aria-live="polite"></p>
@@ -325,19 +366,20 @@
     </dialog>
     <dialog id="error-dialog" class="history-dialog error-dialog" aria-labelledby="error-dialog-title" aria-describedby="error-dialog-message">
       <div class="history-header">
-        <h2 id="error-dialog-title">We couldn't start the game</h2>
+        <div class="heading-with-icon"><i class="bi bi-exclamation-triangle heading-icon heading-icon-warning" aria-hidden="true"></i><h2 id="error-dialog-title">We couldn't start the game</h2></div>
       </div>
       <p id="error-dialog-message" role="alert"></p>
       <p class="error-dialog-help">Please try again. If this continues, the content for this language may not be available yet.</p>
       <div class="error-dialog-actions">
-        <button type="button" id="error-close" class="secondary-btn">Close</button>
-        <button type="button" id="error-retry" class="primary-btn">Reload page</button>
+        <button type="button" id="error-close" class="secondary-btn icon-button"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Close</span></button>
+        <button type="button" id="error-retry" class="primary-btn"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span>Reload page</span></button>
       </div>
     </dialog>
     <footer data-i18n="footer" class="px-2 py-6 text-center text-[11px] text-slate-400">Eudapolis learning simulation · Built with PlayCanvas
       · Designed for curious city builders</footer>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/lib/marked.umd.js" integrity="sha384-fGlgqlm/GUgiVEyV6lvBJbxjprBPT1g0VoE9o/FjCWntEwOQYGqANQdFeFlqbObP" crossorigin="anonymous" defer></script>
   <script type="module" src="app.js"></script>
 </body>
 
