@@ -1,14 +1,21 @@
 import json
 import re
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.api_routers.common import LOCALES, ROOT
-from backend.game_agents.simulation import CONTENT_UNAVAILABLE_DETAIL
+from backend.config import config
+from backend.game_agents.simulation import (
+    CONTENT_UNAVAILABLE_DETAIL,
+    GRID_CELL_SIZE,
+    GRID_HEIGHT,
+    GRID_WIDTH,
+    RIVER,
+)
 from backend.utils.database import get_db
 from backend.models.building import Building
 from backend.models.lesson import Lesson
@@ -16,6 +23,16 @@ from backend.models.lesson import Lesson
 
 router = APIRouter()
 GAME_RULES = ROOT / "data" / "game_rules"
+
+
+@router.get("/api/config")
+def application_config(response: Response):
+    """Return public grid settings and the default locale."""
+    response.headers["Cache-Control"] = "no-store"
+    return {
+        "grid": {"width": GRID_WIDTH, "height": GRID_HEIGHT, "cell_size": GRID_CELL_SIZE, "river": RIVER},
+        "default_language": config.default_language,
+    }
 
 
 @router.get("/api/languages")

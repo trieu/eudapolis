@@ -32,7 +32,9 @@ from backend.models.user_profile import UserProfile
 from backend.models.weather_data import WeatherData
 from backend.scripts.reset_dev_database import reset_database
 from backend.scripts.seed import seed_database
-from backend.game_agents.simulation import CityInput, CitySimulation
+from backend.game_agents.simulation import (
+    GRID_CELL_SIZE, GRID_HEIGHT, GRID_WIDTH, RIVER, CityInput, CitySimulation,
+)
 
 
 def seed_test_lessons(db):
@@ -158,6 +160,7 @@ def test_seed_content_and_languages(api):
 def test_dev_frontend_adds_app_cache_version(api, monkeypatch):
     client, _factory = api
     monkeypatch.setattr("backend.api_routers.frontend.DEV_MODE", True)
+    monkeypatch.setattr("backend.api_routers.frontend.static_files.cache_enabled", False)
 
     response = client.get("/")
 
@@ -649,6 +652,58 @@ def sample_game_state():
         "camera": None,
         "previousSimulationScore": None, "cityChangesSinceRun": 0, "simulationAttemptCount": 0,
     }
+
+
+def test_expanded_grid_save_simulation_and_bounds(api):
+    client, _ = api
+    client.get("/api/profile")
+    placements = [
+        {"x": x, "y": y, "type": "bridge" if x == RIVER[y] else "home"}
+        for y in range(GRID_HEIGHT) for x in range(GRID_WIDTH)
+    ]
+    state = {
+        **sample_game_state(),
+        "placements": placements,
+        "mastery": {"jobs-easy-001": 3, "transport-easy-001": 3},
+        "camera": {"zoom": 10, "yaw": 0, "pitch": .86,
+                   "targetX": GRID_WIDTH * GRID_CELL_SIZE / 2,
+                   "targetZ": GRID_HEIGHT * GRID_CELL_SIZE / 2, "mode": "pan"},
+    }
+    saved = client.put("/api/game-state", json={"revision": 0, "state": state})
+    assert saved.status_code == 200
+    assert client.get("/api/game-state").json()["state"] == state
+    city = {"placements": placements, "mastery": state["mastery"]}
+    assert client.post("/api/simulation/metrics", json=city).status_code == 200
+    run = client.post("/api/simulation/run", json=city)
+    assert run.status_code == 200
+    assert run.json()["timeline"]
+
+    too_many = placements + [placements[0]]
+    assert client.put("/api/game-state", json={"revision": 1, "state": {
+        **state, "placements": too_many,
+    }}).status_code == 422
+    assert client.post("/api/simulation/metrics", json={**city, "placements": too_many}).status_code == 422
+
+    for placement in (
+        {"x": GRID_WIDTH, "y": GRID_HEIGHT - 1, "type": "home"},
+        {"x": GRID_WIDTH - 1, "y": GRID_HEIGHT, "type": "home"},
+        {"x": RIVER[-1], "y": GRID_HEIGHT - 1, "type": "home"},
+        {"x": GRID_WIDTH - 1, "y": GRID_HEIGHT - 1, "type": "bridge"},
+    ):
+        invalid = [placement]
+        assert client.put("/api/game-state", json={"revision": 1, "state": {
+            **state, "placements": invalid,
+        }}).status_code == 422
+        assert client.post("/api/simulation/metrics", json={**city, "placements": invalid}).status_code == 422
+
+    for target, value in (
+        ("targetX", GRID_WIDTH * GRID_CELL_SIZE / 2 + .001),
+        ("targetZ", GRID_HEIGHT * GRID_CELL_SIZE / 2 + .001),
+    ):
+        camera = {**state["camera"], target: value}
+        assert client.put("/api/game-state", json={"revision": 1, "state": {
+            **state, "camera": camera,
+        }}).status_code == 422
 
 
 def test_game_state_survives_reload_registration_logout_and_login(api):

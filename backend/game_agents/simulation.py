@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from backend.config import config
 from backend.game_agents.forecast import DefaultForecaster
 from backend.models.building import Building
 from backend.models.demographics_data import DemographicsData
@@ -16,22 +17,27 @@ from backend.models.lesson import Lesson
 from backend.models.simulation_rule import SimulationRule
 from backend.models.weather_data import WeatherData
 
-RIVER = [5, 5, 6, 6, 5, 4, 4, 5, 5]
+GRID_WIDTH = config.grid_width
+GRID_HEIGHT = config.grid_height
+GRID_CELL_SIZE = 1.18
+GRID_CAPACITY = GRID_WIDTH * GRID_HEIGHT
+_BASE_RIVER = [5, 5, 6, 6, 5, 4, 4, 5, 5, 5, 5, 5]
+RIVER = _BASE_RIVER + [_BASE_RIVER[-1]] * (GRID_HEIGHT - len(_BASE_RIVER))
 CONTENT_UNAVAILABLE_DETAIL = "Game content is not available for this language"
 
 
 class Placement(BaseModel):
     """A building placement on the city grid."""
 
-    x: int = Field(ge=0, lt=12)
-    y: int = Field(ge=0, lt=9)
+    x: int = Field(ge=0, lt=GRID_WIDTH)
+    y: int = Field(ge=0, lt=GRID_HEIGHT)
     type: str = Field(min_length=1, max_length=80)
 
 
 class CityInput(BaseModel):
     """Validated input for a city simulation."""
 
-    placements: list[Placement] = Field(max_length=108)
+    placements: list[Placement] = Field(max_length=GRID_CAPACITY)
     mastery: dict[str, int] = Field(default_factory=dict)
     rule_id: int | None = None
 

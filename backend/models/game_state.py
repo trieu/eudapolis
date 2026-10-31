@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from backend.game_agents.simulation import Placement
+from backend.game_agents.simulation import GRID_CAPACITY, GRID_CELL_SIZE, GRID_HEIGHT, GRID_WIDTH, Placement
 
 
 class StrictStateModel(BaseModel):
@@ -50,8 +50,8 @@ class CameraState(StrictStateModel):
     zoom: float = Field(ge=6.4, le=21, allow_inf_nan=False)
     yaw: float = Field(ge=-1000000, le=1000000, allow_inf_nan=False)
     pitch: float = Field(ge=0.28, le=1.34, allow_inf_nan=False)
-    targetX: float = Field(ge=-7.08, le=7.08, allow_inf_nan=False)
-    targetZ: float = Field(ge=-5.31, le=5.31, allow_inf_nan=False)
+    targetX: float = Field(ge=-GRID_WIDTH * GRID_CELL_SIZE / 2, le=GRID_WIDTH * GRID_CELL_SIZE / 2, allow_inf_nan=False)
+    targetZ: float = Field(ge=-GRID_HEIGHT * GRID_CELL_SIZE / 2, le=GRID_HEIGHT * GRID_CELL_SIZE / 2, allow_inf_nan=False)
     mode: Literal["pan", "rotate"]
 
 
@@ -60,7 +60,7 @@ class GameState(StrictStateModel):
 
     schemaVersion: Literal[1] = 1
     catalogVersion: str = Field(min_length=1, max_length=80)
-    placements: list[StatePlacement] = Field(max_length=108)
+    placements: list[StatePlacement] = Field(max_length=GRID_CAPACITY)
     mastery: dict[str, int] = Field(default_factory=dict)
     energy: int = Field(ge=0, le=2147483647)
     notes: list[Note] = Field(default_factory=list, max_length=2000)

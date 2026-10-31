@@ -50,10 +50,34 @@ development-only, and adds the
 current `app.js` modification time to its script URL, so reloading the page
 does not reuse a stale browser module.
 
+`CACHE_STATIC_ASSETS=true` caches files from `public/` in each Python process
+and lets browsers store them with `Cache-Control: public, max-age=0,
+must-revalidate` and content-based ETags. Files are checked for changes on
+every request; byte-range requests retain the framework's disk streaming
+behavior. Each worker keeps its own cached copies, so size memory accordingly.
+The development index still includes the `app.js` version. Set the option to
+`false` (the default when unset) to retain the previous static-file behavior,
+including `no-store` for the development index. API and game data responses
+are not included in this cache.
+
 The script does not install dependencies, create `.env`, or delete database
 data. It loads `.env` through Compose and Uvicorn's dotenv parser, rather than
 executing it as a shell script. Existing environment variables take precedence
 over `.env` for Compose and Uvicorn; `PORT` follows the same precedence.
+
+`GRID_WIDTH` (15–30) and `GRID_HEIGHT` (12–30) configure the playable map;
+the defaults are 15 × 12. The existing river is preserved and continues
+straight through any added rows. `DEFAULT_LANGUAGE=vi` selects Vietnamese;
+`en` selects English. The language code must match filenames in both
+`data/locales/` and `data/game_rules/`. A language previously chosen in the
+browser takes precedence. Restart the API after changing these
+settings and reload open game tabs. All application instances must use the
+same settings.
+
+Increasing the grid preserves existing saved cities. Before reducing it from a
+larger configured size, check saved cities and camera positions: incompatible
+progress will fail to load rather than being overwritten. Restore the previous
+dimensions to access it.
 
 ### Reset the development database
 
@@ -160,6 +184,8 @@ tables, JSON contracts, foreign keys, defaults and operational limitations.
 Interactive API documentation is at `/docs`.
 
 - `GET /api/languages` lists UI languages.
+- `GET /api/config` returns the configured grid, river, cell size and default
+  locale for the browser.
 - `GET /api/content?language=en` combines UI translations with database
   buildings and lessons in the format expected by the game.
 - `GET /api/game-rules?language=en` serves the corresponding Markdown guide.
@@ -176,7 +202,7 @@ Interactive API documentation is at `/docs`.
 
   `mastery` maps lesson IDs to scores from 0 to 6. An optional `rule_id`
   selects a particular rule; otherwise the most recently inserted active rule
-  is used. Placements must fit the 12-by-9 map, cannot overlap, only bridges
+  is used. Placements must fit the configured map, cannot overlap, only bridges
   may be placed on river cells, and buildings must be unlocked by the submitted
   mastery scores. The simulation requires at least one residential building. Mastery is
   currently submitted by the browser and is not independently verified; energy

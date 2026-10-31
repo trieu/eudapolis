@@ -1,11 +1,10 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
 from google.oauth2 import id_token
 
 from backend.api_routers import auth, content, frontend, game_state, simulation
-from backend.api_routers.common import GOOGLE_CLIENT_ID, PUBLIC
+from backend.api_routers.common import GOOGLE_CLIENT_ID
 from backend.utils.database import engine
 from backend.models.base import Base
 from backend.utils.redis_utils import _auth_attempts
@@ -24,4 +23,4 @@ app.include_router(simulation.router)
 app.include_router(game_state.router)
 app.include_router(auth.router)
 app.include_router(frontend.router)
-app.mount("/", StaticFiles(directory=PUBLIC, html=True), name="frontend")
+app.mount("/", frontend.static_files, name="frontend")

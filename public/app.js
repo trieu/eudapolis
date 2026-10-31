@@ -5,7 +5,7 @@
     if (!$) throw new Error("jQuery must load before the Eudapolis application.");
 
     const analytics = createAnalytics({ storageKey: 'eudapolis.anonymous_user_id' });
-    const W = 12, H = 9, CELL = 1.18, RX = [5, 5, 6, 6, 5, 4, 4, 5, 5];
+    let W, H, CELL, RX;
     let BUILDING_DEFINITIONS = {};
     let LESSONS = [];
     const CATALOG_VERSION = "scenarios-v1", LESSON_PAGE_SIZE = 10;
@@ -96,7 +96,8 @@
 
       applyTranslations() {
         $("[data-i18n]").each((_, element) => {
-          $(element).text(this.translate(element.dataset.i18n));
+          const values = element.dataset.i18n === "grid" ? { width: W, height: H } : {};
+          $(element).text(this.translate(element.dataset.i18n, values));
         });
         $("[data-i18n-aria-label]").each((_, element) => {
           $(element).attr("aria-label", this.translate(element.dataset.i18nAriaLabel));
@@ -169,6 +170,23 @@
     const translate = (...args) => localeService.translate(...args);
     const currentLocale = () => localeService.content;
     const currentLanguage = () => localeService.languageCode;
+
+    function configureGrid(grid) {
+      if (!grid || !Number.isInteger(grid.width) || grid.width < 1 ||
+          !Number.isInteger(grid.height) || grid.height < 1 ||
+          !Number.isFinite(grid.cell_size) || grid.cell_size <= 0 ||
+          !Array.isArray(grid.river) || grid.river.length !== grid.height ||
+          grid.river.some(x => !Number.isInteger(x) || x < 0 || x >= grid.width)) {
+        throw new Error("Invalid grid configuration.");
+      }
+      W = grid.width; H = grid.height; CELL = grid.cell_size; RX = grid.river.slice();
+    }
+
+    function selectInitialLanguage(languages, savedLanguage, defaultCode) {
+      const defaultLanguage = languages.find(language => language.code === defaultCode);
+      if (!defaultLanguage) throw new Error("The configured default language is unavailable.");
+      return languages.find(language => language.code === savedLanguage) ?? defaultLanguage;
+    }
 
     async function loadLanguage(languageCode) {
       const content = await localeService.load(languageCode);
@@ -724,6 +742,13 @@
       return shadow;
     }
 
+    function validateStoredPlacement(x, y, type) {
+      if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x >= W || y < 0 || y >= H ||
+          (x === RX[y]) !== (type === "bridge")) {
+        throw new Error("Saved city contains a placement incompatible with the configured grid.");
+      }
+    }
+
     function applyGameSnapshot(state) {
       const indexById = new Map(LESSONS.map((lesson, index) => [lesson.id, index]));
       const indexOf = id => {
@@ -739,8 +764,15 @@
       const nextMap = {};
       state.placements.forEach(item => {
         if (!BUILDING_DEFINITIONS[item.type]) throw new Error(`Unknown building: ${item.type}`);
-        nextMap[`${item.x},${item.y}`] = item.type;
+        validateStoredPlacement(item.x, item.y, item.type);
+        const key = `${item.x},${item.y}`;
+        if (Object.hasOwn(nextMap, key)) throw new Error("Saved city contains overlapping buildings.");
+        nextMap[key] = item.type;
       });
+      if (state.camera && (!Number.isFinite(state.camera.targetX) || !Number.isFinite(state.camera.targetZ) ||
+          Math.abs(state.camera.targetX) > W * CELL / 2 || Math.abs(state.camera.targetZ) > H * CELL / 2)) {
+        throw new Error("Saved camera position is outside the configured grid.");
+      }
       state.notes.forEach(note => indexOf(note.lessonId));
       Object.keys(state.drafts).forEach(indexOf);
       if (state.selectedBuilding !== "erase" && !BUILDING_DEFINITIONS[state.selectedBuilding]) {
@@ -1722,6 +1754,7 @@
       if (Object.keys(nextDone).some(key => !LESSONS[Number(key)])) throw new Error("A host score references an unknown lesson");
       const nextMap = state.map ? Object.fromEntries(state.map.map(([x, y, type]) => {
         if (!BUILDING_DEFINITIONS[type]) throw new Error("A host city references an unknown building");
+        validateStoredPlacement(x, y, type);
         return [`${x},${y}`, type];
       })) : {};
       const nextNotes = (state.notes || []).map(note => {
@@ -1753,10 +1786,10 @@
         if (savedProgress.exists) {
           const state = savedProgress.data();
           if (state.catalogVersion === CATALOG_VERSION) {
-            cons = !!state.consent;
             if (!hadSavedProgress && restorePlayerProgress(state)) {
               hadSavedProgress = true;
             }
+            cons = !!state.consent;
           } else {
             cons = false;
             setStatusMessage(translate("legacyProgress"));
@@ -2276,10 +2309,14 @@
 
       async initialize() {
         try {
+          const configResponse = await fetch("/api/config", { cache: "no-store" });
+          if (!configResponse.ok) throw new Error("Game configuration could not be loaded.");
+          const applicationConfig = await configResponse.json();
+          configureGrid(applicationConfig.grid);
           if (!window.EUDAPOLIS_AUTH_CONFIG) {
-            const configResponse = await fetch("/api/auth/config");
-            if (!configResponse.ok) throw new Error("Authentication configuration could not be loaded.");
-            GOOGLE_CONFIG = await configResponse.json();
+            const authResponse = await fetch("/api/auth/config");
+            if (!authResponse.ok) throw new Error("Authentication configuration could not be loaded.");
+            GOOGLE_CONFIG = await authResponse.json();
           }
           const profileResponse = await fetch("/api/profile");
           if (!profileResponse.ok) throw new Error("User profile could not be loaded.");
@@ -2289,12 +2326,9 @@
           try {
             savedLanguage = localStorage.getItem("eudapolis.language");
           } catch {
-            // Use the browser language when local storage is unavailable.
+            // Use the configured language when local storage is unavailable.
           }
-          const browserLanguage = navigator.language?.split("-")[0];
-          const preferredLanguage = languages.find(language => language.code === savedLanguage)
-            ?? languages.find(language => language.code === browserLanguage)
-            ?? languages.find(language => language.code === "en");
+          const preferredLanguage = selectInitialLanguage(languages, savedLanguage, applicationConfig.default_language);
           await loadLanguage(preferredLanguage.code);
           this.$languageSelect.prop("disabled", false);
           await loadGameProgress();
