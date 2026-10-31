@@ -1,0 +1,835 @@
+{
+  "cache_version": 1,
+  "catalog_hash": "80145fcf274c013aa562982e6a8d97a22f13bd3fdf2b25447d8e45f5b3005a82",
+  "topic_id": "public_transit",
+  "language_code": "vi",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "low",
+  "prompt_version": "1.0.0",
+  "response_id": "resp_0af5a47f734484ba006ae5cd9cfbc087d282ec7669d143c9a5",
+  "lessons": [
+    {
+      "scenario_number": 11,
+      "title": "Tuyến xe buýt qua khu ngập lụt",
+      "summary": "Thiết kế giao thông công cộng có khả năng duy trì dịch vụ khi mưa lớn làm ngập một phần thành phố, đồng thời cân nhắc chi phí và khả năng tiếp cận.",
+      "learning_objectives": [
+        "Phân biệt tuyến đường ngắn nhất với tuyến đáng tin cậy trong điều kiện rủi ro.",
+        "Đánh giá vai trò của lộ trình thay thế và điểm trung chuyển khi mạng lưới bị gián đoạn.",
+        "Cân nhắc khả năng tiếp cận của cư dân dễ bị ảnh hưởng bởi ngập lụt."
+      ],
+      "facts": [
+        "Tuyến xe buýt có thể bị gián đoạn nếu phụ thuộc vào một đoạn đường thường xuyên ngập.",
+        "Lộ trình vòng tránh có thể tăng thời gian đi lại nhưng giúp duy trì kết nối khi có sự cố.",
+        "Điểm trung chuyển cần được đặt tại vị trí có thể tiếp cận và hoạt động an toàn trong điều kiện bất lợi.",
+        "Lượng hành khách tiềm năng phụ thuộc vào việc tuyến phục vụ nhà ở, việc làm và dịch vụ thiết yếu."
+      ],
+      "scenario": {
+        "context": "Khu phía Đông của thành phố có nhiều nhà ở thu nhập thấp và một bệnh viện. Tuyến xe buýt hiện tại đi qua một hầm chui thường ngập khi mưa lớn; một tuyến vòng tránh dài hơn đi qua khu dân cư đông đúc.",
+        "planning_challenge": "Cải thiện độ tin cậy của dịch vụ mà không khiến cư dân khu phía Đông mất kết nối với bệnh viện và các việc làm ở trung tâm.",
+        "player_task": "Chọn cách tổ chức tuyến và điểm kết nối để dịch vụ vẫn hữu ích trong ngày thường, đồng thời có phương án khi hầm chui bị đóng.",
+        "constraints": [
+          "Ngân sách đầu tư có hạn, không thể đồng thời xây dựng nhiều đoạn đường mới.",
+          "Tuyến vòng tránh kéo dài hành trình và có thể làm giảm mức thuận tiện của một số chuyến đi.",
+          "Bệnh viện cần được tiếp cận bằng giao thông công cộng trong cả điều kiện bình thường lẫn khi có gián đoạn."
+        ],
+        "reflection_question": "Bạn sẽ cân bằng thời gian đi lại thông thường với khả năng duy trì dịch vụ khi ngập như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Nếu hầm chui bị ngập thường xuyên nhưng là lối đi duy nhất của tuyến xe buýt, phương án nào xử lý trực tiếp nhất rủi ro gián đoạn?",
+          "explanation": "Một lộ trình thay thế được xác định trước giúp xe buýt tiếp tục kết nối các khu vực quan trọng khi hầm chui không thể sử dụng, dù hành trình có thể dài hơn.",
+          "options": [
+            {
+              "text": "Giữ nguyên tuyến và chỉ thông báo rằng xe buýt có thể ngừng chạy khi ngập.",
+              "is_correct": false,
+              "feedback": "Thông báo giúp hành khách chuẩn bị nhưng không duy trì kết nối khi tuyến bị đóng."
+            },
+            {
+              "text": "Bố trí lộ trình vòng tránh khả thi và xác định điểm dừng thay thế gần khu dân cư, bệnh viện.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án này xử lý sự cố tại đoạn đường và duy trì khả năng tiếp cận các điểm thiết yếu."
+            },
+            {
+              "text": "Dồn mọi chuyến sang khu trung tâm để tránh khu vực có nguy cơ ngập.",
+              "is_correct": false,
+              "feedback": "Cách này né rủi ro nhưng bỏ lại cư dân phía Đông và bệnh viện, trái với mục tiêu kết nối."
+            },
+            {
+              "text": "Tăng số điểm dừng sát hầm chui để nhiều người có thể lên xe trước khi đường ngập.",
+              "is_correct": false,
+              "feedback": "Nhiều điểm dừng không giải quyết được việc xe không thể đi qua đoạn đường bị ngập."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao lộ trình vòng tránh dài hơn vẫn có thể là một phần hợp lý của kế hoạch giao thông công cộng?",
+          "explanation": "Độ tin cậy và khả năng tiếp cận dịch vụ thiết yếu có giá trị trong các tình huống gián đoạn; tuy vậy, cần cân nhắc thời gian đi lại và nhu cầu của hành khách.",
+          "options": [
+            {
+              "text": "Vì mọi lộ trình dài hơn đều thu hút nhiều hành khách hơn.",
+              "is_correct": false,
+              "feedback": "Lộ trình dài hơn không tự động làm tăng lượng hành khách và có thể khiến chuyến đi kém thuận tiện."
+            },
+            {
+              "text": "Vì lộ trình vòng tránh chắc chắn không cần đầu tư hay phối hợp vận hành.",
+              "is_correct": false,
+              "feedback": "Một lộ trình thay thế vẫn cần được đánh giá về khả năng đi lại, điểm dừng và cách vận hành."
+            },
+            {
+              "text": "Vì nó có thể duy trì kết nối khi đoạn đường chính bị ngập, nếu thời gian và khả năng tiếp cận được cân nhắc.",
+              "is_correct": true,
+              "feedback": "Đúng. Giá trị của phương án nằm ở tính liên tục của dịch vụ, chứ không phải giả định rằng tuyến dài hơn luôn tốt hơn."
+            },
+            {
+              "text": "Vì nên chuyển toàn bộ xe buýt khỏi các khu vực dễ bị ngập vĩnh viễn.",
+              "is_correct": false,
+              "feedback": "Rút toàn bộ dịch vụ có thể cô lập những cư dân cần giao thông công cộng; cần xem xét giải pháp duy trì kết nối."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "Trục xe buýt và hành lang thương mại",
+      "summary": "Xem xét cách phân bổ không gian đường phố giữa xe buýt, phương tiện cá nhân và hoạt động kinh doanh để cải thiện khả năng đi lại mà vẫn quản lý tác động tại địa phương.",
+      "learning_objectives": [
+        "Phân tích sự cạnh tranh giữa các mục đích sử dụng mặt đường.",
+        "Hiểu vì sao ưu tiên xe buýt có thể cải thiện tính ổn định của dịch vụ.",
+        "Nhận diện tác động của thay đổi giao thông đến việc tiếp cận cửa hàng và giao nhận hàng."
+      ],
+      "facts": [
+        "Làn ưu tiên xe buýt có thể giảm ảnh hưởng của ùn tắc chung lên thời gian hành trình.",
+        "Hiệu quả của một trục xe buýt còn phụ thuộc vào tần suất, điểm dừng và kết nối với các tuyến khác.",
+        "Bố trí điểm dừng và hoạt động giao nhận cần tính đến khả năng tiếp cận của doanh nghiệp ven đường.",
+        "Một thay đổi mặt đường có thể phân phối lại lợi ích và bất tiện giữa nhiều nhóm người dùng."
+      ],
+      "scenario": {
+        "context": "Một đại lộ thương mại nối khu dân cư với trung tâm việc làm thường ùn tắc vào giờ cao điểm. Xe buýt chở nhiều người nhưng bị chậm cùng dòng xe; các cửa hàng phụ thuộc vào giao nhận hàng và khách đến từ nhiều hướng.",
+        "planning_challenge": "Tăng độ tin cậy của xe buýt mà không làm gián đoạn quá mức hoạt động của cửa hàng hoặc chuyển ùn tắc sang các phố lân cận.",
+        "player_task": "Lập đề xuất tái tổ chức hành lang, bao gồm cách ưu tiên xe buýt, bố trí điểm đón trả và xử lý giao nhận hàng.",
+        "constraints": [
+          "Mặt đường hiện hữu không đủ để dành riêng không gian cho mọi mục đích cùng lúc.",
+          "Cửa hàng cần tiếp cận để giao nhận và đón khách, nhưng việc dừng xe kéo dài gây cản trở.",
+          "Các phố lân cận hẹp, nên việc dồn lưu lượng sang đó có thể gây xung đột với cư dân."
+        ],
+        "reflection_question": "Bạn sẽ thu thập ý kiến và theo dõi những dấu hiệu nào để biết thay đổi không chỉ chuyển vấn đề sang nơi khác?"
+      },
+      "questions": [
+        {
+          "prompt": "Đại lộ thường ùn tắc và xe buýt hay bị kẹt phía sau ô tô. Mục tiêu chính của làn ưu tiên xe buýt là gì?",
+          "explanation": "Làn ưu tiên giúp xe buýt ít chịu ảnh hưởng từ dòng xe chung hơn, qua đó hỗ trợ thời gian hành trình đáng tin cậy hơn; kết quả còn phụ thuộc vào cách tổ chức toàn tuyến.",
+          "options": [
+            {
+              "text": "Bảo đảm mọi chuyến xe buýt luôn đúng giờ bất kể sự cố hay điều kiện vận hành.",
+              "is_correct": false,
+              "feedback": "Làn ưu tiên có thể giảm một nguồn chậm trễ nhưng không thể loại bỏ mọi nguyên nhân gây trễ."
+            },
+            {
+              "text": "Giảm sự cạnh tranh với giao thông chung để xe buýt có thể đi lại ổn định hơn.",
+              "is_correct": true,
+              "feedback": "Đúng. Đó là mục đích trực tiếp, dù cần phối hợp với điểm dừng và quản lý các hoạt động ven đường."
+            },
+            {
+              "text": "Loại bỏ nhu cầu kết nối xe buýt với các tuyến khác.",
+              "is_correct": false,
+              "feedback": "Làn ưu tiên không thay thế nhu cầu xây dựng mạng lưới kết nối thuận tiện."
+            },
+            {
+              "text": "Bảo đảm mọi cửa hàng đều có thêm chỗ đỗ xe ngay trước cửa.",
+              "is_correct": false,
+              "feedback": "Làn ưu tiên không bảo đảm có thêm chỗ đỗ xe; nó làm thay đổi cách phân bổ không gian mặt đường."
+            }
+          ]
+        },
+        {
+          "prompt": "Một cửa hàng cho biết xe giao hàng thường chắn điểm dừng xe buýt. Cách xử lý nào thể hiện rõ nhất tư duy phối hợp sử dụng không gian đường phố?",
+          "explanation": "Xem xét khung giờ hoặc vị trí giao nhận phù hợp, đồng thời giữ điểm dừng hoạt động được, giúp tránh giả định rằng chỉ một mục đích sử dụng đường phố là quan trọng.",
+          "options": [
+            {
+              "text": "Bỏ toàn bộ điểm dừng xe buýt trên hành lang để xe giao hàng có thể dừng ở bất cứ đâu.",
+              "is_correct": false,
+              "feedback": "Cách này giải quyết xung đột cho một hoạt động bằng cách làm suy yếu khả năng tiếp cận xe buýt."
+            },
+            {
+              "text": "Cấm giao nhận hàng trên toàn khu thương mại mà không xem xét phương án thay thế.",
+              "is_correct": false,
+              "feedback": "Lệnh cấm không đánh giá nhu cầu thiết yếu của cửa hàng hay cách tổ chức giao nhận khả thi."
+            },
+            {
+              "text": "Đánh giá vị trí và thời gian giao nhận, rồi bố trí khu vực phù hợp mà không chặn điểm dừng.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách tiếp cận này nhận diện xung đột cụ thể và tìm cách điều phối các hoạt động."
+            },
+            {
+              "text": "Để xe buýt tự dừng giữa dòng xe ở mọi vị trí mà không cần bố trí điểm đón trả.",
+              "is_correct": false,
+              "feedback": "Thiếu vị trí dừng rõ ràng có thể gây bất tiện và xung đột an toàn, thay vì giải quyết vấn đề."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 13,
+      "title": "Chọn vị trí trung chuyển liên khu",
+      "summary": "Lựa chọn điểm trung chuyển cần xem xét khả năng kết nối nhiều tuyến, tiếp cận an toàn và tác động đến các khu dân cư lân cận.",
+      "learning_objectives": [
+        "Đánh giá một điểm trung chuyển theo khả năng kết nối và tiếp cận, không chỉ theo vị trí trên bản đồ.",
+        "Nhận diện đánh đổi giữa độ thuận tiện khi đổi tuyến và tác động tại khu vực đặt trạm.",
+        "Thiết kế quá trình lựa chọn có sự tham gia của cộng đồng chịu ảnh hưởng."
+      ],
+      "facts": [
+        "Điểm trung chuyển hữu ích khi các tuyến gặp nhau theo cách hỗ trợ hành khách đổi phương tiện.",
+        "Khoảng cách đi bộ giữa các tuyến, lối qua đường và khả năng tiếp cận có thể ảnh hưởng đến tính thuận tiện.",
+        "Vị trí gần trung tâm không nhất thiết phù hợp nếu việc tiếp cận khó khăn hoặc tác động địa phương lớn.",
+        "Việc trao đổi với cộng đồng giúp nhận diện nhu cầu và rủi ro mà phân tích tuyến đường đơn thuần có thể bỏ sót."
+      ],
+      "scenario": {
+        "context": "Thành phố đang cân nhắc hai vị trí cho điểm trung chuyển giữa tuyến xe buýt Bắc–Nam và tuyến Đông–Tây. Vị trí A gần trung tâm mua sắm nhưng cần đi bộ qua giao lộ đông xe. Vị trí B xa trung tâm hơn, gần một trường học và khu dân cư.",
+        "planning_challenge": "Chọn phương án hỗ trợ đổi tuyến thuận tiện mà không tạo nguy cơ an toàn hoặc gây gánh nặng bất cân xứng cho cộng đồng gần trạm.",
+        "player_task": "So sánh hai vị trí, xác định thông tin cần thu thập và đề xuất cách tổ chức lối đi, điểm dừng hoặc phương án điều chỉnh.",
+        "constraints": [
+          "Chỉ có thể phát triển một điểm trung chuyển trong giai đoạn này.",
+          "Không được giả định rằng mọi hành khách có cùng khả năng đi bộ hoặc băng qua đường.",
+          "Cộng đồng gần cả hai vị trí cần được tham vấn trước khi quyết định cuối cùng."
+        ],
+        "reflection_question": "Bạn sẽ xác định thế nào là một điểm trung chuyển thuận tiện cho những hành khách có nhu cầu khác nhau?"
+      },
+      "questions": [
+        {
+          "prompt": "Vị trí A gần điểm đến lớn nhưng hành khách phải băng qua giao lộ đông xe để đổi tuyến. Nên đánh giá thêm điều gì trước khi chọn vị trí?",
+          "explanation": "Khoảng cách địa lý không đủ để đánh giá khả năng trung chuyển; cần xem xét lối đi an toàn, khả năng tiếp cận và mức thuận tiện thực tế đối với các nhóm hành khách.",
+          "options": [
+            {
+              "text": "Chỉ đếm số cửa hàng gần đó, vì điểm đến gần luôn đồng nghĩa với trung chuyển thuận tiện.",
+              "is_correct": false,
+              "feedback": "Điểm đến hấp dẫn không bù đắp tự động cho lối đi khó hoặc không an toàn giữa các tuyến."
+            },
+            {
+              "text": "Đánh giá lối băng qua đường, quãng đi bộ, khả năng tiếp cận và nhu cầu của các nhóm hành khách.",
+              "is_correct": true,
+              "feedback": "Đúng. Những yếu tố này quyết định hành khách có thể đổi tuyến an toàn và thuận tiện hay không."
+            },
+            {
+              "text": "Chọn vị trí A ngay lập tức vì nằm gần trung tâm hơn vị trí B.",
+              "is_correct": false,
+              "feedback": "Chọn chỉ dựa trên độ gần bỏ qua điều kiện đi bộ và tác động đến hành khách."
+            },
+            {
+              "text": "Giả định mọi hành khách đều có thể đi bộ qua giao lộ mà không cần hỗ trợ.",
+              "is_correct": false,
+              "feedback": "Khả năng và nhu cầu đi lại khác nhau; quy hoạch cần xem xét các rào cản tiếp cận."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu cộng đồng gần vị trí B lo ngại xe buýt và hoạt động quanh trạm sẽ ảnh hưởng đến trường học, bước nào có cơ sở nhất?",
+          "explanation": "Tham vấn và khảo sát tác động cụ thể cho phép cân nhắc nhu cầu giao thông cùng an toàn, tiếng ồn và hoạt động tại khu vực, thay vì bỏ qua lo ngại hoặc mặc định chúng quyết định toàn bộ lựa chọn.",
+          "options": [
+            {
+              "text": "Bỏ qua ý kiến vì điểm trung chuyển chỉ ảnh hưởng đến hành khách.",
+              "is_correct": false,
+              "feedback": "Điểm trung chuyển cũng tác động đến cư dân và các cơ sở lân cận."
+            },
+            {
+              "text": "Hủy mọi kết nối xe buýt quanh trường mà không khảo sát thêm.",
+              "is_correct": false,
+              "feedback": "Quyết định này có thể làm mất kết nối cần thiết mà không xác định mức độ hay cách giảm tác động."
+            },
+            {
+              "text": "Tham vấn nhà trường và cư dân, đánh giá luồng xe và lối đi, rồi cân nhắc điều chỉnh thiết kế hoặc vị trí.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này dùng thông tin tại chỗ để cân nhắc giải pháp cụ thể và minh bạch."
+            },
+            {
+              "text": "Giả định trạm chắc chắn không gây tác động vì xe buýt là phương tiện công cộng.",
+              "is_correct": false,
+              "feedback": "Mục tiêu công cộng không khiến mọi tác động địa phương tự biến mất; cần đánh giá thực tế."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 14,
+      "title": "Kết nối xe buýt đến khu việc làm mới",
+      "summary": "Khi việc làm và nhà ở phát triển lệch nhau, quy hoạch cần kết nối các chuyến đi theo nhiều ca làm việc thay vì chỉ phục vụ giờ cao điểm truyền thống.",
+      "learning_objectives": [
+        "Phân tích sự không phù hợp giữa lịch vận hành và giờ làm việc.",
+        "Cân nhắc phân bổ dịch vụ giữa khu có nhu cầu lớn và người lao động có ít lựa chọn đi lại.",
+        "Hiểu vai trò của dữ liệu hành khách theo thời gian trong điều chỉnh mạng lưới."
+      ],
+      "facts": [
+        "Nhu cầu đi lại có thể thay đổi theo giờ và theo lịch làm việc của các khu vực.",
+        "Một tuyến chỉ thuận tiện vào giờ cao điểm không nhất thiết phục vụ được người làm ca sớm hoặc muộn.",
+        "Điều chỉnh tần suất và giờ chạy cần dựa trên nhu cầu, khả năng vận hành và nguồn lực hiện có.",
+        "Kết nối giữa nơi ở, việc làm và các tuyến khác ảnh hưởng đến việc người dân có thể lựa chọn xe buýt hay không."
+      ],
+      "scenario": {
+        "context": "Một khu việc làm mới ở rìa thành phố có nhà kho, cơ sở y tế và xưởng sản xuất. Nhiều nơi làm việc sử dụng ca bắt đầu trước bình minh hoặc kết thúc muộn; dịch vụ xe buýt hiện tập trung vào giờ hành chính và hướng vào trung tâm.",
+        "planning_challenge": "Tổ chức dịch vụ để phục vụ lịch làm việc đa dạng mà không làm suy yếu quá mức các tuyến hiện đang chở đông khách vào giờ cao điểm.",
+        "player_task": "Đề xuất cách thử nghiệm hoặc điều chỉnh kết nối, giờ chạy và điểm trung chuyển; nêu dữ liệu cần theo dõi để quyết định có duy trì hay thay đổi.",
+        "constraints": [
+          "Nguồn lực vận hành không đủ để tăng dịch vụ đồng đều trên mọi tuyến và mọi giờ.",
+          "Khu việc làm cách xa một số khu nhà ở nên chuyến đi có thể cần đổi tuyến.",
+          "Nhu cầu theo ca chưa được ghi nhận đầy đủ và có thể khác nhau giữa các chủ lao động."
+        ],
+        "reflection_question": "Bạn sẽ phân biệt thế nào giữa một chuyến xe vắng do nhu cầu thấp và một chuyến vắng vì lịch chạy không phù hợp?"
+      },
+      "questions": [
+        {
+          "prompt": "Dữ liệu ban đầu cho thấy xe buýt đến khu việc làm vắng khách vào giờ hành chính, nhưng nhiều ca làm bắt đầu trước bình minh. Nên làm gì trước khi kết luận nhu cầu thấp?",
+          "explanation": "Dữ liệu cần được thu thập vào các khung giờ phù hợp với lịch làm việc. Quan sát ngoài giờ hoạt động của hành khách tiềm năng có thể đánh giá sai nhu cầu.",
+          "options": [
+            {
+              "text": "Kiểm tra lịch ca và thu thập thông tin đi lại vào giờ bắt đầu, kết thúc các ca khác nhau.",
+              "is_correct": true,
+              "feedback": "Đúng. Dữ liệu theo thời gian phù hợp giúp phân biệt thiếu nhu cầu với dịch vụ không đúng giờ."
+            },
+            {
+              "text": "Ngừng tuyến ngay vì số liệu giờ hành chính đã chứng minh không ai cần xe buýt.",
+              "is_correct": false,
+              "feedback": "Số liệu ngoài khung giờ làm việc không đại diện đầy đủ cho người đi ca sớm hoặc muộn."
+            },
+            {
+              "text": "Tăng dịch vụ đồng đều suốt ngày mà không xét đến lịch làm việc hay nguồn lực.",
+              "is_correct": false,
+              "feedback": "Tăng đồng đều có thể không phù hợp với nhu cầu và bỏ qua giới hạn nguồn lực."
+            },
+            {
+              "text": "Chỉ hỏi các quản lý doanh nghiệp, không hỏi người lao động.",
+              "is_correct": false,
+              "feedback": "Lịch do chủ lao động cung cấp hữu ích, nhưng người lao động có thể bổ sung thông tin về chuyến đi và rào cản thực tế."
+            }
+          ]
+        },
+        {
+          "prompt": "Nguồn lực hạn chế khiến thành phố không thể tăng dịch vụ trên mọi tuyến. Cách quyết định nào phù hợp nhất với mục tiêu phục vụ khu việc làm nhiều ca?",
+          "explanation": "Ưu tiên nên xuất phát từ nhu cầu và khoảng trống kết nối được xác định, đồng thời theo dõi kết quả để có thể điều chỉnh; không nên mặc định mọi tuyến cần thay đổi như nhau.",
+          "options": [
+            {
+              "text": "Chia đều số chuyến tăng thêm cho mọi tuyến bất kể lịch làm việc và lượng hành khách.",
+              "is_correct": false,
+              "feedback": "Phân bổ đều không nhất thiết phục vụ đúng các khung giờ hoặc khu vực thiếu kết nối nhất."
+            },
+            {
+              "text": "Chỉ phục vụ ca có đông người nhất, dù các ca khác không có lựa chọn đi lại.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua những nhóm có nhu cầu đáng kể nhưng phân tán hoặc ít phương án thay thế."
+            },
+            {
+              "text": "Dựa vào lịch ca, nhu cầu và khoảng trống kết nối để chọn khung giờ ưu tiên, rồi đánh giá lại bằng dữ liệu.",
+              "is_correct": true,
+              "feedback": "Đúng. Quyết định có căn cứ và có thể điều chỉnh giúp cân đối nguồn lực với nhu cầu đa dạng."
+            },
+            {
+              "text": "Chuyển toàn bộ dịch vụ từ trung tâm sang khu việc làm ngay lập tức.",
+              "is_correct": false,
+              "feedback": "Điều đó có thể gây gián đoạn lớn cho hành khách hiện tại mà chưa chứng minh là cần thiết."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 15,
+      "title": "Xe buýt trong khu phố lịch sử",
+      "summary": "Bảo tồn đặc trưng khu phố và cải thiện tiếp cận bằng xe buýt đòi hỏi giải pháp phù hợp với đường phố hẹp, người đi bộ và nhu cầu của cư dân.",
+      "learning_objectives": [
+        "Nhận diện xung đột giữa xe buýt, không gian công cộng và bảo tồn khu phố.",
+        "So sánh phương án tuyến hoặc điểm dừng theo khả năng tiếp cận thực tế.",
+        "Đánh giá giải pháp bằng tham vấn cư dân và quan sát hiện trường."
+      ],
+      "facts": [
+        "Đường phố hẹp có thể hạn chế loại phương tiện và cách bố trí điểm dừng phù hợp.",
+        "Điểm dừng ở rìa khu phố có thể giảm lưu lượng bên trong nhưng làm tăng quãng đi bộ của một số hành khách.",
+        "Giải pháp giao thông cần xem xét người đi bộ, người khuyết tật, cư dân và hoạt động kinh doanh địa phương.",
+        "Bảo tồn không đồng nghĩa với việc bỏ qua nhu cầu tiếp cận; cũng không có một giải pháp duy nhất phù hợp mọi khu phố."
+      ],
+      "scenario": {
+        "context": "Khu phố lịch sử có đường lát đá hẹp, nhiều cửa hàng nhỏ và một phòng khám. Xe buýt lớn không thể quay đầu dễ dàng trên một số phố; người cao tuổi và người khuyết tật cần kết nối thuận tiện đến phòng khám.",
+        "planning_challenge": "Cải thiện tiếp cận bằng xe buýt mà không làm tăng xung đột với người đi bộ hoặc gây thay đổi không phù hợp cho không gian lịch sử.",
+        "player_task": "So sánh việc đưa tuyến vào sâu trong khu phố với việc đặt điểm dừng ở rìa, rồi đề xuất cách bảo đảm lối đi an toàn đến các điểm đến chính.",
+        "constraints": [
+          "Không gian đường phố hạn chế và có yêu cầu bảo tồn.",
+          "Không thể giả định mọi hành khách đều đi bộ xa từ điểm dừng ở rìa.",
+          "Việc thay đổi tuyến cần được trao đổi với cư dân, cơ sở dịch vụ và người buôn bán."
+        ],
+        "reflection_question": "Những nhóm nào có thể được lợi hoặc chịu bất lợi nếu điểm dừng được chuyển ra rìa khu phố?"
+      },
+      "questions": [
+        {
+          "prompt": "Thành phố cân nhắc chuyển điểm dừng ra rìa khu phố để tránh đưa xe buýt lớn vào phố hẹp. Mối quan ngại nào cần được đánh giá đặc biệt?",
+          "explanation": "Điểm dừng ở rìa có thể giải quyết hạn chế về kích thước đường nhưng kéo dài quãng đi bộ, gây bất lợi cho người có khả năng di chuyển hạn chế hoặc cần đến phòng khám.",
+          "options": [
+            {
+              "text": "Liệu cư dân có thể nhìn thấy xe buýt từ cửa sổ nhà mình hay không.",
+              "is_correct": false,
+              "feedback": "Tầm nhìn từ nhà không phải tiêu chí chính để đánh giá khả năng tiếp cận dịch vụ."
+            },
+            {
+              "text": "Liệu người cao tuổi, người khuyết tật và người đến phòng khám có lối đi an toàn, phù hợp từ điểm dừng hay không.",
+              "is_correct": true,
+              "feedback": "Đúng. Cần đánh giá quãng đi bộ và chất lượng lối tiếp cận đối với những người có thể chịu tác động lớn nhất."
+            },
+            {
+              "text": "Liệu chuyển điểm dừng ra rìa có loại bỏ mọi nhu cầu đi bộ hay không.",
+              "is_correct": false,
+              "feedback": "Không phương án nào loại bỏ hoàn toàn việc đi bộ; cần xem xét quãng đường và điều kiện tiếp cận."
+            },
+            {
+              "text": "Liệu điểm dừng mới có thể được đặt xa mọi điểm đến để tránh người đi bộ hay không.",
+              "is_correct": false,
+              "feedback": "Đặt xa các điểm đến có thể khiến dịch vụ khó sử dụng hơn, trái với mục tiêu tiếp cận."
+            }
+          ]
+        },
+        {
+          "prompt": "Đường phố không phù hợp với xe buýt lớn, nhưng cư dân cần đến phòng khám. Bước quy hoạch nào thận trọng nhất?",
+          "explanation": "Cần đánh giá các phương án vận hành và điểm dừng trong điều kiện thực tế, rồi tham vấn người chịu ảnh hưởng để cân bằng khả năng tiếp cận với giới hạn không gian và bảo tồn.",
+          "options": [
+            {
+              "text": "Khẳng định xe buýt lớn phải đi vào mọi con phố, bất kể mức độ phù hợp.",
+              "is_correct": false,
+              "feedback": "Bỏ qua hình dạng đường phố có thể tạo rủi ro và xung đột với hoạt động đi bộ."
+            },
+            {
+              "text": "Loại bỏ hoàn toàn xe buýt khỏi khu phố mà không cung cấp lối tiếp cận thay thế.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua nhu cầu đến phòng khám và các nhu cầu đi lại khác."
+            },
+            {
+              "text": "Khảo sát khả năng vận hành, lối đi bộ và nhu cầu; sau đó tham vấn về điểm dừng hoặc phương án phục vụ phù hợp.",
+              "is_correct": true,
+              "feedback": "Đúng. Quyết định dựa trên điều kiện thực địa và nhu cầu của cộng đồng thay vì giả định một giải pháp duy nhất."
+            },
+            {
+              "text": "Chỉ hỏi chủ cửa hàng vì họ đại diện cho mọi người sử dụng khu phố.",
+              "is_correct": false,
+              "feedback": "Chủ cửa hàng là một bên liên quan, nhưng không đại diện đầy đủ cho cư dân, hành khách hay người đi bộ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 16,
+      "title": "Mạng lưới xe buýt sau khi dân số dịch chuyển",
+      "summary": "Khi dân cư chuyển đến các khu vực mới, tuyến xe buýt cần thích nghi với mô hình đi lại thay đổi, đồng thời không bỏ quên những khu vực vẫn phụ thuộc vào dịch vụ.",
+      "learning_objectives": [
+        "Hiểu vì sao mạng lưới cần được rà soát khi phân bố dân cư thay đổi.",
+        "Cân nhắc giữa nhu cầu mới và tính liên tục của dịch vụ hiện có.",
+        "Sử dụng dữ liệu theo khu vực và nhóm hành khách để đánh giá điều chỉnh tuyến."
+      ],
+      "facts": [
+        "Phân bố dân cư thay đổi có thể làm thay đổi điểm xuất phát và điểm đến của chuyến đi.",
+        "Số người lên xe trên toàn tuyến không cho biết đầy đủ ai được phục vụ tốt hay kém.",
+        "Điều chỉnh tuyến có thể tạo kết nối mới nhưng đồng thời làm tăng quãng đi bộ hoặc số lần đổi xe cho người khác.",
+        "Đánh giá theo thời gian giúp phát hiện các tác động không dự kiến sau khi thay đổi mạng lưới."
+      ],
+      "scenario": {
+        "context": "Một thành phố đang trải qua dịch chuyển dân cư: nhiều gia đình trẻ chuyển tới khu vực phía Tây, trong khi một khu nhà ở phía Nam trở thành nơi sinh sống của nhiều người cao tuổi. Các tuyến xe buýt hiện tại tập trung vào trung tâm và ít nối trực tiếp hai khu vực này.",
+        "planning_challenge": "Cải thiện kết nối với nơi ở mới và các dịch vụ thiết yếu mà không làm suy giảm khả năng tiếp cận của cư dân hiện tại ở phía Nam.",
+        "player_task": "Đề xuất cách rà soát mạng lưới, xem xét tuyến kết nối hoặc trung chuyển, và xác định nhóm dữ liệu cần theo dõi sau khi điều chỉnh.",
+        "constraints": [
+          "Không thể thêm tuyến mới trên mọi hành lang cùng lúc.",
+          "Một số hành khách phía Nam cần tiếp cận phòng khám và cửa hàng bằng ít bước đi bộ.",
+          "Nhu cầu tại khu Tây vẫn đang thay đổi nên dự báo dài hạn có bất định."
+        ],
+        "reflection_question": "Bạn sẽ bảo đảm tiếng nói của cư dân hiện tại không bị lấn át bởi sự chú ý dành cho khu vực phát triển mới như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Lượt lên xe tăng trên tuyến phục vụ khu Tây, nhưng cư dân cao tuổi phía Nam báo cáo phải đi bộ xa hơn sau khi đổi tuyến. Cách đánh giá nào đầy đủ nhất?",
+          "explanation": "Tổng lượt đi có thể che khuất việc một số nhóm mất khả năng tiếp cận. Cần xem xét cả dữ liệu sử dụng dịch vụ, quãng đi bộ và mức tiếp cận điểm đến thiết yếu theo khu vực.",
+          "options": [
+            {
+              "text": "Chỉ dùng tổng lượt lên xe để kết luận thay đổi có lợi cho toàn thành phố.",
+              "is_correct": false,
+              "feedback": "Tổng số không cho thấy lợi ích và bất lợi được phân bố ra sao giữa các khu vực và nhóm hành khách."
+            },
+            {
+              "text": "Xem xét cả lượng sử dụng, quãng đi bộ, khả năng tiếp cận dịch vụ và trải nghiệm của các nhóm bị ảnh hưởng.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách đánh giá này nhận diện cả nhu cầu mới lẫn tác động lên hành khách hiện tại."
+            },
+            {
+              "text": "Kết luận tuyến mới thất bại chỉ vì một số người phải đi bộ xa hơn.",
+              "is_correct": false,
+              "feedback": "Phản ánh này cần được xem xét nghiêm túc, nhưng chưa đủ để đánh giá toàn bộ mạng lưới hoặc xác định giải pháp."
+            },
+            {
+              "text": "Bỏ qua ý kiến cư dân và chỉ dựa vào dự báo dân số khu Tây.",
+              "is_correct": false,
+              "feedback": "Dự báo khu vực mới không phản ánh đầy đủ trải nghiệm hay nhu cầu hiện tại ở phía Nam."
+            }
+          ]
+        },
+        {
+          "prompt": "Dân số khu Tây vẫn đang thay đổi. Cách nào giúp thành phố tránh cố định mạng lưới dựa trên dự báo chưa chắc chắn?",
+          "explanation": "Theo dõi kết quả sau điều chỉnh và đặt thời điểm rà soát giúp mạng lưới thích ứng với nhu cầu thực tế, đồng thời phát hiện sớm tác động ngoài dự kiến.",
+          "options": [
+            {
+              "text": "Xem dự báo hiện tại là chính xác tuyệt đối và không rà soát lại tuyến.",
+              "is_correct": false,
+              "feedback": "Dự báo có bất định; không xem xét lại có thể khiến mạng lưới không theo kịp thay đổi."
+            },
+            {
+              "text": "Chờ đến khi mọi cư dân đã chuyển nhà xong mới xem xét bất kỳ dịch vụ nào.",
+              "is_correct": false,
+              "feedback": "Chờ đợi hoàn toàn có thể khiến nhu cầu hiện tại không được phục vụ trong thời gian dài."
+            },
+            {
+              "text": "Điều chỉnh tuyến có thể thử nghiệm, theo dõi dữ liệu và phản hồi rồi rà soát định kỳ.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách tiếp cận có theo dõi và rà soát cho phép thích ứng khi thông tin mới xuất hiện."
+            },
+            {
+              "text": "Chỉ mở rộng dịch vụ tại khu Tây và mặc định cư dân phía Nam có thể tự đi lại.",
+              "is_correct": false,
+              "feedback": "Giả định này bỏ qua nhu cầu hiện hữu và có thể làm giảm khả năng tiếp cận của cư dân phía Nam."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 17,
+      "title": "Xe buýt và khu vực phát thải thấp",
+      "summary": "Phối hợp chính sách giao thông công cộng với giới hạn phương tiện phát thải cao cần tính đến khả năng thay thế thực tế cho người dân và doanh nghiệp.",
+      "learning_objectives": [
+        "Phân tích sự phụ thuộc giữa hạn chế xe cá nhân và chất lượng lựa chọn xe buýt.",
+        "Nhận diện rủi ro bất bình đẳng khi phương án thay thế chưa sẵn sàng.",
+        "Lập trình tự triển khai chính sách có theo dõi và điều chỉnh."
+      ],
+      "facts": [
+        "Hạn chế phương tiện cá nhân có thể gây khó khăn nếu người dân không có lựa chọn đi lại phù hợp.",
+        "Khả năng sử dụng xe buýt phụ thuộc vào tuyến, giờ hoạt động, khả năng tiếp cận và kết nối điểm đến.",
+        "Doanh nghiệp và cư dân có nhu cầu khác nhau; cần đánh giá tác động theo nhóm thay vì giả định đồng nhất.",
+        "Triển khai theo giai đoạn và theo dõi tác động có thể giúp phát hiện khoảng trống dịch vụ."
+      ],
+      "scenario": {
+        "context": "Thành phố dự kiến lập khu vực phát thải thấp quanh trung tâm. Một số khu dân cư bên ngoài ranh giới có dịch vụ xe buýt thưa; các cơ sở chăm sóc sức khỏe, cửa hàng và doanh nghiệp nhỏ phụ thuộc vào giao thông qua khu vực.",
+        "planning_challenge": "Giảm phụ thuộc vào xe cá nhân gây ô nhiễm mà không áp đặt hạn chế trước khi hành khách có lựa chọn công cộng khả thi.",
+        "player_task": "Đề xuất trình tự phối hợp giữa cải thiện dịch vụ xe buýt, thông tin cho người dân và triển khai quy định; nêu cách theo dõi tác động bất bình đẳng.",
+        "constraints": [
+          "Không thể bổ sung đồng loạt dịch vụ trên mọi tuyến trước thời điểm dự kiến áp dụng chính sách.",
+          "Một số chuyến đi cần thiết diễn ra ngoài giờ cao điểm.",
+          "Doanh nghiệp nhỏ và người có nhu cầu di chuyển đặc biệt có thể gặp rào cản khác nhau."
+        ],
+        "reflection_question": "Những điều kiện nào cần được đáp ứng trước khi hạn chế lựa chọn đi lại hiện có của người dân?"
+      },
+      "questions": [
+        {
+          "prompt": "Thành phố định áp dụng hạn chế xe cá nhân, nhưng các khu dân cư bên ngoài trung tâm có xe buýt thưa và chuyến cần thiết diễn ra ngoài giờ cao điểm. Trình tự nào có cơ sở nhất?",
+          "explanation": "Chính sách hạn chế sẽ công bằng và khả thi hơn nếu đi cùng lựa chọn thay thế phù hợp. Cần đánh giá khoảng trống dịch vụ trước và trong quá trình triển khai.",
+          "options": [
+            {
+              "text": "Áp dụng hạn chế ngay, vì nhu cầu đi lại sẽ tự chuyển sang xe buýt bất kể dịch vụ hiện có.",
+              "is_correct": false,
+              "feedback": "Giả định người dân có thể chuyển phương thức mà không xem xét tuyến và giờ chạy có thể gây khó khăn không cần thiết."
+            },
+            {
+              "text": "Xác định nhu cầu và khoảng trống dịch vụ, phối hợp cải thiện lựa chọn công cộng rồi theo dõi tác động khi triển khai theo giai đoạn.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này gắn mục tiêu chính sách với khả năng đi lại thực tế và cho phép phát hiện vấn đề."
+            },
+            {
+              "text": "Bãi bỏ mọi dịch vụ xe buýt ngoài trung tâm để tập trung nguồn lực vào khu vực hạn chế.",
+              "is_correct": false,
+              "feedback": "Điều đó có thể làm giảm lựa chọn thay thế cho chính những người cần thay đổi phương thức."
+            },
+            {
+              "text": "Chỉ thông báo quy định cho doanh nghiệp, không cần khảo sát cư dân hay hành khách.",
+              "is_correct": false,
+              "feedback": "Cư dân và hành khách có thể gặp rào cản khác doanh nghiệp; bỏ qua họ làm suy yếu đánh giá tác động."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao cần xem xét các chuyến đi ngoài giờ cao điểm trước khi hạn chế phương tiện cá nhân?",
+          "explanation": "Người đi làm theo ca, người cần chăm sóc sức khỏe và các hành khách khác có thể đi vào thời gian mà dịch vụ xe buýt thưa. Lựa chọn thay thế phải phù hợp với thời điểm của nhu cầu.",
+          "options": [
+            {
+              "text": "Vì xe buýt ngoài giờ cao điểm luôn chở đông khách hơn giờ cao điểm.",
+              "is_correct": false,
+              "feedback": "Không thể suy ra lượng hành khách như vậy; câu hỏi cần xem xét sự phù hợp của dịch vụ với nhu cầu."
+            },
+            {
+              "text": "Vì chính sách giao thông chỉ ảnh hưởng đến các chuyến đi vào ban đêm.",
+              "is_correct": false,
+              "feedback": "Chính sách có thể ảnh hưởng nhiều khung giờ; lý do quan trọng là nhu cầu thiết yếu không chỉ tập trung vào giờ cao điểm."
+            },
+            {
+              "text": "Vì hạn chế xe cá nhân không bao giờ áp dụng cho người đi làm theo ca.",
+              "is_correct": false,
+              "feedback": "Không có cơ sở để giả định chính sách luôn miễn trừ một nhóm như vậy."
+            },
+            {
+              "text": "Vì người có nhu cầu thiết yếu có thể cần đi lại khi xe buýt ít chạy, nên lựa chọn thay thế phải được đánh giá theo thời gian.",
+              "is_correct": true,
+              "feedback": "Đúng. Tính khả dụng theo giờ là yếu tố quan trọng để xác định liệu người dân có thể chuyển sang phương tiện công cộng hay không."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 18,
+      "title": "Tái thiết mạng lưới sau thiên tai",
+      "summary": "Sau một cơn bão, khôi phục xe buýt là cơ hội để kết nối nơi ở tạm, dịch vụ thiết yếu và các khu vực có nguy cơ bị cô lập trong tương lai.",
+      "learning_objectives": [
+        "Phân biệt khôi phục nguyên trạng với tái thiết có xét đến rủi ro.",
+        "Ưu tiên kết nối thiết yếu khi nguồn lực và hạ tầng bị hạn chế.",
+        "Cân nhắc tính liên tục của mạng lưới trước các gián đoạn trong tương lai."
+      ],
+      "facts": [
+        "Thiên tai có thể khiến một số tuyến, cầu hoặc điểm dừng không sử dụng được.",
+        "Khôi phục đúng tuyến cũ có thể duy trì quen thuộc nhưng không nhất thiết giải quyết điểm dễ bị tổn thương.",
+        "Kết nối nơi ở tạm với y tế, thực phẩm và việc làm có thể là ưu tiên trong giai đoạn phục hồi.",
+        "Mạng lưới và phương án thay thế cần tính đến cả khả năng tiếp cận lẫn điều kiện vận hành thực tế."
+      ],
+      "scenario": {
+        "context": "Một cơn bão làm hỏng cầu trên tuyến xe buýt chính và buộc nhiều gia đình chuyển đến nơi ở tạm. Hai tuyến khác vẫn hoạt động nhưng không kết nối trực tiếp với phòng khám và điểm phân phối nhu yếu phẩm.",
+        "planning_challenge": "Khôi phục dịch vụ nhanh chóng mà không để người dân ở nơi ở tạm hoặc khu vực bị chia cắt mất kết nối với các dịch vụ thiết yếu.",
+        "player_task": "Xác định thứ tự ưu tiên phục hồi, phương án lộ trình tạm thời và thông tin cần truyền đạt cho hành khách.",
+        "constraints": [
+          "Cây đổ và hư hỏng cầu khiến một số tuyến đường chưa an toàn.",
+          "Nguồn phương tiện và nhân lực bị hạn chế trong giai đoạn đầu phục hồi.",
+          "Vị trí nơi ở tạm có thể thay đổi khi các gia đình chuyển về nhà hoặc sang nơi khác."
+        ],
+        "reflection_question": "Làm thế nào để phương án tạm thời vừa phản ứng nhanh, vừa không trở thành tuyến phục vụ kém phù hợp kéo dài?"
+      },
+      "questions": [
+        {
+          "prompt": "Cầu trên tuyến chính chưa an toàn, trong khi các gia đình đang ở nơi tạm cần đến phòng khám. Ưu tiên nào hợp lý nhất khi tổ chức dịch vụ ban đầu?",
+          "explanation": "An toàn vận hành là điều kiện cần; trong giới hạn đó, ưu tiên kết nối cư dân với nơi ở tạm đến các dịch vụ thiết yếu giúp đáp ứng nhu cầu phục hồi cấp bách.",
+          "options": [
+            {
+              "text": "Cho xe buýt qua cầu ngay để khôi phục tuyến cũ nhanh nhất có thể.",
+              "is_correct": false,
+              "feedback": "Khôi phục nhanh không biện minh cho việc sử dụng hạ tầng chưa an toàn."
+            },
+            {
+              "text": "Ngừng toàn bộ xe buýt cho đến khi mọi hư hỏng trong thành phố được sửa xong.",
+              "is_correct": false,
+              "feedback": "Dừng mọi dịch vụ có thể cô lập người dân dù một số tuyến vẫn hoạt động an toàn."
+            },
+            {
+              "text": "Xác định các tuyến an toàn còn sử dụng được và kết nối nơi ở tạm với phòng khám bằng phương án tạm thời.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án này đặt an toàn lên trước và tập trung vào các kết nối thiết yếu."
+            },
+            {
+              "text": "Chỉ khôi phục tuyến phục vụ trung tâm thương mại vì đó là điểm đến dễ nhận biết nhất.",
+              "is_correct": false,
+              "feedback": "Lựa chọn này không ưu tiên nhu cầu chăm sóc sức khỏe và nơi ở tạm trong giai đoạn phục hồi."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao việc khôi phục nguyên trạng tuyến xe buýt trước bão có thể chưa phải là giải pháp phục hồi dài hạn tốt nhất?",
+          "explanation": "Tuyến cũ có thể phụ thuộc vào hạ tầng dễ bị gián đoạn hoặc không còn phục vụ đúng mô hình dân cư sau thiên tai; cần xem xét rủi ro và nhu cầu đã thay đổi.",
+          "options": [
+            {
+              "text": "Vì mọi tuyến xe buýt cũ đều có lượng hành khách thấp.",
+              "is_correct": false,
+              "feedback": "Không thể khẳng định điều đó nếu chưa có dữ liệu; lý do nằm ở rủi ro và sự thay đổi nhu cầu."
+            },
+            {
+              "text": "Vì vị trí cư dân và tình trạng hạ tầng có thể đã thay đổi, nên cần đánh giá lại nhu cầu và điểm dễ bị tổn thương.",
+              "is_correct": true,
+              "feedback": "Đúng. Tái thiết cần xem xét điều kiện mới thay vì mặc định mạng lưới cũ vẫn phù hợp."
+            },
+            {
+              "text": "Vì sau thiên tai, giao thông công cộng không còn hữu ích.",
+              "is_correct": false,
+              "feedback": "Giao thông công cộng có thể rất quan trọng để kết nối cư dân với dịch vụ trong và sau phục hồi."
+            },
+            {
+              "text": "Vì khôi phục tuyến cũ luôn đòi hỏi thay toàn bộ xe buýt.",
+              "is_correct": false,
+              "feedback": "Không có cơ sở để kết luận như vậy; vấn đề là cần đánh giá tuyến và hạ tầng trước khi quyết định."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 19,
+      "title": "Mở rộng xe buýt đến vùng ven",
+      "summary": "Mở rộng dịch vụ đến vùng ven cần cân nhắc khoảng cách, nhu cầu phân tán, khả năng tiếp cận và cách kết nối với các tuyến trục có lượng hành khách cao.",
+      "learning_objectives": [
+        "So sánh tuyến trực tiếp với mô hình kết nối trung chuyển.",
+        "Phân tích đánh đổi giữa phạm vi phục vụ và độ thuận tiện của hành trình.",
+        "Nhận diện nhóm cư dân có thể bị loại trừ bởi lựa chọn điểm trung chuyển."
+      ],
+      "facts": [
+        "Tuyến phục vụ khu dân cư phân tán có thể cần hành trình dài và nhiều điểm dừng.",
+        "Kết nối trung chuyển có thể mở rộng phạm vi mạng lưới nhưng làm tăng số lần đổi xe.",
+        "Tần suất và tính đúng lúc của các tuyến kết nối ảnh hưởng đến trải nghiệm đổi chuyến.",
+        "Vị trí điểm trung chuyển cần xem xét lối đi bộ, nơi chờ và khả năng tiếp cận của hành khách."
+      ],
+      "scenario": {
+        "context": "Các khu nhà ở mới ở vùng ven cách xa tuyến xe buýt trục đi vào trung tâm. Dân cư trải dài, một trường nghề và một trung tâm y tế nằm ở các hướng khác nhau; ngân sách vận hành không cho phép kéo một tuyến trực tiếp qua mọi khu.",
+        "planning_challenge": "Mở rộng khả năng tiếp cận vùng ven mà không khiến hành trình trở nên quá bất tiện hoặc bỏ sót các điểm đến thiết yếu.",
+        "player_task": "So sánh tuyến trực tiếp với phương án xe buýt kết nối tuyến trục, đề xuất vị trí trung chuyển và nêu cách đánh giá tính thuận tiện của hành trình.",
+        "constraints": [
+          "Dân cư phân bố không tập trung vào một trục duy nhất.",
+          "Nguồn lực vận hành có giới hạn và các điểm đến nằm khác hướng.",
+          "Một số hành khách không thể dễ dàng đi bộ xa hoặc đổi xe nhiều lần."
+        ],
+        "reflection_question": "Trong hoàn cảnh nào việc yêu cầu hành khách đổi xe có thể tạo ra rào cản không chấp nhận được?"
+      },
+      "questions": [
+        {
+          "prompt": "Thành phố cân nhắc dùng tuyến nối ngắn đến tuyến trục thay vì chạy một tuyến trực tiếp dài qua mọi khu nhà ở. Điều gì cần được kiểm tra để phương án trung chuyển thực sự thuận tiện?",
+          "explanation": "Trung chuyển chỉ hữu ích nếu hành khách có thể đến điểm nối và chuyển tiếp với thời gian chờ, lối đi và điều kiện tiếp cận hợp lý.",
+          "options": [
+            {
+              "text": "Chỉ kiểm tra xem điểm trung chuyển có nằm gần ranh giới hành chính hay không.",
+              "is_correct": false,
+              "feedback": "Ranh giới hành chính không cho biết liệu hành khách có thể tiếp cận hoặc đổi tuyến thuận tiện."
+            },
+            {
+              "text": "Giả định mọi hành khách đều muốn đổi xe nhiều lần hơn để có nhiều tuyến.",
+              "is_correct": false,
+              "feedback": "Nhiều lần đổi xe có thể làm hành trình khó khăn, đặc biệt với một số hành khách."
+            },
+            {
+              "text": "Đánh giá kết nối giờ chạy, thời gian chờ, lối đi bộ và khả năng tiếp cận của các nhóm hành khách.",
+              "is_correct": true,
+              "feedback": "Đúng. Các yếu tố này cho biết việc đổi tuyến có khả thi trong hành trình thực tế hay không."
+            },
+            {
+              "text": "Chọn điểm nối xa khu dân cư để tránh có hành khách sử dụng.",
+              "is_correct": false,
+              "feedback": "Điểm nối khó tiếp cận làm suy yếu mục tiêu phục vụ vùng ven."
+            }
+          ]
+        },
+        {
+          "prompt": "Dân cư vùng ven phân tán và có nhiều điểm đến theo các hướng khác nhau. Vì sao một tuyến xe buýt trực tiếp dài có thể không phải lựa chọn tốt nhất?",
+          "explanation": "Một tuyến dài có thể khó phục vụ đồng thời nhiều điểm đến và cần nguồn lực lớn; mô hình kết nối có thể phù hợp hơn, miễn là trung chuyển không tạo rào cản quá mức.",
+          "options": [
+            {
+              "text": "Vì tuyến trực tiếp luôn chậm hơn mọi phương án trung chuyển.",
+              "is_correct": false,
+              "feedback": "Không thể khẳng định điều đó cho mọi trường hợp; cần so sánh lộ trình và kết nối cụ thể."
+            },
+            {
+              "text": "Vì một tuyến dài có thể phân tán nguồn lực và không phục vụ hiệu quả các điểm đến khác hướng; cần so sánh với phương án kết nối.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là một đánh đổi cần phân tích, không phải bằng chứng rằng tuyến trực tiếp luôn không phù hợp."
+            },
+            {
+              "text": "Vì người dân vùng ven không cần tiếp cận trung tâm hay dịch vụ địa phương.",
+              "is_correct": false,
+              "feedback": "Giả định này bỏ qua nhu cầu đa dạng của cư dân và các điểm đến thiết yếu."
+            },
+            {
+              "text": "Vì xe buýt chỉ nên chạy trong khu vực có mật độ dân cư cao nhất.",
+              "is_correct": false,
+              "feedback": "Mật độ là yếu tố cần xem xét nhưng không loại trừ nhu cầu phục vụ các khu dân cư phân tán."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 20,
+      "title": "Duy trì dịch vụ xe buýt qua một thế kỷ",
+      "summary": "Quy hoạch giao thông công cộng dài hạn cần thích ứng với thay đổi dân số, việc làm, công nghệ và các gián đoạn mà không phụ thuộc vào một dự báo duy nhất.",
+      "learning_objectives": [
+        "Đánh giá rủi ro của quyết định giao thông dựa trên dự báo dài hạn bất định.",
+        "Thiết kế mạng lưới có thể điều chỉnh khi nhu cầu và hạ tầng thay đổi.",
+        "Cân nhắc chi phí cơ hội giữa đầu tư cố định và tính linh hoạt vận hành."
+      ],
+      "facts": [
+        "Trong thời gian dài, mô hình dân cư, việc làm và nhu cầu đi lại có thể thay đổi.",
+        "Một khoản đầu tư cố định có thể tạo kết nối hữu ích nhưng cũng hạn chế khả năng điều chỉnh.",
+        "Rà soát định kỳ giúp đối chiếu giả định quy hoạch với dữ liệu và điều kiện mới.",
+        "Khả năng dự phòng và kết nối thay thế có thể quan trọng khi một hành lang bị gián đoạn."
+      ],
+      "scenario": {
+        "context": "Thành phố xây dựng kế hoạch giao thông công cộng cho nhiều thập kỷ. Một khu phát triển mới dự kiến tăng dân số, nhưng hình thức việc làm và vị trí dịch vụ trong tương lai chưa chắc chắn; một hành lang hiện có cũng có nguy cơ bị gián đoạn bởi thay đổi khí hậu và công trình hạ tầng.",
+        "planning_challenge": "Quyết định có nên ưu tiên một hành lang xe buýt cố định hay dành nguồn lực để duy trì mạng lưới linh hoạt có thể thích ứng với các thay đổi dài hạn.",
+        "player_task": "Đề xuất cách kết hợp quyết định đầu tư với các đợt rà soát, kịch bản nhu cầu và phương án duy trì kết nối nếu điều kiện thay đổi.",
+        "constraints": [
+          "Dự báo dân số và việc làm dài hạn có mức bất định đáng kể.",
+          "Không thể đầu tư đồng thời vào mọi hành lang hoặc phương án dự phòng.",
+          "Thay đổi tuyến có thể ảnh hưởng đến thói quen đi lại và khả năng tiếp cận của hành khách hiện tại."
+        ],
+        "reflection_question": "Những dấu hiệu nào sẽ khiến bạn xem xét lại giả định ban đầu về hành lang ưu tiên?"
+      },
+      "questions": [
+        {
+          "prompt": "Dự báo cho thấy một khu mới sẽ phát triển mạnh, nhưng vị trí việc làm tương lai chưa chắc chắn. Cách lập kế hoạch nào giảm nguy cơ khóa chặt thành phố vào một giả định sai?",
+          "explanation": "Kết hợp quyết định có thể điều chỉnh với theo dõi dữ liệu và rà soát định kỳ giúp thành phố thay đổi hướng đi khi mô hình phát triển khác dự kiến.",
+          "options": [
+            {
+              "text": "Đầu tư mọi nguồn lực vào một tuyến cố định dựa trên dự báo hiện tại và không xem xét lại.",
+              "is_correct": false,
+              "feedback": "Cách này xem một dự báo bất định là chắc chắn và hạn chế khả năng thích ứng."
+            },
+            {
+              "text": "Không cung cấp bất kỳ dịch vụ nào cho khu mới cho đến khi tương lai được biết chắc chắn.",
+              "is_correct": false,
+              "feedback": "Không thể biết chắc mọi thay đổi dài hạn; chờ hoàn toàn có thể bỏ qua nhu cầu hiện tại."
+            },
+            {
+              "text": "Theo dõi thay đổi dân cư, việc làm và sử dụng dịch vụ, rồi đặt các mốc rà soát để điều chỉnh tuyến hoặc ưu tiên.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này dùng thông tin mới để cập nhật quyết định thay vì phụ thuộc duy nhất vào dự báo."
+            },
+            {
+              "text": "Giữ nguyên mọi tuyến hiện tại bất kể sự thay đổi trong nhiều thập kỷ.",
+              "is_correct": false,
+              "feedback": "Mạng lưới không được rà soát có thể không còn phù hợp với nơi người dân sống và làm việc."
+            }
+          ]
+        },
+        {
+          "prompt": "Một hành lang xe buýt cố định có thể phục vụ khu phát triển mới, nhưng cũng có thể bị gián đoạn bởi công trình hoặc rủi ro môi trường. Yếu tố nào nên có trong kế hoạch dài hạn?",
+          "explanation": "Kế hoạch có phương án kết nối thay thế và thời điểm rà soát có thể duy trì khả năng tiếp cận khi điều kiện thay đổi, thay vì coi hành lang duy nhất là luôn sẵn sàng.",
+          "options": [
+            {
+              "text": "Giả định hành lang sẽ luôn hoạt động vì đã được ưu tiên trong kế hoạch.",
+              "is_correct": false,
+              "feedback": "Ưu tiên quy hoạch không loại bỏ rủi ro gián đoạn do công trình hay điều kiện môi trường."
+            },
+            {
+              "text": "Xác định các điểm dễ bị gián đoạn, xem xét kết nối thay thế khả thi và rà soát kế hoạch theo điều kiện thực tế.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là cách gắn đầu tư dài hạn với khả năng duy trì kết nối khi có thay đổi."
+            },
+            {
+              "text": "Chỉ xem xét lượng hành khách trong năm đầu và bỏ qua mọi rủi ro sau đó.",
+              "is_correct": false,
+              "feedback": "Một năm dữ liệu không phản ánh đầy đủ các thay đổi dài hạn và nguy cơ gián đoạn."
+            },
+            {
+              "text": "Xây dựng một tuyến song song cho mọi hành lang mà không đánh giá nhu cầu hay nguồn lực.",
+              "is_correct": false,
+              "feedback": "Phương án dự phòng cần được cân nhắc theo rủi ro và nguồn lực, không nên mặc định phải nhân đôi mọi tuyến."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

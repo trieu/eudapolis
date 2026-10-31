@@ -1,0 +1,601 @@
+# Eudapolis Building Catalog & Investment System
+
+**Technical specification**  
+**Catalog schema:** `2.0.0`  
+**Source:** `catalog_updated.json`  
+**Catalog size:** 20 topics and 56 buildings
+
+## 1. Purpose and scope
+
+This document describes the Eudapolis building catalog, its 20 city-development topics, the 56 buildings currently defined, and the relationship between category investment, building construction, lesson unlocks, and city outcomes.
+
+The catalog is data for a city-building simulation. It defines classifications and numerical parameters; it does not, by itself, define every formula used by the simulation engine. In particular, the catalog does not specify how building effects are aggregated over time, how capacity is consumed, or how distance and events modify effects.
+
+## 2. Core simulation dimensions
+
+The catalog uses three city outcome dimensions in a fixed order:
+
+| Position | Key | Player-facing outcome |
+|---:|---|---|
+| 1 | `health` | Health |
+| 2 | `wealth` | Wealth |
+| 3 | `happiness` | Happiness |
+
+Every `impacts` array must contain exactly three values and must follow this order. Do not reorder the dimensions without migrating all topic and building records and the simulation engine.
+
+### Two different impact scales
+
+The catalog deliberately distinguishes topic impact weights from building simulation modifiers:
+
+- **Topic `impacts`** use a non-negative 0–3 scale. They describe the relative importance of Health, Wealth, and Happiness for a topic. They are weights, not direct score changes.
+- **Building `impacts`** are signed modifiers consumed by the game engine. Existing values are preserved in the catalog; the observed range is -30 to 55. These values may be positive or negative and must not be compared directly with topic weights.
+
+Example: a topic impact of `[3, 0, 1]` means the topic is primarily associated with Health, with a secondary relationship to Happiness. A building impact of `[45, 0, 0]` is an engine-level modifier, not a topic weight.
+
+## 3. Catalog structure
+
+The JSON root contains five keys:
+
+| Root key | Purpose |
+|---|---|
+| `schemaVersion` | Version identifier for the catalog structure. Current value: `2.0.0`. |
+| `impactModel` | Defines outcome dimension order and the distinction between topic weights and building modifiers. |
+| `costModel` | Documents the difference between topic investment cost and individual building construction cost. |
+| `topics` | The 20 topic/category definitions used for investment and lesson-based unlock mapping. |
+| `buildings` | The 56 placeable building definitions. |
+
+### 3.1 Topic record
+
+Each topic contains:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | string | Stable category identifier used by building references. |
+| `en` | string | English display name. |
+| `vi` | string | Vietnamese display name. |
+| `energyCost` | integer | Energy required for an optional investment in this topic. |
+| `impacts` | integer[3] | Relative topic weights in Health, Wealth, Happiness order; each value is 0–3. |
+| `tradeoffs.en` | string | English description of possible costs, constraints, or unintended effects. |
+| `tradeoffs.vi` | string | Vietnamese equivalent of the trade-off description. |
+
+### 3.2 Building record
+
+Each building contains the following fields:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | string | Unique building identifier. |
+| `en` / `vi` | string | English and Vietnamese display names. |
+| `icon` | string | Emoji icon used by the game UI. |
+| `cost` | integer | Energy deducted when this building is placed. |
+| `unlock` | integer | Topic array index required to unlock the building; `-1` means initially available. |
+| `unlockTopicId` | string or null | Stable topic ID corresponding to `unlock`; null for the initially available building. |
+| `category` | string | Stable topic ID identifying the building category. |
+| `capacity` | integer | Capacity parameter provided to the simulation. Its precise operational meaning must be defined by the engine. |
+| `residents` | integer | Residential population contribution parameter. Its precise use must be consistent with the engine. |
+| `impacts` | integer[3] | Signed building modifiers in Health, Wealth, Happiness order. |
+
+The catalog includes all these fields on all 56 building records. A value of `0` is a valid catalog value; the engine must define whether it means “none”, “not applicable”, or another explicit behavior for `capacity` and `residents`.
+
+## 4. The 20 building categories
+
+`energyCost` is the suggested energy cost for an optional investment in the category. It is separate from the construction cost of any individual building in that category.
+
+| # | Category ID | English | Vietnamese | Investment energy | Topic impacts (H/W/Hap) | Buildings |
+|---:|---|---|---|---:|---:|---:|
+| 0 | `housing` | Housing and neighbourhoods | Nhà ở và khu dân cư | 3 | `H 2 / W 1 / Hap 2` | 4 |
+| 1 | `local_business` | Local businesses and markets | Kinh doanh địa phương và chợ | 2 | `H 0 / W 2 / Hap 2` | 7 |
+| 2 | `industry_logistics` | Industry and logistics | Công nghiệp và logistics | 4 | `H 0 / W 3 / Hap 0` | 3 |
+| 3 | `transport_networks` | Roads and transport infrastructure | Đường sá và hạ tầng giao thông | 3 | `H 1 / W 2 / Hap 1` | 3 |
+| 4 | `public_transit` | Public transportation | Giao thông công cộng | 4 | `H 1 / W 2 / Hap 2` | 4 |
+| 5 | `green_space` | Parks, forests and green spaces | Công viên, rừng và không gian xanh | 2 | `H 2 / W 0 / Hap 2` | 3 |
+| 6 | `healthcare` | Healthcare and medical facilities | Y tế và cơ sở chăm sóc sức khỏe | 4 | `H 3 / W 0 / Hap 1` | 4 |
+| 7 | `education` | Education and skills development | Giáo dục và phát triển kỹ năng | 3 | `H 2 / W 2 / Hap 1` | 4 |
+| 8 | `community_services` | Community and social services | Dịch vụ cộng đồng và an sinh xã hội | 2 | `H 1 / W 0 / Hap 3` | 2 |
+| 9 | `culture_recreation` | Culture, sports and recreation | Văn hóa, thể thao và giải trí | 2 | `H 0 / W 1 / Hap 3` | 3 |
+| 10 | `water_supply` | Clean water and water infrastructure | Nước sạch và hạ tầng cấp nước | 4 | `H 3 / W 0 / Hap 1` | 1 |
+| 11 | `sanitation_waste` | Sanitation, sewage and waste management | Vệ sinh môi trường, thoát nước và xử lý rác thải | 3 | `H 3 / W 0 / Hap 0` | 3 |
+| 12 | `energy_utilities` | Energy and utility infrastructure | Năng lượng và hạ tầng tiện ích | 5 | `H 1 / W 3 / Hap 0` | 3 |
+| 13 | `emergency_response` | Emergency and disaster response | Ứng phó khẩn cấp và thiên tai | 4 | `H 2 / W 0 / Hap 2` | 2 |
+| 14 | `public_safety` | Public safety and security | An ninh và an toàn công cộng | 3 | `H 1 / W 0 / Hap 2` | 1 |
+| 15 | `food_systems` | Food production and distribution | Sản xuất và phân phối thực phẩm | 3 | `H 2 / W 2 / Hap 1` | 1 |
+| 16 | `flood_protection` | Flood control and drainage infrastructure | Chống ngập và hạ tầng thoát nước | 5 | `H 3 / W 1 / Hap 1` | 2 |
+| 17 | `climate_adaptation` | Climate adaptation and environmental protection | Thích ứng khí hậu và bảo vệ môi trường | 4 | `H 2 / W 1 / Hap 2` | 1 |
+| 18 | `digital_connectivity` | Digital infrastructure and connectivity | Hạ tầng số và kết nối Internet | 3 | `H 1 / W 2 / Hap 1` | 2 |
+| 19 | `civic_governance` | Public administration and civic infrastructure | Quản trị công và hạ tầng hành chính | 3 | `H 1 / W 2 / Hap 2` | 3 |
+
+### 4.1 Category descriptions and trade-offs
+
+#### 0. Housing and neighbourhoods (`housing`)
+- **Vietnamese:** Nhà ở và khu dân cư
+- **Investment energy:** 3
+- **Topic impacts (H/W/Hap):** `H 2 / W 1 / Hap 2`
+- **Trade-off:** Poorly planned growth can increase urban sprawl and demand for infrastructure.
+- **Đánh đổi:** Phát triển thiếu quy hoạch có thể gây đô thị hóa dàn trải và tăng áp lực hạ tầng.
+
+#### 1. Local businesses and markets (`local_business`)
+- **Vietnamese:** Kinh doanh địa phương và chợ
+- **Investment energy:** 2
+- **Topic impacts (H/W/Hap):** `H 0 / W 2 / Hap 2`
+- **Trade-off:** Benefits depend on local demand and accessibility; commercial growth can increase land costs.
+- **Đánh đổi:** Hiệu quả phụ thuộc vào nhu cầu và khả năng tiếp cận; thương mại phát triển có thể làm tăng giá đất.
+
+#### 2. Industry and logistics (`industry_logistics`)
+- **Vietnamese:** Công nghiệp và logistics
+- **Investment energy:** 4
+- **Topic impacts (H/W/Hap):** `H 0 / W 3 / Hap 0`
+- **Trade-off:** Creates employment and economic output but may increase pollution and resource consumption.
+- **Đánh đổi:** Tạo việc làm và giá trị kinh tế nhưng có thể làm tăng ô nhiễm và tiêu thụ tài nguyên.
+
+#### 3. Roads and transport infrastructure (`transport_networks`)
+- **Vietnamese:** Đường sá và hạ tầng giao thông
+- **Investment energy:** 3
+- **Topic impacts (H/W/Hap):** `H 1 / W 2 / Hap 1`
+- **Trade-off:** Improves connectivity but can cause congestion, pollution and land consumption.
+- **Đánh đổi:** Cải thiện kết nối nhưng có thể gây ùn tắc, ô nhiễm và chiếm dụng đất.
+
+#### 4. Public transportation (`public_transit`)
+- **Vietnamese:** Giao thông công cộng
+- **Investment energy:** 4
+- **Topic impacts (H/W/Hap):** `H 1 / W 2 / Hap 2`
+- **Trade-off:** Reduces dependence on private vehicles but requires substantial investment and sufficient ridership.
+- **Đánh đổi:** Giảm phụ thuộc vào phương tiện cá nhân nhưng cần vốn đầu tư lớn và lượng hành khách đủ cao.
+
+#### 5. Parks, forests and green spaces (`green_space`)
+- **Vietnamese:** Công viên, rừng và không gian xanh
+- **Investment energy:** 2
+- **Topic impacts (H/W/Hap):** `H 2 / W 0 / Hap 2`
+- **Trade-off:** Improves environmental quality and wellbeing but requires land and ongoing maintenance.
+- **Đánh đổi:** Cải thiện môi trường và chất lượng sống nhưng cần diện tích đất và chi phí duy trì.
+
+#### 6. Healthcare and medical facilities (`healthcare`)
+- **Vietnamese:** Y tế và cơ sở chăm sóc sức khỏe
+- **Investment energy:** 4
+- **Topic impacts (H/W/Hap):** `H 3 / W 0 / Hap 1`
+- **Trade-off:** Improves public health but requires operating budgets, staff and sufficient capacity.
+- **Đánh đổi:** Nâng cao sức khỏe cộng đồng nhưng cần ngân sách vận hành, nhân lực và năng lực phục vụ phù hợp.
+
+#### 7. Education and skills development (`education`)
+- **Vietnamese:** Giáo dục và phát triển kỹ năng
+- **Investment energy:** 3
+- **Topic impacts (H/W/Hap):** `H 2 / W 2 / Hap 1`
+- **Trade-off:** Builds long-term human capital, but benefits take time and require adequate school capacity.
+- **Đánh đổi:** Phát triển nguồn nhân lực dài hạn nhưng cần thời gian để phát huy hiệu quả và đủ năng lực trường học.
+
+#### 8. Community and social services (`community_services`)
+- **Vietnamese:** Dịch vụ cộng đồng và an sinh xã hội
+- **Investment energy:** 2
+- **Topic impacts (H/W/Hap):** `H 1 / W 0 / Hap 3`
+- **Trade-off:** Strengthens social wellbeing but requires sustained funding as the population grows.
+- **Đánh đổi:** Tăng cường phúc lợi xã hội nhưng cần nguồn ngân sách ổn định khi dân số tăng.
+
+#### 9. Culture, sports and recreation (`culture_recreation`)
+- **Vietnamese:** Văn hóa, thể thao và giải trí
+- **Investment energy:** 2
+- **Topic impacts (H/W/Hap):** `H 0 / W 1 / Hap 3`
+- **Trade-off:** Improves quality of life and cultural identity; benefits depend on public accessibility.
+- **Đánh đổi:** Nâng cao chất lượng sống và bản sắc văn hóa; hiệu quả phụ thuộc vào khả năng tiếp cận của người dân.
+
+#### 10. Clean water and water infrastructure (`water_supply`)
+- **Vietnamese:** Nước sạch và hạ tầng cấp nước
+- **Investment energy:** 4
+- **Topic impacts (H/W/Hap):** `H 3 / W 0 / Hap 1`
+- **Trade-off:** Essential for public health but depends on reliable water sources and infrastructure maintenance.
+- **Đánh đổi:** Thiết yếu đối với sức khỏe cộng đồng nhưng phụ thuộc vào nguồn nước ổn định và bảo trì hạ tầng.
+
+#### 11. Sanitation, sewage and waste management (`sanitation_waste`)
+- **Vietnamese:** Vệ sinh môi trường, thoát nước và xử lý rác thải
+- **Investment energy:** 3
+- **Topic impacts (H/W/Hap):** `H 3 / W 0 / Hap 0`
+- **Trade-off:** Reduces pollution and disease risks but requires effective collection and treatment systems.
+- **Đánh đổi:** Giảm ô nhiễm và nguy cơ dịch bệnh nhưng cần hệ thống thu gom và xử lý hiệu quả.
+
+#### 12. Energy and utility infrastructure (`energy_utilities`)
+- **Vietnamese:** Năng lượng và hạ tầng tiện ích
+- **Investment energy:** 5
+- **Topic impacts (H/W/Hap):** `H 1 / W 3 / Hap 0`
+- **Trade-off:** Supports economic activity but fossil-fuel-based energy can increase emissions and pollution.
+- **Đánh đổi:** Hỗ trợ hoạt động kinh tế nhưng năng lượng hóa thạch có thể làm tăng phát thải và ô nhiễm.
+
+#### 13. Emergency and disaster response (`emergency_response`)
+- **Vietnamese:** Ứng phó khẩn cấp và thiên tai
+- **Investment energy:** 4
+- **Topic impacts (H/W/Hap):** `H 2 / W 0 / Hap 2`
+- **Trade-off:** Reduces disaster losses but effectiveness depends on coverage, accessibility and response time.
+- **Đánh đổi:** Giảm thiệt hại do thiên tai nhưng hiệu quả phụ thuộc vào phạm vi phục vụ, khả năng tiếp cận và thời gian ứng cứu.
+
+#### 14. Public safety and security (`public_safety`)
+- **Vietnamese:** An ninh và an toàn công cộng
+- **Investment energy:** 3
+- **Topic impacts (H/W/Hap):** `H 1 / W 0 / Hap 2`
+- **Trade-off:** Improves perceived safety but requires responsible management and sustained investment.
+- **Đánh đổi:** Cải thiện cảm giác an toàn nhưng cần quản lý có trách nhiệm và đầu tư liên tục.
+
+#### 15. Food production and distribution (`food_systems`)
+- **Vietnamese:** Sản xuất và phân phối thực phẩm
+- **Investment energy:** 3
+- **Topic impacts (H/W/Hap):** `H 2 / W 2 / Hap 1`
+- **Trade-off:** Improves food security and local employment but can increase land and water demand.
+- **Đánh đổi:** Tăng cường an ninh lương thực và việc làm địa phương nhưng có thể làm tăng nhu cầu đất và nước.
+
+#### 16. Flood control and drainage infrastructure (`flood_protection`)
+- **Vietnamese:** Chống ngập và hạ tầng thoát nước
+- **Investment energy:** 5
+- **Topic impacts (H/W/Hap):** `H 3 / W 1 / Hap 1`
+- **Trade-off:** Reduces flood damage but requires significant capital investment and regular maintenance.
+- **Đánh đổi:** Giảm thiệt hại do ngập lụt nhưng đòi hỏi vốn đầu tư lớn và bảo trì thường xuyên.
+
+#### 17. Climate adaptation and environmental protection (`climate_adaptation`)
+- **Vietnamese:** Thích ứng khí hậu và bảo vệ môi trường
+- **Investment energy:** 4
+- **Topic impacts (H/W/Hap):** `H 2 / W 1 / Hap 2`
+- **Trade-off:** Improves long-term resilience but benefits may take time to materialize.
+- **Đánh đổi:** Cải thiện khả năng chống chịu dài hạn nhưng lợi ích có thể cần thời gian mới thể hiện rõ.
+
+#### 18. Digital infrastructure and connectivity (`digital_connectivity`)
+- **Vietnamese:** Hạ tầng số và kết nối Internet
+- **Investment energy:** 3
+- **Topic impacts (H/W/Hap):** `H 1 / W 2 / Hap 1`
+- **Trade-off:** Improves access to information and economic opportunities but requires reliable infrastructure and affordable access.
+- **Đánh đổi:** Cải thiện khả năng tiếp cận thông tin và cơ hội kinh tế nhưng cần hạ tầng ổn định và chi phí phù hợp.
+
+#### 19. Public administration and civic infrastructure (`civic_governance`)
+- **Vietnamese:** Quản trị công và hạ tầng hành chính
+- **Investment energy:** 3
+- **Topic impacts (H/W/Hap):** `H 1 / W 2 / Hap 2`
+- **Trade-off:** Improves coordination and public services but depends on institutional capacity and public trust.
+- **Đánh đổi:** Cải thiện điều phối và dịch vụ công nhưng phụ thuộc vào năng lực thể chế và niềm tin của người dân.
+
+## 5. Building inventory and category mapping
+
+All buildings are grouped below by their `category` value. The category ID must match one of the 20 topic IDs exactly.
+
+### Housing and neighbourhoods (`housing`) — 4 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `home` | Home / Nhà 🏠 | 2 | Initially available | 0 | 1 | `H 0 / W 0 / Hap 0` |
+| `apartment` | Apartment building / Chung cư 🏢 | 4 | `0` / `housing` | 0 | 4 | `H 2 / W 1 / Hap 1` |
+| `social_housing` | Affordable housing / Nhà ở giá phải chăng 🏘️ | 4 | `0` / `housing` | 0 | 2 | `H 3 / W 0 / Hap 2` |
+| `shelter` | Emergency shelter / Nơi trú ẩn khẩn cấp 🏠 | 4 | `0` / `housing` | 0 | 1 | `H 3 / W 0 / Hap 1` |
+
+### Local businesses and markets (`local_business`) — 7 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `market` | Market / Chợ 🏪 | 4 | `1` / `local_business` | 8 | 0 | `H 0 / W 15 / Hap 20` |
+| `office` | Office / Văn phòng 🏢 | 4 | `1` / `local_business` | 0 | 0 | `H 0 / W 3 / Hap 0` |
+| `shop` | Neighborhood shop / Cửa hàng khu phố 🛍️ | 3 | `1` / `local_business` | 0 | 0 | `H 0 / W 2 / Hap 1` |
+| `restaurant` | Restaurant / Nhà hàng 🍽️ | 3 | `1` / `local_business` | 0 | 0 | `H 0 / W 2 / Hap 1` |
+| `hotel` | Hotel / Khách sạn 🏨 | 5 | `1` / `local_business` | 0 | 0 | `H 0 / W 3 / Hap 1` |
+| `bank` | Bank / Ngân hàng 🏦 | 4 | `1` / `local_business` | 0 | 0 | `H 0 / W 3 / Hap 0` |
+| `supermarket` | Supermarket / Siêu thị 🛒 | 4 | `1` / `local_business` | 0 | 0 | `H 1 / W 2 / Hap 1` |
+
+### Industry and logistics (`industry_logistics`) — 3 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `factory` | Factory / Nhà máy 🏭 | 4 | `2` / `industry_logistics` | 12 | 0 | `H -30 / W 55 / Hap -25` |
+| `warehouse` | Warehouse / Kho hàng 📦 | 4 | `2` / `industry_logistics` | 0 | 0 | `H -1 / W 3 / Hap 0` |
+| `workshop` | Workshop / Xưởng sản xuất 🔧 | 3 | `2` / `industry_logistics` | 0 | 0 | `H -1 / W 2 / Hap 0` |
+
+### Roads and transport infrastructure (`transport_networks`) — 3 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `bridge` | Bridge / Cầu 🌉 | 6 | `3` / `transport_networks` | 0 | 0 | `H 0 / W 0 / Hap 15` |
+| `airport` | Airport / Sân bay ✈️ | 8 | `3` / `transport_networks` | 0 | 0 | `H -2 / W 5 / Hap 0` |
+| `port` | Port / Cảng 🚢 | 7 | `3` / `transport_networks` | 0 | 0 | `H -1 / W 4 / Hap 0` |
+
+### Public transportation (`public_transit`) — 4 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `bus_station` | Bus station / Bến xe buýt 🚌 | 4 | `4` / `public_transit` | 0 | 0 | `H 1 / W 2 / Hap 1` |
+| `rail_station` | Rail station / Nhà ga đường sắt 🚉 | 6 | `4` / `public_transit` | 0 | 0 | `H 1 / W 3 / Hap 1` |
+| `bicycle_hub` | Bicycle hub / Trạm xe đạp 🚲 | 3 | `4` / `public_transit` | 0 | 0 | `H 2 / W 1 / Hap 1` |
+| `metro_station` | Metro station / Ga tàu điện ngầm 🚇 | 6 | `4` / `public_transit` | 0 | 0 | `H 1 / W 3 / Hap 1` |
+
+### Parks, forests and green spaces (`green_space`) — 3 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `park` | Park / Công viên 🌳 | 3 | `5` / `green_space` | 0 | 0 | `H 25 / W 0 / Hap 30` |
+| `community_garden` | Community garden / Vườn cộng đồng 🌱 | 3 | `5` / `green_space` | 0 | 0 | `H 2 / W 0 / Hap 3` |
+| `playground` | Playground / Sân chơi 🛝 | 3 | `5` / `green_space` | 0 | 0 | `H 2 / W 0 / Hap 3` |
+
+### Healthcare and medical facilities (`healthcare`) — 4 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `clinic` | Clinic / Phòng khám 🏥 | 5 | `6` / `healthcare` | 30 | 0 | `H 45 / W 0 / Hap 0` |
+| `hospital` | Hospital / Bệnh viện 🏥 | 7 | `6` / `healthcare` | 0 | 0 | `H 5 / W -1 / Hap 2` |
+| `pharmacy` | Pharmacy / Nhà thuốc 💊 | 3 | `6` / `healthcare` | 0 | 0 | `H 2 / W 1 / Hap 0` |
+| `nursing_home` | Nursing home / Nhà dưỡng lão 🏡 | 5 | `6` / `healthcare` | 0 | 0 | `H 3 / W 0 / Hap 2` |
+
+### Education and skills development (`education`) — 4 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `school` | School / Trường học 🏫 | 5 | `7` / `education` | 30 | 0 | `H 0 / W 30 / Hap 0` |
+| `childcare` | Childcare center / Trung tâm chăm sóc trẻ 🧸 | 4 | `7` / `education` | 0 | 0 | `H 2 / W 1 / Hap 2` |
+| `university` | University / Trường đại học 🎓 | 7 | `7` / `education` | 0 | 0 | `H 1 / W 4 / Hap 1` |
+| `library` | Library / Thư viện 📚 | 3 | `7` / `education` | 0 | 0 | `H 1 / W 1 / Hap 2` |
+
+### Community and social services (`community_services`) — 2 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `hall` | Community hall / Nhà sinh hoạt cộng đồng 🏛️ | 5 | `8` / `community_services` | 30 | 0 | `H 0 / W 0 / Hap 25` |
+| `place_of_worship` | Place of worship / Cơ sở tín ngưỡng 🕊️ | 4 | `8` / `community_services` | 0 | 0 | `H 0 / W 0 / Hap 3` |
+
+### Culture, sports and recreation (`culture_recreation`) — 3 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `sports_center` | Sports center / Trung tâm thể thao 🏟️ | 4 | `9` / `culture_recreation` | 0 | 0 | `H 2 / W 0 / Hap 3` |
+| `museum` | Museum / Bảo tàng 🏛️ | 5 | `9` / `culture_recreation` | 0 | 0 | `H 0 / W 1 / Hap 3` |
+| `theater` | Theater / Nhà hát 🎭 | 4 | `9` / `culture_recreation` | 0 | 0 | `H 0 / W 1 / Hap 3` |
+
+### Clean water and water infrastructure (`water_supply`) — 1 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `water_plant` | Water treatment plant / Nhà máy xử lý nước 💧 | 6 | `10` / `water_supply` | 0 | 0 | `H 4 / W 1 / Hap 0` |
+
+### Sanitation, sewage and waste management (`sanitation_waste`) — 3 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `wastewater_plant` | Wastewater treatment / Nhà máy xử lý nước thải 🚰 | 6 | `11` / `sanitation_waste` | 0 | 0 | `H 4 / W 0 / Hap 1` |
+| `recycling_center` | Recycling center / Trung tâm tái chế ♻️ | 4 | `11` / `sanitation_waste` | 0 | 0 | `H 3 / W 1 / Hap 1` |
+| `waste_facility` | Waste facility / Cơ sở xử lý rác 🚛 | 4 | `11` / `sanitation_waste` | 0 | 0 | `H 1 / W 1 / Hap -1` |
+
+### Energy and utility infrastructure (`energy_utilities`) — 3 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `solar_plant` | Solar power plant / Nhà máy điện mặt trời ☀️ | 6 | `12` / `energy_utilities` | 0 | 0 | `H 2 / W 2 / Hap 0` |
+| `wind_turbine` | Wind turbine / Tua-bin gió 🌬️ | 5 | `12` / `energy_utilities` | 0 | 0 | `H 2 / W 2 / Hap 0` |
+| `power_station` | Power station / Nhà máy điện ⚡ | 5 | `12` / `energy_utilities` | 0 | 0 | `H -2 / W 3 / Hap -1` |
+
+### Emergency and disaster response (`emergency_response`) — 2 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `fire_station` | Fire station / Trạm cứu hỏa 🚒 | 5 | `13` / `emergency_response` | 0 | 0 | `H 3 / W 0 / Hap 1` |
+| `emergency_center` | Emergency response center / Trung tâm ứng phó khẩn cấp 🚨 | 5 | `13` / `emergency_response` | 0 | 0 | `H 3 / W 0 / Hap 1` |
+
+### Public safety and security (`public_safety`) — 1 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `police_station` | Police station / Đồn cảnh sát 🚓 | 5 | `14` / `public_safety` | 0 | 0 | `H 1 / W 0 / Hap 1` |
+
+### Food production and distribution (`food_systems`) — 1 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `urban_farm` | Urban farm / Nông trại đô thị 🌾 | 4 | `15` / `food_systems` | 20 | 0 | `H 2 / W 3 / Hap 1` |
+
+### Flood control and drainage infrastructure (`flood_protection`) — 2 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `flood_barrier` | Flood barrier / Đê chắn lũ 🧱 | 6 | `16` / `flood_protection` | 0 | 0 | `H 3 / W 1 / Hap 1` |
+| `retention_pond` | Stormwater retention pond / Hồ điều tiết nước mưa 💧 | 5 | `16` / `flood_protection` | 0 | 0 | `H 3 / W 1 / Hap 2` |
+
+### Climate adaptation and environmental protection (`climate_adaptation`) — 1 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `cooling_center` | Heat relief center / Trung tâm tránh nóng ❄️ | 4 | `17` / `climate_adaptation` | 30 | 0 | `H 3 / W 0 / Hap 2` |
+
+### Digital infrastructure and connectivity (`digital_connectivity`) — 2 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `data_center` | Data center / Trung tâm dữ liệu 🖥️ | 6 | `18` / `digital_connectivity` | 0 | 0 | `H -1 / W 3 / Hap 0` |
+| `broadband_hub` | Broadband network hub / Trung tâm hạ tầng băng rộng 📡 | 4 | `18` / `digital_connectivity` | 100 | 0 | `H 0 / W 2 / Hap 1` |
+
+### Public administration and civic infrastructure (`civic_governance`) — 3 building(s)
+
+| Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
+|---|---|---:|---|---:|---:|---:|
+| `city_hall` | City hall / Tòa thị chính 🏛️ | 5 | `19` / `civic_governance` | 0 | 0 | `H 1 / W 1 / Hap 2` |
+| `post_office` | Post office / Bưu điện 📮 | 3 | `19` / `civic_governance` | 0 | 0 | `H 0 / W 2 / Hap 1` |
+| `courthouse` | Courthouse / Tòa án ⚖️ | 5 | `19` / `civic_governance` | 0 | 0 | `H 0 / W 1 / Hap 2` |
+
+## 6. Energy and investment model
+
+The catalog defines two separate energy costs. They represent different player actions and should not be conflated:
+
+1. **Topic investment (`topics[].energyCost`)** — energy required when the player chooses to invest in a city-development topic. The current values range from 2 to 5.
+2. **Building construction (`buildings[].cost`)** — energy deducted when the player places a specific building. The current values range from 2 to 8.
+
+The catalog does not specify whether topic investment is a one-time purchase, a repeatable upgrade, or a prerequisite for placing buildings. That behavior must be set in the game rules. Avoid charging both costs for the same action unless the UI clearly explains that the player is making two distinct investments.
+
+### Suggested player-facing flow
+
+1. The player earns energy through the learning system or other game mechanics.
+2. The player may invest in a topic, paying its `energyCost`, if topic investment is enabled in the game rules.
+3. Completing the associated lesson can unlock buildings through `unlockTopicId` / `unlock`.
+4. The player selects a building and pays its `cost` to place it.
+5. The simulation reads the building category, capacity, residents, and signed impact modifiers when calculating city outcomes.
+
+This is a recommended interpretation of the catalog fields, not proof that every step is already implemented in the game engine.
+
+## 7. Lesson unlock mapping
+
+The updated catalog retains the numeric `unlock` field and adds the stable `unlockTopicId` field.
+
+- `unlock: -1` means the building is available from the start. The `home` building uses this setting and has `unlockTopicId: null`.
+- For a locked building, `unlock` is the zero-based index of its topic in the `topics` array.
+- `unlockTopicId` stores the ID of that same topic, avoiding ambiguity when reading or debugging the catalog.
+- In the current catalog, every locked building has `unlockTopicId` equal to both its `category` and the topic ID at `topics[unlock]`.
+
+### Current topic index mapping
+
+| `unlock` index | Topic ID |
+|---:|---|
+| 0 | `housing` |
+| 1 | `local_business` |
+| 2 | `industry_logistics` |
+| 3 | `transport_networks` |
+| 4 | `public_transit` |
+| 5 | `green_space` |
+| 6 | `healthcare` |
+| 7 | `education` |
+| 8 | `community_services` |
+| 9 | `culture_recreation` |
+| 10 | `water_supply` |
+| 11 | `sanitation_waste` |
+| 12 | `energy_utilities` |
+| 13 | `emergency_response` |
+| 14 | `public_safety` |
+| 15 | `food_systems` |
+| 16 | `flood_protection` |
+| 17 | `climate_adaptation` |
+| 18 | `digital_connectivity` |
+| 19 | `civic_governance` |
+
+**Compatibility rule:** Keep `unlock` while existing game code depends on numeric indices. For new application code, prefer `unlockTopicId` and `category` as stable references. If topic order changes, regenerate numeric `unlock` values from `unlockTopicId` rather than editing the numbers manually.
+
+## 8. Catalog validation rules
+
+The following rules should be enforced in CI or catalog-loading validation:
+
+### Structural rules
+
+- Root `schemaVersion` is present and supported by the application.
+- `topics` and `buildings` are arrays.
+- Topic IDs are unique; building IDs are unique.
+- Every topic has non-empty `id`, `en`, and `vi` values.
+- Every topic has integer `energyCost` greater than or equal to zero.
+- Every topic impact vector has exactly three integer values, each from 0 through 3.
+- Every building has all required fields and a non-empty category reference.
+- Every building impact vector has exactly three numeric values.
+
+### Referential rules
+
+- Every `buildings[].category` must match an existing `topics[].id`.
+- If `unlock` is `-1`, the building is initially available and `unlockTopicId` is null.
+- Otherwise, `unlock` must be a valid zero-based topic index.
+- For locked buildings, `topics[unlock].id` must equal `unlockTopicId`.
+- For the current one-topic-per-category unlock policy, `unlockTopicId` must also equal `category`. If a future building can be unlocked by a different lesson, document that rule explicitly and relax this final condition.
+
+### Gameplay and semantic rules
+
+- `buildings[].cost` is the placement cost; `topics[].energyCost` is the category investment cost.
+- Topic impact weights and building simulation modifiers must never be mixed in the same calculation without an explicit conversion rule.
+- `capacity` and `residents` must have consistent meanings and units across all building types.
+- Negative building modifiers must be preserved; they represent potential downsides rather than invalid values.
+- The game engine should define how effects scale with distance, population, service capacity, maintenance, time, and simulation events. Those formulas are outside this JSON catalog.
+
+## 9. Current coverage and balance observations
+
+The current catalog contains **20 topics** and **56 buildings**. All 20 categories have at least one mapped building.
+
+| Coverage | Categories |
+|---|---|
+| 1 building(s) | `water_supply`, `public_safety`, `food_systems`, `climate_adaptation` |
+| 2 building(s) | `community_services`, `emergency_response`, `flood_protection`, `digital_connectivity` |
+| 3 building(s) | `industry_logistics`, `transport_networks`, `green_space`, `culture_recreation`, `sanitation_waste`, `energy_utilities`, `civic_governance` |
+| 4 building(s) | `housing`, `public_transit`, `healthcare`, `education` |
+| 7 building(s) | `local_business` |
+
+Categories with only one building currently have limited gameplay variety: `water_supply`, `public_safety`, `food_systems`, and `climate_adaptation`. This is not a schema error, but it may constrain strategic choices. Consider adding alternatives with different cost, capacity, spatial effects, and trade-offs as the simulation expands.
+
+## 10. Recommended implementation practices
+
+1. **Use IDs as references.** Treat `id`, `category`, and `unlockTopicId` as stable keys. Display names can change without breaking references.
+2. **Keep numeric unlock indices as compatibility data only.** Resolve unlocks using `unlockTopicId` in new code and verify that the numeric value remains synchronized.
+3. **Version catalog changes.** Increment `schemaVersion` when field names, required fields, array semantics, or reference behavior change. For simple balance updates, keep a separate catalog/data version if the application needs to track gameplay tuning independently.
+4. **Keep simulation formulas out of taxonomy metadata.** Store category descriptors and building parameters in the catalog; implement aggregation, decay, adjacency, capacity saturation, and event responses in versioned simulation rules.
+5. **Validate bilingual parity.** Require English and Vietnamese names and trade-off descriptions for every topic. Keep terminology consistent across the UI, lessons, and player guide.
+6. **Add automated tests.** Validate uniqueness, references, vector lengths, value ranges, and expected unlock behavior on every catalog change.
+
+## 11. Open decisions before final gameplay balancing
+
+The current JSON is structurally consistent, but these game-design rules should be finalized separately:
+
+- Does topic investment provide a one-time bonus, a persistent multiplier, an upgrade level, or only unlock access?
+- Can players invest in a topic multiple times? If yes, what are the maximum level and marginal costs?
+- Does `capacity` represent jobs, service coverage, visitors, infrastructure throughput, or a type-specific unit? If it is type-specific, document that by building class.
+- Does `residents` add directly to population, represent housing capacity per tile, or represent a base residential contribution?
+- Are building impacts applied once, each simulation turn, per decade, or after distance and capacity modifiers?
+- How are building maintenance, operating costs, pollution, congestion, land use, and infrastructure dependencies represented?
+- Should lessons unlock an entire category or selected buildings within a category? The current catalog uses one topic unlock per building category, with `home` as the initial exception.
+
+These are not catalog validation failures. They are engine and game-design decisions that should be documented before the values are treated as final balance parameters.
+
+## Appendix A. Compact JSON examples
+
+### Topic
+
+```json
+{
+  "id": "housing",
+  "en": "Housing and neighbourhoods",
+  "vi": "Nhà ở và khu dân cư",
+  "energyCost": 3,
+  "impacts": [
+    2,
+    1,
+    2
+  ],
+  "tradeoffs": {
+    "en": "Poorly planned growth can increase urban sprawl and demand for infrastructure.",
+    "vi": "Phát triển thiếu quy hoạch có thể gây đô thị hóa dàn trải và tăng áp lực hạ tầng."
+  },
+  "index": 0
+}
+```
+
+### Initially available building
+
+```json
+{
+  "id": "home",
+  "en": "Home",
+  "vi": "Nhà",
+  "icon": "🏠",
+  "cost": 2,
+  "unlock": -1,
+  "capacity": 0,
+  "residents": 1,
+  "impacts": [
+    0,
+    0,
+    0
+  ],
+  "category": "housing",
+  "unlockTopicId": null
+}
+```
+
+### Lesson-unlocked building
+
+```json
+{
+  "id": "factory",
+  "en": "Factory",
+  "vi": "Nhà máy",
+  "icon": "🏭",
+  "cost": 4,
+  "unlock": 2,
+  "capacity": 12,
+  "impacts": [
+    -30,
+    55,
+    -25
+  ],
+  "category": "industry_logistics",
+  "unlockTopicId": "industry_logistics",
+  "residents": 0
+}
+```
+
+---
+
+**Document note:** This specification describes the contents and semantics explicitly encoded in `catalog_updated.json`. Recommendations and unresolved items are labelled as such; simulation formulas are not inferred from catalog values.

@@ -1,0 +1,815 @@
+{
+  "cache_version": 1,
+  "catalog_hash": "80145fcf274c013aa562982e6a8d97a22f13bd3fdf2b25447d8e45f5b3005a82",
+  "topic_id": "emergency_response",
+  "language_code": "vi",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "low",
+  "prompt_version": "1.0.0",
+  "response_id": "resp_0d1572dd251b0d94006ae5cf84b3d887d2ac4bbc376f1d591b",
+  "lessons": [
+    {
+      "scenario_number": 11,
+      "title": "Trung tâm cứu hộ trước mùa lũ",
+      "summary": "Thiết kế mạng lưới ứng cứu lũ lụt sao cho người dân có thể tiếp cận nơi trú ẩn và lực lượng cứu hộ kịp thời, kể cả khi một tuyến đường bị ngập.",
+      "learning_objectives": [
+        "Phân biệt nơi trú ẩn với cơ sở điều phối cứu hộ.",
+        "Đánh giá khả năng tiếp cận khi đường sá bị gián đoạn.",
+        "Lập phương án dự phòng cho tình huống ngập kéo dài."
+      ],
+      "facts": [
+        "Nơi trú ẩn cần tiếp cận được từ khu dân cư mà nó phục vụ.",
+        "Một cơ sở đặt gần vùng nguy hiểm có thể bị cô lập đúng lúc cần hoạt động.",
+        "Đường thay thế và phương án liên lạc dự phòng giúp duy trì ứng cứu khi hạ tầng chính hư hỏng."
+      ],
+      "scenario": {
+        "context": "Thành phố ven sông dự báo mưa lớn kéo dài. Khu dân cư phía đông có người cao tuổi và nhiều hộ không có phương tiện riêng; tuyến đường chính đến trung tâm cứu hộ chạy qua vùng trũng.",
+        "planning_challenge": "Tổ chức ứng cứu và sơ tán để tránh phụ thuộc vào một tuyến đường có nguy cơ ngập.",
+        "player_task": "Chọn vị trí phục vụ cứu hộ và nơi trú ẩn, đồng thời đề xuất tuyến tiếp cận thay thế và cách thông báo cho khu dân cư phía đông.",
+        "constraints": [
+          "Chỉ có thể bố trí một điểm điều phối cứu hộ mới trong giai đoạn này.",
+          "Cầu phía đông có thể bị đóng khi mực nước dâng; không giả định người dân đều có xe."
+        ],
+        "reflection_question": "Nếu tuyến thay thế cũng bị ngập, nhóm dân cư nào sẽ khó tiếp cận trợ giúp nhất và cần chuẩn bị gì trước?"
+      },
+      "questions": [
+        {
+          "prompt": "Tuyến đường duy nhất đến điểm trú ẩn dự kiến đi qua vùng trũng có thể ngập. Lựa chọn nào giảm nguy cơ nơi trú ẩn bị cô lập hiệu quả nhất?",
+          "explanation": "Nơi trú ẩn cần có khả năng tiếp cận bằng tuyến khác đủ an toàn; chuẩn bị phương án trước khi ngập giúp tránh phụ thuộc vào đường nguy hiểm.",
+          "options": [
+            {
+              "text": "Giữ nguyên vị trí vì đường ngắn nhất thường là đủ.",
+              "is_correct": false,
+              "feedback": "Khoảng cách ngắn không bù được nguy cơ tuyến đường bị ngập."
+            },
+            {
+              "text": "Chọn vị trí có thể tiếp cận qua một tuyến độc lập nằm ngoài vùng trũng, đồng thời lập phương án sơ tán khi tuyến đó gián đoạn.",
+              "is_correct": true,
+              "feedback": "Đúng: tính đến cả khả năng tiếp cận và sự cố trên tuyến đường chính."
+            },
+            {
+              "text": "Chờ nước dâng rồi mới tìm đường thay thế.",
+              "is_correct": false,
+              "feedback": "Đợi đến khi khẩn cấp có thể khiến đường thay thế không còn sử dụng được."
+            },
+            {
+              "text": "Đặt điểm trú ẩn ngay sát bờ sông để người dân dễ nhận biết.",
+              "is_correct": false,
+              "feedback": "Dễ nhận biết không đồng nghĩa an toàn; vị trí sát nguồn nguy hiểm có thể bị đe dọa."
+            }
+          ]
+        },
+        {
+          "prompt": "Một số hộ phía đông không có xe, còn cầu có thể đóng trước khi sơ tán hoàn tất. Biện pháp chuẩn bị nào phù hợp nhất?",
+          "explanation": "Sơ tán công bằng cần tính đến khả năng di chuyển khác nhau, xác định sớm người cần hỗ trợ và thông báo trước khi tuyến bị đóng.",
+          "options": [
+            {
+              "text": "Yêu cầu mọi hộ tự tìm phương tiện khi có lệnh sơ tán.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua những hộ không có phương tiện hoặc cần hỗ trợ di chuyển."
+            },
+            {
+              "text": "Chỉ phát cảnh báo sau khi cầu đóng để tránh gây lo lắng.",
+              "is_correct": false,
+              "feedback": "Cảnh báo muộn làm giảm thời gian sơ tán an toàn."
+            },
+            {
+              "text": "Lập danh sách nhu cầu hỗ trợ, bố trí phương tiện sơ tán phù hợp và phát cảnh báo sớm theo nhiều kênh.",
+              "is_correct": true,
+              "feedback": "Đúng: chuẩn bị hỗ trợ cụ thể và truyền tin trước khi lối thoát bị gián đoạn."
+            },
+            {
+              "text": "Tập trung toàn bộ lực lượng vào điểm điều phối, không cần kế hoạch cho từng khu dân cư.",
+              "is_correct": false,
+              "feedback": "Điều phối tập trung không thay thế việc đưa người dân đến nơi an toàn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "Nắng nóng và khu phố ít bóng mát",
+      "summary": "Lập phương án ứng phó nắng nóng cho khu dân cư dễ tổn thương, kết hợp tiếp cận dịch vụ, thông tin cảnh báo và duy trì hoạt động khi điện lưới gặp sự cố.",
+      "learning_objectives": [
+        "Nhận diện vì sao nhóm dân cư khác nhau có mức phơi nhiễm và khả năng ứng phó khác nhau.",
+        "Kết hợp điểm tránh nóng với phương án tiếp cận và thông tin.",
+        "Xem xét tính liên tục của dịch vụ thiết yếu khi mất điện."
+      ],
+      "facts": [
+        "Nắng nóng có thể gây rủi ro lớn hơn cho người cao tuổi, người bệnh và người thiếu nơi ở mát.",
+        "Một điểm tránh nóng chỉ hữu ích nếu người cần đến có thể tiếp cận nó.",
+        "Phương án ứng phó cần xét đến mất điện và nhu cầu hỗ trợ những người sống một mình."
+      ],
+      "scenario": {
+        "context": "Một đợt nóng kéo dài được dự báo ở thành phố có khu nhà trọ chật chội, nhiều người cao tuổi sống một mình và một cơ sở sinh hoạt cộng đồng thường được dùng làm điểm tránh nóng.",
+        "planning_challenge": "Bảo đảm điểm tránh nóng và hoạt động hỗ trợ vẫn đến được những người có nguy cơ cao nếu mất điện xảy ra.",
+        "player_task": "Xác định cách tổ chức điểm tránh nóng, tiếp cận người khó di chuyển và duy trì liên lạc trong đợt nóng.",
+        "constraints": [
+          "Cơ sở cộng đồng chỉ có thể phục vụ hữu hạn người cùng lúc.",
+          "Có khả năng mất điện; không được giả định mọi hộ đều có điện thoại thông minh."
+        ],
+        "reflection_question": "Làm thế nào nhận biết người cần trợ giúp nhưng không thể tự tìm đến điểm tránh nóng?"
+      },
+      "questions": [
+        {
+          "prompt": "Điểm tránh nóng nằm ở phía bên kia đường lớn, trong khi nhiều người cao tuổi cần đến đó và khó tự di chuyển. Bước nào nên được ưu tiên trong kế hoạch?",
+          "explanation": "Việc có một cơ sở không bảo đảm người dễ tổn thương đến được đó; cần đánh giá khả năng tiếp cận và tổ chức hỗ trợ phù hợp.",
+          "options": [
+            {
+              "text": "Chỉ quảng bá địa chỉ để mọi người tự đến.",
+              "is_correct": false,
+              "feedback": "Thông tin địa chỉ không giải quyết trở ngại di chuyển."
+            },
+            {
+              "text": "Đánh giá ai cần hỗ trợ, bố trí cách đưa đón an toàn và thiết lập liên hệ chủ động với người sống một mình.",
+              "is_correct": true,
+              "feedback": "Đúng: kết hợp khả năng tiếp cận với việc chủ động tìm đến nhóm nguy cơ."
+            },
+            {
+              "text": "Đóng điểm tránh nóng để tránh tập trung đông người.",
+              "is_correct": false,
+              "feedback": "Đóng cơ sở loại bỏ một nguồn hỗ trợ mà không đưa ra phương án thay thế."
+            },
+            {
+              "text": "Chỉ mở điểm vào ban đêm vì ban ngày quá nóng.",
+              "is_correct": false,
+              "feedback": "Rủi ro có thể xảy ra cả ban ngày; thời gian phục vụ cần dựa trên nhu cầu và kế hoạch ứng phó."
+            }
+          ]
+        },
+        {
+          "prompt": "Mất điện làm gián đoạn một phần liên lạc điện tử trong đợt nóng. Phương án nào bền vững hơn?",
+          "explanation": "Kênh liên lạc dự phòng trực tiếp và qua các đầu mối địa phương giúp cảnh báo vẫn đến được người không dùng được điện thoại hoặc mạng.",
+          "options": [
+            {
+              "text": "Chỉ đăng thông báo trên mạng xã hội để cập nhật nhanh.",
+              "is_correct": false,
+              "feedback": "Cách này không tới được người mất điện, mất mạng hoặc không sử dụng mạng xã hội."
+            },
+            {
+              "text": "Tạm ngừng thông báo cho đến khi điện được khôi phục.",
+              "is_correct": false,
+              "feedback": "Việc chờ đợi có thể làm người dân bỏ lỡ hướng dẫn khẩn cấp."
+            },
+            {
+              "text": "Dùng nhiều kênh, gồm đầu mối cộng đồng và thông báo trực tiếp, đồng thời xác định cách cập nhật khi mất điện.",
+              "is_correct": true,
+              "feedback": "Đúng: đa dạng kênh truyền tin và chuẩn bị cho gián đoạn điện."
+            },
+            {
+              "text": "Giả định mọi hộ đều có pin dự phòng.",
+              "is_correct": false,
+              "feedback": "Không nên xây dựng kế hoạch trên một giả định chưa được bảo đảm."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 13,
+      "title": "Sơ tán quanh nhà máy hóa chất",
+      "summary": "Ứng phó sự cố rò rỉ hóa chất đòi hỏi phối hợp cảnh báo, kiểm soát khu vực và lựa chọn sơ tán hoặc trú ẩn theo hướng dẫn chuyên môn và điều kiện thực tế.",
+      "learning_objectives": [
+        "Phân biệt sơ tán với trú ẩn tại chỗ trong sự cố hóa chất.",
+        "Hiểu vai trò của đánh giá nguy cơ và thông tin chính thức.",
+        "Lập kế hoạch có xét đến người cần hỗ trợ và tuyến đường an toàn."
+      ],
+      "facts": [
+        "Sơ tán không phải lúc nào cũng an toàn hơn trú ẩn tại chỗ; lựa chọn phụ thuộc vào loại sự cố và chỉ dẫn chuyên môn.",
+        "Hướng gió, phạm vi rò rỉ và các lối đi an toàn cần được đánh giá bởi cơ quan có trách nhiệm.",
+        "Thông tin nhất quán giúp hạn chế người dân tự đi vào khu vực nguy hiểm."
+      ],
+      "scenario": {
+        "context": "Một nhà máy hóa chất nằm cạnh khu dân cư và khu công nghiệp. Sau cảnh báo rò rỉ, cơ quan ứng phó đang đánh giá phạm vi ảnh hưởng; một tuyến đường qua khu vực gần nhà máy thường đông xe.",
+        "planning_challenge": "Chuẩn bị phương án bảo vệ người dân mà không đưa họ qua vùng có thể bị ảnh hưởng hoặc phát đi hướng dẫn trái với đánh giá chuyên môn.",
+        "player_task": "Tổ chức quy trình cảnh báo, phối hợp thông tin chính thức và chuẩn bị các lựa chọn sơ tán hoặc trú ẩn cho những nhóm khác nhau.",
+        "constraints": [
+          "Chưa xác định đầy đủ phạm vi và hướng lan truyền của chất rò rỉ.",
+          "Một tuyến đường sơ tán dự kiến đi gần nhà máy; có người lao động không nói được ngôn ngữ chính của cảnh báo."
+        ],
+        "reflection_question": "Ai có thẩm quyền xác nhận khu vực an toàn và làm sao bảo đảm mọi nhóm hiểu cùng một hướng dẫn?"
+      },
+      "questions": [
+        {
+          "prompt": "Chưa có kết quả đánh giá về phạm vi rò rỉ, nhưng một số người muốn tự lái xe rời khu vực qua con đường gần nhà máy. Cách xử lý nào phù hợp nhất?",
+          "explanation": "Trong sự cố hóa chất, không thể mặc định sơ tán luôn an toàn. Cần theo chỉ dẫn của cơ quan chuyên môn và tránh điều hướng người dân vào vùng nguy hiểm.",
+          "options": [
+            {
+              "text": "Yêu cầu mọi người đi theo con đường gần nhất để rời đi nhanh.",
+              "is_correct": false,
+              "feedback": "Đường gần nhất có thể đi qua vùng bị ảnh hưởng."
+            },
+            {
+              "text": "Phát hướng dẫn thống nhất theo đánh giá của cơ quan ứng phó, nêu rõ khu vực cần tránh và cập nhật khi có thông tin xác nhận.",
+              "is_correct": true,
+              "feedback": "Đúng: quyết định và thông tin cần dựa trên đánh giá chuyên môn, tránh tự ý định tuyến."
+            },
+            {
+              "text": "Yêu cầu mọi người ở trong nhà bất kể vị trí và loại hóa chất.",
+              "is_correct": false,
+              "feedback": "Trú ẩn tại chỗ không phù hợp trong mọi tình huống; cần căn cứ vào đánh giá cụ thể."
+            },
+            {
+              "text": "Để mỗi hộ tự chọn giữa sơ tán và trú ẩn mà không cần hướng dẫn.",
+              "is_correct": false,
+              "feedback": "Thiếu thông tin thống nhất có thể khiến người dân chọn phương án nguy hiểm."
+            }
+          ]
+        },
+        {
+          "prompt": "Một nhóm lao động không hiểu ngôn ngữ được dùng trong cảnh báo sơ tán. Điều chỉnh nào cải thiện khả năng ứng phó nhất?",
+          "explanation": "Cảnh báo chỉ hữu ích khi người nhận hiểu hành động cần làm. Cần dùng ngôn ngữ dễ hiểu, kênh phù hợp và xác nhận thông điệp tới được nhóm liên quan.",
+          "options": [
+            {
+              "text": "Phát lại nguyên văn cảnh báo bằng cùng một ngôn ngữ nhiều lần.",
+              "is_correct": false,
+              "feedback": "Lặp lại không giải quyết rào cản ngôn ngữ."
+            },
+            {
+              "text": "Chỉ yêu cầu quản lý nhà máy truyền miệng khi có thời gian.",
+              "is_correct": false,
+              "feedback": "Kênh này có thể chậm và không bảo đảm mọi người nhận đúng nội dung."
+            },
+            {
+              "text": "Chuẩn bị thông điệp ngắn bằng các ngôn ngữ cần thiết, dùng hình thức dễ hiểu và phối hợp đầu mối tại nơi làm việc để xác nhận đã nhận tin.",
+              "is_correct": true,
+              "feedback": "Đúng: điều chỉnh thông điệp và kiểm tra khả năng tiếp nhận của nhóm cụ thể."
+            },
+            {
+              "text": "Không gửi cảnh báo cho đến khi tất cả mọi người có thể tham dự một cuộc họp.",
+              "is_correct": false,
+              "feedback": "Chờ cuộc họp có thể trì hoãn hành động bảo vệ khẩn cấp."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 14,
+      "title": "Sạt lở trên tuyến đường đèo",
+      "summary": "Bảo đảm ứng cứu sau sạt lở cần ưu tiên an toàn hiện trường, duy trì lối tiếp cận thay thế và tránh điều xe cứu thương qua tuyến chưa được xác nhận an toàn.",
+      "learning_objectives": [
+        "Đánh giá rủi ro thứ cấp sau sạt lở.",
+        "Tổ chức tiếp cận cứu hộ khi tuyến chính bị chia cắt.",
+        "Cân nhắc vị trí trung chuyển và liên lạc với cộng đồng biệt lập."
+      ],
+      "facts": [
+        "Sau sạt lở, đất đá có thể tiếp tục dịch chuyển; hiện trường cần được đánh giá an toàn.",
+        "Tuyến đường thay thế có thể dài hơn nhưng an toàn hơn tuyến chính đang bị phong tỏa.",
+        "Khu dân cư bị cô lập cần có phương án liên lạc, sơ cứu và chuyển người bệnh phù hợp."
+      ],
+      "scenario": {
+        "context": "Mưa lớn gây sạt lở trên tuyến đèo nối thị trấn miền núi với bệnh viện khu vực. Một số hộ ở phía bên kia điểm sạt lở cần thuốc men; nguy cơ sạt tiếp chưa được loại trừ.",
+        "planning_challenge": "Duy trì hỗ trợ y tế mà không đưa đội cứu hộ vào khu vực nguy hiểm hoặc tạo thêm điểm tắc nghẽn.",
+        "player_task": "Lập phương án kiểm tra an toàn, điều phối tuyến thay thế và tổ chức hỗ trợ tạm thời cho các hộ bị chia cắt.",
+        "constraints": [
+          "Tuyến đèo chưa được xác nhận an toàn để lưu thông.",
+          "Tuyến thay thế mất nhiều thời gian hơn và khả năng tiếp cận của xe lớn bị hạn chế."
+        ],
+        "reflection_question": "Khi nào việc mở lại tuyến đường ngắn hơn có thể gây rủi ro lớn hơn lợi ích về thời gian?"
+      },
+      "questions": [
+        {
+          "prompt": "Đội cứu hộ muốn đi qua điểm sạt lở để đến người bị thương, nhưng chưa có đánh giá về nguy cơ sạt tiếp. Quyết định nào hợp lý nhất?",
+          "explanation": "Cứu người cần thiết nhưng không nên đưa lực lượng vào hiện trường chưa được xác nhận an toàn. Đánh giá nguy cơ và tìm cách tiếp cận an toàn hơn giúp tránh thêm thương vong.",
+          "options": [
+            {
+              "text": "Cho xe cứu thương đi trước để rút ngắn thời gian.",
+              "is_correct": false,
+              "feedback": "Xe cứu thương không loại bỏ nguy cơ đất đá tiếp tục sạt xuống."
+            },
+            {
+              "text": "Chờ đánh giá an toàn, đồng thời tổ chức tiếp cận từ phía an toàn và hỗ trợ sơ cứu trong khả năng phù hợp.",
+              "is_correct": true,
+              "feedback": "Đúng: không đánh đổi an toàn hiện trường và vẫn tìm cách hỗ trợ người bị nạn."
+            },
+            {
+              "text": "Mở đường bằng cách cho người dân tự dọn đất đá.",
+              "is_correct": false,
+              "feedback": "Người dân có thể gặp nguy hiểm khi làm việc ở khu vực chưa ổn định."
+            },
+            {
+              "text": "Ngừng mọi hoạt động hỗ trợ cho đến khi đường đèo được khôi phục hoàn toàn.",
+              "is_correct": false,
+              "feedback": "Có thể vẫn có biện pháp hỗ trợ an toàn từ phía bị chia cắt hoặc qua tuyến khác."
+            }
+          ]
+        },
+        {
+          "prompt": "Tuyến thay thế chỉ cho xe nhỏ đi qua, còn một hộ có người bệnh cần chuyển viện. Phương án nào nên được xem xét trước?",
+          "explanation": "Cần đánh giá tình trạng người bệnh, khả năng tiếp cận và điểm chuyển giao an toàn; không nên mặc định xe lớn có thể đi qua tuyến hạn chế.",
+          "options": [
+            {
+              "text": "Điều xe lớn vào tuyến thay thế dù chưa kiểm tra khả năng lưu thông.",
+              "is_correct": false,
+              "feedback": "Việc này có thể khiến xe mắc kẹt hoặc gây nguy hiểm trên tuyến không phù hợp."
+            },
+            {
+              "text": "Yêu cầu người bệnh tự đi bộ đến bệnh viện.",
+              "is_correct": false,
+              "feedback": "Cách này không an toàn, đặc biệt khi người bệnh cần chuyển viện."
+            },
+            {
+              "text": "Phối hợp đánh giá y tế, xác định điểm trung chuyển an toàn và phương tiện phù hợp ở mỗi đoạn tuyến.",
+              "is_correct": true,
+              "feedback": "Đúng: tổ chức chuyển giao theo giới hạn thực tế của từng đoạn đường và tình trạng người bệnh."
+            },
+            {
+              "text": "Đợi đến khi có xe lớn chuyên dụng, không cần hỗ trợ tạm thời.",
+              "is_correct": false,
+              "feedback": "Có thể bỏ lỡ biện pháp hỗ trợ an toàn và phù hợp đang sẵn có."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 15,
+      "title": "Bão mạnh và nơi trú ẩn ven biển",
+      "summary": "Ứng phó bão ven biển cần tính đến thời điểm sơ tán, sức chứa thực tế, tuyến đường dễ ngập và nhu cầu của người không thể tự di chuyển.",
+      "learning_objectives": [
+        "Lập kế hoạch sơ tán theo nguy cơ và thời gian còn lại.",
+        "Đánh giá nơi trú ẩn dựa trên sức chứa và khả năng tiếp cận.",
+        "Kết hợp sơ tán sớm với phương án hỗ trợ nhóm cần trợ giúp."
+      ],
+      "facts": [
+        "Sơ tán muộn có thể khiến người dân phải đi qua đường ngập hoặc gió mạnh.",
+        "Nơi trú ẩn cần được đánh giá về an toàn, sức chứa và lối tiếp cận.",
+        "Người cần hỗ trợ di chuyển nên được xác định và liên hệ trước khi điều kiện xấu đi."
+      ],
+      "scenario": {
+        "context": "Một cơn bão đang tiến gần vùng ven biển. Khu dân cư thấp trũng có một nơi trú ẩn trên nền cao, nhưng đường đến đó đi qua khu vực thường bị ngập; nhiều hộ cần hỗ trợ sơ tán.",
+        "planning_challenge": "Đưa người dân đến nơi an toàn trước khi tuyến đường không còn sử dụng được, đồng thời không vượt quá sức chứa của điểm trú ẩn.",
+        "player_task": "Ưu tiên nhóm cần sơ tán sớm, phân luồng đến các điểm trú ẩn phù hợp và thiết lập ngưỡng hành động dựa trên cảnh báo chính thức.",
+        "constraints": [
+          "Sức chứa của nơi trú ẩn có giới hạn.",
+          "Đường ven biển có thể bị ngập trước khi bão đổ bộ; không phải hộ nào cũng có phương tiện riêng."
+        ],
+        "reflection_question": "Những dấu hiệu nào cần kích hoạt sơ tán sớm hơn dự kiến để tránh mắc kẹt trên đường?"
+      },
+      "questions": [
+        {
+          "prompt": "Dự báo cho thấy đường đến nơi trú ẩn có thể ngập trước thời điểm bão mạnh nhất. Nên tổ chức sơ tán thế nào?",
+          "explanation": "Thời điểm sơ tán cần tính đến thời gian tuyến đường còn an toàn, không chỉ thời điểm bão đạt cường độ lớn nhất.",
+          "options": [
+            {
+              "text": "Chờ đến khi mưa lớn bắt đầu để cảnh báo trở nên rõ ràng hơn.",
+              "is_correct": false,
+              "feedback": "Đường có thể mất an toàn trước khi việc sơ tán bắt đầu."
+            },
+            {
+              "text": "Dựa vào cảnh báo chính thức để sơ tán sớm nhóm dễ tổn thương và tổ chức luồng đi trước khi đường bị ngập.",
+              "is_correct": true,
+              "feedback": "Đúng: hành động sớm bảo toàn thời gian tiếp cận an toàn."
+            },
+            {
+              "text": "Đưa tất cả mọi người đến cùng một nơi trú ẩn mà không xét sức chứa.",
+              "is_correct": false,
+              "feedback": "Quá tải có thể khiến nơi trú ẩn không thể phục vụ an toàn."
+            },
+            {
+              "text": "Cho từng hộ tự quyết định thời điểm rời đi.",
+              "is_correct": false,
+              "feedback": "Thiếu điều phối khiến nhóm cần hỗ trợ có thể bị bỏ lại và gây ùn tắc."
+            }
+          ]
+        },
+        {
+          "prompt": "Một điểm trú ẩn có vẻ gần nhưng sức chứa đã được dự kiến cho các khu vực khác. Cách phân bổ nào tốt nhất?",
+          "explanation": "Sơ tán cần gắn người dân với nơi trú ẩn phù hợp còn khả năng tiếp nhận, tính cả thời gian đi lại và hỗ trợ cần thiết.",
+          "options": [
+            {
+              "text": "Vẫn hướng mọi người đến điểm gần nhất vì khoảng cách là yếu tố duy nhất quan trọng.",
+              "is_correct": false,
+              "feedback": "Khoảng cách không thay thế việc kiểm tra sức chứa và khả năng tiếp nhận."
+            },
+            {
+              "text": "Cho người đến trước được vào, không cần kế hoạch cho người còn lại.",
+              "is_correct": false,
+              "feedback": "Cách này có thể bỏ sót nhóm dễ tổn thương và không điều phối được nhu cầu."
+            },
+            {
+              "text": "Xác nhận sức chứa và độ an toàn của các điểm, rồi phân khu dân cư đến điểm phù hợp với phương tiện và khả năng tiếp cận.",
+              "is_correct": true,
+              "feedback": "Đúng: phân bổ dựa trên khả năng tiếp nhận thực tế và nhu cầu đi lại."
+            },
+            {
+              "text": "Để mọi người ở nhà vì nơi trú ẩn có giới hạn.",
+              "is_correct": false,
+              "feedback": "Giới hạn sức chứa đòi hỏi phương án phân bổ, không phải bỏ mặc người có nguy cơ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 16,
+      "title": "Động đất trong khu phố nhà cao tầng",
+      "summary": "Sau động đất, ứng phó hiệu quả phụ thuộc vào đánh giá kết cấu, tiếp cận cứu nạn an toàn và duy trì lối đi cho xe khẩn cấp trong khu vực nhiều công trình.",
+      "learning_objectives": [
+        "Phân biệt đánh giá sơ bộ với xác nhận an toàn công trình.",
+        "Giữ hành lang tiếp cận cho lực lượng ứng cứu.",
+        "Lập phương án hỗ trợ cư dân bị kẹt hoặc cần sơ tán."
+      ],
+      "facts": [
+        "Công trình có thể bị hư hại dù không sụp đổ rõ ràng; cần đánh giá chuyên môn trước khi cho người quay lại.",
+        "Đường tiếp cận bị chặn bởi xe hoặc vật cản có thể làm chậm ứng cứu.",
+        "Sau động đất có thể xảy ra dư chấn, nên kế hoạch cần tính đến nguy cơ tiếp theo."
+      ],
+      "scenario": {
+        "context": "Một trận động đất làm hư hại một số tòa nhà cao tầng. Đường nội bộ bị chặn bởi xe dừng đột ngột; một số cư dân không thể dùng cầu thang nhanh và đội kiểm tra kết cấu chưa đến đủ các khu nhà.",
+        "planning_challenge": "Ưu tiên cứu nạn và sơ tán mà không cho người dân quay lại các công trình chưa được đánh giá.",
+        "player_task": "Giữ thông thoáng lối tiếp cận khẩn cấp, tổ chức điểm tập kết an toàn và xác định cách hỗ trợ cư dân cần trợ giúp di chuyển.",
+        "constraints": [
+          "Có thể xảy ra dư chấn.",
+          "Chưa có xác nhận an toàn cho một số tòa nhà; lối đi nội bộ hẹp."
+        ],
+        "reflection_question": "Làm thế nào cân bằng nhu cầu tiếp cận nhanh với việc không làm tăng nguy cơ cho người dân và lực lượng cứu hộ?"
+      },
+      "questions": [
+        {
+          "prompt": "Cư dân muốn quay lại tòa nhà còn đứng vững để lấy thuốc, nhưng chưa được kiểm tra sau động đất. Nên xử lý thế nào?",
+          "explanation": "Một công trình còn đứng không đồng nghĩa an toàn. Cần ngăn việc quay lại cho đến khi đánh giá chuyên môn xác nhận, đồng thời tìm phương án thay thế cho nhu cầu thiết yếu.",
+          "options": [
+            {
+              "text": "Cho phép vào nhanh nếu cư dân chỉ đi một mình.",
+              "is_correct": false,
+              "feedback": "Số người vào không loại bỏ nguy cơ kết cấu chưa được đánh giá."
+            },
+            {
+              "text": "Ngăn quay lại cho đến khi có đánh giá an toàn và phối hợp tìm thuốc thay thế hoặc hỗ trợ phù hợp.",
+              "is_correct": true,
+              "feedback": "Đúng: bảo vệ cư dân khỏi nguy cơ chưa được xác định và vẫn giải quyết nhu cầu cấp thiết."
+            },
+            {
+              "text": "Chỉ cho người ở tầng thấp quay lại.",
+              "is_correct": false,
+              "feedback": "Vị trí tầng không phải căn cứ đủ để xác nhận công trình an toàn."
+            },
+            {
+              "text": "Dựa vào việc không thấy vết nứt lớn để cho phép vào.",
+              "is_correct": false,
+              "feedback": "Hư hại nguy hiểm không phải lúc nào cũng dễ nhận thấy bằng quan sát không chuyên."
+            }
+          ]
+        },
+        {
+          "prompt": "Xe cá nhân đỗ chắn lối hẹp mà lực lượng cứu nạn cần sử dụng. Ưu tiên điều phối nào phù hợp nhất?",
+          "explanation": "Lối tiếp cận cho lực lượng cứu nạn cần được giữ thông thoáng; di chuyển phương tiện phải theo chỉ dẫn an toàn, không tạo thêm ùn tắc hoặc nguy cơ.",
+          "options": [
+            {
+              "text": "Cho thêm xe đỗ dọc lối để chủ xe tránh mưa.",
+              "is_correct": false,
+              "feedback": "Xe bổ sung làm lối tiếp cận càng khó sử dụng."
+            },
+            {
+              "text": "Để lực lượng cứu nạn tự tìm đường khác mà không kiểm soát khu vực.",
+              "is_correct": false,
+              "feedback": "Thiếu điều phối có thể làm chậm ứng cứu và gây xung đột giao thông."
+            },
+            {
+              "text": "Thiết lập khu vực cấm xe, hướng dẫn di chuyển phương tiện khi an toàn và giữ hành lang cho xe khẩn cấp.",
+              "is_correct": true,
+              "feedback": "Đúng: bảo vệ lối tiếp cận thiết yếu với việc kiểm soát giao thông có tổ chức."
+            },
+            {
+              "text": "Đóng mọi con đường quanh khu phố vô thời hạn.",
+              "is_correct": false,
+              "feedback": "Phong tỏa cần có phạm vi và mục đích rõ ràng, đồng thời vẫn phải duy trì tiếp cận cần thiết."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 17,
+      "title": "Cháy rừng lan sát khu dân cư",
+      "summary": "Kế hoạch ứng phó cháy rừng cần theo dõi hướng cháy, phát lệnh sơ tán kịp thời, giữ lối thoát thông suốt và ưu tiên người khó di chuyển.",
+      "learning_objectives": [
+        "Lập sơ tán dựa trên thông tin thay đổi về hướng và mức độ nguy hiểm.",
+        "Nhận diện rủi ro khi có nhiều tuyến thoát cùng phụ thuộc vào một điểm nghẽn.",
+        "Tổ chức hỗ trợ cho nhóm có nhu cầu di chuyển đặc biệt."
+      ],
+      "facts": [
+        "Hướng gió có thể làm thay đổi khu vực bị đe dọa và tuyến sơ tán an toàn.",
+        "Khói làm giảm tầm nhìn và gây nguy hiểm ngay cả khi lửa chưa tới khu dân cư.",
+        "Lệnh sơ tán cần rõ ràng, cập nhật và tiếp cận được người không dùng cùng một kênh thông tin."
+      ],
+      "scenario": {
+        "context": "Cháy rừng đang tiến về khu dân cư nằm giữa sườn đồi và một con đường chính. Gió đổi hướng thất thường; khu vực có trường học, viện dưỡng lão và nhiều hộ sống trong ngõ hẹp.",
+        "planning_challenge": "Sơ tán theo từng khu vực trước khi khói và lửa làm mất lối thoát, đồng thời tránh dồn mọi người vào một nút giao.",
+        "player_task": "Thiết lập thứ tự sơ tán, phân tuyến dựa trên cập nhật của cơ quan ứng phó và bố trí hỗ trợ cho cơ sở có người cần chăm sóc.",
+        "constraints": [
+          "Hướng gió có thể đổi; không thể coi một tuyến là an toàn suốt sự kiện.",
+          "Ngõ hẹp hạn chế xe lớn, và một bộ phận cư dân không có phương tiện riêng."
+        ],
+        "reflection_question": "Kế hoạch sẽ thay đổi ra sao nếu khói làm một tuyến đường không thể sử dụng trước khi lửa đến?"
+      },
+      "questions": [
+        {
+          "prompt": "Tuyến sơ tán dự kiến bị khói dày bao phủ, dù đám cháy vẫn còn cách khu dân cư. Hành động nào hợp lý nhất?",
+          "explanation": "Khói có thể khiến đường không còn an toàn hoặc nhìn thấy rõ. Cần cập nhật đánh giá và chỉ dẫn tuyến thay thế thay vì tiếp tục theo một kế hoạch đã lỗi thời.",
+          "options": [
+            {
+              "text": "Tiếp tục đưa mọi người vào tuyến đó vì lửa chưa tới.",
+              "is_correct": false,
+              "feedback": "Khói đã tạo nguy hiểm và có thể làm tuyến đường mất khả năng sử dụng."
+            },
+            {
+              "text": "Dựa trên thông tin cập nhật của cơ quan ứng phó, chuyển hướng nếu tuyến không an toàn và truyền rõ thay đổi đến cư dân.",
+              "is_correct": true,
+              "feedback": "Đúng: tuyến sơ tán phải được điều chỉnh theo điều kiện thực tế."
+            },
+            {
+              "text": "Cho mỗi tài xế tự chọn đường dựa trên quan sát cá nhân.",
+              "is_correct": false,
+              "feedback": "Lựa chọn không phối hợp có thể gây ùn tắc và đưa người vào vùng nguy hiểm."
+            },
+            {
+              "text": "Ngừng phát cảnh báo để tránh thay đổi kế hoạch gây nhầm lẫn.",
+              "is_correct": false,
+              "feedback": "Không cập nhật thông tin làm cư dân tiếp tục dựa vào hướng dẫn không còn an toàn."
+            }
+          ]
+        },
+        {
+          "prompt": "Viện dưỡng lão có nhiều người cần hỗ trợ lên phương tiện, trong khi thời gian sơ tán bị thu hẹp. Ưu tiên nào phù hợp?",
+          "explanation": "Cần xác định nhu cầu vận chuyển, bắt đầu sớm và phối hợp điểm đón cùng nơi tiếp nhận; đợi đến khi nguy cơ sát gần có thể khiến việc di chuyển không thể hoàn tất.",
+          "options": [
+            {
+              "text": "Chờ đến khi lửa nhìn thấy rõ rồi mới bắt đầu đưa cư dân ra ngoài.",
+              "is_correct": false,
+              "feedback": "Việc di chuyển nhiều người cần thời gian và không nên đợi đến phút cuối."
+            },
+            {
+              "text": "Sơ tán sớm theo chỉ dẫn chính thức, bố trí phương tiện và nhân lực phù hợp, đồng thời xác nhận điểm tiếp nhận.",
+              "is_correct": true,
+              "feedback": "Đúng: chuẩn bị sớm cho nhóm cần nhiều hỗ trợ và bảo đảm nơi đến."
+            },
+            {
+              "text": "Để nhân viên tự chọn cư dân nào rời đi trước mà không có kế hoạch.",
+              "is_correct": false,
+              "feedback": "Thiếu quy trình phối hợp dễ bỏ sót người cần hỗ trợ nhất."
+            },
+            {
+              "text": "Chỉ sơ tán nhân viên để duy trì hoạt động của cơ sở.",
+              "is_correct": false,
+              "feedback": "Điều đó bỏ lại những người phụ thuộc vào cơ sở chăm sóc."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 18,
+      "title": "Vỡ đê và nguy cơ ngập sâu",
+      "summary": "Khi đê có nguy cơ vỡ, ứng phó cần quản lý thông tin bất định, tránh đi vào vùng nước chảy và phối hợp sơ tán theo thời gian tiếp cận còn lại.",
+      "learning_objectives": [
+        "Hiểu vì sao cảnh báo cần thể hiện mức độ bất định mà vẫn hướng dẫn hành động.",
+        "Nhận diện nguy cơ của nước ngập chảy xiết và đường bị che khuất.",
+        "Phối hợp ứng cứu với ưu tiên sơ tán dựa trên khả năng tiếp cận."
+      ],
+      "facts": [
+        "Nước ngập có thể che giấu hố, vật cản hoặc dòng chảy nguy hiểm.",
+        "Người dân không nên đi bộ hoặc lái xe qua nước ngập chưa được xác nhận an toàn.",
+        "Cảnh báo cần nêu hành động, khu vực và cách nhận cập nhật, ngay cả khi chưa biết chính xác thời điểm sự cố."
+      ],
+      "scenario": {
+        "context": "Một đoạn đê có dấu hiệu yếu sau mưa kéo dài. Khu dân cư thấp nằm phía hạ lưu; thông tin về thời điểm có thể xảy ra sự cố chưa chắc chắn, còn một số hộ ở xa trạm cảnh báo.",
+        "planning_challenge": "Truyền cảnh báo đủ sớm để người dân hành động nhưng không làm họ tự đi qua vùng ngập hoặc dựa vào tin đồn.",
+        "player_task": "Xác định nhóm cần sơ tán trước, thiết lập thông điệp dễ hiểu và chuẩn bị cách hỗ trợ các hộ khó tiếp cận.",
+        "constraints": [
+          "Thời điểm và phạm vi sự cố chưa được xác định chính xác.",
+          "Đường thấp có thể ngập trước khi một số hộ hoàn tất di chuyển."
+        ],
+        "reflection_question": "Làm sao truyền đạt sự bất định mà không khiến người dân trì hoãn hành động bảo vệ?"
+      },
+      "questions": [
+        {
+          "prompt": "Dự báo đê có thể vỡ nhưng chưa thể xác định thời điểm. Cách truyền tin nào cân bằng tốt nhất giữa sự bất định và nhu cầu hành động?",
+          "explanation": "Cảnh báo cần trung thực về điều chưa biết nhưng vẫn nêu rõ khu vực cần hành động, việc cần làm và cách nhận thông tin mới.",
+          "options": [
+            {
+              "text": "Không cảnh báo cho đến khi xác nhận chính xác thời điểm vỡ đê.",
+              "is_correct": false,
+              "feedback": "Chờ chắc chắn hoàn toàn có thể làm mất thời gian sơ tán."
+            },
+            {
+              "text": "Nói rằng đê chắc chắn sẽ vỡ ngay lập tức để mọi người rời đi.",
+              "is_correct": false,
+              "feedback": "Khẳng định điều chưa được xác nhận có thể làm suy giảm độ tin cậy của cảnh báo."
+            },
+            {
+              "text": "Nêu rõ nguy cơ và điều chưa chắc chắn, chỉ dẫn hành động theo khu vực, đồng thời cập nhật qua các kênh có thể tiếp cận.",
+              "is_correct": true,
+              "feedback": "Đúng: minh bạch về mức độ chắc chắn nhưng không bỏ qua hướng dẫn cụ thể."
+            },
+            {
+              "text": "Chỉ thông báo cho người sống sát đê, không cần liên lạc khu vực hạ lưu.",
+              "is_correct": false,
+              "feedback": "Khu vực hạ lưu có thể chịu ảnh hưởng dù không nằm sát đoạn đê."
+            }
+          ]
+        },
+        {
+          "prompt": "Một cư dân đề nghị lái xe qua dòng nước đang tràn để đón người thân ở khu thấp. Hướng dẫn nào an toàn nhất?",
+          "explanation": "Không nên đi bộ hoặc lái xe qua nước ngập chưa được xác nhận an toàn. Cần dùng chỉ dẫn của cơ quan ứng phó và phương án tiếp cận thay thế.",
+          "options": [
+            {
+              "text": "Cho xe gầm cao đi qua vì có thể vượt nước tốt hơn.",
+              "is_correct": false,
+              "feedback": "Gầm xe cao không bảo đảm an toàn trước dòng chảy hoặc mặt đường bị che khuất."
+            },
+            {
+              "text": "Khuyên không đi qua nước, liên hệ lực lượng ứng phó và tìm phương án đón người thân từ tuyến hoặc điểm an toàn.",
+              "is_correct": true,
+              "feedback": "Đúng: tránh phơi nhiễm với nước nguy hiểm và phối hợp hỗ trợ an toàn."
+            },
+            {
+              "text": "Cho mọi người đi bộ nối đuôi nhau để giảm nguy cơ bị cuốn trôi.",
+              "is_correct": false,
+              "feedback": "Đi bộ qua nước chảy vẫn nguy hiểm và có thể che giấu chướng ngại vật."
+            },
+            {
+              "text": "Yêu cầu người thân tự tìm đường ra bất kể điều kiện.",
+              "is_correct": false,
+              "feedback": "Điều đó có thể khiến họ đi vào vùng ngập mà không có hỗ trợ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 19,
+      "title": "Sự cố kéo dài trong đợt rét",
+      "summary": "Khi đợt rét gây gián đoạn năng lượng và giao thông, ứng phó cần ưu tiên những người dễ bị tổn thương, duy trì nơi sưởi ấm và lập phương án tiếp tế khi tuyến đường bị cắt.",
+      "learning_objectives": [
+        "Đánh giá nhu cầu khẩn cấp khi thời tiết cực đoan kéo dài.",
+        "Kết hợp nơi sưởi ấm với giao thông, điện và chăm sóc sức khỏe.",
+        "Lập thứ tự hỗ trợ dựa trên mức độ dễ tổn thương và khả năng tiếp cận."
+      ],
+      "facts": [
+        "Rét kéo dài có thể làm tình trạng sức khỏe xấu đi, nhất là với người cao tuổi, trẻ nhỏ và người có bệnh nền.",
+        "Một điểm sưởi ấm cần có kế hoạch về khả năng tiếp cận và duy trì hoạt động.",
+        "Đường bị đóng hoặc mất điện có thể làm chậm việc tiếp tế và chăm sóc tại nhà."
+      ],
+      "scenario": {
+        "context": "Một đợt rét kéo dài kèm tuyết dày làm một số tuyến đường ngoại ô khó đi. Có các hộ dùng thiết bị y tế tại nhà, người cao tuổi sống một mình và một trung tâm cộng đồng dự kiến làm điểm sưởi ấm.",
+        "planning_challenge": "Duy trì hỗ trợ cho nhóm có nguy cơ trong lúc giao thông và nguồn điện có thể gián đoạn nhiều ngày.",
+        "player_task": "Lập thứ tự kiểm tra hộ dân, tổ chức nơi sưởi ấm có khả năng tiếp cận và dự phòng việc liên lạc, tiếp tế.",
+        "constraints": [
+          "Tuyến vào ngoại ô có thể bị đóng; thời gian khắc phục chưa rõ.",
+          "Nguồn điện và khả năng vận chuyển có thể không ổn định."
+        ],
+        "reflection_question": "Nếu trung tâm cộng đồng phải đóng cửa, nhóm nào cần được kiểm tra trước và vì sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Một số người dùng thiết bị y tế tại nhà, trong khi khu vực có nguy cơ mất điện kéo dài. Phương án chuẩn bị nào cần ưu tiên?",
+          "explanation": "Cần chủ động xác định các nhu cầu phụ thuộc điện và phối hợp với cơ quan y tế, nhà cung cấp dịch vụ và lực lượng ứng phó để lập phương án liên tục an toàn.",
+          "options": [
+            {
+              "text": "Chờ đến khi mất điện rồi mới hỏi ai cần trợ giúp.",
+              "is_correct": false,
+              "feedback": "Phát hiện nhu cầu quá muộn có thể làm mất thời gian chuẩn bị."
+            },
+            {
+              "text": "Lập danh sách nhu cầu theo hướng bảo vệ thông tin phù hợp, phối hợp phương án dự phòng và liên hệ trước với các hộ có nguy cơ.",
+              "is_correct": true,
+              "feedback": "Đúng: chuẩn bị trước giúp nhận diện và hỗ trợ những người phụ thuộc vào thiết bị."
+            },
+            {
+              "text": "Yêu cầu mọi hộ tự mua máy phát điện mà không cần hướng dẫn.",
+              "is_correct": false,
+              "feedback": "Không phải hộ nào cũng có khả năng mua, vận hành an toàn hoặc sử dụng máy phát điện."
+            },
+            {
+              "text": "Chuyển tất cả người bệnh đến trung tâm cộng đồng ngay lập tức.",
+              "is_correct": false,
+              "feedback": "Di chuyển không phải lúc nào cũng an toàn hoặc phù hợp; cần đánh giá nhu cầu và phương án chuyên môn."
+            }
+          ]
+        },
+        {
+          "prompt": "Tuyến đường đến một cụm nhà bị đóng, còn trung tâm sưởi ấm vẫn hoạt động. Bước nào giúp tránh bỏ sót người dân nhất?",
+          "explanation": "Khi không thể tiếp cận trực tiếp, cần duy trì liên lạc qua đầu mối đáng tin cậy và phối hợp với lực lượng có thể đánh giá tuyến, thay vì giả định người dân tự đến được điểm dịch vụ.",
+          "options": [
+            {
+              "text": "Đánh dấu cụm nhà đã được phục vụ vì trung tâm sưởi ấm còn mở.",
+              "is_correct": false,
+              "feedback": "Cơ sở mở cửa không có nghĩa là người bị cô lập đã tiếp cận được nó."
+            },
+            {
+              "text": "Chờ đường mở lại rồi mới kiểm tra nhu cầu của cư dân.",
+              "is_correct": false,
+              "feedback": "Việc trì hoãn có thể gây nguy hiểm trong đợt rét kéo dài."
+            },
+            {
+              "text": "Dùng kênh liên lạc và đầu mối địa phương để xác định nhu cầu, chuyển thông tin cho lực lượng phù hợp và đánh giá cách tiếp cận an toàn.",
+              "is_correct": true,
+              "feedback": "Đúng: cần tìm hiểu tình trạng cư dân và phối hợp tiếp cận thay vì chỉ dựa vào điểm dịch vụ."
+            },
+            {
+              "text": "Khuyến khích cư dân đi bộ qua tuyến bị đóng.",
+              "is_correct": false,
+              "feedback": "Tuyến bị đóng có thể không an toàn cho người đi bộ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 20,
+      "title": "Sơ tán thành phố khi mất điện diện rộng",
+      "summary": "Một sự cố hạ tầng có thể làm gián đoạn đồng thời giao thông, liên lạc và dịch vụ thiết yếu. Kế hoạch ứng phó cần dự phòng cho các hệ thống liên kết và tránh tạo thêm điểm nghẽn khi sơ tán.",
+      "learning_objectives": [
+        "Phân tích cách một sự cố có thể gây gián đoạn dây chuyền.",
+        "Thiết kế cảnh báo không phụ thuộc vào một kênh duy nhất.",
+        "Điều phối sơ tán và duy trì dịch vụ cho nhóm cần hỗ trợ đặc biệt."
+      ],
+      "facts": [
+        "Mất điện có thể ảnh hưởng đến tín hiệu giao thông, liên lạc và hoạt động của một số cơ sở thiết yếu.",
+        "Kế hoạch ứng phó cần xác định phụ thuộc lẫn nhau giữa hạ tầng và có phương án thay thế.",
+        "Thông tin thống nhất, kênh dự phòng và tuyến tiếp cận rõ ràng giúp giảm nhầm lẫn khi hệ thống bị gián đoạn."
+      ],
+      "scenario": {
+        "context": "Một sự cố lưới điện làm nhiều khu vực mất điện cùng lúc. Đèn giao thông tắt, một phần mạng di động chập chờn và một cơ sở chăm sóc cần hỗ trợ để di chuyển cư dân; các trục đường chính bắt đầu ùn tắc.",
+        "planning_challenge": "Duy trì điều phối sơ tán và tiếp cận dịch vụ thiết yếu khi các hệ thống thường dùng cùng lúc không ổn định.",
+        "player_task": "Thiết lập đầu mối điều phối dự phòng, chọn cách phát thông tin phù hợp và ưu tiên các nhóm cần hỗ trợ di chuyển.",
+        "constraints": [
+          "Không thể dựa hoàn toàn vào mạng di động hoặc tín hiệu giao thông.",
+          "Các trục đường chính đang ùn tắc; một số cơ sở cần phương tiện chuyên biệt."
+        ],
+        "reflection_question": "Những phụ thuộc hạ tầng nào cần được kiểm tra trước để một sự cố điện không làm tê liệt cả kế hoạch ứng phó?"
+      },
+      "questions": [
+        {
+          "prompt": "Mạng di động chập chờn và tín hiệu giao thông mất điện. Điều chỉnh nào giúp duy trì điều phối khẩn cấp tốt nhất?",
+          "explanation": "Khi các hệ thống chính cùng bị ảnh hưởng, cần kích hoạt kênh liên lạc dự phòng và tổ chức điều tiết giao thông tại chỗ theo phương án phối hợp.",
+          "options": [
+            {
+              "text": "Tiếp tục dùng mạng di động làm kênh duy nhất vì có thể mạng sẽ ổn định lại.",
+              "is_correct": false,
+              "feedback": "Kế hoạch không nên phụ thuộc vào một hệ thống đang chập chờn."
+            },
+            {
+              "text": "Chọn một đầu mối điều phối dự phòng, sử dụng nhiều kênh liên lạc thích hợp và triển khai kiểm soát giao thông theo hướng dẫn thống nhất.",
+              "is_correct": true,
+              "feedback": "Đúng: có đầu mối và phương án dự phòng giúp duy trì phối hợp khi hạ tầng gián đoạn."
+            },
+            {
+              "text": "Để từng giao lộ tự quyết định hướng xe mà không trao đổi với nơi khác.",
+              "is_correct": false,
+              "feedback": "Quyết định không phối hợp có thể tạo xung đột luồng xe và cản trở cứu hộ."
+            },
+            {
+              "text": "Tạm dừng mọi liên lạc cho đến khi tín hiệu giao thông hoạt động lại.",
+              "is_correct": false,
+              "feedback": "Ngừng liên lạc làm giảm khả năng phối hợp trong lúc nhu cầu ứng phó đang cao."
+            }
+          ]
+        },
+        {
+          "prompt": "Một cơ sở chăm sóc cần phương tiện chuyên biệt sơ tán, nhưng đường chính ùn tắc. Cách điều phối nào phù hợp nhất?",
+          "explanation": "Cần đánh giá nhu cầu và thời điểm sơ tán, phối hợp tuyến tiếp cận với lực lượng giao thông, đồng thời giữ liên lạc với cơ sở. Không nên đưa phương tiện chuyên biệt vào luồng ùn tắc mà chưa có kế hoạch.",
+          "options": [
+            {
+              "text": "Đưa tất cả phương tiện đến cơ sở cùng lúc để tăng tốc độ sơ tán.",
+              "is_correct": false,
+              "feedback": "Dồn phương tiện có thể làm tắc thêm lối tiếp cận."
+            },
+            {
+              "text": "Yêu cầu cơ sở tự tìm bất kỳ tuyến nào còn trống.",
+              "is_correct": false,
+              "feedback": "Tự chọn tuyến không phối hợp có thể dẫn đến đường không an toàn hoặc không phù hợp với phương tiện."
+            },
+            {
+              "text": "Phối hợp đánh giá nhu cầu, xác định tuyến và thời điểm tiếp cận với lực lượng điều phối, rồi bố trí phương tiện theo khả năng của cơ sở.",
+              "is_correct": true,
+              "feedback": "Đúng: kết hợp nhu cầu thực tế, tiếp cận có điều phối và giới hạn đường sá."
+            },
+            {
+              "text": "Ưu tiên sơ tán người có thể tự đi trước, không cần xét đến người cần phương tiện chuyên biệt.",
+              "is_correct": false,
+              "feedback": "Cách này có thể khiến nhóm phụ thuộc vào phương tiện bị bỏ lại khi điều kiện xấu đi."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

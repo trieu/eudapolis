@@ -1,0 +1,815 @@
+{
+  "cache_version": 1,
+  "catalog_hash": "80145fcf274c013aa562982e6a8d97a22f13bd3fdf2b25447d8e45f5b3005a82",
+  "topic_id": "public_transit",
+  "language_code": "vi",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "low",
+  "prompt_version": "1.0.0",
+  "response_id": "resp_0954f1496af0b8e5006ae5c71b951487d2a7579cbbd11dd3c4",
+  "lessons": [
+    {
+      "scenario_number": 11,
+      "title": "Chọn tuyến xe buýt đầu tiên",
+      "summary": "Một tuyến xe buýt hữu ích nên nối nơi nhiều người cần đến với khu dân cư thuận tiện tiếp cận.",
+      "learning_objectives": [
+        "Nhận biết vai trò của tuyến xe buýt trong kết nối khu dân cư và điểm đến.",
+        "So sánh nhu cầu đi lại khi chọn hướng tuyến."
+      ],
+      "facts": [
+        "Tuyến xe buýt giúp nhiều người cùng sử dụng một phương tiện.",
+        "Tuyến gần nơi ở và điểm đến thiết yếu thường thuận tiện hơn cho hành khách.",
+        "Lộ trình cần cân nhắc nơi có nhu cầu đi lại, không chỉ khoảng cách ngắn nhất.",
+        "Phương tiện công cộng có thể giảm sự phụ thuộc vào xe cá nhân."
+      ],
+      "scenario": {
+        "context": "Khu phố Mới có nhiều hộ gia đình, còn phòng khám và chợ nằm ở phía bên kia một đại lộ. Hiện người dân chủ yếu đi xe máy.",
+        "planning_challenge": "Thành phố muốn thử tổ chức một tuyến xe buýt đơn giản để nối khu dân cư với các điểm thiết yếu.",
+        "player_task": "Chọn hướng tuyến ưu tiên và xác định những nơi cần được nối trước.",
+        "constraints": [
+          "Chỉ có thể khảo sát một hành lang tuyến trong giai đoạn đầu.",
+          "Tuyến cần có điểm dừng thuận tiện cho cư dân đi bộ đến."
+        ],
+        "reflection_question": "Bạn sẽ tìm hiểu thông tin nào để biết tuyến dự kiến có đủ người sử dụng?"
+      },
+      "questions": [
+        {
+          "prompt": "Nếu phải ưu tiên một điểm đến cho tuyến đầu tiên, lựa chọn nào phù hợp nhất với nhu cầu thiết yếu của cư dân?",
+          "explanation": "Kết nối khu dân cư với phòng khám giúp người dân tiếp cận một dịch vụ thiết yếu, nhất là những người không có phương tiện riêng.",
+          "options": [
+            {
+              "text": "Nối khu dân cư với phòng khám",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là điểm đến thiết yếu và có thể phục vụ nhiều nhóm cư dân."
+            },
+            {
+              "text": "Chỉ chạy quanh khu đất chưa có công trình",
+              "is_correct": false,
+              "feedback": "Khu đất chưa có điểm đến rõ ràng nên chưa cho thấy nhu cầu đi lại."
+            },
+            {
+              "text": "Nối hai con đường vắng người vì chúng gần nhau",
+              "is_correct": false,
+              "feedback": "Khoảng cách ngắn không đồng nghĩa với việc tuyến đáp ứng nhu cầu."
+            },
+            {
+              "text": "Bỏ qua khu dân cư và chỉ chạy đến rìa thành phố",
+              "is_correct": false,
+              "feedback": "Cách này không kết nối tuyến với nơi hành khách đang sinh sống."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao vị trí các điểm dừng nên thuận tiện cho người dân đi bộ đến?",
+          "explanation": "Điểm dừng dễ tiếp cận giúp giảm trở ngại khi sử dụng xe buýt, đặc biệt ở đầu và cuối chuyến đi.",
+          "options": [
+            {
+              "text": "Để mọi hành khách đều có thể đi bộ cùng một khoảng cách",
+              "is_correct": false,
+              "feedback": "Khoảng cách đi bộ thực tế khác nhau tùy vị trí nhà ở và điều kiện của mỗi người."
+            },
+            {
+              "text": "Để xe buýt không cần dừng ở các điểm đón khách",
+              "is_correct": false,
+              "feedback": "Điểm dừng là nơi hành khách lên xuống, không phải cách loại bỏ việc dừng."
+            },
+            {
+              "text": "Để người dân dễ tiếp cận tuyến và có thêm lý do sử dụng",
+              "is_correct": true,
+              "feedback": "Đúng. Khả năng tiếp cận là một phần quan trọng của sự thuận tiện."
+            },
+            {
+              "text": "Để thay thế hoàn toàn vỉa hè",
+              "is_correct": false,
+              "feedback": "Điểm dừng không thay thế hạ tầng đi bộ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "Đưa học sinh đến trường an toàn",
+      "summary": "Một tuyến xe buýt phục vụ trường học cần phù hợp với giờ học và giúp học sinh tiếp cận điểm đón an toàn.",
+      "learning_objectives": [
+        "Liên hệ thời gian hoạt động của xe buýt với nhu cầu đi học.",
+        "Nhận biết vai trò của vị trí điểm dừng an toàn."
+      ],
+      "facts": [
+        "Nhu cầu đi lại thường thay đổi theo thời gian trong ngày.",
+        "Giờ đến trường và tan học là những thời điểm cần xem xét khi lập dịch vụ.",
+        "Điểm dừng nên được đặt ở vị trí dễ nhận biết và an toàn để chờ xe.",
+        "Học sinh có thể cần đi bộ một đoạn từ nhà đến điểm đón."
+      ],
+      "scenario": {
+        "context": "Trường Tiểu học Bờ Sông nằm cạnh một con đường đông xe. Nhiều gia đình đưa đón con bằng xe cá nhân, gây đông đúc vào đầu và cuối buổi học.",
+        "planning_challenge": "Thành phố muốn xem xét xe buýt phục vụ học sinh nhưng chưa biết nên tổ chức điểm đón và thời gian ra sao.",
+        "player_task": "Đề xuất khu vực đặt điểm dừng và thời điểm cần khảo sát nhu cầu đi lại.",
+        "constraints": [
+          "Điểm dừng không được đặt ở nơi học sinh phải băng qua đường đông xe mà không có lối sang an toàn.",
+          "Dịch vụ cần tính đến giờ bắt đầu và kết thúc buổi học."
+        ],
+        "reflection_question": "Bạn sẽ trao đổi với ai để hiểu rõ nhu cầu và mức độ an toàn trên đường đến điểm dừng?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi khảo sát dịch vụ xe buýt cho học sinh, thời điểm nào cần được ưu tiên xem xét?",
+          "explanation": "Thời gian xe đến và rời trường cần phù hợp với giờ học để chuyến đi thực sự hữu ích.",
+          "options": [
+            {
+              "text": "Chỉ giữa đêm, khi trường đóng cửa",
+              "is_correct": false,
+              "feedback": "Thời điểm này không phù hợp với nhu cầu đến trường thông thường."
+            },
+            {
+              "text": "Quanh giờ học sinh đến trường và tan học",
+              "is_correct": true,
+              "feedback": "Đúng. Dịch vụ cần khớp với thời gian học sinh cần di chuyển."
+            },
+            {
+              "text": "Chỉ vào ngày trường không hoạt động",
+              "is_correct": false,
+              "feedback": "Ngày trường đóng cửa không thể hiện nhu cầu đi học thường ngày."
+            },
+            {
+              "text": "Vào một thời điểm bất kỳ, không cần hỏi nhà trường",
+              "is_correct": false,
+              "feedback": "Không tìm hiểu giờ học có thể khiến xe chạy lệch nhu cầu."
+            }
+          ]
+        },
+        {
+          "prompt": "Yếu tố nào nên được cân nhắc khi chọn điểm dừng gần trường?",
+          "explanation": "Điểm đón cần giúp học sinh tiếp cận an toàn, tránh buộc các em băng qua đường đông xe ở vị trí nguy hiểm.",
+          "options": [
+            {
+              "text": "Đặt điểm dừng ở nơi khuất tầm nhìn để đường trông thông thoáng",
+              "is_correct": false,
+              "feedback": "Nơi khuất tầm nhìn có thể gây khó khăn và rủi ro khi chờ xe."
+            },
+            {
+              "text": "Chọn nơi xa trường nhất, bất kể lối đi bộ",
+              "is_correct": false,
+              "feedback": "Khoảng cách và đường đi bộ ảnh hưởng trực tiếp đến khả năng tiếp cận."
+            },
+            {
+              "text": "Chọn vị trí học sinh có thể tới an toàn và dễ nhận biết",
+              "is_correct": true,
+              "feedback": "Đúng. Tiếp cận an toàn là tiêu chí quan trọng khi phục vụ học sinh."
+            },
+            {
+              "text": "Đặt điểm dừng giữa dòng xe đang chạy",
+              "is_correct": false,
+              "feedback": "Điểm dừng không nên buộc hành khách chờ giữa dòng xe."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 13,
+      "title": "Kết nối khu chợ cuối tuần",
+      "summary": "Khi nhu cầu đi lại tập trung vào một số ngày, thành phố nên khảo sát thời điểm và hành trình thực tế trước khi thiết kế dịch vụ.",
+      "learning_objectives": [
+        "Nhận biết nhu cầu đi lại có thể thay đổi theo ngày.",
+        "Hiểu vì sao khảo sát hành khách giúp lập tuyến phù hợp."
+      ],
+      "facts": [
+        "Một điểm đến có thể thu hút nhiều người vào những thời điểm nhất định.",
+        "Khảo sát người đi lại giúp xác định nơi họ bắt đầu và kết thúc hành trình.",
+        "Tần suất và thời gian hoạt động nên được cân nhắc theo nhu cầu.",
+        "Dịch vụ có lượng hành khách phù hợp có thể sử dụng nguồn lực hiệu quả hơn."
+      ],
+      "scenario": {
+        "context": "Chợ ven hồ mở phiên lớn vào mỗi cuối tuần. Người dân từ các khu dân cư lân cận thường đi xe máy hoặc nhờ người thân chở.",
+        "planning_challenge": "Thành phố đang cân nhắc xe buýt đến chợ, nhưng chưa biết nhu cầu có đủ đều trong tuần hay tập trung vào ngày phiên chợ.",
+        "player_task": "Lập kế hoạch khảo sát để chọn thời gian và hướng phục vụ thử nghiệm.",
+        "constraints": [
+          "Nguồn lực khảo sát chỉ đủ cho một đợt ngắn.",
+          "Không thể giả định nhu cầu ngày thường giống nhu cầu cuối tuần."
+        ],
+        "reflection_question": "Nếu số người đi chợ đông chỉ vào cuối tuần, dịch vụ nên được điều chỉnh ra sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Thông tin nào hữu ích nhất để quyết định có nên ưu tiên xe buýt vào cuối tuần?",
+          "explanation": "Đếm và hỏi người đi chợ vào các ngày khác nhau giúp nhận biết nhu cầu thực tế thay vì suy đoán từ một ngày.",
+          "options": [
+            {
+              "text": "Màu sắc các gian hàng trong chợ",
+              "is_correct": false,
+              "feedback": "Thông tin này không cho biết có bao nhiêu người cần đi lại."
+            },
+            {
+              "text": "Số người đi chợ và nơi họ bắt đầu hành trình vào từng ngày",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là dữ liệu trực tiếp để đánh giá nhu cầu và hướng tuyến."
+            },
+            {
+              "text": "Số lượng xe buýt trong một thành phố khác mà không xét hoàn cảnh địa phương",
+              "is_correct": false,
+              "feedback": "Kinh nghiệm nơi khác không thay thế khảo sát nhu cầu tại đây."
+            },
+            {
+              "text": "Độ dài tên của các con đường gần chợ",
+              "is_correct": false,
+              "feedback": "Tên đường không phản ánh lượng hành khách."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu khảo sát cho thấy nhu cầu tăng rõ rệt vào ngày phiên chợ, kết luận nào hợp lý nhất?",
+          "explanation": "Thời gian phục vụ có thể được điều chỉnh theo nhu cầu quan sát được, thay vì mặc định dịch vụ giống nhau mỗi ngày.",
+          "options": [
+            {
+              "text": "Dịch vụ phải chạy thường xuyên như nhau suốt tuần",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua sự khác biệt về nhu cầu theo ngày."
+            },
+            {
+              "text": "Không cần xe buýt vì nhu cầu không giống nhau mọi ngày",
+              "is_correct": false,
+              "feedback": "Nhu cầu tập trung vẫn có thể là cơ sở để cân nhắc dịch vụ phù hợp."
+            },
+            {
+              "text": "Có thể xem xét lịch phục vụ phù hợp hơn với ngày đông khách",
+              "is_correct": true,
+              "feedback": "Đúng. Lịch trình nên cân nhắc thời điểm có nhu cầu thực tế."
+            },
+            {
+              "text": "Nên đổi vị trí chợ mà không cần trao đổi với người dân",
+              "is_correct": false,
+              "feedback": "Khảo sát tuyến xe không phải lý do để tự ý thay đổi vị trí chợ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 14,
+      "title": "Điểm trung chuyển giữa hai khu phố",
+      "summary": "Một điểm trung chuyển thuận tiện giúp hành khách đổi tuyến dễ dàng hơn, nhưng cần được đặt gần các hành trình có liên quan.",
+      "learning_objectives": [
+        "Giải thích mục đích của điểm trung chuyển.",
+        "Nhận biết sự bất tiện khi hành khách phải đổi tuyến ở nơi khó tiếp cận."
+      ],
+      "facts": [
+        "Điểm trung chuyển là nơi hành khách có thể chuyển từ tuyến này sang tuyến khác.",
+        "Việc đổi tuyến có thể giúp kết nối những nơi không nằm trên cùng một tuyến.",
+        "Khoảng cách đi bộ và sự rõ ràng của hướng dẫn ảnh hưởng đến trải nghiệm đổi tuyến.",
+        "Một điểm trung chuyển cần được lựa chọn dựa trên các tuyến và nhu cầu liên quan."
+      ],
+      "scenario": {
+        "context": "Tuyến xe buýt ven sông chạy qua khu dân cư phía Bắc, còn tuyến đến bệnh viện đi qua khu phố phía Nam. Hai tuyến hiện chưa có điểm đổi xe thuận tiện.",
+        "planning_challenge": "Thành phố muốn xác định một nơi để hành khách có thể chuyển tuyến mà không phải đi bộ một quãng xa.",
+        "player_task": "Chọn đặc điểm cần có ở vị trí trung chuyển và đề xuất cách giúp hành khách nhận biết nơi đổi tuyến.",
+        "constraints": [
+          "Điểm trung chuyển cần gần nơi hai tuyến có thể kết nối.",
+          "Hành khách phải có lối đi bộ an toàn giữa các vị trí lên xuống."
+        ],
+        "reflection_question": "Ngoài vị trí, thông tin nào có thể giúp việc đổi tuyến dễ hiểu hơn?"
+      },
+      "questions": [
+        {
+          "prompt": "Điểm trung chuyển có ích nhất khi được đặt ở đâu?",
+          "explanation": "Nơi gần các tuyến liên quan giúp hành khách chuyển tuyến thuận tiện, thay vì phải đi xa giữa các điểm dừng.",
+          "options": [
+            {
+              "text": "Ở nơi xa cả hai tuyến để tránh có người qua lại",
+              "is_correct": false,
+              "feedback": "Vị trí xa làm việc đổi tuyến khó khăn hơn."
+            },
+            {
+              "text": "Gần nơi các tuyến có thể kết nối và có lối đi bộ an toàn",
+              "is_correct": true,
+              "feedback": "Đúng. Vị trí thuận tiện và lối đi an toàn hỗ trợ hành khách chuyển tuyến."
+            },
+            {
+              "text": "Ở một khu đất trống không có đường tiếp cận",
+              "is_correct": false,
+              "feedback": "Không có lối tiếp cận thì hành khách khó sử dụng điểm trung chuyển."
+            },
+            {
+              "text": "Ở bất cứ đâu, miễn là có tên gọi dễ nhớ",
+              "is_correct": false,
+              "feedback": "Tên gọi không bù được vị trí không thuận tiện."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao hướng dẫn rõ ràng tại điểm trung chuyển lại quan trọng?",
+          "explanation": "Thông tin dễ hiểu giúp hành khách biết tuyến nào cần đi và nơi lên xe tiếp theo.",
+          "options": [
+            {
+              "text": "Để hành khách không cần biết tuyến xe chạy đến đâu",
+              "is_correct": false,
+              "feedback": "Hành khách vẫn cần biết tuyến và điểm đến của mình."
+            },
+            {
+              "text": "Để thay thế hoàn toàn việc bố trí lối đi an toàn",
+              "is_correct": false,
+              "feedback": "Biển chỉ dẫn không thay thế lối đi an toàn."
+            },
+            {
+              "text": "Để hành khách dễ tìm tuyến cần chuyển sang",
+              "is_correct": true,
+              "feedback": "Đúng. Thông tin rõ ràng giúp việc đổi tuyến bớt rối."
+            },
+            {
+              "text": "Để buộc mọi người chuyển tuyến dù họ không cần",
+              "is_correct": false,
+              "feedback": "Mục đích của hướng dẫn là hỗ trợ lựa chọn, không ép đổi tuyến."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 15,
+      "title": "Bến xe gần khu nhà ở mới",
+      "summary": "Phát triển nhà ở mới cần được phối hợp với giao thông công cộng để cư dân có lựa chọn đi lại thuận tiện.",
+      "learning_objectives": [
+        "Hiểu lợi ích của việc tính đến xe buýt khi quy hoạch khu dân cư.",
+        "Nhận biết mối liên hệ giữa vị trí điểm dừng và khả năng tiếp cận."
+      ],
+      "facts": [
+        "Nhà ở mới có thể làm phát sinh thêm nhu cầu đi lại.",
+        "Vị trí điểm dừng gần khu dân cư có thể giúp cư dân tiếp cận xe buýt dễ hơn.",
+        "Đường đi bộ đến điểm dừng là một phần của hành trình bằng phương tiện công cộng.",
+        "Quy hoạch nhà ở và giao thông nên được xem xét cùng nhau."
+      ],
+      "scenario": {
+        "context": "Khu nhà ở Đồng Cỏ đang được quy hoạch ở rìa thành phố. Trường học và cửa hàng gần nhất nằm trong khu vực đã phát triển.",
+        "planning_challenge": "Nếu không cân nhắc giao thông công cộng từ sớm, cư dân mới có thể phải phụ thuộc nhiều vào phương tiện cá nhân.",
+        "player_task": "Đề xuất cách kết nối khu nhà ở với các điểm đến hiện có khi lập kế hoạch khu vực.",
+        "constraints": [
+          "Khu nhà ở nằm ngoài các tuyến xe buýt hiện tại.",
+          "Không thể giả định cư dân sẽ sử dụng xe buýt nếu điểm dừng khó tiếp cận."
+        ],
+        "reflection_question": "Việc phối hợp thiết kế đường phố và tuyến xe buýt từ sớm có thể tránh được bất tiện nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi quy hoạch khu nhà ở mới, lựa chọn nào hỗ trợ tốt nhất cho khả năng sử dụng xe buýt?",
+          "explanation": "Tính đến kết nối xe buýt và lối đi bộ từ giai đoạn quy hoạch giúp cư dân tiếp cận dịch vụ thuận tiện hơn.",
+          "options": [
+            {
+              "text": "Đợi đến khi toàn bộ khu nhà ở đã xây xong mới xem xét kết nối",
+              "is_correct": false,
+              "feedback": "Xem xét muộn có thể khiến việc bố trí kết nối trở nên khó khăn."
+            },
+            {
+              "text": "Đặt mọi điểm dừng thật xa khu nhà ở",
+              "is_correct": false,
+              "feedback": "Điểm dừng xa làm việc tiếp cận kém thuận tiện."
+            },
+            {
+              "text": "Kết hợp quy hoạch tuyến và lối đi bộ đến điểm dừng với quy hoạch khu ở",
+              "is_correct": true,
+              "feedback": "Đúng. Phối hợp từ sớm giúp xem xét cả dịch vụ và khả năng tiếp cận."
+            },
+            {
+              "text": "Không cần quan tâm cư dân sẽ đi đến đâu",
+              "is_correct": false,
+              "feedback": "Các điểm đến và hành trình là căn cứ quan trọng để lập tuyến."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao chỉ có tuyến xe buýt chạy ngang khu vực chưa chắc đã đủ?",
+          "explanation": "Cư dân còn cần lối đi phù hợp để đến điểm dừng và tiếp cận dịch vụ.",
+          "options": [
+            {
+              "text": "Vì hành khách phải có cách đi bộ an toàn đến điểm dừng",
+              "is_correct": true,
+              "feedback": "Đúng. Tuyến xe cần đi kèm khả năng tiếp cận điểm dừng."
+            },
+            {
+              "text": "Vì xe buýt chỉ được phép đi qua khu vực không có nhà ở",
+              "is_correct": false,
+              "feedback": "Xe buýt có thể phục vụ khu dân cư nếu tuyến được quy hoạch phù hợp."
+            },
+            {
+              "text": "Vì điểm dừng luôn khiến người dân phải đổi nhà",
+              "is_correct": false,
+              "feedback": "Điểm dừng không yêu cầu cư dân chuyển nhà."
+            },
+            {
+              "text": "Vì người đi xe buýt không cần tới điểm dừng",
+              "is_correct": false,
+              "feedback": "Hành khách cần tiếp cận điểm dừng để lên xe."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 16,
+      "title": "Dễ lên xe với mọi người",
+      "summary": "Thiết kế dịch vụ công cộng cần lưu ý rằng hành khách có khả năng di chuyển và nhu cầu tiếp cận khác nhau.",
+      "learning_objectives": [
+        "Nhận diện một số trở ngại tiếp cận tại điểm dừng.",
+        "Đề xuất cách thu thập ý kiến từ nhiều nhóm hành khách."
+      ],
+      "facts": [
+        "Người cao tuổi, người khuyết tật và người đẩy xe nôi có thể gặp các trở ngại khác nhau.",
+        "Lối đi đến điểm dừng cần được xem xét cùng với bản thân điểm dừng.",
+        "Tham vấn người sử dụng giúp phát hiện vấn đề khó nhận ra từ bản vẽ.",
+        "Giao thông công cộng có thể phục vụ nhiều nhóm cư dân."
+      ],
+      "scenario": {
+        "context": "Ở phường Hoa Mai, điểm dừng xe buýt nằm cạnh vỉa hè hẹp và có bậc cao. Một số cư dân lớn tuổi và người dùng xe lăn cho biết họ khó tiếp cận.",
+        "planning_challenge": "Thành phố muốn cải thiện khả năng sử dụng điểm dừng mà không chỉ dựa vào quan sát của đội quy hoạch.",
+        "player_task": "Xác định nhóm cần tham vấn và đề xuất những điều cần kiểm tra trên lối tiếp cận.",
+        "constraints": [
+          "Lối đi bộ hiện có bị hẹp ở một số đoạn.",
+          "Giải pháp cần xét đến nhu cầu của nhiều nhóm hành khách."
+        ],
+        "reflection_question": "Bạn sẽ mời những ai tham gia đánh giá điểm dừng, và vì sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Cách nào giúp đội quy hoạch hiểu rõ hơn các trở ngại tại điểm dừng?",
+          "explanation": "Người trực tiếp gặp trở ngại có thể chỉ ra vấn đề cụ thể mà người lập kế hoạch không nhận thấy.",
+          "options": [
+            {
+              "text": "Chỉ hỏi người chưa từng sử dụng điểm dừng",
+              "is_correct": false,
+              "feedback": "Ý kiến của người sử dụng sẽ giúp phản ánh trải nghiệm thực tế hơn."
+            },
+            {
+              "text": "Tham vấn người cao tuổi, người khuyết tật và các nhóm hành khách khác",
+              "is_correct": true,
+              "feedback": "Đúng. Nhiều góc nhìn giúp nhận diện đa dạng nhu cầu tiếp cận."
+            },
+            {
+              "text": "Chỉ xem bản đồ mà không kiểm tra tại chỗ",
+              "is_correct": false,
+              "feedback": "Bản đồ không thể hiện hết các chướng ngại thực tế trên lối đi."
+            },
+            {
+              "text": "Giả định mọi người đều di chuyển giống nhau",
+              "is_correct": false,
+              "feedback": "Khả năng di chuyển và nhu cầu tiếp cận khác nhau giữa các hành khách."
+            }
+          ]
+        },
+        {
+          "prompt": "Trong khi đánh giá điểm dừng, điều gì cần được kiểm tra bên cạnh vị trí xe dừng?",
+          "explanation": "Một điểm dừng chỉ hữu ích khi hành khách có thể đến đó bằng lối đi phù hợp.",
+          "options": [
+            {
+              "text": "Lối đi bộ đến điểm dừng có chướng ngại hoặc bậc khó vượt qua hay không",
+              "is_correct": true,
+              "feedback": "Đúng. Lối tiếp cận ảnh hưởng trực tiếp đến việc hành khách có thể sử dụng điểm dừng."
+            },
+            {
+              "text": "Màu sắc yêu thích của từng hành khách",
+              "is_correct": false,
+              "feedback": "Màu sắc yêu thích không cho biết lối đi có tiếp cận được hay không."
+            },
+            {
+              "text": "Số lượng cửa hàng cách điểm dừng xa nhất",
+              "is_correct": false,
+              "feedback": "Điều này không thay thế việc kiểm tra đường đi tới điểm dừng."
+            },
+            {
+              "text": "Tên gọi dài hay ngắn của con phố",
+              "is_correct": false,
+              "feedback": "Tên đường không phản ánh mức độ tiếp cận."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 17,
+      "title": "Chọn lịch chạy hợp lý",
+      "summary": "Lịch xe buýt cần dựa trên thời điểm người dân muốn di chuyển, thay vì chỉ dựa vào sự thuận tiện của đơn vị vận hành.",
+      "learning_objectives": [
+        "Hiểu rằng thời gian chờ ảnh hưởng đến sự thuận tiện của dịch vụ.",
+        "Nhận biết nhu cầu đi lại có thể khác nhau theo khung giờ."
+      ],
+      "facts": [
+        "Hành khách có thể cần xe vào các thời điểm khác nhau trong ngày.",
+        "Khoảng cách giữa các chuyến ảnh hưởng đến thời gian chờ.",
+        "Khảo sát nhu cầu theo giờ giúp lập lịch phù hợp hơn.",
+        "Nguồn lực có hạn nên cần cân nhắc nhu cầu khi bố trí chuyến."
+      ],
+      "scenario": {
+        "context": "Tuyến xe buýt đến khu hành chính hiện chạy vào buổi sáng, nhưng cư dân cho biết họ cũng cần đi khám và làm việc vào các thời điểm khác.",
+        "planning_challenge": "Thành phố cần xem xét lịch chạy phù hợp hơn nhưng chưa có thông tin rõ về thời điểm đông khách.",
+        "player_task": "Đề xuất cách thu thập thông tin trước khi điều chỉnh thời gian hoạt động.",
+        "constraints": [
+          "Chưa có đủ nguồn lực để tăng chuyến vào mọi giờ.",
+          "Nhu cầu của hành khách có thể khác nhau giữa ngày thường và cuối tuần."
+        ],
+        "reflection_question": "Bạn sẽ cân bằng nhu cầu đi lại với giới hạn nguồn lực như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi quyết định tăng chuyến vào một khung giờ, thành phố nên làm gì?",
+          "explanation": "Quan sát và hỏi hành khách theo giờ giúp xác định nơi nhu cầu cao và tránh đưa ra quyết định chỉ dựa trên phỏng đoán.",
+          "options": [
+            {
+              "text": "Chọn giờ ngẫu nhiên và không kiểm tra lượng người đi",
+              "is_correct": false,
+              "feedback": "Cách này không cung cấp căn cứ về nhu cầu."
+            },
+            {
+              "text": "Chỉ hỏi một người vào một ngày rồi áp dụng cho mọi ngày",
+              "is_correct": false,
+              "feedback": "Một ý kiến đơn lẻ có thể không đại diện cho các thời điểm và ngày khác."
+            },
+            {
+              "text": "Khảo sát hành khách và nhu cầu theo các khung giờ liên quan",
+              "is_correct": true,
+              "feedback": "Đúng. Thông tin theo giờ giúp cân nhắc lịch chạy sát nhu cầu hơn."
+            },
+            {
+              "text": "Tăng chuyến vào mọi giờ mà không xem xét nguồn lực",
+              "is_correct": false,
+              "feedback": "Nguồn lực có hạn nên cần ưu tiên dựa trên nhu cầu."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu người dân cần xe vào cả buổi sáng lẫn thời điểm khác trong ngày, điều gì nên được xem xét?",
+          "explanation": "Lịch hoạt động cần phản ánh nhiều thời điểm có nhu cầu, đồng thời cân nhắc giới hạn nguồn lực.",
+          "options": [
+            {
+              "text": "Giữ xe chỉ chạy buổi sáng mà không tìm hiểu thêm",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua những nhu cầu khác mà cư dân đã nêu."
+            },
+            {
+              "text": "Khảo sát nhu cầu các khung giờ rồi cân nhắc cách bố trí phù hợp",
+              "is_correct": true,
+              "feedback": "Đúng. Khảo sát giúp cân bằng nhu cầu và nguồn lực."
+            },
+            {
+              "text": "Ngừng tuyến ngay lập tức vì nhu cầu xuất hiện ở nhiều giờ",
+              "is_correct": false,
+              "feedback": "Nhu cầu vào nhiều giờ là lý do để tìm hiểu lịch phù hợp, không phải tự động ngừng tuyến."
+            },
+            {
+              "text": "Chỉ hỏi người lái xe mà không hỏi hành khách",
+              "is_correct": false,
+              "feedback": "Ý kiến hành khách là nguồn thông tin trực tiếp về thời điểm họ cần đi."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 18,
+      "title": "Xe buýt đến khu việc làm",
+      "summary": "Kết nối khu dân cư với nơi làm việc có thể mở rộng lựa chọn đi lại, nếu tuyến và thời gian phục vụ phù hợp với hành trình của người lao động.",
+      "learning_objectives": [
+        "Xác định các đầu mối cần kết nối trong hành trình đi làm.",
+        "Hiểu tầm quan trọng của việc xem xét giờ làm khi lập tuyến."
+      ],
+      "facts": [
+        "Nơi làm việc tập trung có thể tạo ra nhu cầu đi lại vào những khung giờ nhất định.",
+        "Một tuyến hữu ích cần xem xét cả nơi cư dân ở và nơi họ cần đến.",
+        "Lịch xe phù hợp với giờ làm có thể giúp hành khách lên kế hoạch chuyến đi.",
+        "Phương tiện công cộng là một lựa chọn thay thế cho việc phụ thuộc vào phương tiện cá nhân."
+      ],
+      "scenario": {
+        "context": "Cụm xưởng Thịnh Vượng nằm cách xa khu dân cư. Nhiều công nhân đi xe máy và một số người phải đổi nhiều chuyến xe cá nhân để đến nơi làm.",
+        "planning_challenge": "Thành phố muốn khảo sát khả năng kết nối khu dân cư với cụm xưởng bằng xe buýt.",
+        "player_task": "Xác định những điểm đầu cuối và thông tin về thời gian làm việc cần tìm hiểu trước khi lập tuyến.",
+        "constraints": [
+          "Các xưởng có thể bắt đầu ca làm vào những thời điểm khác nhau.",
+          "Tuyến cần phục vụ cả hành trình từ khu dân cư đến nơi làm việc và chiều về."
+        ],
+        "reflection_question": "Nếu các xưởng có giờ vào ca khác nhau, bạn sẽ tìm hiểu điều gì trước khi đề xuất lịch xe?"
+      },
+      "questions": [
+        {
+          "prompt": "Thông tin nào quan trọng nhất khi xem xét tuyến xe buýt đến cụm xưởng?",
+          "explanation": "Biết nơi công nhân sinh sống và nơi làm việc giúp xác định tuyến có thể phục vụ đúng hành trình.",
+          "options": [
+            {
+              "text": "Nơi công nhân xuất phát và vị trí các xưởng cần đến",
+              "is_correct": true,
+              "feedback": "Đúng. Hai đầu của hành trình là căn cứ cơ bản để xem xét hướng tuyến."
+            },
+            {
+              "text": "Màu sơn của các tòa nhà xưởng",
+              "is_correct": false,
+              "feedback": "Màu sơn không cho biết nhu cầu đi lại."
+            },
+            {
+              "text": "Số cây ở một khu vực không liên quan đến tuyến",
+              "is_correct": false,
+              "feedback": "Thông tin này không giúp xác định hành trình đi làm."
+            },
+            {
+              "text": "Chỉ vị trí bãi đỗ xe máy",
+              "is_correct": false,
+              "feedback": "Bãi xe không cho biết đầy đủ nơi ở và điểm đến của người lao động."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao cần tìm hiểu giờ bắt đầu ca làm trước khi đề xuất lịch xe?",
+          "explanation": "Lịch xe cần giúp người lao động đến nơi làm đúng thời điểm cần thiết và xem xét nhu cầu chiều về.",
+          "options": [
+            {
+              "text": "Để mọi công nhân phải làm cùng một giờ",
+              "is_correct": false,
+              "feedback": "Lập lịch xe không quyết định giờ làm của các xưởng."
+            },
+            {
+              "text": "Để xem dịch vụ có thể phù hợp với thời điểm người lao động cần di chuyển",
+              "is_correct": true,
+              "feedback": "Đúng. Thời gian vào ca là thông tin thiết yếu khi lập lịch."
+            },
+            {
+              "text": "Để bỏ qua chuyến về sau khi tan ca",
+              "is_correct": false,
+              "feedback": "Hành trình chiều về cũng cần được cân nhắc."
+            },
+            {
+              "text": "Để xác định màu sắc của xe buýt",
+              "is_correct": false,
+              "feedback": "Màu xe không liên quan đến thời gian người lao động cần đi."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 19,
+      "title": "Kết nối khu phố sau trận mưa lớn",
+      "summary": "Dịch vụ xe buýt cần được xem xét cùng điều kiện đường sá để duy trì kết nối an toàn khi thời tiết gây gián đoạn.",
+      "learning_objectives": [
+        "Nhận biết thời tiết có thể làm gián đoạn tuyến giao thông.",
+        "Hiểu giá trị của việc chuẩn bị phương án thông tin và kết nối thay thế."
+      ],
+      "facts": [
+        "Mưa lớn có thể làm một số đoạn đường khó đi hoặc tạm thời không sử dụng được.",
+        "Tuyến xe buýt phụ thuộc vào khả năng lưu thông trên đường.",
+        "Thông tin kịp thời giúp hành khách biết dịch vụ có thay đổi hay không.",
+        "Kết nối đến các điểm thiết yếu cần được xem xét trong kế hoạch ứng phó."
+      ],
+      "scenario": {
+        "context": "Sau những trận mưa lớn, đường thấp qua khu phố Bến Tre đôi khi ngập và xe buýt không thể đi qua. Khu vực này có trạm y tế và nhiều hộ gia đình.",
+        "planning_challenge": "Thành phố muốn duy trì khả năng tiếp cận dịch vụ thiết yếu khi một đoạn đường bị gián đoạn.",
+        "player_task": "Đề xuất thông tin cần chuẩn bị và cách đánh giá lựa chọn tuyến thay thế an toàn.",
+        "constraints": [
+          "Không được giả định rằng xe buýt có thể đi qua đoạn đường ngập.",
+          "Phương án thay thế phải được kiểm tra về khả năng lưu thông và tiếp cận."
+        ],
+        "reflection_question": "Làm thế nào để hành khách biết tuyến bị thay đổi trước khi ra khỏi nhà?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi đoạn đường thường ngập không thể lưu thông, lựa chọn nào nên được ưu tiên?",
+          "explanation": "An toàn và khả năng lưu thông cần được kiểm tra trước khi quyết định cho xe đi theo tuyến thay thế.",
+          "options": [
+            {
+              "text": "Yêu cầu xe buýt đi qua đoạn ngập bất kể điều kiện",
+              "is_correct": false,
+              "feedback": "Không nên giả định đường ngập vẫn an toàn hoặc có thể đi qua."
+            },
+            {
+              "text": "Kiểm tra một tuyến thay thế có thể lưu thông và thông báo cho hành khách",
+              "is_correct": true,
+              "feedback": "Đúng. Cần kiểm tra an toàn và giúp hành khách biết thay đổi."
+            },
+            {
+              "text": "Không thông báo vì hành khách sẽ tự tìm ra",
+              "is_correct": false,
+              "feedback": "Thiếu thông tin có thể khiến hành khách không biết dịch vụ bị gián đoạn."
+            },
+            {
+              "text": "Đưa xe đến một con đường bất kỳ mà không khảo sát",
+              "is_correct": false,
+              "feedback": "Tuyến thay thế cần được kiểm tra, không nên chọn tùy tiện."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao thông tin về thay đổi tuyến cần đến hành khách kịp thời?",
+          "explanation": "Hành khách cần biết tình trạng dịch vụ để điều chỉnh kế hoạch đi lại và tránh chờ xe ở điểm không còn được phục vụ.",
+          "options": [
+            {
+              "text": "Để hành khách có thể điều chỉnh kế hoạch đi lại",
+              "is_correct": true,
+              "feedback": "Đúng. Thông tin sớm giúp hành khách chuẩn bị cho thay đổi."
+            },
+            {
+              "text": "Để đảm bảo mưa lớn sẽ không xảy ra nữa",
+              "is_correct": false,
+              "feedback": "Thông tin không thể kiểm soát thời tiết."
+            },
+            {
+              "text": "Để thay thế việc kiểm tra tình trạng đường",
+              "is_correct": false,
+              "feedback": "Thông báo không thay thế việc đánh giá an toàn của tuyến."
+            },
+            {
+              "text": "Để buộc hành khách đi bộ qua đoạn đường ngập",
+              "is_correct": false,
+              "feedback": "Không nên yêu cầu hành khách đi qua khu vực nguy hiểm."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 20,
+      "title": "Thử nghiệm tuyến xe buýt mới",
+      "summary": "Một tuyến thử nghiệm có thể giúp thành phố học hỏi từ nhu cầu thực tế trước khi quyết định duy trì hoặc điều chỉnh dịch vụ.",
+      "learning_objectives": [
+        "Hiểu mục đích của việc thử nghiệm tuyến xe buýt.",
+        "Nhận biết những thông tin cần theo dõi để đánh giá dịch vụ."
+      ],
+      "facts": [
+        "Thử nghiệm giúp kiểm tra một kế hoạch trong điều kiện thực tế.",
+        "Lượng hành khách và ý kiến người dùng cung cấp thông tin về mức độ phù hợp của tuyến.",
+        "Kết quả cần được xem xét trước khi quyết định duy trì hoặc điều chỉnh.",
+        "Một thử nghiệm không đảm bảo trước rằng tuyến sẽ thành công."
+      ],
+      "scenario": {
+        "context": "Khu phố Ánh Dương đề nghị xe buýt nối khu dân cư với thư viện và trung tâm y tế. Thành phố chưa chắc chắn về lượng hành khách và muốn bắt đầu bằng một thử nghiệm.",
+        "planning_challenge": "Cần xác định cách theo dõi kết quả để quyết định có nên điều chỉnh tuyến hay lịch hoạt động.",
+        "player_task": "Đề xuất những thông tin cần thu thập trong thời gian thử nghiệm và cách sử dụng chúng.",
+        "constraints": [
+          "Chưa có bằng chứng về số người sẽ sử dụng tuyến.",
+          "Thời gian thử nghiệm có hạn nên cần chọn thông tin hữu ích để theo dõi."
+        ],
+        "reflection_question": "Nếu ít người đi xe trong thời gian đầu, bạn sẽ kiểm tra điều gì trước khi kết luận tuyến không phù hợp?"
+      },
+      "questions": [
+        {
+          "prompt": "Thông tin nào giúp đánh giá tuyến thử nghiệm có phù hợp với nhu cầu hay không?",
+          "explanation": "Lượng người sử dụng và phản hồi của họ cho biết tuyến có phục vụ đúng hành trình và thời điểm cần thiết hay không.",
+          "options": [
+            {
+              "text": "Số người sử dụng tuyến và ý kiến của hành khách",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là thông tin trực tiếp về mức độ sử dụng và trải nghiệm."
+            },
+            {
+              "text": "Số lượng cửa sổ ở các tòa nhà gần tuyến",
+              "is_correct": false,
+              "feedback": "Số cửa sổ không phản ánh nhu cầu đi xe buýt."
+            },
+            {
+              "text": "Màu sắc yêu thích của người không biết đến tuyến",
+              "is_correct": false,
+              "feedback": "Thông tin này không đánh giá được việc tuyến đáp ứng nhu cầu ra sao."
+            },
+            {
+              "text": "Chỉ số ngày tuyến được đề xuất, không cần quan sát sau đó",
+              "is_correct": false,
+              "feedback": "Một đề xuất ban đầu không thay thế việc theo dõi thử nghiệm."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu ít người sử dụng tuyến lúc đầu, bước tiếp theo nào hợp lý?",
+          "explanation": "Trước khi kết luận, cần tìm hiểu tuyến có đúng nơi, đúng thời gian và dễ tiếp cận với nhóm hành khách mục tiêu hay không.",
+          "options": [
+            {
+              "text": "Kết luận ngay rằng không ai cần giao thông công cộng",
+              "is_correct": false,
+              "feedback": "Ít người đi trên một tuyến thử nghiệm không chứng minh rằng mọi người đều không có nhu cầu."
+            },
+            {
+              "text": "Tìm hiểu nguyên nhân, như lộ trình, thời gian chạy và khả năng tiếp cận",
+              "is_correct": true,
+              "feedback": "Đúng. Xác định nguyên nhân giúp quyết định có cần điều chỉnh hay không."
+            },
+            {
+              "text": "Bỏ qua phản hồi và tiếp tục không thay đổi",
+              "is_correct": false,
+              "feedback": "Phản hồi có thể chỉ ra vấn đề cần giải quyết."
+            },
+            {
+              "text": "Tuyên bố tuyến chắc chắn thành công mà không xem dữ liệu",
+              "is_correct": false,
+              "feedback": "Kết luận cần dựa trên thông tin theo dõi, không phải giả định."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,825 @@
+{
+  "cache_version": 1,
+  "catalog_hash": "80145fcf274c013aa562982e6a8d97a22f13bd3fdf2b25447d8e45f5b3005a82",
+  "topic_id": "energy_utilities",
+  "language_code": "vi",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "low",
+  "prompt_version": "1.0.0",
+  "response_id": "resp_0ee0aa6341e40ab0006ae5cf63e74c87d2b74e631d7b3a04e3",
+  "lessons": [
+    {
+      "scenario_number": 21,
+      "title": "Lưới điện trước mùa nắng nóng",
+      "summary": "Tìm hiểu cách lập kế hoạch cung cấp điện khi nhu cầu tăng nhanh, đồng thời giảm nguy cơ phụ thuộc quá mức vào một nguồn phát duy nhất.",
+      "learning_objectives": [
+        "Phân biệt công suất phát điện với khả năng cung cấp điện ổn định theo thời gian.",
+        "Đánh giá sự đánh đổi giữa đáp ứng phụ tải đỉnh, phát thải và độ tin cậy."
+      ],
+      "facts": [
+        "Nhu cầu điện có thể tăng mạnh vào những giờ nóng nhất, khi nhiều nơi sử dụng thiết bị làm mát cùng lúc.",
+        "Đa dạng hóa nguồn phát có thể giảm sự phụ thuộc vào một loại nhiên liệu hoặc một khu vực.",
+        "Quản lý nhu cầu, chẳng hạn khuyến khích dịch chuyển một số hoạt động khỏi giờ cao điểm, có thể giảm áp lực lên lưới.",
+        "Nguồn tái tạo biến đổi cần được phối hợp với lưới điện linh hoạt, lưu trữ hoặc các nguồn bổ trợ phù hợp."
+      ],
+      "scenario": {
+        "context": "Thành phố ven biển An Hải dự kiến có mùa hè nóng kéo dài. Nhu cầu điện buổi tối tăng, còn một nhà máy nhiệt điện gần khu dân cư đang gặp giới hạn vận hành.",
+        "planning_challenge": "Duy trì nguồn điện đáng tin cậy khi phụ tải đỉnh tăng mà không làm thành phố phụ thuộc hơn vào nhà máy gây ô nhiễm.",
+        "player_task": "Lập phương án kết hợp nâng cấp lưới, điều chỉnh nhu cầu và bổ sung nguồn điện để ứng phó mùa nóng.",
+        "constraints": [
+          "Ngân sách đầu tư chỉ đủ triển khai một số hạng mục ưu tiên.",
+          "Không thể mở rộng nhà máy nhiệt điện trong khu dân cư hiện hữu.",
+          "Một số nguồn điện tái tạo có sản lượng thay đổi theo thời tiết."
+        ],
+        "reflection_question": "Thành phố nên chuẩn bị thế nào để phương án đáp ứng phụ tải đỉnh vẫn hiệu quả khi mùa nóng kéo dài hơn dự kiến?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao chỉ xây thêm nguồn phát điện nhưng không xem xét lưới truyền tải có thể không giải quyết được tình trạng thiếu điện ở một khu vực?",
+          "explanation": "Điện phải được truyền từ nơi phát đến nơi dùng. Nếu đường dây hoặc trạm biến áp là nút thắt, công suất mới không nhất thiết đến được khu vực đang thiếu.",
+          "options": [
+            {
+              "text": "Vì lưới có thể trở thành nút thắt khiến điện không truyền được đến nơi cần.",
+              "is_correct": true,
+              "feedback": "Đúng. Năng lực truyền tải và phân phối quyết định điện có đến được phụ tải hay không."
+            },
+            {
+              "text": "Vì nguồn phát mới luôn làm nhu cầu điện giảm xuống.",
+              "is_correct": false,
+              "feedback": "Không đúng. Nguồn phát bổ sung không tự làm giảm nhu cầu."
+            },
+            {
+              "text": "Vì mọi đường dây đều chỉ truyền được điện vào ban đêm.",
+              "is_correct": false,
+              "feedback": "Không đúng. Thời điểm truyền tải không bị giới hạn như vậy; vấn đề cần xét là công suất và tình trạng lưới."
+            },
+            {
+              "text": "Vì điện chỉ có thể được sử dụng tại nơi sản xuất.",
+              "is_correct": false,
+              "feedback": "Không đúng. Lưới điện truyền tải và phân phối điện đến nhiều khu vực."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu muốn giảm áp lực vào giờ cao điểm mà không cắt điện luân phiên, biện pháp nào trực tiếp xử lý thời điểm sử dụng?",
+          "explanation": "Dịch chuyển một số hoạt động có thể trì hoãn sang giờ thấp điểm giúp phân bố phụ tải đều hơn, nếu hoạt động đó cho phép thay đổi thời gian.",
+          "options": [
+            {
+              "text": "Chuyển toàn bộ phụ tải sang một nhà máy nhiệt điện duy nhất.",
+              "is_correct": false,
+              "feedback": "Phương án này tăng phụ thuộc vào một nguồn và không trực tiếp điều chỉnh thời điểm tiêu thụ."
+            },
+            {
+              "text": "Khuyến khích các hoạt động có thể linh hoạt chuyển sang giờ thấp điểm.",
+              "is_correct": true,
+              "feedback": "Đúng. Quản lý thời điểm dùng điện có thể giảm đỉnh phụ tải mà không cần cắt điện."
+            },
+            {
+              "text": "Ngừng bảo trì lưới điện trong mọi mùa.",
+              "is_correct": false,
+              "feedback": "Bỏ bảo trì có thể làm suy giảm độ tin cậy, không phải giải pháp quản lý phụ tải."
+            },
+            {
+              "text": "Tăng chiếu sáng đường phố vào giờ cao điểm.",
+              "is_correct": false,
+              "feedback": "Điều này có thể làm nhu cầu đỉnh cao hơn thay vì giảm áp lực."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 22,
+      "title": "Năng lượng cho khu công nghiệp mới",
+      "summary": "Cân nhắc cách cấp điện cho một khu công nghiệp tăng trưởng nhanh trong khi hạn chế ô nhiễm và bảo vệ độ tin cậy của hệ thống.",
+      "learning_objectives": [
+        "So sánh tác động của lựa chọn nguồn điện đối với phát thải và tính liên tục cung cấp.",
+        "Nhận diện lợi ích của phối hợp quy hoạch năng lượng với quy hoạch sử dụng đất."
+      ],
+      "facts": [
+        "Khu công nghiệp tập trung có thể tạo ra phụ tải lớn và đòi hỏi kết nối lưới phù hợp.",
+        "Điện từ nhiên liệu hóa thạch có thể hỗ trợ hoạt động kinh tế nhưng phát sinh phát thải và ô nhiễm.",
+        "Nguồn điện tại chỗ không loại bỏ nhu cầu xem xét kết nối, dự phòng và khả năng truyền tải.",
+        "Quy hoạch sớm hành lang hạ tầng có thể tránh xung đột với khu dân cư và các mục đích sử dụng đất khác."
+      ],
+      "scenario": {
+        "context": "Bắc Lâm đang mời gọi doanh nghiệp đến một khu công nghiệp mới ở rìa đô thị. Dự báo phụ tải lớn nhưng khu vực hiện có chỉ một đường dây cấp điện và gần một vùng dân cư.",
+        "planning_challenge": "Bảo đảm khu công nghiệp có điện đáng tin cậy mà không chuyển toàn bộ rủi ro ô nhiễm và gián đoạn sang cư dân lân cận.",
+        "player_task": "Đề xuất cách bố trí kết nối điện, nguồn bổ trợ và hành lang hạ tầng cho khu công nghiệp.",
+        "constraints": [
+          "Đường dây hiện tại có năng lực hạn chế.",
+          "Hành lang mở rộng bị giới hạn bởi khu dân cư và đất nông nghiệp.",
+          "Không được xem nguồn điện hóa thạch là lựa chọn duy nhất."
+        ],
+        "reflection_question": "Làm thế nào để yêu cầu về độ tin cậy của doanh nghiệp không làm suy yếu mục tiêu bảo vệ cộng đồng xung quanh?"
+      },
+      "questions": [
+        {
+          "prompt": "Trong quy hoạch cấp điện cho khu công nghiệp, vì sao cần xem xét hành lang truyền tải trước khi bố trí các công trình khác?",
+          "explanation": "Hành lang phù hợp giúp kết nối nguồn và phụ tải, đồng thời giảm nguy cơ phải di dời công trình hoặc xâm lấn khu dân cư về sau.",
+          "options": [
+            {
+              "text": "Để bảo đảm khu công nghiệp không bao giờ cần điện từ lưới.",
+              "is_correct": false,
+              "feedback": "Không đúng. Quy hoạch hành lang không loại bỏ nhu cầu kết nối với lưới."
+            },
+            {
+              "text": "Để dành không gian cho kết nối điện và hạn chế xung đột sử dụng đất về sau.",
+              "is_correct": true,
+              "feedback": "Đúng. Hạ tầng cần được phối hợp với quy hoạch không gian từ sớm."
+            },
+            {
+              "text": "Để thay thế mọi đánh giá về chất lượng không khí.",
+              "is_correct": false,
+              "feedback": "Không đúng. Hành lang truyền tải không thay thế đánh giá môi trường."
+            },
+            {
+              "text": "Để bảo đảm mọi nhà máy trong khu công nghiệp dùng cùng một loại nhiên liệu.",
+              "is_correct": false,
+              "feedback": "Không đúng. Hành lang lưới không quyết định một loại nhiên liệu duy nhất."
+            }
+          ]
+        },
+        {
+          "prompt": "Doanh nghiệp yêu cầu nguồn điện liên tục. Thành phố muốn tránh phụ thuộc hoàn toàn vào một nhà máy hóa thạch. Cách tiếp cận nào hợp lý nhất?",
+          "explanation": "Độ tin cậy nên được xử lý qua phối hợp nguồn, lưới, dự phòng và quản lý nhu cầu, đồng thời đánh giá phát thải; một nguồn duy nhất làm tăng rủi ro tập trung.",
+          "options": [
+            {
+              "text": "Cam kết cấp toàn bộ điện từ nhà máy hóa thạch gần khu dân cư.",
+              "is_correct": false,
+              "feedback": "Phương án này tạo sự phụ thuộc tập trung và bỏ qua tác động ô nhiễm."
+            },
+            {
+              "text": "Từ chối mọi kết nối lưới vì doanh nghiệp cần điện liên tục.",
+              "is_correct": false,
+              "feedback": "Không có căn cứ để cho rằng kết nối lưới không thể hỗ trợ độ tin cậy."
+            },
+            {
+              "text": "Phối hợp kết nối lưới, các nguồn phù hợp và phương án quản lý phụ tải, đồng thời xem xét phát thải.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách tiếp cận phối hợp cân nhắc cả độ tin cậy lẫn tác động môi trường."
+            },
+            {
+              "text": "Bỏ qua nhu cầu dự phòng vì phụ tải công nghiệp luôn ổn định.",
+              "is_correct": false,
+              "feedback": "Không đúng. Không nên giả định phụ tải hoặc nguồn cấp luôn ổn định."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 23,
+      "title": "Điện sạch cho vùng đồi xa lưới",
+      "summary": "Xem xét lựa chọn giữa mở rộng lưới và giải pháp phân tán cho một cộng đồng xa trung tâm, với yêu cầu về dịch vụ thiết yếu và khả năng ứng phó sự cố.",
+      "learning_objectives": [
+        "Đánh giá các yếu tố địa lý, độ tin cậy và bảo trì khi lựa chọn giải pháp cấp điện.",
+        "Giải thích vì sao hệ thống phân tán vẫn cần kế hoạch vận hành và dự phòng."
+      ],
+      "facts": [
+        "Mở rộng đường dây đến nơi xa có thể gặp trở ngại về địa hình và bảo trì.",
+        "Nguồn điện phân tán có thể cấp điện gần nơi sử dụng, nhưng cần tính đến độ ổn định của nguồn.",
+        "Cơ sở y tế và viễn thông có thể cần phương án duy trì dịch vụ khi nguồn chính gián đoạn.",
+        "Lựa chọn phù hợp phụ thuộc vào nhu cầu, địa hình, khả năng kết nối và năng lực vận hành tại chỗ."
+      ],
+      "scenario": {
+        "context": "Xã Sơn Vân nằm sau một dãy đồi, thường bị gián đoạn điện khi mưa lớn làm hư hại tuyến đường dây dài. Trạm y tế và trạm liên lạc cần duy trì hoạt động trong sự cố.",
+        "planning_challenge": "Cải thiện độ tin cậy mà không tạo ra hệ thống khó bảo trì hoặc bỏ quên các dịch vụ thiết yếu.",
+        "player_task": "Xây dựng phương án cấp điện cho xã, gồm lựa chọn kết nối, dự phòng và thứ tự ưu tiên dịch vụ.",
+        "constraints": [
+          "Địa hình khiến sửa chữa đường dây có thể mất thời gian.",
+          "Nguồn lực bảo trì tại địa phương hạn chế.",
+          "Không phải mọi nguồn điện phân tán đều phát ổn định mọi thời điểm."
+        ],
+        "reflection_question": "Những dịch vụ nào cần được ưu tiên khi nguồn điện khẩn cấp có giới hạn, và ai nên tham gia quyết định?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao phương án dùng nguồn điện phân tán cho xã Sơn Vân vẫn cần kế hoạch dự phòng?",
+          "explanation": "Nguồn phân tán không mặc nhiên cung cấp điện liên tục; sản lượng, thiết bị hoặc nhiên liệu có thể bị gián đoạn, nên cần xác định cách duy trì dịch vụ thiết yếu.",
+          "options": [
+            {
+              "text": "Vì mọi nguồn phân tán đều gây mất điện thường xuyên.",
+              "is_correct": false,
+              "feedback": "Không đúng. Không thể kết luận mọi nguồn phân tán đều như vậy."
+            },
+            {
+              "text": "Vì nguồn phân tán chỉ dùng được cho chiếu sáng đường phố.",
+              "is_correct": false,
+              "feedback": "Không đúng. Khả năng sử dụng phụ thuộc thiết kế và nhu cầu."
+            },
+            {
+              "text": "Vì nguồn phân tán tự động loại bỏ mọi nguy cơ thời tiết.",
+              "is_correct": false,
+              "feedback": "Không đúng. Thời tiết và sự cố thiết bị vẫn có thể ảnh hưởng."
+            },
+            {
+              "text": "Vì nguồn có thể biến động hoặc gặp sự cố, trong khi dịch vụ thiết yếu cần được duy trì.",
+              "is_correct": true,
+              "feedback": "Đúng. Dự phòng và ưu tiên phụ tải giúp bảo vệ dịch vụ quan trọng khi nguồn chính gián đoạn."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu ngân sách chỉ cho phép ưu tiên một nhóm phụ tải trong sự cố kéo dài, nguyên tắc nào phù hợp nhất?",
+          "explanation": "Ưu tiên nên dựa trên mức độ thiết yếu và hậu quả của việc gián đoạn, chẳng hạn nhu cầu vận hành trạm y tế và liên lạc khẩn cấp.",
+          "options": [
+            {
+              "text": "Cấp điện trước cho dịch vụ thiết yếu như trạm y tế và liên lạc khẩn cấp.",
+              "is_correct": true,
+              "feedback": "Đúng. Ưu tiên dựa trên tính thiết yếu giúp bảo vệ an toàn và khả năng ứng phó."
+            },
+            {
+              "text": "Chia điện bằng nhau cho mọi thiết bị mà không xét chức năng.",
+              "is_correct": false,
+              "feedback": "Cách chia này bỏ qua khác biệt về mức độ thiết yếu."
+            },
+            {
+              "text": "Ưu tiên nơi tiêu thụ nhiều điện nhất bất kể mục đích.",
+              "is_correct": false,
+              "feedback": "Mức tiêu thụ cao không đồng nghĩa với nhu cầu ưu tiên cao nhất."
+            },
+            {
+              "text": "Ngừng cấp điện cho mọi dịch vụ để bảo vệ thiết bị.",
+              "is_correct": false,
+              "feedback": "Cắt toàn bộ điện sẽ làm gián đoạn cả các dịch vụ thiết yếu."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 24,
+      "title": "Trạm biến áp và khu dân cư mới",
+      "summary": "Khám phá cách dung hòa nhu cầu nâng công suất điện với chất lượng sống, an toàn quy hoạch và tham vấn cộng đồng.",
+      "learning_objectives": [
+        "Nhận diện xung đột sử dụng đất quanh hạ tầng điện.",
+        "Lựa chọn quy trình quy hoạch có cân nhắc kỹ thuật, môi trường và tiếng nói cộng đồng."
+      ],
+      "facts": [
+        "Trạm biến áp và đường dây cần vị trí phù hợp với lưới hiện hữu và nhu cầu phụ tải.",
+        "Đặt hạ tầng gần khu dân cư có thể làm nảy sinh quan ngại về tiếng ồn, cảnh quan hoặc an toàn.",
+        "Tham vấn sớm giúp xác định mối quan ngại và điều chỉnh phương án trước khi quyết định khó đảo ngược.",
+        "Đánh giá vị trí cần căn cứ vào điều kiện cụ thể, không chỉ dựa vào khoảng cách hay một tiêu chí đơn lẻ."
+      ],
+      "scenario": {
+        "context": "Khu Đông Phố đang phát triển nhà ở và trường học. Đơn vị điện lực đề xuất trạm biến áp mới tại một khu đất trống gần khu dân cư, trong khi vị trí thay thế xa hơn có thể đòi hỏi tuyến kết nối dài.",
+        "planning_challenge": "Chọn và quy hoạch địa điểm để tăng khả năng cấp điện, đồng thời xử lý tác động và sự quan ngại của cư dân.",
+        "player_task": "So sánh các vị trí, đề xuất quy trình đánh giá và xác định cách giảm xung đột với khu dân cư.",
+        "constraints": [
+          "Một vị trí gần phụ tải có thể gây lo ngại cho cư dân.",
+          "Vị trí xa hơn có thể làm tăng độ phức tạp của kết nối.",
+          "Quyết định cần được đưa ra trước khi khu nhà ở hoàn tất."
+        ],
+        "reflection_question": "Bằng cách nào thành phố có thể chứng minh rằng ý kiến cư dân được cân nhắc thực chất thay vì chỉ thông báo sau khi đã quyết định?"
+      },
+      "questions": [
+        {
+          "prompt": "Cách nào giúp lựa chọn vị trí trạm biến áp cân bằng hơn giữa nhu cầu kỹ thuật và quan ngại cộng đồng?",
+          "explanation": "So sánh nhiều phương án theo tiêu chí minh bạch, đánh giá tác động và tham vấn sớm sẽ giúp nhận diện đánh đổi trước khi chốt vị trí.",
+          "options": [
+            {
+              "text": "Chọn ngay khu đất gần nhất mà không công bố lý do.",
+              "is_correct": false,
+              "feedback": "Cách làm này bỏ qua đánh giá tác động và khó tạo được quyết định minh bạch."
+            },
+            {
+              "text": "Loại bỏ mọi ý kiến cư dân vì đây là công trình kỹ thuật.",
+              "is_correct": false,
+              "feedback": "Quan ngại cộng đồng là một phần cần xem xét trong quy hoạch địa điểm."
+            },
+            {
+              "text": "So sánh các địa điểm theo tiêu chí công khai, đánh giá tác động và tham vấn cư dân sớm.",
+              "is_correct": true,
+              "feedback": "Đúng. Quy trình minh bạch giúp đối chiếu yêu cầu kỹ thuật với tác động địa phương."
+            },
+            {
+              "text": "Chọn nơi xa nhất bất kể khả năng kết nối với lưới.",
+              "is_correct": false,
+              "feedback": "Khoảng cách đơn thuần không đủ để quyết định vị trí phù hợp."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao tham vấn cộng đồng nên diễn ra trước khi vị trí trạm được chốt?",
+          "explanation": "Tham vấn sớm cho phép phát hiện mối quan ngại và điều chỉnh phương án khi còn khả thi, thay vì chỉ giải thích một quyết định đã hoàn tất.",
+          "options": [
+            {
+              "text": "Để cư dân thay thế toàn bộ đánh giá kỹ thuật.",
+              "is_correct": false,
+              "feedback": "Tham vấn bổ sung góc nhìn cộng đồng chứ không thay thế phân tích kỹ thuật."
+            },
+            {
+              "text": "Để nhận diện tác động và xem xét điều chỉnh khi còn nhiều phương án.",
+              "is_correct": true,
+              "feedback": "Đúng. Thời điểm sớm giúp ý kiến có cơ hội ảnh hưởng đến lựa chọn."
+            },
+            {
+              "text": "Để bảo đảm mọi người đồng ý với bất kỳ phương án nào.",
+              "is_correct": false,
+              "feedback": "Tham vấn không bảo đảm đồng thuận tuyệt đối."
+            },
+            {
+              "text": "Để trì hoãn việc lập kế hoạch kết nối điện.",
+              "is_correct": false,
+              "feedback": "Mục tiêu là cải thiện quyết định, không phải trì hoãn vô hạn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 25,
+      "title": "Nước sạch trong đợt hạn kéo dài",
+      "summary": "Lập kế hoạch hạ tầng cấp nước và năng lượng trong điều kiện hạn hán, chú ý mối liên hệ giữa bơm nước, độ tin cậy điện và nhu cầu thiết yếu.",
+      "learning_objectives": [
+        "Phân tích sự phụ thuộc lẫn nhau giữa hệ thống nước và điện.",
+        "Đề xuất cách ưu tiên dịch vụ nước thiết yếu khi nguồn lực bị hạn chế."
+      ],
+      "facts": [
+        "Nhiều hệ thống cấp nước cần điện để bơm, xử lý hoặc phân phối nước.",
+        "Sự cố điện có thể làm gián đoạn dịch vụ nước, còn hạn hán làm tăng áp lực lên nguồn nước.",
+        "Phối hợp kế hoạch dự phòng giữa đơn vị nước và đơn vị điện có thể giảm rủi ro gián đoạn dây chuyền.",
+        "Bảo vệ nguồn nước và quản lý nhu cầu có thể giảm áp lực lên cả hạ tầng nước lẫn năng lượng."
+      ],
+      "scenario": {
+        "context": "Thành phố Trường Giang trải qua hạn hán kéo dài. Một trạm bơm chính cần điện liên tục, còn khu vực ngoại vi có nguồn cấp nước hạn chế và lưới điện dễ bị quá tải vào buổi tối.",
+        "planning_challenge": "Duy trì cung cấp nước an toàn khi cả nguồn nước lẫn năng lực điện đều chịu áp lực.",
+        "player_task": "Đề xuất phương án phối hợp giữa vận hành cấp nước, cấp điện và kế hoạch ứng phó cho các khu vực dễ tổn thương.",
+        "constraints": [
+          "Nguồn nước trong thời gian hạn hán bị giới hạn.",
+          "Trạm bơm phụ thuộc vào điện.",
+          "Không thể đồng thời mở rộng mọi công trình hạ tầng."
+        ],
+        "reflection_question": "Thành phố nên công khai và rà soát tiêu chí ưu tiên cấp nước như thế nào để bảo đảm công bằng trong khủng hoảng?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao kế hoạch ứng phó hạn hán cần có sự phối hợp giữa cơ quan cấp nước và đơn vị điện lực?",
+          "explanation": "Trạm bơm và xử lý nước có thể phụ thuộc vào điện; gián đoạn điện vì thế có thể làm gián đoạn nước, nên hai đơn vị cần phối hợp dự phòng và vận hành.",
+          "options": [
+            {
+              "text": "Vì điện thay thế được hoàn toàn nguồn nước tự nhiên.",
+              "is_correct": false,
+              "feedback": "Điện hỗ trợ vận hành hệ thống nhưng không tạo ra nguồn nước tự nhiên."
+            },
+            {
+              "text": "Vì hệ thống nước có thể cần điện, nên sự cố ở một dịch vụ có thể ảnh hưởng dịch vụ kia.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là sự phụ thuộc liên ngành cần được tính trong kế hoạch dự phòng."
+            },
+            {
+              "text": "Vì đơn vị điện lực quyết định lượng mưa của thành phố.",
+              "is_correct": false,
+              "feedback": "Không đúng. Cấp điện không quyết định lượng mưa."
+            },
+            {
+              "text": "Vì phối hợp giúp loại bỏ hoàn toàn mọi tác động của hạn hán.",
+              "is_correct": false,
+              "feedback": "Phối hợp giảm rủi ro vận hành nhưng không thể loại bỏ hạn hán."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi công suất điện dự phòng không đủ để vận hành mọi trạm bơm, nguyên tắc nào nên hướng dẫn thứ tự ưu tiên?",
+          "explanation": "Ưu tiên nên dựa trên nhu cầu sức khỏe cộng đồng, mức độ thiết yếu và khả năng tiếp cận nước của từng khu vực, với quy trình minh bạch.",
+          "options": [
+            {
+              "text": "Ưu tiên khu vực có mức tiêu thụ nước cao nhất mà không xét nhu cầu.",
+              "is_correct": false,
+              "feedback": "Lượng tiêu thụ lớn không tự nó phản ánh mức độ thiết yếu hay tính công bằng."
+            },
+            {
+              "text": "Chọn thứ tự ngẫu nhiên để tránh tranh luận.",
+              "is_correct": false,
+              "feedback": "Quyết định ngẫu nhiên không phải tiêu chí trách nhiệm cho dịch vụ thiết yếu."
+            },
+            {
+              "text": "Ưu tiên dịch vụ và cộng đồng dễ tổn thương theo tiêu chí công khai, dựa trên nhu cầu thiết yếu.",
+              "is_correct": true,
+              "feedback": "Đúng. Tiêu chí rõ ràng giúp bảo vệ nhu cầu cơ bản và tăng tính công bằng."
+            },
+            {
+              "text": "Dừng mọi trạm bơm cho đến khi hạn hán kết thúc.",
+              "is_correct": false,
+              "feedback": "Điều này sẽ làm mất dịch vụ nước thiết yếu trong khủng hoảng."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 26,
+      "title": "Mạng lưới tiện ích trước nguy cơ ngập",
+      "summary": "Đánh giá khả năng chống chịu của các công trình điện và tiện ích khi mưa lớn, ngập lụt đe dọa những nút hạ tầng quan trọng.",
+      "learning_objectives": [
+        "Nhận diện rủi ro tập trung tại các nút tiện ích quan trọng.",
+        "Phân biệt biện pháp bảo vệ công trình với phương án duy trì dịch vụ khi xảy ra sự cố."
+      ],
+      "facts": [
+        "Một nút hạ tầng quan trọng bị ngập có thể ảnh hưởng đến nhiều khu vực cùng lúc.",
+        "Bản đồ nguy cơ cần được đối chiếu với vị trí trạm điện, tuyến đường dây và các tiện ích thiết yếu.",
+        "Nâng cao hoặc bảo vệ thiết bị có thể giảm một số rủi ro, nhưng không loại bỏ mọi nguy cơ.",
+        "Phương án thay thế và quy trình khôi phục giúp duy trì dịch vụ khi công trình chính bị gián đoạn."
+      ],
+      "scenario": {
+        "context": "Thành phố Hạ Lưu nằm ở vùng cửa sông. Những trận mưa cực đoan gây ngập khu thấp, nơi đặt một trạm điện và một cơ sở xử lý nước thải phục vụ nhiều khu dân cư.",
+        "planning_challenge": "Giảm khả năng một sự cố tại khu thấp làm gián đoạn đồng thời điện và dịch vụ vệ sinh trên diện rộng.",
+        "player_task": "Xác định hạng mục cần ưu tiên bảo vệ, phương án dự phòng và cách phối hợp ứng phó liên ngành.",
+        "constraints": [
+          "Kinh phí không đủ để di dời toàn bộ hạ tầng.",
+          "Ngập có thể cản trở đội sửa chữa tiếp cận công trình.",
+          "Các công trình điện và nước thải có mối liên hệ vận hành."
+        ],
+        "reflection_question": "Nếu di dời toàn bộ không khả thi, thành phố nên kết hợp bảo vệ tại chỗ và phương án thay thế ra sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao việc bảo vệ một trạm điện quan trọng khỏi ngập cần đi kèm kế hoạch duy trì dịch vụ thay thế?",
+          "explanation": "Biện pháp bảo vệ làm giảm rủi ro nhưng không bảo đảm công trình không bao giờ bị sự cố; phương án thay thế giúp ứng phó nếu công trình vẫn mất khả năng hoạt động.",
+          "options": [
+            {
+              "text": "Vì biện pháp bảo vệ không thể bảo đảm loại bỏ mọi rủi ro, nên cần dự phòng cho tình huống còn lại.",
+              "is_correct": true,
+              "feedback": "Đúng. Khả năng chống chịu gồm cả giảm nguy cơ lẫn duy trì dịch vụ khi sự cố xảy ra."
+            },
+            {
+              "text": "Vì dự phòng làm cho nguy cơ ngập tăng lên.",
+              "is_correct": false,
+              "feedback": "Không có lý do để cho rằng phương án dự phòng làm tăng nguy cơ ngập."
+            },
+            {
+              "text": "Vì trạm điện chỉ hoạt động khi thành phố bị ngập.",
+              "is_correct": false,
+              "feedback": "Không đúng. Trạm điện phục vụ nhu cầu thường xuyên, không chỉ trong ngập lụt."
+            },
+            {
+              "text": "Vì bảo vệ tại chỗ luôn khiến công trình không thể sửa chữa.",
+              "is_correct": false,
+              "feedback": "Không thể khẳng định điều đó; khả năng sửa chữa phụ thuộc thiết kế và điều kiện cụ thể."
+            }
+          ]
+        },
+        {
+          "prompt": "Đâu là lý do chính đáng để lập bản đồ rủi ro ngập cùng vị trí các tiện ích?",
+          "explanation": "Việc chồng ghép thông tin giúp nhận diện nơi có nguy cơ và hậu quả dịch vụ lớn, từ đó ưu tiên đánh giá và chuẩn bị ứng phó.",
+          "options": [
+            {
+              "text": "Để xác định khu vực nào có thể ngừng cung cấp dịch vụ lâu nhất mà không cần giải thích.",
+              "is_correct": false,
+              "feedback": "Mục tiêu không phải chọn nơi bị bỏ mặc, mà là hiểu rủi ro để giảm thiểu tác động."
+            },
+            {
+              "text": "Để thay thế mọi kiểm tra hiện trường và đánh giá kỹ thuật.",
+              "is_correct": false,
+              "feedback": "Bản đồ hỗ trợ phân tích nhưng không thay thế kiểm tra và đánh giá chuyên môn."
+            },
+            {
+              "text": "Để phát hiện nút hạ tầng dễ tổn thương và ưu tiên biện pháp giảm rủi ro.",
+              "is_correct": true,
+              "feedback": "Đúng. Kết hợp dữ liệu vị trí và nguy cơ giúp ưu tiên có căn cứ."
+            },
+            {
+              "text": "Để bảo đảm mưa lớn không còn xảy ra.",
+              "is_correct": false,
+              "feedback": "Bản đồ không thể ngăn mưa hay ngập xảy ra."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 27,
+      "title": "Thu hồi nhiệt thải trong khu sản xuất",
+      "summary": "Khảo sát cách phối hợp hạ tầng năng lượng giữa các cơ sở để tận dụng nhiệt thải, đồng thời đánh giá tính ổn định và lợi ích lâu dài của hệ thống.",
+      "learning_objectives": [
+        "Giải thích nguyên tắc sử dụng nhiệt thải giữa các cơ sở gần nhau.",
+        "Đánh giá rủi ro phụ thuộc lẫn nhau khi thiết kế hạ tầng dùng chung."
+      ],
+      "facts": [
+        "Nhiệt thải từ một quy trình công nghiệp đôi khi có thể được sử dụng làm đầu vào cho một cơ sở khác.",
+        "Khoảng cách, mức nhiệt, thời điểm phát sinh và nhu cầu sử dụng ảnh hưởng đến tính khả thi của kết nối.",
+        "Hạ tầng dùng chung có thể tạo hiệu quả nhưng cũng tạo sự phụ thuộc giữa các bên tham gia.",
+        "Hợp đồng vận hành, trách nhiệm bảo trì và phương án khi một cơ sở dừng hoạt động cần được làm rõ."
+      ],
+      "scenario": {
+        "context": "Khu sản xuất Tân Cảng có nhà máy chế biến thải ra nhiệt ổn định trong một số ca làm việc. Một cơ sở sấy nông sản gần đó cần nhiệt, nhưng hoạt động của hai doanh nghiệp thay đổi theo mùa.",
+        "planning_challenge": "Xây dựng giải pháp tận dụng nhiệt thải mà không tạo rủi ro gián đoạn cho cơ sở phụ thuộc hoặc khuyến khích đầu tư thiếu linh hoạt.",
+        "player_task": "Đánh giá tính phù hợp của đường ống thu hồi nhiệt và đề xuất điều khoản vận hành, bảo trì, dự phòng.",
+        "constraints": [
+          "Nguồn nhiệt và nhu cầu sử dụng không hoàn toàn trùng thời gian.",
+          "Hai doanh nghiệp có lịch vận hành khác nhau.",
+          "Đường ống dùng chung cần thỏa thuận về trách nhiệm và gián đoạn."
+        ],
+        "reflection_question": "Những điều khoản nào giúp cơ sở sử dụng nhiệt không phải chịu rủi ro quá lớn khi nguồn nhiệt dừng hoạt động?"
+      },
+      "questions": [
+        {
+          "prompt": "Yếu tố nào cần được kiểm tra trước khi quyết định nối nguồn nhiệt thải với cơ sở sấy?",
+          "explanation": "Giải pháp chỉ khả thi nếu nhiệt có đặc tính phù hợp và nguồn cung khớp đủ với nhu cầu về thời gian, ngoài các cân nhắc về khoảng cách và vận hành.",
+          "options": [
+            {
+              "text": "Chỉ cần hai cơ sở thuộc cùng một khu công nghiệp.",
+              "is_correct": false,
+              "feedback": "Cùng khu vực không bảo đảm nhiệt độ, thời gian và nhu cầu phù hợp."
+            },
+            {
+              "text": "Chỉ cần nguồn nhiệt thải có tên gọi là năng lượng sạch.",
+              "is_correct": false,
+              "feedback": "Tên gọi không chứng minh được tính tương thích kỹ thuật hoặc hiệu quả vận hành."
+            },
+            {
+              "text": "Mức độ phù hợp của nhiệt, khoảng cách và sự trùng khớp giữa nguồn cung với nhu cầu.",
+              "is_correct": true,
+              "feedback": "Đúng. Các điều kiện này quyết định liệu nhiệt có thể được dùng hữu ích hay không."
+            },
+            {
+              "text": "Khả năng thay thế mọi thiết bị điện của cơ sở sấy.",
+              "is_correct": false,
+              "feedback": "Thu hồi nhiệt không mặc nhiên thay thế toàn bộ nhu cầu năng lượng khác."
+            }
+          ]
+        },
+        {
+          "prompt": "Tại sao cần thỏa thuận rõ trách nhiệm bảo trì và phương án khi nhà máy cung cấp nhiệt dừng hoạt động?",
+          "explanation": "Cơ sở sử dụng nhiệt phụ thuộc vào hạ tầng và hoạt động của bên khác; quy định trước trách nhiệm và phương án thay thế giúp giảm tranh chấp và gián đoạn bất ngờ.",
+          "options": [
+            {
+              "text": "Để cơ sở cung cấp có thể dừng hoạt động mà không báo trước trong mọi trường hợp.",
+              "is_correct": false,
+              "feedback": "Thỏa thuận cần làm rõ thông báo và trách nhiệm, không hợp thức hóa việc bỏ mặc bên sử dụng."
+            },
+            {
+              "text": "Để phân định trách nhiệm và chuẩn bị khi nguồn cấp bị gián đoạn.",
+              "is_correct": true,
+              "feedback": "Đúng. Làm rõ vận hành, bảo trì và dự phòng giảm rủi ro do phụ thuộc lẫn nhau."
+            },
+            {
+              "text": "Để bảo đảm nhiệt thải luôn có cùng sản lượng quanh năm.",
+              "is_correct": false,
+              "feedback": "Thỏa thuận không thể bảo đảm sản lượng nguồn nhiệt không đổi."
+            },
+            {
+              "text": "Để loại bỏ nhu cầu kiểm tra đường ống.",
+              "is_correct": false,
+              "feedback": "Hạ tầng dùng chung vẫn cần kiểm tra và bảo trì."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 28,
+      "title": "Pin lưu trữ cho giờ cao điểm",
+      "summary": "Tìm hiểu vai trò của lưu trữ điện trong việc dịch chuyển năng lượng theo thời gian và các giới hạn cần tính đến khi lập kế hoạch dài hạn.",
+      "learning_objectives": [
+        "Phân biệt khả năng lưu trữ năng lượng với khả năng tạo ra năng lượng mới.",
+        "Đánh giá vị trí và mục đích sử dụng hệ thống lưu trữ trong lưới điện."
+      ],
+      "facts": [
+        "Hệ thống lưu trữ có thể nạp điện lúc phù hợp và phát điện trở lại vào thời điểm khác.",
+        "Lưu trữ dịch chuyển năng lượng theo thời gian nhưng không tự tạo ra nguồn năng lượng ban đầu.",
+        "Hiệu quả của lưu trữ phụ thuộc vào vị trí, quy mô, thời gian xả và nhu cầu cần phục vụ.",
+        "Hệ thống lưu trữ cần được xem xét cùng với lưới, nguồn phát và phương án vận hành."
+      ],
+      "scenario": {
+        "context": "Đô thị Bình Minh có điện mặt trời tăng mạnh vào ban ngày, trong khi nhu cầu cao nhất lại xuất hiện vào buổi tối. Một số tuyến lưới khu trung tâm thường quá tải khi người dân về nhà.",
+        "planning_challenge": "Xác định lưu trữ có thể hỗ trợ phụ tải buổi tối và giảm căng thẳng cục bộ đến đâu, mà không nhầm lẫn nó với nguồn phát vô hạn.",
+        "player_task": "Đề xuất nơi và mục đích ưu tiên cho lưu trữ, đồng thời xác định nhu cầu phối hợp với lưới và nguồn điện khác.",
+        "constraints": [
+          "Sản lượng điện mặt trời thay đổi theo thời tiết và giờ trong ngày.",
+          "Nút thắt lưới tập trung tại một số khu vực.",
+          "Khả năng đầu tư không đủ để đặt hệ thống lưu trữ ở mọi nơi."
+        ],
+        "reflection_question": "Thành phố nên dựa vào dữ liệu nào để quyết định vị trí lưu trữ có giá trị nhất khi các khu vực đều muốn được ưu tiên?"
+      },
+      "questions": [
+        {
+          "prompt": "Phát biểu nào mô tả chính xác nhất vai trò của lưu trữ điện trong tình huống điện mặt trời ban ngày nhưng nhu cầu cao vào buổi tối?",
+          "explanation": "Lưu trữ có thể chuyển một phần điện từ lúc có sẵn sang lúc cần dùng, nhưng điện nạp vào phải đến từ một nguồn và lượng lưu trữ có giới hạn.",
+          "options": [
+            {
+              "text": "Lưu trữ tạo ra điện mới nên không cần nguồn phát.",
+              "is_correct": false,
+              "feedback": "Không đúng. Lưu trữ không tự tạo ra năng lượng ban đầu."
+            },
+            {
+              "text": "Lưu trữ có thể dịch chuyển điện theo thời gian, nhưng cần được nạp và có giới hạn.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là vai trò hỗ trợ cân bằng thời gian của lưu trữ."
+            },
+            {
+              "text": "Lưu trữ bảo đảm toàn bộ nhu cầu ban đêm được đáp ứng bất kể quy mô.",
+              "is_correct": false,
+              "feedback": "Không đúng. Khả năng đáp ứng phụ thuộc vào dung lượng, công suất và cách vận hành."
+            },
+            {
+              "text": "Lưu trữ chỉ hữu ích khi điện mặt trời không hoạt động.",
+              "is_correct": false,
+              "feedback": "Không đúng. Điện mặt trời có thể nạp lưu trữ khi sản lượng phù hợp."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu mục tiêu là giảm quá tải ở một tuyến lưới cụ thể vào buổi tối, tiêu chí nào nên được xem xét khi chọn vị trí lưu trữ?",
+          "explanation": "Vị trí gần khu vực cần hỗ trợ và cách lưu trữ được vận hành có liên quan đến khả năng giảm áp lực trên nút thắt; chỉ tăng lưu trữ ở nơi khác có thể không giải quyết đúng vấn đề.",
+          "options": [
+            {
+              "text": "Chọn địa điểm xa nhất để tránh mọi tương tác với lưới.",
+              "is_correct": false,
+              "feedback": "Khoảng cách xa nút thắt không bảo đảm hỗ trợ được tuyến đang quá tải."
+            },
+            {
+              "text": "Chọn vị trí theo diện tích đất trống mà không xem xét dòng điện.",
+              "is_correct": false,
+              "feedback": "Đất trống là chưa đủ; cần xét nhu cầu lưới và khả năng kết nối."
+            },
+            {
+              "text": "Đặt mọi hệ thống lưu trữ cạnh nguồn phát, bất kể nơi tiêu thụ.",
+              "is_correct": false,
+              "feedback": "Vị trí nguồn phát không nhất thiết giải quyết nút thắt gần phụ tải."
+            },
+            {
+              "text": "Đánh giá vị trí nút thắt, phụ tải và cách vận hành lưu trữ phù hợp với thời điểm cao điểm.",
+              "is_correct": true,
+              "feedback": "Đúng. Mục tiêu và điều kiện lưới cần định hướng vị trí và vận hành."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 29,
+      "title": "Khôi phục tiện ích sau bão",
+      "summary": "Lập kế hoạch phục hồi điện và các dịch vụ thiết yếu sau bão lớn, chú trọng thứ tự sửa chữa, phối hợp liên ngành và tiếp cận công bằng.",
+      "learning_objectives": [
+        "Xây dựng thứ tự khôi phục dựa trên tính thiết yếu và phạm vi ảnh hưởng.",
+        "Phân tích cách ưu tiên sửa chữa có thể tác động khác nhau đến các cộng đồng."
+      ],
+      "facts": [
+        "Sự cố trên một tuyến hoặc nút lưới có thể làm gián đoạn nhiều nhóm khách hàng.",
+        "Khôi phục thường cần phối hợp giữa đơn vị điện, giao thông, cấp nước và dịch vụ khẩn cấp.",
+        "Ưu tiên sửa chữa nên dựa trên rủi ro, dịch vụ thiết yếu và số người chịu ảnh hưởng, không chỉ dựa trên mức độ dễ tiếp cận.",
+        "Thông tin minh bạch về thứ tự và tiến độ khôi phục giúp cộng đồng chuẩn bị và phản ánh nhu cầu."
+      ],
+      "scenario": {
+        "context": "Bão lớn làm hư hại nhiều đường dây ở thành phố Hải Đăng. Bệnh viện có máy phát dự phòng, nhưng một trạm bơm nước, khu nhà ở người cao tuổi và nhiều tuyến đường chưa có điện; một số đường bị cây đổ chắn.",
+        "planning_challenge": "Phân bổ đội sửa chữa và phối hợp giao thông sao cho dịch vụ thiết yếu được khôi phục mà không bỏ sót cộng đồng dễ tổn thương.",
+        "player_task": "Lập thứ tự ứng phó, nêu cách đánh giá các điểm sự cố và cơ chế thông tin cho người dân.",
+        "constraints": [
+          "Số đội sửa chữa và phương tiện tiếp cận hạn chế.",
+          "Một số tuyến đường bị chặn khiến việc sửa chữa nguy hiểm hoặc chậm trễ.",
+          "Các khu vực khác nhau có nhu cầu thiết yếu và mức độ dễ tổn thương khác nhau."
+        ],
+        "reflection_question": "Làm thế nào để thứ tự khôi phục vừa dựa trên bằng chứng về mức độ ảnh hưởng vừa tránh khiến khu vực ít được chú ý bị bỏ lại?"
+      },
+      "questions": [
+        {
+          "prompt": "Nguyên tắc nào phù hợp nhất để xếp thứ tự sửa chữa lưới sau bão?",
+          "explanation": "Xem xét mức độ thiết yếu của dịch vụ, phạm vi ảnh hưởng, rủi ro an toàn và khả năng tiếp cận giúp hướng nguồn lực hạn chế đến nơi có nhu cầu cấp bách.",
+          "options": [
+            {
+              "text": "Sửa tuyến dễ đến nhất trước trong mọi trường hợp.",
+              "is_correct": false,
+              "feedback": "Khả năng tiếp cận quan trọng nhưng không phải tiêu chí duy nhất khi có dịch vụ thiết yếu bị gián đoạn."
+            },
+            {
+              "text": "Ưu tiên dựa trên mức độ thiết yếu, phạm vi ảnh hưởng, an toàn và điều kiện tiếp cận.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách tiếp cận đa tiêu chí cân bằng nhu cầu, tác động và khả năng thực hiện."
+            },
+            {
+              "text": "Chỉ khôi phục khu vực có mức tiêu thụ điện cao nhất.",
+              "is_correct": false,
+              "feedback": "Mức tiêu thụ không phản ánh đầy đủ tính thiết yếu hay mức độ dễ tổn thương."
+            },
+            {
+              "text": "Chờ mọi đường sá thông thoáng hoàn toàn mới đánh giá sự cố.",
+              "is_correct": false,
+              "feedback": "Có thể cần đánh giá và phối hợp khơi thông tuyến ưu tiên song song với ứng phó."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao cần phối hợp với đơn vị giao thông khi lập kế hoạch sửa chữa đường dây sau bão?",
+          "explanation": "Đội sửa chữa cần tiếp cận hiện trường an toàn; đường bị chặn có thể trì hoãn khôi phục, nên phối hợp giúp tổ chức tiếp cận và xác định tuyến ưu tiên.",
+          "options": [
+            {
+              "text": "Để giao thông quyết định sản lượng điện của các nhà máy.",
+              "is_correct": false,
+              "feedback": "Đơn vị giao thông không quyết định sản lượng phát điện."
+            },
+            {
+              "text": "Để chuyển mọi trách nhiệm sửa chữa lưới sang cơ quan đường bộ.",
+              "is_correct": false,
+              "feedback": "Phối hợp không đồng nghĩa với chuyển giao trách nhiệm chuyên môn."
+            },
+            {
+              "text": "Để giúp đội sửa chữa tiếp cận hiện trường và xử lý chướng ngại an toàn, có thứ tự.",
+              "is_correct": true,
+              "feedback": "Đúng. Khả năng tiếp cận là điều kiện quan trọng để phục hồi hạ tầng."
+            },
+            {
+              "text": "Để tránh phải thông báo tiến độ cho cộng đồng.",
+              "is_correct": false,
+              "feedback": "Phối hợp giao thông không thay thế việc thông tin cho người dân."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 30,
+      "title": "Nhiên liệu chuyển tiếp và mục tiêu dài hạn",
+      "summary": "Cân nhắc vai trò ngắn hạn của nguồn điện hóa thạch trong lúc xây dựng hệ thống ít phát thải hơn, đồng thời tránh khóa chặt thành phố vào hạ tầng gây ô nhiễm.",
+      "learning_objectives": [
+        "Phân tích đánh đổi giữa độ tin cậy trước mắt và phát thải dài hạn.",
+        "Nhận diện rủi ro đầu tư hạ tầng có thể kéo dài sự phụ thuộc vào nhiên liệu hóa thạch."
+      ],
+      "facts": [
+        "Nguồn điện hóa thạch có thể hỗ trợ hoạt động kinh tế nhưng có thể làm tăng phát thải và ô nhiễm.",
+        "Công trình năng lượng có tuổi thọ dài; quyết định đầu tư hôm nay có thể ảnh hưởng lựa chọn trong tương lai.",
+        "Đánh giá đầu tư cần xét nhu cầu, phương án thay thế, thời gian sử dụng và rủi ro phụ thuộc nhiên liệu.",
+        "Kế hoạch chuyển đổi đáng tin cậy cần đồng thời quan tâm độ ổn định cung cấp điện và lộ trình giảm tác động môi trường."
+      ],
+      "scenario": {
+        "context": "Thành phố Vạn Phú đối mặt nguy cơ thiếu công suất trong vài năm tới. Một đề xuất mở rộng nhà máy khí gần cảng được đưa ra, trong khi dự án lưới và nguồn tái tạo cần thêm thời gian chuẩn bị.",
+        "planning_challenge": "Bảo đảm cung cấp điện trong giai đoạn chuyển tiếp mà không tạo cam kết đầu tư khiến thành phố phụ thuộc lâu dài vào nguồn phát thải.",
+        "player_task": "Đánh giá các phương án theo nhu cầu ngắn hạn, tác động môi trường, độ linh hoạt và khả năng chuyển đổi về sau.",
+        "constraints": [
+          "Nhu cầu điện dự kiến tiếp tục biến động.",
+          "Hạ tầng mới có thể vận hành trong thời gian dài.",
+          "Nguồn thay thế và nâng cấp lưới cần thời gian triển khai."
+        ],
+        "reflection_question": "Thành phố nên đặt điều kiện nào cho một khoản đầu tư chuyển tiếp để nó không cản trở mục tiêu năng lượng dài hạn?"
+      },
+      "questions": [
+        {
+          "prompt": "Rủi ro dài hạn quan trọng nào cần xem xét trước khi mở rộng một nhà máy nhiên liệu hóa thạch?",
+          "explanation": "Tài sản có thời gian sử dụng dài có thể tạo động lực tiếp tục dùng nhiên liệu và trì hoãn lựa chọn ít phát thải hơn, ngay cả khi hoàn cảnh thay đổi.",
+          "options": [
+            {
+              "text": "Nhà máy sẽ tự chuyển thành nguồn tái tạo ngay khi lưới được nâng cấp.",
+              "is_correct": false,
+              "feedback": "Không thể giả định công nghệ và nhiên liệu tự thay đổi như vậy."
+            },
+            {
+              "text": "Đầu tư có thể khóa thành phố vào nguồn nhiên liệu và phát thải trong thời gian dài.",
+              "is_correct": true,
+              "feedback": "Đúng. Nguy cơ phụ thuộc lâu dài cần được cân nhắc cùng nhu cầu trước mắt."
+            },
+            {
+              "text": "Mọi nhà máy hóa thạch đều ngừng hoạt động ngay khi có nguồn tái tạo.",
+              "is_correct": false,
+              "feedback": "Không có cơ sở để kết luận điều này; vận hành phụ thuộc vào hệ thống và quyết định cụ thể."
+            },
+            {
+              "text": "Mở rộng nhà máy chắc chắn làm giảm nhu cầu điện của thành phố.",
+              "is_correct": false,
+              "feedback": "Nguồn phát bổ sung không tự làm giảm nhu cầu."
+            }
+          ]
+        },
+        {
+          "prompt": "Cách đánh giá nào phù hợp nhất khi thành phố cần giải quyết nguy cơ thiếu điện trước mắt nhưng có mục tiêu giảm phát thải dài hạn?",
+          "explanation": "Đánh giá toàn diện cần so sánh các phương án về thời điểm đáp ứng nhu cầu, độ tin cậy, tác động môi trường và nguy cơ tạo sự phụ thuộc kéo dài.",
+          "options": [
+            {
+              "text": "Chỉ chọn phương án có thể triển khai nhanh nhất, không xét thời gian sử dụng.",
+              "is_correct": false,
+              "feedback": "Tốc độ triển khai quan trọng nhưng bỏ qua hậu quả dài hạn và phát thải."
+            },
+            {
+              "text": "Loại bỏ mọi phương án có rủi ro, dù không xem xét nhu cầu cấp điện.",
+              "is_correct": false,
+              "feedback": "Quy hoạch cần xử lý cả nguy cơ thiếu điện lẫn tác động môi trường."
+            },
+            {
+              "text": "So sánh nhu cầu ngắn hạn, độ tin cậy, phát thải, tính linh hoạt và nguy cơ phụ thuộc dài hạn.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là cách cân nhắc cả điều kiện trước mắt lẫn hệ quả dài hạn."
+            },
+            {
+              "text": "Giả định nguồn tái tạo luôn đáp ứng đủ mọi nhu cầu vào mọi thời điểm.",
+              "is_correct": false,
+              "feedback": "Không nên giả định sản lượng tái tạo luôn trùng khớp với nhu cầu."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

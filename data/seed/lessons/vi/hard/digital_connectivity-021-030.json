@@ -1,0 +1,836 @@
+{
+  "cache_version": 1,
+  "catalog_hash": "80145fcf274c013aa562982e6a8d97a22f13bd3fdf2b25447d8e45f5b3005a82",
+  "topic_id": "digital_connectivity",
+  "language_code": "vi",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "low",
+  "prompt_version": "1.0.0",
+  "response_id": "resp_0cf8800d2859d09d006ae5d1143ec087d2bb745ffd1b856d63",
+  "lessons": [
+    {
+      "scenario_number": 21,
+      "title": "Mạng lưới sống sót qua mùa lũ",
+      "summary": "Thiết kế kết nối số cho khu vực thường xuyên ngập lụt, nơi mất điện và đứt tuyến truyền dẫn có thể cô lập cư dân đúng lúc họ cần thông tin nhất.",
+      "learning_objectives": [
+        "Phân biệt khả năng phủ sóng với độ tin cậy của kết nối.",
+        "Lập phương án dự phòng cho điện và tuyến truyền dẫn.",
+        "Cân nhắc thứ tự ưu tiên khôi phục dịch vụ khi xảy ra thiên tai."
+      ],
+      "facts": [
+        "Một khu vực có sóng vẫn có thể mất kết nối nếu trạm phát hoặc tuyến truyền dẫn phụ thuộc vào một nguồn điện duy nhất.",
+        "Tuyến dự phòng chỉ hữu ích nếu không cùng chịu rủi ro với tuyến chính.",
+        "Nguồn điện dự phòng có thể kéo dài hoạt động, nhưng cũng cần được kiểm tra và tiếp nhiên liệu.",
+        "Thông tin cảnh báo cần đến được cả người không có thiết bị mới hoặc gói dữ liệu đắt tiền."
+      ],
+      "scenario": {
+        "context": "Phường ven sông An Lưu có hai cụm dân cư thấp trũng, một phòng khám và điểm sơ tán trên nền cao. Lũ thường làm gián đoạn điện và một tuyến cáp chạy dọc bờ sông.",
+        "planning_challenge": "Bảo đảm cư dân và lực lượng ứng phó có thể trao đổi thông tin trong thời gian ngập kéo dài, thay vì chỉ tối đa hóa vùng phủ sóng ngày thường.",
+        "player_task": "Chọn cách bố trí tuyến kết nối, nguồn điện dự phòng và điểm tiếp cận thông tin cho các khu dân cư, phòng khám và nơi sơ tán.",
+        "constraints": [
+          "Ngân sách chỉ đủ triển khai một tuyến truyền dẫn thứ hai hoặc gia cố toàn bộ tuyến hiện tại, không đủ làm cả hai.",
+          "Khu đất cao gần điểm sơ tán đã được dành cho hoạt động cứu trợ.",
+          "Mạng di động hiện có thường quá tải khi người dân cùng tìm thông tin."
+        ],
+        "reflection_question": "Nếu tuyến dự phòng cũng đi qua vùng dễ ngập như tuyến chính, phần đầu tư đó còn bảo đảm tính liên tục đến mức nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Yếu tố nào làm cho tuyến truyền dẫn thứ hai thực sự tăng khả năng chống chịu của phường?",
+          "explanation": "Tuyến thứ hai có giá trị dự phòng cao hơn khi không dùng chung hành lang hoặc điểm dễ hư hại với tuyến chính; nếu cùng bị ngập hoặc đứt tại một điểm, hai tuyến có thể cùng thất bại.",
+          "options": [
+            {
+              "text": "Tuyến thứ hai đi qua một hành lang địa hình khác và có nguồn điện dự phòng phù hợp.",
+              "is_correct": true,
+              "feedback": "Đúng. Đa dạng đường đi và nguồn cấp giảm nguy cơ một sự cố làm mất cả hai tuyến."
+            },
+            {
+              "text": "Tuyến thứ hai đặt song song sát tuyến chính để dễ kiểm tra.",
+              "is_correct": false,
+              "feedback": "Hai tuyến sát nhau có thể cùng bị ảnh hưởng bởi một sự cố tại hành lang đó."
+            },
+            {
+              "text": "Chỉ tăng tốc độ danh nghĩa của tuyến chính.",
+              "is_correct": false,
+              "feedback": "Tốc độ cao hơn không khắc phục việc tuyến chính bị đứt hoặc mất điện."
+            },
+            {
+              "text": "Chỉ lắp thêm điểm phát sóng trong khu dân cư thấp trũng.",
+              "is_correct": false,
+              "feedback": "Điểm phát sóng bổ sung không bảo đảm kết nối nếu đường truyền ngược hoặc nguồn điện bị gián đoạn."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi mất điện kéo dài, cách nào phù hợp nhất để ưu tiên khôi phục kết nối phục vụ ứng phó?",
+          "explanation": "Ưu tiên kết nối cho các đầu mối cứu trợ và thông tin công cộng giúp hỗ trợ nhiều người, đồng thời cần quy trình phân bổ rõ ràng để hạn chế nghẽn mạng.",
+          "options": [
+            {
+              "text": "Dành toàn bộ nguồn dự phòng cho các điểm giải trí có nhiều người dùng.",
+              "is_correct": false,
+              "feedback": "Lượng người dùng đông không tự nó xác định mức ưu tiên khi nguồn lực ứng phó hạn chế."
+            },
+            {
+              "text": "Ưu tiên phòng khám, điểm sơ tán và đầu mối cứu hộ, đồng thời thông báo cách truy cập thông tin thiết yếu.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này đặt nhu cầu an toàn và phối hợp ứng phó lên trước, đồng thời lưu ý khả năng tiếp cận."
+            },
+            {
+              "text": "Tắt mọi kênh liên lạc cho đến khi điện lưới hoạt động trở lại.",
+              "is_correct": false,
+              "feedback": "Làm vậy bỏ qua vai trò của nguồn điện và phương án dự phòng trong tình huống khẩn cấp."
+            },
+            {
+              "text": "Chỉ ưu tiên các hộ đăng ký gói Internet tốc độ cao.",
+              "is_correct": false,
+              "feedback": "Khả năng tiếp cận dịch vụ thiết yếu không nên chỉ phụ thuộc vào gói thuê bao đắt hơn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 22,
+      "title": "Kết nối công bằng giữa các khu phố",
+      "summary": "Tìm cách thu hẹp khoảng cách số giữa khu thương mại đông người và các khu nhà ở thu nhập thấp, đồng thời tránh đầu tư hạ tầng không đi kèm khả năng chi trả.",
+      "learning_objectives": [
+        "Nhận diện khoảng cách số về cả hạ tầng lẫn khả năng chi trả.",
+        "Đánh giá các phương án tiếp cận công cộng và hỗ trợ kết nối.",
+        "Cân bằng mục tiêu bao phủ với tính bền vững của dịch vụ."
+      ],
+      "facts": [
+        "Có hạ tầng gần nhà không đồng nghĩa mọi hộ đều đủ khả năng đăng ký dịch vụ.",
+        "Điểm truy cập công cộng có thể hỗ trợ học tập và dịch vụ thiết yếu nhưng không thay thế đầy đủ kết nối riêng tại nhà.",
+        "Tham vấn cư dân giúp xác định rào cản như giá cước, thiết bị, khả năng sử dụng và ngôn ngữ.",
+        "Kế hoạch cần xem xét cả khu vực chưa được phục vụ lẫn nhóm đang bị loại trừ dù sống trong vùng phủ sóng."
+      ],
+      "scenario": {
+        "context": "Ở thành phố Bình Hà, khu trung tâm có nhiều lựa chọn kết nối, trong khi hai khu nhà ở thu nhập thấp chỉ có dịch vụ hạn chế. Thư viện trung tâm đông người nhưng cách xa các khu này.",
+        "planning_challenge": "Mở rộng cơ hội tiếp cận thông tin mà không giả định rằng xây thêm hạ tầng tự động khiến dịch vụ trở nên vừa túi tiền.",
+        "player_task": "Đề xuất một gói giải pháp kết hợp hạ tầng, điểm tiếp cận công cộng và tham vấn cư dân để giảm bất bình đẳng số.",
+        "constraints": [
+          "Nguồn lực không đủ đồng thời xây mạng phủ toàn khu và mua thiết bị cho mọi hộ.",
+          "Một khu phố có nhiều người cao tuổi cần hỗ trợ trực tiếp khi sử dụng dịch vụ.",
+          "Các điểm công cộng phải đặt ở nơi cư dân có thể đến an toàn và thuận tiện."
+        ],
+        "reflection_question": "Làm thế nào để đánh giá liệu người dân có thực sự tiếp cận được dịch vụ, thay vì chỉ đếm số tuyến mạng được xây?"
+      },
+      "questions": [
+        {
+          "prompt": "Thành phố nên khảo sát điều gì để phân biệt thiếu hạ tầng với thiếu khả năng chi trả?",
+          "explanation": "Khảo sát cả vùng phục vụ, giá dịch vụ, thiết bị và khả năng sử dụng sẽ cho biết rào cản nằm ở đâu, tránh chọn một giải pháp không trúng nguyên nhân.",
+          "options": [
+            {
+              "text": "Chỉ hỏi cư dân có nhìn thấy cột phát sóng từ nhà hay không.",
+              "is_correct": false,
+              "feedback": "Nhìn thấy cột phát sóng không cho biết chất lượng dịch vụ, giá cước hay khả năng đăng ký."
+            },
+            {
+              "text": "Chỉ đếm số doanh nghiệp cung cấp dịch vụ trong khu trung tâm.",
+              "is_correct": false,
+              "feedback": "Số nhà cung cấp ở trung tâm không mô tả tình hình của các khu đang thiếu kết nối."
+            },
+            {
+              "text": "Khảo sát vùng phủ, chất lượng, giá cước, thiết bị và những trở ngại khi sử dụng tại từng khu.",
+              "is_correct": true,
+              "feedback": "Đúng. Dữ liệu nhiều chiều giúp phân biệt thiếu mạng với khó khăn về chi phí hoặc kỹ năng."
+            },
+            {
+              "text": "Chỉ so sánh tốc độ quảng cáo giữa các gói dịch vụ.",
+              "is_correct": false,
+              "feedback": "Tốc độ quảng cáo không phản ánh khả năng tiếp cận thực tế của hộ gia đình."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao điểm truy cập công cộng không nên được xem là giải pháp duy nhất cho khoảng cách số?",
+          "explanation": "Điểm công cộng hữu ích cho một số nhu cầu, nhưng giờ mở cửa, khoảng cách, quyền riêng tư và nhu cầu sử dụng tại nhà có thể khiến nhiều người vẫn bị hạn chế.",
+          "options": [
+            {
+              "text": "Vì điểm công cộng không thể hỗ trợ bất kỳ hoạt động học tập nào.",
+              "is_correct": false,
+              "feedback": "Điểm công cộng có thể hỗ trợ học tập và tra cứu nếu được tổ chức phù hợp."
+            },
+            {
+              "text": "Vì điểm công cộng luôn làm dịch vụ riêng tại nhà đắt hơn.",
+              "is_correct": false,
+              "feedback": "Không có căn cứ để khẳng định điểm công cộng tự động làm tăng giá dịch vụ tại nhà."
+            },
+            {
+              "text": "Vì chỉ mạng có dây mới cho phép người dân tiếp cận thông tin.",
+              "is_correct": false,
+              "feedback": "Có nhiều cách cung cấp kết nối; loại công nghệ không phải lý do khiến điểm công cộng không đủ."
+            },
+            {
+              "text": "Vì người dân có thể cần truy cập ngoài giờ mở cửa hoặc cần riêng tư và kết nối tại nhà.",
+              "is_correct": true,
+              "feedback": "Đúng. Điểm công cộng bổ sung lựa chọn, nhưng không đáp ứng đầy đủ mọi nhu cầu và hoàn cảnh."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 23,
+      "title": "Cáp quang và hành lang đường phố",
+      "summary": "Phối hợp việc triển khai cáp quang với sửa chữa đường sá, bảo vệ cây xanh và quy hoạch các công trình ngầm để tránh đào lên nhiều lần.",
+      "learning_objectives": [
+        "Hiểu lợi ích của việc phối hợp hạ tầng số với công trình đô thị.",
+        "Nhận diện xung đột giữa tuyến cáp, tiện ích ngầm và không gian công cộng.",
+        "Lập kế hoạch triển khai có xét đến nhu cầu mở rộng trong tương lai."
+      ],
+      "facts": [
+        "Kết hợp thi công với các đợt sửa đường có thể giảm gián đoạn lặp lại, nếu lịch và thiết kế được phối hợp tốt.",
+        "Bản đồ công trình ngầm không đầy đủ có thể làm tăng nguy cơ va chạm và sửa chữa ngoài kế hoạch.",
+        "Ống chờ hoặc hành lang dự phòng có thể tạo điều kiện mở rộng, nhưng cần thiết kế và quản lý phù hợp.",
+        "Tuyến cáp cần cân nhắc quyền tiếp cận, bảo trì, cây xanh và các công trình hiện hữu."
+      ],
+      "scenario": {
+        "context": "Quận Đông Lâm dự kiến nâng cấp đường trong hai năm tới. Khu vực có cây cổ thụ, cống thoát nước cũ và nhiều hộ kinh doanh nhỏ đang cần kết nối ổn định.",
+        "planning_challenge": "Mở rộng mạng số mà không gây hư hại tiện ích ngầm, chặt bỏ cây không cần thiết hoặc buộc cư dân chịu nhiều đợt thi công.",
+        "player_task": "Chọn trình tự khảo sát, phối hợp thi công và dự trữ hành lang cho các tuyến kết nối của quận.",
+        "constraints": [
+          "Bản đồ một phần đường ống cũ chưa được xác minh tại hiện trường.",
+          "Không thể đóng đồng thời các tuyến đường chính của quận.",
+          "Việc thi công gần cây cổ thụ cần hạn chế tác động đến vùng rễ."
+        ],
+        "reflection_question": "Những thông tin nào cần được cập nhật sau khi thi công để các dự án tương lai không lặp lại rủi ro?"
+      },
+      "questions": [
+        {
+          "prompt": "Bước nào nên được ưu tiên trước khi đào tuyến cáp tại khu có bản đồ công trình ngầm chưa đầy đủ?",
+          "explanation": "Xác minh hiện trạng và phối hợp với đơn vị quản lý tiện ích giúp giảm nguy cơ làm hư hại đường ống, gây gián đoạn và phát sinh sửa chữa.",
+          "options": [
+            {
+              "text": "Đào theo tuyến ngắn nhất trên bản đồ cũ để kịp tiến độ.",
+              "is_correct": false,
+              "feedback": "Bản đồ chưa được xác minh có thể không phản ánh chính xác vị trí công trình hiện hữu."
+            },
+            {
+              "text": "Khảo sát hiện trường, xác minh vị trí tiện ích và phối hợp với các đơn vị liên quan.",
+              "is_correct": true,
+              "feedback": "Đúng. Xác minh trước giúp lựa chọn tuyến thi công an toàn và phối hợp được lịch làm việc."
+            },
+            {
+              "text": "Chuyển toàn bộ cáp lên cây cổ thụ để tránh mọi công trình ngầm.",
+              "is_correct": false,
+              "feedback": "Cách này có thể gây vấn đề về an toàn, bảo trì và ảnh hưởng cây; cũng không thay thế quy hoạch tuyến phù hợp."
+            },
+            {
+              "text": "Hoãn mọi dự án số cho đến khi toàn bộ tiện ích của thành phố được thay mới.",
+              "is_correct": false,
+              "feedback": "Có thể giảm rủi ro bằng khảo sát và phối hợp theo từng hành lang mà không cần chờ thay mới toàn bộ."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao quận nên phối hợp lắp đặt ống chờ với kế hoạch sửa đường, nếu điều kiện kỹ thuật cho phép?",
+          "explanation": "Ống chờ được bố trí phù hợp có thể giảm nhu cầu đào lại khi mở rộng mạng, nhưng vẫn cần bảo đảm hồ sơ, vị trí và trách nhiệm bảo trì rõ ràng.",
+          "options": [
+            {
+              "text": "Vì ống chờ loại bỏ nhu cầu bảo trì và kiểm tra mọi tuyến cáp.",
+              "is_correct": false,
+              "feedback": "Ống chờ không loại bỏ việc kiểm tra, bảo trì hay quản lý tuyến."
+            },
+            {
+              "text": "Vì ống chờ đảm bảo mọi hộ sẽ có dịch vụ giá thấp.",
+              "is_correct": false,
+              "feedback": "Ống chờ hỗ trợ triển khai hạ tầng, nhưng không tự quyết định giá dịch vụ."
+            },
+            {
+              "text": "Vì ống chờ có thể tạo lối mở rộng hạ tầng sau này và hạn chế đào đường lặp lại.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là lợi ích quy hoạch dài hạn, miễn là vị trí và việc quản lý được xác định rõ."
+            },
+            {
+              "text": "Vì ống chờ cho phép đặt cáp mà không cần phối hợp với đơn vị tiện ích.",
+              "is_correct": false,
+              "feedback": "Việc đặt và quản lý hạ tầng vẫn cần phối hợp để tránh xung đột và bảo đảm an toàn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 24,
+      "title": "Mạng chung cho một khu công nghiệp",
+      "summary": "Đánh giá rủi ro khi các doanh nghiệp, cơ sở đào tạo và dịch vụ công trong khu công nghiệp phụ thuộc vào cùng một tuyến kết nối.",
+      "learning_objectives": [
+        "Phân tích rủi ro do điểm lỗi đơn trong hạ tầng số.",
+        "Phân biệt chia sẻ hạ tầng với phụ thuộc hoàn toàn vào một tuyến.",
+        "Cân nhắc khả năng ứng phó khi nhà cung cấp hoặc đường truyền gặp sự cố."
+      ],
+      "facts": [
+        "Một hạ tầng dùng chung có thể giúp giảm việc xây dựng trùng lặp, nhưng sự cố chung có thể ảnh hưởng nhiều bên cùng lúc.",
+        "Dự phòng hữu ích khi có khả năng chuyển sang đường truyền khác trong thời gian hợp lý.",
+        "Hợp đồng và quy trình ứng phó nên làm rõ trách nhiệm bảo trì, thông báo sự cố và khôi phục dịch vụ.",
+        "Các dịch vụ thiết yếu có thể cần phương án liên lạc thay thế khi mạng chính không hoạt động."
+      ],
+      "scenario": {
+        "context": "Khu công nghiệp Nam Cảng có một tuyến cáp chính đi qua cổng kiểm soát duy nhất. Trường nghề, doanh nghiệp kho vận và trung tâm y tế nhỏ đều dựa vào tuyến này; một nhà cung cấp đang đề xuất mở rộng mạng dùng chung.",
+        "planning_challenge": "Tận dụng lợi ích của hạ tầng chung mà không để một sự cố tại cổng hoặc một lần gián đoạn dịch vụ làm ngưng toàn bộ hoạt động.",
+        "player_task": "Đề xuất yêu cầu về tuyến dự phòng, quy trình ứng phó và phân định trách nhiệm giữa các bên sử dụng.",
+        "constraints": [
+          "Không thể ngừng hoạt động của khu công nghiệp để lắp đặt.",
+          "Các bên có mức độ quan trọng và nhu cầu kết nối khác nhau.",
+          "Chưa có thỏa thuận chung về thông báo và xử lý sự cố."
+        ],
+        "reflection_question": "Những dịch vụ nào cần phương án liên lạc riêng nếu kết nối dùng chung bị gián đoạn?"
+      },
+      "questions": [
+        {
+          "prompt": "Rủi ro trọng yếu của việc mọi đơn vị phụ thuộc vào một tuyến cáp qua cùng một cổng là gì?",
+          "explanation": "Một điểm lỗi chung có thể làm gián đoạn đồng thời nhiều tổ chức, kể cả khi từng điểm đầu cuối của họ vẫn nguyên vẹn.",
+          "options": [
+            {
+              "text": "Mọi đơn vị sẽ phải dùng cùng một loại thiết bị đầu cuối.",
+              "is_correct": false,
+              "feedback": "Điều đó không tất yếu xảy ra chỉ vì các đơn vị dùng chung tuyến cáp."
+            },
+            {
+              "text": "Một sự cố tại hành lang hoặc cổng có thể làm mất kết nối của nhiều đơn vị cùng lúc.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là điểm lỗi đơn có thể gây ảnh hưởng dây chuyền."
+            },
+            {
+              "text": "Chia sẻ hạ tầng luôn khiến tốc độ của mọi đơn vị bằng nhau.",
+              "is_correct": false,
+              "feedback": "Tốc độ và cách phân bổ dịch vụ còn phụ thuộc thiết kế và thỏa thuận, không thể kết luận như vậy."
+            },
+            {
+              "text": "Khu công nghiệp sẽ không thể thay đổi nhà cung cấp trong tương lai.",
+              "is_correct": false,
+              "feedback": "Rủi ro phụ thuộc tuyến không đồng nghĩa chắc chắn không thể thay đổi nhà cung cấp."
+            }
+          ]
+        },
+        {
+          "prompt": "Thỏa thuận ứng phó nào giúp giảm bất định khi mạng chung bị gián đoạn?",
+          "explanation": "Quy định đầu mối liên hệ, thời gian thông báo, trách nhiệm xử lý và ưu tiên phục hồi giúp các bên phối hợp thay vì tự ứng phó rời rạc.",
+          "options": [
+            {
+              "text": "Chỉ yêu cầu nhà cung cấp gửi báo cáo cuối năm.",
+              "is_correct": false,
+              "feedback": "Báo cáo cuối năm không hỗ trợ phối hợp trong lúc sự cố đang diễn ra."
+            },
+            {
+              "text": "Để mỗi đơn vị tự xác định nguyên nhân mà không chia sẻ thông tin.",
+              "is_correct": false,
+              "feedback": "Thiếu chia sẻ thông tin có thể làm chậm xác định phạm vi và phối hợp xử lý."
+            },
+            {
+              "text": "Thống nhất đầu mối liên hệ, cách thông báo, trách nhiệm khôi phục và phương án liên lạc thay thế.",
+              "is_correct": true,
+              "feedback": "Đúng. Các quy trình này giúp các bên biết phải làm gì khi xảy ra gián đoạn."
+            },
+            {
+              "text": "Cam kết rằng sự cố sẽ không bao giờ xảy ra.",
+              "is_correct": false,
+              "feedback": "Không thể bảo đảm loại bỏ mọi sự cố; kế hoạch cần chuẩn bị cho khả năng gián đoạn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 25,
+      "title": "Kết nối an toàn cho trường học",
+      "summary": "Lập kế hoạch kết nối số cho cụm trường học và khu dân cư lân cận, chú trọng khả năng học tập liên tục, bảo vệ dữ liệu và tiếp cận của học sinh.",
+      "learning_objectives": [
+        "Phân biệt năng lực kết nối của cơ sở với khả năng truy cập của từng học sinh.",
+        "Nhận diện rủi ro riêng tư và an toàn khi mở rộng điểm truy cập.",
+        "Thiết kế phương án duy trì học tập khi mạng gặp sự cố."
+      ],
+      "facts": [
+        "Kết nối tại trường không giải quyết được nhu cầu của học sinh cần truy cập tài liệu tại nhà.",
+        "Điểm truy cập công cộng cần có quy tắc sử dụng và bảo vệ thông tin phù hợp.",
+        "Dữ liệu cá nhân của trẻ em cần được xử lý cẩn trọng và giới hạn theo mục đích cần thiết.",
+        "Tài liệu có thể truy cập ngoại tuyến là một phương án bổ trợ khi kết nối gián đoạn."
+      ],
+      "scenario": {
+        "context": "Cụm trường Phú Viên có phòng máy kết nối tốt nhưng nhiều học sinh ở khu nhà trọ không có mạng ổn định tại nhà. Trường dự định mở phòng học sau giờ và đặt điểm truy cập ở nhà văn hóa gần đó.",
+        "planning_challenge": "Mở rộng cơ hội học tập mà không biến điểm truy cập thành nơi thu thập dữ liệu quá mức hoặc khiến học sinh phải đi xa, sử dụng không an toàn.",
+        "player_task": "Đề xuất cách bố trí điểm truy cập, hỗ trợ học sinh và duy trì khả năng học khi mạng không khả dụng.",
+        "constraints": [
+          "Nhà văn hóa chỉ mở cửa vào một số khung giờ.",
+          "Trường không có đủ thiết bị để cấp riêng cho mọi học sinh.",
+          "Kế hoạch phải bảo vệ thông tin cá nhân và phù hợp với lứa tuổi."
+        ],
+        "reflection_question": "Cần hỏi học sinh và gia đình điều gì để biết phương án thực sự phù hợp với lịch sinh hoạt của họ?"
+      },
+      "questions": [
+        {
+          "prompt": "Biện pháp nào vừa hỗ trợ học tập khi mạng gián đoạn vừa không coi Internet liên tục là điều kiện duy nhất?",
+          "explanation": "Tài liệu có thể tải trước và sử dụng ngoại tuyến giúp học sinh tiếp tục một số hoạt động học tập khi kết nối bị mất, dù không thay thế mọi hoạt động trực tuyến.",
+          "options": [
+            {
+              "text": "Yêu cầu mọi học sinh nộp bài trực tuyến đúng lúc, kể cả khi mạng mất.",
+              "is_correct": false,
+              "feedback": "Yêu cầu này không tạo phương án thay thế cho học sinh bị mất kết nối."
+            },
+            {
+              "text": "Chuẩn bị tài liệu và bài tập có thể truy cập ngoại tuyến, kèm cách nộp thay thế khi cần.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án này duy trì một phần hoạt động học tập khi kết nối không ổn định."
+            },
+            {
+              "text": "Đóng phòng học sau giờ để tránh mọi sự cố mạng.",
+              "is_correct": false,
+              "feedback": "Đóng cửa loại bỏ cơ hội tiếp cận thay vì chuẩn bị cách ứng phó."
+            },
+            {
+              "text": "Chỉ cung cấp tài liệu cho học sinh có Internet tại nhà.",
+              "is_correct": false,
+              "feedback": "Cách này loại trừ chính nhóm đang cần được hỗ trợ."
+            }
+          ]
+        },
+        {
+          "prompt": "Nguyên tắc nào phù hợp nhất khi thiết kế đăng nhập cho điểm truy cập dành cho học sinh?",
+          "explanation": "Chỉ thu thập dữ liệu cần thiết, giải thích mục đích và giới hạn quyền truy cập giúp giảm rủi ro riêng tư, nhất là với người chưa thành niên.",
+          "options": [
+            {
+              "text": "Thu thập càng nhiều dữ liệu cá nhân càng tốt để tiện cho các mục đích tương lai.",
+              "is_correct": false,
+              "feedback": "Thu thập quá mức làm tăng rủi ro và không phù hợp với nguyên tắc giới hạn dữ liệu."
+            },
+            {
+              "text": "Công khai lịch sử duyệt web của học sinh để mọi phụ huynh cùng xem.",
+              "is_correct": false,
+              "feedback": "Công khai lịch sử có thể xâm phạm riêng tư và không phải cách bảo vệ phù hợp."
+            },
+            {
+              "text": "Chỉ thu thập thông tin tối thiểu cần thiết, giải thích rõ mục đích và bảo vệ quyền truy cập.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này giới hạn rủi ro và làm rõ việc dữ liệu được sử dụng ra sao."
+            },
+            {
+              "text": "Dùng chung một tài khoản công khai cho tất cả học sinh để khỏi cần quy tắc.",
+              "is_correct": false,
+              "feedback": "Tài khoản dùng chung có thể khiến việc bảo vệ thông tin và phân định trách nhiệm khó khăn hơn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 26,
+      "title": "Mạng số giữa những sườn đồi",
+      "summary": "Giải quyết bài toán kết nối tại các thôn đồi xa trung tâm, nơi địa hình, thời tiết và chi phí bảo trì khiến một thiết kế đồng nhất khó đáp ứng nhu cầu.",
+      "learning_objectives": [
+        "Đánh giá ảnh hưởng của địa hình và khoảng cách đến lựa chọn kết nối.",
+        "So sánh phương án mạng cố định, không dây và điểm truy cập cộng đồng.",
+        "Tính đến bảo trì, điện năng và dự phòng trong vùng xa."
+      ],
+      "facts": [
+        "Địa hình có thể làm suy giảm hoặc cản trở tín hiệu không dây giữa các vị trí.",
+        "Giải pháp kết hợp nhiều công nghệ có thể phù hợp hơn một phương án duy nhất, tùy điều kiện địa phương.",
+        "Khoảng cách tới điểm sửa chữa và nguồn điện ảnh hưởng đến khả năng duy trì hạ tầng.",
+        "Tham vấn cộng đồng giúp xác định địa điểm, giờ sử dụng và nhu cầu thiết yếu."
+      ],
+      "scenario": {
+        "context": "Ba thôn thuộc huyện Đồi Mây nằm sau các sườn núi khác nhau. Một trạm y tế và trường liên cấp nằm ở thung lũng; mùa mưa thường gây sạt lở trên con đường duy nhất nối thôn xa nhất với trung tâm.",
+        "planning_challenge": "Chọn một mạng lưới có thể phục vụ các thôn và duy trì liên lạc thiết yếu, dù đường sá và điều kiện truyền dẫn thay đổi theo mùa.",
+        "player_task": "Lập phương án kết hợp các điểm kết nối, xem xét đường truyền thay thế và kế hoạch bảo trì tại chỗ.",
+        "constraints": [
+          "Không thể kéo tuyến cáp trực tiếp đến mọi hộ trong giai đoạn đầu.",
+          "Một số vị trí cao phù hợp truyền tín hiệu nhưng khó tiếp cận khi thời tiết xấu.",
+          "Cộng đồng cần quyền quyết định vị trí điểm truy cập công cộng."
+        ],
+        "reflection_question": "Nếu chọn vị trí thuận lợi cho truyền tín hiệu nhưng khó bảo trì, cần có biện pháp gì để giảm rủi ro?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao không nên chọn vị trí trạm chỉ dựa trên độ cao và khả năng truyền tín hiệu?",
+          "explanation": "Vị trí tốt về truyền dẫn nhưng khó tiếp cận, thiếu điện hoặc không thể bảo trì có thể khiến mạng không đáng tin cậy theo thời gian.",
+          "options": [
+            {
+              "text": "Vì vị trí cao luôn làm tín hiệu yếu hơn vị trí thấp.",
+              "is_correct": false,
+              "feedback": "Không thể khẳng định vị trí cao luôn làm tín hiệu yếu; tác động còn tùy địa hình và thiết kế."
+            },
+            {
+              "text": "Vì vị trí cần được đánh giá cả về nguồn điện, khả năng tiếp cận, bảo trì và rủi ro thời tiết.",
+              "is_correct": true,
+              "feedback": "Đúng. Tính khả thi lâu dài phụ thuộc nhiều hơn khả năng truyền tín hiệu đơn thuần."
+            },
+            {
+              "text": "Vì mọi thiết bị số phải đặt trong thung lũng mới hoạt động.",
+              "is_correct": false,
+              "feedback": "Không có quy tắc chung buộc thiết bị phải đặt trong thung lũng."
+            },
+            {
+              "text": "Vì trạm ở nơi khó tiếp cận không cần được kiểm tra định kỳ.",
+              "is_correct": false,
+              "feedback": "Khó tiếp cận không loại bỏ nhu cầu bảo trì; ngược lại còn khiến việc lập kế hoạch quan trọng hơn."
+            }
+          ]
+        },
+        {
+          "prompt": "Thôn xa nhất bị chia cắt đường bộ trong mùa mưa. Phương án nào tăng khả năng duy trì liên lạc thiết yếu?",
+          "explanation": "Đường truyền thay thế có thể giảm phụ thuộc vào một hành lang duy nhất; phương án cần được kiểm tra và kết hợp với nguồn điện dự phòng phù hợp.",
+          "options": [
+            {
+              "text": "Dựa hoàn toàn vào tuyến cáp chạy dọc con đường thường sạt lở.",
+              "is_correct": false,
+              "feedback": "Tuyến đó cùng chịu rủi ro với con đường và có thể bị gián đoạn khi sạt lở."
+            },
+            {
+              "text": "Chỉ đặt thêm thiết bị ở thung lũng dù không có đường truyền đến thôn.",
+              "is_correct": false,
+              "feedback": "Thiết bị bổ sung không giải quyết được việc thiếu đường truyền tới khu vực cần phục vụ."
+            },
+            {
+              "text": "Đánh giá một đường truyền thay thế ít phụ thuộc vào hành lang đường bộ và chuẩn bị nguồn điện dự phòng.",
+              "is_correct": true,
+              "feedback": "Đúng. Đa dạng đường truyền và dự phòng điện giúp giảm phụ thuộc vào một rủi ro chung."
+            },
+            {
+              "text": "Chờ đường sá không còn sạt lở rồi mới lập kế hoạch kết nối.",
+              "is_correct": false,
+              "feedback": "Việc chờ đợi không tạo phương án liên lạc trong thời gian đường bị chia cắt."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 27,
+      "title": "Kết nối khi bến cảng đóng cửa",
+      "summary": "Xây dựng khả năng liên lạc cho đô thị cảng dễ chịu gián đoạn do bão, sự cố tuyến cáp quốc tế hoặc hoạt động vận tải bị đình trệ.",
+      "learning_objectives": [
+        "Nhận diện rủi ro phụ thuộc vào điểm trung chuyển kết nối.",
+        "Đánh giá đa dạng tuyến và khả năng liên lạc trong khẩn cấp.",
+        "Phân biệt dự phòng thật sự với tuyến thay thế có chung điểm lỗi."
+      ],
+      "facts": [
+        "Kết nối quốc tế có thể phụ thuộc vào các tuyến cáp và điểm cập bờ cụ thể.",
+        "Nhiều tuyến trên bản đồ vẫn có thể cùng dễ tổn thương nếu hội tụ tại một điểm chung.",
+        "Khả năng liên lạc khẩn cấp cần được xác định theo nhu cầu của cả cơ quan ứng phó và cư dân.",
+        "Kế hoạch duy trì dịch vụ nên xét đến quy trình vận hành, nguồn điện và khả năng chuyển hướng lưu lượng."
+      ],
+      "scenario": {
+        "context": "Thành phố cảng Vịnh Ngọc có hai tuyến truyền dẫn quốc tế nhưng cả hai đều hội tụ tại cùng một trạm ven biển. Bão mạnh có thể làm trạm này mất điện và cản trở đội sửa chữa tiếp cận.",
+        "planning_challenge": "Giảm nguy cơ một sự cố tại trạm ven biển làm gián đoạn các dịch vụ số thiết yếu của thành phố.",
+        "player_task": "Chọn yêu cầu quy hoạch để tăng tính độc lập của các tuyến, cùng phương án duy trì liên lạc trong giai đoạn sửa chữa.",
+        "constraints": [
+          "Thành phố không kiểm soát toàn bộ hạ tầng của các nhà cung cấp bên ngoài.",
+          "Đội sửa chữa có thể không tiếp cận trạm ven biển trong thời tiết xấu.",
+          "Nguồn lực cho dự phòng phải ưu tiên dịch vụ thiết yếu và thông tin khẩn cấp."
+        ],
+        "reflection_question": "Làm sao kiểm tra xem hai tuyến được gọi là dự phòng có thực sự tránh cùng một điểm lỗi?"
+      },
+      "questions": [
+        {
+          "prompt": "Hai tuyến truyền dẫn quốc tế cùng hội tụ tại một trạm ven biển có hạn chế gì?",
+          "explanation": "Điểm hội tụ là rủi ro chung: một sự cố tại trạm có thể ảnh hưởng cả hai tuyến, nên số lượng tuyến riêng lẻ không đủ để chứng minh tính dự phòng.",
+          "options": [
+            {
+              "text": "Cả hai tuyến chắc chắn có tốc độ giống hệt nhau.",
+              "is_correct": false,
+              "feedback": "Điểm hội tụ không cho biết tốc độ của từng tuyến."
+            },
+            {
+              "text": "Sự cố tại trạm hội tụ có thể ảnh hưởng đồng thời cả hai tuyến.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là điểm lỗi chung làm giảm giá trị dự phòng."
+            },
+            {
+              "text": "Thành phố sẽ không thể dùng bất kỳ dịch vụ số nội địa nào.",
+              "is_correct": false,
+              "feedback": "Không thể kết luận rằng mọi dịch vụ nội địa đều phụ thuộc vào trạm đó."
+            },
+            {
+              "text": "Tuyến cáp sẽ tự chuyển sang đường khác mà không cần thiết kế hay quy trình.",
+              "is_correct": false,
+              "feedback": "Chuyển hướng cần được hỗ trợ bởi thiết kế và quy trình vận hành phù hợp."
+            }
+          ]
+        },
+        {
+          "prompt": "Thông tin nào quan trọng nhất để xác minh tính độc lập của một tuyến dự phòng?",
+          "explanation": "Cần hiểu tuyến đi qua đâu, hội tụ tại điểm nào, dùng nguồn điện nào và có phụ thuộc vào cùng cơ sở quan trọng hay không.",
+          "options": [
+            {
+              "text": "Tên thương mại của gói dịch vụ dự phòng.",
+              "is_correct": false,
+              "feedback": "Tên gói không cho biết tuyến thực tế hoặc các điểm lỗi chung."
+            },
+            {
+              "text": "Màu sắc của cáp được dùng trên bản đồ.",
+              "is_correct": false,
+              "feedback": "Màu sắc bản đồ không chứng minh tính độc lập của hạ tầng."
+            },
+            {
+              "text": "Sơ đồ tuyến, các điểm hội tụ, nguồn điện và cơ sở hạ tầng mà mỗi tuyến phụ thuộc.",
+              "is_correct": true,
+              "feedback": "Đúng. Những thông tin này cho thấy liệu một sự cố đơn lẻ có thể làm gián đoạn cả hai hay không."
+            },
+            {
+              "text": "Số lượng người theo dõi thông báo của nhà cung cấp.",
+              "is_correct": false,
+              "feedback": "Số người theo dõi thông báo không xác định cấu trúc hoặc mức độ độc lập của tuyến."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 28,
+      "title": "Tính toán cho kỷ nguyên cảm biến",
+      "summary": "Quy hoạch hạ tầng số cho một khu công nghiệp chuyển đổi, nơi cảm biến và hệ thống điều khiển có thể tăng nhu cầu kết nối nhưng cũng làm lộ rõ rủi ro bảo mật và phụ thuộc công nghệ.",
+      "learning_objectives": [
+        "Phân biệt nhu cầu băng thông với yêu cầu về độ trễ và độ sẵn sàng.",
+        "Lập kế hoạch bảo mật cho thiết bị kết nối trong khu công nghiệp.",
+        "Cân nhắc khả năng tương thích và thay thế nhà cung cấp theo thời gian."
+      ],
+      "facts": [
+        "Không phải mọi ứng dụng số đều có cùng yêu cầu về tốc độ, độ trễ và độ tin cậy.",
+        "Thiết bị kết nối cần được cập nhật, quản lý quyền truy cập và theo dõi rủi ro bảo mật.",
+        "Thiết kế mở và chuẩn tương thích có thể giảm nguy cơ phụ thuộc vào một nhà cung cấp, nếu được lựa chọn phù hợp.",
+        "Hệ thống quan trọng cần có quy trình vận hành khi kết nối hoặc dịch vụ đám mây không khả dụng."
+      ],
+      "scenario": {
+        "context": "Khu công nghiệp Minh Phát dự kiến lắp cảm biến môi trường, hệ thống theo dõi hàng hóa và điều khiển thiết bị từ xa. Một nhà cung cấp đề xuất nền tảng trọn gói, nhưng các doanh nghiệp lo ngại về bảo mật và khả năng chuyển đổi sau này.",
+        "planning_challenge": "Bảo đảm hạ tầng đáp ứng các nhu cầu khác nhau mà không tạo ra điểm yếu bảo mật hoặc phụ thuộc khó tháo gỡ.",
+        "player_task": "Đề xuất tiêu chí kỹ thuật và quản trị cho mạng, thiết bị, cập nhật bảo mật và phương án khi dịch vụ trung tâm gián đoạn.",
+        "constraints": [
+          "Một số máy móc cũ không thể thay thế ngay.",
+          "Các doanh nghiệp không muốn chia sẻ dữ liệu nhạy cảm với nhau.",
+          "Hệ thống điều khiển không thể ngừng lâu để chuyển đổi nền tảng."
+        ],
+        "reflection_question": "Những thành phần nào cần được cô lập hoặc vận hành cục bộ nếu nền tảng kết nối bên ngoài gặp sự cố?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao chỉ chọn mạng có tốc độ danh nghĩa cao nhất chưa đủ để đáp ứng mọi ứng dụng công nghiệp?",
+          "explanation": "Ứng dụng điều khiển, giám sát và truyền dữ liệu có yêu cầu khác nhau; độ trễ, độ sẵn sàng, bảo mật và khả năng hoạt động khi mất kết nối cũng quan trọng.",
+          "options": [
+            {
+              "text": "Vì tốc độ cao luôn làm thiết bị cảm biến không tương thích.",
+              "is_correct": false,
+              "feedback": "Không thể khẳng định tốc độ cao luôn gây mất tương thích."
+            },
+            {
+              "text": "Vì mọi ứng dụng chỉ cần độ trễ thấp và không cần bảo mật.",
+              "is_correct": false,
+              "feedback": "Bảo mật vẫn cần thiết, và các ứng dụng không có cùng yêu cầu."
+            },
+            {
+              "text": "Vì cần xét thêm độ trễ, độ sẵn sàng, bảo mật và khả năng vận hành khi mất kết nối.",
+              "is_correct": true,
+              "feedback": "Đúng. Tốc độ chỉ là một trong nhiều yêu cầu kỹ thuật và vận hành."
+            },
+            {
+              "text": "Vì mạng công nghiệp không bao giờ truyền dữ liệu qua Internet.",
+              "is_correct": false,
+              "feedback": "Cách triển khai khác nhau; không thể kết luận mọi mạng công nghiệp đều tránh Internet."
+            }
+          ]
+        },
+        {
+          "prompt": "Điều khoản nào giúp giảm nguy cơ phụ thuộc lâu dài vào nền tảng của một nhà cung cấp?",
+          "explanation": "Yêu cầu về chuẩn tương thích, khả năng xuất dữ liệu và kế hoạch chuyển đổi có thể giúp thay thế thành phần sau này mà không phải khởi động lại toàn bộ hệ thống.",
+          "options": [
+            {
+              "text": "Cho phép dữ liệu được xuất theo định dạng có thể dùng với hệ thống khác và yêu cầu tài liệu về giao diện kết nối.",
+              "is_correct": true,
+              "feedback": "Đúng. Khả năng chuyển dữ liệu và hiểu giao diện hỗ trợ tính tương thích trong tương lai."
+            },
+            {
+              "text": "Buộc mọi doanh nghiệp ký gia hạn tự động mà không được xem xét lại.",
+              "is_correct": false,
+              "feedback": "Gia hạn tự động không giảm phụ thuộc; nó có thể làm việc chuyển đổi khó hơn."
+            },
+            {
+              "text": "Cấm cập nhật bảo mật để tránh thay đổi cấu hình.",
+              "is_correct": false,
+              "feedback": "Không cập nhật làm tăng rủi ro bảo mật, chứ không giải quyết vấn đề phụ thuộc."
+            },
+            {
+              "text": "Lưu mọi dữ liệu chỉ trong một định dạng độc quyền và không cung cấp tài liệu.",
+              "is_correct": false,
+              "feedback": "Cách này có thể làm tăng khó khăn khi chuyển đổi nền tảng."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 29,
+      "title": "Mạng cộng đồng, trách nhiệm cộng đồng",
+      "summary": "Thiết kế mô hình quản trị cho mạng cộng đồng ở khu ven đô, nơi cư dân muốn cùng đầu tư kết nối nhưng cần phân định trách nhiệm, bảo trì và quyền tiếp cận.",
+      "learning_objectives": [
+        "Phân tích lợi ích và rủi ro của hạ tầng số do cộng đồng phối hợp.",
+        "Xác định vai trò trong vận hành, bảo trì và xử lý sự cố.",
+        "Thiết kế nguyên tắc tiếp cận minh bạch và bao trùm."
+      ],
+      "facts": [
+        "Sự tham gia của cộng đồng có thể giúp xác định nhu cầu và địa điểm phù hợp.",
+        "Mạng dùng chung cần quy tắc về bảo trì, quyền truy cập, chi phí và giải quyết tranh chấp.",
+        "Thiếu đầu mối chịu trách nhiệm có thể khiến hư hỏng nhỏ kéo dài thành gián đoạn lớn.",
+        "Cơ chế tham gia nên lưu ý người không có thời gian, thiết bị hoặc khả năng đóng góp tài chính."
+      ],
+      "scenario": {
+        "context": "Bốn khu dân cư ven đô của xã Tân Hòa muốn cùng xây mạng kết nối tới thư viện, trạm y tế và các hộ. Một nhóm tình nguyện viên đang vận hành điểm truy cập tạm thời nhưng không có lịch bảo trì thống nhất.",
+        "planning_challenge": "Chuyển sáng kiến tự phát thành dịch vụ có trách nhiệm rõ ràng, công bằng và có khả năng duy trì sau khi tình nguyện viên ban đầu rút lui.",
+        "player_task": "Đề xuất mô hình quản trị, quy trình tiếp nhận sự cố và nguyên tắc tiếp cận cho mạng cộng đồng.",
+        "constraints": [
+          "Các khu dân cư có khả năng đóng góp khác nhau.",
+          "Không phải mọi hộ đều có điện thoại thông minh hoặc kỹ năng số.",
+          "Chưa có tổ chức nào nhận trách nhiệm bảo trì lâu dài."
+        ],
+        "reflection_question": "Làm sao bảo đảm tiếng nói của những hộ ít có điều kiện tham gia họp vẫn được xem xét?"
+      },
+      "questions": [
+        {
+          "prompt": "Thành phần nào quan trọng nhất để mạng cộng đồng tiếp tục hoạt động sau khi nhóm tình nguyện ban đầu rời đi?",
+          "explanation": "Vai trò rõ ràng, quy trình bảo trì và cơ chế tiếp nhận sự cố giúp công việc không phụ thuộc vào một vài cá nhân tự nguyện.",
+          "options": [
+            {
+              "text": "Chỉ giữ danh sách số điện thoại của các tình nguyện viên ban đầu.",
+              "is_correct": false,
+              "feedback": "Danh sách liên hệ không xác định ai chịu trách nhiệm hoặc cách xử lý sự cố."
+            },
+            {
+              "text": "Lập quy định về đầu mối vận hành, lịch kiểm tra, nguồn lực bảo trì và quy trình báo lỗi.",
+              "is_correct": true,
+              "feedback": "Đúng. Những quy định này tạo trách nhiệm và tính liên tục cho hoạt động mạng."
+            },
+            {
+              "text": "Không cho phép cư dân báo lỗi để tránh tăng khối lượng công việc.",
+              "is_correct": false,
+              "feedback": "Không có kênh báo lỗi khiến vấn đề khó được phát hiện và giải quyết."
+            },
+            {
+              "text": "Giả định mọi thiết bị sẽ tự hoạt động mà không cần kiểm tra.",
+              "is_correct": false,
+              "feedback": "Thiết bị và hạ tầng vẫn có thể hỏng hoặc cần điều chỉnh."
+            }
+          ]
+        },
+        {
+          "prompt": "Nguyên tắc nào giúp cơ chế đóng góp của các hộ không loại trừ người thu nhập thấp?",
+          "explanation": "Cách đóng góp linh hoạt và minh bạch, kết hợp tham vấn nhiều hình thức, giúp giảm việc quyền tiếp cận phụ thuộc hoàn toàn vào khả năng trả tiền hoặc dự họp.",
+          "options": [
+            {
+              "text": "Chỉ cho các hộ đóng góp nhiều nhất quyền quyết định và sử dụng mạng.",
+              "is_correct": false,
+              "feedback": "Cách này có thể loại trừ hộ ít khả năng đóng góp và làm mất tính bao trùm."
+            },
+            {
+              "text": "Không công khai cách sử dụng khoản đóng góp để giảm tranh luận.",
+              "is_correct": false,
+              "feedback": "Thiếu minh bạch có thể làm giảm niềm tin và khó kiểm tra trách nhiệm."
+            },
+            {
+              "text": "Dùng một mức đóng góp bắt buộc như nhau và không có lựa chọn hỗ trợ.",
+              "is_correct": false,
+              "feedback": "Một mức cố định có thể tạo gánh nặng không tương xứng cho các hộ khác nhau."
+            },
+            {
+              "text": "Công khai quy tắc, xem xét mức đóng góp phù hợp và tạo cách tham gia ngoài các cuộc họp trực tiếp.",
+              "is_correct": true,
+              "feedback": "Đúng. Minh bạch và nhiều hình thức tham gia giúp giảm rào cản cho các hộ có hoàn cảnh khác nhau."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 30,
+      "title": "Nâng cấp mạng cho một thế kỷ biến động",
+      "summary": "Lập kế hoạch nâng cấp hạ tầng số theo giai đoạn trong một thành phố đang tăng dân số, đổi mới công nghệ và đối mặt với các cú sốc khí hậu và kinh tế.",
+      "learning_objectives": [
+        "Lập lộ trình hạ tầng số thích ứng với bất định dài hạn.",
+        "Cân bằng đầu tư hiện tại với khả năng mở rộng và thay đổi công nghệ.",
+        "Kết hợp dự phòng, khả năng chi trả và bảo trì trong quy hoạch."
+      ],
+      "facts": [
+        "Dự báo dài hạn có bất định; kế hoạch theo giai đoạn cho phép điều chỉnh khi nhu cầu thay đổi.",
+        "Hành lang và công trình được thiết kế có khả năng mở rộng có thể giảm trở ngại cho lần nâng cấp sau.",
+        "Nhu cầu tăng nhanh có thể gây quá tải nếu chỉ dựa vào mức sử dụng hiện tại.",
+        "Hạ tầng cần được đánh giá lại định kỳ theo độ tin cậy, khả năng tiếp cận, chi phí sử dụng và rủi ro mới."
+      ],
+      "scenario": {
+        "context": "Thành phố Lam Giang dự kiến mở rộng về phía đông trong nhiều thập kỷ. Khu trung tâm đang cần nâng cấp mạng, trong khi khu đất dành cho hành lang tiện ích có thể bị chuyển đổi nếu không được bảo vệ sớm.",
+        "planning_challenge": "Tránh khóa thành phố vào một thiết kế ngắn hạn, nhưng cũng không trì hoãn những cải thiện cần thiết cho cư dân hiện tại.",
+        "player_task": "Đề xuất lộ trình theo giai đoạn, tiêu chí đánh giá lại và cách giữ hành lang cho nhu cầu kết nối tương lai.",
+        "constraints": [
+          "Nhu cầu dân số tương lai chưa chắc chắn.",
+          "Ngân sách hiện tại không đủ nâng cấp toàn bộ khu vực cùng lúc.",
+          "Cư dân ở khu hiện hữu cần dịch vụ ổn định trong thời gian thi công.",
+          "Các phương án phải cân nhắc khả năng chi trả chứ không chỉ năng lực kỹ thuật."
+        ],
+        "reflection_question": "Những dấu hiệu nào sẽ cho biết thành phố nên điều chỉnh lộ trình sớm hơn dự kiến?"
+      },
+      "questions": [
+        {
+          "prompt": "Cách tiếp cận nào phù hợp nhất khi nhu cầu kết nối tương lai còn bất định nhưng khu trung tâm đang cần cải thiện?",
+          "explanation": "Triển khai theo giai đoạn với các tiêu chí rà soát giúp xử lý nhu cầu hiện tại mà vẫn giữ khả năng điều chỉnh khi dân số, công nghệ hoặc rủi ro thay đổi.",
+          "options": [
+            {
+              "text": "Trì hoãn mọi cải thiện cho đến khi có dự báo chính xác tuyệt đối về dân số cả thế kỷ.",
+              "is_correct": false,
+              "feedback": "Dự báo chính xác tuyệt đối không thực tế và việc trì hoãn bỏ qua nhu cầu hiện tại."
+            },
+            {
+              "text": "Xây toàn bộ mạng theo một dự báo duy nhất rồi không thay đổi thiết kế.",
+              "is_correct": false,
+              "feedback": "Cách này dễ khóa thành phố vào giả định có thể không còn đúng."
+            },
+            {
+              "text": "Nâng cấp theo giai đoạn, bảo vệ hành lang mở rộng và định kỳ xem lại nhu cầu cùng rủi ro.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách tiếp cận này đáp ứng nhu cầu hiện tại mà vẫn giữ khả năng thích ứng."
+            },
+            {
+              "text": "Chỉ đầu tư vào khu mới vì khu hiện hữu đã có mạng.",
+              "is_correct": false,
+              "feedback": "Có mạng hiện hữu không đồng nghĩa chất lượng, độ tin cậy hay khả năng chi trả đã đáp ứng nhu cầu."
+            }
+          ]
+        },
+        {
+          "prompt": "Ngoài tốc độ, thành phố nên theo dõi những yếu tố nào khi đánh giá mạng sau mỗi giai đoạn?",
+          "explanation": "Đánh giá khả năng tiếp cận, giá dịch vụ, độ tin cậy, nhu cầu chưa được đáp ứng và rủi ro vận hành giúp kế hoạch phục vụ người dân chứ không chỉ hoàn thành công trình.",
+          "options": [
+            {
+              "text": "Chỉ theo dõi số kilômét cáp được lắp đặt.",
+              "is_correct": false,
+              "feedback": "Chiều dài cáp không cho biết người dân có dịch vụ đáng tin cậy và vừa khả năng chi trả hay không."
+            },
+            {
+              "text": "Theo dõi độ tin cậy, khả năng tiếp cận và chi phí đối với cư dân, cùng nhu cầu và rủi ro mới.",
+              "is_correct": true,
+              "feedback": "Đúng. Những tiêu chí này cho biết hạ tầng có đáp ứng nhu cầu thực tế và có thể duy trì hay không."
+            },
+            {
+              "text": "Chỉ đếm số nhà cung cấp có quảng cáo trong thành phố.",
+              "is_correct": false,
+              "feedback": "Quảng cáo không xác nhận vùng phủ, chất lượng hoặc mức giá mà cư dân thực sự có thể tiếp cận."
+            },
+            {
+              "text": "Chỉ hỏi liệu công trình có hoàn thành đúng ngày đầu tiên hay không.",
+              "is_correct": false,
+              "feedback": "Tiến độ ban đầu không thay thế việc đánh giá vận hành và khả năng phục vụ lâu dài."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

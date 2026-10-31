@@ -1,0 +1,815 @@
+{
+  "cache_version": 1,
+  "catalog_hash": "80145fcf274c013aa562982e6a8d97a22f13bd3fdf2b25447d8e45f5b3005a82",
+  "topic_id": "transport_networks",
+  "language_code": "vi",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "low",
+  "prompt_version": "1.0.0",
+  "response_id": "resp_0bc0eaa9cd63fecc006ae5c9d7693087d29add81da67b3e725",
+  "lessons": [
+    {
+      "scenario_number": 11,
+      "title": "Nối hai khu phố bị ngăn cách",
+      "summary": "Mạng lưới đường cần tạo lối đi trực tiếp giữa các khu dân cư, đồng thời hạn chế xe cộ dồn vào một con phố nhỏ.",
+      "learning_objectives": [
+        "Nhận biết vai trò của kết nối trực tiếp trong mạng lưới đường.",
+        "Cân nhắc khả năng tiếp cận cùng nguy cơ ùn tắc tại khu dân cư."
+      ],
+      "facts": [
+        "Đường kết nối có thể rút ngắn đường đi giữa các khu vực.",
+        "Một lối nối mới có thể chuyển lưu lượng sang tuyến đường khác.",
+        "Đường đi qua khu dân cư có thể gây tiếng ồn và ô nhiễm.",
+        "Đánh giá tuyến đường cần xem xét cả nơi nó bắt đầu, kết thúc và các khu vực bị ảnh hưởng."
+      ],
+      "scenario": {
+        "context": "Hai khu dân cư mới nằm hai bên một dải đất công cộng. Hiện cư dân phải đi vòng qua một con phố thương mại hẹp để đến trường học và chợ.",
+        "planning_challenge": "Tạo kết nối giữa hai khu dân cư mà không biến phố thương mại thành lối tắt đông xe hơn.",
+        "player_task": "Chọn hướng tổ chức kết nối đường bộ và xác định khu vực cần bảo vệ khỏi lưu lượng xuyên qua.",
+        "constraints": [
+          "Dải đất công cộng có thể dùng cho một tuyến kết nối nhưng cũng được cư dân sử dụng làm không gian sinh hoạt.",
+          "Phố thương mại hiện có mặt đường hẹp và nhiều người đi bộ."
+        ],
+        "reflection_question": "Làm thế nào để một kết nối mới giúp đi lại thuận tiện mà không chuyển gánh nặng giao thông sang phố lân cận?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao cần xem xét tác động của một tuyến nối mới lên phố thương mại hẹp?",
+          "explanation": "Kết nối mới có thể khiến nhiều chuyến đi chuyển sang tuyến đường hiện hữu. Nếu bỏ qua điều đó, phố thương mại có thể chịu thêm ùn tắc và xung đột với người đi bộ.",
+          "options": [
+            {
+              "text": "Vì tuyến nối có thể làm thay đổi hướng đi và dồn thêm xe vào phố đó.",
+              "is_correct": true,
+              "feedback": "Đúng. Lưu lượng có thể được phân bố lại sau khi mạng lưới thay đổi."
+            },
+            {
+              "text": "Vì mọi tuyến đường mới đều khiến phố thương mại vắng xe hơn.",
+              "is_correct": false,
+              "feedback": "Không có cơ sở để kết luận tuyến mới luôn làm giảm xe trên mọi phố."
+            },
+            {
+              "text": "Vì phố thương mại không nên được kết nối với khu dân cư.",
+              "is_correct": false,
+              "feedback": "Kết nối có thể hữu ích; vấn đề là cân nhắc lưu lượng và an toàn."
+            },
+            {
+              "text": "Vì chiều dài đường là yếu tố duy nhất quyết định ùn tắc.",
+              "is_correct": false,
+              "feedback": "Ùn tắc còn phụ thuộc vào cách các tuyến nối với nhau và nhu cầu đi lại."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu mục tiêu là giảm xe đi xuyên qua phố thương mại, cách tiếp cận nào hợp lý nhất?",
+          "explanation": "Cần thiết kế kết nối phục vụ các chuyến đi cần thiết giữa hai khu, đồng thời tránh khuyến khích dùng phố hẹp làm lối tắt. Hiệu quả cần được xem xét theo toàn mạng lưới.",
+          "options": [
+            {
+              "text": "Đóng mọi lối đi giữa hai khu dân cư.",
+              "is_correct": false,
+              "feedback": "Cách này có thể duy trì đường vòng dài và không giải quyết nhu cầu kết nối."
+            },
+            {
+              "text": "Chỉ mở rộng phố thương mại để mọi xe có thể đi qua.",
+              "is_correct": false,
+              "feedback": "Mở rộng có thể chiếm thêm đất và không tự giải quyết mọi xung đột."
+            },
+            {
+              "text": "Tạo kết nối phù hợp giữa hai khu và xem xét cách hạn chế lưu lượng xuyên qua phố hẹp.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là cách cân bằng kết nối với tác động lên khu vực nhạy cảm."
+            },
+            {
+              "text": "Đặt mọi điểm đến mới dọc theo phố thương mại.",
+              "is_correct": false,
+              "feedback": "Cách này có thể làm tăng áp lực lên chính tuyến phố cần bảo vệ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "Lối vào khu khám bệnh",
+      "summary": "Tiếp cận cơ sở y tế cần đáng tin cậy, nhưng tuyến đường phục vụ cũng có thể ảnh hưởng đến không gian dân cư xung quanh.",
+      "learning_objectives": [
+        "Phân biệt khả năng tiếp cận cơ sở thiết yếu với việc mở rộng đường thiếu cân nhắc.",
+        "So sánh lợi ích của nhiều phương án kết nối trong điều kiện đất giới hạn."
+      ],
+      "facts": [
+        "Cơ sở y tế cần được kết nối với mạng lưới đường để người dân và dịch vụ có thể đến nơi.",
+        "Một lối vào duy nhất có thể khiến khu vực phụ thuộc vào một tuyến đường.",
+        "Đường phục vụ cơ sở thiết yếu có thể ảnh hưởng đến đất ở và không gian công cộng.",
+        "Phương án tốt cần cân nhắc cả khả năng tiếp cận thường ngày lẫn các gián đoạn có thể xảy ra."
+      ],
+      "scenario": {
+        "context": "Một phòng khám khu vực sắp mở ở rìa khu dân cư. Hiện chỉ có một con đường nhỏ dẫn đến địa điểm; con đường này thường dùng chung với xe giao hàng cho chợ gần đó.",
+        "planning_challenge": "Cải thiện khả năng đến phòng khám mà không làm mất quá nhiều không gian ở hoặc tạo xung đột với hoạt động của chợ.",
+        "player_task": "Lựa chọn hướng ưu tiên để kết nối phòng khám và xác định những nhóm người cần được tính đến khi đánh giá phương án.",
+        "constraints": [
+          "Khu đất xung quanh phòng khám bị giới hạn bởi nhà ở hiện hữu.",
+          "Đường hiện tại phục vụ cả người đi bộ, xe giao hàng và phương tiện đến phòng khám."
+        ],
+        "reflection_question": "Ai có thể gặp khó khăn nếu quy hoạch chỉ tối ưu đường đi của ô tô đến phòng khám?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao cần xem xét người đi bộ khi cải thiện đường đến phòng khám?",
+          "explanation": "Một cơ sở thiết yếu cần tiếp cận được với nhiều người, không chỉ người đi bằng ô tô. Đường dùng chung có thể tạo xung đột và ảnh hưởng đến khả năng đến nơi an toàn.",
+          "options": [
+            {
+              "text": "Vì người đi bộ không bao giờ dùng các cơ sở y tế.",
+              "is_correct": false,
+              "feedback": "Người đi bộ cũng có thể là bệnh nhân, người thăm khám hoặc nhân viên."
+            },
+            {
+              "text": "Vì cải thiện tiếp cận chỉ có ý nghĩa nếu tăng tốc độ xe.",
+              "is_correct": false,
+              "feedback": "Khả năng tiếp cận còn liên quan đến việc người dùng khác có thể đến nơi hay không."
+            },
+            {
+              "text": "Vì người đi bộ và xe có thể cùng sử dụng không gian đường, nên xung đột cần được cân nhắc.",
+              "is_correct": true,
+              "feedback": "Đúng. Đánh giá cần tính đến các nhóm sử dụng tuyến đường."
+            },
+            {
+              "text": "Vì chỉ cần dành toàn bộ đường cho người đi bộ.",
+              "is_correct": false,
+              "feedback": "Điều này bỏ qua nhu cầu tiếp cận của xe dịch vụ và những người cần phương tiện."
+            }
+          ]
+        },
+        {
+          "prompt": "Đường hiện tại bị gián đoạn thì rủi ro quy hoạch nào đáng chú ý nhất đối với phòng khám?",
+          "explanation": "Nếu mọi chuyến đi đều phụ thuộc vào một tuyến, sự cố trên tuyến đó có thể làm việc tiếp cận cơ sở thiết yếu khó khăn hơn. Đây là lý do cần xem xét tính liên tục và phương án dự phòng của mạng lưới.",
+          "options": [
+            {
+              "text": "Phòng khám chắc chắn sẽ phải đóng cửa mỗi khi đường tắc.",
+              "is_correct": false,
+              "feedback": "Không thể kết luận chắc chắn như vậy; cần đánh giá mức độ gián đoạn thực tế."
+            },
+            {
+              "text": "Khả năng tiếp cận có thể bị suy giảm vì thiếu tuyến thay thế phù hợp.",
+              "is_correct": true,
+              "feedback": "Đúng. Phụ thuộc vào một lối đi khiến việc tiếp cận dễ bị ảnh hưởng khi xảy ra sự cố."
+            },
+            {
+              "text": "Chợ sẽ tự động hết ùn tắc.",
+              "is_correct": false,
+              "feedback": "Gián đoạn đường đến phòng khám không đồng nghĩa với việc giảm ùn tắc ở chợ."
+            },
+            {
+              "text": "Không có rủi ro nào nếu đường hiện tại tồn tại từ lâu.",
+              "is_correct": false,
+              "feedback": "Tuyến đang hoạt động vẫn có thể bị gián đoạn hoặc không đáp ứng nhu cầu mới."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 13,
+      "title": "Cầu qua kênh và các tuyến thay thế",
+      "summary": "Một công trình vượt chướng ngại có thể nối các khu vực, nhưng sự phụ thuộc vào một điểm vượt duy nhất làm tăng tính dễ tổn thương của mạng lưới.",
+      "learning_objectives": [
+        "Giải thích vai trò của tuyến thay thế trong khả năng chống chịu giao thông.",
+        "Đánh giá sự đánh đổi giữa kết nối mới và tác động lên khu vực xung quanh."
+      ],
+      "facts": [
+        "Sông, kênh và đường sắt có thể chia cắt mạng lưới đường.",
+        "Cầu hoặc điểm vượt có thể cải thiện kết nối giữa hai bờ.",
+        "Nếu nhiều chuyến đi phụ thuộc vào một điểm vượt, sự cố tại đó có thể gây gián đoạn lớn.",
+        "Tuyến thay thế hữu ích cần thực sự tiếp cận được các điểm đến quan trọng."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư phía đông kênh chỉ có thể đi đến khu việc làm phía tây qua một cây cầu. Thành phố đang xem xét xây điểm vượt thứ hai gần khu đất ngập nước và một khu phố yên tĩnh.",
+        "planning_challenge": "Tăng tính linh hoạt cho việc đi lại mà không gây tổn hại không cần thiết đến môi trường và khu dân cư.",
+        "player_task": "So sánh phương án điểm vượt mới với các cách cải thiện mạng lưới hiện có, dựa trên nhu cầu đi lại, tuyến thay thế và ảnh hưởng địa phương.",
+        "constraints": [
+          "Khu đất ngập nước cần được bảo vệ.",
+          "Cư dân khu phố yên tĩnh lo ngại lưu lượng xuyên qua tăng lên."
+        ],
+        "reflection_question": "Làm thế nào để nhận biết một tuyến thay thế thực sự hữu ích thay vì chỉ chuyển tác động sang nơi khác?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao một điểm vượt thứ hai có thể tăng khả năng chống chịu của mạng lưới?",
+          "explanation": "Khi một điểm vượt bị gián đoạn, tuyến khác có thể duy trì một phần kết nối. Lợi ích phụ thuộc vào vị trí và khả năng phục vụ các điểm đến, chứ không chỉ vào số lượng công trình.",
+          "options": [
+            {
+              "text": "Vì nó bảo đảm mọi chuyến đi đều nhanh hơn.",
+              "is_correct": false,
+              "feedback": "Tuyến mới không bảo đảm tốc độ cao hơn cho mọi chuyến đi."
+            },
+            {
+              "text": "Vì nó có thể tạo một lựa chọn khác khi điểm vượt hiện có không sử dụng được.",
+              "is_correct": true,
+              "feedback": "Đúng. Tuyến thay thế có thể giảm sự phụ thuộc vào một điểm duy nhất."
+            },
+            {
+              "text": "Vì có thêm cầu thì nhu cầu đi lại sẽ biến mất.",
+              "is_correct": false,
+              "feedback": "Kết nối mới không làm mất nhu cầu đi lại."
+            },
+            {
+              "text": "Vì mọi tuyến thay thế đều phải đi qua khu đất ngập nước.",
+              "is_correct": false,
+              "feedback": "Đó là giả định không phù hợp; các phương án cần được so sánh."
+            }
+          ]
+        },
+        {
+          "prompt": "Phương án nào thể hiện việc cân nhắc toàn diện nhất trước khi chọn vị trí điểm vượt mới?",
+          "explanation": "Quyết định cần cân nhắc khả năng kết nối thực tế cùng tác động lên môi trường và khu dân cư. Chỉ tập trung vào độ thẳng hoặc sự thuận tiện cho xe có thể bỏ sót chi phí xã hội và sinh thái.",
+          "options": [
+            {
+              "text": "Chọn đường ngắn nhất trên bản đồ mà không xem xét nơi đường đi qua.",
+              "is_correct": false,
+              "feedback": "Đường ngắn chưa chắc phù hợp nếu gây tác động nghiêm trọng tại chỗ."
+            },
+            {
+              "text": "Chỉ chọn vị trí gần khu phố yên tĩnh nhất để cư dân dễ đến.",
+              "is_correct": false,
+              "feedback": "Cách này có thể bỏ qua lo ngại về lưu lượng và khu đất ngập nước."
+            },
+            {
+              "text": "Chọn vị trí có thể phục vụ các chuyến đi cần thiết, đồng thời đánh giá tác động và phương án khác.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này xem xét cả chức năng mạng lưới lẫn hệ quả địa phương."
+            },
+            {
+              "text": "Từ chối mọi phương án kết nối mà không kiểm tra nhu cầu.",
+              "is_correct": false,
+              "feedback": "Một quyết định vững chắc cần so sánh nhu cầu và các phương án cụ thể."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 14,
+      "title": "Đường trục quanh khu trường học",
+      "summary": "Đường trục có thể giúp nhiều người đi qua thành phố, nhưng hướng tuyến và cách nối có thể quyết định mức độ an toàn của khu trường học.",
+      "learning_objectives": [
+        "Phân biệt chức năng của đường trục với nhu cầu tiếp cận địa phương.",
+        "Nhận diện xung đột giữa lưu lượng xe xuyên khu vực và an toàn quanh trường."
+      ],
+      "facts": [
+        "Đường trục thường phục vụ kết nối giữa các khu vực rộng hơn.",
+        "Đường phố gần trường có thể có nhiều trẻ em đi bộ hoặc đi xe đạp.",
+        "Đưa lưu lượng xuyên khu vực qua một điểm đến nhạy cảm có thể làm tăng xung đột.",
+        "Vị trí nút giao và đường tiếp cận ảnh hưởng đến cách các chuyến đi đi qua khu vực."
+      ],
+      "scenario": {
+        "context": "Thành phố dự định cải thiện kết nối giữa hai quận. Tuyến dự kiến chạy sát một trường tiểu học, nơi nhiều gia đình đưa đón trẻ và cư dân địa phương đi bộ đến cửa hàng.",
+        "planning_challenge": "Tăng kết nối giữa hai quận nhưng không biến mặt tiền trường học thành hành lang giao thông xuyên khu vực.",
+        "player_task": "Đề xuất nguyên tắc lựa chọn tuyến và cách tổ chức kết nối sao cho chức năng đường trục được cân bằng với nhu cầu an toàn tại trường.",
+        "constraints": [
+          "Đất trống để đổi hướng tuyến rất ít.",
+          "Cửa trường và cửa hàng địa phương nằm gần nhau trên cùng một phố."
+        ],
+        "reflection_question": "Những dấu hiệu nào cho thấy một tuyến đường trục đang làm suy giảm chất lượng đi lại ở khu vực trường học?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao cần cẩn trọng khi đặt lưu lượng xuyên khu vực ngay sát cổng trường?",
+          "explanation": "Trẻ em và người đi bộ thường có mặt gần cổng trường. Lưu lượng xuyên khu vực có thể tạo thêm điểm xung đột và khiến hoạt động địa phương khó khăn hơn.",
+          "options": [
+            {
+              "text": "Vì mọi xe chạy trên đường trục đều không thể giảm tốc.",
+              "is_correct": false,
+              "feedback": "Không thể khẳng định mọi phương tiện đều không thể giảm tốc."
+            },
+            {
+              "text": "Vì lưu lượng xuyên khu vực có thể xung đột với người đi bộ và hoạt động đón trả trẻ.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là mối lo ngại trực tiếp về an toàn và sử dụng phố."
+            },
+            {
+              "text": "Vì trường học không nên có đường tiếp cận.",
+              "is_correct": false,
+              "feedback": "Trường vẫn cần tiếp cận; vấn đề là cách cân bằng các chức năng."
+            },
+            {
+              "text": "Vì đường trục chỉ phục vụ người đi bộ.",
+              "is_correct": false,
+              "feedback": "Đường trục phục vụ kết nối giao thông rộng hơn, không chỉ người đi bộ."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu không thể đổi hướng hoàn toàn tuyến dự kiến, lựa chọn quy hoạch nào thể hiện tư duy cân bằng nhất?",
+          "explanation": "Có thể xem xét tổ chức lại kết nối để giảm việc dùng phố trước trường làm lối tắt, đồng thời duy trì mục tiêu kết nối giữa các quận. Cách cụ thể cần phù hợp điều kiện địa phương.",
+          "options": [
+            {
+              "text": "Bỏ qua hoạt động quanh trường vì kết nối liên quận luôn quan trọng hơn.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua tác động lên nhóm dễ tổn thương và nhu cầu địa phương."
+            },
+            {
+              "text": "Đóng mọi con đường quanh trường mà không xét lối tiếp cận thay thế.",
+              "is_correct": false,
+              "feedback": "Điều này có thể cản trở tiếp cận trường và cửa hàng."
+            },
+            {
+              "text": "Xem xét cách bố trí nút nối để hạn chế xe xuyên khu vực sát trường, đồng thời giữ kết nối cần thiết.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là cách cân nhắc cả kết nối rộng và điều kiện tại chỗ."
+            },
+            {
+              "text": "Mở thêm đường xuyên qua sân trường để rút ngắn hành trình.",
+              "is_correct": false,
+              "feedback": "Phương án này gây xung đột trực tiếp với không gian trường học."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 15,
+      "title": "Đường đến bến xe buýt mới",
+      "summary": "Đường phố cần hỗ trợ việc tiếp cận bến xe buýt mà không để xe dừng đỗ cản trở người đi bộ và phương tiện khác.",
+      "learning_objectives": [
+        "Giải thích mối liên hệ giữa đường phố và khả năng tiếp cận giao thông công cộng.",
+        "Xem xét việc phân bổ không gian đường cho nhiều nhóm sử dụng."
+      ],
+      "facts": [
+        "Bến xe buýt chỉ hữu ích khi hành khách có thể đến và rời bến thuận tiện.",
+        "Lề đường thường được nhiều hoạt động cùng sử dụng, như đi bộ, lên xuống xe và giao nhận hàng.",
+        "Xe dừng đỗ không phù hợp có thể cản trở tầm nhìn hoặc lối đi.",
+        "Quy hoạch đường phố cần xét đến hành trình đến bến, không chỉ vị trí của bến."
+      ],
+      "scenario": {
+        "context": "Một bến xe buýt mới được đề xuất trên phố có nhiều cửa hàng. Người đi bộ thường dùng vỉa hè hẹp; xe giao hàng hiện dừng sát lề và có thể chắn lối.",
+        "planning_challenge": "Giúp hành khách tiếp cận bến thuận tiện mà vẫn duy trì lối đi bộ liên tục và hoạt động giao nhận.",
+        "player_task": "Xác định những vấn đề cần ưu tiên khi sắp xếp không gian đường quanh bến và đề xuất nguyên tắc phối hợp các hoạt động.",
+        "constraints": [
+          "Vỉa hè hiện tại hẹp và không thể mở rộng ở mọi đoạn.",
+          "Cửa hàng cần có hoạt động giao nhận, nhưng không thể mặc định xe được dừng ở mọi nơi."
+        ],
+        "reflection_question": "Một bến xe buýt có thể thuận tiện trên bản đồ nhưng khó sử dụng trong thực tế vì những lý do nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi đánh giá vị trí bến xe buýt, yếu tố nào ngoài việc bến nằm trên tuyến xe là quan trọng?",
+          "explanation": "Hành khách phải tiếp cận bến an toàn và thuận tiện. Lối đi bị chặn hoặc không liên tục có thể làm cho bến khó sử dụng, dù xe buýt có dừng tại đó.",
+          "options": [
+            {
+              "text": "Khả năng đi bộ đến bến và không gian cần thiết cho việc lên xuống xe.",
+              "is_correct": true,
+              "feedback": "Đúng. Cần tính đến hành trình của hành khách và hoạt động tại lề đường."
+            },
+            {
+              "text": "Chỉ màu sắc của mái che tại bến.",
+              "is_correct": false,
+              "feedback": "Đây không phải yếu tố cốt lõi quyết định khả năng tiếp cận."
+            },
+            {
+              "text": "Việc loại bỏ mọi cửa hàng gần bến.",
+              "is_correct": false,
+              "feedback": "Bến xe buýt không đòi hỏi phải xóa bỏ hoạt động thương mại."
+            },
+            {
+              "text": "Việc mọi hành khách đều đến bến bằng ô tô.",
+              "is_correct": false,
+              "feedback": "Nhiều hành khách có thể đi bộ hoặc sử dụng phương thức khác."
+            }
+          ]
+        },
+        {
+          "prompt": "Xe giao hàng thường chắn lối lên bến. Cách đánh giá nào phù hợp nhất trước khi thay đổi tổ chức đường?",
+          "explanation": "Cần hiểu thời điểm, vị trí và nhu cầu của các hoạt động cùng sử dụng lề đường để xem xét cách sắp xếp phù hợp, thay vì mặc định một nhóm phải bị loại bỏ hoàn toàn.",
+          "options": [
+            {
+              "text": "Cho xe giao hàng dừng ở bất kỳ vị trí nào vì cửa hàng là điểm đến.",
+              "is_correct": false,
+              "feedback": "Cách này có thể tiếp tục chắn lối đi và cản trở hành khách."
+            },
+            {
+              "text": "Xem xét thời điểm và vị trí giao nhận, đồng thời bảo đảm lối tiếp cận bến không bị cản trở.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án cần phối hợp các hoạt động sử dụng lề đường."
+            },
+            {
+              "text": "Cấm mọi hoạt động giao nhận trên toàn thành phố.",
+              "is_correct": false,
+              "feedback": "Đây là biện pháp quá rộng, không dựa trên nhu cầu cụ thể của phố."
+            },
+            {
+              "text": "Dời bến ra nơi không có lối đi bộ.",
+              "is_correct": false,
+              "feedback": "Điều đó có thể làm giảm khả năng tiếp cận của hành khách."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 16,
+      "title": "Mạng lưới đường trên sườn dốc",
+      "summary": "Địa hình dốc làm cho việc bố trí đường phức tạp hơn; tuyến ngắn chưa chắc là tuyến dễ tiếp cận hoặc an toàn.",
+      "learning_objectives": [
+        "Giải thích cách địa hình giới hạn lựa chọn hướng tuyến.",
+        "Cân nhắc khả năng tiếp cận và tác động môi trường khi mở đường trên sườn dốc."
+      ],
+      "facts": [
+        "Độ dốc có thể ảnh hưởng đến khả năng đi lại và thiết kế tuyến đường.",
+        "Đường cắt qua sườn dốc có thể cần can thiệp đáng kể vào địa hình.",
+        "Tuyến đường cần phục vụ các điểm đến thực tế, không chỉ rút ngắn khoảng cách trên bản đồ.",
+        "Đánh giá phương án cần xét cả điều kiện địa hình, khả năng tiếp cận và tác động xung quanh."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư mới nằm trên sườn đồi phía trên vùng thấp có trường học và trung tâm y tế. Con đường hiện có vòng khá xa; một lối thẳng hơn sẽ đi qua sườn dốc có cây xanh và đất dễ xói mòn.",
+        "planning_challenge": "Cải thiện kết nối giữa khu dân cư và các dịch vụ thiết yếu mà không bỏ qua khó khăn của địa hình và nguy cơ tác động lên sườn dốc.",
+        "player_task": "So sánh lối đi thẳng với phương án cải thiện tuyến hiện hữu hoặc kết hợp các lối tiếp cận, rồi chọn tiêu chí ưu tiên.",
+        "constraints": [
+          "Sườn dốc có cây xanh và đất dễ xói mòn.",
+          "Khu dân cư vẫn cần tiếp cận được trường học và cơ sở y tế."
+        ],
+        "reflection_question": "Ngoài độ dài, cần xem xét điều gì để đánh giá một tuyến đường trên địa hình dốc?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao không nên chọn tuyến thẳng qua sườn dốc chỉ dựa vào khoảng cách ngắn?",
+          "explanation": "Khoảng cách ngắn không phản ánh đầy đủ độ dốc, độ ổn định đất hay tác động lên cây xanh. Các yếu tố này có thể ảnh hưởng đến tính khả thi và hậu quả của tuyến đường.",
+          "options": [
+            {
+              "text": "Vì mọi tuyến ngắn đều cấm người dân sử dụng.",
+              "is_correct": false,
+              "feedback": "Không thể đưa ra kết luận chung như vậy."
+            },
+            {
+              "text": "Vì khoảng cách không thể hiện độ dốc, điều kiện đất và tác động môi trường.",
+              "is_correct": true,
+              "feedback": "Đúng. Những điều kiện tại địa điểm cần được xem xét cùng khoảng cách."
+            },
+            {
+              "text": "Vì đường dài luôn gây ít tác động hơn.",
+              "is_correct": false,
+              "feedback": "Tuyến dài hơn không tự động ít tác động hơn."
+            },
+            {
+              "text": "Vì tuyến đường chỉ cần nối hai điểm trên bản đồ.",
+              "is_correct": false,
+              "feedback": "Kết nối cần phù hợp với điều kiện địa hình và nhu cầu thực tế."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi so sánh các phương án, tiêu chí nào phù hợp nhất với tình huống này?",
+          "explanation": "Cần cân bằng khả năng đến các dịch vụ thiết yếu với điều kiện sườn dốc và mức độ can thiệp. Không nên tối ưu một tiêu chí đơn lẻ mà bỏ qua các hệ quả khác.",
+          "options": [
+            {
+              "text": "Chọn tuyến có ít khúc cua nhất, bất kể tác động lên sườn đồi.",
+              "is_correct": false,
+              "feedback": "Số khúc cua không thay thế cho đánh giá địa hình và môi trường."
+            },
+            {
+              "text": "Chọn tuyến đi qua nhiều cây xanh nhất để người dân có cảnh quan đẹp.",
+              "is_correct": false,
+              "feedback": "Phương án này bỏ qua khả năng tiếp cận và có thể gây tác động không cần thiết."
+            },
+            {
+              "text": "Đánh giá khả năng tiếp cận dịch vụ, độ dốc, điều kiện đất và mức can thiệp lên cây xanh.",
+              "is_correct": true,
+              "feedback": "Đúng. Các tiêu chí này cùng phản ánh những đánh đổi của tình huống."
+            },
+            {
+              "text": "Không cải thiện bất kỳ kết nối nào vì địa hình có dốc.",
+              "is_correct": false,
+              "feedback": "Địa hình là một ràng buộc cần được đánh giá, không phải lý do để bỏ qua nhu cầu."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 17,
+      "title": "Đường phố sau trận mưa lớn",
+      "summary": "Mạng lưới giao thông cần được xem xét trong điều kiện gián đoạn, đặc biệt khi nhiều tuyến thấp cùng chịu ảnh hưởng của ngập.",
+      "learning_objectives": [
+        "Nhận diện sự phụ thuộc lẫn nhau giữa mạng lưới đường và rủi ro ngập.",
+        "So sánh tuyến đường duy trì tiếp cận với phương án chỉ tăng lưu lượng sang khu khác."
+      ],
+      "facts": [
+        "Ngập có thể làm gián đoạn một số tuyến và thay đổi đường đi có thể sử dụng.",
+        "Nếu các tuyến thay thế cùng nằm trong vùng rủi ro, khả năng dự phòng có thể hạn chế.",
+        "Đường cao hơn không tự động giải quyết mọi vấn đề tiếp cận hoặc thoát nước.",
+        "Quy hoạch chống chịu cần xem xét cả điểm đến thiết yếu lẫn các tuyến có thể bị gián đoạn."
+      ],
+      "scenario": {
+        "context": "Sau một trận mưa lớn, hai đường thấp gần bờ sông bị ngập và xe phải vòng qua khu dân cư trên cao. Cư dân khu vực này lo ngại giao thông tăng, trong khi trung tâm sơ tán nằm bên kia sông.",
+        "planning_challenge": "Duy trì lối tiếp cận đến điểm sơ tán khi một số tuyến dễ ngập, đồng thời tránh đẩy toàn bộ lưu lượng qua khu dân cư trên cao.",
+        "player_task": "Đánh giá các điểm dễ gián đoạn trong mạng lưới và đề xuất cách tổ chức kết nối hoặc phương án thay thế cần được xem xét.",
+        "constraints": [
+          "Các đường thấp có nguy cơ bị ngập khi mưa lớn.",
+          "Khu dân cư trên cao không được thiết kế để nhận toàn bộ lưu lượng thay thế."
+        ],
+        "reflection_question": "Một tuyến thay thế có thật sự tăng khả năng chống chịu nếu nó cũng bị ảnh hưởng bởi cùng một loại rủi ro?"
+      },
+      "questions": [
+        {
+          "prompt": "Nếu hai tuyến đường thay thế đều nằm trong vùng thường ngập, điều gì cần được xem xét?",
+          "explanation": "Hai đường cùng chịu một rủi ro có thể đồng thời mất khả năng sử dụng. Chỉ đếm số tuyến mà không xét vị trí và mối đe dọa chung sẽ đánh giá quá cao mức dự phòng.",
+          "options": [
+            {
+              "text": "Mạng lưới chắc chắn có khả năng dự phòng đầy đủ vì có hai đường.",
+              "is_correct": false,
+              "feedback": "Số lượng tuyến không đủ để kết luận nếu cả hai cùng dễ bị ngập."
+            },
+            {
+              "text": "Khả năng dự phòng có thể yếu vì cả hai tuyến cùng chịu một rủi ro.",
+              "is_correct": true,
+              "feedback": "Đúng. Cần xem xét mức độ độc lập của các tuyến thay thế."
+            },
+            {
+              "text": "Ngập sẽ tự chuyển sang khu dân cư trên cao.",
+              "is_correct": false,
+              "feedback": "Không thể suy ra hướng di chuyển của nước chỉ từ số tuyến đường."
+            },
+            {
+              "text": "Không cần quan tâm đến điểm đến thiết yếu khi chọn tuyến.",
+              "is_correct": false,
+              "feedback": "Kết nối đến điểm sơ tán và dịch vụ thiết yếu là mục tiêu quan trọng."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao chỉ chuyển toàn bộ xe vòng qua khu dân cư trên cao không phải là giải pháp đầy đủ?",
+          "explanation": "Cách đó có thể duy trì một phần hành trình nhưng đặt gánh nặng lưu lượng lên khu dân cư, và chưa đánh giá các phương án khác hoặc tính liên tục đến điểm sơ tán.",
+          "options": [
+            {
+              "text": "Vì khu dân cư trên cao không thể có bất kỳ con đường nào.",
+              "is_correct": false,
+              "feedback": "Thông tin tình huống không nói rằng nơi này không thể có đường."
+            },
+            {
+              "text": "Vì tuyến vòng có thể gây tác động địa phương và không giải quyết đầy đủ khả năng tiếp cận trong thời gian dài.",
+              "is_correct": true,
+              "feedback": "Đúng. Cần cân nhắc cả sự gián đoạn, phân bố lưu lượng và cư dân bị ảnh hưởng."
+            },
+            {
+              "text": "Vì mọi xe phải luôn đi theo đường thấp nhất.",
+              "is_correct": false,
+              "feedback": "Điều này không hợp lý khi các đường thấp đang bị ngập."
+            },
+            {
+              "text": "Vì trung tâm sơ tán không cần được kết nối khi mưa lớn.",
+              "is_correct": false,
+              "feedback": "Tiếp cận điểm sơ tán có thể đặc biệt quan trọng khi xảy ra sự cố."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 18,
+      "title": "Đường gom cho khu kho vận",
+      "summary": "Đường phục vụ xe tải có thể giữ lưu lượng nặng khỏi phố dân cư, nhưng hướng kết nối và các điểm xung đột cần được cân nhắc.",
+      "learning_objectives": [
+        "Giải thích vai trò của đường gom trong quản lý lưu lượng xe nặng.",
+        "Cân nhắc tác động của tuyến xe tải lên khu dân cư và các hoạt động khác."
+      ],
+      "facts": [
+        "Xe tải phục vụ khu kho vận có thể tạo lưu lượng khác với lưu lượng đi lại địa phương.",
+        "Đường gom có thể định hướng một số chuyến đi đến tuyến phù hợp hơn.",
+        "Tuyến đường mới có thể làm tăng tiếng ồn hoặc xung đột tại khu vực gần đó.",
+        "Vị trí kết nối đường gom quyết định nơi lưu lượng xe tải nhập vào mạng lưới."
+      ],
+      "scenario": {
+        "context": "Một khu kho vận mới dự kiến đặt ở rìa thành phố. Hiện xe tải phải đi qua phố dân cư để tới đường chính; một đường gom có thể nối khu kho với tuyến công nghiệp, nhưng cần đi sát khu đất canh tác.",
+        "planning_challenge": "Định hướng xe tải khỏi phố dân cư mà không chuyển mọi tác động sang khu đất canh tác hoặc một điểm giao cắt đông người.",
+        "player_task": "Chọn các tiêu chí để đánh giá hướng tuyến và vị trí kết nối của đường gom.",
+        "constraints": [
+          "Phố dân cư có nhiều người đi bộ và nhà ở sát đường.",
+          "Khu đất canh tác cần được hạn chế chia cắt."
+        ],
+        "reflection_question": "Nếu xe tải được chuyển khỏi một khu phố, những nơi nào khác có thể phải chịu tác động?"
+      },
+      "questions": [
+        {
+          "prompt": "Đường gom xe tải cần được đánh giá đến tận vị trí nào để hiểu tác động lên mạng lưới?",
+          "explanation": "Đường gom không kết thúc ở chính nó: vị trí nhập vào tuyến khác có thể tạo điểm xung đột hoặc đẩy lưu lượng đến một khu vực mới. Vì vậy cần xem xét cả các nút kết nối.",
+          "options": [
+            {
+              "text": "Chỉ đến cổng khu kho vận, không cần xét phần còn lại.",
+              "is_correct": false,
+              "feedback": "Lưu lượng sau khi rời cổng vẫn ảnh hưởng đến các tuyến khác."
+            },
+            {
+              "text": "Đến các điểm kết nối với mạng lưới chính và khu vực chịu lưu lượng.",
+              "is_correct": true,
+              "feedback": "Đúng. Tác động phụ thuộc cả hướng tuyến lẫn nơi xe nhập vào mạng lưới."
+            },
+            {
+              "text": "Chỉ đến ranh giới thành phố.",
+              "is_correct": false,
+              "feedback": "Điểm cuối hành chính không cho biết xe đi qua khu vực nào."
+            },
+            {
+              "text": "Chỉ xét chiều dài của đường gom.",
+              "is_correct": false,
+              "feedback": "Chiều dài không thể hiện nơi lưu lượng được chuyển đến."
+            }
+          ]
+        },
+        {
+          "prompt": "Phương án nào cân bằng tốt nhất giữa việc giảm xe tải trên phố dân cư và bảo vệ khu vực xung quanh?",
+          "explanation": "Việc định hướng xe tải sang tuyến phù hợp có thể giảm áp lực tại phố dân cư, nhưng cần đánh giá tác động lên đất canh tác và các điểm giao cắt. Cân bằng đòi hỏi xem xét cả khu vực nhận và khu vực giảm lưu lượng.",
+          "options": [
+            {
+              "text": "Đưa mọi xe tải sang khu đất canh tác vì nơi đó ít nhà hơn.",
+              "is_correct": false,
+              "feedback": "Ít nhà không có nghĩa là không có giá trị sử dụng đất hoặc tác động cần cân nhắc."
+            },
+            {
+              "text": "Giữ nguyên mọi chuyến xe tải qua phố dân cư để tránh thay đổi mạng lưới.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua vấn đề an toàn và tác động tại phố dân cư."
+            },
+            {
+              "text": "So sánh hướng tuyến và điểm nối để giảm xung đột dân cư mà vẫn hạn chế chia cắt đất canh tác.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là cách cân nhắc cả nơi giảm tác động lẫn nơi có thể chịu tác động mới."
+            },
+            {
+              "text": "Chọn tuyến có nhiều giao cắt nhất để xe tải dễ đổi hướng.",
+              "is_correct": false,
+              "feedback": "Nhiều giao cắt có thể tạo thêm điểm xung đột, không phải lợi ích mặc định."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 19,
+      "title": "Lối vào khu phố đi bộ",
+      "summary": "Một khu phố ưu tiên người đi bộ vẫn cần kết nối với các tuyến xung quanh, nhưng lưu lượng xe xuyên qua có thể làm suy yếu mục tiêu của khu vực.",
+      "learning_objectives": [
+        "Cân bằng khả năng tiếp cận địa phương với việc hạn chế giao thông xuyên qua.",
+        "Nhận diện cách mạng lưới đường ảnh hưởng đến không gian dành cho người đi bộ."
+      ],
+      "facts": [
+        "Khu phố đi bộ có thể ưu tiên hoạt động đi bộ trong phạm vi nhất định.",
+        "Khả năng đến khu vực bằng các tuyến xung quanh vẫn cần được xem xét.",
+        "Đường nối xuyên qua khu vực có thể làm tăng xung đột với người đi bộ.",
+        "Phân biệt chuyến đi đến khu phố với chuyến đi chỉ đi xuyên qua giúp lựa chọn phương án phù hợp."
+      ],
+      "scenario": {
+        "context": "Một phố thương mại đang được tổ chức lại để người dân đi bộ và sử dụng không gian công cộng thuận tiện hơn. Các cửa hàng vẫn cần tiếp cận để giao hàng, còn xe từ hai quận lân cận hiện thường đi xuyên qua phố để tránh một nút giao đông.",
+        "planning_challenge": "Duy trì tiếp cận cần thiết cho cửa hàng và cư dân mà không làm phố đi bộ trở thành lối tắt cho chuyến đi xuyên khu vực.",
+        "player_task": "Đề xuất nguyên tắc tổ chức kết nối xung quanh khu phố, phân biệt nhu cầu tiếp cận với lưu lượng đi xuyên qua.",
+        "constraints": [
+          "Các cửa hàng cần duy trì hoạt động giao nhận.",
+          "Một nút giao gần đó thường đông, khiến nhiều xe chọn đi qua phố."
+        ],
+        "reflection_question": "Làm thế nào để nhận biết liệu một giải pháp đang giữ khả năng tiếp cận hay chỉ duy trì lối tắt cho xe?"
+      },
+      "questions": [
+        {
+          "prompt": "Sự khác biệt quan trọng nào cần phân biệt khi tổ chức đường quanh phố đi bộ?",
+          "explanation": "Người đến cửa hàng hoặc nhà ở có nhu cầu tiếp cận tại chỗ, trong khi xe đi xuyên khu vực chỉ dùng phố như một phần của hành trình khác. Hai loại nhu cầu có thể cần cách xử lý khác nhau.",
+          "options": [
+            {
+              "text": "Phân biệt chuyến đi có điểm đến trong khu phố với chuyến đi chỉ đi xuyên qua.",
+              "is_correct": true,
+              "feedback": "Đúng. Sự phân biệt này giúp cân nhắc tiếp cận địa phương và lưu lượng xuyên qua."
+            },
+            {
+              "text": "Phân biệt xe có màu sáng với xe có màu tối.",
+              "is_correct": false,
+              "feedback": "Màu xe không cho biết mục đích chuyến đi."
+            },
+            {
+              "text": "Cho rằng mọi xe đều đến các cửa hàng trong khu phố.",
+              "is_correct": false,
+              "feedback": "Tình huống cho biết một số xe dùng phố để tránh nút giao."
+            },
+            {
+              "text": "Cho rằng mọi chuyến đi đến khu phố đều nên bị cấm.",
+              "is_correct": false,
+              "feedback": "Cửa hàng và cư dân vẫn cần khả năng tiếp cận."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu không điều chỉnh cách xe đi qua phố, hệ quả nào có khả năng đi ngược mục tiêu phố đi bộ nhất?",
+          "explanation": "Lưu lượng xuyên qua có thể làm tăng xung đột với người đi bộ và giảm sự thoải mái của không gian công cộng. Việc duy trì tiếp cận cần thiết không đồng nghĩa với việc giữ nguyên mọi chuyến đi qua.",
+          "options": [
+            {
+              "text": "Tất cả cửa hàng sẽ tự động chuyển đi nơi khác.",
+              "is_correct": false,
+              "feedback": "Không thể suy ra kết quả đó từ tình huống."
+            },
+            {
+              "text": "Phố có thể tiếp tục chịu lưu lượng xe không phục vụ điểm đến địa phương.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là xung đột trực tiếp với mục tiêu ưu tiên người đi bộ."
+            },
+            {
+              "text": "Nút giao đông chắc chắn sẽ biến mất.",
+              "is_correct": false,
+              "feedback": "Xe đi qua phố không bảo đảm nút giao sẽ hết đông."
+            },
+            {
+              "text": "Người đi bộ sẽ không còn cần không gian công cộng.",
+              "is_correct": false,
+              "feedback": "Điều này không liên quan đến mục tiêu của phố đi bộ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 20,
+      "title": "Giai đoạn hóa mạng lưới đường mới",
+      "summary": "Khi ngân sách và đất đai hạn chế, triển khai mạng lưới theo giai đoạn cần ưu tiên những kết nối có ích và tránh tạo các đoạn đường không dẫn đến đâu.",
+      "learning_objectives": [
+        "Giải thích vì sao cần ưu tiên kết nối liên tục khi triển khai đường theo giai đoạn.",
+        "Cân nhắc đầu tư hiện tại với nhu cầu và rủi ro phát sinh trong tương lai."
+      ],
+      "facts": [
+        "Một đoạn đường mới có thể kém hữu ích nếu chưa kết nối với mạng lưới cần thiết.",
+        "Giai đoạn đầu tư ảnh hưởng đến khu vực nào được tiếp cận trước.",
+        "Ưu tiên tuyến đường nên dựa trên điểm đến, nhu cầu và những ràng buộc đã biết.",
+        "Xem xét nhu cầu tương lai không đồng nghĩa với việc giả định mọi dự báo đều chắc chắn."
+      ],
+      "scenario": {
+        "context": "Một khu vực phát triển mới có kế hoạch cho nhà ở, trường học và việc làm, nhưng nguồn lực chỉ đủ cải thiện một số đoạn đường trong giai đoạn đầu. Một tuyến đề xuất dẫn đến khu đất hiện chưa phát triển; tuyến khác hoàn thiện kết nối giữa khu dân cư hiện hữu với trường học dự kiến.",
+        "planning_challenge": "Ưu tiên giai đoạn đầu sao cho mạng lưới có ích trong hiện tại, hỗ trợ phát triển có định hướng và tránh đầu tư dựa trên giả định chắc chắn về tương lai.",
+        "player_task": "So sánh các đoạn tuyến theo mức độ hoàn thiện kết nối, điểm đến được phục vụ và tính linh hoạt khi nhu cầu thay đổi.",
+        "constraints": [
+          "Nguồn lực cho giai đoạn đầu có hạn.",
+          "Thời điểm phát triển khu đất trống chưa chắc chắn."
+        ],
+        "reflection_question": "Nếu một dự báo về phát triển không xảy ra, quyết định đường sá ban đầu có thể để lại hệ quả gì?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao một đoạn đường kết thúc ở khu đất chưa phát triển có thể chưa phải ưu tiên tốt nhất?",
+          "explanation": "Nếu không nối đến các điểm đến hoặc mạng lưới cần thiết, đoạn đường có thể đem lại ít khả năng tiếp cận trong giai đoạn đầu. Quyết định cũng cần cân nhắc việc thời điểm phát triển khu đất chưa chắc chắn.",
+          "options": [
+            {
+              "text": "Vì đường không bao giờ nên dẫn đến khu đất phát triển trong tương lai.",
+              "is_correct": false,
+              "feedback": "Kết nối tương lai có thể hữu ích; vấn đề là mức độ ưu tiên và tính chắc chắn."
+            },
+            {
+              "text": "Vì đoạn đường có thể chưa hoàn thiện một kết nối hữu dụng trong khi nguồn lực hiện tại hạn chế.",
+              "is_correct": true,
+              "feedback": "Đúng. Cần xem xét lợi ích kết nối thực tế của từng giai đoạn."
+            },
+            {
+              "text": "Vì mọi khu đất chưa phát triển đều phải bị bỏ hoang vĩnh viễn.",
+              "is_correct": false,
+              "feedback": "Tình huống không đưa ra kết luận đó."
+            },
+            {
+              "text": "Vì giai đoạn hóa không ảnh hưởng đến khả năng tiếp cận.",
+              "is_correct": false,
+              "feedback": "Thứ tự thực hiện có thể quyết định khu vực nào được kết nối trước."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi so sánh hai đoạn đường với nguồn lực hạn chế, cách tiếp cận nào vững chắc nhất?",
+          "explanation": "So sánh cần dựa trên các kết nối và điểm đến được phục vụ, đồng thời tính đến sự chưa chắc chắn về phát triển. Như vậy, quyết định không phụ thuộc hoàn toàn vào một dự báo đơn lẻ.",
+          "options": [
+            {
+              "text": "Luôn chọn đoạn dài hơn vì nó chắc chắn phục vụ nhiều người hơn.",
+              "is_correct": false,
+              "feedback": "Chiều dài không tự cho biết số người hoặc điểm đến được phục vụ."
+            },
+            {
+              "text": "Chọn tuyến đến khu đất trống vì mọi dự báo phát triển đều chính xác.",
+              "is_correct": false,
+              "feedback": "Dự báo không chắc chắn và không nên được xem là bảo đảm."
+            },
+            {
+              "text": "Đánh giá khả năng hoàn thiện kết nối, điểm đến hiện tại và tương lai, cùng sự không chắc chắn về phát triển.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là cách cân nhắc cả lợi ích, thứ tự và rủi ro của quyết định."
+            },
+            {
+              "text": "Chọn đoạn có ít nút giao nhất mà không xét nơi tuyến kết thúc.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua chức năng kết nối và các điểm đến được phục vụ."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

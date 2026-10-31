@@ -1,0 +1,835 @@
+{
+  "cache_version": 1,
+  "catalog_hash": "80145fcf274c013aa562982e6a8d97a22f13bd3fdf2b25447d8e45f5b3005a82",
+  "topic_id": "digital_connectivity",
+  "language_code": "en",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "low",
+  "prompt_version": "1.0.0",
+  "response_id": "resp_01e7c6f2e4c1d397006ae5c62f8b8c87d2927d766f73448ad5",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "A Network That Survives the Flood",
+      "summary": "Plan digital connectivity that remains useful during flooding, when ordinary routes and power supplies may fail.",
+      "learning_objectives": [
+        "Explain why digital infrastructure needs power and physical access.",
+        "Compare network redundancy with reliance on a single route.",
+        "Balance emergency coverage with affordability."
+      ],
+      "facts": [
+        "Internet service depends on connected components such as power, equipment, and links between networks.",
+        "A backup route can reduce dependence on one vulnerable connection.",
+        "Elevated or otherwise protected equipment may be less exposed to flood damage, depending on local conditions.",
+        "A technically available network may still be inaccessible if service is unaffordable or devices are unavailable."
+      ],
+      "scenario": {
+        "context": "The low-lying district of Rivermouth floods periodically. Its library, clinic, and emergency shelter all rely on a single communications route that crosses a flood-prone road.",
+        "planning_challenge": "Improve digital connectivity without assuming that the main route or grid power will always remain available.",
+        "player_task": "Develop a connectivity plan that gives essential sites a more resilient connection and considers how residents with limited incomes can use it.",
+        "constraints": [
+          "The city can coordinate only one major new connection route during this planning phase.",
+          "The shelter has limited space for equipment and backup power.",
+          "Any proposed service must remain usable by residents who cannot afford premium subscriptions."
+        ],
+        "reflection_question": "Which parts of your plan would still help if both the main road and normal power supply were disrupted?"
+      },
+      "questions": [
+        {
+          "prompt": "Why is adding a physically separate connection route a stronger flood-resilience measure than simply upgrading the existing route?",
+          "explanation": "A separate route can avoid a shared point of failure. An upgrade may improve capacity but still leave the network vulnerable to the same flood-damaged crossing.",
+          "options": [
+            {
+              "text": "It can keep a connection available if the original route is cut, provided the routes do not share the same vulnerable segment.",
+              "is_correct": true,
+              "feedback": "Correct. Physical diversity can reduce the chance that one damaged segment disconnects all served sites."
+            },
+            {
+              "text": "It guarantees that every resident will have an affordable device.",
+              "is_correct": false,
+              "feedback": "A second route improves network resilience, but it does not by itself provide devices or make service affordable."
+            },
+            {
+              "text": "It removes the need for electricity at network equipment.",
+              "is_correct": false,
+              "feedback": "Separate routes do not eliminate power needs; equipment may still require backup power."
+            },
+            {
+              "text": "It makes flood forecasting unnecessary because the network cannot be damaged.",
+              "is_correct": false,
+              "feedback": "Redundancy reduces some risks but cannot make infrastructure immune to flooding or remove the need for preparedness."
+            }
+          ]
+        },
+        {
+          "prompt": "The city can protect equipment at the shelter but cannot provide backup power at every home. Which planning choice best supports emergency access?",
+          "explanation": "Maintaining a powered connection at a shared emergency site can preserve access to information and communication when household power fails, while recognizing that it does not solve every household access barrier.",
+          "options": [
+            {
+              "text": "Focus only on increasing ordinary-day network speed across the district.",
+              "is_correct": false,
+              "feedback": "Higher routine speed does not ensure that service works during a power or flood emergency."
+            },
+            {
+              "text": "Maintain a powered, accessible connectivity point at the shelter and communicate how residents can reach it safely.",
+              "is_correct": true,
+              "feedback": "Correct. A resilient shared access point can provide a useful fallback, especially when household power is unavailable."
+            },
+            {
+              "text": "Assume residents can travel to any connected site even when roads are flooded.",
+              "is_correct": false,
+              "feedback": "The plan must account for physical access: a connected site is not useful if residents cannot safely reach it."
+            },
+            {
+              "text": "Move all network equipment into the lowest part of the shelter to shorten cables.",
+              "is_correct": false,
+              "feedback": "Placing equipment in a flood-exposed location increases the risk of losing the service."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Connection Beyond the Last Bus",
+      "summary": "Consider how geography, backhaul, and ongoing service costs affect connectivity in a remote settlement.",
+      "learning_objectives": [
+        "Distinguish local wireless coverage from a connection to the wider internet.",
+        "Identify trade-offs between connecting isolated places and serving larger populations.",
+        "Include long-term operating needs in infrastructure planning."
+      ],
+      "facts": [
+        "A local wireless signal does not provide internet access unless it connects to an upstream network.",
+        "Remote areas may face greater challenges obtaining a reliable backhaul connection.",
+        "Infrastructure planning should consider maintenance and operating needs, not only initial installation.",
+        "Consultation can reveal where residents need access and what service arrangements they can sustain."
+      ],
+      "scenario": {
+        "context": "Pine Ridge is a cluster of homes and a small school several hours from the nearest town. A new road is planned, but construction will take years, and a nearby communications tower has limited capacity.",
+        "planning_challenge": "Connect the school and households while avoiding a plan that depends on an unreliable link or becomes unaffordable to operate.",
+        "player_task": "Choose a staged approach for extending service, strengthening the upstream connection, and maintaining access during the road-building period.",
+        "constraints": [
+          "Only a limited amount of new infrastructure can be coordinated before the road is completed.",
+          "The existing tower cannot reliably serve every additional user at peak times.",
+          "Residents have varied incomes and cannot all pay the same service charge."
+        ],
+        "reflection_question": "How would you tell whether the plan has connected residents to the internet rather than merely providing a local signal?"
+      },
+      "questions": [
+        {
+          "prompt": "A proposal adds wireless access points throughout Pine Ridge but does not improve the link from the settlement to the wider network. What is the central weakness?",
+          "explanation": "Access points can distribute a local signal, but without sufficient upstream connectivity they cannot reliably provide internet access to the added users.",
+          "options": [
+            {
+              "text": "It may expand local coverage without providing enough backhaul capacity for internet use.",
+              "is_correct": true,
+              "feedback": "Correct. Local distribution and upstream connection are distinct parts of a functioning internet service."
+            },
+            {
+              "text": "It guarantees excessive internet capacity at the school.",
+              "is_correct": false,
+              "feedback": "Adding access points alone does not guarantee any particular upstream capacity."
+            },
+            {
+              "text": "It makes the settlement too close to the nearest town.",
+              "is_correct": false,
+              "feedback": "The settlement's geographic distance is not changed by adding access points."
+            },
+            {
+              "text": "It automatically makes maintenance unnecessary.",
+              "is_correct": false,
+              "feedback": "Access points and their supporting connections still require ongoing operation and maintenance."
+            }
+          ]
+        },
+        {
+          "prompt": "Given limited near-term resources and an overloaded tower, which first step best avoids investing in coverage that residents cannot use reliably?",
+          "explanation": "Assessing and addressing the bottleneck in the upstream connection before broad expansion helps ensure that new local coverage is backed by usable capacity.",
+          "options": [
+            {
+              "text": "Install access points everywhere immediately and assume the tower will adapt to demand.",
+              "is_correct": false,
+              "feedback": "This ignores the known capacity constraint and risks creating coverage without dependable service."
+            },
+            {
+              "text": "Assess the tower and backhaul bottleneck, then stage coverage expansion around a reliable upstream plan.",
+              "is_correct": true,
+              "feedback": "Correct. Diagnosing the limiting link supports a practical sequence for extending service."
+            },
+            {
+              "text": "Wait until the road is complete before considering the school’s connectivity needs.",
+              "is_correct": false,
+              "feedback": "The road timeline does not remove the need to consider interim service for the school and households."
+            },
+            {
+              "text": "Set one high flat fee so that only the most frequent users connect.",
+              "is_correct": false,
+              "feedback": "A high uniform fee can exclude residents and does not solve the infrastructure bottleneck."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "The Price of Being Online",
+      "summary": "Explore how a city can address affordability barriers even where network coverage is strong.",
+      "learning_objectives": [
+        "Distinguish network availability from meaningful access.",
+        "Evaluate affordability measures alongside infrastructure investments.",
+        "Recognize that devices, skills, and service costs can all shape access."
+      ],
+      "facts": [
+        "Coverage does not guarantee that a household can afford a subscription or suitable device.",
+        "Public access sites can complement household service, but their hours and location matter.",
+        "Digital inclusion can involve skills and accessibility as well as a functioning network.",
+        "A mix of access options can serve residents with different needs and resources."
+      ],
+      "scenario": {
+        "context": "In East Market, fast internet reaches most streets, yet some households share a single phone and cancel service when bills rise. The public library is connected but closes before many shift workers finish work.",
+        "planning_challenge": "Improve practical access without mistaking high coverage for universal ability to connect.",
+        "player_task": "Develop a package that addresses service affordability, public access times, and residents' ability to use essential online services.",
+        "constraints": [
+          "The city cannot subsidize every household's full monthly bill.",
+          "The library cannot extend its opening hours every day.",
+          "Some residents need accessible services or help using unfamiliar digital tools."
+        ],
+        "reflection_question": "What evidence would show that residents can make meaningful use of connectivity, rather than merely live in a covered area?"
+      },
+      "questions": [
+        {
+          "prompt": "Coverage maps show service across East Market, but households report cancelling subscriptions. Which conclusion is best supported?",
+          "explanation": "Coverage records whether a network is available in an area; it does not establish that households can afford, access, or effectively use the service.",
+          "options": [
+            {
+              "text": "The reports must be wrong because coverage is present.",
+              "is_correct": false,
+              "feedback": "Coverage and affordability are different issues; both can be true at the same time."
+            },
+            {
+              "text": "The area has coverage, but affordability or other access barriers may still prevent use.",
+              "is_correct": true,
+              "feedback": "Correct. Effective access depends on more than the presence of a network signal."
+            },
+            {
+              "text": "The city should remove public access because homes are covered.",
+              "is_correct": false,
+              "feedback": "Public access can remain valuable for households that cannot sustain a home subscription."
+            },
+            {
+              "text": "The only remaining problem must be network speed.",
+              "is_correct": false,
+              "feedback": "The stated problem is cancelled service; speed is not established as its cause."
+            }
+          ]
+        },
+        {
+          "prompt": "Which approach best addresses the different barriers described while respecting the city's limited subsidy and library-hour capacity?",
+          "explanation": "A combination of targeted affordability support, alternative access opportunities, and practical assistance can address distinct barriers without assuming one measure will solve them all.",
+          "options": [
+            {
+              "text": "Spend the entire program budget on faster network equipment, regardless of household bills.",
+              "is_correct": false,
+              "feedback": "Network upgrades may not help people who already have coverage but cannot afford service."
+            },
+            {
+              "text": "Offer targeted affordability support, partner on additional access times or locations, and provide digital assistance.",
+              "is_correct": true,
+              "feedback": "Correct. This combines measures suited to financial, scheduling, and skills-related barriers."
+            },
+            {
+              "text": "Require every resident to use the library during its current hours.",
+              "is_correct": false,
+              "feedback": "This does not address the scheduling barrier for shift workers or household affordability."
+            },
+            {
+              "text": "Treat device access as irrelevant because a network reaches the street.",
+              "is_correct": false,
+              "feedback": "Residents need suitable devices as well as network availability to use many online services."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "A Rooftop Network in a Changing Neighborhood",
+      "summary": "Plan infrastructure siting that supports connectivity while considering land use, safety, and future development.",
+      "learning_objectives": [
+        "Identify how siting decisions can affect network coverage and community acceptance.",
+        "Compare a single prominent facility with distributed infrastructure.",
+        "Account for future land-use changes in long-lived network plans."
+      ],
+      "facts": [
+        "The placement and design of network facilities can affect coverage, access, and local acceptance.",
+        "Distributed equipment may offer alternatives to relying on one prominent site, but coordination can be more complex.",
+        "A site that works today may become unsuitable as surrounding land uses change.",
+        "Public engagement can help planners identify concerns and practical siting opportunities."
+      ],
+      "scenario": {
+        "context": "The Old Quay district is replacing warehouses with housing and a health center. A provider proposes a prominent antenna site on a historic building, while neighborhood groups are concerned about the setting and future redevelopment.",
+        "planning_challenge": "Find a durable way to improve service without assuming that one contested site is the only option.",
+        "player_task": "Compare a redesigned shared site with a more distributed approach, and propose how the city will consider future district changes.",
+        "constraints": [
+          "The historic building has preservation requirements.",
+          "Construction near the health center must not block its planned access routes.",
+          "Several planned redevelopment parcels have not yet finalized their building designs."
+        ],
+        "reflection_question": "How could the city preserve flexibility if building heights and land uses change after the network is installed?"
+      },
+      "questions": [
+        {
+          "prompt": "Why should the city assess a distributed siting option rather than treating the proposed historic-building site as the only possible solution?",
+          "explanation": "Alternative sites can reveal ways to serve the district while respecting preservation and future land-use needs; whether they work requires assessment rather than assumption.",
+          "options": [
+            {
+              "text": "Because distributed sites always provide better service at lower cost.",
+              "is_correct": false,
+              "feedback": "That outcome is not guaranteed; each option requires technical and practical evaluation."
+            },
+            {
+              "text": "Because alternatives may meet coverage needs while reducing reliance on a contested or future-sensitive site.",
+              "is_correct": true,
+              "feedback": "Correct. Comparing options helps balance connectivity with preservation and redevelopment concerns."
+            },
+            {
+              "text": "Because historic buildings cannot ever host communications equipment.",
+              "is_correct": false,
+              "feedback": "The scenario identifies preservation requirements, not an absolute ban on equipment."
+            },
+            {
+              "text": "Because equipment location has no relationship to coverage.",
+              "is_correct": false,
+              "feedback": "Siting can affect where and how well a network serves people."
+            }
+          ]
+        },
+        {
+          "prompt": "Several redevelopment buildings are not yet designed. What is the most prudent planning response?",
+          "explanation": "Coordinating with redevelopment plans and preserving options can prevent a long-lived installation from obstructing access or becoming poorly placed as the district changes.",
+          "options": [
+            {
+              "text": "Fix the final network layout now and prohibit any future change in building design.",
+              "is_correct": false,
+              "feedback": "This is unnecessarily rigid and ignores uncertainty in the redevelopment plans."
+            },
+            {
+              "text": "Coordinate with developers and reserve adaptable siting or routing options until key designs are known.",
+              "is_correct": true,
+              "feedback": "Correct. Coordination and flexibility help the network adapt to evolving land use."
+            },
+            {
+              "text": "Ignore future land use because digital infrastructure is unaffected by buildings.",
+              "is_correct": false,
+              "feedback": "Buildings and land-use changes can affect siting, access, and service planning."
+            },
+            {
+              "text": "Put all equipment at the health center entrance to simplify coordination.",
+              "is_correct": false,
+              "feedback": "That could conflict with the stated need to preserve planned access routes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Connecting the Industrial Transition",
+      "summary": "Consider the role of dependable connectivity in a district where employers and workers face changing demands.",
+      "learning_objectives": [
+        "Relate digital connectivity to economic opportunity without assuming it guarantees growth.",
+        "Plan network capacity and access around changing employment patterns.",
+        "Consider workers and small businesses alongside large employers."
+      ],
+      "facts": [
+        "Connectivity can support communication, information access, and some forms of work and commerce.",
+        "Network availability alone does not guarantee jobs, business success, or equal access to opportunity.",
+        "Industrial transitions can change where and when demand for connectivity occurs.",
+        "Small enterprises and workers may have different connectivity needs from large institutions."
+      ],
+      "scenario": {
+        "context": "The Forge district is shifting from heavy manufacturing to a mix of repair workshops, logistics firms, and training programs. Large employers have private connections, but smaller firms and workers report unreliable access in shared workspaces.",
+        "planning_challenge": "Support a changing local economy without directing all improvements toward the largest employers.",
+        "player_task": "Plan a staged connectivity improvement that considers shared workspaces, workforce training, and the possibility that demand will shift.",
+        "constraints": [
+          "Large employers will not share their private network infrastructure.",
+          "The city has limited capacity to coordinate construction on busy industrial streets.",
+          "Training providers need dependable access, while some small firms cannot pay for premium service."
+        ],
+        "reflection_question": "How can planners distinguish a connectivity improvement that broadens opportunity from one that primarily benefits already well-served organizations?"
+      },
+      "questions": [
+        {
+          "prompt": "Why is it insufficient to count the private networks of large employers as evidence that the district's connectivity needs are met?",
+          "explanation": "Private networks may not be available to independent businesses, workers, or training providers, so their existence does not establish broad public or commercial access.",
+          "options": [
+            {
+              "text": "Private networks always reduce the quality of every public connection.",
+              "is_correct": false,
+              "feedback": "The scenario does not establish that private networks degrade other services."
+            },
+            {
+              "text": "Those networks may not be accessible to smaller firms, workers, or public training programs.",
+              "is_correct": true,
+              "feedback": "Correct. Counting infrastructure that other users cannot access can overstate how well the district is served."
+            },
+            {
+              "text": "A district needs no connectivity if it has industrial land.",
+              "is_correct": false,
+              "feedback": "Industrial land use does not remove the connectivity needs of businesses and workers."
+            },
+            {
+              "text": "Private networks prove that every street has the same service quality.",
+              "is_correct": false,
+              "feedback": "A private network does not establish the coverage or quality available to other users."
+            }
+          ]
+        },
+        {
+          "prompt": "Which plan best accounts for changing demand while supporting a wider range of users?",
+          "explanation": "Staging improvements and consulting varied users allows the plan to respond to shifting needs and avoid treating large employers as the only relevant customers.",
+          "options": [
+            {
+              "text": "Design exclusively around the current requirements of the largest logistics firm.",
+              "is_correct": false,
+              "feedback": "This can neglect smaller firms, workers, and future changes in the district."
+            },
+            {
+              "text": "Coordinate phased improvements near shared work and training spaces, while reviewing demand with small firms and workers.",
+              "is_correct": true,
+              "feedback": "Correct. This approach serves multiple user groups and allows adaptation as the economy changes."
+            },
+            {
+              "text": "Wait until every employer has identical needs before planning.",
+              "is_correct": false,
+              "feedback": "Different users need not have identical requirements for planners to make useful, staged decisions."
+            },
+            {
+              "text": "Assume better connectivity will by itself replace lost manufacturing jobs.",
+              "is_correct": false,
+              "feedback": "Connectivity can enable some opportunities but cannot guarantee employment outcomes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Keeping the Network Cool",
+      "summary": "Plan for heat and power interruptions that threaten digital infrastructure and the services depending on it.",
+      "learning_objectives": [
+        "Explain how physical hazards can interrupt digital connectivity.",
+        "Evaluate backup power and equipment protection as complementary measures.",
+        "Prioritize essential communication needs during prolonged disruption."
+      ],
+      "facts": [
+        "Network equipment may depend on reliable electricity and suitable operating conditions.",
+        "Backup power can bridge some interruptions but does not necessarily last through a prolonged outage.",
+        "Protecting equipment from heat and providing power resilience address different risks.",
+        "Emergency plans should identify which communications and locations need priority support."
+      ],
+      "scenario": {
+        "context": "During recent heat waves, Northbank experienced power interruptions. A communications hub serving the hospital, cooling centers, and nearby homes lost service when its backup supply ran out.",
+        "planning_challenge": "Reduce the chance that heat or extended power loss will disconnect essential services while acknowledging that no single measure removes all risk.",
+        "player_task": "Propose a resilience plan for the hub and its connected institutions, including how the city would handle a longer outage.",
+        "constraints": [
+          "The hub sits on a site with limited room for new equipment.",
+          "Backup power capacity is limited and cannot support every site indefinitely.",
+          "Heat waves can affect both electricity supply and equipment performance."
+        ],
+        "reflection_question": "What should remain connected first if an outage lasts longer than the available backup power?"
+      },
+      "questions": [
+        {
+          "prompt": "Why would adding backup power alone be an incomplete response to the hub's repeated heat-related failures?",
+          "explanation": "Backup power addresses some electricity interruptions, but it may be exhausted during a long outage and does not by itself address heat-related equipment exposure.",
+          "options": [
+            {
+              "text": "It can help during outages, but it does not necessarily protect equipment from heat or last through a prolonged interruption.",
+              "is_correct": true,
+              "feedback": "Correct. Power backup and heat protection address related but distinct vulnerabilities."
+            },
+            {
+              "text": "Backup power makes network equipment independent of all physical conditions.",
+              "is_correct": false,
+              "feedback": "Equipment remains exposed to physical risks such as heat and may still fail."
+            },
+            {
+              "text": "It would make the hospital's need for communications disappear.",
+              "is_correct": false,
+              "feedback": "Backup power does not remove the hospital's need for dependable communication."
+            },
+            {
+              "text": "It ensures that every household can afford an internet subscription.",
+              "is_correct": false,
+              "feedback": "Backup power supports infrastructure operation, not household service affordability."
+            }
+          ]
+        },
+        {
+          "prompt": "If available backup power cannot support all locations indefinitely, which contingency principle is most defensible?",
+          "explanation": "A clear priority plan helps preserve communications for critical services as resources become constrained, while allowing the city to communicate what remains available.",
+          "options": [
+            {
+              "text": "Prioritize essential communications, coordinate among the hospital and cooling centers, and prepare to communicate service limits.",
+              "is_correct": true,
+              "feedback": "Correct. Prioritization and coordination are important when resilience resources are limited."
+            },
+            {
+              "text": "Promise uninterrupted service to every user regardless of outage duration.",
+              "is_correct": false,
+              "feedback": "The stated backup limit makes such a promise unsupported."
+            },
+            {
+              "text": "Use all backup capacity for routine nonessential traffic until it is exhausted.",
+              "is_correct": false,
+              "feedback": "This could leave essential services without support during a prolonged disruption."
+            },
+            {
+              "text": "Avoid planning because the length of the next outage is unknown.",
+              "is_correct": false,
+              "feedback": "Uncertainty makes contingency planning more useful, not less."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 7,
+      "title": "Privacy in the Public Wi-Fi Plan",
+      "summary": "Balance public connectivity with privacy, security, and accountable management of shared networks.",
+      "learning_objectives": [
+        "Identify privacy and security concerns in public connectivity.",
+        "Distinguish necessary service data from unnecessary personal data collection.",
+        "Include governance and transparency in infrastructure planning."
+      ],
+      "facts": [
+        "Public access can widen opportunities while also creating responsibilities for privacy and security.",
+        "Collecting more personal information than a service needs can increase privacy risks.",
+        "Clear policies help people understand how a shared network is operated and what information is handled.",
+        "Connectivity plans should consider accessibility and safety as well as technical coverage."
+      ],
+      "scenario": {
+        "context": "The city plans public Wi-Fi in transit plazas and community centers. A vendor offers to fund more equipment in exchange for detailed user browsing data, while residents ask how their information will be protected.",
+        "planning_challenge": "Expand public access without making unnecessary personal-data collection the hidden price of using it.",
+        "player_task": "Set criteria for selecting a service arrangement, protecting users, and explaining the network's rules to the public.",
+        "constraints": [
+          "Funding for the first phase is limited.",
+          "The city must serve users who need accessible or multilingual information.",
+          "The vendor's offer requires data practices that residents have not yet been consulted about."
+        ],
+        "reflection_question": "What information should residents receive before using a public network, and how can they access essential services if they decline optional tracking?"
+      },
+      "questions": [
+        {
+          "prompt": "Which assessment of the vendor's offer best balances access and privacy?",
+          "explanation": "More equipment may expand access, but the city should not treat detailed browsing data as an acceptable exchange without evaluating necessity, protections, and meaningful user choice.",
+          "options": [
+            {
+              "text": "Accept automatically because more access always outweighs any privacy concern.",
+              "is_correct": false,
+              "feedback": "Expanded access matters, but it does not remove the need to assess data collection and user protections."
+            },
+            {
+              "text": "Reject all public Wi-Fi because every network necessarily collects detailed browsing histories.",
+              "is_correct": false,
+              "feedback": "The scenario does not establish that all public networks require that data practice."
+            },
+            {
+              "text": "Assess what data is necessary, seek less intrusive terms, and provide clear notice and meaningful choices.",
+              "is_correct": true,
+              "feedback": "Correct. This evaluates the trade-off and puts transparency and data minimization at the center."
+            },
+            {
+              "text": "Let the vendor decide what users need to know because it supplies the equipment.",
+              "is_correct": false,
+              "feedback": "The city still has a responsibility to establish clear, accountable public-service conditions."
+            }
+          ]
+        },
+        {
+          "prompt": "What is the strongest reason to minimize the personal data collected by the public network?",
+          "explanation": "Limiting collection to what is necessary reduces unnecessary exposure of personal information and supports a more trustworthy public service.",
+          "options": [
+            {
+              "text": "It ensures that the network will never experience a technical outage.",
+              "is_correct": false,
+              "feedback": "Data minimization does not prevent equipment or power failures."
+            },
+            {
+              "text": "It reduces unnecessary privacy risk and limits the information that must be protected.",
+              "is_correct": true,
+              "feedback": "Correct. Collecting less personal information reduces avoidable privacy and data-handling burdens."
+            },
+            {
+              "text": "It guarantees every user will have a private device.",
+              "is_correct": false,
+              "feedback": "Network data practices do not determine whether users own devices."
+            },
+            {
+              "text": "It eliminates the need to explain network policies.",
+              "is_correct": false,
+              "feedback": "Clear policies and notice remain important even when data collection is limited."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 8,
+      "title": "Connectivity Across the Language Divide",
+      "summary": "Design digital access that works for residents who face language, disability, and service-navigation barriers.",
+      "learning_objectives": [
+        "Explain why a connected network may still be inaccessible to some users.",
+        "Integrate accessible design and language support into digital planning.",
+        "Balance online services with assisted or offline alternatives."
+      ],
+      "facts": [
+        "Digital access depends on whether people can use services, not only whether a signal reaches them.",
+        "Accessible interfaces and assistive technologies can matter to residents with disabilities.",
+        "Language support helps residents find and understand information.",
+        "Maintaining non-digital or assisted routes can protect access when online systems are difficult to use."
+      ],
+      "scenario": {
+        "context": "A new connected community hub will host job services, health information, and city forms. Residents include recent arrivals, older adults, and people with visual or motor disabilities; staff report that online systems are not equally usable.",
+        "planning_challenge": "Make the connected hub useful to varied residents without assuming that providing Wi-Fi solves access barriers.",
+        "player_task": "Plan network access alongside accessible devices, language support, assistance, and alternatives for essential transactions.",
+        "constraints": [
+          "The hub has a limited number of staff members.",
+          "Not all service providers can redesign their websites immediately.",
+          "Some residents need to complete urgent tasks without relying on a personal device."
+        ],
+        "reflection_question": "How will the city know whether the hub works for residents who cannot independently navigate a standard online form?"
+      },
+      "questions": [
+        {
+          "prompt": "Why is free Wi-Fi by itself an inadequate response to the barriers at the community hub?",
+          "explanation": "A connection does not ensure that a resident has a usable device, accessible interface, language support, or help completing a task.",
+          "options": [
+            {
+              "text": "Because reliable internet is never useful for public services.",
+              "is_correct": false,
+              "feedback": "Connectivity can support access to services; the issue is that it is not sufficient by itself."
+            },
+            {
+              "text": "Because residents may still face device, accessibility, language, or navigation barriers.",
+              "is_correct": true,
+              "feedback": "Correct. Effective access involves the ability to use the connected service."
+            },
+            {
+              "text": "Because all residents prefer paper forms, regardless of circumstances.",
+              "is_correct": false,
+              "feedback": "The scenario does not support assuming one preference for all residents."
+            },
+            {
+              "text": "Because Wi-Fi removes the need for staff assistance.",
+              "is_correct": false,
+              "feedback": "Some residents may still need assistance, particularly when services are not yet accessible."
+            }
+          ]
+        },
+        {
+          "prompt": "Which plan best protects access to urgent services while providers improve their online systems?",
+          "explanation": "A mix of accessible equipment, language and navigation support, and assisted alternatives can bridge current barriers without making residents wait for every provider to complete a redesign.",
+          "options": [
+            {
+              "text": "Require every resident to use the same online form without assistance.",
+              "is_correct": false,
+              "feedback": "This ignores the stated language, disability, and navigation barriers."
+            },
+            {
+              "text": "Offer accessible devices and support, while retaining assisted or offline ways to complete urgent tasks.",
+              "is_correct": true,
+              "feedback": "Correct. This provides immediate practical access while online systems are improved."
+            },
+            {
+              "text": "Close the hub until every service provider has redesigned every system.",
+              "is_correct": false,
+              "feedback": "This would delay useful access and offers no interim support."
+            },
+            {
+              "text": "Provide translation alone and assume all other barriers are resolved.",
+              "is_correct": false,
+              "feedback": "Language help does not by itself address device, disability, or navigation needs."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 9,
+      "title": "A Shared Route Through the Construction Zone",
+      "summary": "Coordinate digital infrastructure installation with transport, utility, and street-rebuilding projects.",
+      "learning_objectives": [
+        "Explain why infrastructure coordination can reduce disruption and preserve future options.",
+        "Evaluate risks of relying on a single shared corridor.",
+        "Plan for access and maintenance during construction and later development."
+      ],
+      "facts": [
+        "Coordinating utility and communications work can reduce repeated disruption to streets.",
+        "A shared corridor may simplify installation but can create common points of failure.",
+        "Maintenance access is part of long-term infrastructure planning.",
+        "Construction schedules and land-use changes can affect the timing and routing of digital networks."
+      ],
+      "scenario": {
+        "context": "The city will rebuild a major avenue while replacing water pipes and adding a bus lane. A provider wants to install digital infrastructure in the same corridor, but the avenue is the only practical route to several neighborhoods.",
+        "planning_challenge": "Coordinate construction efficiently without creating a network plan that depends entirely on a vulnerable corridor or obstructs future maintenance.",
+        "player_task": "Propose a coordination and routing strategy that addresses construction timing, access for repairs, and contingency if the avenue is disrupted.",
+        "constraints": [
+          "Street excavation can be coordinated during only one scheduled construction window.",
+          "The avenue must remain accessible to emergency vehicles.",
+          "A second route is possible only through a less-developed area that has uncertain future land use."
+        ],
+        "reflection_question": "How would you weigh the efficiency of shared construction against the risk of placing too much infrastructure in one corridor?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the main resilience concern with placing all digital connections in the avenue corridor?",
+          "explanation": "Coordination can reduce construction disruption, but concentrating connections in one corridor may expose multiple services to the same excavation damage or other disruption.",
+          "options": [
+            {
+              "text": "A shared corridor can create a common point of failure even when installation is efficient.",
+              "is_correct": true,
+              "feedback": "Correct. Efficiency and physical diversity are separate planning considerations."
+            },
+            {
+              "text": "Coordinated construction always makes a network less reliable.",
+              "is_correct": false,
+              "feedback": "Coordination can be beneficial; the risk comes from excessive dependence on one route."
+            },
+            {
+              "text": "The bus lane will automatically provide a backup internet connection.",
+              "is_correct": false,
+              "feedback": "A transport facility does not itself create an alternative communications route."
+            },
+            {
+              "text": "Maintenance is unnecessary once infrastructure is installed underground.",
+              "is_correct": false,
+              "feedback": "Underground infrastructure still needs access and maintenance."
+            }
+          ]
+        },
+        {
+          "prompt": "How should the city handle the uncertain second route through the less-developed area?",
+          "explanation": "The city can evaluate its feasibility and reserve flexibility rather than either assuming it will work or dismissing it without considering future land use.",
+          "options": [
+            {
+              "text": "Build it immediately without checking future access or land-use plans.",
+              "is_correct": false,
+              "feedback": "Uncertainty about future land use makes coordination and feasibility review important."
+            },
+            {
+              "text": "Evaluate the route's feasibility and future access, and preserve options for a genuinely separate path where practical.",
+              "is_correct": true,
+              "feedback": "Correct. This accounts for both route diversity and the uncertainty of future development."
+            },
+            {
+              "text": "Ignore it because only the shortest route can provide internet service.",
+              "is_correct": false,
+              "feedback": "A route need not be the shortest to be useful, and the scenario calls for evaluating alternatives."
+            },
+            {
+              "text": "Place the second connection in the same avenue trench and call it independent.",
+              "is_correct": false,
+              "feedback": "A second cable in the same vulnerable corridor may still share the original route's point of failure."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 10,
+      "title": "Planning for the Next Network Generation",
+      "summary": "Prepare digital infrastructure for technological change without building a rigid system that excludes future users.",
+      "learning_objectives": [
+        "Recognize uncertainty in long-lived digital infrastructure decisions.",
+        "Compare flexible planning with dependence on one technology or provider.",
+        "Consider interoperability, maintenance, and equitable access over time."
+      ],
+      "facts": [
+        "Digital technologies and user needs can change over the life of physical infrastructure.",
+        "Flexible routes and adaptable spaces can make later upgrades easier, though they do not guarantee future compatibility.",
+        "Dependence on one provider or technology may limit future choices.",
+        "Long-term plans should consider maintenance, upgrade pathways, and the affordability of resulting services."
+      ],
+      "scenario": {
+        "context": "A new district, Meridian, will grow over several decades. One provider offers a rapid build-out using proprietary equipment, while a slower proposal emphasizes shared routes and the ability to connect different service providers later.",
+        "planning_challenge": "Choose a development approach that meets early needs while preserving options as technologies, providers, and household needs evolve.",
+        "player_task": "Set principles for phased deployment, shared infrastructure, future upgrades, and protections against unaffordable or inflexible service.",
+        "constraints": [
+          "The first homes will be occupied before the whole district is built.",
+          "The city cannot predict which technologies residents will prefer in the future.",
+          "Some new households will have limited budgets and may need more than one service option."
+        ],
+        "reflection_question": "Which decisions should be made early to preserve future choice, and which should remain open until demand is clearer?"
+      },
+      "questions": [
+        {
+          "prompt": "Why might a city value shared routes and adaptable infrastructure even if a proprietary proposal can serve the first residents sooner?",
+          "explanation": "Shared and adaptable infrastructure may preserve opportunities for later upgrades or additional providers, reducing the risk of locking the district into one arrangement; it does not automatically guarantee compatibility or affordability.",
+          "options": [
+            {
+              "text": "Because adaptable infrastructure guarantees that every future technology will work without changes.",
+              "is_correct": false,
+              "feedback": "Adaptability can preserve options, but no design can guarantee compatibility with every future technology."
+            },
+            {
+              "text": "Because it can preserve future provider and upgrade choices as needs and technologies change.",
+              "is_correct": true,
+              "feedback": "Correct. Flexibility can reduce lock-in and support later decisions as conditions become clearer."
+            },
+            {
+              "text": "Because a slower build always serves residents better than an early connection.",
+              "is_correct": false,
+              "feedback": "The timing trade-off matters; early residents also have legitimate connectivity needs."
+            },
+            {
+              "text": "Because shared infrastructure removes the need to consider affordability.",
+              "is_correct": false,
+              "feedback": "Service pricing and household affordability remain important regardless of infrastructure ownership."
+            }
+          ]
+        },
+        {
+          "prompt": "Which deployment principle best balances early occupancy with long-term uncertainty?",
+          "explanation": "A phased approach can connect early residents while preserving flexibility for later phases, with periodic review of demand, service options, and upgrade needs.",
+          "options": [
+            {
+              "text": "Delay all connectivity until the district is fully built and future needs are certain.",
+              "is_correct": false,
+              "feedback": "This leaves early residents without service and assumes uncertainty can eventually be eliminated."
+            },
+            {
+              "text": "Install one provider's proprietary system everywhere and prohibit later alternatives.",
+              "is_correct": false,
+              "feedback": "This prioritizes one arrangement and risks limiting future choices."
+            },
+            {
+              "text": "Connect early residents in phases, preserve practical shared pathways, and review needs before later expansions.",
+              "is_correct": true,
+              "feedback": "Correct. This addresses immediate needs while retaining room to adapt as the district grows."
+            },
+            {
+              "text": "Build infrastructure without planning for maintenance because future technology will replace it.",
+              "is_correct": false,
+              "feedback": "Future replacement is uncertain, and infrastructure still needs a maintenance plan while in use."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
