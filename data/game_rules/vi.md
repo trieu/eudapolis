@@ -1,10 +1,22 @@
-# HƯỚNG DẪN CHƠI EUDAPOLIS
+# EUDAPOLIS — HƯỚNG DẪN NGƯỜI CHƠI
 
-## Mục tiêu của trò chơi
+**Xây dựng Thành phố. Kiến tạo Văn minh.**
 
-Trong Eudapolis, bạn sẽ học cách quy hoạch và xây dựng một thành phố, sau đó thử xem thành phố đó có thể phát triển và vượt qua những biến cố trong suốt 100 năm hay không.
+## Mục tiêu trò chơi
 
-Đây là một trò chơi mô phỏng, không phải công cụ dự báo cho các thành phố ngoài đời thực. Kết quả phụ thuộc vào công trình bạn xây dựng, vị trí đặt chúng và dữ liệu mô phỏng đang được sử dụng. Vì vậy, những chiến lược trong hướng dẫn chỉ mang tính gợi ý, không đảm bảo bạn sẽ luôn chiến thắng.
+Chào mừng bạn đến với **Eudapolis** — nơi bạn học cách xây dựng một thành phố và kiến tạo một nền văn minh.
+
+Nhiệm vụ của bạn là quy hoạch, phát triển và quản lý một thành phố, sau đó kiểm chứng khả năng tăng trưởng, thích nghi và tồn tại của thành phố trong suốt 100 năm trước những biến động kinh tế, thay đổi nhân khẩu học, thách thức môi trường và các cuộc khủng hoảng bất ngờ.
+
+**Mỗi quyết định đều định hình tương lai.** Vị trí đặt công trình, cách phân bổ nguồn lực và khả năng cân bằng giữa tăng trưởng kinh tế, phúc lợi xã hội và hạnh phúc của người dân sẽ quyết định diện mạo thành phố cũng như chất lượng cuộc sống của các thế hệ tương lai.
+
+Eudapolis là trò chơi mô phỏng xây dựng đô thị và phát triển văn minh, kết hợp yếu tố giáo dục. Trò chơi giúp bạn khám phá cách các hệ thống kinh tế, xã hội, dân số, môi trường và hạ tầng tương tác, ảnh hưởng lẫn nhau trong quá trình hình thành và phát triển của một thành phố.
+
+Eudapolis không phải là công cụ dự báo quy hoạch đô thị trong thực tế. Các kết quả mô phỏng không được xem là dự đoán chắc chắn về những sự kiện sẽ xảy ra ngoài đời thực.
+
+Kết quả của bạn phụ thuộc vào các quyết định quy hoạch, vị trí công trình, quy tắc mô phỏng và dữ liệu được sử dụng trong từng kịch bản. Không có một chiến lược duy nhất bảo đảm chiến thắng.
+
+**Hãy thử nghiệm, quan sát hệ quả, học hỏi từ những sai lầm và điều chỉnh chiến lược.** Khám phá điều gì tạo nên một thành phố thịnh vượng, có khả năng thích nghi và phát triển bền vững qua nhiều thế hệ.
 
 ## 1. Học bài để kiếm năng lượng
 

@@ -1,10 +1,18 @@
 # EUDAPOLIS — PLAYER GUIDE
 
+**Build a City. Shape a Civilization.**
+
 ## Game Objective
 
-In Eudapolis, you will learn how to plan and build a city, then test whether it can grow and survive unexpected challenges over the course of 100 years.
+Welcome to **Eudapolis** — where you learn to build a city and shape a civilization.
 
-This is a city-building simulation game, not a real-world urban forecasting tool. Results depend on your buildings, their placement, and the simulation data being used. The strategies in this guide are suggestions to help you get started, not guaranteed paths to victory.
+Your mission is to plan, develop, and manage a city, then test its ability to grow, adapt, and survive across 100 years of economic shifts, demographic changes, environmental challenges, and unexpected crises.
+
+Every decision matters. Where you place buildings, how you allocate resources, and how you balance economic growth, public wellbeing, and happiness will shape the future of your city and the generations who live in it.
+
+Eudapolis is an educational city-building and civilization simulation game. It is designed to help you understand the interconnected systems that shape cities and societies. It is not a real-world urban forecasting tool, and its simulation outcomes should not be interpreted as predictions of actual future events.
+
+Your results depend on your planning decisions, building placement, simulation rules, and the underlying data used in each scenario. There is no guaranteed path to success. Experiment, learn from the consequences, adapt your strategy, and discover what it takes to build a thriving civilization that lasts.
 
 ## 1. Learn and Earn Energy
 

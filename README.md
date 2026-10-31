@@ -1,10 +1,18 @@
-# Eudapolis
+# Eudapolis - Build a City. Shape a Civilization.
 
 Eudapolis is an educational city-planning game. Players study lessons, build a city, and simulate 100 years of growth and unexpected events. The simulation calculates the city’s Health/Wellbeing, Wealth, Happiness, and Resilience scores.
+
+![Concept illustration of a sustainable waterfront city at sunset, with transit, green buildings, bridges, and public spaces](media/eudapolis.jpeg)
+
+*Eudapolis imagines a connected city shaped by thoughtful planning.*
 
 > **Scope:** Eudapolis is a game and development/UAT simulation, not a real-world urban-planning or forecasting tool. Its current forecasting model and training data are synthetic.
 
 ## 1. Product at a glance
+
+![Infographic showing all 20 building categories, with their Health, Wealth, Happiness, and energy-cost values](media/20-building-categories-en.png)
+
+*The game’s 20 building categories and their impact weights and energy costs.*
 
 ### Player journey
 
