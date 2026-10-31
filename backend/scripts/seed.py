@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def seed_database(db: Session):
     """Create baseline simulation rules and building records."""
+    has_existing_rules = db.scalar(select(SimulationRule.id).limit(1)) is not None
     weather = db.scalar(select(WeatherData).where(WeatherData.name == "baseline"))
     if weather is None:
         weather = WeatherData(name="baseline", flood_severity=35, metadata_json={"source": "game baseline"})
@@ -44,15 +45,20 @@ def seed_database(db: Session):
             agent_config={"agents": [], "model": None, "schema_version": 1},
         ))
     db.flush()
-    if not db.scalar(select(SimulationRule.id).where(SimulationRule.name == "uat-hybrid", SimulationRule.version == 1)):
-        baseline = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline", SimulationRule.version == 1))
-        if baseline is None:
-            raise RuntimeError("Baseline simulation rule was not created")
-        model_path = ROOT / "data" / "ml" / "uat_forecaster_v1.json"
+    baseline = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline", SimulationRule.version == 1))
+    if baseline is None:
+        raise RuntimeError("Baseline simulation rule was not created")
+    for version, filename in ((1, "uat_forecaster_v1.json"), (2, "default_forecaster_v2.json")):
+        if db.scalar(select(SimulationRule.id).where(
+            SimulationRule.name == "uat-hybrid", SimulationRule.version == version
+        )):
+            continue
+        model_path = ROOT / "data" / "ml" / filename
         model_bytes = model_path.read_bytes()
         model = json.loads(model_bytes)
         db.add(SimulationRule(
-            name="uat-hybrid", version=1, active=True, engine_type="hybrid",
+            name="uat-hybrid", version=version,
+            active=version == 1 or not has_existing_rules, engine_type="hybrid",
             weather_data_id=weather.id, economics_data_id=economics.id, demographics_data_id=demographics.id,
             hyperparameters=dict(baseline.hyperparameters),
             metadata_json={"description": "Synthetic UAT forecast with deterministic game kernel", "data_kind": "synthetic"},

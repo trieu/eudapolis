@@ -127,10 +127,15 @@ database or validated before use.
 For `hybrid`, `agent_config.model` contains `model_id`, `model_file` and
 `sha256`; inference checks the file name, hash and model contract before use.
 `agents` is descriptive metadata; it is not an agent execution framework.
-`baseline` v1 (deterministic) and `uat-hybrid` v1 (synthetic hybrid) are
-seeded active. Without an explicit rule ID the engine selects the active row
-with the **largest ID**, not the highest version. Both rule versions and input
-records can be edited in place, so the ID alone does not ensure replayability.
+On a new database, `baseline` v1, `uat-hybrid` v1 and `uat-hybrid` v2 are
+seeded active; v2 is inserted last and normally becomes the default. When an
+existing database is seeded, a newly added v2 rule is inactive until explicitly
+enabled. Without an explicit rule ID the engine selects the active row with
+the **largest ID**, not the highest version. Rules and input records can be
+edited in place, so the ID alone does not ensure replayability. V1 and v2
+reference distinct pinned synthetic artifacts. See
+[`FORECAST_TRAINING.md`](FORECAST_TRAINING.md) for CSV training and deployment
+limitations.
 
 ## `edp_buildings`
 
@@ -247,7 +252,7 @@ The version 1 snapshot fields are `schemaVersion`, `catalogVersion`,
 `currentLesson`, `quiz`, `quizResult`, `lessonLevel`, `lessonPage`,
 `buildingCategory`, `camera`, `lastRunId`, `previousSimulationScore`,
 `cityChangesSinceRun`, and `simulationAttemptCount`. The API validates the
-shape and bounds with [`backend/game_state.py`](../backend/game_state.py), and
+shape and bounds with [`backend/models/game_state.py`](../backend/models/game_state.py), and
 checks placement unlocks and ownership of `lastRunId` before saving; these
 checks are not database constraints. The snapshot is client-provided and not a
 trusted anti-cheat record. Guest access ends with the session cookie;

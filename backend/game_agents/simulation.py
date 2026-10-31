@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.game_agents.forecast import UATForecaster
+from backend.game_agents.forecast import DefaultForecaster
 from backend.models.building import Building
 from backend.models.demographics_data import DemographicsData
 from backend.models.economics_data import EconomicsData
@@ -57,7 +57,7 @@ class CitySimulation:
         self.rule = rule
         if self.rule.engine_type not in ("deterministic", "hybrid"):
             raise HTTPException(422, "Simulation engine type is not supported")
-        self.forecaster = UATForecaster(self.rule.agent_config.get("model", {})) if self.rule.engine_type == "hybrid" else None
+        self.forecaster = DefaultForecaster(self.rule.agent_config.get("model", {})) if self.rule.engine_type == "hybrid" else None
         weather = db.get(WeatherData, self.rule.weather_data_id)
         economics = db.get(EconomicsData, self.rule.economics_data_id)
         demographics = db.get(DemographicsData, self.rule.demographics_data_id)

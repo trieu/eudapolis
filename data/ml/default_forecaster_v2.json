@@ -1,0 +1,86 @@
+{
+  "coefficients": [
+    [
+      0.9996966275367453,
+      0.00020094911117784532,
+      -0.09343375967559919,
+      -0.000607370743378646,
+      0.01204160925827215,
+      -1.3761558366304672e-05
+    ],
+    [
+      0.00016794518077041653,
+      0.9998946908211523,
+      -0.17891326143315692,
+      -0.0011553946575332192,
+      4.222739041886447e-06,
+      0.008020920308461157
+    ],
+    [
+      9.606473476821324e-08,
+      -2.47648370245001e-08,
+      0.9999832435529036,
+      1.803870417535122e-07,
+      -1.205569049694522e-08,
+      -9.990090853434467e-06
+    ]
+  ],
+  "feature_contract": "eudapolis-forecast-v1",
+  "features": [
+    "flood_severity",
+    "recession_severity",
+    "growth_per_decade",
+    "decade",
+    "flood_x_decade",
+    "recession_x_decade"
+  ],
+  "intercept": [
+    0.008254917655129645,
+    0.006240182265337069,
+    -2.4818329631692837e-06
+  ],
+  "model_id": "default-synthetic-forecast-v2",
+  "residual_p10": [
+    -0.31763429168465845,
+    -0.32152533478278256,
+    -0.00013065558028775811
+  ],
+  "residual_p90": [
+    0.30276836061360296,
+    0.31350498139559024,
+    0.0001304769861516038
+  ],
+  "targets": [
+    "flood_severity",
+    "recession_severity",
+    "growth_per_decade"
+  ],
+  "training": {
+    "benchmark": {
+      "baseline_mae": {
+        "flood_severity": 0.20747990131721092,
+        "growth_per_decade": 7.995152707285816e-05,
+        "recession_severity": 0.1972198403327999
+      },
+      "baseline_model": "uat-synthetic-forecast-v1",
+      "baseline_model_sha256": "d033eb377b532929c0d872cbf40b8590f064a4d8246878c81db50e9002aa3b32",
+      "candidate_mae": {
+        "flood_severity": 0.20532810710452992,
+        "growth_per_decade": 7.95104605701738e-05,
+        "recession_severity": 0.19510575567696598
+      },
+      "dataset": "synthetic_forecasts_v1.csv",
+      "dataset_sha256": "da38e494598b82bee39f2f497c56a0242b714c757852c9973f4820e2691ff0e7",
+      "decades": "1-10",
+      "rows": 400,
+      "scenarios": "120-159"
+    },
+    "calibration_rows": 4000,
+    "calibration_scenarios": 400,
+    "kind": "synthetic",
+    "seed": 20261031,
+    "train_rows": 12000,
+    "train_scenarios": 1200,
+    "warning": "Synthetic development data; not a real-world forecast."
+  }
+}

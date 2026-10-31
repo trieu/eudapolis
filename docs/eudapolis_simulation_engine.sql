@@ -1,3 +1,7 @@
+-- PROPOSAL ONLY: this edp schema differs from the application's SQLAlchemy tables.
+-- Do not run this file as an application migration. See database_schema.md.
+-- Current synthetic v2 forecast and CSV training: TECHNICAL_DESIGN_SIMULATION.md
+-- and FORECAST_TRAINING.md. These demo records are not training observations.
 -- Eudapolis: data-driven / ML-assisted simulation engine
 -- PostgreSQL 16+ compatible. Creates the four requested core tables and inserts demo data.
 -- Demo records are synthetic and must not be treated as real-world observations.

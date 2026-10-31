@@ -14,7 +14,12 @@ TARGETS = ["flood_severity", "recession_severity", "growth_per_decade"]
 BOUNDS = [(0.0, 100.0), (0.0, 100.0), (-0.1, 0.2)]
 
 
-class UATForecaster:
+def forecast_features(flood: float, recession: float, growth: float, decade: int) -> list[float]:
+    """Build the feature vector shared by training and inference."""
+    return [flood, recession, growth, decade, flood * decade, recession * decade]
+
+
+class DefaultForecaster:
     """Load and execute a checked forecast model artifact."""
 
     def __init__(self, config):
@@ -53,7 +58,7 @@ class UATForecaster:
 
     def predict(self, flood, recession, growth, decade):
         """Return bounded forecast quantiles for one decade."""
-        inputs = [flood, recession, growth, decade, flood * decade, recession * decade]
+        inputs = forecast_features(flood, recession, growth, decade)
         if not all(math.isfinite(value) for value in inputs):
             raise HTTPException(422, "Forecast inputs must be finite")
         result = {}

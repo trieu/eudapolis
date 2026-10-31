@@ -282,7 +282,7 @@ clamped to -10 through 10 per metric so a large catalog cannot saturate scores
 just through lesson count. Additional building types add
 their scores per home-equivalent of population, scaled by mastery.
 
-The default `uat-hybrid` rule uses a trained multi-output linear forecaster
+The default `uat-hybrid` rule for newly seeded databases uses a trained multi-output linear forecaster
 followed by the deterministic game kernel, as proposed in
 [the technical design](docs/TECHNICAL_DESIGN_SIMULATION.md). The model forecasts flood
 severity, recession severity and demographic growth from the three referenced
@@ -297,25 +297,43 @@ not predictions of real cities. They do not execute LLM agents, provide planning
 advice or represent validated climate, economic or demographic science. The
 response includes the pinned model ID, SHA-256 and forecast intervals for each
 simulated decade. Intervals use empirical 10th/90th percentile residuals from
-the synthetic holdout; the middle value is the linear model's point estimate,
+synthetic calibration data; the middle value is the linear model's point estimate,
 not a calibrated real-world median. Forecasts are bounded to 0–100 severity
 and -0.1–0.2 growth per decade. Training covers severity 10–70, growth 0.01–0.09
 and ten decades; values outside the training range are extrapolations.
 
-The reproducible dataset and JSON model are in `data/ml/`. To rebuild them:
+The version 2 model trains on 1,200 independently generated synthetic scenarios
+across all ten decades and calibrates intervals on 400 separate scenarios. On
+the 400 rows of the earlier dataset's held-out scenarios, its mean absolute
+errors are approximately 0.2053 for flood severity, 0.1951 for recession
+severity, and 0.00007951 for growth. The v1 model scores approximately 0.2075,
+0.1972, and 0.00007995 on the same rows. These small improvements establish
+accuracy only for this synthetic benchmark, not real-world conditions.
+
+For offline training with a user-supplied CSV, see
+[forecast training](docs/FORECAST_TRAINING.md) and its
+[illustrative synthetic CSV](docs/forecast_training_sample.csv). The offline
+trainer validates the file and produces a candidate artifact; it does not
+deploy real-data models or establish real-world validity.
+
+The versioned model artifacts and v1 dataset are in `data/ml/`. To retrain v2:
 
 ```sh
-python -m backend.game_agents.train_uat_model
+python -m backend.game_agents.train_default_model
 ```
 
-The fixed-seed generator creates 160 synthetic scenarios. Training uses
-scenarios 0–119 for years 10–70; the holdout uses different scenarios 120–159
-for years 80–100. The trainer enforces holdout MAE below 0.5 severity points
-and 0.0002 growth and records the actual errors and dataset hash in the model.
-Training is offline; inference never retrains. The JSON artifact is checked
+The trainer uses a separate seed from v1 and refuses to publish unless all
+three benchmark errors improve on v1. The original v1 trainer remains available
+as `python -m backend.game_agents.train_uat_model`; its model and dataset are
+retained for older rules. Training is offline; inference never retrains. The JSON artifact is checked
 against the checksum in the database rule and no pickle or arbitrary code is
 loaded. Rebuilding an artifact can change its hash: publish a new model and
-rule version instead of replacing a model referenced by an existing rule.
+rule version instead of replacing a model referenced by an existing rule. Seed
+data installs v2 as active on a new database, while an existing installation
+gets it as an inactive, explicitly selectable rule on its next seed. Activating
+v2 for default runs requires an intentional database configuration change; the
+default selection uses the active rule with the highest ID. The v1 rule remains
+selectable by ID.
 
 Saved runs contain the submitted city and returned result, including forecast
 model identity, but the source records and rules are editable and are not

@@ -1,3 +1,5 @@
+-- PROPOSAL ONLY: this edp run ledger is not the application's implemented run table.
+-- Do not run it as an application migration; see database_schema.md.
 -- OPTIONAL PHASE 2: run ledger for deterministic replay, audit, comparison and debugging.
 -- The four core tables describe source data and the release manifest. They do not store run history.
 

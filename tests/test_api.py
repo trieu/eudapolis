@@ -394,7 +394,9 @@ def test_rule_dataset_effects_and_timeline(api):
     payload["placements"] = [p for p in payload["placements"] if p["type"] not in ("school", "clinic", "park")]
     with factory() as db:
         payload["mastery"] = {lesson.key: 6 for lesson in db.scalars(select(Lesson).where(Lesson.language_code == "en"))}
-        rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "uat-hybrid"))
+        rule = db.scalar(select(SimulationRule).where(
+            SimulationRule.name == "uat-hybrid", SimulationRule.version == 2
+        ))
         rule.hyperparameters = {**rule.hyperparameters, "recession_year": 10, "flood_year": 20}
         economics = db.scalar(select(EconomicsData))
         economics.recession_severity = 0
@@ -404,9 +406,9 @@ def test_rule_dataset_effects_and_timeline(api):
     first = client.post("/api/simulation/run", json=payload)
     assert first.status_code == 200, first.text
     result = first.json()
-    assert result["rule_version"] == 1
+    assert result["rule_version"] == 2
     assert set(result["summary"]) == {"score", "outcome"}
-    assert result["forecast"]["model_id"] == "uat-synthetic-forecast-v1"
+    assert result["forecast"]["model_id"] == "default-synthetic-forecast-v2"
     assert result["timeline"][0]["eventType"] == "recession"
     assert result["timeline"][1]["eventType"] == "flood"
     with factory() as db:
@@ -442,7 +444,9 @@ def test_hybrid_forecast_reproducibility_and_integrity(api):
         for key in ("flood_severity", "recession_severity", "growth_per_decade"):
             assert step[key]["p10"] <= step[key]["p50"] <= step[key]["p90"]
     with factory() as db:
-        rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "uat-hybrid"))
+        rule = db.scalar(select(SimulationRule).where(
+            SimulationRule.name == "uat-hybrid", SimulationRule.version == 2
+        ))
         rule.agent_config = {**rule.agent_config, "model": {**rule.agent_config["model"], "sha256": "bad"}}
         db.commit()
     assert client.post("/api/simulation/run", json=payload).status_code == 503
@@ -456,6 +460,38 @@ def test_deterministic_rule_remains_selectable(api):
     response = client.post("/api/simulation/run", json=payload)
     assert response.status_code == 200
     assert response.json()["forecast"] is None
+
+
+def test_original_hybrid_rule_remains_selectable(api):
+    client, factory = api
+    with factory() as db:
+        rule_id = db.scalar(select(SimulationRule.id).where(
+            SimulationRule.name == "uat-hybrid", SimulationRule.version == 1
+        ))
+    response = client.post("/api/simulation/run", json={**city(), "rule_id": rule_id})
+    assert response.status_code == 200
+    assert response.json()["rule_version"] == 1
+    assert response.json()["forecast"]["model_id"] == "uat-synthetic-forecast-v1"
+
+
+def test_existing_installation_keeps_new_hybrid_rule_inactive(api):
+    client, factory = api
+    with factory() as db:
+        new_rule = db.scalar(select(SimulationRule).where(
+            SimulationRule.name == "uat-hybrid", SimulationRule.version == 2
+        ))
+        db.delete(new_rule)
+        db.commit()
+        seed_database(db)
+        seed_database(db)
+        new_rules = db.scalars(select(SimulationRule).where(
+            SimulationRule.name == "uat-hybrid", SimulationRule.version == 2
+        )).all()
+        assert len(new_rules) == 1
+        assert new_rules[0].active is False
+    response = client.post("/api/simulation/run", json=city())
+    assert response.status_code == 200
+    assert response.json()["rule_version"] == 1
 
 
 def test_synthetic_training_artifact_and_holdout():

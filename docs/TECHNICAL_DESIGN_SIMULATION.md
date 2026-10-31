@@ -2,15 +2,45 @@
 
 ## Technical Design: ML-Assisted, Multi-Agent Urban Simulation
 
-**Document version:** 1.0  
+**Document version:** 1.1<br>
 **Database target:** PostgreSQL 16+  
 **Core data model:** 4 requested tables  
-**Status:** Proposed architecture  
+**Status:** Current implementation summary followed by proposed architecture<br>
 **Product principle:** Build for People. Plan for Generations.
 
 ---
 
 ## 1. Executive summary
+
+### Implemented today
+
+The running application uses [`CitySimulation`](../backend/game_agents/simulation.py)
+and [`DefaultForecaster`](../backend/game_agents/forecast.py), not the
+multi-agent orchestration described later in this proposal. Its SQLAlchemy
+tables are in the default database schema; see
+[`database_schema.md`](database_schema.md). The SQL examples in this folder
+describe a **different proposed** `edp` schema and are not migrations.
+
+The default newly seeded hybrid rule is `uat-hybrid` v2, using the synthetic
+[`default_forecaster_v2.json`](../data/ml/default_forecaster_v2.json). It
+predicts flood severity, recession severity and demographic growth at each
+decade, then the deterministic kernel applies placements, impacts, events and
+scoring. `baseline` v1 and `uat-hybrid` v1 remain available. Rules select the
+highest active ID by default; v2 is seeded inactive in an existing database
+so adoption is intentional. Results record the rule ID/version, model ID/hash,
+inputs, timeline and summary, but do not snapshot all mutable input records.
+
+V2 trains on 1,200 synthetic scenarios and calibrates on 400 different
+scenarios. On 400 held-out v1-dataset rows its MAE is approximately
+0.2053 flood, 0.1951 recession, and 0.00007951 growth per decade, versus
+0.2075, 0.1972 and 0.00007995 for v1. This is a synthetic benchmark only,
+not evidence of accuracy for real cities. See
+[`FORECAST_TRAINING.md`](FORECAST_TRAINING.md) for the CSV contract, offline
+trainer, and limitations; the [sample CSV](forecast_training_sample.csv)
+contains invented data only. Real-data models are not supported for live
+deployment by the current API, which labels forecasts as synthetic.
+
+### Proposed direction
 
 Eudapolis should evolve from a fixed-rule city builder into a **hybrid urban-systems simulator**. Machine-learning models forecast external conditions and city dynamics; AI agents coordinate specialist analysis and propose interventions; a deterministic simulation kernel enforces game rules, physical constraints and scoring.
 
@@ -23,7 +53,10 @@ The four core tables are:
 
 **Important design decision:** `edp_simulation_rules` is a versioned *release manifest*. It stores configuration and references to deployed model versions. It does not store trained model binaries, and it should not be used to store individual simulation results.
 
-The four tables are a sound foundation for data and configuration. A production ML simulator should add a run ledger (`edp_simulation_runs`) and agent-step trace (`edp_simulation_run_steps`) in the next phase. Without those, it is difficult to reproduce, compare, debug or audit a simulation.
+The proposed four tables are a foundation for data and configuration. The
+implemented application already stores completed runs in its own
+`edp_simulation_runs` table; the proposed run ledger and agent-step trace would
+add stronger lineage and are not the implemented schema.
 
 ## 2. What the current game already simulates
 
@@ -42,7 +75,9 @@ The current Eudapolis mechanics provide a useful deterministic baseline. The ML 
 | Unrest | Year 70; low happiness can trigger a penalty. |
 | City objectives | Wellbeing, Wealth and Happiness should each reach at least 70; resilience is tracked over time. |
 
-These values should move out of hard-coded JavaScript and into a versioned ruleset. That lets the simulation engine tune a city model without requiring a frontend release.
+The implemented backend already reads many of these values from rule
+hyperparameters and referenced seed records. Remaining proposals below describe
+further versioning, feature engineering and governance, not existing behavior.
 
 ## 3. Design principles
 
@@ -152,7 +187,8 @@ Weather providers       Economic datasets       Demographic datasets
                 Simulation result + run/agent trace
 ```
 
-The first four tables store the simulator's input data and configuration. The run ledger and step trace shown at the bottom are recommended Phase 2 operational tables.
+This diagram is a proposed architecture, not the current runtime. The proposed
+run ledger and step trace differ from the implemented completed-run table.
 
 ## 5. Core data model
 
@@ -508,6 +544,8 @@ Do not begin with an autonomous LLM that controls the whole city. The more relia
 
 **Deliverables in this folder**
 
-- `TECHNICAL_DESIGN.md` — architecture, data model, ML/agent design and implementation roadmap.
-- `eudapolis_simulation_engine.sql` — PostgreSQL DDL for the four core tables plus synthetic sample data and read-query examples.
-- `edp_simulation_runs.optional.sql` — recommended Phase 2 run ledger and agent-step trace tables.
+- `TECHNICAL_DESIGN_SIMULATION.md` — current summary and proposed architecture.
+- `database_schema.md` — implemented SQLAlchemy schema.
+- `FORECAST_TRAINING.md` and `forecast_training_sample.csv` — CSV training contract and illustrative synthetic sample.
+- `eudapolis_simulation_engine.sql` — proposed PostgreSQL DDL and synthetic demo data, not a migration.
+- `edp_simulation_runs.optional.sql` — proposed run ledger and agent-step trace, not the implemented run schema.
