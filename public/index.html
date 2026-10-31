@@ -59,12 +59,19 @@
     </header>
 
     <section class="city-overview mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <div class="stat-card">
-        <div class="flex items-center justify-between"><span data-i18n="energy" class="energy-title-full text-xs font-bold text-slate-500">BUILDING
-            ENERGY</span><span data-i18n="energyShort" class="energy-title-mobile text-xs font-bold text-slate-500">Energy</span><i class="bi bi-lightning-charge-fill energy-icon text-lg" aria-hidden="true"></i></div>
-        <div class="mt-1 flex items-baseline gap-2"><strong id="en"
-            class="text-3xl font-black tracking-tight text-slate-900">6</strong><span
-            data-i18n="energyAvailable" class="text-xs text-slate-500">available to spend</span></div>
+      <div id="energy-card" class="stat-card energy-card" aria-labelledby="energy-card-title">
+        <div class="energy-card-heading">
+          <span class="energy-card-icon"><i class="bi bi-lightning-charge-fill energy-icon" aria-hidden="true"></i></span>
+          <div class="min-w-0">
+            <span id="energy-card-title" data-i18n="energy" class="energy-title-full">BUILDING ENERGY</span>
+            <span data-i18n="energyShort" class="energy-title-mobile">Energy</span>
+            <p data-i18n="energyCardHint" class="energy-card-hint">Earn from lessons · spend to build</p>
+          </div>
+        </div>
+        <div class="energy-card-balance">
+          <strong id="en" class="energy-value" aria-live="polite" aria-atomic="true">6</strong>
+          <span data-i18n="energyAvailable" class="energy-available">available to spend</span>
+        </div>
       </div>
       <div class="stat-card sm:col-span-1 xl:col-span-3">
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2"><span
@@ -264,13 +271,13 @@
             wellbeing, wealth, or happiness index shapes the city's resilience.</p>
           </div>
         </div>
-        <div class="simulation-actions">
+        <div class="simulation-actions" role="group" aria-label="Simulation actions" data-i18n-aria-label="simulationActions">
           <button type="button" class="secondary-btn icon-button" id="history-open" disabled><i class="bi bi-clock-history" aria-hidden="true"></i><span data-i18n="viewHistory">View history</span></button>
           <button type="button" class="secondary-btn icon-button" id="simulation-results-open" hidden><i class="bi bi-graph-up" aria-hidden="true"></i><span data-i18n="viewSimulationResults">View results</span></button>
           <button type="button" class="primary-btn shrink-0" id="fin"><i class="bi bi-play-fill" aria-hidden="true"></i><span data-i18n="runSimulation">Finish city · Run 100 years</span></button>
         </div>
       </div>
-      <p data-i18n="historyPrivacy" class="mt-3 text-xs text-slate-500">Completed runs are saved to this profile. Guest history is available while its session remains valid.</p>
+      <p data-i18n="historyPrivacy" class="simulation-privacy-note mt-3 text-xs text-slate-500">Completed runs are saved to this profile. Guest history is available while its session remains valid.</p>
       <p id="simulation-status" class="mt-2 text-sm text-slate-600" role="status" aria-live="polite"></p>
         </section>
       </aside>

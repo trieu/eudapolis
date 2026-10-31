@@ -1264,6 +1264,7 @@
       renderCityStats();
       refreshCityMetrics();
       $("#en").text(energy);
+      $("#energy-card").toggleClass("energy-card-low", energy < 2);
       const homes = countResidences();
       $("#gd").text(!Object.keys(done).length
         ? translate("stepStart")

@@ -139,6 +139,50 @@ class PanelIconTests(unittest.TestCase):
                        "is-hovered", "MIN_MAP_PITCH"):
             with self.subTest(marker=marker):
                 self.assertIn(marker, source)
+
+    def test_energy_card_has_accessible_balance_and_low_energy_feedback(self):
+        card = self.page.ids["energy-card"]
+        self.assertIn("energy-card", card.attrs.get("class", "").split())
+        self.assertEqual(card.attrs.get("aria-labelledby"), "energy-card-title")
+        energy_value = self.page.ids["en"]
+        self.assertEqual(energy_value.attrs.get("aria-live"), "polite")
+        icon = next(
+            element for element in descendants(card)
+            if "bi-lightning-charge-fill" in element.attrs.get("class", "").split()
+        )
+        self.assertEqual(icon.attrs.get("aria-hidden"), "true")
+        source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
+        styles = (Path(__file__).resolve().parents[1] / "public/app.css").read_text()
+        self.assertIn('toggleClass("energy-card-low", energy < 2)', source)
+        self.assertIn(".energy-card.energy-card-low", styles)
+        for path in (Path(__file__).resolve().parents[1] / "data/locales").glob("*.json"):
+            with self.subTest(locale=path.name):
+                self.assertTrue(json.loads(path.read_text())["ui"]["energyCardHint"])
+
+    def test_simulation_actions_are_centered_grouped_and_responsive(self):
+        controls = next(
+            element for element in descendants(self.page.ids["simulation-section"])
+            if "simulation-actions" in element.attrs.get("class", "").split()
+        )
+        self.assertEqual(controls.attrs.get("role"), "group")
+        self.assertEqual(controls.attrs.get("data-i18n-aria-label"), "simulationActions")
+        button_ids = {"history-open", "simulation-results-open", "fin"}
+        buttons = [
+            element for element in descendants(controls)
+            if element.tag == "button"
+        ]
+        self.assertEqual({button.attrs.get("id") for button in buttons}, button_ids)
+        self.assertTrue(all(any(
+            child.tag == "span" and child.attrs.get("data-i18n")
+            for child in descendants(button)
+        ) for button in buttons))
+        css = (Path(__file__).resolve().parents[1] / "public/app.css").read_text()
+        self.assertIn("justify-content: center;", css[css.index(".simulation-actions {"):css.index(".simulation-summary {")])
+        self.assertIn(".simulation-actions #fin { flex: 1 1 100%; }", css)
+        for path in (Path(__file__).resolve().parents[1] / "data/locales").glob("*.json"):
+            with self.subTest(locale=path.name):
+                self.assertTrue(json.loads(path.read_text())["ui"]["simulationActions"])
+
     def test_map_help_explains_hover_building_icons_in_each_language(self):
         for path in (Path(__file__).resolve().parents[1] / "data/locales").glob("*.json"):
             with self.subTest(locale=path.name):
