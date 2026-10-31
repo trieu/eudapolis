@@ -9,7 +9,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
 import backend.main as main
-from backend.database import engine, get_db
+from backend.utils.database import engine, get_db
 
 
 @pytest.mark.skipif(os.getenv("EUDAPOLIS_TEST_POSTGRES") != "1", reason="requires local PostgreSQL 18")

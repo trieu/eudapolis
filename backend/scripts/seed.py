@@ -1,3 +1,5 @@
+"""Seed simulation inputs and localized building data."""
+
 import hashlib
 import json
 from pathlib import Path
@@ -5,16 +7,18 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.catalog import impact_scores, load_catalog
+from backend.utils.catalog import impact_scores, load_catalog
 from backend.models.building import Building
 from backend.models.demographics_data import DemographicsData
 from backend.models.economics_data import EconomicsData
 from backend.models.simulation_rule import SimulationRule
 from backend.models.weather_data import WeatherData
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
+
 
 def seed_database(db: Session):
+    """Create baseline simulation rules and building records."""
     weather = db.scalar(select(WeatherData).where(WeatherData.name == "baseline"))
     if weather is None:
         weather = WeatherData(name="baseline", flood_severity=35, metadata_json={"source": "game baseline"})

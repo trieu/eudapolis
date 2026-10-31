@@ -1,3 +1,5 @@
+"""City simulation inputs, validation, and forecasting."""
+
 import math
 from collections import Counter
 
@@ -6,7 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.forecast import UATForecaster
+from backend.game_agents.forecast import UATForecaster
 from backend.models.building import Building
 from backend.models.demographics_data import DemographicsData
 from backend.models.economics_data import EconomicsData
@@ -19,23 +21,31 @@ CONTENT_UNAVAILABLE_DETAIL = "Game content is not available for this language"
 
 
 class Placement(BaseModel):
+    """A building placement on the city grid."""
+
     x: int = Field(ge=0, lt=12)
     y: int = Field(ge=0, lt=9)
     type: str = Field(min_length=1, max_length=80)
 
 
 class CityInput(BaseModel):
+    """Validated input for a city simulation."""
+
     placements: list[Placement] = Field(max_length=108)
     mastery: dict[str, int] = Field(default_factory=dict)
     rule_id: int | None = None
 
 
 def rounded(value):
+    """Round a simulation value using half-up behavior."""
     return math.floor(value + 0.5)
 
 
 class CitySimulation:
+    """Run deterministic or hybrid city simulations."""
+
     def __init__(self, db: Session, city: CityInput):
+        """Load and validate simulation inputs for a city."""
         query = select(SimulationRule)
         if city.rule_id is None:
             query = query.where(SimulationRule.active.is_(True)).order_by(SimulationRule.id.desc())
@@ -91,6 +101,7 @@ class CitySimulation:
                     raise HTTPException(422, f"Building is locked: {item.type}")
 
     def mastery(self, building):
+        """Return the lesson-based mastery multiplier for a building."""
         unlock = self.buildings[building].metadata_json["unlockLesson"]
         if unlock < 0:
             return 1
@@ -100,17 +111,22 @@ class CitySimulation:
         return 0.5 + self.city.mastery.get(lesson_key, 0) / 6
 
     def impact(self, building, metric):
+        """Return a building's configured impact for one metric."""
         return self.buildings[building].impact_scores[metric]
 
     def residents_multiplier(self, building):
+        """Return the population multiplier for a building."""
         return self.buildings[building].metadata_json.get("residentMultiplier", 1 if building == "home" else 0)
 
     def metrics(self, growth: float = 1):
+        """Calculate city population and wellbeing metrics."""
         housing_units = sum(count * self.residents_multiplier(key) for key, count in self.counts.items())
         pop = rounded(self.demographics.people_per_home * housing_units * growth)
         if not pop:
             return {"pop": 0, "wb": 0, "we": 0, "ha": 0}
+
         def coverage(kind, capacity=None):
+            """Calculate service coverage for one building category."""
             if not self.counts[kind]:
                 return 0
             capacity = capacity if capacity is not None else self.buildings[kind].metadata_json["capacity"]
@@ -161,6 +177,7 @@ class CitySimulation:
         return {"pop": pop, "wb": clamp(values["wellbeing"]), "we": clamp(values["wealth"]), "ha": clamp(values["happiness"])}
 
     def timeline(self):
+        """Simulate each decade and record shocks and resilience."""
         if not any(self.residents_multiplier(key) > 0 for key in self.counts):
             raise HTTPException(422, "A residential building is required to run the simulation")
         result, resilience, collapse, growth_factor = [], 100, 0, 1
@@ -217,6 +234,7 @@ class CitySimulation:
         return result
 
     def summary(self, timeline):
+        """Summarize the final simulation outcome and score."""
         last = timeline[-1]
         mastery = list(self.city.mastery.values())
         average = sum(mastery) / (6 * len(mastery)) if mastery else 0

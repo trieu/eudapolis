@@ -43,7 +43,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from backend.models.base import Base
 from backend.models.lesson import Lesson
-from backend.seed import seed_database
+from backend.scripts.seed import seed_database
 
 
 # ============================================================
@@ -1481,7 +1481,7 @@ def main() -> None:
             Base.metadata.create_all(engine)
             with session_factory() as session:
                 seed_database(session)
-                from backend.accounts import seed_dev_account
+                from backend.utils.accounts import seed_dev_account
 
                 seed_dev_account(session, engine.url)
 

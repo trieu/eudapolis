@@ -4,6 +4,10 @@ Eudapolis is an educational city-planning game. Players complete lessons,
 place buildings, and test a city against a century of growth and shocks.
 Wellbeing, Wealth and Happiness are calculated by the server.
 
+The FastAPI application is assembled in `backend/main.py`; endpoint handlers
+are grouped under `backend/api_routers/` by content, simulation, game state,
+authentication, and frontend serving.
+
 ## Local development
 
 Requirements: Python 3.10 or later with `venv`, a running Docker engine, and
@@ -21,7 +25,7 @@ First-time setup:
 ```sh
 cp .env.example .env
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
 Review `.env`, then start both services:
@@ -35,11 +39,16 @@ with Compose, waits for its health check, and runs Uvicorn in the foreground
 with backend auto-reload. With the example `.env`, open
 <http://127.0.0.1:8686> and <http://127.0.0.1:8686/docs>. `PORT` changes the
 API port. Ctrl+C stops the
-API; PostgreSQL keeps running. Stop the database separately when finished:
+API; PostgreSQL and Redis keep running. Stop the services separately when finished:
 
 ```sh
-docker compose stop postgres
+docker compose stop postgres redis
 ```
+
+Development startup starts PostgreSQL and Redis, marks the frontend as
+development-only, and adds the
+current `app.js` modification time to its script URL, so reloading the page
+does not reuse a stale browser module.
 
 The script does not install dependencies, create `.env`, or delete database
 data. It loads `.env` through Compose and Uvicorn's dotenv parser, rather than
@@ -296,7 +305,7 @@ and ten decades; values outside the training range are extrapolations.
 The reproducible dataset and JSON model are in `data/ml/`. To rebuild them:
 
 ```sh
-python -m backend.train_uat_model
+python -m backend.game_agents.train_uat_model
 ```
 
 The fixed-seed generator creates 160 synthetic scenarios. Training uses
@@ -357,10 +366,12 @@ merged Google profile are revoked. Other account types already linked to a
 different identity are rejected. Logging into a separate existing account
 does not merge the current guest's history.
 
-Authentication attempts are limited per client address in each API process
-(20 requests per five minutes). This is a local-development safeguard only:
-it is not shared across workers or hosts and does not trust forwarded IP
-headers. Production requires a distributed, proxy-aware rate limiter, proper
+Authentication attempts are limited per client address to 20 requests per
+five minutes. When `REDIS_URL` is configured, the limit uses an atomic Redis
+counter shared across workers and hosts; if Redis is unavailable, auth
+requests fail with `503` rather than silently bypassing the limit. Without
+`REDIS_URL`, standalone and test runs use a process-local limiter. The
+limiter does not trust forwarded IP headers. Production still requires proper
 email verification and recovery, abuse controls, TLS and a reviewed account
 security design. Scores currently depend on client-submitted mastery and are
 not suitable for a trusted competitive leaderboard.

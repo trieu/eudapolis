@@ -21,15 +21,15 @@ if [[ ! -f .env ]]; then
 fi
 if [[ ! -x .venv/bin/python ]]; then
   echo "Missing .venv. Create it and install dependencies with:" >&2
-  echo "  python3 -m venv .venv && .venv/bin/pip install -r requirements.txt" >&2
+  echo "  python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt" >&2
   exit 1
 fi
 if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then
   echo "Docker and the Docker Compose plugin are required." >&2
   exit 1
 fi
-if ! .venv/bin/python -c 'import dotenv, uvicorn, fastapi, sqlalchemy, psycopg, google.auth.transport.requests, argon2, email_validator' 2>/dev/null; then
-  echo "Python dependencies are missing. Run: .venv/bin/pip install -r requirements.txt" >&2
+if ! .venv/bin/python -c 'import dotenv, uvicorn, fastapi, sqlalchemy, psycopg, redis, google.auth.transport.requests, argon2, email_validator' 2>/dev/null; then
+  echo "Python dependencies are missing. Run: .venv/bin/python -m pip install -r requirements.txt" >&2
   exit 1
 fi
 
@@ -59,13 +59,14 @@ print(host)
 '
 )"
 
-docker compose up -d --wait postgres
+docker compose up -d --wait postgres redis
 if [[ $RESET == true ]]; then
   database="$(docker compose exec -T postgres printenv POSTGRES_DB)"
   user="$(docker compose exec -T postgres printenv POSTGRES_USER)"
-  .venv/bin/python -m backend.reset_dev_database --database "$database" --user "$user"
+  .venv/bin/python -m backend.scripts.reset_dev_database --database "$database" --user "$user"
 fi
 echo "PostgreSQL is healthy. Starting the API at http://${HOST}:${PORT}"
 echo "Press Ctrl+C to stop the API; PostgreSQL remains running."
-exec .venv/bin/python -m uvicorn backend.main:app \
-  --env-file .env --host "$HOST" --port "$PORT" --reload --reload-dir backend
+EUDAPOLIS_DEV=1 exec .venv/bin/python -m uvicorn backend.main:app \
+  --env-file .env \
+  --host "$HOST" --port "$PORT" --reload --reload-dir backend

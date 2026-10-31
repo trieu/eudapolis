@@ -1,3 +1,5 @@
+"""Database engine and request-scoped session helpers."""
+
 import os
 
 from sqlalchemy import create_engine
@@ -12,5 +14,6 @@ SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 
 def get_db():
+    """Yield a database session and close it after the request."""
     with SessionLocal() as db:
         yield db

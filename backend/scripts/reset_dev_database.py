@@ -8,6 +8,7 @@ from sqlalchemy.engine import make_url
 
 
 def reset_database(database_url, expected_database, expected_user):
+    """Recreate the explicitly approved local PostgreSQL database."""
     url = make_url(database_url)
     if (url.drivername != "postgresql+psycopg" or url.host not in ("localhost", "127.0.0.1")
             or url.port != 5601 or url.query or not url.database or url.database in ("postgres", "template0", "template1")
@@ -24,12 +25,13 @@ def reset_database(database_url, expected_database, expected_user):
 
 
 def main():
+    """Parse reset arguments and rebuild the local database schema."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", required=True)
     parser.add_argument("--user", required=True)
     args = parser.parse_args()
     load_dotenv(".env", override=False)
-    from backend.database import DATABASE_URL, engine
+    from backend.utils.database import DATABASE_URL, engine
     from backend.models.base import Base
 
     print(f"Recreating development database {args.database!r} on 127.0.0.1:5601.", flush=True)

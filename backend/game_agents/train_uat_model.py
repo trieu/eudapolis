@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import LinearRegression
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data" / "ml"
 DATASET = DATA_DIR / "synthetic_forecasts_v1.csv"
 MODEL = DATA_DIR / "uat_forecaster_v1.json"
@@ -19,10 +19,12 @@ TARGETS = ["flood_severity", "recession_severity", "growth_per_decade"]
 
 
 def features(flood, recession, growth, decade):
+    """Build the forecast model feature vector."""
     return [flood, recession, growth, decade, flood * decade, recession * decade]
 
 
 def generate_dataset():
+    """Generate deterministic synthetic forecast training data."""
     randomizer = random.Random(20261030)
     with DATASET.open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file, lineterminator="\n")
@@ -42,6 +44,7 @@ def generate_dataset():
 
 
 def train():
+    """Train and validate the synthetic UAT forecast model."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     generate_dataset()
     with DATASET.open(newline="", encoding="utf-8") as file:
@@ -50,6 +53,7 @@ def train():
     test_rows = [r for r in rows if int(r["scenario_id"]) >= 120 and int(r["decade"]) >= 8]
 
     def arrays(data):
+        """Convert dataset rows into model matrices."""
         x = [features(float(r["flood_severity"]), float(r["recession_severity"]),
                       float(r["growth_per_decade"]), int(r["decade"])) for r in data]
         y = [[float(r["forecast_flood"]), float(r["forecast_recession"]), float(r["forecast_growth"])] for r in data]

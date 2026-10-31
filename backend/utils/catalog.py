@@ -2,23 +2,37 @@
 
 import json
 from pathlib import Path
+from typing import Any, Iterator, Mapping
 
-CATALOG = Path(__file__).resolve().parent.parent / "data" / "seed" / "catalog.json"
+
+CATALOG = Path(__file__).resolve().parents[2] / "data" / "seed" / "catalog.json"
 DIFFICULTIES = ("easy", "medium", "hard")
 SCENARIOS_PER_TOPIC = 30
+QUESTIONS_PER_LESSON = 2
+METRICS = ("wellbeing", "wealth", "happiness")
 
 
-def load_catalog():
+def load_catalog() -> dict[str, Any]:
+    """Load the curated catalog from disk."""
     return json.loads(CATALOG.read_text(encoding="utf-8"))
 
 
-def impact_scores(values):
-    return dict(zip(("wellbeing", "wealth", "happiness"), values))
+def impact_scores(values: list[int | float]) -> dict[str, int | float]:
+    """Map catalog impact values to named simulation metrics."""
+    return dict(zip(METRICS, values))
 
 
-def make_question(topic_id, topic, language, difficulty, number, question_index):
+def _build_question_content(
+    topic: str,
+    language: str,
+    difficulty: str,
+    number: int,
+    question_index: int,
+) -> tuple[int, str, str]:
+    """Calculate one answer and its localized prompt and explanation."""
     units = 2 + (number + question_index) % 8
     capacity = 5 + number + question_index
+
     if difficulty == "easy":
         answer = units * capacity
         if language == "en":
@@ -60,8 +74,18 @@ def make_question(topic_id, topic, language, difficulty, number, question_index)
                       f"mỗi điểm mới phục vụ {capacity} người. Cần ít nhất bao nhiêu điểm mới?")
             explanation = (f"Năng lực sau nâng cấp là {upgraded}; còn thiếu {gap}. "
                            f"Chia {gap} cho {capacity} và làm tròn lên thành {answer}.")
+
+    return answer, prompt, explanation
+
+
+def make_question(topic_id: str, topic: str, language: str, difficulty: str,
+                  number: int, question_index: int) -> dict[str, Any]:
+    """Build one deterministic, localized multiple-choice question."""
+    answer, prompt, explanation = _build_question_content(
+        topic, language, difficulty, number, question_index
+    )
     values = [answer, answer + 1, answer + 2]
-    shift = (number + question_index) % 3
+    shift = (number + question_index) % len(values)
     values = values[shift:] + values[:shift]
     return {
         "id": f"{topic_id}-{difficulty}-{number + 1:03d}-{question_index + 1}",
@@ -73,35 +97,45 @@ def make_question(topic_id, topic, language, difficulty, number, question_index)
     }
 
 
-def make_lesson(topic, language, difficulty, number, sort_order):
-    name = topic[language]
+def _lesson_facts(language: str) -> list[str]:
+    """Return the localized facts shared by a lesson's questions."""
     if language == "en":
-        title = f"{name}: scenario {number + 1}"
-        facts = [
+        return [
             "A service point is an illustrative planning unit, not a real-world capacity estimate.",
             "Total capacity equals the number of service points multiplied by the capacity of each point.",
             "Subtract capacity from demand to find a gap. Round up when a partial new point is not possible.",
         ]
-    else:
-        title = f"{name}: tình huống {number + 1}"
-        facts = [
-            "Điểm dịch vụ là đơn vị lập kế hoạch minh họa, không phải ước tính năng lực thực tế.",
-            "Tổng năng lực bằng số điểm dịch vụ nhân với năng lực của mỗi điểm.",
-            "Lấy nhu cầu trừ năng lực để tìm phần thiếu. Làm tròn lên khi không thể xây một phần điểm mới.",
-        ]
+    return [
+        "Điểm dịch vụ là đơn vị lập kế hoạch minh họa, không phải ước tính năng lực thực tế.",
+        "Tổng năng lực bằng số điểm dịch vụ nhân với năng lực của mỗi điểm.",
+        "Lấy nhu cầu trừ năng lực để tìm phần thiếu. Làm tròn lên khi không thể xây một phần điểm mới.",
+    ]
+
+
+def make_lesson(topic: Mapping[str, Any], language: str, difficulty: str,
+                number: int, sort_order: int) -> dict[str, Any]:
+    """Build one localized lesson and its deterministic questions."""
+    name = topic[language]
     return {
         "id": f"{topic['id']}-{difficulty}-{number + 1:03d}",
-        "title": title, "subject": name, "difficulty": difficulty,
-        "facts": facts,
-        "questions": [make_question(topic["id"], name, language, difficulty, number, index) for index in range(2)],
-        "sort_order": sort_order, "impact_scores": impact_scores(topic["impacts"]),
+        "title": f"{name}: {'scenario' if language == 'en' else 'tình huống'} {number + 1}",
+        "subject": name,
+        "difficulty": difficulty,
+        "facts": _lesson_facts(language),
+        "questions": [
+            make_question(topic["id"], name, language, difficulty, number, question_index)
+            for question_index in range(QUESTIONS_PER_LESSON)
+        ],
+        "sort_order": sort_order,
+        "impact_scores": impact_scores(topic["impacts"]),
     }
 
 
-def generate_lessons(catalog, language):
-    order = 0
+def generate_lessons(catalog: Mapping[str, Any], language: str) -> Iterator[dict[str, Any]]:
+    """Yield every difficulty/topic lesson in stable catalog order."""
+    sort_order = 0
     for difficulty in DIFFICULTIES:
         for number in range(SCENARIOS_PER_TOPIC):
             for topic in catalog["topics"]:
-                yield make_lesson(topic, language, difficulty, number, order)
-                order += 1
+                yield make_lesson(topic, language, difficulty, number, sort_order)
+                sort_order += 1

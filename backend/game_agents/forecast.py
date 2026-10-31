@@ -1,3 +1,5 @@
+"""Validated UAT forecasting agent."""
+
 import hashlib
 import json
 import math
@@ -5,7 +7,7 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
-MODEL_DIR = Path(__file__).resolve().parent.parent / "data" / "ml"
+MODEL_DIR = Path(__file__).resolve().parents[2] / "data" / "ml"
 FEATURES = ["flood_severity", "recession_severity", "growth_per_decade", "decade",
             "flood_x_decade", "recession_x_decade"]
 TARGETS = ["flood_severity", "recession_severity", "growth_per_decade"]
@@ -13,7 +15,10 @@ BOUNDS = [(0.0, 100.0), (0.0, 100.0), (-0.1, 0.2)]
 
 
 class UATForecaster:
+    """Load and execute a checked forecast model artifact."""
+
     def __init__(self, config):
+        """Validate the configured model and load its artifact."""
         if not isinstance(config, dict):
             raise HTTPException(503, "Invalid forecast model configuration")
         filename = config.get("model_file")
@@ -47,6 +52,7 @@ class UATForecaster:
         self.sha256 = config["sha256"]
 
     def predict(self, flood, recession, growth, decade):
+        """Return bounded forecast quantiles for one decade."""
         inputs = [flood, recession, growth, decade, flood * decade, recession * decade]
         if not all(math.isfinite(value) for value in inputs):
             raise HTTPException(422, "Forecast inputs must be finite")

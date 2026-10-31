@@ -2160,6 +2160,7 @@
             ?? languages.find(language => language.code === browserLanguage)
             ?? languages.find(language => language.code === "en");
           await loadLanguage(preferredLanguage.code);
+          this.$languageSelect.prop("disabled", false);
           await loadGameProgress();
           progressReady = false;
           this.$languageSelect.prop("disabled", false);
@@ -2167,7 +2168,7 @@
           setStatusMessage(translate("chooseBuilding"));
         } catch (error) {
           console.error("Game content initialization failed:", error);
-          this.$languageSelect.prop("disabled", true);
+          this.$languageSelect.prop("disabled", !currentLocale());
           progressStatus("progressRestoreFailed", { error: error.message });
           getElementById("msg").textContent = currentLocale()
             ? translate("contentLoadFailed", { error: error.message })

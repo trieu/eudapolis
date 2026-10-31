@@ -7,14 +7,18 @@ import subprocess
 
 import pytest
 from fastapi.testclient import TestClient
+from fastapi import HTTPException
+from starlette.requests import Request
 from sqlalchemy import create_engine, event, select
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from backend.database import get_db
-from backend.catalog import DIFFICULTIES, SCENARIOS_PER_TOPIC, generate_lessons, load_catalog
-from backend.accounts import seed_dev_account, verify_password
+from backend.utils.database import get_db
+from backend.api_routers import auth as auth_router
+from backend.utils import redis_utils
+from backend.utils.catalog import DIFFICULTIES, SCENARIOS_PER_TOPIC, generate_lessons, load_catalog
+from backend.utils.accounts import seed_dev_account, verify_password
 from backend.main import app
 from backend import main as app_module
 from backend.models.base import Base
@@ -26,9 +30,9 @@ from backend.models.simulation_rule import SimulationRule
 from backend.models.simulation_run import SimulationRun
 from backend.models.user_profile import UserProfile
 from backend.models.weather_data import WeatherData
-from backend.reset_dev_database import reset_database
-from backend.seed import seed_database
-from backend.simulation import CityInput, CitySimulation
+from backend.scripts.reset_dev_database import reset_database
+from backend.scripts.seed import seed_database
+from backend.game_agents.simulation import CityInput, CitySimulation
 
 
 def seed_test_lessons(db):
@@ -149,6 +153,17 @@ def test_seed_content_and_languages(api):
     with factory() as db:
         assert len(db.scalars(select(Building)).all()) == 102
         assert len(db.scalars(select(Lesson)).all()) == 2160
+
+
+def test_dev_frontend_adds_app_cache_version(api, monkeypatch):
+    client, _factory = api
+    monkeypatch.setattr("backend.api_routers.frontend.DEV_MODE", True)
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert response.text.count('src="app.js?v=') == 1
 
 
 def test_incomplete_published_lessons_remain_playable(api):
@@ -883,6 +898,56 @@ def test_login_rate_limit_and_invalid_csrf(api):
     for _ in range(19):
         assert account_post(client, "/api/auth/login", email="a@example.com", password="wrong").status_code == 401
     assert account_post(client, "/api/auth/login", email="a@example.com", password="wrong").status_code == 429
+
+
+def test_throttle_auth_uses_redis_counter(monkeypatch):
+    class FakeRedis:
+        def __init__(self):
+            self.calls = []
+
+        def eval(self, *args):
+            self.calls.append(args)
+            return 1
+
+    redis = FakeRedis()
+    monkeypatch.setattr(redis_utils, "redis_client", redis)
+
+    auth_router.throttle_auth(Request({"type": "http", "client": ("192.0.2.10", 1234)}))
+
+    assert len(redis.calls) == 1
+    script, key_count, key, window = redis.calls[0]
+    assert script == redis_utils.AUTH_RATE_SCRIPT
+    assert key_count == 1
+    assert key.startswith("eudapolis:auth-rate:")
+    assert window == redis_utils.AUTH_RATE_WINDOW_SECONDS
+
+
+def test_throttle_auth_rejects_when_redis_limit_is_exceeded(monkeypatch):
+    class FakeRedis:
+        def eval(self, *_args):
+            return redis_utils.AUTH_RATE_LIMIT + 1
+
+    monkeypatch.setattr(redis_utils, "redis_client", FakeRedis())
+
+    with pytest.raises(HTTPException) as error:
+        auth_router.throttle_auth(Request({"type": "http", "client": ("192.0.2.11", 1234)}))
+
+    assert error.value.status_code == 429
+    assert error.value.headers["Retry-After"] == str(redis_utils.AUTH_RATE_WINDOW_SECONDS)
+
+
+def test_throttle_auth_fails_closed_when_redis_is_unavailable(monkeypatch):
+    class FailingRedis:
+        def eval(self, *_args):
+            raise auth_router.RedisError("Redis unavailable")
+
+    monkeypatch.setattr(redis_utils, "redis_client", FailingRedis())
+
+    with pytest.raises(HTTPException) as error:
+        auth_router.throttle_auth(Request({"type": "http", "client": ("192.0.2.12", 1234)}))
+
+    assert error.value.status_code == 503
+    assert str(error.value.detail) == "Authentication rate limiting is unavailable"
 
 
 def test_optional_dev_account_is_created_once_and_never_resets_password(api, monkeypatch):
