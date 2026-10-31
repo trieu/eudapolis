@@ -141,3 +141,20 @@ async def frontend_index(request: Request):
         "content-type": "text/html; charset=utf-8",
         "last-modified": formatdate(max(asset.stat.st_mtime, script_stat.st_mtime), usegmt=True),
     }, request.scope, max(asset.stat.st_mtime_ns, script_stat.st_mtime_ns))
+
+
+@router.get("/admin", response_class=HTMLResponse, include_in_schema=False)
+async def admin_page(request: Request):
+    """Serve the administration workspace shell."""
+    admin_path = PUBLIC / "admin.html"
+    if static_files.cache_enabled:
+        return await static_files.get_response("admin.html", request.scope)
+    if not DEV_MODE:
+        return FileResponse(admin_path)
+    admin = await anyio.to_thread.run_sync(admin_path.read_text, "utf-8")
+    admin_version = (await anyio.to_thread.run_sync((PUBLIC / "admin.js").stat)).st_mtime_ns
+    admin = admin.replace('src="admin.js"', f'src="admin.js?v={admin_version}"')
+    response = HTMLResponse(admin, headers={"Cache-Control": "no-store"})
+    if request.method == "HEAD":
+        response.body = b""
+    return response

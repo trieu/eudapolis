@@ -11,13 +11,12 @@
     <meta name="author" content="Trieu Nguyen at trieu@leocdp.com">
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="app.css">
+
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/4.0.0/jquery.min.js"
         integrity="sha512-8LENNbXmzI/Gbj+OwXmqR6V4QaUAw0/porPzy1+dQoJqC0JPHedWoe0DDOTL2uHA5XXJyIsPtiMHH86pVlay6A=="
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script type="importmap">
     {
       "imports": {
@@ -46,7 +45,7 @@
                 <button class="sidebar-link" data-page-link="overview" aria-current="page"><i class="bi bi-grid-1x2-fill"></i><span>Overview</span></button>
                 <button class="sidebar-link" data-page-link="lessons"><i class="bi bi-journal-richtext"></i><span>Lessons</span><span id="sidebarLessonCount" class="ml-auto rounded-md bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400">—</span></button>
                 <button class="sidebar-link" data-page-link="buildings"><i class="bi bi-buildings"></i><span>Buildings</span><span id="sidebarBuildingCount" class="ml-auto rounded-md bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400">—</span></button>
-                <button class="sidebar-link" data-page-link="players"><i class="bi bi-people"></i><span>Players</span><span id="sidebarPlayerCount" class="ml-auto rounded-md bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400">—</span></button>
+                <button class="sidebar-link" data-page-link="players" data-required-role="manager"><i class="bi bi-people"></i><span>Players</span><span id="sidebarPlayerCount" class="ml-auto rounded-md bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400">—</span></button>
             </nav>
 
             <div class="mt-8 px-3 pb-2 text-[10px] font-bold uppercase tracking-[.18em] text-slate-600">System</div>
@@ -68,7 +67,7 @@
                         <p id="adminUserName" class="truncate text-xs font-semibold text-slate-200">Administrator</p>
                         <p id="adminUserEmail" class="truncate text-[10px] text-slate-500">Admin account</p>
                     </div>
-                    <button type="button" class="rounded-lg p-2 text-slate-500 hover:bg-slate-800 hover:text-white" aria-label="Account options" title="Account options"><i class="bi bi-three-dots-vertical"></i></button>
+                    <button id="adminAccountOptionsButton" type="button" class="rounded-lg p-2 text-slate-500 hover:bg-slate-800 hover:text-white" data-open-modal="adminProfileModal" aria-label="Open account profile" title="Open account profile"><i class="bi bi-three-dots-vertical" aria-hidden="true"></i></button>
                 </div>
             </div>
         </aside>
@@ -82,10 +81,12 @@
                         <div class="flex items-center gap-2 text-xs text-slate-400"><span>Admin</span><i class="bi bi-chevron-right text-[9px]"></i><span id="breadcrumbCurrent" class="font-semibold text-slate-700">Overview</span></div>
                         <p id="headerContext" class="mt-0.5 hidden text-[11px] text-slate-400 sm:block">Eudapolis game operations</p>
                     </div>
-                    <div class="relative hidden w-full max-w-[340px] sm:block">
-                        <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400"></i>
-                        <input id="globalSearch" type="search" class="field h-10 min-h-10 pl-9 pr-16 text-xs" placeholder="Search current table…" aria-label="Search current table">
-                        <kbd class="absolute right-3 top-1/2 -translate-y-1/2 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] text-slate-400">⌘ K</kbd>
+                    <div class="admin-search-shell hidden w-full max-w-[390px] sm:block">
+                        <i class="bi bi-search admin-search-icon" aria-hidden="true"></i>
+                        <label class="sr-only" for="globalSearch">Search current table</label>
+                        <input id="globalSearch" type="search" class="admin-search-input" placeholder="Search current table…" autocomplete="off">
+                        <button id="globalSearchClear" type="button" class="admin-search-clear" aria-label="Clear search" title="Clear search" hidden><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                        <kbd class="admin-search-shortcut"><span>Ctrl</span><span>K</span></kbd>
                     </div>
                     <span class="mx-1 hidden h-7 w-px bg-slate-200 sm:block"></span>
                     <div class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5">
@@ -101,11 +102,11 @@
                     <div class="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                         <div>
                             <p class="mb-2 text-xs font-bold uppercase tracking-[.16em] text-indigo-600">Control center</p>
-                            <h1 class="text-2xl font-bold tracking-tight text-slate-950 sm:text-[28px]">Game overview</h1>
+                            <h1 class="text-2xl font-bold tracking-tight text-slate-950 sm:text-[28px]"><i class="bi bi-speedometer2 mr-2 text-indigo-600" aria-hidden="true"></i>Game overview</h1>
                             <p class="mt-1.5 max-w-2xl text-sm text-slate-500">A clear view of the people and content that make up your Eudapolis world.</p>
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" class="btn-secondary" data-page-link="players"><i class="bi bi-person-lines-fill"></i> View players</button>
+                            <button type="button" class="btn-secondary" data-page-link="players" data-required-role="manager"><i class="bi bi-person-lines-fill" aria-hidden="true"></i> View players</button>
                             <button type="button" class="btn-primary" data-page-link="lessons"><i class="bi bi-journal-plus"></i> Manage lessons</button>
                         </div>
                     </div>
@@ -128,6 +129,42 @@
                             <p id="overviewBuildingCount" class="mt-4 text-3xl font-bold tracking-tight text-slate-900">—</p><p class="mt-1 text-[11px] text-slate-400">Catalog entries across languages</p>
                         </article>
                     </div>
+
+                    <section class="mt-6" aria-labelledby="gameInsightsTitle">
+                        <div class="mb-3 flex items-end justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-[.16em] text-indigo-600">Game insights</p><h2 id="gameInsightsTitle" class="mt-1 text-lg font-bold text-slate-950">Operational reports</h2><p id="insightsUpdatedAt" class="mt-1 text-[11px] text-slate-400">Waiting for report data.</p></div><button id="insightsRefresh" type="button" class="btn-secondary min-h-9 px-3 py-1.5 text-xs"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Refresh reports</button></div>
+                        <div class="grid grid-cols-1 gap-5 xl:grid-cols-3">
+                            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/40">
+                                <div class="flex items-start justify-between"><div><h3 class="text-sm font-bold text-slate-900">Lesson report</h3><p class="mt-1 text-xs text-slate-400">Publication coverage across every language variant.</p></div><span class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><i class="bi bi-journal-check" aria-hidden="true"></i></span></div>
+                                <div class="mt-4 flex items-end justify-between"><div><p class="profile-detail-label">Published coverage</p><p id="insightLessonPublishedRate" class="mt-1 text-2xl font-bold text-slate-950">—</p></div><div class="text-right"><p class="profile-detail-label">Lesson records</p><p id="insightLessonTotal" class="mt-1 text-lg font-bold text-slate-700">—</p></div></div>
+                                <div id="insightLessonStatus" class="mt-4 space-y-3 text-xs"><p class="text-slate-400">Loading status breakdown…</p></div>
+                                <div class="mt-5 border-t border-slate-100 pt-4"><h4 class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Language coverage</h4><p id="insightLessonCoverageNote" class="mt-1 text-[11px] text-slate-500">—</p><div id="insightLessonLanguages" class="mt-3 space-y-3"><p class="text-xs text-slate-400">Loading languages…</p></div></div>
+                                <div class="mt-5 border-t border-slate-100 pt-4"><h4 class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Difficulty mix</h4><p class="mt-1 text-[11px] text-slate-500">Includes all lesson statuses.</p><div id="insightLessonDifficulties" class="mt-3 space-y-2"><p class="text-xs text-slate-400">Loading difficulty mix…</p></div></div>
+                            </article>
+                            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/40">
+                                <div class="flex items-start justify-between"><div><h3 class="text-sm font-bold text-slate-900">Building report</h3><p class="mt-1 text-xs text-slate-400">Catalog breadth by language and category.</p></div><span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><i class="bi bi-buildings-fill" aria-hidden="true"></i></span></div>
+                                <div class="mt-4 flex items-end justify-between"><div><p class="profile-detail-label">Catalog records</p><p id="insightBuildingTotal" class="mt-1 text-2xl font-bold text-slate-950">—</p></div><div class="text-right"><p class="profile-detail-label">Categories</p><p id="insightBuildingCategoryCount" class="mt-1 text-lg font-bold text-slate-700">—</p></div></div>
+                                <div class="mt-5 border-t border-slate-100 pt-4"><h4 class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Language distribution</h4><div id="insightBuildingLanguages" class="mt-3 space-y-3"><p class="text-xs text-slate-400">Loading languages…</p></div></div>
+                                <div class="mt-5 border-t border-slate-100 pt-4"><h4 class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Largest categories</h4><div id="insightBuildingCategories" class="mt-3 space-y-3"><p class="text-xs text-slate-400">Loading categories…</p></div><p id="insightBuildingUncategorized" class="mt-3 text-[11px] text-slate-500"></p></div>
+                            </article>
+                            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/40">
+                                <div class="flex items-start justify-between"><div><h3 class="text-sm font-bold text-slate-900">Player leaderboard</h3><p class="mt-1 text-xs text-slate-400">Registered players with valid completed scores (0–100).</p></div><span class="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600"><i class="bi bi-trophy-fill" aria-hidden="true"></i></span></div>
+                                <div class="mt-4 grid grid-cols-3 gap-2">
+                                    <div class="rounded-lg bg-violet-50/70 p-2.5"><p class="profile-detail-label">Scored players</p><p id="insightScoredPlayers" class="mt-1 text-base font-bold text-violet-950">—</p></div>
+                                    <div class="rounded-lg bg-slate-50 p-2.5"><p class="profile-detail-label">Scored runs</p><p id="insightScoredRuns" class="mt-1 text-base font-bold text-slate-900">—</p></div>
+                                    <div class="rounded-lg bg-emerald-50/70 p-2.5"><p class="profile-detail-label">Avg. run</p><p id="insightAverageScore" class="mt-1 text-base font-bold text-emerald-800">—</p></div>
+                                </div>
+                                <div class="mt-4 overflow-hidden rounded-xl border border-slate-100">
+                                    <div class="admin-table-scroll overflow-x-auto" role="region" aria-label="Player leaderboard table" tabindex="0">
+                                        <table id="insightLeaderboardTable" class="admin-table w-full min-w-[380px] text-left">
+                                            <caption class="sr-only">Player leaderboard showing rank, player, and best score</caption>
+                                            <thead class="bg-slate-50/80"><tr><th class="table-head" scope="col">#</th><th class="table-head" scope="col">Player</th><th class="table-head text-right" scope="col">Best / 100</th></tr></thead>
+                                            <tbody id="insightLeaderboardBody" aria-busy="false"><tr><td colspan="3" class="table-cell py-8 text-center text-slate-400" role="status">Waiting for report data.</td></tr></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
 
                     <div class="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-[1.55fr_1fr]">
                         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-200/40">
@@ -155,7 +192,7 @@
                                 <div class="flex gap-3 rounded-xl bg-slate-50 p-3"><i class="bi bi-person-vcard mt-0.5 text-slate-400"></i><div><p class="text-xs font-semibold text-slate-700">Account identity</p><p class="mt-1 text-[11px] leading-5 text-slate-500">Display name, contact email, login email, and Google account linkage.</p></div></div>
                                 <div class="flex gap-3 rounded-xl bg-slate-50 p-3"><i class="bi bi-controller mt-0.5 text-slate-400"></i><div><p class="text-xs font-semibold text-slate-700">Game state</p><p class="mt-1 text-[11px] leading-5 text-slate-500">Inspect saved state JSON and its revision number for support and diagnostics.</p></div></div>
                             </div>
-                            <button type="button" data-page-link="players" class="btn-secondary mt-5 w-full">Open player directory <i class="bi bi-arrow-right"></i></button>
+                            <button type="button" data-page-link="players" data-required-role="manager" class="btn-secondary mt-5 w-full">Open player directory <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
                         </section>
                     </div>
 
@@ -172,7 +209,7 @@
                 <!-- LESSONS -->
                 <section class="page-view" data-page="lessons" hidden>
                     <div class="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-                        <div><p class="mb-2 text-xs font-bold uppercase tracking-[.16em] text-indigo-600">Content management</p><h1 class="text-2xl font-bold tracking-tight text-slate-950 sm:text-[28px]">Lessons</h1><p class="mt-1.5 text-sm text-slate-500">Author, localize, review, and publish the learning experiences in Eudapolis.</p></div>
+                        <div><p class="mb-2 text-xs font-bold uppercase tracking-[.16em] text-indigo-600">Content management</p>                        <h1 class="text-2xl font-bold tracking-tight text-slate-950 sm:text-[28px]"><i class="bi bi-journal-richtext mr-2 text-indigo-600" aria-hidden="true"></i>Lessons</h1><p class="mt-1.5 text-sm text-slate-500">Author, localize, review, and publish the learning experiences in Eudapolis.</p></div>
                         <button type="button" class="btn-primary self-start" data-open-modal="lessonModal"><i class="bi bi-plus-lg"></i> Create lesson</button>
                     </div>
                     <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -183,20 +220,21 @@
                     </div>
                     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-200/40">
                         <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                            <div><h2 class="text-sm font-bold text-slate-900">Lesson library</h2><p class="mt-1 text-xs text-slate-400">Unique by lesson key and language.</p></div>
-                            <div class="grid grid-cols-2 gap-2 sm:flex">
-                                <select id="lessonStatusFilter" class="field min-h-9 py-1.5 text-xs" aria-label="Filter by status"><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select>
-                                <select id="lessonDifficultyFilter" class="field min-h-9 py-1.5 text-xs" aria-label="Filter by difficulty"><option value="">All difficulty</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select>
-                                <select id="lessonLanguageFilter" class="field min-h-9 py-1.5 text-xs" aria-label="Filter by language"><option value="">All languages</option></select>
+                            <div><h2 class="text-sm font-bold text-slate-900">Lesson library</h2><p class="mt-1 text-xs text-slate-400">Unique by lesson key and language. Sorted by order, then language.</p></div>
+                            <div class="admin-catalog-filters grid grid-cols-2 gap-2 sm:flex">
+                                <select id="lessonStatusFilter" class="field min-h-9 py-1.5 text-xs" aria-label="Filter by status" aria-controls="lessonsTable"><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select>
+                                <select id="lessonDifficultyFilter" class="field min-h-9 py-1.5 text-xs" aria-label="Filter by difficulty" aria-controls="lessonsTable"><option value="">All difficulty</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select>
+                                <select id="lessonLanguageFilter" class="field min-h-9 py-1.5 text-xs" aria-label="Filter by language" aria-controls="lessonsTable"><option value="">All languages</option></select>
                             </div>
                         </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full min-w-[900px] border-collapse text-left">
-                                <thead class="bg-slate-50/80"><tr><th class="table-head">Lesson</th><th class="table-head">Language</th><th class="table-head">Difficulty</th><th class="table-head">Creator</th><th class="table-head">Status</th><th class="table-head">Order</th><th class="table-head text-right">Actions</th></tr></thead>
-                                <tbody id="lessonsTableBody"><tr><td colspan="7" class="px-6 py-16 text-center"><div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400"><i class="bi bi-journal-x text-xl"></i></div><p class="mt-3 text-sm font-semibold text-slate-700">No lesson records loaded</p><p class="mt-1 text-xs text-slate-400">Connect the lesson list API in admin.js to populate this table.</p></td></tr></tbody>
+                        <div class="admin-table-scroll overflow-x-auto" role="region" aria-label="Lesson library table; scroll horizontally to view all columns" tabindex="0">
+                            <table id="lessonsTable" class="admin-table w-full min-w-[900px]">
+                                <caption class="sr-only">Lesson library sorted by order ascending, then language ascending</caption>
+                                <thead class="bg-slate-50/80"><tr><th class="table-head" scope="col">Lesson</th><th class="table-head" scope="col" title="Secondary sort, ascending">Language <span class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[9px] tracking-normal text-slate-500">2nd A–Z</span></th><th class="table-head" scope="col">Difficulty</th><th class="table-head" scope="col">Creator</th><th class="table-head" scope="col">Status</th><th class="table-head" scope="col" aria-sort="ascending">Order <span class="ml-1 rounded bg-indigo-50 px-1.5 py-0.5 text-[9px] tracking-normal text-indigo-600">1st ↑</span></th><th class="table-head text-right" scope="col">Actions</th></tr></thead>
+                                <tbody id="lessonsTableBody" aria-busy="false"><tr><td colspan="7" class="table-cell py-10 text-center" role="status"><i class="bi bi-journal-text text-xl text-indigo-300" aria-hidden="true"></i><p class="mt-2 text-sm font-semibold text-slate-700">Sign in to load lessons</p><p class="mt-1 text-xs text-slate-400">The lesson library will appear here after authentication.</p></td></tr></tbody>
                             </table>
                         </div>
-                        <div class="flex items-center justify-between border-t border-slate-100 px-5 py-3"><p id="lessonPaginationInfo" class="text-[11px] text-slate-400">Waiting for lesson data</p><div class="flex gap-1"><button class="btn-secondary min-h-8 px-2.5 text-xs" type="button" disabled>Previous</button><button class="btn-secondary min-h-8 px-2.5 text-xs" type="button" disabled>Next</button></div></div>
+                        <div class="flex items-center justify-between border-t border-slate-100 px-5 py-3"><p id="lessonPaginationInfo" class="text-[11px] text-slate-400">Waiting for lesson data</p><div class="flex gap-1"><button id="lessonPrevious" class="btn-secondary min-h-8 px-2.5 text-xs" type="button" disabled><i class="bi bi-chevron-left" aria-hidden="true"></i> Previous</button><button id="lessonNext" class="btn-secondary min-h-8 px-2.5 text-xs" type="button" disabled>Next <i class="bi bi-chevron-right" aria-hidden="true"></i></button></div></div>
                     </div>
                     <div class="mt-4 flex items-start gap-3 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4"><i class="bi bi-info-circle mt-0.5 text-indigo-600"></i><p class="text-xs leading-5 text-indigo-900"><strong>Publishing rule:</strong> lesson status is limited to <code>draft</code>, <code>published</code>, or <code>archived</code>. The public lesson API must never expose the answer key.</p></div>
                 </section>
@@ -204,7 +242,7 @@
                 <!-- BUILDINGS -->
                 <section class="page-view" data-page="buildings" hidden>
                     <div class="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-                        <div><p class="mb-2 text-xs font-bold uppercase tracking-[.16em] text-amber-600">World catalog</p><h1 class="text-2xl font-bold tracking-tight text-slate-950 sm:text-[28px]">Buildings</h1><p class="mt-1.5 text-sm text-slate-500">Define the buildings players can construct and the outcomes they influence.</p></div>
+                        <div><p class="mb-2 text-xs font-bold uppercase tracking-[.16em] text-amber-600">World catalog</p><h1 class="text-2xl font-bold tracking-tight text-slate-950 sm:text-[28px]"><i class="bi bi-buildings mr-2 text-amber-600" aria-hidden="true"></i>Buildings</h1><p class="mt-1.5 text-sm text-slate-500">Define the buildings players can construct and the outcomes they influence.</p></div>
                         <button type="button" class="btn-primary self-start" data-open-modal="buildingModal"><i class="bi bi-plus-lg"></i> Add building</button>
                     </div>
                     <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -213,21 +251,45 @@
                         <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-[11px] font-semibold text-slate-500">Creator types</p><p id="buildingCreatorCount" class="mt-1 text-xl font-bold">—</p></div>
                     </div>
                     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-200/40">
-                        <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"><div><h2 class="text-sm font-bold text-slate-900">Building catalog</h2><p class="mt-1 text-xs text-slate-400">Unique by building key and language.</p></div><div class="flex flex-wrap gap-2"><select id="buildingLanguageFilter" class="field min-h-9 w-auto min-w-32 py-1.5 text-xs" aria-label="Filter buildings by language"><option value="">All languages</option></select><input id="buildingCreatorFilter" class="field min-h-9 w-36 py-1.5 text-xs" aria-label="Filter buildings by creator type" placeholder="Creator type"></div></div>
-                        <div class="overflow-x-auto"><table class="w-full min-w-[850px] border-collapse text-left"><thead class="bg-slate-50/80"><tr><th class="table-head">Building</th><th class="table-head">Language</th><th class="table-head">Purpose</th><th class="table-head">Creator</th><th class="table-head">Impact scores</th><th class="table-head text-right">Actions</th></tr></thead><tbody id="buildingsTableBody"><tr><td colspan="6" class="px-6 py-16 text-center"><div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400"><i class="bi bi-buildings text-xl"></i></div><p class="mt-3 text-sm font-semibold text-slate-700">No building records loaded</p><p class="mt-1 text-xs text-slate-400">Connect the building catalog API in admin.js to populate this table.</p></td></tr></tbody></table></div>
+                        <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                            <div><h2 class="text-sm font-bold text-slate-900">Building catalog</h2><p class="mt-1 text-xs text-slate-400">Unique by building key and language.</p></div>
+                            <div class="admin-catalog-filters grid grid-cols-2 gap-2 sm:flex">
+                                <select id="buildingLanguageFilter" class="field min-h-9 py-1.5 text-xs" aria-label="Filter by language" aria-controls="buildingsTable"><option value="">All languages</option></select>
+                                <select id="buildingCategoryPurposeCodeFilter" class="admin-catalog-filter-category field min-h-9 py-1.5 text-xs" aria-label="Filter by category purpose code" aria-controls="buildingsTable"><option value="">All category purpose codes</option></select>
+                                <input id="buildingCreatorFilter" class="admin-catalog-filter-creator field min-h-9 py-1.5 text-xs" aria-label="Filter by exact creator type" aria-controls="buildingsTable" placeholder="Creator type (exact)" autocomplete="off">
+                                <button id="buildingClearFilters" class="btn-secondary min-h-9 px-2.5 py-1.5 text-xs" type="button" aria-controls="buildingsTable" hidden><i class="bi bi-x-circle" aria-hidden="true"></i> Clear filters</button>
+                            </div>
+                        </div>
+                        <div class="flex min-h-10 items-center justify-between gap-3 border-b border-slate-100 px-5 py-2">
+                            <p id="buildingResultsInfo" class="text-xs text-slate-500" aria-live="polite">Loading building catalog...</p>
+                            <span class="hidden text-[10px] text-slate-400 sm:inline">Scroll horizontally to see all columns</span>
+                        </div>
+                        <div class="admin-table-scroll overflow-x-auto" role="region" aria-label="Building catalog table; scroll horizontally to view all columns" tabindex="0">
+                            <table id="buildingsTable" class="admin-table w-full min-w-[980px]">
+                                <caption class="sr-only">City building catalog with language, purpose, creator, impact scores, and management actions</caption>
+                                <thead class="bg-slate-50/80"><tr><th class="table-head" scope="col">Building</th><th class="table-head" scope="col">Language</th><th class="table-head" scope="col">Category Purpose Code</th><th class="table-head" scope="col">Creator</th><th class="table-head" scope="col">Impact scores</th><th class="table-head text-right" scope="col">Actions</th></tr></thead>
+                                <tbody id="buildingsTableBody" aria-busy="false"><tr><td colspan="6" class="table-cell py-10 text-center" role="status"><i class="bi bi-buildings text-xl text-amber-300" aria-hidden="true"></i><p class="mt-2 text-sm font-semibold text-slate-700">Sign in to load buildings</p><p class="mt-1 text-xs text-slate-400">The city catalog will appear here after authentication.</p></td></tr></tbody>
+                            </table>
+                        </div>
                     </div>
                     <div class="mt-4 flex items-start gap-3 rounded-xl border border-amber-100 bg-amber-50/70 p-4"><i class="bi bi-lightbulb mt-0.5 text-amber-700"></i><p class="text-xs leading-5 text-amber-950"><strong>Catalog note:</strong> the current building model has no publication status or sort-order column. The interface therefore does not invent lifecycle controls for buildings.</p></div>
                 </section>
 
                 <!-- PLAYERS -->
                 <section class="page-view" data-page="players" hidden>
-                    <div class="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end"><div><p class="mb-2 text-xs font-bold uppercase tracking-[.16em] text-violet-600">Player management</p><h1 class="text-2xl font-bold tracking-tight text-slate-950 sm:text-[28px]">Players</h1><p class="mt-1.5 text-sm text-slate-500">Review account identity, sign-in linkage, and saved game-state revisions.</p></div><div class="rounded-xl border border-violet-100 bg-violet-50 px-4 py-2.5 text-xs text-violet-800"><i class="bi bi-shield-lock mr-1.5"></i>Credential hashes are never displayed</div></div>
+                    <div class="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end"><div><p class="mb-2 text-xs font-bold uppercase tracking-[.16em] text-violet-600">Player management</p><h1 class="text-2xl font-bold tracking-tight text-slate-950 sm:text-[28px]"><i class="bi bi-people mr-2 text-violet-600" aria-hidden="true"></i>Players</h1><p class="mt-1.5 text-sm text-slate-500">Review account identity, sign-in linkage, and saved game-state revisions.</p></div><div class="flex items-center gap-2"><div class="rounded-xl border border-violet-100 bg-violet-50 px-4 py-2.5 text-xs text-violet-800"><i class="bi bi-shield-lock mr-1.5"></i>Credential hashes are never displayed</div><button id="addProfileButton" type="button" class="btn-primary" data-required-role="admin" data-open-modal="profileModal"><i class="bi bi-person-plus" aria-hidden="true"></i> Add profile</button></div></div>
                     <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3"><div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-[11px] font-semibold text-slate-500">Player profiles</p><p id="playerTotal" class="mt-1 text-xl font-bold">—</p></div><div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-[11px] font-semibold text-slate-500">Google linked</p><p id="playerGoogleCount" class="mt-1 text-xl font-bold">—</p></div><div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-[11px] font-semibold text-slate-500">Profiles with game state</p><p id="playerGameStateCount" class="mt-1 text-xl font-bold">—</p></div></div>
                     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-200/40">
                         <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"><div><h2 class="text-sm font-bold text-slate-900">Player directory</h2><p class="mt-1 text-xs text-slate-400">Search by display name, email, or profile ID.</p></div><select id="playerProviderFilter" class="field min-h-9 w-auto min-w-36 py-1.5 text-xs" aria-label="Filter by sign-in provider"><option value="">All sign-in methods</option><option value="google">Google linked</option><option value="local">Email / local</option></select></div>
-                        <div class="overflow-x-auto"><table class="w-full min-w-[900px] border-collapse text-left"><thead class="bg-slate-50/80"><tr><th class="table-head">Player</th><th class="table-head">Login email</th><th class="table-head">Sign-in</th><th class="table-head">Game state</th><th class="table-head">Created</th><th class="table-head text-right">Actions</th></tr></thead><tbody id="playersTableBody"><tr><td colspan="6" class="px-6 py-16 text-center"><div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400"><i class="bi bi-people text-xl"></i></div><p class="mt-3 text-sm font-semibold text-slate-700">No player records loaded</p><p class="mt-1 text-xs text-slate-400">Connect the player profile API in admin.js to populate this table.</p></td></tr></tbody></table></div>
+                        <div class="admin-table-scroll overflow-x-auto" role="region" aria-label="Player profiles table; scroll horizontally to view all columns" tabindex="0">
+                            <table id="playersTable" class="admin-table w-full min-w-[1120px]">
+                                <caption class="sr-only">Player profiles with sign-in, state revision, and account details</caption>
+                                <thead class="bg-slate-50/80"><tr><th class="table-head" scope="col">Player</th><th class="table-head" scope="col">Login email</th><th class="table-head" scope="col">Role</th><th class="table-head" scope="col">Sign-in</th><th class="table-head" scope="col">State revision</th><th class="table-head" scope="col">Created</th><th class="table-head text-right" scope="col">Actions</th></tr></thead>
+                                <tbody id="playersTableBody" aria-busy="false"><tr><td colspan="7" class="table-cell py-10 text-center" role="status"><i class="bi bi-people text-xl text-slate-300" aria-hidden="true"></i><p class="mt-2 text-sm font-semibold text-slate-700">Sign in to load player profiles</p><p class="mt-1 text-xs text-slate-400">Player accounts are available to administrators.</p></td></tr></tbody>
+                            </table>
+                        </div>
                     </div>
-                    <div class="mt-4 flex items-start gap-3 rounded-xl border border-violet-100 bg-violet-50/60 p-4"><i class="bi bi-shield-check mt-0.5 text-violet-700"></i><p class="text-xs leading-5 text-violet-950"><strong>Security:</strong> <code>password_hash</code> is an authentication secret. Do not return it from admin list/detail APIs, log it, or place it in browser state. Use a separate, audited credential workflow if account recovery is required.</p></div>
+                    <div class="mt-4 flex items-start gap-3 rounded-xl border border-violet-100 bg-violet-50/60 p-4"><i class="bi bi-shield-check mt-0.5 text-violet-700"></i><p class="text-xs leading-5 text-violet-950"><strong>Security:</strong> <code>password_hash</code> is never returned, logged, or placed in browser state. Password resets are administrator-only, revoke active sessions, and record actor, target, and time in application logs.</p></div>
                 </section>
             </main>
 
@@ -259,7 +321,7 @@
                     <label><span class="field-label">Answer key JSON <span class="ml-1 rounded bg-rose-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-rose-600">Private</span></span><textarea class="field json-field border-rose-100" name="answer_key_json" spellcheck="false">{}</textarea><span class="mt-1 block text-[10px] text-rose-500">Admin-only data. Never include this field in public lesson responses.</span></label>
                     <label><span class="field-label">Generation metadata JSON</span><textarea class="field json-field" name="metadata_json" spellcheck="false">{}</textarea><span class="mt-1 block text-[10px] text-slate-400">Generation and provenance metadata, not player-facing content.</span></label>
                 </div></section>
-                <div class="flex flex-col-reverse justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center"><p class="text-[10px] leading-4 text-slate-400">The form is a UI contract; persistence and server validation must be implemented in admin.js and the API.</p><div class="flex justify-end gap-2"><button type="button" class="btn-secondary" data-close-modal>Cancel</button><button type="submit" class="btn-primary"><i class="bi bi-check2"></i> Save lesson</button></div></div>
+                <div class="flex flex-col-reverse justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center"><p class="text-[10px] leading-4 text-slate-400">The form is a UI contract; persistence and server validation must be implemented in admin.js and the API.</p><div class="flex justify-end gap-2"><button type="button" class="btn-secondary" data-close-modal><i class="bi bi-x-lg" aria-hidden="true"></i> Cancel</button><button type="submit" class="btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> <span id="lessonSubmitLabel">Save lesson</span></button></div></div>
             </form>
         </div>
     </div>
@@ -281,13 +343,32 @@
                 <label class="block"><span class="field-label">Impact scores JSON <span class="text-rose-500">*</span></span><textarea class="field json-field" name="impact_scores" required spellcheck="false">{}</textarea></label>
                 <label class="block"><span class="field-label">Metadata JSON <span class="text-rose-500">*</span></span><textarea class="field json-field" name="metadata_json" required spellcheck="false">{}</textarea></label>
                 <p class="text-[11px] text-slate-400">The combination of <code>key</code> and <code>language_code</code> must be unique. Status and sort order are not part of the current Building model.</p>
-                <div class="flex flex-col-reverse justify-end gap-2 border-t border-slate-100 pt-4 sm:flex-row"><button type="button" class="btn-secondary" data-close-modal>Cancel</button><button type="submit" class="btn-primary"><i class="bi bi-check2"></i> Save building</button></div>
+                <div class="flex flex-col-reverse justify-end gap-2 border-t border-slate-100 pt-4 sm:flex-row"><button type="button" class="btn-secondary" data-close-modal><i class="bi bi-x-lg" aria-hidden="true"></i> Cancel</button><button type="submit" class="btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> <span id="buildingSubmitLabel">Save building</span></button></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="profileModal" class="modal-backdrop" data-required-role="admin" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+        <div class="modal-panel max-w-xl">
+            <div class="flex items-start justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
+                <div><p class="text-[10px] font-bold uppercase tracking-[.16em] text-violet-600">Player management</p><h2 id="profileModalTitle" class="mt-1 text-lg font-bold text-slate-950">Add profile</h2><p class="mt-1 text-xs text-slate-400">Create a local account with a controlled role and password.</p></div>
+                <button type="button" class="rounded-lg p-2 text-slate-400 hover:bg-slate-100" data-close-modal aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            </div>
+            <form id="profileAdminForm" data-admin-form="profile" class="space-y-5 p-5 sm:p-6">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <label class="sm:col-span-2"><span class="field-label">Display name</span><input class="field" name="display_name" maxlength="200" required></label>
+                    <label><span class="field-label">Email</span><input class="field" type="email" name="email" maxlength="320" required></label>
+                    <label><span class="field-label">Login email</span><input class="field" type="email" name="login_email" maxlength="320" required></label>
+                    <label><span class="field-label">Role</span><select class="field" name="profile_role"><option value="1">Normal user</option><option value="2">Moderator</option><option value="3">Admin</option></select></label>
+                    <label><span class="field-label">Temporary password</span><input class="field" type="password" name="password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+                </div>
+                <div class="flex justify-end gap-2 border-t border-slate-100 pt-4"><button type="button" class="btn-secondary" data-close-modal><i class="bi bi-x-lg" aria-hidden="true"></i> Cancel</button><button type="submit" class="btn-primary"><i class="bi bi-person-plus" aria-hidden="true"></i> Create profile</button></div>
             </form>
         </div>
     </div>
 
     <!-- PLAYER DETAIL -->
-    <div id="playerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="playerModalTitle">
+    <div id="playerModal" class="modal-backdrop" data-required-role="manager" role="dialog" aria-modal="true" aria-labelledby="playerModalTitle">
         <div class="modal-panel wide">
             <div class="flex items-start justify-between border-b border-slate-100 px-5 py-4 sm:px-6"><div><p class="text-[10px] font-bold uppercase tracking-[.16em] text-violet-600">Player record</p><h2 id="playerModalTitle" class="mt-1 text-lg font-bold text-slate-950">Player details</h2><p class="mt-1 text-xs text-slate-400">Identity, authentication linkage, and saved game state.</p></div><button type="button" class="rounded-lg p-2 text-slate-400 hover:bg-slate-100" data-close-modal aria-label="Close"><i class="bi bi-x-lg"></i></button></div>
             <div class="space-y-5 p-5 sm:p-6">
@@ -297,17 +378,311 @@
                     <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Created at</p><p id="playerDetailCreated" class="mt-1 text-xs text-slate-700">—</p></div>
                     <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Contact email</p><p id="playerDetailEmail" class="mt-1 break-all text-xs text-slate-700">—</p></div>
                     <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Login email</p><p id="playerDetailLoginEmail" class="mt-1 break-all text-xs text-slate-700">—</p></div>
+                    <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Role</p><p id="playerDetailRole" class="mt-1 text-xs text-slate-700">—</p></div>
                     <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Google subject</p><p id="playerDetailGoogleSub" class="mt-1 break-all font-mono text-xs text-slate-700">—</p></div>
                 </div>
-                <div class="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4"><div class="flex items-center justify-between"><div><p class="text-xs font-bold text-indigo-950">Game state snapshot</p><p class="mt-1 text-[11px] text-indigo-700">Revision <span id="playerDetailRevision" class="font-bold">—</span></p></div><i class="bi bi-braces-asterisk text-lg text-indigo-500"></i></div><pre id="playerDetailGameState" class="mt-3 max-h-80 overflow-auto rounded-lg bg-slate-950 p-4 text-[11px] leading-5 text-emerald-200">No game state available.</pre></div>
+                <section class="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4" aria-labelledby="playerPerformanceTitle">
+                    <div class="flex items-center justify-between"><div><p id="playerPerformanceTitle" class="text-xs font-bold text-indigo-950">Player performance</p><p class="mt-1 text-[11px] text-indigo-700">Derived from the saved game-state snapshot.</p></div><i class="bi bi-bar-chart-line-fill text-lg text-indigo-500" aria-hidden="true"></i></div>
+                    <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                        <div class="rounded-lg bg-white/80 p-3"><p class="profile-detail-label">Lessons</p><p id="playerPerformanceLessons" class="mt-1 text-lg font-bold text-slate-900">—</p></div>
+                        <div class="rounded-lg bg-white/80 p-3"><p class="profile-detail-label">Mastery</p><p id="playerPerformanceMastery" class="mt-1 text-lg font-bold text-slate-900">—</p></div>
+                        <div class="rounded-lg bg-white/80 p-3"><p class="profile-detail-label">Buildings</p><p id="playerPerformanceBuildings" class="mt-1 text-lg font-bold text-slate-900">—</p></div>
+                        <div class="rounded-lg bg-white/80 p-3"><p class="profile-detail-label">Energy</p><p id="playerPerformanceEnergy" class="mt-1 text-lg font-bold text-slate-900">—</p></div>
+                        <div class="rounded-lg bg-white/80 p-3"><p class="profile-detail-label">Simulations</p><p id="playerPerformanceAttempts" class="mt-1 text-lg font-bold text-slate-900">—</p></div>
+                        <div class="rounded-lg bg-white/80 p-3"><p class="profile-detail-label">Latest score</p><p id="playerPerformanceScore" class="mt-1 text-lg font-bold text-slate-900">—</p></div>
+                    </div>
+                    <ul id="playerPerformanceReport" class="mt-4 space-y-2 text-xs leading-5 text-indigo-950"></ul>
+                </section>
+                <section class="rounded-xl border border-slate-200 bg-slate-50 p-4" aria-labelledby="playerSnapshotTitle">
+                    <div class="flex items-center justify-between"><div><p id="playerSnapshotTitle" class="text-xs font-bold text-slate-900">Game state snapshot</p><p class="mt-1 text-[11px] text-slate-500">Read-only · Revision <span id="playerDetailRevision" class="font-bold">—</span></p></div><i class="bi bi-lock-fill text-slate-400" aria-hidden="true"></i></div>
+                    <textarea id="playerDetailGameState" class="json-field mt-3 max-h-80 w-full resize-y rounded-lg bg-slate-950 p-4 text-[11px] leading-5 text-emerald-200" readonly aria-readonly="true" rows="10">No game state available.</textarea>
+                </section>
                 <div class="flex items-start gap-2 rounded-lg border border-rose-100 bg-rose-50 p-3"><i class="bi bi-lock-fill mt-0.5 text-rose-500"></i><p class="text-[11px] leading-5 text-rose-800">Authentication secrets are intentionally excluded. This detail view must not receive <code>password_hash</code>.</p></div>
             </div>
-            <div class="flex justify-end border-t border-slate-100 px-5 py-4 sm:px-6"><button type="button" class="btn-secondary" data-close-modal>Close</button></div>
+            <div class="flex justify-end border-t border-slate-100 px-5 py-4 sm:px-6"><button type="button" class="btn-secondary" data-close-modal><i class="bi bi-x-lg" aria-hidden="true"></i> Close</button></div>
+        </div>
+    </div>
+
+    <div id="adminLoginModal" class="modal-backdrop z-[100]" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
+        <div class="modal-panel max-w-md">
+            <div class="border-b border-slate-100 px-5 py-4 sm:px-6">
+                <p class="text-[10px] font-bold uppercase tracking-[.16em] text-indigo-600">Restricted access</p>
+                <h2 id="adminLoginTitle" class="mt-1 text-lg font-bold text-slate-950">Administrator sign in</h2>
+                <p class="mt-1 text-xs text-slate-400">Use the configured administrator email and password. Google sign-in is not available here.</p>
+            </div>
+            <form id="adminLoginForm" class="space-y-4 p-5 sm:p-6">
+                <label><span class="field-label">Email</span><input id="adminLoginEmail" class="field" type="email" autocomplete="username" required></label>
+                <label><span class="field-label">Password</span><input id="adminLoginPassword" class="field" type="password" autocomplete="current-password" required></label>
+                <p id="adminLoginError" class="hidden rounded-lg border border-rose-100 bg-rose-50 p-3 text-xs leading-5 text-rose-800" role="alert"></p>
+                <button id="adminLoginSubmit" class="btn-primary w-full" type="submit"><i class="bi bi-shield-lock"></i> Sign in</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="adminDeleteModal" class="modal-backdrop z-[110]" role="dialog" aria-modal="true" aria-labelledby="adminDeleteTitle" aria-describedby="adminDeleteMessage">
+        <div class="modal-panel max-w-md">
+            <div class="border-b border-rose-100 bg-rose-50/70 px-5 py-4 sm:px-6">
+                <div class="flex items-start gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600"><i class="bi bi-trash3-fill text-lg" aria-hidden="true"></i></span>
+                    <div><p class="text-[10px] font-bold uppercase tracking-[.16em] text-rose-600">Destructive action</p><h2 id="adminDeleteTitle" class="mt-1 text-lg font-bold text-slate-950">Confirm deletion</h2></div>
+                </div>
+            </div>
+            <div class="space-y-4 p-5 sm:p-6">
+                <p id="adminDeleteMessage" class="text-sm leading-6 text-slate-600">This record will be permanently deleted. This action cannot be undone.</p>
+                <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
+                    <button type="button" class="btn-secondary" data-close-modal><i class="bi bi-x-lg" aria-hidden="true"></i> Cancel</button>
+                    <button id="adminDeleteConfirm" type="button" class="btn-danger"><i class="bi bi-trash3-fill" aria-hidden="true"></i> Delete permanently</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="resetPasswordModal" class="modal-backdrop z-[110]" data-required-role="admin" role="dialog" aria-modal="true" aria-labelledby="resetPasswordTitle" aria-describedby="resetPasswordDescription">
+        <div class="modal-panel max-w-md">
+            <div class="border-b border-amber-100 bg-amber-50/60 px-5 py-4 sm:px-6">
+                <p class="text-[10px] font-bold uppercase tracking-[.16em] text-amber-700">Credential recovery</p>
+                <h2 id="resetPasswordTitle" class="mt-1 text-lg font-bold text-slate-950">Reset local password</h2>
+                <p class="mt-1 text-xs text-slate-500">Account: <strong id="resetPasswordTarget" class="text-slate-700"></strong></p>
+            </div>
+            <form id="resetPasswordForm" class="space-y-4 p-5 sm:p-6">
+                <p id="resetPasswordDescription" class="text-xs leading-5 text-slate-600">This replaces the current password and signs out the player on all devices. Share the new password through a secure channel; the account will not be forced to change it at next sign-in.</p>
+                <label class="block"><span class="field-label">New temporary password</span><input id="resetPasswordValue" class="field" type="password" name="password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+                <label class="block"><span class="field-label">Confirm new password</span><input id="resetPasswordConfirm" class="field" type="password" name="confirmPassword" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+                <p id="resetPasswordError" class="hidden rounded-lg border border-rose-100 bg-rose-50 p-3 text-xs leading-5 text-rose-800" role="alert"></p>
+                <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
+                    <button type="button" class="btn-secondary" data-close-modal><i class="bi bi-x-lg" aria-hidden="true"></i> Cancel</button>
+                    <button id="resetPasswordSubmit" type="submit" class="btn-primary"><i class="bi bi-key" aria-hidden="true"></i> Reset password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="adminProfileModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminProfileTitle">
+        <div class="modal-panel max-w-lg">
+            <div class="flex items-start justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
+                <div><p class="text-[10px] font-bold uppercase tracking-[.16em] text-indigo-600">Signed-in account</p><h2 id="adminProfileTitle" class="mt-1 text-lg font-bold text-slate-950">Profile details</h2><p class="mt-1 text-xs text-slate-400">Current administration session identity and access level.</p></div>
+                <button type="button" class="rounded-lg p-2 text-slate-400 hover:bg-slate-100" data-close-modal aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            </div>
+            <div class="grid gap-3 p-5 sm:grid-cols-2 sm:p-6">
+                <div class="rounded-xl bg-slate-50 p-3"><p class="profile-detail-label">Display name</p><p id="adminProfileName" class="profile-detail-value">—</p></div>
+                <div class="rounded-xl bg-slate-50 p-3"><p class="profile-detail-label">Role</p><p id="adminProfileRole" class="profile-detail-value">—</p></div>
+                <div class="rounded-xl bg-slate-50 p-3 sm:col-span-2"><p class="profile-detail-label">Login email</p><p id="adminProfileEmail" class="profile-detail-value break-all">—</p></div>
+                <div class="rounded-xl bg-slate-50 p-3 sm:col-span-2"><p class="profile-detail-label">Profile ID</p><p id="adminProfileId" class="profile-detail-value break-all font-mono text-[11px]">—</p></div>
+            </div>
         </div>
     </div>
 
     <div id="adminToast" class="pointer-events-none fixed bottom-5 right-5 z-[80] hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-xs font-medium text-white shadow-xl" role="status" aria-live="polite"></div>
 
+    <script id="admin-template-building-impact" type="text/x-handlebars-template">
+        {{#if scores.length}}
+        <ul class="flex flex-wrap gap-2" aria-label="Impact scores">
+            {{#each scores}}
+            <li class="building-impact {{style}}" title="{{metric}}">
+                <span class="building-impact-heading"><i class="bi {{icon}}" aria-hidden="true"></i><span class="building-impact-label">{{label}}</span></span>
+                <strong class="building-impact-value">{{value}}</strong>
+            </li>
+            {{/each}}
+        </ul>
+        {{else}}
+        <span class="text-xs italic text-slate-400">No impact scores</span>
+        {{/if}}
+    </script>
+    <script id="admin-template-language-badge" type="text/x-handlebars-template">
+        <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-sky-50 px-2.5 py-1 text-[10px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-200" aria-label="{{name}} ({{code}})" title="{{name}}">
+            <i class="bi bi-translate" aria-hidden="true"></i>{{code}}
+        </span>
+    </script>
+    <script id="admin-template-lesson-difficulty" type="text/x-handlebars-template">
+        <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 ring-inset {{style}}" title="{{label}} difficulty">
+            <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>{{label}}
+        </span>
+    </script>
+    <script id="admin-template-creator-badge" type="text/x-handlebars-template">
+        <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 ring-inset {{style}}">
+            <i class="bi {{icon}}" aria-hidden="true"></i>{{label}}
+        </span>
+    </script>
+    <script id="admin-template-building-purpose" type="text/x-handlebars-template">
+        <p class="max-w-xs line-clamp-2 text-sm leading-5 text-slate-600" title="{{purpose}}">{{purpose}}</p>
+    </script>
+    <script id="admin-template-building-category" type="text/x-handlebars-template">
+        <code class="building-category-code" title="Category purpose code">{{code}}</code>
+    </script>
+    <script id="admin-template-status-badge" type="text/x-handlebars-template">
+        <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold capitalize ring-1 ring-inset {{style}}">
+            <span class="h-1.5 w-1.5 rounded-full bg-current"></span>{{label}}
+        </span>
+    </script>
+    <script id="admin-template-role-badge" type="text/x-handlebars-template">
+        <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ring-1 ring-inset {{style}}">
+            <i class="bi bi-shield-check" aria-hidden="true"></i>{{label}}
+        </span>
+    </script>
+    <script id="admin-template-table-action" type="text/x-handlebars-template">
+        <button class="{{actionClass}} {{tone}} min-h-8 whitespace-nowrap px-2.5 text-xs" type="button" data-admin-{{type}}="{{label}}" data-id="{{id}}">
+            <i class="bi {{icon}}" aria-hidden="true"></i>{{actionLabel}}
+        </button>
+    </script>
+    <script id="admin-template-player-performance" type="text/x-handlebars-template">
+        <ul class="space-y-2">
+            {{#each items}}
+            <li class="flex items-start gap-2"><i class="bi bi-check2-circle mt-0.5 text-indigo-500" aria-hidden="true"></i><span>{{this}}</span></li>
+            {{/each}}
+        </ul>
+    </script>
+    <script id="admin-template-insight-lesson-status" type="text/x-handlebars-template">
+        {{#if items.length}}
+            {{#each items}}
+            <div>
+                <div class="flex items-center justify-between gap-3">
+                    <span class="flex items-center gap-2 capitalize text-slate-600"><span class="h-2 w-2 rounded-full {{colorClass}}"></span>{{label}}</span>
+                    <strong class="text-slate-900">{{count}} <span class="font-normal text-slate-400">{{percentage}}%</span></strong>
+                </div>
+                <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="{{label}} lessons" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percentage}}"><div class="h-full rounded-full {{colorClass}}" style="width:{{percentage}}%"></div></div>
+            </div>
+            {{/each}}
+        {{else}}
+        <p class="text-slate-400">No lesson data.</p>
+        {{/if}}
+    </script>
+    <script id="admin-template-insight-lesson-languages" type="text/x-handlebars-template">
+        {{#if items.length}}
+            {{#each items}}
+            <div>
+                <div class="flex items-center justify-between gap-3 text-xs">
+                    <span class="font-semibold text-slate-700">{{label}}</span>
+                    <span class="text-slate-500">{{published}}/{{count}} published <strong class="ml-1 text-slate-700">{{published_rate}}%</strong></span>
+                </div>
+                <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="{{label}} published coverage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{published_rate}}"><div class="h-full rounded-full bg-blue-500" style="width:{{published_rate}}%"></div></div>
+            </div>
+            {{/each}}
+        {{else}}
+        <p class="text-xs text-slate-400">No language data.</p>
+        {{/if}}
+    </script>
+    <script id="admin-template-insight-lesson-difficulties" type="text/x-handlebars-template">
+        {{#if items.length}}
+            {{#each items}}
+            <div class="flex items-center gap-3 text-xs">
+                <span class="w-16 capitalize text-slate-600">{{label}}</span>
+                <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="{{label}} difficulty share" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percentage}}"><div class="h-full rounded-full bg-indigo-400" style="width:{{percentage}}%"></div></div>
+                <strong class="w-12 text-right text-slate-700">{{count}} <span class="font-normal text-slate-400">{{percentage}}%</span></strong>
+            </div>
+            {{/each}}
+        {{else}}
+        <p class="text-xs text-slate-400">No difficulty data.</p>
+        {{/if}}
+    </script>
+    <script id="admin-template-insight-building-languages" type="text/x-handlebars-template">
+        {{#if items.length}}
+            {{#each items}}
+            <div>
+                <div class="flex items-center justify-between gap-3 text-xs">
+                    <span class="font-semibold text-slate-700">{{label}}</span>
+                    <strong class="text-slate-700">{{count}} <span class="font-normal text-slate-400">{{percentage}}%</span></strong>
+                </div>
+                <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="{{label}} building share" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percentage}}"><div class="h-full rounded-full bg-amber-400" style="width:{{percentage}}%"></div></div>
+            </div>
+            {{/each}}
+        {{else}}
+        <p class="text-xs text-slate-400">No language data.</p>
+        {{/if}}
+    </script>
+    <script id="admin-template-insight-building-categories" type="text/x-handlebars-template">
+        {{#if items.length}}
+            {{#each items}}
+            <div class="flex items-center gap-3 text-xs">
+                <span class="min-w-0 flex-1 truncate text-slate-600">{{label}}</span>
+                <div class="h-1.5 w-20 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="{{label}} building category share" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percentage}}"><div class="h-full rounded-full bg-amber-500" style="width:{{percentage}}%"></div></div>
+                <strong class="w-14 text-right text-slate-700">{{count}} <span class="font-normal text-slate-400">{{percentage}}%</span></strong>
+            </div>
+            {{/each}}
+        {{else}}
+        <p class="text-xs text-slate-400">No category data.</p>
+        {{/if}}
+    </script>
+    <script id="admin-template-insight-leaderboard" type="text/x-handlebars-template">
+        {{#if items.length}}
+            {{#each items}}
+            <tr class="admin-table-row">
+                <td class="table-cell font-bold text-indigo-600">{{rank}}</td>
+                <td class="table-cell">
+                    <div class="font-semibold text-slate-700">{{name}}</div>
+                    <div class="text-[10px] text-slate-400">{{scored_simulations}} scored run{{#unless singleRun}}s{{/unless}}{{#if latestDate}} · latest {{latestDate}}{{/if}}</div>
+                </td>
+                <td class="table-cell text-right font-bold text-slate-900">{{best_score}}/100</td>
+            </tr>
+            {{/each}}
+        {{else}}
+        <tr><td colspan="3" class="table-cell py-8 text-center" role="status"><i class="bi bi-trophy text-xl text-slate-300" aria-hidden="true"></i><p class="mt-2 text-sm font-semibold text-slate-600">No scored players yet</p><p class="mt-1 text-xs text-slate-400">Completed simulation scores will appear here.</p></td></tr>
+        {{/if}}
+    </script>
+    <script id="admin-template-lessons-table" type="text/x-handlebars-template">
+        {{#if items.length}}
+            {{#each items}}
+            <tr class="admin-table-row">
+                <td class="table-cell"><div class="font-semibold">{{title}}</div><div class="mt-1 text-[10px] text-slate-400">{{key}}</div></td>
+                <td class="table-cell">{{{languageMarkup}}}</td>
+                <td class="table-cell">{{{difficultyMarkup}}}</td>
+                <td class="table-cell">{{{creatorMarkup}}}</td>
+                <td class="table-cell">{{{statusMarkup}}}</td>
+                <td class="table-cell">{{sort_order}}</td>
+                <td class="table-cell text-right"><div class="flex justify-end gap-1">{{{editAction}}}{{{copyAction}}}{{{deleteAction}}}</div></td>
+            </tr>
+            {{/each}}
+        {{else}}
+        <tr><td colspan="7" class="table-cell py-10 text-center" role="status"><i class="bi bi-journal-x text-xl text-slate-300" aria-hidden="true"></i><p class="mt-2 text-sm font-semibold text-slate-700">No matching lessons</p><p class="mt-1 text-xs text-slate-400">Try adjusting the search or filters.</p></td></tr>
+        {{/if}}
+    </script>
+    <script id="admin-template-language-options" type="text/x-handlebars-template">
+        <option value="">All languages</option>
+        {{#each languages}}<option value="{{this}}">{{this}}</option>{{/each}}
+    </script>
+    <script id="admin-template-category-purpose-code-options" type="text/x-handlebars-template">
+        <option value="">All category purpose codes</option>
+        {{#each categoryCodes}}<option value="{{this}}">{{this}}</option>{{/each}}
+    </script>
+    <script id="admin-template-buildings-table" type="text/x-handlebars-template">
+        {{#if items.length}}
+            {{#each items}}
+            <tr class="admin-table-row">
+                <td class="table-cell"><div class="max-w-52 truncate font-semibold text-slate-900" title="{{name}}">{{name}}</div><code class="mt-1 block max-w-52 truncate text-[10px] text-slate-400" title="{{key}}">{{key}}</code></td>
+                <td class="table-cell">{{{languageMarkup}}}</td>
+                <td class="table-cell">{{{categoryMarkup}}}</td>
+                <td class="table-cell">{{{creatorMarkup}}}</td>
+                <td class="table-cell">{{{impactMarkup}}}</td>
+                <td class="table-cell text-right"><div class="flex justify-end gap-1">{{{editAction}}}{{{copyAction}}}{{{deleteAction}}}</div></td>
+            </tr>
+            {{/each}}
+        {{else if hasActiveFilters}}
+        <tr><td colspan="6" class="table-cell py-10 text-center" role="status"><i class="bi bi-search text-xl text-slate-300" aria-hidden="true"></i><p class="mt-2 text-sm font-semibold text-slate-700">No buildings match these filters</p><p class="mt-1 text-xs text-slate-400">Try changing your search or clearing the filters above.</p></td></tr>
+        {{else}}
+        <tr><td colspan="6" class="table-cell py-10 text-center" role="status"><div class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><i class="bi bi-buildings text-lg" aria-hidden="true"></i></div><p class="mt-3 text-sm font-semibold text-slate-700">No buildings in the catalog yet</p><p class="mt-1 text-xs text-slate-400">Add a building to start defining the city catalog.</p><button type="button" class="btn-primary mt-4 min-h-9 px-3 py-1.5 text-xs" data-open-modal="buildingModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add building</button></td></tr>
+        {{/if}}
+    </script>
+    <script id="admin-template-building-error" type="text/x-handlebars-template">
+        <tr class="admin-table-row"><td colspan="6" class="table-cell py-10 text-center" role="status"><i class="bi bi-exclamation-circle text-xl text-rose-500" aria-hidden="true"></i><p class="mt-2 text-sm font-semibold text-slate-700">Unable to load the building catalog</p><p class="mt-1 text-xs text-slate-400">Check the error notification, then try again.</p><button type="button" class="btn-secondary mt-4 min-h-9 px-3 py-1.5 text-xs" data-retry-buildings><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Try again</button></td></tr>
+    </script>
+    <script id="admin-template-profiles-table" type="text/x-handlebars-template">
+        {{#if items.length}}
+            {{#each items}}
+            <tr class="admin-table-row">
+                <td class="table-cell"><div class="font-semibold">{{displayName}}</div><div class="mt-1 text-[10px] text-slate-400">{{id}}</div></td>
+                <td class="table-cell">{{email}}</td>
+                <td class="table-cell">{{{roleMarkup}}}</td>
+                <td class="table-cell">{{signInMethod}}</td>
+                <td class="table-cell"><span class="rounded bg-slate-100 px-2 py-1 font-mono text-[10px] text-slate-600">rev {{stateRevision}}</span></td>
+                <td class="table-cell">{{created_at}}</td>
+                <td class="table-cell text-right"><div class="flex justify-end gap-1"><button class="btn-secondary min-h-8 px-2.5 text-xs" type="button" data-open-player="{{id}}"><i class="bi bi-eye" aria-hidden="true"></i>Inspect</button>{{{resetPasswordAction}}}{{{deleteAction}}}</div></td>
+            </tr>
+            {{/each}}
+        {{else}}
+        <tr><td colspan="7" class="table-cell py-10 text-center" role="status"><i class="bi bi-people text-xl text-slate-300" aria-hidden="true"></i><p class="mt-2 text-sm font-semibold text-slate-700">No player profiles found</p><p class="mt-1 text-xs text-slate-400">Player accounts will appear here when available.</p></td></tr>
+        {{/if}}
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.8/dist/handlebars.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/lib/marked.umd.js" integrity="sha384-fGlgqlm/GUgiVEyV6lvBJbxjprBPT1g0VoE9o/FjCWntEwOQYGqANQdFeFlqbObP" crossorigin="anonymous" defer></script>
     <script src="admin.js" defer></script>
 </body>

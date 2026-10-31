@@ -139,7 +139,6 @@ class PanelIconTests(unittest.TestCase):
                        "is-hovered", "MIN_MAP_PITCH"):
             with self.subTest(marker=marker):
                 self.assertIn(marker, source)
-
     def test_map_help_explains_hover_building_icons_in_each_language(self):
         for path in (Path(__file__).resolve().parents[1] / "data/locales").glob("*.json"):
             with self.subTest(locale=path.name):
@@ -329,6 +328,121 @@ class PanelIconTests(unittest.TestCase):
         self.assertIn("width: min(calc(100vw - 2rem), 430px)", rules)
         self.assertIn("max-height: calc(100dvh - 2rem)", rules)
         self.assertIn("overflow-y: auto", rules)
+
+
+class AdminIconTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.page = PageParser()
+        cls.page.feed((Path(__file__).resolve().parents[1] / "public/admin.html").read_text())
+
+    def test_admin_buttons_have_bootstrap_icons(self):
+        buttons = [
+            element for element in descendants(self.page.root)
+            if element.tag == "button"
+        ]
+        self.assertTrue(buttons)
+        for button in buttons:
+            with self.subTest(button_id=button.attrs.get("id", "anonymous")):
+                self.assertTrue(
+                    any(any(token.startswith("bi-") for token in child.attrs.get("class", "").split())
+                        for child in descendants(button))
+                )
+
+    def test_admin_tables_share_accessible_responsive_structure(self):
+        tables = [
+            element for element in descendants(self.page.root)
+            if element.tag == "table"
+        ]
+        self.assertEqual(len(tables), 4)
+        for table in tables:
+            with self.subTest(table_id=table.attrs.get("id")):
+                self.assertIn("admin-table", table.attrs.get("class", "").split())
+                self.assertTrue(any(child.tag == "caption" for child in descendants(table)))
+                headers = [child for child in descendants(table) if child.tag == "th"]
+                self.assertTrue(headers)
+                self.assertTrue(all(header.attrs.get("scope") == "col" for header in headers))
+                self.assertEqual(table.parent.attrs.get("role"), "region")
+
+        admin_html = (Path(__file__).resolve().parents[1] / "public/admin.html").read_text()
+        profile_template = admin_html.split('id="admin-template-profiles-table"', 1)[1].split("</script>", 1)[0]
+        profile_rows = profile_template.split("{{else}}", 1)[0].split("{{#each items}}", 1)[1]
+        self.assertEqual(profile_rows.count("<td"), 7)
+        self.assertIn("{{stateRevision}}", profile_rows)
+
+    def test_building_and_lesson_filters_share_responsive_catalog_layout(self):
+        wrappers = [
+            element for element in descendants(self.page.root)
+            if "admin-catalog-filters" in element.attrs.get("class", "").split()
+        ]
+        self.assertEqual(len(wrappers), 2)
+        for wrapper in wrappers:
+            self.assertIn("grid-cols-2", wrapper.attrs.get("class", "").split())
+            self.assertIn("sm:flex", wrapper.attrs.get("class", "").split())
+
+        for filter_id in (
+            "lessonStatusFilter", "lessonDifficultyFilter", "lessonLanguageFilter",
+            "buildingLanguageFilter", "buildingCategoryPurposeCodeFilter", "buildingCreatorFilter",
+        ):
+            filter_element = self.page.ids[filter_id]
+            self.assertTrue(filter_element.attrs.get("aria-controls"))
+            parent = filter_element.parent
+            while parent and "admin-catalog-filters" not in parent.attrs.get("class", "").split():
+                parent = parent.parent
+            self.assertIsNotNone(parent, filter_id)
+
+    def test_admin_section_headings_have_bootstrap_icons(self):
+        headings = [
+            element for element in descendants(self.page.root)
+            if element.tag == "h1"
+        ]
+        self.assertEqual(len(headings), 4)
+        for heading in headings:
+            self.assertTrue(
+                any(any(token.startswith("bi-") for token in child.attrs.get("class", "").split())
+                    for child in descendants(heading))
+            )
+
+    def test_admin_dynamic_actions_have_bootstrap_icons(self):
+        source = (Path(__file__).resolve().parents[1] / "public/admin.js").read_text()
+        template_markup = (Path(__file__).resolve().parents[1] / "public/admin.html").read_text()
+        for icon_class in ("bi-pencil-square", "bi-trash3", "bi-eye", "bi-key"):
+            with self.subTest(icon_class=icon_class):
+                self.assertIn(icon_class, source + template_markup)
+        self.assertIn("adminDeleteModal", source)
+        self.assertNotIn("window.confirm", source)
+        self.assertIn("btn-danger", source)
+
+    def test_password_reset_modal_is_admin_only_and_confirms_new_password(self):
+        modal = self.page.ids["resetPasswordModal"]
+        self.assertEqual(modal.attrs.get("data-required-role"), "admin")
+        for element_id in ("resetPasswordValue", "resetPasswordConfirm"):
+            field = self.page.ids[element_id]
+            with self.subTest(element_id=element_id):
+                self.assertEqual(field.attrs.get("type"), "password")
+                self.assertEqual(field.attrs.get("autocomplete"), "new-password")
+                self.assertEqual(field.attrs.get("minlength"), "12")
+        self.assertEqual(self.page.ids["resetPasswordError"].attrs.get("role"), "alert")
+
+        source = (Path(__file__).resolve().parents[1] / "public/admin.js").read_text()
+        self.assertIn("/reset-password", source)
+        self.assertIn("confirmPassword", source)
+        self.assertIn("has_local_password", source)
+
+    def test_admin_search_and_account_profile_controls_are_wired(self):
+        source = (Path(__file__).resolve().parents[1] / "public/admin.js").read_text()
+        self.assertIn("globalSearchClear", source)
+        self.assertIn("setAdminProfileDetails", source)
+        self.assertIn("adminProfileModal", (Path(__file__).resolve().parents[1] / "public/admin.html").read_text())
+
+    def test_player_snapshot_is_readonly_and_performance_report_is_rendered(self):
+        admin_html = (Path(__file__).resolve().parents[1] / "public/admin.html").read_text()
+        source = (Path(__file__).resolve().parents[1] / "public/admin.js").read_text()
+        self.assertIn('id="playerDetailGameState"', admin_html)
+        self.assertIn("readonly", admin_html)
+        for marker in ("playerPerformanceMastery", "playerPerformanceScore", "renderPerformanceReport"):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, source if marker == "renderPerformanceReport" else admin_html + source)
 
 
 if __name__ == "__main__":

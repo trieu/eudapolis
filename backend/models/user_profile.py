@@ -10,6 +10,11 @@ PROFILE_ROLE_NORMAL = 1
 PROFILE_ROLE_MODERATOR = 2
 PROFILE_ROLE_ADMIN = 3
 
+PROFILE_STATUS_PENDING = 0
+PROFILE_STATUS_ACTIVE = 1
+PROFILE_STATUS_INACTIVE = 2
+PROFILE_STATUS_DELETED = 3
+
 
 class UserProfile(Base):
     __tablename__ = "edp_user_profiles"
@@ -32,10 +37,22 @@ class UserProfile(Base):
     game_state: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     game_state_revision: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    profile_status: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=PROFILE_STATUS_ACTIVE,
+        server_default="1",
+    )
 
     __table_args__ = (
         CheckConstraint(
             "profile_role IN (1, 2, 3)",
             name="ck_user_profile_role",
+        ),
+        CheckConstraint(
+            "profile_status IN (0, 1, 2, 3)",
+            name="ck_user_profile_status",
         ),
     )

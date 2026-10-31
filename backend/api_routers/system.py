@@ -1,0 +1,769 @@
+"""Role-protected APIs for the game administration workspace."""
+
+import json
+import logging
+from datetime import datetime, timezone
+from functools import lru_cache
+from math import ceil
+from typing import Any, Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy import Integer, case, cast, delete, func, or_, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from backend.admin.profile_dao import ProfileDAO
+from backend.api_routers.auth import consume_csrf
+from backend.api_routers.common import utc_timestamp
+from backend.api_routers.dependencies import current_session
+from backend.models.building import Building
+from backend.models.lesson import Lesson
+from backend.models.simulation_run import SimulationRun
+from backend.models.user_profile import (
+    PROFILE_ROLE_ADMIN,
+    PROFILE_ROLE_MODERATOR,
+    UserProfile,
+)
+from backend.utils.catalog import load_catalog
+from backend.models.user_session import UserSession
+from backend.utils.accounts import check_password, hasher, normalize_email
+from backend.utils.database import get_db
+
+
+router = APIRouter(prefix="/api/system")
+logger = logging.getLogger(__name__)
+MANAGER_ROLES = (PROFILE_ROLE_MODERATOR, PROFILE_ROLE_ADMIN)
+
+
+def _profile_or_401(request: Request, db: Session) -> UserProfile:
+    session = current_session(request, db)
+    if session is None:
+        raise HTTPException(401, "A valid administrator session is required")
+    profile = db.get(UserProfile, session.profile_id)
+    if profile is None:
+        raise HTTPException(401, "Administrator profile is missing")
+    return profile
+
+
+def require_manager(request: Request, db: Session = Depends(get_db)) -> UserProfile:
+    """Require a local account with moderator or administrator privileges."""
+    profile = _profile_or_401(request, db)
+    if profile.profile_role not in MANAGER_ROLES or not profile.login_email:
+        raise HTTPException(403, "Moderator or administrator access is required")
+    return profile
+
+
+def require_admin(request: Request, db: Session = Depends(get_db)) -> UserProfile:
+    """Require a local administrator account."""
+    profile = _profile_or_401(request, db)
+    if profile.profile_role != PROFILE_ROLE_ADMIN or not profile.login_email:
+        raise HTTPException(403, "Administrator access is required")
+    return profile
+
+
+def _consume_admin_csrf(request: Request, db: Session, token: str) -> None:
+    consume_csrf(request, db, token)
+
+
+def _page_data(page: int, page_size: int, total: int) -> dict[str, int]:
+    return {
+        "page": page,
+        "page_size": page_size,
+        "total": total,
+        "pages": max(1, ceil(total / page_size)),
+    }
+
+
+@lru_cache(maxsize=1)
+def _category_purpose_codes() -> tuple[str, ...]:
+    """Return canonical building category IDs for the catalog filter."""
+    catalog = load_catalog()
+    return tuple(category["id"] for category in catalog["categories"])
+
+
+def _commit_or_conflict(db: Session, detail: str) -> None:
+    try:
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(409, detail) from error
+
+
+def _lesson_data(lesson: Lesson) -> dict[str, Any]:
+    return {
+        "id": lesson.id,
+        "key": lesson.key,
+        "language_code": lesson.language_code,
+        "title": lesson.title,
+        "difficulty": lesson.difficulty,
+        "creator_type": lesson.creator_type,
+        "creator_id": lesson.creator_id,
+        "impact_scores": lesson.impact_scores,
+        "content_json": lesson.content_json,
+        "answer_key_json": lesson.answer_key_json,
+        "metadata_json": lesson.metadata_json,
+        "status": lesson.status,
+        "sort_order": lesson.sort_order,
+    }
+
+
+def _building_data(building: Building) -> dict[str, Any]:
+    return {
+        "id": building.id,
+        "key": building.key,
+        "language_code": building.language_code,
+        "name": building.name,
+        "purpose": building.purpose,
+        "creator_type": building.creator_type,
+        "creator_id": building.creator_id,
+        "impact_scores": building.impact_scores,
+        "metadata_json": building.metadata_json,
+    }
+
+
+def _profile_data(profile: UserProfile, *, include_game_state: bool = False) -> dict[str, Any]:
+    data = {
+        "id": profile.id,
+        "display_name": profile.display_name,
+        "email": profile.email,
+        "login_email": profile.login_email,
+        "google_sub": profile.google_sub,
+        "profile_role": profile.profile_role,
+        "game_state_revision": profile.game_state_revision,
+        "has_local_password": profile.password_hash is not None,
+        "created_at": utc_timestamp(profile.created_at),
+    }
+    if include_game_state:
+        data["game_state"] = profile.game_state
+    return data
+
+
+class SystemModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class LessonPayload(SystemModel):
+    key: str = Field(min_length=1, max_length=80)
+    language_code: str = Field(min_length=2, max_length=16, pattern=r"^[a-z]{2}(?:-[A-Z]{2})?$")
+    title: str = Field(min_length=1, max_length=200)
+    difficulty: Literal["easy", "medium", "hard"]
+    creator_type: str = Field(default="human", min_length=1, max_length=10)
+    creator_id: str | None = Field(default=None, max_length=200)
+    impact_scores: dict[str, Any]
+    content_json: dict[str, Any] = Field(default_factory=dict)
+    answer_key_json: dict[str, Any] = Field(default_factory=dict)
+    metadata_json: dict[str, Any] = Field(default_factory=dict)
+    status: Literal["draft", "published", "archived"] = "draft"
+    sort_order: int = Field(default=0, ge=0)
+    csrfToken: str = Field(min_length=1, max_length=256)
+
+
+class BuildingPayload(SystemModel):
+    key: str = Field(min_length=1, max_length=80)
+    language_code: str = Field(min_length=2, max_length=16, pattern=r"^[a-z]{2}(?:-[A-Z]{2})?$")
+    name: str = Field(min_length=1, max_length=200)
+    purpose: str = Field(min_length=1, max_length=300)
+    creator_type: str = Field(default="human", min_length=1, max_length=10)
+    creator_id: str | None = Field(default=None, max_length=200)
+    impact_scores: dict[str, Any]
+    metadata_json: dict[str, Any]
+    csrfToken: str = Field(min_length=1, max_length=256)
+
+
+class ProfileUpdate(SystemModel):
+    display_name: str | None = Field(default=None, max_length=200)
+    email: str | None = Field(default=None, max_length=320)
+    login_email: str | None = Field(default=None, max_length=320)
+    profile_role: int | None = Field(default=None, ge=1, le=3)
+    csrfToken: str = Field(min_length=1, max_length=256)
+
+
+class ProfilePasswordReset(SystemModel):
+    password: str = Field(min_length=12, max_length=256)
+    confirmPassword: str = Field(min_length=12, max_length=256)
+    csrfToken: str = Field(min_length=1, max_length=256)
+
+    @model_validator(mode="after")
+    def passwords_match(self):
+        if self.password != self.confirmPassword:
+            raise ValueError("Passwords do not match")
+        return self
+
+
+class ProfileCreate(SystemModel):
+    display_name: str = Field(min_length=1, max_length=200)
+    email: str = Field(min_length=3, max_length=320)
+    login_email: str = Field(min_length=3, max_length=320)
+    profile_role: int = Field(default=1, ge=1, le=3)
+    password: str = Field(min_length=12, max_length=256)
+    csrfToken: str = Field(min_length=1, max_length=256)
+
+
+class LessonCopyPayload(SystemModel):
+    key: str = Field(min_length=1, max_length=80)
+    language_code: str = Field(min_length=2, max_length=16, pattern=r"^[a-z]{2}(?:-[A-Z]{2})?$")
+    title: str | None = Field(default=None, max_length=200)
+    csrfToken: str = Field(min_length=1, max_length=256)
+
+
+class BuildingCopyPayload(SystemModel):
+    key: str = Field(min_length=1, max_length=80)
+    language_code: str = Field(min_length=2, max_length=16, pattern=r"^[a-z]{2}(?:-[A-Z]{2})?$")
+    name: str | None = Field(default=None, max_length=200)
+    purpose: str | None = Field(default=None, max_length=300)
+    csrfToken: str = Field(min_length=1, max_length=256)
+
+
+class DeleteRequest(SystemModel):
+    csrfToken: str = Field(min_length=1, max_length=256)
+
+
+@router.get("/summary")
+def summary(_: UserProfile = Depends(require_manager), db: Session = Depends(get_db)):
+    """Return counts used by the administration overview."""
+    lessons = db.execute(select(Lesson.status, func.count()).group_by(Lesson.status)).all()
+    buildings = db.execute(select(Building.language_code, func.count()).group_by(Building.language_code)).all()
+    creators = db.execute(select(Building.creator_type, func.count()).group_by(Building.creator_type)).all()
+    profiles = db.execute(select(UserProfile.profile_role, func.count()).group_by(UserProfile.profile_role)).all()
+    return {
+        "lessons": {
+            "total": sum(count for _, count in lessons),
+            "draft": next((count for status, count in lessons if status == "draft"), 0),
+            "published": next((count for status, count in lessons if status == "published"), 0),
+            "archived": next((count for status, count in lessons if status == "archived"), 0),
+        },
+        "buildings": {
+            "total": sum(count for _, count in buildings),
+            "languages": len(buildings),
+            "creator_types": len(creators),
+        },
+        "profiles": {
+            "total": sum(count for _, count in profiles),
+            "normal": next((count for role, count in profiles if role == 1), 0),
+            "moderator": next((count for role, count in profiles if role == 2), 0),
+            "admin": next((count for role, count in profiles if role == 3), 0),
+        },
+    }
+
+
+@router.get("/insights")
+def insights(_: UserProfile = Depends(require_manager), db: Session = Depends(get_db)):
+    """Return SQL-backed lesson, building, and player performance reports."""
+    lesson_status_rows = db.execute(
+        select(Lesson.status, func.count())
+        .group_by(Lesson.status)
+        .order_by(Lesson.status)
+    ).all()
+    lesson_languages = db.execute(
+        select(
+            Lesson.language_code,
+            func.count().label("total"),
+            func.sum(case((Lesson.status == "published", 1), else_=0)).label("published"),
+        )
+        .group_by(Lesson.language_code)
+        .order_by(func.count().desc(), Lesson.language_code)
+    ).all()
+    lesson_difficulties = db.execute(
+        select(Lesson.difficulty, func.count())
+        .group_by(Lesson.difficulty)
+        .order_by(Lesson.difficulty)
+    ).all()
+    building_languages = db.execute(
+        select(Building.language_code, func.count())
+        .group_by(Building.language_code)
+        .order_by(func.count().desc(), Building.language_code)
+    ).all()
+    category = func.coalesce(
+        Building.metadata_json["category"].as_string(),
+        "Uncategorized",
+    )
+    building_categories = db.execute(
+        select(category.label("category"), func.count())
+        .group_by(category)
+        .order_by(func.count().desc(), category)
+    ).all()
+
+    score = cast(SimulationRun.result["summary"]["score"].as_integer(), Integer)
+    scored_runs = (
+        select(SimulationRun.id, SimulationRun.profile_id, score.label("score"),
+               SimulationRun.created_at)
+        .where(score.between(0, 100))
+        .subquery()
+    )
+    leaderboard_summary = db.execute(
+        select(
+            func.count(func.distinct(UserProfile.id)).label("scored_players"),
+            func.count(scored_runs.c.id).label("scored_simulations"),
+            func.avg(scored_runs.c.score).label("average_score"),
+        )
+        .select_from(UserProfile)
+        .join(scored_runs, scored_runs.c.profile_id == UserProfile.id)
+        .where(or_(
+            UserProfile.google_sub.is_not(None),
+            UserProfile.login_email.is_not(None),
+        ))
+    ).one()
+    leaderboard = db.execute(
+        select(
+            UserProfile.id,
+            UserProfile.display_name,
+            func.max(scored_runs.c.score).label("best_score"),
+            func.count(scored_runs.c.id).label("scored_simulations"),
+            func.max(scored_runs.c.created_at).label("last_simulation_at"),
+        )
+        .join(scored_runs, scored_runs.c.profile_id == UserProfile.id)
+        .where(or_(
+            UserProfile.google_sub.is_not(None),
+            UserProfile.login_email.is_not(None),
+        ))
+        .group_by(UserProfile.id, UserProfile.display_name)
+        .order_by(func.max(scored_runs.c.score).desc(), UserProfile.id)
+        .limit(10)
+    ).all()
+
+    published_languages = {language for language, _, published in lesson_languages if published}
+    statuses = {status: count for status, count in lesson_status_rows}
+    total_lessons = sum(statuses.values())
+    published_lessons = next(
+        (count for status, count in lesson_status_rows if status == "published"), 0
+    )
+    building_total = sum(count for _, count in building_languages)
+    return {
+        "generated_at": datetime.now(timezone.utc),
+        "lessons": {
+            "total": total_lessons,
+            "published_languages": len(published_languages),
+            "published": published_lessons,
+            "unpublished": total_lessons - published_lessons,
+            "published_rate": round(published_lessons / total_lessons * 100, 1) if total_lessons else 0,
+            "language_count": len(lesson_languages),
+            "status": [
+                {"label": status, "count": statuses.get(status, 0),
+                 "percentage": round(statuses.get(status, 0) / total_lessons * 100, 1) if total_lessons else 0}
+                for status in ("published", "draft", "archived")
+            ],
+            "languages": [
+                {"label": language, "count": total, "published": published,
+                 "published_rate": round(published / total * 100, 1) if total else 0}
+                for language, total, published in lesson_languages
+            ],
+            "difficulties": [
+                {"label": difficulty, "count": count,
+                 "percentage": round(count / total_lessons * 100, 1) if total_lessons else 0}
+                for difficulty, count in lesson_difficulties
+            ],
+        },
+        "buildings": {
+            "total": building_total,
+            "category_count": len(building_categories),
+            "uncategorized": next(
+                (count for category_name, count in building_categories if category_name == "Uncategorized"),
+                0,
+            ),
+            "languages": [
+                {"label": language, "count": count,
+                 "percentage": round(count / building_total * 100, 1) if building_total else 0}
+                for language, count in building_languages
+            ],
+            "categories": [
+                {"label": category_name, "count": count,
+                 "percentage": round(count / building_total * 100, 1) if building_total else 0}
+                for category_name, count in building_categories[:6]
+            ],
+            "remaining_categories": max(0, len(building_categories) - 6),
+        },
+        "leaderboard_summary": {
+            "scored_players": leaderboard_summary.scored_players or 0,
+            "scored_simulations": leaderboard_summary.scored_simulations or 0,
+            "average_score": round(float(leaderboard_summary.average_score), 1)
+            if leaderboard_summary.average_score is not None else None,
+        },
+        "leaderboard": [
+            {
+                "rank": index,
+                "name": name or "Player",
+                "best_score": best_score,
+                "scored_simulations": scored_simulations,
+                "last_simulation_at": last_simulation_at,
+            }
+            for index, (profile_id, name, best_score, scored_simulations, last_simulation_at)
+            in enumerate(leaderboard, start=1)
+        ],
+    }
+
+
+@router.get("/lessons")
+def list_lessons(
+    status: Literal["draft", "published", "archived"] | None = None,
+    difficulty: Literal["easy", "medium", "hard"] | None = None,
+    language_code: str | None = Query(default=None, max_length=16),
+    search: str | None = Query(default=None, max_length=120),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=50, ge=1, le=100),
+    _: UserProfile = Depends(require_manager),
+    db: Session = Depends(get_db),
+):
+    """List lessons ordered by sort order, language, and stable ID."""
+    filters = []
+    if status:
+        filters.append(Lesson.status == status)
+    if difficulty:
+        filters.append(Lesson.difficulty == difficulty)
+    if language_code:
+        filters.append(Lesson.language_code == language_code)
+    if search:
+        term = f"%{search.strip()}%"
+        filters.append(or_(Lesson.key.ilike(term), Lesson.title.ilike(term)))
+    total = db.scalar(select(func.count()).select_from(Lesson).where(*filters)) or 0
+    items = db.scalars(
+        select(Lesson).where(*filters).order_by(
+            Lesson.sort_order.asc(),
+            Lesson.language_code.asc(),
+            Lesson.id.asc(),
+        )
+        .offset((page - 1) * page_size).limit(page_size)
+    ).all()
+    return {"items": [_lesson_data(item) for item in items], **_page_data(page, page_size, total)}
+
+
+@router.post("/lessons")
+def create_lesson(
+    body: LessonPayload,
+    request: Request,
+    current: UserProfile = Depends(require_manager),
+    db: Session = Depends(get_db),
+):
+    """Create a lesson after validating the manager's CSRF token."""
+    _consume_admin_csrf(request, db, body.csrfToken)
+    lesson = Lesson(**body.model_dump(exclude={"csrfToken"}))
+    lesson.creator_id = lesson.creator_id or current.id
+    db.add(lesson)
+    _commit_or_conflict(db, "A lesson with this key and language already exists")
+    return _lesson_data(lesson)
+
+
+@router.put("/lessons/{lesson_id}")
+def update_lesson(
+    lesson_id: int,
+    body: LessonPayload,
+    request: Request,
+    _: UserProfile = Depends(require_manager),
+    db: Session = Depends(get_db),
+):
+    """Update an existing lesson."""
+    _consume_admin_csrf(request, db, body.csrfToken)
+    lesson = db.get(Lesson, lesson_id)
+    if lesson is None:
+        raise HTTPException(404, "Lesson not found")
+    for field, value in body.model_dump(exclude={"csrfToken"}).items():
+        setattr(lesson, field, value)
+    _commit_or_conflict(db, "A lesson with this key and language already exists")
+    return _lesson_data(lesson)
+
+
+@router.delete("/lessons/{lesson_id}")
+def delete_lesson(
+    lesson_id: int,
+    body: DeleteRequest,
+    request: Request,
+    _: UserProfile = Depends(require_manager),
+    db: Session = Depends(get_db),
+):
+    """Delete a lesson."""
+    _consume_admin_csrf(request, db, body.csrfToken)
+    lesson = db.get(Lesson, lesson_id)
+    if lesson is None:
+        raise HTTPException(404, "Lesson not found")
+    db.delete(lesson)
+    db.commit()
+    return Response(status_code=204)
+
+
+@router.post("/lessons/{lesson_id}/copy")
+def copy_lesson(
+    lesson_id: int,
+    body: LessonCopyPayload,
+    request: Request,
+    current: UserProfile = Depends(require_manager),
+    db: Session = Depends(get_db),
+):
+    """Create a draft lesson by copying an existing lesson."""
+    _consume_admin_csrf(request, db, body.csrfToken)
+    source = db.get(Lesson, lesson_id)
+    if source is None:
+        raise HTTPException(404, "Lesson not found")
+    lesson = Lesson(
+        key=body.key,
+        language_code=body.language_code,
+        title=body.title or f"{source.title} (Copy)",
+        difficulty=source.difficulty,
+        creator_type="human",
+        creator_id=current.id,
+        impact_scores=source.impact_scores,
+        content_json=source.content_json,
+        answer_key_json=source.answer_key_json,
+        metadata_json=source.metadata_json,
+        status="draft",
+        sort_order=source.sort_order,
+    )
+    db.add(lesson)
+    _commit_or_conflict(db, "A lesson with this key and language already exists")
+    return _lesson_data(lesson)
+
+
+@router.get("/buildings")
+def list_buildings(
+    language_code: str | None = Query(default=None, max_length=16),
+    category_purpose_code: str | None = Query(default=None, max_length=80),
+    creator_type: str | None = Query(default=None, max_length=10),
+    search: str | None = Query(default=None, max_length=120),
+    _: UserProfile = Depends(require_manager),
+    db: Session = Depends(get_db),
+):
+    """List the building catalog for moderators and administrators."""
+    filters = []
+    if language_code:
+        filters.append(Building.language_code == language_code)
+    if category_purpose_code:
+        category = func.coalesce(
+            Building.metadata_json["category"].as_string(),
+            Building.purpose,
+        )
+        filters.append(category == category_purpose_code)
+    if creator_type:
+        filters.append(Building.creator_type == creator_type)
+    if search:
+        term = f"%{search.strip()}%"
+        filters.append(or_(Building.key.ilike(term), Building.name.ilike(term)))
+    items = db.scalars(select(Building).where(*filters).order_by(Building.id)).all()
+    return {
+        "items": [_building_data(item) for item in items],
+        "total": len(items),
+        "category_purpose_codes": list(_category_purpose_codes()),
+    }
+
+
+@router.post("/buildings")
+def create_building(
+    body: BuildingPayload,
+    request: Request,
+    current: UserProfile = Depends(require_manager),
+    db: Session = Depends(get_db),
+):
+    """Create a building catalog entry."""
+    _consume_admin_csrf(request, db, body.csrfToken)
+    building = Building(**body.model_dump(exclude={"csrfToken"}))
+    building.creator_id = building.creator_id or current.id
+    db.add(building)
+    _commit_or_conflict(db, "A building with this key and language already exists")
+    return _building_data(building)
+
+
+@router.put("/buildings/{building_id}")
+def update_building(
+    building_id: int,
+    body: BuildingPayload,
+    request: Request,
+    _: UserProfile = Depends(require_manager),
+    db: Session = Depends(get_db),
+):
+    """Update a building catalog entry."""
+    _consume_admin_csrf(request, db, body.csrfToken)
+    building = db.get(Building, building_id)
+    if building is None:
+        raise HTTPException(404, "Building not found")
+    for field, value in body.model_dump(exclude={"csrfToken"}).items():
+        setattr(building, field, value)
+    _commit_or_conflict(db, "A building with this key and language already exists")
+    return _building_data(building)
+
+
+@router.delete("/buildings/{building_id}")
+def delete_building(
+    building_id: int,
+    body: DeleteRequest,
+    request: Request,
+    _: UserProfile = Depends(require_manager),
+    db: Session = Depends(get_db),
+):
+    """Delete a building catalog entry."""
+    _consume_admin_csrf(request, db, body.csrfToken)
+    building = db.get(Building, building_id)
+    if building is None:
+        raise HTTPException(404, "Building not found")
+    db.delete(building)
+    db.commit()
+    return Response(status_code=204)
+
+
+@router.post("/buildings/{building_id}/copy")
+def copy_building(
+    building_id: int,
+    body: BuildingCopyPayload,
+    request: Request,
+    current: UserProfile = Depends(require_manager),
+    db: Session = Depends(get_db),
+):
+    """Create a building by copying an existing catalog entry."""
+    _consume_admin_csrf(request, db, body.csrfToken)
+    source = db.get(Building, building_id)
+    if source is None:
+        raise HTTPException(404, "Building not found")
+    building = Building(
+        key=body.key,
+        language_code=body.language_code,
+        name=body.name or f"{source.name} (Copy)",
+        purpose=body.purpose or source.purpose,
+        creator_type="human",
+        creator_id=current.id,
+        impact_scores=source.impact_scores,
+        metadata_json=source.metadata_json,
+    )
+    db.add(building)
+    _commit_or_conflict(db, "A building with this key and language already exists")
+    return _building_data(building)
+
+
+@router.get("/profiles")
+def list_profiles(
+    search: str | None = Query(default=None, max_length=120),
+    profile_role: int | None = Query(default=None, ge=1, le=3),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=50, ge=1, le=100),
+    _: UserProfile = Depends(require_manager),
+    db: Session = Depends(get_db),
+):
+    """List profiles without password hashes or private game state."""
+    filters = []
+    if profile_role is not None:
+        filters.append(UserProfile.profile_role == profile_role)
+    if search:
+        term = f"%{search.strip()}%"
+        filters.append(or_(
+            UserProfile.display_name.ilike(term),
+            UserProfile.email.ilike(term),
+            UserProfile.login_email.ilike(term),
+        ))
+    total = db.scalar(select(func.count()).select_from(UserProfile).where(*filters)) or 0
+    items = db.scalars(
+        select(UserProfile).where(*filters).order_by(UserProfile.created_at.desc())
+        .offset((page - 1) * page_size).limit(page_size)
+    ).all()
+    return {"items": [_profile_data(item) for item in items], **_page_data(page, page_size, total)}
+
+
+@router.post("/profiles")
+def create_profile(
+    body: ProfileCreate,
+    request: Request,
+    _: UserProfile = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Create a local profile from the administrator workspace."""
+    _consume_admin_csrf(request, db, body.csrfToken)
+    email = normalize_email(body.email)
+    login_email = normalize_email(body.login_email)
+    check_password(body.password)
+    if db.scalar(select(UserProfile.id).where(UserProfile.login_email == login_email)):
+        raise HTTPException(409, "A profile with this login email already exists")
+    profile = UserProfile(
+        display_name=body.display_name.strip(),
+        email=email,
+        login_email=login_email,
+        profile_role=body.profile_role,
+        password_hash=hasher.hash(body.password),
+    )
+    if not profile.display_name:
+        raise HTTPException(422, "Display name must not be empty")
+    db.add(profile)
+    _commit_or_conflict(db, "A profile with this login email already exists")
+    return _profile_data(profile)
+
+
+@router.get("/profiles/{profile_id}")
+def get_profile(
+    profile_id: str,
+    _: UserProfile = Depends(require_manager),
+    db: Session = Depends(get_db),
+):
+    """Return one profile, including saved game state but never its password hash."""
+    profile = ProfileDAO(db).get_by_id(profile_id)
+    if profile is None:
+        raise HTTPException(404, "Profile not found")
+    return _profile_data(profile, include_game_state=True)
+
+
+@router.patch("/profiles/{profile_id}")
+def update_profile(
+    profile_id: str,
+    body: ProfileUpdate,
+    request: Request,
+    _: UserProfile = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Update administrator-managed profile fields."""
+    _consume_admin_csrf(request, db, body.csrfToken)
+    profile = ProfileDAO(db).get_by_id(profile_id)
+    if profile is None:
+        raise HTTPException(404, "Profile not found")
+    values = body.model_dump(exclude={"csrfToken"}, exclude_unset=True)
+    if "email" in values and values["email"] is not None:
+        values["email"] = normalize_email(values["email"])
+    if "login_email" in values and values["login_email"] is not None:
+        values["login_email"] = normalize_email(values["login_email"])
+    for field, value in values.items():
+        setattr(profile, field, value)
+    _commit_or_conflict(db, "A profile with this login email already exists")
+    return _profile_data(profile)
+
+
+@router.post("/profiles/{profile_id}/reset-password", status_code=204)
+def reset_profile_password(
+    profile_id: str,
+    body: ProfilePasswordReset,
+    request: Request,
+    current: UserProfile = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Set a profile's local password, revoke sessions, and log the reset event."""
+    _consume_admin_csrf(request, db, body.csrfToken)
+    profile = ProfileDAO(db).get_by_id(profile_id)
+    if profile is None:
+        raise HTTPException(404, "Profile not found")
+    if profile.id == current.id:
+        raise HTTPException(409, "Administrators cannot reset their own password here")
+    if not profile.login_email or not profile.password_hash:
+        raise HTTPException(409, "This profile does not have a local password")
+    check_password(body.password)
+    profile.password_hash = hasher.hash(body.password)
+    db.execute(delete(UserSession).where(UserSession.profile_id == profile.id))
+    db.commit()
+    logger.info(
+        "admin_password_reset %s",
+        json.dumps({
+            "actor_profile_id": current.id,
+            "target_profile_id": profile.id,
+            "occurred_at": datetime.now(timezone.utc).isoformat(),
+        }, sort_keys=True),
+    )
+    return Response(status_code=204)
+
+
+@router.delete("/profiles/{profile_id}")
+def delete_profile(
+    profile_id: str,
+    body: DeleteRequest,
+    request: Request,
+    current: UserProfile = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Delete a profile unless it is the administrator making the request."""
+    _consume_admin_csrf(request, db, body.csrfToken)
+    profile = ProfileDAO(db).get_by_id(profile_id)
+    if profile is None:
+        raise HTTPException(404, "Profile not found")
+    if profile.id == current.id:
+        raise HTTPException(409, "Administrators cannot delete their own profile")
+    ProfileDAO(db).delete_by_id(profile_id)
+    return Response(status_code=204)

@@ -243,6 +243,21 @@ Interactive API documentation is at `/docs`.
   `PUT /api/game-state` saves a validated state with its expected revision; a
   stale revision returns `409` rather than overwriting another tab's changes.
   `GET /api/game-state/archives` returns private backups from account links.
+- `GET /admin` serves the protected administration workspace. It uses the
+  local email/password login flow only; Google sign-in is not loaded on this
+  page. The `/api/system/*` endpoints require a local profile with role `2`
+  (moderator) or `3` (admin). Moderators and admins can manage lessons and
+  buildings; only admins can manage profiles, and an admin cannot delete the
+  profile used by their current session. Mutating system requests require the
+  one-use CSRF token. Admins can create profiles with
+  `POST /api/system/profiles`; lesson and building copy operations are
+  available at `POST /api/system/lessons/{id}/copy` and
+  `POST /api/system/buildings/{id}/copy`. `GET /api/system/insights`
+  returns SQL-backed lesson status, publication coverage by language, difficulty
+  distribution, building category/language coverage, and a leaderboard of
+  registered profiles with at least one valid simulation score (0–100). The
+  leaderboard shows each player's best score; its run count and average-score
+  summary only include valid scored simulations.
 - `GET /api/simulation/runs?page=1` returns the current profile's run summaries,
   newest first, 10 per page. `GET /api/simulation/runs/{id}` returns the saved
   input and full result for one run owned by that profile. Both endpoints

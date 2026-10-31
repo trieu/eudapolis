@@ -1,0 +1,493 @@
+from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from backend import main as app_module
+from backend.models.base import Base
+from backend.models.building import Building
+from backend.models.lesson import Lesson
+from backend.models.simulation_run import SimulationRun
+from backend.models.user_profile import (
+    PROFILE_ROLE_ADMIN,
+    PROFILE_ROLE_MODERATOR,
+    PROFILE_ROLE_NORMAL,
+    UserProfile,
+)
+from backend.models.user_session import UserSession
+from backend.utils.accounts import hasher
+from backend.utils.catalog import load_catalog
+from backend.utils.database import get_db
+from backend.api_routers.common import digest
+
+
+@pytest.fixture
+def system_api():
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine, expire_on_commit=False)
+    with factory() as db:
+        admin = UserProfile(
+            display_name="Admin",
+            email="admin@example.com",
+            login_email="admin@example.com",
+            password_hash=hasher.hash("admin-password"),
+            profile_role=PROFILE_ROLE_ADMIN,
+        )
+        moderator = UserProfile(
+            display_name="Moderator",
+            login_email="moderator@example.com",
+            profile_role=PROFILE_ROLE_MODERATOR,
+        )
+        normal = UserProfile(
+            display_name="Player",
+            login_email="player@example.com",
+            profile_role=PROFILE_ROLE_NORMAL,
+        )
+        db.add_all([admin, moderator, normal])
+        db.flush()
+        db.add_all([
+            UserSession(
+                token_hash=digest("admin-token"),
+                profile_id=admin.id,
+                csrf_hash=digest("csrf"),
+                expires_at=datetime.now(timezone.utc) + timedelta(days=1),
+            ),
+            UserSession(
+                token_hash=digest("moderator-token"),
+                profile_id=moderator.id,
+                csrf_hash=digest("csrf"),
+                expires_at=datetime.now(timezone.utc) + timedelta(days=1),
+            ),
+            UserSession(
+                token_hash=digest("normal-token"),
+                profile_id=normal.id,
+                expires_at=datetime.now(timezone.utc) + timedelta(days=1),
+            ),
+        ])
+        db.add(Building(
+            key="library",
+            language_code="en",
+            name="Library",
+            purpose="Learning",
+            creator_type="human",
+            impact_scores={"education": 1},
+            metadata_json={},
+        ))
+        db.add(Lesson(
+            key="lesson-1",
+            language_code="en",
+            title="Lesson",
+            difficulty="easy",
+            creator_type="human",
+            impact_scores={"education": 1},
+            content_json={"questions": []},
+            answer_key_json={"questions": []},
+            metadata_json={},
+            status="draft",
+        ))
+        db.commit()
+        ids = {"admin": admin.id, "moderator": moderator.id, "normal": normal.id}
+        ids["factory"] = factory
+
+    def override_db():
+        with factory() as db:
+            yield db
+
+    @asynccontextmanager
+    async def no_startup(_app):
+        yield
+
+    old_lifespan = app_module.app.router.lifespan_context
+    app_module.app.router.lifespan_context = no_startup
+    app_module.app.dependency_overrides[get_db] = override_db
+    with TestClient(app_module.app) as client:
+        yield client, ids
+    app_module.app.dependency_overrides.clear()
+    app_module.app.router.lifespan_context = old_lifespan
+    engine.dispose()
+
+
+def session_request(client, method, url, token, **kwargs):
+    return client.request(method, url, cookies={"eudapolis_session": token}, **kwargs)
+
+
+def test_admin_route_has_local_login_modal(system_api):
+    client, _ = system_api
+    response = client.get("/admin")
+    assert response.status_code == 200
+    assert 'id="adminLoginModal"' in response.text
+    assert "Lesson library sorted by order ascending, then language ascending" in response.text
+    assert 'aria-sort="ascending">Order' in response.text
+    assert "accounts.google.com/gsi/client" not in response.text
+
+
+def test_system_roles_are_enforced(system_api):
+    client, _ = system_api
+    assert client.get("/api/system/summary").status_code == 401
+
+    assert session_request(client, "GET", "/api/system/summary", "normal-token").status_code == 403
+
+    assert session_request(client, "GET", "/api/system/lessons", "moderator-token").status_code == 200
+    assert session_request(client, "GET", "/api/system/buildings", "moderator-token").status_code == 200
+    assert session_request(client, "GET", "/api/system/profiles", "moderator-token").status_code == 200
+
+    assert session_request(client, "GET", "/api/system/profiles", "admin-token").status_code == 200
+
+
+def test_lesson_catalog_sorts_by_order_then_language_across_pages(system_api):
+    client, fixture_data = system_api
+    lessons = [
+        ("lesson-en-1", "en", 1),
+        ("lesson-vi-1", "vi", 1),
+        ("lesson-en-2", "en", 2),
+        ("lesson-vi-2", "vi", 2),
+    ]
+    with fixture_data["factory"]() as db:
+        db.query(Lesson).filter_by(key="lesson-1", language_code="en").one().sort_order = 1
+        db.add_all([
+            Lesson(
+                key=key,
+                language_code=language,
+                title=key,
+                difficulty="easy",
+                creator_type="human",
+                impact_scores={},
+                content_json={},
+                answer_key_json={},
+                metadata_json={},
+                status="draft",
+                sort_order=sort_order,
+            )
+            for key, language, sort_order in lessons
+        ])
+        db.commit()
+
+    pages = [
+        session_request(
+            client,
+            "GET",
+            f"/api/system/lessons?page={page}&page_size=2",
+            "moderator-token",
+        ).json()
+        for page in (1, 2, 3)
+    ]
+    records = [item for result in pages for item in result["items"]]
+    assert [(item["sort_order"], item["language_code"], item["key"]) for item in records] == [
+        (1, "en", "lesson-1"),
+        (1, "en", "lesson-en-1"),
+        (1, "vi", "lesson-vi-1"),
+        (2, "en", "lesson-en-2"),
+        (2, "vi", "lesson-vi-2"),
+    ]
+
+
+def test_admin_cannot_delete_self(system_api):
+    client, ids = system_api
+    response = session_request(
+        client,
+        "DELETE",
+        f"/api/system/profiles/{ids['admin']}",
+        "admin-token",
+        json={"csrfToken": "csrf"},
+    )
+    assert response.status_code == 409
+
+
+def test_manager_can_copy_lesson_and_building(system_api):
+    client, _ = system_api
+    lesson = session_request(client, "GET", "/api/system/lessons", "moderator-token").json()["items"][0]
+    copied_lesson = session_request(
+        client,
+        "POST",
+        f"/api/system/lessons/{lesson['id']}/copy",
+        "moderator-token",
+        json={"key": "lesson-copy", "language_code": "en", "title": "Copied lesson", "csrfToken": "csrf"},
+    )
+    assert copied_lesson.status_code == 200
+    assert copied_lesson.json()["status"] == "draft"
+
+    csrf = session_request(client, "GET", "/api/auth/csrf", "moderator-token").json()["csrfToken"]
+    building = session_request(client, "GET", "/api/system/buildings", "moderator-token").json()["items"][0]
+    copied_building = session_request(
+        client,
+        "POST",
+        f"/api/system/buildings/{building['id']}/copy",
+        "moderator-token",
+        json={"key": "library-copy", "language_code": "en", "name": "Copied library", "csrfToken": csrf},
+    )
+    assert copied_building.status_code == 200
+    assert copied_building.json()["name"] == "Copied library"
+
+
+def test_building_category_filter_uses_catalog_purpose_codes(system_api):
+    client, fixture_data = system_api
+    with fixture_data["factory"]() as db:
+        db.add_all([
+            Building(
+                key="housing-building",
+                language_code="en",
+                name="Housing building",
+                purpose="housing",
+                creator_type="human",
+                impact_scores={},
+                metadata_json={"category": "housing"},
+            ),
+            Building(
+                key="park-building",
+                language_code="en",
+                name="Park building",
+                purpose="green_space",
+                creator_type="human",
+                impact_scores={},
+                metadata_json={"category": "green_space"},
+            ),
+        ])
+        db.commit()
+
+    all_buildings = session_request(client, "GET", "/api/system/buildings", "moderator-token").json()
+    expected_codes = [category["id"] for category in load_catalog()["categories"]]
+    assert all_buildings["category_purpose_codes"] == expected_codes
+
+    filtered = session_request(
+        client,
+        "GET",
+        "/api/system/buildings?category_purpose_code=housing",
+        "moderator-token",
+    ).json()
+    assert filtered["total"] == 1
+    assert [item["key"] for item in filtered["items"]] == ["housing-building"]
+    assert filtered["category_purpose_codes"] == expected_codes
+
+    no_matches = session_request(
+        client,
+        "GET",
+        "/api/system/buildings?category_purpose_code=not_a_catalog_category",
+        "moderator-token",
+    ).json()
+    assert no_matches["total"] == 0
+    assert no_matches["category_purpose_codes"] == expected_codes
+
+
+def test_manager_can_read_game_insights(system_api):
+    client, _ = system_api
+    response = session_request(client, "GET", "/api/system/insights", "moderator-token")
+    assert response.status_code == 200
+    payload = response.json()
+    assert {"lessons", "buildings", "leaderboard"} <= payload.keys()
+    assert payload["lessons"]["total"] == 1
+    assert payload["buildings"]["total"] == 1
+
+
+def test_insights_reports_have_correct_denominators_and_exclude_invalid_scores(system_api):
+    client, fixture_data = system_api
+    with fixture_data["factory"]() as db:
+        db.add_all([
+            Lesson(
+                key="published-hard",
+                language_code="en",
+                title="Published hard lesson",
+                difficulty="hard",
+                creator_type="human",
+                impact_scores={},
+                content_json={},
+                answer_key_json={},
+                metadata_json={},
+                status="published",
+            ),
+            Lesson(
+                key="published-vi",
+                language_code="vi",
+                title="Bài học đã xuất bản",
+                difficulty="medium",
+                creator_type="human",
+                impact_scores={},
+                content_json={},
+                answer_key_json={},
+                metadata_json={},
+                status="published",
+            ),
+            Building(
+                key="school",
+                language_code="en",
+                name="School",
+                purpose="Education",
+                creator_type="human",
+                impact_scores={},
+                metadata_json={"category": "education"},
+            ),
+            Building(
+                key="park",
+                language_code="vi",
+                name="Công viên",
+                purpose="Green space",
+                creator_type="human",
+                impact_scores={},
+                metadata_json={"category": "green_space"},
+            ),
+        ])
+        for owner, score_value in (
+            (fixture_data["admin"], 60),
+            (fixture_data["admin"], 85),
+            (fixture_data["moderator"], 80),
+            (fixture_data["normal"], 101),
+        ):
+            db.add(SimulationRun(
+                profile_id=owner,
+                rule_id=1,
+                rule_version=1,
+                city_input={},
+                result={"summary": {"score": score_value}},
+            ))
+        db.add(SimulationRun(
+            profile_id=fixture_data["normal"],
+            rule_id=1,
+            rule_version=1,
+            city_input={},
+            result={"summary": {}},
+        ))
+        db.commit()
+
+    report = session_request(client, "GET", "/api/system/insights", "moderator-token")
+    assert report.status_code == 200
+    payload = report.json()
+    lessons = payload["lessons"]
+    assert lessons["total"] == 3
+    assert lessons["published"] == 2
+    assert lessons["unpublished"] == 1
+    assert lessons["published_rate"] == 66.7
+    assert lessons["language_count"] == 2
+    assert lessons["published_languages"] == 2
+    assert {row["label"]: row["published_rate"] for row in lessons["languages"]} == {
+        "en": 50.0,
+        "vi": 100.0,
+    }
+
+    buildings = payload["buildings"]
+    assert buildings["total"] == 3
+    assert buildings["category_count"] == 3
+    assert buildings["uncategorized"] == 1
+
+    leaderboard = payload["leaderboard"]
+    assert payload["leaderboard_summary"] == {
+        "scored_players": 2,
+        "scored_simulations": 3,
+        "average_score": 75.0,
+    }
+    assert [row["best_score"] for row in leaderboard] == [85, 80]
+    assert leaderboard[0]["scored_simulations"] == 2
+    assert "profile_id" not in leaderboard[0]
+
+
+def test_admin_can_create_profile(system_api):
+    client, _ = system_api
+    response = session_request(
+        client,
+        "POST",
+        "/api/system/profiles",
+        "admin-token",
+        json={
+            "display_name": "New moderator",
+            "email": "new-moderator@example.com",
+            "login_email": "new-moderator@example.com",
+            "profile_role": 2,
+            "password": "valid-profile-password",
+            "csrfToken": "csrf",
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["profile_role"] == 2
+    assert response.json()["has_local_password"] is True
+    assert "password_hash" not in response.json()
+
+
+def test_admin_password_reset_updates_hash_revokes_sessions_and_audits(caplog, system_api):
+    client, ids = system_api
+    new_password = "new-player-password-123"
+    with ids["factory"]() as db:
+        player = db.get(UserProfile, ids["normal"])
+        player.password_hash = hasher.hash("old-player-password-123")
+        db.commit()
+
+    csrf = session_request(client, "GET", "/api/auth/csrf", "admin-token").json()["csrfToken"]
+    caplog.set_level("INFO", logger="backend.api_routers.system")
+    response = session_request(
+        client,
+        "POST",
+        f"/api/system/profiles/{ids['normal']}/reset-password",
+        "admin-token",
+        json={
+            "password": new_password,
+            "confirmPassword": new_password,
+            "csrfToken": csrf,
+        },
+    )
+
+    assert response.status_code == 204
+    with ids["factory"]() as db:
+        player = db.get(UserProfile, ids["normal"])
+        assert hasher.verify(player.password_hash, new_password)
+        assert db.get(UserSession, digest("normal-token")) is None
+        assert db.get(UserSession, digest("admin-token")) is not None
+    assert session_request(client, "GET", "/api/system/summary", "normal-token").status_code == 401
+    audit = next(
+        record for record in caplog.records
+        if record.name == "backend.api_routers.system"
+        and record.getMessage().startswith("admin_password_reset ")
+    )
+    event = json.loads(audit.getMessage().split(" ", 1)[1])
+    assert event["actor_profile_id"] == ids["admin"]
+    assert event["target_profile_id"] == ids["normal"]
+    assert event["occurred_at"]
+    assert new_password not in audit.getMessage()
+
+
+def test_password_reset_is_admin_only_local_only_and_not_self_service(system_api):
+    client, ids = system_api
+    request_body = {"password": "temporary-password-123", "confirmPassword": "temporary-password-123", "csrfToken": "csrf"}
+    assert session_request(
+        client,
+        "POST",
+        f"/api/system/profiles/{ids['normal']}/reset-password",
+        "moderator-token",
+        json=request_body,
+    ).status_code == 403
+
+    local_only_reset = session_request(
+        client,
+        "POST",
+        f"/api/system/profiles/{ids['normal']}/reset-password",
+        "admin-token",
+        json=request_body,
+    )
+    assert local_only_reset.status_code == 409
+    assert "local password" in local_only_reset.json()["detail"]
+
+    request_body["csrfToken"] = session_request(client, "GET", "/api/auth/csrf", "admin-token").json()["csrfToken"]
+    self_reset = session_request(
+        client,
+        "POST",
+        f"/api/system/profiles/{ids['admin']}/reset-password",
+        "admin-token",
+        json=request_body,
+    )
+    assert self_reset.status_code == 409
+    assert "own password" in self_reset.json()["detail"]
+
+    legacy_password_patch = session_request(
+        client,
+        "PATCH",
+        f"/api/system/profiles/{ids['normal']}",
+        "admin-token",
+        json={"password": "temporary-password-123", "csrfToken": "csrf"},
+    )
+    assert legacy_password_patch.status_code == 422

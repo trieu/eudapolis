@@ -11,6 +11,83 @@ body {
     "Segoe UI",
     sans-serif;
 }
+.admin-search-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.65rem;
+  border: 1px solid #dbe2ea;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.admin-search-shell:focus-within {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+.admin-search-icon {
+  margin-left: 0.85rem;
+  color: #6366f1;
+  font-size: 0.9rem;
+}
+.admin-search-input {
+  min-width: 0;
+  flex: 1;
+  height: 2.55rem;
+  border: 0;
+  padding: 0 0.7rem;
+  background: transparent;
+  color: #0f172a;
+  font-size: 0.75rem;
+  outline: 0;
+}
+.admin-search-input::placeholder {
+  color: #94a3b8;
+}
+.admin-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin-right: 0.2rem;
+  border-radius: 0.5rem;
+  color: #64748b;
+}
+.admin-search-clear:hover {
+  background: #f1f5f9;
+  color: #334155;
+}
+.admin-search-shortcut {
+  display: inline-flex;
+  gap: 0.15rem;
+  margin-right: 0.55rem;
+  color: #94a3b8;
+  font-size: 0.625rem;
+}
+.admin-search-shortcut span {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.25rem;
+  background: #f8fafc;
+  padding: 0.15rem 0.3rem;
+}
+.profile-detail-label {
+  color: #94a3b8;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.profile-detail-value {
+  margin-top: 0.35rem;
+  color: #334155;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
 .sidebar-link {
   display: flex;
   align-items: center;
@@ -61,6 +138,36 @@ body {
 .field::placeholder {
   color: #94a3b8;
 }
+.admin-catalog-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+}
+.admin-catalog-filters .field {
+  width: 100%;
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  .admin-catalog-filters {
+    display: flex;
+    width: auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .admin-catalog-filters .field {
+    width: auto;
+    min-width: 8rem;
+  }
+  .admin-catalog-filters .admin-catalog-filter-category {
+    min-width: 13rem;
+  }
+  .admin-catalog-filters .admin-catalog-filter-creator {
+    width: 9rem;
+    min-width: 9rem;
+  }
+}
 .field-label {
   display: block;
   margin-bottom: 0.4rem;
@@ -106,8 +213,114 @@ body {
 .btn-secondary:hover {
   background: #f8fafc;
 }
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.55rem;
+  padding: 0.58rem 0.9rem;
+  border-radius: 0.65rem;
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 650;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+.btn-danger:hover {
+  background: #b91c1c;
+}
+.btn-danger:focus-visible {
+  outline: 3px solid rgba(239, 68, 68, 0.3);
+  outline-offset: 2px;
+}
+.admin-table {
+  border-collapse: collapse;
+  text-align: left;
+}
+.admin-table-scroll:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 2px;
+}
+.admin-table tbody tr {
+  transition: background-color 0.15s;
+}
+.admin-table tbody tr:hover {
+  background-color: #f8fafc;
+}
+.building-category-code {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid #c7d2fe;
+  border-radius: 0.6rem;
+  background: #eef2ff;
+  padding: 0.42rem 0.7rem;
+  color: #4338ca;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.building-impact {
+  display: inline-flex;
+  min-width: 7.4rem;
+  flex-direction: column;
+  gap: 0.2rem;
+  align-items: center;
+  border: 1px solid;
+  border-radius: 0.7rem;
+  padding: 0.5rem 0.7rem;
+  text-align: center;
+  line-height: 1.15;
+}
+.building-impact-heading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+.building-impact-heading i {
+  font-size: 0.8rem;
+}
+.building-impact-label {
+  font-size: 0.68rem;
+  font-weight: 650;
+}
+.building-impact-value {
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+.building-impact-wellbeing {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+}
+.building-impact-wealth {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #b45309;
+}
+.building-impact-happiness {
+  border-color: #ddd6fe;
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+.building-impact-default {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+}
 .table-head {
   padding: 0.82rem 1rem;
+  border-bottom: 1px solid #e2e8f0;
   color: #64748b;
   font-size: 0.69rem;
   font-weight: 700;
