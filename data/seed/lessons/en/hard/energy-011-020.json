@@ -1,0 +1,825 @@
+{
+  "cache_version": 1,
+  "catalog_hash": "6a89ff8ba497f4b626052cf269ee77e2b3ca3ca6a91c12b550b9e26676742ad4",
+  "topic_id": "energy",
+  "language_code": "en",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "low",
+  "prompt_version": "1.0.0",
+  "response_id": "resp_03bd9c9aeb822fef006ae4f6c6298c87d283ab616fe68bc96d",
+  "lessons": [
+    {
+      "scenario_number": 11,
+      "title": "Keeping the Grid Alive During a Heat Wave",
+      "summary": "Explore how peak electricity demand, flexible loads, and backup supply interact during extreme heat.",
+      "learning_objectives": [
+        "Distinguish electricity demand from total energy use.",
+        "Identify ways to reduce or shift peak demand.",
+        "Compare short-term reliability measures with longer-term supply planning."
+      ],
+      "facts": [
+        "Hot weather can raise electricity demand when many buildings use cooling at the same time.",
+        "Demand response shifts or temporarily reduces some electricity use when the grid is under stress.",
+        "A backup generator can provide electricity during an outage, but its fuel supply and emissions matter.",
+        "Reducing demand during a peak can ease pressure without requiring the same amount of new generation."
+      ],
+      "scenario": {
+        "context": "A prolonged heat wave is forecast for a dense district where homes, clinics, and offices rely on electric cooling. The utility warns that evening demand may exceed available supply.",
+        "planning_challenge": "Protect essential services while reducing the risk of a peak-period shortfall.",
+        "player_task": "Develop a response that combines demand management with a credible plan for essential electricity needs.",
+        "constraints": [
+          "The forecast is uncertain, so the plan must work even if the hottest day arrives earlier than expected.",
+          "Clinics and residents who depend on powered medical equipment cannot be treated as flexible loads."
+        ],
+        "reflection_question": "How can a city reduce peak demand without shifting unacceptable risks onto people who cannot reduce their electricity use?"
+      },
+      "questions": [
+        {
+          "prompt": "Which measure most directly shifts electricity use away from the evening peak while preserving essential services?",
+          "explanation": "Voluntary or compensated shifting of flexible loads, such as scheduling some water heating earlier, reduces coincident evening demand while exempting essential users.",
+          "options": [
+            {
+              "text": "Schedule flexible water heating to run earlier in the day and protect critical medical loads.",
+              "is_correct": true,
+              "feedback": "Correct. This moves flexible demand away from the peak and explicitly safeguards essential needs."
+            },
+            {
+              "text": "Disconnect all district buildings from the grid during the hottest evening hours.",
+              "is_correct": false,
+              "feedback": "This would interrupt essential services rather than selectively manage flexible demand."
+            },
+            {
+              "text": "Assume every household can reduce cooling equally, regardless of health needs.",
+              "is_correct": false,
+              "feedback": "Cooling needs differ, and some residents face serious health risks if cooling is reduced."
+            },
+            {
+              "text": "Add a permanent generator without assessing fuel availability or operating conditions.",
+              "is_correct": false,
+              "feedback": "A generator may help in some circumstances, but ignoring fuel and operating constraints does not ensure reliable supply."
+            }
+          ]
+        },
+        {
+          "prompt": "Why is a forecast peak-demand shortfall not, by itself, proof that the district needs a permanently larger power plant?",
+          "explanation": "A shortfall may be limited to a few peak hours and could be addressed through flexible demand, storage, transmission, or other supply options. Planning should compare these alternatives and account for uncertainty.",
+          "options": [
+            {
+              "text": "Because electricity demand never changes between seasons.",
+              "is_correct": false,
+              "feedback": "Demand can vary substantially by time and season, so this claim is incorrect."
+            },
+            {
+              "text": "Because reducing demand during peak hours can address a temporary mismatch, and alternatives should be compared.",
+              "is_correct": true,
+              "feedback": "Correct. A peak problem calls for examining the timing and duration of the gap as well as multiple solutions."
+            },
+            {
+              "text": "Because power plants cannot provide electricity during hot weather.",
+              "is_correct": false,
+              "feedback": "Some plants may face heat-related limitations, but it is not true that plants cannot supply power in hot weather."
+            },
+            {
+              "text": "Because a city should always build the largest available generator first.",
+              "is_correct": false,
+              "feedback": "Choosing the largest option without comparing needs, impacts, and alternatives is not sound planning."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "Powering a New Transit Corridor",
+      "summary": "Consider how transport electrification affects electricity planning and how coordinated infrastructure can avoid bottlenecks.",
+      "learning_objectives": [
+        "Explain why transport electrification creates new electricity demand.",
+        "Recognize the value of coordinating grid and transport infrastructure.",
+        "Compare charging schedules with simply expanding supply."
+      ],
+      "facts": [
+        "Electrifying buses can reduce direct tailpipe emissions along routes, while shifting some energy demand to the electricity system.",
+        "Charging many vehicles at the same time can create a local peak even if total daily electricity use is manageable.",
+        "Charging schedules can be coordinated with vehicle needs and available grid capacity.",
+        "Grid upgrades, charging equipment, and transit operations often require coordinated planning."
+      ],
+      "scenario": {
+        "context": "A city plans to replace diesel buses on a long transit corridor with electric buses. The proposed depot is near a residential area, and the existing local grid has limited capacity during evening hours.",
+        "planning_challenge": "Make the transition reliable without creating an avoidable local electricity peak or disrupting bus service.",
+        "player_task": "Choose a depot and charging approach that accounts for grid capacity, route schedules, and nearby residents.",
+        "constraints": [
+          "Buses must be ready for scheduled morning service.",
+          "The existing feeder has limited evening capacity, and a major upgrade would take time."
+        ],
+        "reflection_question": "How should transit agencies and electricity providers share information when planning a fleet transition?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the strongest reason to coordinate bus charging schedules with the electricity provider?",
+          "explanation": "Coordination can align charging with vehicle availability and grid capacity, reducing the chance that simultaneous charging overwhelms a constrained local feeder.",
+          "options": [
+            {
+              "text": "To ensure all buses charge at the same time, making their demand predictable.",
+              "is_correct": false,
+              "feedback": "A synchronized charging peak can worsen the local capacity problem."
+            },
+            {
+              "text": "To avoid ever upgrading electricity infrastructure, regardless of future needs.",
+              "is_correct": false,
+              "feedback": "Coordination may defer or shape upgrades, but it cannot guarantee that upgrades will never be needed."
+            },
+            {
+              "text": "To match charging times with bus schedules and available grid capacity.",
+              "is_correct": true,
+              "feedback": "Correct. Coordinated charging respects both operational requirements and local grid limits."
+            },
+            {
+              "text": "To make transit operations independent of electricity supply.",
+              "is_correct": false,
+              "feedback": "Electric buses depend on electricity; coordination does not remove that dependence."
+            }
+          ]
+        },
+        {
+          "prompt": "The depot can charge buses overnight, but only if they return with enough time before morning service. Which planning principle best addresses this constraint?",
+          "explanation": "Charging plans must be tested against actual vehicle schedules and energy needs; an overnight window is useful only when it is long enough for the required charging.",
+          "options": [
+            {
+              "text": "Treat overnight charging as automatically sufficient because demand is lower at night.",
+              "is_correct": false,
+              "feedback": "Lower grid demand does not guarantee that the depot has enough time or charging capacity."
+            },
+            {
+              "text": "Plan charging around vehicle return times, required readiness, and feeder limits.",
+              "is_correct": true,
+              "feedback": "Correct. A workable schedule must satisfy operational readiness and electrical constraints together."
+            },
+            {
+              "text": "Ignore bus schedules and charge only when the feeder is least busy.",
+              "is_correct": false,
+              "feedback": "That could leave buses unready for service."
+            },
+            {
+              "text": "Replace the transit fleet before checking where and when it can charge.",
+              "is_correct": false,
+              "feedback": "Charging feasibility is a core part of fleet-transition planning and should be assessed in advance."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 13,
+      "title": "A Microgrid for the Island Clinic",
+      "summary": "Plan local electricity resilience for critical services while recognizing that a microgrid still depends on thoughtful design and maintenance.",
+      "learning_objectives": [
+        "Describe how a microgrid can support critical loads.",
+        "Distinguish grid-connected operation from islanded operation.",
+        "Evaluate fuel, storage, and maintenance needs in resilience planning."
+      ],
+      "facts": [
+        "A microgrid can coordinate local generation, storage, and loads within a defined area.",
+        "Some microgrids can disconnect from the wider grid and operate independently, if designed and equipped to do so.",
+        "Battery storage can provide electricity for a limited period, depending on its capacity and the loads served.",
+        "Resilience plans must address maintenance, control systems, and access to fuel or other energy sources."
+      ],
+      "scenario": {
+        "context": "An island clinic and nearby emergency shelter have experienced repeated outages after storms damage the transmission connection. The island has limited space and depends on imported fuel.",
+        "planning_challenge": "Maintain essential electricity during outages without assuming that any single technology can cover every duration or condition.",
+        "player_task": "Design a local resilience approach that prioritizes critical loads and makes its operating limitations explicit.",
+        "constraints": [
+          "The clinic requires continuous power for essential equipment.",
+          "Imported fuel can be delayed after severe storms, and land for new infrastructure is limited."
+        ],
+        "reflection_question": "Which services should receive priority when local electricity supply is constrained, and how should that priority be decided?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the key design requirement if the clinic microgrid is expected to operate during a wider-grid outage?",
+          "explanation": "A system must be capable of disconnecting safely from the wider grid and balancing local supply and loads; merely having local generation does not establish islanded capability.",
+          "options": [
+            {
+              "text": "Install local generators but leave the connection and controls designed only for normal grid operation.",
+              "is_correct": false,
+              "feedback": "Local generation alone does not guarantee safe independent operation."
+            },
+            {
+              "text": "Ensure the microgrid has suitable controls and equipment to disconnect and serve prioritized loads.",
+              "is_correct": true,
+              "feedback": "Correct. Islanded operation requires appropriate control, protection, and a plan for which loads can be served."
+            },
+            {
+              "text": "Connect every building on the island to the clinic's emergency circuit.",
+              "is_correct": false,
+              "feedback": "Serving every load could exceed local supply and undermine critical services."
+            },
+            {
+              "text": "Rely on the wider grid to restore itself before the clinic needs backup power.",
+              "is_correct": false,
+              "feedback": "That fails to address the stated need to maintain essential service during outages."
+            }
+          ]
+        },
+        {
+          "prompt": "Why should the resilience plan prioritize specific critical loads rather than promise uninterrupted power to every nearby building?",
+          "explanation": "Available local generation and storage may be limited, especially during a prolonged outage. Prioritization makes scarce supply more likely to sustain life-safety and essential functions.",
+          "options": [
+            {
+              "text": "Because a microgrid cannot ever serve more than one building.",
+              "is_correct": false,
+              "feedback": "Microgrids can serve multiple loads; the issue is matching demand to available capability."
+            },
+            {
+              "text": "Because prioritization guarantees that fuel will never be needed.",
+              "is_correct": false,
+              "feedback": "Prioritizing loads does not eliminate fuel or other resource needs."
+            },
+            {
+              "text": "Because limited supply and storage may not cover every load throughout a long outage.",
+              "is_correct": true,
+              "feedback": "Correct. Explicit priorities help allocate constrained electricity to essential services."
+            },
+            {
+              "text": "Because only residential buildings are allowed to use local electricity.",
+              "is_correct": false,
+              "feedback": "There is no such general restriction; load priorities are a planning choice shaped by needs and capacity."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 14,
+      "title": "Siting Wind Near a Growing Town",
+      "summary": "Examine the trade-offs involved in renewable energy siting, including land use, transmission, community impacts, and system reliability.",
+      "learning_objectives": [
+        "Identify factors that influence renewable energy siting.",
+        "Explain why generation location and transmission capacity must be considered together.",
+        "Compare project benefits with local land-use and community concerns."
+      ],
+      "facts": [
+        "A wind resource is useful only if a project can be sited, connected, operated, and maintained.",
+        "Transmission lines move electricity from generators to users, but available network capacity can constrain new projects.",
+        "Energy projects can have local land-use, visual, ecological, and community effects.",
+        "Early engagement can surface concerns and alternatives before a project design becomes difficult to change."
+      ],
+      "scenario": {
+        "context": "A developer proposes a wind project on open land beyond a growing town. The site has strong wind potential, but the nearest transmission line has limited capacity and residents have raised concerns about landscape and wildlife.",
+        "planning_challenge": "Assess whether and how to advance the project while balancing clean supply, connection needs, and local impacts.",
+        "player_task": "Compare siting and connection options, and specify what information and consultation should guide a decision.",
+        "constraints": [
+          "The existing transmission line may not accommodate the full proposed output.",
+          "The land supports wildlife habitat and is valued by nearby communities."
+        ],
+        "reflection_question": "How should planners weigh a citywide energy benefit against concentrated local impacts?"
+      },
+      "questions": [
+        {
+          "prompt": "Why is strong wind potential alone insufficient to establish that the proposed project can deliver electricity to town?",
+          "explanation": "A project also needs a viable site, appropriate interconnection, and enough network capacity to carry its output to users.",
+          "options": [
+            {
+              "text": "Because wind turbines produce electricity only when residents are at home.",
+              "is_correct": false,
+              "feedback": "Wind production is not determined by whether residents are at home."
+            },
+            {
+              "text": "Because the generation must connect to a grid with sufficient capacity to transmit it.",
+              "is_correct": true,
+              "feedback": "Correct. A good resource cannot serve users if connection or transmission is inadequate."
+            },
+            {
+              "text": "Because wind projects cannot be connected to transmission lines.",
+              "is_correct": false,
+              "feedback": "Wind projects can connect to transmission networks when suitable interconnection is available."
+            },
+            {
+              "text": "Because renewable electricity cannot supply towns.",
+              "is_correct": false,
+              "feedback": "Renewable electricity can supply towns; siting and network conditions determine how a project can contribute."
+            }
+          ]
+        },
+        {
+          "prompt": "Which next step best addresses both the wildlife concern and the transmission limitation before committing to the full proposal?",
+          "explanation": "A credible assessment should examine environmental and community impacts alongside interconnection studies and alternatives such as a different layout or connection point.",
+          "options": [
+            {
+              "text": "Approve the full project immediately because the wind resource is strong.",
+              "is_correct": false,
+              "feedback": "This skips assessment of material ecological, community, and grid constraints."
+            },
+            {
+              "text": "Reject all renewable projects in the region without examining alternatives.",
+              "is_correct": false,
+              "feedback": "A blanket rejection does not evaluate whether a modified project could address the concerns."
+            },
+            {
+              "text": "Study wildlife and community impacts and assess grid connection capacity and alternatives.",
+              "is_correct": true,
+              "feedback": "Correct. Both local impacts and network feasibility need investigation before a defensible decision."
+            },
+            {
+              "text": "Build a transmission line first without checking where it could connect or what impacts it would have.",
+              "is_correct": false,
+              "feedback": "Transmission also has siting and impact considerations and should be planned with the generation proposal."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 15,
+      "title": "Repowering the Aging Power Station",
+      "summary": "Compare options for replacing aging electricity infrastructure while considering reliability, emissions, transition risks, and long-lived investments.",
+      "learning_objectives": [
+        "Distinguish asset replacement from simply extending an existing facility.",
+        "Evaluate transition risks when retiring a major source of electricity.",
+        "Recognize the importance of matching replacement resources to system needs."
+      ],
+      "facts": [
+        "Retiring a large generator can affect reliability if replacement supply and grid services are not ready.",
+        "Different resources provide different combinations of energy, flexibility, and other grid services.",
+        "A long-lived infrastructure choice can constrain future options if it does not align with expected policy and demand changes.",
+        "A transition plan can include staged retirement, replacement resources, demand measures, and contingency arrangements."
+      ],
+      "scenario": {
+        "context": "A large thermal power station near the city is approaching the end of its planned operating life. It supplies a substantial share of local electricity, but its continued operation raises concerns about emissions and aging equipment.",
+        "planning_challenge": "Plan a dependable transition that avoids both an abrupt supply gap and an unnecessary lock-in to high-emission infrastructure.",
+        "player_task": "Propose a sequence for assessing and replacing the station's role, including contingencies for delays.",
+        "constraints": [
+          "The station cannot be assumed to operate indefinitely or without maintenance.",
+          "Replacement projects may face permitting and construction delays."
+        ],
+        "reflection_question": "What evidence should determine whether retirement can proceed on schedule or needs a temporary adjustment?"
+      },
+      "questions": [
+        {
+          "prompt": "Which transition approach best manages the risk that replacement projects are delayed?",
+          "explanation": "A staged plan ties retirement decisions to demonstrated replacement readiness and includes contingency measures, reducing the chance of a sudden unfilled supply gap.",
+          "options": [
+            {
+              "text": "Retire the station immediately and assume replacement capacity will arrive later.",
+              "is_correct": false,
+              "feedback": "This creates a foreseeable supply risk if replacements are delayed."
+            },
+            {
+              "text": "Keep the station operating forever, regardless of condition or emissions.",
+              "is_correct": false,
+              "feedback": "This ignores aging equipment, maintenance needs, and the stated emissions concerns."
+            },
+            {
+              "text": "Set staged transition milestones, verify replacement readiness, and prepare contingencies for delays.",
+              "is_correct": true,
+              "feedback": "Correct. Staging and contingency planning link retirement to real system readiness."
+            },
+            {
+              "text": "Replace the station with any single technology without assessing the services it provides.",
+              "is_correct": false,
+              "feedback": "Replacement must account for the station's role and the system's needs, not just its nameplate output."
+            }
+          ]
+        },
+        {
+          "prompt": "Why should planners examine more than the station's annual electricity production when selecting replacements?",
+          "explanation": "The station may contribute during particular periods or provide operational services. Replacement choices should reflect the timing and characteristics of the system need, not only annual energy totals.",
+          "options": [
+            {
+              "text": "Because annual electricity production is never relevant to planning.",
+              "is_correct": false,
+              "feedback": "Annual production matters, but it is only one part of assessing system needs."
+            },
+            {
+              "text": "Because replacement resources may need to match timing, flexibility, and other services as well as energy.",
+              "is_correct": true,
+              "feedback": "Correct. A sound comparison considers when electricity and supporting services are needed."
+            },
+            {
+              "text": "Because every generator provides exactly the same grid services.",
+              "is_correct": false,
+              "feedback": "Generators and other resources can have different operating characteristics and services."
+            },
+            {
+              "text": "Because a station's output cannot be measured.",
+              "is_correct": false,
+              "feedback": "Output can be measured; the planning challenge is to understand the broader role it plays."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 16,
+      "title": "Designing Storage for a Renewable District",
+      "summary": "Explore what energy storage can and cannot do, and plan storage around the duration and timing of a district's supply challenges.",
+      "learning_objectives": [
+        "Distinguish storage power from stored energy.",
+        "Explain how storage can shift electricity across time.",
+        "Identify why storage duration and charging sources matter."
+      ],
+      "facts": [
+        "Storage takes in energy at one time and delivers it later, with some energy lost in the process.",
+        "Power describes how quickly a system can deliver energy, while energy capacity describes how much it can deliver over time.",
+        "A battery that can meet a short peak may not cover a long, low-generation period.",
+        "Storage needs a source of charging energy and a plan for when it will charge and discharge."
+      ],
+      "scenario": {
+        "context": "A new district uses substantial rooftop solar, which often produces more electricity in the middle of the day than the district consumes. Demand rises after sunset, and several cloudy days can reduce solar output.",
+        "planning_challenge": "Choose a storage strategy suited to both the evening peak and the possibility of longer low-solar periods.",
+        "player_task": "Specify which needs storage should address, how it will be charged, and what backup plan covers events beyond its duration.",
+        "constraints": [
+          "Available storage sites are limited.",
+          "The district cannot assume that several days of low solar output can be covered by a short-duration battery."
+        ],
+        "reflection_question": "What kinds of flexibility or supply should complement storage when low renewable output lasts longer than expected?"
+      },
+      "questions": [
+        {
+          "prompt": "A battery has enough power to cover the district's evening peak for one hour. What does that information fail to establish?",
+          "explanation": "Power indicates the rate at which electricity can be delivered. Without its energy capacity and duration, planners cannot know how long it can sustain that output.",
+          "options": [
+            {
+              "text": "Whether it can sustain the required output for the whole evening or through a longer shortfall.",
+              "is_correct": true,
+              "feedback": "Correct. Power alone does not say how much energy is stored or how long the battery can discharge."
+            },
+            {
+              "text": "Whether the district has any electricity demand.",
+              "is_correct": false,
+              "feedback": "The scenario already establishes demand; the missing information concerns storage duration."
+            },
+            {
+              "text": "Whether a battery stores energy for later use.",
+              "is_correct": false,
+              "feedback": "That is the general function of storage, not the unresolved sizing question."
+            },
+            {
+              "text": "Whether solar panels produce electricity during daylight.",
+              "is_correct": false,
+              "feedback": "The solar production pattern is already described and does not answer the duration question."
+            }
+          ]
+        },
+        {
+          "prompt": "What is the most robust way to plan for several cloudy days when a short-duration battery may run out?",
+          "explanation": "Longer periods of low production call for a portfolio of measures, potentially including additional firm or dispatchable supply, interconnection, demand flexibility, and storage suited to the duration.",
+          "options": [
+            {
+              "text": "Assume the battery can continue discharging after its stored energy is depleted.",
+              "is_correct": false,
+              "feedback": "A battery cannot deliver energy it does not have."
+            },
+            {
+              "text": "Use a mix of duration-appropriate resources and flexible demand, with contingencies for extended low output.",
+              "is_correct": true,
+              "feedback": "Correct. A range of measures is needed to address a prolonged supply challenge."
+            },
+            {
+              "text": "Charge the battery only from solar at night.",
+              "is_correct": false,
+              "feedback": "Solar panels generally do not produce at night, so this does not solve the charging need."
+            },
+            {
+              "text": "Size storage only for the brief evening peak and treat that as full multi-day resilience.",
+              "is_correct": false,
+              "feedback": "A short peak capability does not demonstrate that storage can cover a multi-day shortfall."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 17,
+      "title": "The Fuel Route After the Flood",
+      "summary": "Assess how fuel-dependent electricity supply can be exposed to transport disruption and how diverse resilience measures can reduce risk.",
+      "learning_objectives": [
+        "Trace dependencies between fuel logistics and electricity generation.",
+        "Identify correlated risks in energy infrastructure.",
+        "Develop resilience measures that do not rely on one vulnerable supply route."
+      ],
+      "facts": [
+        "Fuel-dependent generators need reliable fuel supply, storage, and transport access.",
+        "Floods can disrupt roads, ports, substations, and other infrastructure at the same time.",
+        "Diversifying energy sources does not eliminate risk, but can reduce dependence on a single vulnerable pathway.",
+        "Emergency plans should consider restoration logistics as well as the initial outage."
+      ],
+      "scenario": {
+        "context": "A coastal city relies on generators that receive fuel through a low-lying port road. Flood forecasts indicate that the route could close for several days while some neighborhoods may lose grid connections.",
+        "planning_challenge": "Reduce the chance that one flooded route compromises both normal fuel delivery and emergency electricity supply.",
+        "player_task": "Create a resilience plan that considers fuel inventories, alternate access, critical loads, and non-fuel-dependent options.",
+        "constraints": [
+          "The port road has no guaranteed alternate route during severe flooding.",
+          "Fuel storage is limited by safety rules and available industrial land."
+        ],
+        "reflection_question": "Which infrastructure dependencies should be mapped before a city decides how much emergency fuel to store?"
+      },
+      "questions": [
+        {
+          "prompt": "Why might simply increasing generator capacity fail to solve the city's stated flood risk?",
+          "explanation": "More generation capacity does not ensure that generators can run if fuel cannot reach them, and flooding may also disrupt grid connections or other supporting infrastructure.",
+          "options": [
+            {
+              "text": "Because generators never need fuel or maintenance.",
+              "is_correct": false,
+              "feedback": "Fuel-dependent generators need fuel and maintenance to operate."
+            },
+            {
+              "text": "Because larger generators always use less fuel than smaller ones.",
+              "is_correct": false,
+              "feedback": "That is not a reliable general rule and does not address fuel access."
+            },
+            {
+              "text": "Because installed capacity does not guarantee fuel access or functioning connections during flooding.",
+              "is_correct": true,
+              "feedback": "Correct. The risk concerns the full supply chain and infrastructure dependencies, not capacity alone."
+            },
+            {
+              "text": "Because electricity cannot be generated near the coast.",
+              "is_correct": false,
+              "feedback": "Generation can be located near coasts; the specific concern is flood exposure and access."
+            }
+          ]
+        },
+        {
+          "prompt": "Which action most directly reduces dependence on the single port road for emergency electricity?",
+          "explanation": "A combination of feasible alternate fuel logistics and energy sources that do not depend on that route reduces the risk of one transport disruption disabling supply.",
+          "options": [
+            {
+              "text": "Map and secure feasible alternate delivery routes while developing appropriately sited non-fuel-dependent supply for critical loads.",
+              "is_correct": true,
+              "feedback": "Correct. This addresses both fuel logistics and the need for more diverse emergency supply."
+            },
+            {
+              "text": "Move all generators onto the same low-lying port road.",
+              "is_correct": false,
+              "feedback": "Concentrating infrastructure along the vulnerable route increases shared exposure."
+            },
+            {
+              "text": "Store unlimited fuel beside the port without checking safety or flood exposure.",
+              "is_correct": false,
+              "feedback": "Fuel storage is constrained by safety and location risks, and the port area may itself flood."
+            },
+            {
+              "text": "Assume roads will reopen before any generator needs fuel.",
+              "is_correct": false,
+              "feedback": "This assumes away the disruption the resilience plan is meant to address."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 18,
+      "title": "Sharing the Rooftops, Sharing the Benefits",
+      "summary": "Plan distributed solar in a mixed-income neighborhood while addressing access, grid limits, and fair participation.",
+      "learning_objectives": [
+        "Explain how distributed generation differs from centralized generation.",
+        "Identify barriers that can prevent some residents from accessing rooftop energy projects.",
+        "Consider local grid capacity and equitable program design together."
+      ],
+      "facts": [
+        "Distributed generation produces electricity close to where it is used, though it still interacts with the wider grid.",
+        "Renters and households without suitable roofs may not be able to install their own rooftop systems.",
+        "Local network limits can constrain how much generation connects in a particular area.",
+        "Program design can affect who participates, who bears costs, and who receives benefits."
+      ],
+      "scenario": {
+        "context": "The city proposes a neighborhood solar program. Many buildings are rental apartments, some roofs need repairs, and the local feeder may have limited capacity for midday exports.",
+        "planning_challenge": "Expand access to local clean electricity without excluding renters or ignoring the feeder constraint.",
+        "player_task": "Shape a program that includes residents with different housing situations and checks grid readiness before adding generation.",
+        "constraints": [
+          "Most renters cannot make decisions about their building's roof.",
+          "The feeder's capacity and export limits have not yet been fully assessed."
+        ],
+        "reflection_question": "How can a city ensure that people who cannot install panels still have a meaningful voice and opportunity in an energy transition?"
+      },
+      "questions": [
+        {
+          "prompt": "Which program feature most directly addresses the fact that many residents rent and cannot control their roofs?",
+          "explanation": "A shared or community-based participation option can broaden access beyond property owners, provided the program clearly explains eligibility and allocation.",
+          "options": [
+            {
+              "text": "Offer participation through a shared or community-based solar arrangement with transparent terms.",
+              "is_correct": true,
+              "feedback": "Correct. This creates a possible route for residents who cannot install equipment on their own homes."
+            },
+            {
+              "text": "Require every participant to own a detached house.",
+              "is_correct": false,
+              "feedback": "That requirement would exclude many renters and apartment residents."
+            },
+            {
+              "text": "Treat roof ownership as unrelated to access to rooftop panels.",
+              "is_correct": false,
+              "feedback": "Control of the roof is a practical barrier for renters."
+            },
+            {
+              "text": "Install panels on rental roofs without involving building owners or tenants.",
+              "is_correct": false,
+              "feedback": "This disregards ownership, consent, and the interests of residents."
+            }
+          ]
+        },
+        {
+          "prompt": "Why should the city assess feeder capacity before connecting many rooftop systems?",
+          "explanation": "Local networks have technical limits, and high levels of generation can affect voltage or require upgrades. Assessment helps identify feasible connections and needed changes.",
+          "options": [
+            {
+              "text": "Because solar panels cannot connect to electricity feeders.",
+              "is_correct": false,
+              "feedback": "Solar systems can connect to feeders when interconnection requirements are met."
+            },
+            {
+              "text": "Because all electricity must be consumed inside the building where it is generated.",
+              "is_correct": false,
+              "feedback": "Electricity can flow through the grid subject to network conditions and rules."
+            },
+            {
+              "text": "Because local network limits may affect safe and reliable connection of additional generation.",
+              "is_correct": true,
+              "feedback": "Correct. Checking capacity helps determine whether upgrades or other connection arrangements are needed."
+            },
+            {
+              "text": "Because assessing the feeder determines whether renters should be allowed to participate.",
+              "is_correct": false,
+              "feedback": "Feeder assessment addresses grid readiness, not residents' eligibility or housing rights."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 19,
+      "title": "Heat Pumps and the Winter Peak",
+      "summary": "Examine how building electrification affects winter electricity demand and why efficiency, grid readiness, and targeted support must be planned together.",
+      "learning_objectives": [
+        "Explain how widespread electric heating can change seasonal electricity demand.",
+        "Connect building efficiency improvements with energy-system planning.",
+        "Identify why the transition should account for vulnerable households and local grid constraints."
+      ],
+      "facts": [
+        "Electrifying building heat can shift some heating demand from fuel systems to the electricity grid.",
+        "Cold weather can increase heating needs, and simultaneous use can raise peak electricity demand.",
+        "Building insulation and air sealing can reduce heat loss and the energy needed to maintain indoor comfort.",
+        "Distribution networks may need assessment or upgrades as heating systems change."
+      ],
+      "scenario": {
+        "context": "The city plans to encourage heat pumps across older neighborhoods. The coldest district has drafty housing, limited household budgets, and an electrical distribution system nearing its winter peak.",
+        "planning_challenge": "Advance cleaner heating without leaving low-income residents with unaffordable upgrades or creating unmanaged winter grid stress.",
+        "player_task": "Propose a phased approach that combines building improvements, household support, and local electricity planning.",
+        "constraints": [
+          "Residents cannot all afford major building upgrades at once.",
+          "The local network's ability to serve a high concentration of new electric heating has not been confirmed."
+        ],
+        "reflection_question": "How should a city sequence building upgrades and electrification so that vulnerable households are not asked to bear disproportionate costs?"
+      },
+      "questions": [
+        {
+          "prompt": "Why can improving insulation be relevant to the electricity system as well as to household comfort?",
+          "explanation": "Reducing heat loss can reduce the heating energy required and may lower coincident peak demand, although the effect depends on building conditions and use.",
+          "options": [
+            {
+              "text": "Because insulation generates electricity directly.",
+              "is_correct": false,
+              "feedback": "Insulation reduces heat transfer; it does not generate electricity."
+            },
+            {
+              "text": "Because lower heat loss can reduce heating demand and ease pressure on winter electricity peaks.",
+              "is_correct": true,
+              "feedback": "Correct. Efficiency improvements can reduce the amount of electric heating needed."
+            },
+            {
+              "text": "Because insulation guarantees that no household will need heating.",
+              "is_correct": false,
+              "feedback": "Insulation can reduce heating needs, but it does not eliminate the need for heating."
+            },
+            {
+              "text": "Because insulation replaces the need to assess electrical network capacity.",
+              "is_correct": false,
+              "feedback": "Efficiency is helpful, but network readiness still needs assessment."
+            }
+          ]
+        },
+        {
+          "prompt": "Which rollout strategy best addresses both affordability and uncertainty about local grid capacity?",
+          "explanation": "A phased program can target building efficiency and household support while monitoring and upgrading the network as electrification proceeds, rather than assuming either affordability or capacity is unlimited.",
+          "options": [
+            {
+              "text": "Require every household to install a heat pump immediately without financial support or network checks.",
+              "is_correct": false,
+              "feedback": "This ignores affordability and risks exceeding local network capability."
+            },
+            {
+              "text": "Pause all building improvements until every grid upgrade is complete.",
+              "is_correct": false,
+              "feedback": "Building improvements may reduce demand and can be planned alongside network work."
+            },
+            {
+              "text": "Phase the transition with targeted support, efficiency measures, and network assessment and upgrades as needed.",
+              "is_correct": true,
+              "feedback": "Correct. This integrates household needs, demand reduction, and grid readiness."
+            },
+            {
+              "text": "Focus only on new housing because older homes cannot be improved.",
+              "is_correct": false,
+              "feedback": "Older homes can often be improved, though the appropriate measures vary by building."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 20,
+      "title": "A Century of Changing Energy Needs",
+      "summary": "Build an adaptable long-term energy plan that can respond to population growth, technology change, and uncertain future conditions.",
+      "learning_objectives": [
+        "Explain why long-term energy planning should account for uncertainty.",
+        "Distinguish durable planning principles from fixed technology forecasts.",
+        "Use staged decisions and monitoring to adapt infrastructure over time."
+      ],
+      "facts": [
+        "Energy demand can change as population, industry, transport, and building technologies evolve.",
+        "Infrastructure decisions can last for decades, so assumptions should be reviewed as conditions change.",
+        "Scenario planning explores several plausible futures instead of relying on a single forecast.",
+        "Monitoring demand, reliability, emissions, and project delivery can inform later planning decisions."
+      ],
+      "scenario": {
+        "context": "Eudapolis is preparing an energy plan for the next century. The city expects population growth, possible new industries, changing transport technologies, and more frequent severe weather, but the scale and timing are uncertain.",
+        "planning_challenge": "Make investments that address near-term needs without locking future residents into a system poorly suited to their circumstances.",
+        "player_task": "Create an adaptable plan with near-term actions, decision points for later investments, and indicators that would trigger a review.",
+        "constraints": [
+          "Major energy infrastructure can take years to permit and build.",
+          "Forecasts for population, technology costs, and future demand are uncertain."
+        ],
+        "reflection_question": "Which assumptions should future residents be able to revisit, and which early decisions could unnecessarily restrict their choices?"
+      },
+      "questions": [
+        {
+          "prompt": "Which planning method best handles uncertainty about future population and technology?",
+          "explanation": "Scenario planning tests choices across multiple plausible futures, helping identify options that remain useful under different assumptions rather than treating one forecast as certain.",
+          "options": [
+            {
+              "text": "Choose one forecast and assume it will remain accurate for a century.",
+              "is_correct": false,
+              "feedback": "Long-term assumptions can change, so relying on one forecast as certain is risky."
+            },
+            {
+              "text": "Avoid all near-term planning until the future is known with certainty.",
+              "is_correct": false,
+              "feedback": "Certainty is unattainable, and delaying every decision can leave present needs unaddressed."
+            },
+            {
+              "text": "Test plans against several plausible futures and identify decisions that can be adjusted later.",
+              "is_correct": true,
+              "feedback": "Correct. This approach makes uncertainty explicit and preserves room to adapt."
+            },
+            {
+              "text": "Build the same supply system regardless of demand, technology, or weather changes.",
+              "is_correct": false,
+              "feedback": "A fixed plan that ignores changing conditions is not an adaptive long-term strategy."
+            }
+          ]
+        },
+        {
+          "prompt": "What is the purpose of defining indicators and review points in a century-scale energy plan?",
+          "explanation": "Indicators and review points allow planners to compare actual conditions with assumptions and adjust later decisions when demand, reliability, or project progress differs from expectations.",
+          "options": [
+            {
+              "text": "To guarantee that the original plan will never need to change.",
+              "is_correct": false,
+              "feedback": "Review points enable change; they do not guarantee that circumstances will remain fixed."
+            },
+            {
+              "text": "To trigger evidence-based reassessment as conditions and assumptions change.",
+              "is_correct": true,
+              "feedback": "Correct. Monitoring helps future decisions respond to real conditions rather than outdated forecasts."
+            },
+            {
+              "text": "To replace public discussion with a single technical measurement.",
+              "is_correct": false,
+              "feedback": "Indicators inform decisions but do not replace public engagement or broader planning judgment."
+            },
+            {
+              "text": "To ensure every proposed project is built regardless of performance or need.",
+              "is_correct": false,
+              "feedback": "Review points should help assess whether projects remain appropriate, not guarantee construction."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

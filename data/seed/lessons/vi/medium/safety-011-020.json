@@ -1,0 +1,835 @@
+{
+  "cache_version": 1,
+  "catalog_hash": "6a89ff8ba497f4b626052cf269ee77e2b3ca3ca6a91c12b550b9e26676742ad4",
+  "topic_id": "safety",
+  "language_code": "vi",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "low",
+  "prompt_version": "1.0.0",
+  "response_id": "resp_0301f93372002529006ae4fb24b5d887d2b45b387a1583758d",
+  "lessons": [
+    {
+      "scenario_number": 11,
+      "title": "Giữ lối tiếp cận cho xe cứu thương",
+      "summary": "Vị trí bệnh viện và các tuyến đường kết nối ảnh hưởng đến khả năng tiếp cận dịch vụ cấp cứu. Quy hoạch cần tính đến cả khoảng cách lẫn những điểm nghẽn giao thông.",
+      "learning_objectives": [
+        "Giải thích vì sao tuyến đường thông suốt quan trọng với xe cấp cứu.",
+        "Nhận diện đánh đổi giữa phát triển khu phố và duy trì lối tiếp cận khẩn cấp.",
+        "Đề xuất cách giảm nguy cơ bị chia cắt khi một tuyến đường tắc nghẽn."
+      ],
+      "facts": [
+        "Xe cấp cứu cần tuyến đường có thể tiếp cận được từ khu dân cư đến cơ sở y tế.",
+        "Một cây cầu hoặc nút giao duy nhất có thể trở thành điểm nghẽn nếu không có tuyến thay thế.",
+        "Phân bố dịch vụ cấp cứu cần xem xét thời gian di chuyển, không chỉ khoảng cách trên bản đồ.",
+        "Bố trí đường cho xe khẩn cấp cần được cân nhắc cùng với an toàn của người đi bộ và các phương tiện khác."
+      ],
+      "scenario": {
+        "context": "Khu dân cư Bờ Sông đang mở rộng về phía đông. Bệnh viện hiện tại nằm bên kia một cây cầu thường đông xe vào giờ cao điểm.",
+        "planning_challenge": "Làm sao cải thiện khả năng tiếp cận cấp cứu mà vẫn giữ được sự kết nối của khu dân cư mới?",
+        "player_task": "Quy hoạch một phương án kết nối khu mở rộng với bệnh viện và xác định cách duy trì lối đi khi cầu bị ùn tắc.",
+        "constraints": [
+          "Cây cầu hiện tại là lối qua sông trực tiếp duy nhất trong khu vực.",
+          "Khu đất ven sông có nhà ở hiện hữu và không thể giải tỏa toàn bộ.",
+          "Phương án cần duy trì lối đi an toàn cho người đi bộ."
+        ],
+        "reflection_question": "Nếu cầu bị đóng đột xuất, cư dân và dịch vụ cấp cứu có thể tiếp cận nhau qua những tuyến nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao một tuyến tiếp cận thay thế hữu ích cho khu dân cư nằm bên kia cây cầu thường ùn tắc?",
+          "explanation": "Tuyến thay thế giúp giảm phụ thuộc vào một điểm nghẽn duy nhất và có thể duy trì kết nối khi tuyến chính bị tắc hoặc đóng.",
+          "options": [
+            {
+              "text": "Vì mọi tuyến thay thế đều làm xe cấp cứu chạy nhanh hơn trong mọi tình huống.",
+              "is_correct": false,
+              "feedback": "Tuyến thay thế không bảo đảm xe luôn chạy nhanh hơn; giá trị chính là tăng lựa chọn khi tuyến chính gặp sự cố."
+            },
+            {
+              "text": "Vì tuyến thay thế có thể duy trì kết nối khi cầu chính bị tắc hoặc không sử dụng được.",
+              "is_correct": true,
+              "feedback": "Đúng. Có thêm lựa chọn tiếp cận giúp giảm sự phụ thuộc vào một lối qua duy nhất."
+            },
+            {
+              "text": "Vì có tuyến thay thế thì không cần quản lý giao thông trên cầu.",
+              "is_correct": false,
+              "feedback": "Sai. Cầu vẫn cần được quản lý; tuyến thay thế bổ sung khả năng kết nối chứ không thay thế mọi biện pháp."
+            },
+            {
+              "text": "Vì tuyến thay thế chỉ cần phục vụ cư dân đi bộ, không cần xét đến xe khẩn cấp.",
+              "is_correct": false,
+              "feedback": "Sai. Phương án cần xét đến nhu cầu tiếp cận của các dịch vụ khẩn cấp."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi đánh giá khả năng tiếp cận bệnh viện, yếu tố nào hữu ích hơn việc chỉ đo khoảng cách thẳng trên bản đồ?",
+          "explanation": "Khoảng cách đường chim bay không cho biết tuyến đường thực tế có đi được hay bị cản trở bởi sông, cầu, nút giao hoặc ùn tắc.",
+          "options": [
+            {
+              "text": "Số lượng cửa hàng trong khu dân cư.",
+              "is_correct": false,
+              "feedback": "Số cửa hàng không cho biết xe cấp cứu có thể đi đến bệnh viện bằng tuyến nào."
+            },
+            {
+              "text": "Khoảng cách từ bệnh viện đến ranh giới thành phố.",
+              "is_correct": false,
+              "feedback": "Ranh giới thành phố không phản ánh trực tiếp khả năng tiếp cận từ các khu dân cư."
+            },
+            {
+              "text": "Màu sắc của các tuyến đường trên bản đồ.",
+              "is_correct": false,
+              "feedback": "Màu bản đồ tự nó không xác định tuyến nào có thể tiếp cận hoặc gặp trở ngại."
+            },
+            {
+              "text": "Các tuyến đường thực tế, điểm nghẽn và khả năng đi lại từ từng khu dân cư.",
+              "is_correct": true,
+              "feedback": "Đúng. Đánh giá mạng lưới đường thực tế giúp nhận diện trở ngại mà khoảng cách thẳng không thể hiện."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "Chọn vị trí cho trạm cứu hỏa",
+      "summary": "Vị trí trạm cứu hỏa cần cân bằng khả năng tiếp cận nhiều khu vực với nhu cầu của từng khu phố. Phân tích tuyến đường và các rủi ro địa phương giúp tránh quyết định chỉ dựa vào vị trí trung tâm.",
+      "learning_objectives": [
+        "Mô tả cách mạng lưới đường ảnh hưởng đến phạm vi tiếp cận của trạm cứu hỏa.",
+        "So sánh nhiều vị trí dựa trên nhu cầu và trở ngại giao thông.",
+        "Nhận biết vì sao một vị trí địa lý trung tâm chưa chắc là lựa chọn tốt nhất."
+      ],
+      "facts": [
+        "Khả năng tiếp cận phụ thuộc vào cả vị trí trạm lẫn các tuyến đường đi đến nơi xảy ra sự cố.",
+        "Sông, đường sắt và các nút giao phức tạp có thể làm tăng trở ngại khi di chuyển.",
+        "Các khu vực có rủi ro khác nhau có thể cần được xem xét khác nhau trong quy hoạch ứng phó.",
+        "Một vị trí cần được đánh giá theo khả năng phục vụ các khu vực, không chỉ theo khoảng cách đến trung tâm."
+      ],
+      "scenario": {
+        "context": "Thành phố Đồi Mới dự kiến xây dựng trạm cứu hỏa thứ hai. Khu công nghiệp nằm phía bắc, còn các khu nhà ở mới phát triển ở phía nam; một tuyến đường sắt cắt ngang thành phố.",
+        "planning_challenge": "Chọn khu vực đặt trạm để cải thiện khả năng tiếp cận mà không bỏ qua các trở ngại của mạng lưới đường.",
+        "player_task": "So sánh các khu đất khả thi và đề xuất vị trí dựa trên tuyến đường đến khu công nghiệp, khu nhà ở và các điểm giao cắt đường sắt.",
+        "constraints": [
+          "Không thể xây trạm trên đất công viên đang được bảo vệ.",
+          "Chỉ có một số điểm đường bộ băng qua tuyến đường sắt.",
+          "Khu đất phải có kết nối đường phù hợp với phương tiện chữa cháy."
+        ],
+        "reflection_question": "Những thay đổi nào về đường sá có thể khiến vị trí trạm bạn chọn kém hiệu quả hơn trong tương lai?"
+      },
+      "questions": [
+        {
+          "prompt": "Một khu đất nằm gần trung tâm thành phố nhưng bị ngăn với nhiều khu dân cư bởi đường sắt. Điều gì cần được kiểm tra trước khi chọn vị trí này?",
+          "explanation": "Khoảng cách gần không bảo đảm tiếp cận thuận lợi. Cần kiểm tra các điểm băng qua đường sắt và tuyến đường thực tế đến những khu vực cần phục vụ.",
+          "options": [
+            {
+              "text": "Các tuyến đường thực tế và điểm băng qua đường sắt dẫn đến những khu cần phục vụ.",
+              "is_correct": true,
+              "feedback": "Đúng. Trở ngại và kết nối trên mạng lưới đường có thể quan trọng hơn vị trí gần trung tâm."
+            },
+            {
+              "text": "Số lượng công viên ở phía bên kia đường sắt.",
+              "is_correct": false,
+              "feedback": "Số công viên không cho biết xe cứu hỏa có thể vượt qua đường sắt bằng cách nào."
+            },
+            {
+              "text": "Việc khu đất có nằm chính giữa bản đồ thành phố hay không.",
+              "is_correct": false,
+              "feedback": "Vị trí trên bản đồ không thể hiện đầy đủ khả năng tiếp cận qua các rào cản."
+            },
+            {
+              "text": "Việc khu đất có xa tất cả khu dân cư hay không.",
+              "is_correct": false,
+              "feedback": "Cố ý đặt trạm xa khu dân cư không giải quyết được nhu cầu tiếp cận."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao nên xét cả khu công nghiệp và các khu nhà ở mới khi xác định khu vực phục vụ của trạm cứu hỏa?",
+          "explanation": "Nhu cầu ứng phó có thể đến từ nhiều loại khu vực. Chỉ tập trung vào một nơi có thể để lại các khu vực khác với khả năng tiếp cận kém.",
+          "options": [
+            {
+              "text": "Vì mọi khu vực đều có cùng loại nguy cơ và cần một phương án giống hệt nhau.",
+              "is_correct": false,
+              "feedback": "Các khu vực có thể có nhu cầu và rủi ro khác nhau; không nên giả định chúng giống hệt."
+            },
+            {
+              "text": "Vì khu công nghiệp luôn phải được ưu tiên hơn khu nhà ở.",
+              "is_correct": false,
+              "feedback": "Không thể kết luận một loại khu vực luôn phải được ưu tiên; cần xem xét bối cảnh và khả năng tiếp cận."
+            },
+            {
+              "text": "Vì các khu vực khác nhau có thể có nhu cầu và trở ngại tiếp cận khác nhau.",
+              "is_correct": true,
+              "feedback": "Đúng. Xem xét nhiều khu vực giúp phát hiện ai có thể bị phục vụ kém bởi một lựa chọn vị trí."
+            },
+            {
+              "text": "Vì trạm cứu hỏa chỉ cần phục vụ nơi đông dân nhất.",
+              "is_correct": false,
+              "feedback": "Chỉ xem xét dân số có thể bỏ qua các khu vực khác và các trở ngại trên đường."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 13,
+      "title": "Chuẩn bị nơi trú ẩn khi lũ",
+      "summary": "Ứng phó với lũ cần kết hợp nơi trú ẩn an toàn, tuyến sơ tán và khả năng tiếp cận của người cần hỗ trợ. Một công trình hữu ích nếu người dân không thể đến đó khi đường bị ngập thì chưa phải phương án đầy đủ.",
+      "learning_objectives": [
+        "Nhận diện các yếu tố cần cân nhắc khi bố trí nơi trú ẩn.",
+        "Giải thích vai trò của tuyến sơ tán thay thế.",
+        "Đưa nhu cầu của người bị hạn chế khả năng di chuyển vào kế hoạch khẩn cấp."
+      ],
+      "facts": [
+        "Nơi trú ẩn cần được đặt ngoài khu vực có nguy cơ ngập được xác định trong bối cảnh quy hoạch.",
+        "Tuyến sơ tán phải được đánh giá theo các đoạn có thể bị ngập hoặc gián đoạn.",
+        "Một kế hoạch khẩn cấp cần xem xét người cần hỗ trợ để di chuyển.",
+        "Thông tin rõ ràng về tuyến đi và điểm đến hỗ trợ việc sơ tán có trật tự."
+      ],
+      "scenario": {
+        "context": "Phường Cửa Lạch nằm cạnh một con sông và thường nhận cảnh báo mực nước dâng. Trường học trên gò cao có thể được cân nhắc làm nơi trú ẩn, nhưng con đường chính đi đến trường chạy sát bờ sông.",
+        "planning_challenge": "Tạo phương án sơ tán đáng tin cậy khi tuyến đường chính có thể bị ngập trước khi người dân đến nơi trú ẩn.",
+        "player_task": "Xác định vị trí trú ẩn phù hợp, đề xuất tuyến tiếp cận dự phòng và nêu cách hỗ trợ cư dân gặp khó khăn khi di chuyển.",
+        "constraints": [
+          "Không được đặt nơi trú ẩn trong vùng trũng có nguy cơ ngập.",
+          "Một số cư dân không thể tự sơ tán nhanh bằng cách đi bộ.",
+          "Chỉ có một tuyến đường hiện hữu dẫn trực tiếp đến trường trên gò."
+        ],
+        "reflection_question": "Làm thế nào để kế hoạch vẫn hữu ích nếu tuyến sơ tán chính bị đóng trước khi mọi người rời khỏi khu vực?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi chọn trường học trên gò làm nơi trú ẩn, nên kiểm tra điều gì ngoài độ cao của địa điểm?",
+          "explanation": "Nơi trú ẩn chỉ hữu ích nếu người dân có thể đến đó. Cần xem xét liệu các tuyến tiếp cận có bị ngập hoặc bị chia cắt hay không.",
+          "options": [
+            {
+              "text": "Số lượng phòng học có màu sáng.",
+              "is_correct": false,
+              "feedback": "Màu sắc phòng học không cho biết người dân có thể tiếp cận nơi trú ẩn khi lũ hay không."
+            },
+            {
+              "text": "Khả năng đi đến nơi trú ẩn qua các tuyến đường có thể bị ngập.",
+              "is_correct": true,
+              "feedback": "Đúng. Cần kiểm tra toàn bộ lối tiếp cận, không chỉ mức độ an toàn của bản thân địa điểm."
+            },
+            {
+              "text": "Việc trường có nằm gần con sông nhất hay không.",
+              "is_correct": false,
+              "feedback": "Gần sông không phải tiêu chí đủ để đánh giá nơi trú ẩn; nguy cơ và lối tiếp cận mới là điều cần xem xét."
+            },
+            {
+              "text": "Số lượng phương tiện cá nhân trong khu dân cư.",
+              "is_correct": false,
+              "feedback": "Số phương tiện cá nhân không thay thế việc đánh giá tuyến sơ tán và nhu cầu của người không thể tự lái xe."
+            }
+          ]
+        },
+        {
+          "prompt": "Một kế hoạch sơ tán công bằng hơn nên xử lý thế nào với cư dân không thể tự đi bộ đến nơi trú ẩn?",
+          "explanation": "Kế hoạch cần nhận diện nhu cầu hỗ trợ di chuyển và tổ chức phương án phù hợp, thay vì giả định mọi người đều có thể tự sơ tán.",
+          "options": [
+            {
+              "text": "Giả định họ có thể tự đến nơi nếu được thông báo sớm.",
+              "is_correct": false,
+              "feedback": "Thông báo sớm không loại bỏ các hạn chế về khả năng di chuyển."
+            },
+            {
+              "text": "Chỉ mở nơi trú ẩn sau khi lũ bắt đầu.",
+              "is_correct": false,
+              "feedback": "Chờ đến khi lũ bắt đầu có thể làm việc tiếp cận khó khăn hơn."
+            },
+            {
+              "text": "Yêu cầu họ dùng tuyến đường ngập để tránh đông người.",
+              "is_correct": false,
+              "feedback": "Đưa người cần hỗ trợ vào tuyến có nguy cơ ngập không phải phương án an toàn."
+            },
+            {
+              "text": "Xác định trước nhu cầu hỗ trợ di chuyển và cách kết nối họ với nơi an toàn.",
+              "is_correct": true,
+              "feedback": "Đúng. Kế hoạch cần tính đến khả năng di chuyển khác nhau của cư dân."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 14,
+      "title": "Đưa dịch vụ cấp cứu đến khu nhà mới",
+      "summary": "Khi thành phố mở rộng, vị trí của các cơ sở y tế và mạng lưới đường cần được xem xét cùng nhau. Kết nối tốt có thể cải thiện khả năng tiếp cận mà không nhất thiết phải đặt mọi dịch vụ ngay trong từng khu phố.",
+      "learning_objectives": [
+        "Phân tích ảnh hưởng của phát triển đô thị mới đến nhu cầu cấp cứu.",
+        "Phân biệt khoảng cách địa lý với khả năng tiếp cận thực tế.",
+        "Đề xuất giải pháp kết hợp quy hoạch dịch vụ và giao thông."
+      ],
+      "facts": [
+        "Khu dân cư mới có thể làm thay đổi nơi người dân cần tiếp cận dịch vụ.",
+        "Đường kết nối giữa khu ở và cơ sở y tế ảnh hưởng đến việc tiếp cận.",
+        "Nút giao đông đúc có thể tạo trở ngại cho xe khẩn cấp.",
+        "Quy hoạch dịch vụ cần được xem xét cùng với các tuyến giao thông hiện tại và dự kiến."
+      ],
+      "scenario": {
+        "context": "Khu Nam Đồng đang xây thêm nhà ở nhưng bệnh viện gần nhất nằm ở phía bên kia một nút giao đông đúc. Trạm y tế hiện tại ở rìa khu mới chỉ mở cửa ban ngày.",
+        "planning_challenge": "Cải thiện khả năng tiếp cận cấp cứu trong khi chưa có quyết định xây thêm bệnh viện.",
+        "player_task": "Lập phương án kết nối khu Nam Đồng với cơ sở y tế hiện có và xác định liệu cần bổ sung điểm dịch vụ phù hợp hay không.",
+        "constraints": [
+          "Khu đất trống gần nút giao được dành cho không gian công cộng.",
+          "Không thể giả định bệnh viện hiện tại sẽ được mở rộng.",
+          "Phương án phải tính đến nhu cầu ngoài giờ hoạt động của trạm y tế."
+        ],
+        "reflection_question": "Dữ liệu hoặc dấu hiệu nào cho thấy phương án của bạn đang cải thiện khả năng tiếp cận chứ không chỉ thay đổi vị trí trên bản đồ?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao một tuyến kết nối mới có thể hữu ích hơn việc chỉ đo khoảng cách từ khu dân cư đến bệnh viện?",
+          "explanation": "Khoảng cách không thể hiện các điểm nghẽn. Tuyến kết nối có thể giúp người sử dụng tiếp cận bệnh viện bằng đường đi thực tế phù hợp hơn.",
+          "options": [
+            {
+              "text": "Vì khoảng cách trên bản đồ luôn sai trong mọi trường hợp.",
+              "is_correct": false,
+              "feedback": "Khoảng cách vẫn có ích, nhưng không cho biết đầy đủ điều kiện đi lại trên mạng lưới đường."
+            },
+            {
+              "text": "Vì tuyến kết nối có thể giúp vượt qua hoặc tránh một điểm nghẽn trên đường đến bệnh viện.",
+              "is_correct": true,
+              "feedback": "Đúng. Khả năng kết nối thực tế có thể cải thiện tiếp cận dù vị trí bệnh viện không đổi."
+            },
+            {
+              "text": "Vì tuyến mới khiến bệnh viện gần khu dân cư hơn về mặt địa lý.",
+              "is_correct": false,
+              "feedback": "Tuyến đường không làm thay đổi vị trí địa lý của bệnh viện."
+            },
+            {
+              "text": "Vì tuyến kết nối loại bỏ nhu cầu xem xét hoạt động của trạm y tế.",
+              "is_correct": false,
+              "feedback": "Giờ hoạt động và loại dịch vụ của trạm y tế vẫn là những yếu tố cần tính đến."
+            }
+          ]
+        },
+        {
+          "prompt": "Trạm y tế gần khu nhà mới chỉ hoạt động ban ngày. Điều gì cần được xem xét trong kế hoạch cấp cứu?",
+          "explanation": "Một dịch vụ chỉ hoạt động một phần thời gian không thể được xem là phương án đầy đủ cho nhu cầu phát sinh ngoài giờ.",
+          "options": [
+            {
+              "text": "Giả định cư dân sẽ không cần hỗ trợ cấp cứu vào ban đêm.",
+              "is_correct": false,
+              "feedback": "Nhu cầu khẩn cấp không thể được giả định là chỉ xảy ra trong giờ hoạt động của trạm."
+            },
+            {
+              "text": "Đóng bệnh viện hiện có để tập trung mọi nhu cầu vào trạm y tế.",
+              "is_correct": false,
+              "feedback": "Không có cơ sở để cho rằng đóng bệnh viện sẽ cải thiện khả năng tiếp cận."
+            },
+            {
+              "text": "Cách tiếp cận cơ sở có thể phục vụ ngoài giờ và kết nối với trạm y tế.",
+              "is_correct": true,
+              "feedback": "Đúng. Kế hoạch cần bao quát cả nhu cầu ngoài giờ hoạt động của trạm."
+            },
+            {
+              "text": "Chỉ xem xét số lượng nhà ở đã xây xong.",
+              "is_correct": false,
+              "feedback": "Số nhà ở không giải quyết câu hỏi về dịch vụ cấp cứu ngoài giờ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 15,
+      "title": "Lập kế hoạch ứng phó quanh kho nhiên liệu",
+      "summary": "Các cơ sở có nguy cơ đặc thù cần được xem xét trong quy hoạch sử dụng đất và ứng phó khẩn cấp. Giữ khoảng cách phù hợp, duy trì lối tiếp cận và phối hợp thông tin giúp giảm nguy cơ ảnh hưởng đến khu dân cư.",
+      "learning_objectives": [
+        "Nhận diện vai trò của quy hoạch sử dụng đất trong giảm phơi nhiễm rủi ro.",
+        "Giải thích vì sao cần duy trì tuyến tiếp cận cho lực lượng ứng phó.",
+        "Cân nhắc nhiều nhóm dân cư khi lập kế hoạch ứng phó sự cố."
+      ],
+      "facts": [
+        "Bố trí nhà ở sát cơ sở có nguy cơ có thể làm tăng số người bị ảnh hưởng khi xảy ra sự cố.",
+        "Khoảng cách và các khu vực đệm cần được xem xét theo nguy cơ cụ thể và hướng dẫn phù hợp.",
+        "Lực lượng ứng phó cần có lối tiếp cận an toàn đến khu vực sự cố.",
+        "Kế hoạch ứng phó cần xét đến cả người làm việc tại cơ sở và cư dân lân cận."
+      ],
+      "scenario": {
+        "context": "Kho nhiên liệu ở rìa thành phố được bao quanh bởi một khu công nghiệp và các dãy nhà ở mới. Thành phố đang cân nhắc mở rộng khu nhà ở về phía kho.",
+        "planning_challenge": "Đáp ứng nhu cầu nhà ở mà không làm tăng phơi nhiễm rủi ro và không cản trở hoạt động ứng phó.",
+        "player_task": "Đề xuất cách bố trí khu phát triển mới, lối tiếp cận khẩn cấp và không gian ngăn cách phù hợp với đánh giá nguy cơ.",
+        "constraints": [
+          "Kho nhiên liệu vẫn phải tiếp tục hoạt động.",
+          "Một tuyến đường hiện tại phục vụ cả khu công nghiệp và khu dân cư.",
+          "Không thể chuyển toàn bộ cư dân hiện hữu khỏi khu vực."
+        ],
+        "reflection_question": "Những nhóm nào cần được thông tin và chuẩn bị nếu xảy ra sự cố tại kho?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi xem xét mở rộng nhà ở về phía kho nhiên liệu, cách tiếp cận quy hoạch nào hợp lý nhất?",
+          "explanation": "Quy hoạch cần dựa trên đánh giá nguy cơ cụ thể và xem xét khoảng cách, không gian đệm cũng như lối tiếp cận, thay vì đặt thêm nhà ở sát cơ sở.",
+          "options": [
+            {
+              "text": "Đặt toàn bộ nhà ở mới sát kho để rút ngắn đường đi đến khu công nghiệp.",
+              "is_correct": false,
+              "feedback": "Cách bố trí này có thể làm tăng số người phơi nhiễm rủi ro và không xử lý vấn đề an toàn."
+            },
+            {
+              "text": "Bỏ qua nguy cơ vì kho nằm ngoài trung tâm thành phố.",
+              "is_correct": false,
+              "feedback": "Vị trí ở rìa thành phố không có nghĩa là không có cư dân hoặc người lao động bị ảnh hưởng."
+            },
+            {
+              "text": "Để khu dân cư phát triển tự do rồi mới cân nhắc phương án ứng phó.",
+              "is_correct": false,
+              "feedback": "Chờ đến sau khi phát triển có thể làm tăng phơi nhiễm và khiến việc bố trí lối tiếp cận khó hơn."
+            },
+            {
+              "text": "Dựa vào đánh giá nguy cơ để bố trí nhà ở, khoảng cách và tuyến tiếp cận phù hợp.",
+              "is_correct": true,
+              "feedback": "Đúng. Đánh giá nguy cơ giúp xác định cách bố trí và kết nối phù hợp với bối cảnh."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao không nên để một tuyến đường duy nhất phục vụ cả khu dân cư và lối tiếp cận ứng phó mà không xem xét phương án dự phòng?",
+          "explanation": "Nếu tuyến chung bị chặn, cả cư dân lẫn lực lượng ứng phó có thể mất lối đi. Cần đánh giá khả năng duy trì tiếp cận khi xảy ra sự cố.",
+          "options": [
+            {
+              "text": "Vì một tuyến đường chung luôn gây ra sự cố tại kho.",
+              "is_correct": false,
+              "feedback": "Một tuyến đường không tự gây ra sự cố; vấn đề là khả năng tiếp cận có thể bị gián đoạn."
+            },
+            {
+              "text": "Vì tuyến đường có thể bị tắc hoặc đóng, ảnh hưởng đồng thời đến cư dân và lực lượng ứng phó.",
+              "is_correct": true,
+              "feedback": "Đúng. Phụ thuộc vào một tuyến duy nhất có thể tạo ra điểm yếu trong ứng phó."
+            },
+            {
+              "text": "Vì khu dân cư không cần đường tiếp cận khi xảy ra sự cố.",
+              "is_correct": false,
+              "feedback": "Cư dân cần lối đi để sơ tán hoặc nhận hỗ trợ."
+            },
+            {
+              "text": "Vì lực lượng ứng phó chỉ hoạt động trên đường riêng của kho.",
+              "is_correct": false,
+              "feedback": "Không thể giả định lực lượng ứng phó có đường riêng không bị ảnh hưởng."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 16,
+      "title": "Kết nối dịch vụ khẩn cấp cho vùng ven",
+      "summary": "Khu vực thưa dân có thể khó tiếp cận dịch vụ khẩn cấp do khoảng cách và mạng lưới đường hạn chế. Quy hoạch hiệu quả cần cân nhắc kết nối, địa hình và cách phối hợp giữa các khu vực.",
+      "learning_objectives": [
+        "Phân tích trở ngại tiếp cận ở khu vực ven đô thưa dân.",
+        "Đề xuất cách kết nối dịch vụ mà không giả định phải xây cơ sở ở mọi nơi.",
+        "Nhận biết tác động của cầu, địa hình và đường cụt đối với ứng phó."
+      ],
+      "facts": [
+        "Địa hình và các tuyến đường có thể ảnh hưởng đến khả năng tiếp cận ở ngoài đô thị trung tâm.",
+        "Một khu vực thưa dân vẫn cần được đưa vào kế hoạch dịch vụ khẩn cấp.",
+        "Kết nối giữa các khu vực có thể giúp chia sẻ khả năng tiếp cận.",
+        "Đường cụt hoặc điểm vượt sông duy nhất có thể làm giảm tính linh hoạt khi ứng phó."
+      ],
+      "scenario": {
+        "context": "Các trang trại phía tây thành phố nằm rải rác, cách xa trung tâm. Một con suối và đoạn đường dốc khiến hành trình đến khu vực này phụ thuộc vào một cây cầu.",
+        "planning_challenge": "Cải thiện khả năng tiếp cận mà không xây dựng cơ sở lớn ở mọi cụm dân cư nhỏ.",
+        "player_task": "Xem xét mạng lưới đường, các điểm kết nối và cách phối hợp dịch vụ để xác định phương án phục vụ vùng ven.",
+        "constraints": [
+          "Không được xây dựng trên đất nông nghiệp được bảo vệ.",
+          "Cây cầu hiện tại là lối qua suối duy nhất dành cho phương tiện.",
+          "Các cụm dân cư nằm cách xa nhau."
+        ],
+        "reflection_question": "Nếu cây cầu bị hư hại, khu vực nào sẽ khó tiếp cận nhất và vì sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi lập kế hoạch phục vụ các trang trại phía tây, vì sao cần xác định rõ các điểm vượt suối?",
+          "explanation": "Điểm vượt suối ảnh hưởng trực tiếp đến tuyến đường thực tế. Nếu chỉ có một điểm, sự cố tại đó có thể làm nhiều khu vực khó tiếp cận.",
+          "options": [
+            {
+              "text": "Vì chúng cho biết nơi nào có thể vượt qua rào cản và nơi nào phụ thuộc vào một lối đi.",
+              "is_correct": true,
+              "feedback": "Đúng. Xác định điểm vượt giúp phát hiện các điểm yếu trong khả năng kết nối."
+            },
+            {
+              "text": "Vì mọi cây cầu đều có thể thay thế bằng đường đi bộ.",
+              "is_correct": false,
+              "feedback": "Không thể giả định lối đi bộ thay thế được khả năng tiếp cận của phương tiện khẩn cấp."
+            },
+            {
+              "text": "Vì điểm vượt suối không ảnh hưởng đến việc di chuyển của xe khẩn cấp.",
+              "is_correct": false,
+              "feedback": "Sông suối có thể là rào cản đáng kể đối với tuyến đường."
+            },
+            {
+              "text": "Vì các trang trại nằm ngoài đô thị nên không cần kết nối đường bộ.",
+              "is_correct": false,
+              "feedback": "Cư dân vùng ven vẫn cần được tính đến trong kế hoạch tiếp cận dịch vụ."
+            }
+          ]
+        },
+        {
+          "prompt": "Thành phố không thể đặt một cơ sở lớn ở mỗi cụm dân cư nhỏ. Hướng quy hoạch nào vẫn có thể cải thiện khả năng phục vụ?",
+          "explanation": "Kết hợp mạng lưới đường có thể tiếp cận, kết nối giữa các khu vực và phối hợp dịch vụ giúp cải thiện khả năng phục vụ mà không cần giả định có cơ sở ở mọi nơi.",
+          "options": [
+            {
+              "text": "Bỏ các cụm dân cư nhỏ khỏi kế hoạch vì mật độ dân số thấp.",
+              "is_correct": false,
+              "feedback": "Mật độ thấp không có nghĩa là cư dân không cần dịch vụ khẩn cấp."
+            },
+            {
+              "text": "Chỉ đặt cơ sở ở trung tâm và giả định mọi tuyến đường luôn thông suốt.",
+              "is_correct": false,
+              "feedback": "Giả định mọi tuyến luôn thông suốt bỏ qua địa hình và nguy cơ gián đoạn."
+            },
+            {
+              "text": "Cải thiện kết nối và xem xét cách phối hợp dịch vụ giữa các khu vực.",
+              "is_correct": true,
+              "feedback": "Đúng. Mạng lưới kết nối và phối hợp có thể hỗ trợ phục vụ nhiều khu vực từ các cơ sở hiện có."
+            },
+            {
+              "text": "Xây nhà ở mới dọc theo con suối để đưa người dân đến gần trung tâm hơn.",
+              "is_correct": false,
+              "feedback": "Xây thêm nhà không giải quyết trở ngại kết nối và có thể đặt người dân gần vùng rủi ro."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 17,
+      "title": "Ứng phó với nắng nóng kéo dài",
+      "summary": "Nắng nóng kéo dài có thể tạo nhu cầu hỗ trợ khẩn cấp, đặc biệt với người dễ bị tổn thương. Quy hoạch cần xem xét nơi tiếp cận dịch vụ, khả năng đi lại và cách truyền thông đến cộng đồng.",
+      "learning_objectives": [
+        "Nhận diện nhóm dân cư có thể cần hỗ trợ trong đợt nắng nóng.",
+        "Giải thích vai trò của điểm hỗ trợ dễ tiếp cận và thông tin rõ ràng.",
+        "Cân nhắc sự kết hợp giữa dịch vụ khẩn cấp và không gian công cộng."
+      ],
+      "facts": [
+        "Nắng nóng có thể làm tăng nguy cơ sức khỏe đối với người cao tuổi, trẻ nhỏ và người có bệnh nền.",
+        "Điểm hỗ trợ cần được cân nhắc về vị trí và khả năng tiếp cận bằng các phương tiện khác nhau.",
+        "Thông tin về nơi tìm hỗ trợ cần đến được với những người có thể cần giúp đỡ.",
+        "Kế hoạch ứng phó nắng nóng có thể phối hợp cơ sở y tế, không gian công cộng và các kênh cộng đồng."
+      ],
+      "scenario": {
+        "context": "Thành phố Lộc An dự báo một đợt nắng nóng kéo dài. Khu nhà trọ đông người cách xa phòng khám, còn nhiều người cao tuổi sống một mình ở khu phía bắc.",
+        "planning_challenge": "Tổ chức điểm hỗ trợ và lối tiếp cận để người có nguy cơ không bị bỏ sót khi nhu cầu tăng.",
+        "player_task": "Đề xuất nơi bố trí điểm hỗ trợ, cách kết nối với dịch vụ y tế và cách truyền thông đến các khu dân cư.",
+        "constraints": [
+          "Không gian cộng đồng hiện có bị phân bố không đều giữa các khu.",
+          "Một số cư dân hạn chế khả năng đi lại.",
+          "Kế hoạch không được giả định mọi người đều có điện thoại thông minh."
+        ],
+        "reflection_question": "Làm sao kiểm tra xem thông tin hỗ trợ đã đến được với những người có nguy cơ cao?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi chọn vị trí cho điểm hỗ trợ trong đợt nắng nóng, yếu tố nào cần được xem xét ngoài việc có sẵn một tòa nhà?",
+          "explanation": "Một địa điểm cần có thể tiếp cận được với những người cần hỗ trợ, kể cả người hạn chế khả năng đi lại hoặc không có phương tiện riêng.",
+          "options": [
+            {
+              "text": "Việc tòa nhà có nằm ở khu dân cư giàu nhất hay không.",
+              "is_correct": false,
+              "feedback": "Mức độ giàu có của khu vực không cho biết ai cần hỗ trợ hoặc có thể tiếp cận điểm hỗ trợ."
+            },
+            {
+              "text": "Khả năng tiếp cận từ các khu có người dễ bị ảnh hưởng và phương thức đi lại sẵn có.",
+              "is_correct": true,
+              "feedback": "Đúng. Vị trí cần được đánh giá theo nhu cầu và khả năng tiếp cận thực tế."
+            },
+            {
+              "text": "Số lượng biển quảng cáo quanh tòa nhà.",
+              "is_correct": false,
+              "feedback": "Biển quảng cáo không bảo đảm người cần hỗ trợ có thể đến địa điểm."
+            },
+            {
+              "text": "Việc điểm hỗ trợ nằm xa mọi tuyến giao thông.",
+              "is_correct": false,
+              "feedback": "Địa điểm khó tiếp cận có thể khiến những người cần giúp đỡ không thể đến."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao không nên chỉ thông báo điểm hỗ trợ bằng ứng dụng điện thoại?",
+          "explanation": "Không phải ai cũng có điện thoại thông minh hoặc có thể sử dụng ứng dụng. Kết hợp nhiều kênh giúp thông tin dễ tiếp cận hơn.",
+          "options": [
+            {
+              "text": "Vì ứng dụng điện thoại luôn truyền tải thông tin sai.",
+              "is_correct": false,
+              "feedback": "Không có cơ sở để nói ứng dụng luôn sai; vấn đề là chỉ dựa vào một kênh có thể bỏ sót người dân."
+            },
+            {
+              "text": "Vì thông tin về hỗ trợ không cần đến với người dân.",
+              "is_correct": false,
+              "feedback": "Người dân cần biết nơi và cách tìm hỗ trợ."
+            },
+            {
+              "text": "Vì một số người có thể không có hoặc không dùng được điện thoại thông minh.",
+              "is_correct": true,
+              "feedback": "Đúng. Nhiều kênh thông tin giúp tiếp cận những người không dùng ứng dụng."
+            },
+            {
+              "text": "Vì chỉ người làm việc trong thành phố mới cần nhận thông tin.",
+              "is_correct": false,
+              "feedback": "Cư dân có nguy cơ cũng cần được thông báo, bất kể họ có làm việc trong thành phố hay không."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 18,
+      "title": "Duy trì dịch vụ khẩn cấp sau động đất",
+      "summary": "Động đất có thể làm hư hại công trình và gián đoạn các tuyến giao thông cùng lúc. Quy hoạch có khả năng chống chịu cần chuẩn bị phương án tiếp cận và hoạt động khi một phần mạng lưới không sử dụng được.",
+      "learning_objectives": [
+        "Giải thích vì sao cần đánh giá các điểm yếu có thể ảnh hưởng nhiều dịch vụ.",
+        "Nhận diện giá trị của tuyến tiếp cận dự phòng.",
+        "Cân nhắc sự phụ thuộc lẫn nhau giữa cơ sở khẩn cấp và hạ tầng."
+      ],
+      "facts": [
+        "Động đất có thể ảnh hưởng đồng thời đến công trình, đường sá và các hệ thống thiết yếu.",
+        "Một cơ sở khẩn cấp không thể hoạt động hiệu quả nếu lối tiếp cận bị gián đoạn.",
+        "Phương án dự phòng giúp giảm phụ thuộc vào một tuyến hoặc một điểm duy nhất.",
+        "Khả năng chống chịu cần được xem xét trong cả lựa chọn vị trí lẫn kết nối hạ tầng."
+      ],
+      "scenario": {
+        "context": "Thành phố An Bình nằm gần một đứt gãy địa chất. Bệnh viện và trung tâm cứu hộ đều ở phía nam, nhưng phần lớn dân cư sống phía bắc qua một cây cầu và một nút giao lớn.",
+        "planning_challenge": "Giảm nguy cơ thành phố mất khả năng tiếp cận dịch vụ khẩn cấp nếu cầu hoặc nút giao bị hư hại.",
+        "player_task": "Đề xuất cách cải thiện khả năng kết nối và xác định liệu có nên phân bố một số chức năng khẩn cấp ở khu vực khác hay không.",
+        "constraints": [
+          "Không thể di dời bệnh viện hiện tại.",
+          "Cây cầu là tuyến qua sông chính.",
+          "Khu vực phía bắc có địa hình không phù hợp để xây dựng trên mọi vị trí."
+        ],
+        "reflection_question": "Nếu cả cầu và nút giao chính đều bị ảnh hưởng, dịch vụ nào sẽ khó tiếp cận nhất?"
+      },
+      "questions": [
+        {
+          "prompt": "Điều gì khiến việc đặt cả bệnh viện lẫn trung tâm cứu hộ ở cùng một phía sông trở thành điểm cần xem xét trong kế hoạch động đất?",
+          "explanation": "Nếu một cây cầu hoặc tuyến kết nối bị hư hại, nhiều dịch vụ tập trung cùng phía sông có thể trở nên khó tiếp cận đối với cư dân phía bên kia.",
+          "options": [
+            {
+              "text": "Cư dân ở phía bắc sẽ không còn cần dịch vụ sau động đất.",
+              "is_correct": false,
+              "feedback": "Nhu cầu dịch vụ không biến mất khi xảy ra động đất."
+            },
+            {
+              "text": "Hai cơ sở ở cùng một phía sông luôn an toàn tuyệt đối.",
+              "is_correct": false,
+              "feedback": "Không thể kết luận an toàn tuyệt đối chỉ dựa trên vị trí cùng một phía sông."
+            },
+            {
+              "text": "Cùng phụ thuộc vào tuyến qua sông có thể làm nhiều dịch vụ khó tiếp cận nếu tuyến bị hư hại.",
+              "is_correct": true,
+              "feedback": "Đúng. Sự phụ thuộc chung vào một tuyến tạo ra rủi ro gián đoạn đồng thời."
+            },
+            {
+              "text": "Bệnh viện không cần lối tiếp cận sau động đất.",
+              "is_correct": false,
+              "feedback": "Lối tiếp cận vẫn thiết yếu để nhân viên, bệnh nhân và nguồn lực đến được bệnh viện."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi đánh giá phương án đặt thêm chức năng khẩn cấp ở phía bắc, yếu tố nào cần được xem xét trước?",
+          "explanation": "Việc phân bố chức năng cần dựa trên tính phù hợp của địa điểm, khả năng tiếp cận và rủi ro, thay vì chỉ dựa vào việc chia đôi thành phố.",
+          "options": [
+            {
+              "text": "Địa hình, nguy cơ tại địa điểm và khả năng kết nối đến các khu dân cư.",
+              "is_correct": true,
+              "feedback": "Đúng. Cả tính phù hợp của địa điểm lẫn khả năng tiếp cận đều quan trọng."
+            },
+            {
+              "text": "Chỉ cần chọn vị trí xa bệnh viện nhất có thể.",
+              "is_correct": false,
+              "feedback": "Khoảng cách xa không bảo đảm địa điểm an toàn hoặc dễ tiếp cận."
+            },
+            {
+              "text": "Chọn bất kỳ khu đất nào, vì chức năng khẩn cấp không cần đường.",
+              "is_correct": false,
+              "feedback": "Các dịch vụ khẩn cấp cần được kết nối với mạng lưới đường."
+            },
+            {
+              "text": "Chỉ xem xét tên gọi của khu dân cư.",
+              "is_correct": false,
+              "feedback": "Tên khu vực không cung cấp thông tin về nguy cơ, địa hình hay khả năng tiếp cận."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 19,
+      "title": "Giữ đường ứng cứu trong thời gian thi công",
+      "summary": "Công trình hạ tầng có thể tạm thời làm thay đổi tuyến đường và ảnh hưởng đến tiếp cận dịch vụ khẩn cấp. Phối hợp thời gian thi công, lối đi thay thế và thông tin công cộng giúp hạn chế gián đoạn.",
+      "learning_objectives": [
+        "Nhận diện ảnh hưởng của công trường đến tuyến ứng cứu.",
+        "Đề xuất biện pháp duy trì khả năng tiếp cận trong thời gian thi công.",
+        "Giải thích vì sao cần phối hợp giữa đơn vị thi công và dịch vụ khẩn cấp."
+      ],
+      "facts": [
+        "Đóng đường có thể làm thay đổi tuyến di chuyển của xe khẩn cấp.",
+        "Lối đi thay thế cần được đánh giá về khả năng sử dụng, không chỉ được vẽ trên bản đồ.",
+        "Thông tin sớm về thay đổi giao thông hỗ trợ cư dân và lực lượng ứng phó.",
+        "Các cơ quan liên quan cần phối hợp khi công trình ảnh hưởng đến hạ tầng thiết yếu."
+      ],
+      "scenario": {
+        "context": "Thành phố đang thay cầu cũ ở khu trung tâm. Bệnh viện nằm bên kia cầu, trong khi một tuyến đường vòng đi qua khu chợ đông đúc và có nhiều đoạn hẹp.",
+        "planning_challenge": "Cho phép thi công nhưng vẫn duy trì lối tiếp cận phù hợp cho xe khẩn cấp.",
+        "player_task": "Lập phương án tổ chức giao thông trong thời gian thi công, bao gồm tuyến thay thế và cách phối hợp với cơ sở y tế.",
+        "constraints": [
+          "Cầu phải đóng trong một giai đoạn thi công.",
+          "Khu chợ cần duy trì lối tiếp cận an toàn cho người đi bộ.",
+          "Không thể coi tuyến đường vòng là phù hợp nếu chưa kiểm tra các điểm hẹp."
+        ],
+        "reflection_question": "Những thay đổi nào trong kế hoạch thi công cần được thông báo ngay cho các dịch vụ khẩn cấp?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi chuyển hướng xe cấp cứu qua tuyến đường vòng cạnh khu chợ, việc nào cần làm?",
+          "explanation": "Cần kiểm tra tuyến thay thế có thể sử dụng được hay không, bao gồm các đoạn hẹp, giao cắt và xung đột với người đi bộ.",
+          "options": [
+            {
+              "text": "Giả định mọi đường vòng đều phù hợp vì có trên bản đồ.",
+              "is_correct": false,
+              "feedback": "Sự hiện diện trên bản đồ không bảo đảm tuyến phù hợp với xe khẩn cấp."
+            },
+            {
+              "text": "Đánh giá khả năng đi lại và các điểm xung đột trên toàn tuyến.",
+              "is_correct": true,
+              "feedback": "Đúng. Tuyến thay thế cần được kiểm tra thực tế, bao gồm cả các đoạn hẹp và khu vực đông người."
+            },
+            {
+              "text": "Đóng toàn bộ khu chợ mà không xem xét an toàn của người đi bộ.",
+              "is_correct": false,
+              "feedback": "Phương án cần cân nhắc an toàn và khả năng tiếp cận của người đi bộ."
+            },
+            {
+              "text": "Chờ đến khi cầu đóng mới bắt đầu tìm đường khác.",
+              "is_correct": false,
+              "feedback": "Chờ đến lúc đóng cầu có thể khiến dịch vụ khẩn cấp không có phương án chuyển hướng sẵn sàng."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao đơn vị thi công cần trao đổi với dịch vụ khẩn cấp trước khi đóng cầu?",
+          "explanation": "Phối hợp trước giúp xác định ảnh hưởng đến tuyến ứng cứu và thống nhất phương án thay thế trước khi lối đi bị gián đoạn.",
+          "options": [
+            {
+              "text": "Để dịch vụ khẩn cấp có thể quyết định tiến độ xây cầu thay cho đơn vị thi công.",
+              "is_correct": false,
+              "feedback": "Trao đổi nhằm phối hợp và xử lý ảnh hưởng, không đồng nghĩa một bên thay thế mọi vai trò của bên kia."
+            },
+            {
+              "text": "Để người dân không cần được thông tin về thay đổi giao thông.",
+              "is_correct": false,
+              "feedback": "Cư dân vẫn cần được thông báo nếu tuyến đường và khả năng tiếp cận thay đổi."
+            },
+            {
+              "text": "Để xác định phương án tiếp cận trong thời gian thi công trước khi tuyến chính bị đóng.",
+              "is_correct": true,
+              "feedback": "Đúng. Phối hợp sớm giúp chuẩn bị lối đi thay thế và hạn chế gián đoạn."
+            },
+            {
+              "text": "Vì cầu đang thi công thì nhu cầu cấp cứu tạm dừng.",
+              "is_correct": false,
+              "feedback": "Nhu cầu cấp cứu vẫn tồn tại trong thời gian thi công."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 20,
+      "title": "Giữ liên lạc khi mất điện",
+      "summary": "Sự cố mất điện có thể làm gián đoạn một số hệ thống liên lạc và ảnh hưởng đến việc tiếp nhận yêu cầu khẩn cấp. Quy hoạch cần xem xét nhiều kênh thông tin và cách duy trì kết nối với các khu dân cư.",
+      "learning_objectives": [
+        "Giải thích vì sao liên lạc là một phần của khả năng ứng phó khẩn cấp.",
+        "Nhận diện rủi ro khi phụ thuộc vào một kênh thông tin.",
+        "Đề xuất cách truyền thông dự phòng phù hợp với nhiều nhóm cư dân."
+      ],
+      "facts": [
+        "Mất điện có thể ảnh hưởng đến thiết bị và hệ thống liên lạc tùy theo điều kiện cụ thể.",
+        "Nhiều kênh thông tin giúp giảm phụ thuộc vào một phương thức duy nhất.",
+        "Thông tin khẩn cấp cần được truyền đạt rõ ràng và dễ tiếp cận.",
+        "Kế hoạch liên lạc cần cân nhắc cư dân không có điện thoại thông minh hoặc kết nối ổn định."
+      ],
+      "scenario": {
+        "context": "Một cơn bão làm mất điện ở nhiều khu phố của thành phố Hải Đăng. Một số cư dân không nhận được thông báo qua mạng, còn tổng đài địa phương đang quá tải.",
+        "planning_challenge": "Duy trì khả năng tiếp nhận yêu cầu và truyền thông tin khẩn cấp khi các kênh liên lạc thông thường không ổn định.",
+        "player_task": "Đề xuất một kế hoạch liên lạc dự phòng kết hợp các kênh khác nhau và xác định cách ưu tiên thông tin đến các khu bị ảnh hưởng.",
+        "constraints": [
+          "Không phải cư dân nào cũng có điện thoại thông minh hoặc kết nối mạng.",
+          "Tổng đài hiện tại có thể bị quá tải.",
+          "Thông tin công cộng cần tránh gây nhầm lẫn hoặc lan truyền chỉ dẫn mâu thuẫn."
+        ],
+        "reflection_question": "Làm thế nào để xác nhận cư dân ở khu mất điện đã nhận được thông tin an toàn?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao kế hoạch liên lạc khẩn cấp nên có nhiều kênh thay vì chỉ dựa vào thông báo trên mạng?",
+          "explanation": "Mất điện hoặc mất kết nối có thể khiến một số cư dân không nhận được thông báo trực tuyến; nhiều kênh giúp giảm rủi ro bỏ sót.",
+          "options": [
+            {
+              "text": "Vì mọi kênh thông tin đều hoạt động chắc chắn trong mọi sự cố.",
+              "is_correct": false,
+              "feedback": "Không kênh nào được bảo đảm hoạt động trong mọi điều kiện."
+            },
+            {
+              "text": "Vì cư dân không cần kiểm chứng thông tin nếu có nhiều kênh.",
+              "is_correct": false,
+              "feedback": "Thông tin vẫn cần rõ ràng và nhất quán để tránh nhầm lẫn."
+            },
+            {
+              "text": "Vì một số người có thể không có điện hoặc kết nối để nhận thông báo trực tuyến.",
+              "is_correct": true,
+              "feedback": "Đúng. Kết hợp kênh giúp thông tin tiếp cận được nhiều người hơn khi một phương thức bị gián đoạn."
+            },
+            {
+              "text": "Vì thông báo trên mạng luôn làm tổng đài quá tải.",
+              "is_correct": false,
+              "feedback": "Không thể khẳng định thông báo trực tuyến luôn làm tổng đài quá tải; lý do chính là cần có phương án thay thế."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi tổng đài quá tải, nguyên tắc nào giúp thông tin khẩn cấp đến cư dân đáng tin cậy hơn?",
+          "explanation": "Thông tin cần nhất quán, dễ hiểu và được truyền qua các kênh dự phòng phù hợp để người dân biết nên làm gì và tìm trợ giúp ở đâu.",
+          "options": [
+            {
+              "text": "Phát nhiều chỉ dẫn khác nhau cùng lúc để người dân tự chọn.",
+              "is_correct": false,
+              "feedback": "Các chỉ dẫn mâu thuẫn có thể gây nhầm lẫn và cản trở ứng phó."
+            },
+            {
+              "text": "Dùng kênh dự phòng với thông điệp rõ ràng, nhất quán và có hướng dẫn cụ thể.",
+              "is_correct": true,
+              "feedback": "Đúng. Thông điệp nhất quán qua nhiều kênh giúp cư dân hiểu cách tìm hỗ trợ."
+            },
+            {
+              "text": "Ngừng chia sẻ thông tin cho đến khi tổng đài hoạt động bình thường.",
+              "is_correct": false,
+              "feedback": "Ngừng thông tin có thể khiến cư dân không biết tình hình hoặc nơi tìm trợ giúp."
+            },
+            {
+              "text": "Chỉ gửi thông tin cho những người đã gọi được vào tổng đài.",
+              "is_correct": false,
+              "feedback": "Cách này loại trừ những cư dân không thể kết nối với tổng đài."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
