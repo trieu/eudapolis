@@ -1,69 +1,1304 @@
 {
+  "schemaVersion": "2.0.0",
+  "impactModel": {
+    "dimensions": [
+      "health",
+      "wealth",
+      "happiness"
+    ],
+    "topicImpacts": {
+      "range": [
+        0,
+        3
+      ],
+      "meaning": "Relative importance of each city outcome for this topic; these are weights, not direct score changes."
+    },
+    "buildingImpacts": {
+      "meaning": "Signed simulation modifiers in the units expected by the game engine. Existing values are preserved; do not compare them directly with topic impact weights.",
+      "observedRange": [
+        -30,
+        55
+      ]
+    }
+  },
+  "costModel": {
+    "topicEnergyCost": "Energy required for an optional investment in a topic.",
+    "buildingCost": "Energy deducted when the player places that specific building. This is separate from topicEnergyCost."
+  },
   "topics": [
-    {"id":"jobs","en":"Jobs and local businesses","vi":"Việc làm và kinh doanh địa phương","impacts":[0,1,0]},
-    {"id":"transport","en":"Transport and connections","vi":"Giao thông và kết nối","impacts":[0,1,1]},
-    {"id":"green","en":"Parks and green space","vi":"Công viên và không gian xanh","impacts":[1,0,1]},
-    {"id":"health","en":"Healthcare access","vi":"Tiếp cận chăm sóc sức khỏe","impacts":[1,0,0]},
-    {"id":"community","en":"Community services","vi":"Dịch vụ cộng đồng","impacts":[0,0,1]},
-    {"id":"education","en":"Education and skills","vi":"Giáo dục và kỹ năng","impacts":[1,1,0]},
-    {"id":"housing","en":"Housing and shelter","vi":"Nhà ở và chỗ trú","impacts":[1,0,1]},
-    {"id":"water","en":"Safe water","vi":"Nước sạch","impacts":[1,0,0]},
-    {"id":"energy","en":"Energy supply","vi":"Cung cấp năng lượng","impacts":[0,1,0]},
-    {"id":"waste","en":"Waste and recycling","vi":"Rác thải và tái chế","impacts":[1,0,0]},
-    {"id":"safety","en":"Emergency services","vi":"Dịch vụ khẩn cấp","impacts":[1,0,1]},
-    {"id":"culture","en":"Culture and recreation","vi":"Văn hóa và giải trí","impacts":[0,0,1]}
+    {
+      "id": "housing",
+      "en": "Housing and neighbourhoods",
+      "vi": "Nhà ở và khu dân cư",
+      "energyCost": 3,
+      "impacts": [
+        2,
+        1,
+        2
+      ],
+      "tradeoffs": {
+        "en": "Poorly planned growth can increase urban sprawl and demand for infrastructure.",
+        "vi": "Phát triển thiếu quy hoạch có thể gây đô thị hóa dàn trải và tăng áp lực hạ tầng."
+      },
+      "index": 0
+    },
+    {
+      "id": "local_business",
+      "en": "Local businesses and markets",
+      "vi": "Kinh doanh địa phương và chợ",
+      "energyCost": 2,
+      "impacts": [
+        0,
+        2,
+        2
+      ],
+      "tradeoffs": {
+        "en": "Benefits depend on local demand and accessibility; commercial growth can increase land costs.",
+        "vi": "Hiệu quả phụ thuộc vào nhu cầu và khả năng tiếp cận; thương mại phát triển có thể làm tăng giá đất."
+      },
+      "index": 1
+    },
+    {
+      "id": "industry_logistics",
+      "en": "Industry and logistics",
+      "vi": "Công nghiệp và logistics",
+      "energyCost": 4,
+      "impacts": [
+        0,
+        3,
+        0
+      ],
+      "tradeoffs": {
+        "en": "Creates employment and economic output but may increase pollution and resource consumption.",
+        "vi": "Tạo việc làm và giá trị kinh tế nhưng có thể làm tăng ô nhiễm và tiêu thụ tài nguyên."
+      },
+      "index": 2
+    },
+    {
+      "id": "transport_networks",
+      "en": "Roads and transport infrastructure",
+      "vi": "Đường sá và hạ tầng giao thông",
+      "energyCost": 3,
+      "impacts": [
+        1,
+        2,
+        1
+      ],
+      "tradeoffs": {
+        "en": "Improves connectivity but can cause congestion, pollution and land consumption.",
+        "vi": "Cải thiện kết nối nhưng có thể gây ùn tắc, ô nhiễm và chiếm dụng đất."
+      },
+      "index": 3
+    },
+    {
+      "id": "public_transit",
+      "en": "Public transportation",
+      "vi": "Giao thông công cộng",
+      "energyCost": 4,
+      "impacts": [
+        1,
+        2,
+        2
+      ],
+      "tradeoffs": {
+        "en": "Reduces dependence on private vehicles but requires substantial investment and sufficient ridership.",
+        "vi": "Giảm phụ thuộc vào phương tiện cá nhân nhưng cần vốn đầu tư lớn và lượng hành khách đủ cao."
+      },
+      "index": 4
+    },
+    {
+      "id": "green_space",
+      "en": "Parks, forests and green spaces",
+      "vi": "Công viên, rừng và không gian xanh",
+      "energyCost": 2,
+      "impacts": [
+        2,
+        0,
+        2
+      ],
+      "tradeoffs": {
+        "en": "Improves environmental quality and wellbeing but requires land and ongoing maintenance.",
+        "vi": "Cải thiện môi trường và chất lượng sống nhưng cần diện tích đất và chi phí duy trì."
+      },
+      "index": 5
+    },
+    {
+      "id": "healthcare",
+      "en": "Healthcare and medical facilities",
+      "vi": "Y tế và cơ sở chăm sóc sức khỏe",
+      "energyCost": 4,
+      "impacts": [
+        3,
+        0,
+        1
+      ],
+      "tradeoffs": {
+        "en": "Improves public health but requires operating budgets, staff and sufficient capacity.",
+        "vi": "Nâng cao sức khỏe cộng đồng nhưng cần ngân sách vận hành, nhân lực và năng lực phục vụ phù hợp."
+      },
+      "index": 6
+    },
+    {
+      "id": "education",
+      "en": "Education and skills development",
+      "vi": "Giáo dục và phát triển kỹ năng",
+      "energyCost": 3,
+      "impacts": [
+        2,
+        2,
+        1
+      ],
+      "tradeoffs": {
+        "en": "Builds long-term human capital, but benefits take time and require adequate school capacity.",
+        "vi": "Phát triển nguồn nhân lực dài hạn nhưng cần thời gian để phát huy hiệu quả và đủ năng lực trường học."
+      },
+      "index": 7
+    },
+    {
+      "id": "community_services",
+      "en": "Community and social services",
+      "vi": "Dịch vụ cộng đồng và an sinh xã hội",
+      "energyCost": 2,
+      "impacts": [
+        1,
+        0,
+        3
+      ],
+      "tradeoffs": {
+        "en": "Strengthens social wellbeing but requires sustained funding as the population grows.",
+        "vi": "Tăng cường phúc lợi xã hội nhưng cần nguồn ngân sách ổn định khi dân số tăng."
+      },
+      "index": 8
+    },
+    {
+      "id": "culture_recreation",
+      "en": "Culture, sports and recreation",
+      "vi": "Văn hóa, thể thao và giải trí",
+      "energyCost": 2,
+      "impacts": [
+        0,
+        1,
+        3
+      ],
+      "tradeoffs": {
+        "en": "Improves quality of life and cultural identity; benefits depend on public accessibility.",
+        "vi": "Nâng cao chất lượng sống và bản sắc văn hóa; hiệu quả phụ thuộc vào khả năng tiếp cận của người dân."
+      },
+      "index": 9
+    },
+    {
+      "id": "water_supply",
+      "en": "Clean water and water infrastructure",
+      "vi": "Nước sạch và hạ tầng cấp nước",
+      "energyCost": 4,
+      "impacts": [
+        3,
+        0,
+        1
+      ],
+      "tradeoffs": {
+        "en": "Essential for public health but depends on reliable water sources and infrastructure maintenance.",
+        "vi": "Thiết yếu đối với sức khỏe cộng đồng nhưng phụ thuộc vào nguồn nước ổn định và bảo trì hạ tầng."
+      },
+      "index": 10
+    },
+    {
+      "id": "sanitation_waste",
+      "en": "Sanitation, sewage and waste management",
+      "vi": "Vệ sinh môi trường, thoát nước và xử lý rác thải",
+      "energyCost": 3,
+      "impacts": [
+        3,
+        0,
+        0
+      ],
+      "tradeoffs": {
+        "en": "Reduces pollution and disease risks but requires effective collection and treatment systems.",
+        "vi": "Giảm ô nhiễm và nguy cơ dịch bệnh nhưng cần hệ thống thu gom và xử lý hiệu quả."
+      },
+      "index": 11
+    },
+    {
+      "id": "energy_utilities",
+      "en": "Energy and utility infrastructure",
+      "vi": "Năng lượng và hạ tầng tiện ích",
+      "energyCost": 5,
+      "impacts": [
+        1,
+        3,
+        0
+      ],
+      "tradeoffs": {
+        "en": "Supports economic activity but fossil-fuel-based energy can increase emissions and pollution.",
+        "vi": "Hỗ trợ hoạt động kinh tế nhưng năng lượng hóa thạch có thể làm tăng phát thải và ô nhiễm."
+      },
+      "index": 12
+    },
+    {
+      "id": "emergency_response",
+      "en": "Emergency and disaster response",
+      "vi": "Ứng phó khẩn cấp và thiên tai",
+      "energyCost": 4,
+      "impacts": [
+        2,
+        0,
+        2
+      ],
+      "tradeoffs": {
+        "en": "Reduces disaster losses but effectiveness depends on coverage, accessibility and response time.",
+        "vi": "Giảm thiệt hại do thiên tai nhưng hiệu quả phụ thuộc vào phạm vi phục vụ, khả năng tiếp cận và thời gian ứng cứu."
+      },
+      "index": 13
+    },
+    {
+      "id": "public_safety",
+      "en": "Public safety and security",
+      "vi": "An ninh và an toàn công cộng",
+      "energyCost": 3,
+      "impacts": [
+        1,
+        0,
+        2
+      ],
+      "tradeoffs": {
+        "en": "Improves perceived safety but requires responsible management and sustained investment.",
+        "vi": "Cải thiện cảm giác an toàn nhưng cần quản lý có trách nhiệm và đầu tư liên tục."
+      },
+      "index": 14
+    },
+    {
+      "id": "food_systems",
+      "en": "Food production and distribution",
+      "vi": "Sản xuất và phân phối thực phẩm",
+      "energyCost": 3,
+      "impacts": [
+        2,
+        2,
+        1
+      ],
+      "tradeoffs": {
+        "en": "Improves food security and local employment but can increase land and water demand.",
+        "vi": "Tăng cường an ninh lương thực và việc làm địa phương nhưng có thể làm tăng nhu cầu đất và nước."
+      },
+      "index": 15
+    },
+    {
+      "id": "flood_protection",
+      "en": "Flood control and drainage infrastructure",
+      "vi": "Chống ngập và hạ tầng thoát nước",
+      "energyCost": 5,
+      "impacts": [
+        3,
+        1,
+        1
+      ],
+      "tradeoffs": {
+        "en": "Reduces flood damage but requires significant capital investment and regular maintenance.",
+        "vi": "Giảm thiệt hại do ngập lụt nhưng đòi hỏi vốn đầu tư lớn và bảo trì thường xuyên."
+      },
+      "index": 16
+    },
+    {
+      "id": "climate_adaptation",
+      "en": "Climate adaptation and environmental protection",
+      "vi": "Thích ứng khí hậu và bảo vệ môi trường",
+      "energyCost": 4,
+      "impacts": [
+        2,
+        1,
+        2
+      ],
+      "tradeoffs": {
+        "en": "Improves long-term resilience but benefits may take time to materialize.",
+        "vi": "Cải thiện khả năng chống chịu dài hạn nhưng lợi ích có thể cần thời gian mới thể hiện rõ."
+      },
+      "index": 17
+    },
+    {
+      "id": "digital_connectivity",
+      "en": "Digital infrastructure and connectivity",
+      "vi": "Hạ tầng số và kết nối Internet",
+      "energyCost": 3,
+      "impacts": [
+        1,
+        2,
+        1
+      ],
+      "tradeoffs": {
+        "en": "Improves access to information and economic opportunities but requires reliable infrastructure and affordable access.",
+        "vi": "Cải thiện khả năng tiếp cận thông tin và cơ hội kinh tế nhưng cần hạ tầng ổn định và chi phí phù hợp."
+      },
+      "index": 18
+    },
+    {
+      "id": "civic_governance",
+      "en": "Public administration and civic infrastructure",
+      "vi": "Quản trị công và hạ tầng hành chính",
+      "energyCost": 3,
+      "impacts": [
+        1,
+        2,
+        2
+      ],
+      "tradeoffs": {
+        "en": "Improves coordination and public services but depends on institutional capacity and public trust.",
+        "vi": "Cải thiện điều phối và dịch vụ công nhưng phụ thuộc vào năng lực thể chế và niềm tin của người dân."
+      },
+      "index": 19
+    }
   ],
   "buildings": [
-    {"id":"home","en":"Home","vi":"Nhà","icon":"🏠","cost":2,"unlock":-1,"capacity":0,"residents":1,"impacts":[0,0,0],"category":"housing"},
-    {"id":"factory","en":"Factory","vi":"Nhà máy","icon":"🏭","cost":4,"unlock":0,"capacity":12,"impacts":[-30,55,-25],"category":"industry"},
-    {"id":"market","en":"Market","vi":"Chợ","icon":"🏪","cost":4,"unlock":0,"capacity":8,"impacts":[0,15,20],"category":"commerce"},
-    {"id":"bridge","en":"Bridge","vi":"Cầu","icon":"🌉","cost":6,"unlock":1,"capacity":0,"impacts":[0,0,15],"category":"transport"},
-    {"id":"park","en":"Park","vi":"Công viên","icon":"🌳","cost":3,"unlock":2,"capacity":0,"impacts":[25,0,30],"category":"green"},
-    {"id":"clinic","en":"Clinic","vi":"Phòng khám","icon":"🏥","cost":5,"unlock":3,"capacity":30,"impacts":[45,0,0],"category":"health"},
-    {"id":"hall","en":"Community hall","vi":"Nhà sinh hoạt cộng đồng","icon":"🏛️","cost":5,"unlock":4,"capacity":30,"impacts":[0,0,25],"category":"civic"},
-    {"id":"school","en":"School","vi":"Trường học","icon":"🏫","cost":5,"unlock":5,"capacity":30,"impacts":[0,30,0],"category":"education"},
-    {"id":"apartment","en":"Apartment building","vi":"Chung cư","icon":"🏢","cost":4,"unlock":6,"residents":4,"impacts":[2,1,1],"category":"housing"},
-    {"id":"social_housing","en":"Affordable housing","vi":"Nhà ở giá phải chăng","icon":"🏘️","cost":4,"unlock":6,"residents":2,"impacts":[3,0,2],"category":"housing"},
-    {"id":"shelter","en":"Emergency shelter","vi":"Nơi trú ẩn khẩn cấp","icon":"🏠","cost":4,"unlock":6,"residents":1,"impacts":[3,0,1],"category":"housing"},
-    {"id":"hospital","en":"Hospital","vi":"Bệnh viện","icon":"🏥","cost":7,"unlock":3,"impacts":[5,-1,2],"category":"health"},
-    {"id":"pharmacy","en":"Pharmacy","vi":"Nhà thuốc","icon":"💊","cost":3,"unlock":3,"impacts":[2,1,0],"category":"health"},
-    {"id":"childcare","en":"Childcare center","vi":"Trung tâm chăm sóc trẻ","icon":"🧸","cost":4,"unlock":5,"impacts":[2,1,2],"category":"education"},
-    {"id":"university","en":"University","vi":"Trường đại học","icon":"🎓","cost":7,"unlock":5,"impacts":[1,4,1],"category":"education"},
-    {"id":"library","en":"Library","vi":"Thư viện","icon":"📚","cost":3,"unlock":5,"impacts":[1,1,2],"category":"education"},
-    {"id":"office","en":"Office","vi":"Văn phòng","icon":"🏢","cost":4,"unlock":0,"impacts":[0,3,0],"category":"commerce"},
-    {"id":"shop","en":"Neighborhood shop","vi":"Cửa hàng khu phố","icon":"🛍️","cost":3,"unlock":0,"impacts":[0,2,1],"category":"commerce"},
-    {"id":"restaurant","en":"Restaurant","vi":"Nhà hàng","icon":"🍽️","cost":3,"unlock":0,"impacts":[0,2,1],"category":"commerce"},
-    {"id":"hotel","en":"Hotel","vi":"Khách sạn","icon":"🏨","cost":5,"unlock":0,"impacts":[0,3,1],"category":"commerce"},
-    {"id":"warehouse","en":"Warehouse","vi":"Kho hàng","icon":"📦","cost":4,"unlock":0,"impacts":[-1,3,0],"category":"industry"},
-    {"id":"workshop","en":"Workshop","vi":"Xưởng sản xuất","icon":"🔧","cost":3,"unlock":0,"impacts":[-1,2,0],"category":"industry"},
-    {"id":"bus_station","en":"Bus station","vi":"Bến xe buýt","icon":"🚌","cost":4,"unlock":1,"impacts":[1,2,1],"category":"transport"},
-    {"id":"rail_station","en":"Rail station","vi":"Nhà ga đường sắt","icon":"🚉","cost":6,"unlock":1,"impacts":[1,3,1],"category":"transport"},
-    {"id":"bicycle_hub","en":"Bicycle hub","vi":"Trạm xe đạp","icon":"🚲","cost":3,"unlock":1,"impacts":[2,1,1],"category":"transport"},
-    {"id":"fire_station","en":"Fire station","vi":"Trạm cứu hỏa","icon":"🚒","cost":5,"unlock":10,"impacts":[3,0,1],"category":"safety"},
-    {"id":"police_station","en":"Police station","vi":"Đồn cảnh sát","icon":"🚓","cost":5,"unlock":10,"impacts":[1,0,1],"category":"safety"},
-    {"id":"emergency_center","en":"Emergency response center","vi":"Trung tâm ứng phó khẩn cấp","icon":"🚨","cost":5,"unlock":10,"impacts":[3,0,1],"category":"safety"},
-    {"id":"water_plant","en":"Water treatment plant","vi":"Nhà máy xử lý nước","icon":"💧","cost":6,"unlock":7,"impacts":[4,1,0],"category":"utilities"},
-    {"id":"wastewater_plant","en":"Wastewater treatment","vi":"Nhà máy xử lý nước thải","icon":"🚰","cost":6,"unlock":7,"impacts":[4,0,1],"category":"utilities"},
-    {"id":"solar_plant","en":"Solar power plant","vi":"Nhà máy điện mặt trời","icon":"☀️","cost":6,"unlock":8,"impacts":[2,2,0],"category":"utilities"},
-    {"id":"wind_turbine","en":"Wind turbine","vi":"Tua-bin gió","icon":"🌬️","cost":5,"unlock":8,"impacts":[2,2,0],"category":"utilities"},
-    {"id":"power_station","en":"Power station","vi":"Nhà máy điện","icon":"⚡","cost":5,"unlock":8,"impacts":[-2,3,-1],"category":"utilities"},
-    {"id":"recycling_center","en":"Recycling center","vi":"Trung tâm tái chế","icon":"♻️","cost":4,"unlock":9,"impacts":[3,1,1],"category":"utilities"},
-    {"id":"waste_facility","en":"Waste facility","vi":"Cơ sở xử lý rác","icon":"🚛","cost":4,"unlock":9,"impacts":[1,1,-1],"category":"utilities"},
-    {"id":"sports_center","en":"Sports center","vi":"Trung tâm thể thao","icon":"🏟️","cost":4,"unlock":11,"impacts":[2,0,3],"category":"culture"},
-    {"id":"museum","en":"Museum","vi":"Bảo tàng","icon":"🏛️","cost":5,"unlock":11,"impacts":[0,1,3],"category":"culture"},
-    {"id":"theater","en":"Theater","vi":"Nhà hát","icon":"🎭","cost":4,"unlock":11,"impacts":[0,1,3],"category":"culture"},
-    {"id":"community_garden","en":"Community garden","vi":"Vườn cộng đồng","icon":"🌱","cost":3,"unlock":2,"impacts":[2,0,3],"category":"green"},
-    {"id":"playground","en":"Playground","vi":"Sân chơi","icon":"🛝","cost":3,"unlock":2,"impacts":[2,0,3],"category":"green"},
-    {"id":"city_hall","en":"City hall","vi":"Tòa thị chính","icon":"🏛️","cost":5,"unlock":4,"impacts":[1,1,2],"category":"civic"},
-    {"id":"bank","en":"Bank","vi":"Ngân hàng","icon":"🏦","cost":4,"unlock":0,"impacts":[0,3,0],"category":"commerce"},
-    {"id":"supermarket","en":"Supermarket","vi":"Siêu thị","icon":"🛒","cost":4,"unlock":0,"impacts":[1,2,1],"category":"commerce"},
-    {"id":"post_office","en":"Post office","vi":"Bưu điện","icon":"📮","cost":3,"unlock":4,"impacts":[0,2,1],"category":"civic"},
-    {"id":"nursing_home","en":"Nursing home","vi":"Nhà dưỡng lão","icon":"🏡","cost":5,"unlock":3,"impacts":[3,0,2],"category":"health"},
-    {"id":"metro_station","en":"Metro station","vi":"Ga tàu điện ngầm","icon":"🚇","cost":6,"unlock":1,"impacts":[1,3,1],"category":"transport"},
-    {"id":"airport","en":"Airport","vi":"Sân bay","icon":"✈️","cost":8,"unlock":1,"impacts":[-2,5,0],"category":"transport"},
-    {"id":"port","en":"Port","vi":"Cảng","icon":"🚢","cost":7,"unlock":1,"impacts":[-1,4,0],"category":"transport"},
-    {"id":"data_center","en":"Data center","vi":"Trung tâm dữ liệu","icon":"🖥️","cost":6,"unlock":8,"impacts":[-1,3,0],"category":"utilities"},
-    {"id":"place_of_worship","en":"Place of worship","vi":"Cơ sở tín ngưỡng","icon":"🕊️","cost":4,"unlock":4,"impacts":[0,0,3],"category":"civic"},
-    {"id":"courthouse","en":"Courthouse","vi":"Tòa án","icon":"⚖️","cost":5,"unlock":4,"impacts":[0,1,2],"category":"civic"}
+    {
+      "id": "home",
+      "en": "Home",
+      "vi": "Nhà",
+      "icon": "🏠",
+      "cost": 2,
+      "unlock": -1,
+      "capacity": 0,
+      "residents": 1,
+      "impacts": [
+        0,
+        0,
+        0
+      ],
+      "category": "housing",
+      "unlockTopicId": null
+    },
+    {
+      "id": "factory",
+      "en": "Factory",
+      "vi": "Nhà máy",
+      "icon": "🏭",
+      "cost": 4,
+      "unlock": 2,
+      "capacity": 12,
+      "impacts": [
+        -30,
+        55,
+        -25
+      ],
+      "category": "industry_logistics",
+      "unlockTopicId": "industry_logistics",
+      "residents": 0
+    },
+    {
+      "id": "market",
+      "en": "Market",
+      "vi": "Chợ",
+      "icon": "🏪",
+      "cost": 4,
+      "unlock": 1,
+      "capacity": 8,
+      "impacts": [
+        0,
+        15,
+        20
+      ],
+      "category": "local_business",
+      "unlockTopicId": "local_business",
+      "residents": 0
+    },
+    {
+      "id": "bridge",
+      "en": "Bridge",
+      "vi": "Cầu",
+      "icon": "🌉",
+      "cost": 6,
+      "unlock": 3,
+      "capacity": 0,
+      "impacts": [
+        0,
+        0,
+        15
+      ],
+      "category": "transport_networks",
+      "unlockTopicId": "transport_networks",
+      "residents": 0
+    },
+    {
+      "id": "park",
+      "en": "Park",
+      "vi": "Công viên",
+      "icon": "🌳",
+      "cost": 3,
+      "unlock": 5,
+      "capacity": 0,
+      "impacts": [
+        25,
+        0,
+        30
+      ],
+      "category": "green_space",
+      "unlockTopicId": "green_space",
+      "residents": 0
+    },
+    {
+      "id": "clinic",
+      "en": "Clinic",
+      "vi": "Phòng khám",
+      "icon": "🏥",
+      "cost": 5,
+      "unlock": 6,
+      "capacity": 30,
+      "impacts": [
+        45,
+        0,
+        0
+      ],
+      "category": "healthcare",
+      "unlockTopicId": "healthcare",
+      "residents": 0
+    },
+    {
+      "id": "hall",
+      "en": "Community hall",
+      "vi": "Nhà sinh hoạt cộng đồng",
+      "icon": "🏛️",
+      "cost": 5,
+      "unlock": 8,
+      "capacity": 30,
+      "impacts": [
+        0,
+        0,
+        25
+      ],
+      "category": "community_services",
+      "unlockTopicId": "community_services",
+      "residents": 0
+    },
+    {
+      "id": "school",
+      "en": "School",
+      "vi": "Trường học",
+      "icon": "🏫",
+      "cost": 5,
+      "unlock": 7,
+      "capacity": 30,
+      "impacts": [
+        0,
+        30,
+        0
+      ],
+      "category": "education",
+      "unlockTopicId": "education",
+      "residents": 0
+    },
+    {
+      "id": "apartment",
+      "en": "Apartment building",
+      "vi": "Chung cư",
+      "icon": "🏢",
+      "cost": 4,
+      "unlock": 0,
+      "residents": 4,
+      "impacts": [
+        2,
+        1,
+        1
+      ],
+      "category": "housing",
+      "unlockTopicId": "housing",
+      "capacity": 0
+    },
+    {
+      "id": "social_housing",
+      "en": "Affordable housing",
+      "vi": "Nhà ở giá phải chăng",
+      "icon": "🏘️",
+      "cost": 4,
+      "unlock": 0,
+      "residents": 2,
+      "impacts": [
+        3,
+        0,
+        2
+      ],
+      "category": "housing",
+      "unlockTopicId": "housing",
+      "capacity": 0
+    },
+    {
+      "id": "shelter",
+      "en": "Emergency shelter",
+      "vi": "Nơi trú ẩn khẩn cấp",
+      "icon": "🏠",
+      "cost": 4,
+      "unlock": 0,
+      "residents": 1,
+      "impacts": [
+        3,
+        0,
+        1
+      ],
+      "category": "housing",
+      "unlockTopicId": "housing",
+      "capacity": 0
+    },
+    {
+      "id": "hospital",
+      "en": "Hospital",
+      "vi": "Bệnh viện",
+      "icon": "🏥",
+      "cost": 7,
+      "unlock": 6,
+      "impacts": [
+        5,
+        -1,
+        2
+      ],
+      "category": "healthcare",
+      "unlockTopicId": "healthcare",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "pharmacy",
+      "en": "Pharmacy",
+      "vi": "Nhà thuốc",
+      "icon": "💊",
+      "cost": 3,
+      "unlock": 6,
+      "impacts": [
+        2,
+        1,
+        0
+      ],
+      "category": "healthcare",
+      "unlockTopicId": "healthcare",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "childcare",
+      "en": "Childcare center",
+      "vi": "Trung tâm chăm sóc trẻ",
+      "icon": "🧸",
+      "cost": 4,
+      "unlock": 7,
+      "impacts": [
+        2,
+        1,
+        2
+      ],
+      "category": "education",
+      "unlockTopicId": "education",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "university",
+      "en": "University",
+      "vi": "Trường đại học",
+      "icon": "🎓",
+      "cost": 7,
+      "unlock": 7,
+      "impacts": [
+        1,
+        4,
+        1
+      ],
+      "category": "education",
+      "unlockTopicId": "education",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "library",
+      "en": "Library",
+      "vi": "Thư viện",
+      "icon": "📚",
+      "cost": 3,
+      "unlock": 7,
+      "impacts": [
+        1,
+        1,
+        2
+      ],
+      "category": "education",
+      "unlockTopicId": "education",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "office",
+      "en": "Office",
+      "vi": "Văn phòng",
+      "icon": "🏢",
+      "cost": 4,
+      "unlock": 1,
+      "impacts": [
+        0,
+        3,
+        0
+      ],
+      "category": "local_business",
+      "unlockTopicId": "local_business",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "shop",
+      "en": "Neighborhood shop",
+      "vi": "Cửa hàng khu phố",
+      "icon": "🛍️",
+      "cost": 3,
+      "unlock": 1,
+      "impacts": [
+        0,
+        2,
+        1
+      ],
+      "category": "local_business",
+      "unlockTopicId": "local_business",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "restaurant",
+      "en": "Restaurant",
+      "vi": "Nhà hàng",
+      "icon": "🍽️",
+      "cost": 3,
+      "unlock": 1,
+      "impacts": [
+        0,
+        2,
+        1
+      ],
+      "category": "local_business",
+      "unlockTopicId": "local_business",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "hotel",
+      "en": "Hotel",
+      "vi": "Khách sạn",
+      "icon": "🏨",
+      "cost": 5,
+      "unlock": 1,
+      "impacts": [
+        0,
+        3,
+        1
+      ],
+      "category": "local_business",
+      "unlockTopicId": "local_business",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "warehouse",
+      "en": "Warehouse",
+      "vi": "Kho hàng",
+      "icon": "📦",
+      "cost": 4,
+      "unlock": 2,
+      "impacts": [
+        -1,
+        3,
+        0
+      ],
+      "category": "industry_logistics",
+      "unlockTopicId": "industry_logistics",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "workshop",
+      "en": "Workshop",
+      "vi": "Xưởng sản xuất",
+      "icon": "🔧",
+      "cost": 3,
+      "unlock": 2,
+      "impacts": [
+        -1,
+        2,
+        0
+      ],
+      "category": "industry_logistics",
+      "unlockTopicId": "industry_logistics",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "bus_station",
+      "en": "Bus station",
+      "vi": "Bến xe buýt",
+      "icon": "🚌",
+      "cost": 4,
+      "unlock": 4,
+      "impacts": [
+        1,
+        2,
+        1
+      ],
+      "category": "public_transit",
+      "unlockTopicId": "public_transit",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "rail_station",
+      "en": "Rail station",
+      "vi": "Nhà ga đường sắt",
+      "icon": "🚉",
+      "cost": 6,
+      "unlock": 4,
+      "impacts": [
+        1,
+        3,
+        1
+      ],
+      "category": "public_transit",
+      "unlockTopicId": "public_transit",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "bicycle_hub",
+      "en": "Bicycle hub",
+      "vi": "Trạm xe đạp",
+      "icon": "🚲",
+      "cost": 3,
+      "unlock": 4,
+      "impacts": [
+        2,
+        1,
+        1
+      ],
+      "category": "public_transit",
+      "unlockTopicId": "public_transit",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "fire_station",
+      "en": "Fire station",
+      "vi": "Trạm cứu hỏa",
+      "icon": "🚒",
+      "cost": 5,
+      "unlock": 13,
+      "impacts": [
+        3,
+        0,
+        1
+      ],
+      "category": "emergency_response",
+      "unlockTopicId": "emergency_response",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "police_station",
+      "en": "Police station",
+      "vi": "Đồn cảnh sát",
+      "icon": "🚓",
+      "cost": 5,
+      "unlock": 14,
+      "impacts": [
+        1,
+        0,
+        1
+      ],
+      "category": "public_safety",
+      "unlockTopicId": "public_safety",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "emergency_center",
+      "en": "Emergency response center",
+      "vi": "Trung tâm ứng phó khẩn cấp",
+      "icon": "🚨",
+      "cost": 5,
+      "unlock": 13,
+      "impacts": [
+        3,
+        0,
+        1
+      ],
+      "category": "emergency_response",
+      "unlockTopicId": "emergency_response",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "water_plant",
+      "en": "Water treatment plant",
+      "vi": "Nhà máy xử lý nước",
+      "icon": "💧",
+      "cost": 6,
+      "unlock": 10,
+      "impacts": [
+        4,
+        1,
+        0
+      ],
+      "category": "water_supply",
+      "unlockTopicId": "water_supply",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "wastewater_plant",
+      "en": "Wastewater treatment",
+      "vi": "Nhà máy xử lý nước thải",
+      "icon": "🚰",
+      "cost": 6,
+      "unlock": 11,
+      "impacts": [
+        4,
+        0,
+        1
+      ],
+      "category": "sanitation_waste",
+      "unlockTopicId": "sanitation_waste",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "solar_plant",
+      "en": "Solar power plant",
+      "vi": "Nhà máy điện mặt trời",
+      "icon": "☀️",
+      "cost": 6,
+      "unlock": 12,
+      "impacts": [
+        2,
+        2,
+        0
+      ],
+      "category": "energy_utilities",
+      "unlockTopicId": "energy_utilities",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "wind_turbine",
+      "en": "Wind turbine",
+      "vi": "Tua-bin gió",
+      "icon": "🌬️",
+      "cost": 5,
+      "unlock": 12,
+      "impacts": [
+        2,
+        2,
+        0
+      ],
+      "category": "energy_utilities",
+      "unlockTopicId": "energy_utilities",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "power_station",
+      "en": "Power station",
+      "vi": "Nhà máy điện",
+      "icon": "⚡",
+      "cost": 5,
+      "unlock": 12,
+      "impacts": [
+        -2,
+        3,
+        -1
+      ],
+      "category": "energy_utilities",
+      "unlockTopicId": "energy_utilities",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "recycling_center",
+      "en": "Recycling center",
+      "vi": "Trung tâm tái chế",
+      "icon": "♻️",
+      "cost": 4,
+      "unlock": 11,
+      "impacts": [
+        3,
+        1,
+        1
+      ],
+      "category": "sanitation_waste",
+      "unlockTopicId": "sanitation_waste",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "waste_facility",
+      "en": "Waste facility",
+      "vi": "Cơ sở xử lý rác",
+      "icon": "🚛",
+      "cost": 4,
+      "unlock": 11,
+      "impacts": [
+        1,
+        1,
+        -1
+      ],
+      "category": "sanitation_waste",
+      "unlockTopicId": "sanitation_waste",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "sports_center",
+      "en": "Sports center",
+      "vi": "Trung tâm thể thao",
+      "icon": "🏟️",
+      "cost": 4,
+      "unlock": 9,
+      "impacts": [
+        2,
+        0,
+        3
+      ],
+      "category": "culture_recreation",
+      "unlockTopicId": "culture_recreation",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "museum",
+      "en": "Museum",
+      "vi": "Bảo tàng",
+      "icon": "🏛️",
+      "cost": 5,
+      "unlock": 9,
+      "impacts": [
+        0,
+        1,
+        3
+      ],
+      "category": "culture_recreation",
+      "unlockTopicId": "culture_recreation",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "theater",
+      "en": "Theater",
+      "vi": "Nhà hát",
+      "icon": "🎭",
+      "cost": 4,
+      "unlock": 9,
+      "impacts": [
+        0,
+        1,
+        3
+      ],
+      "category": "culture_recreation",
+      "unlockTopicId": "culture_recreation",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "community_garden",
+      "en": "Community garden",
+      "vi": "Vườn cộng đồng",
+      "icon": "🌱",
+      "cost": 3,
+      "unlock": 5,
+      "impacts": [
+        2,
+        0,
+        3
+      ],
+      "category": "green_space",
+      "unlockTopicId": "green_space",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "playground",
+      "en": "Playground",
+      "vi": "Sân chơi",
+      "icon": "🛝",
+      "cost": 3,
+      "unlock": 5,
+      "impacts": [
+        2,
+        0,
+        3
+      ],
+      "category": "green_space",
+      "unlockTopicId": "green_space",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "city_hall",
+      "en": "City hall",
+      "vi": "Tòa thị chính",
+      "icon": "🏛️",
+      "cost": 5,
+      "unlock": 19,
+      "impacts": [
+        1,
+        1,
+        2
+      ],
+      "category": "civic_governance",
+      "unlockTopicId": "civic_governance",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "bank",
+      "en": "Bank",
+      "vi": "Ngân hàng",
+      "icon": "🏦",
+      "cost": 4,
+      "unlock": 1,
+      "impacts": [
+        0,
+        3,
+        0
+      ],
+      "category": "local_business",
+      "unlockTopicId": "local_business",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "supermarket",
+      "en": "Supermarket",
+      "vi": "Siêu thị",
+      "icon": "🛒",
+      "cost": 4,
+      "unlock": 1,
+      "impacts": [
+        1,
+        2,
+        1
+      ],
+      "category": "local_business",
+      "unlockTopicId": "local_business",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "post_office",
+      "en": "Post office",
+      "vi": "Bưu điện",
+      "icon": "📮",
+      "cost": 3,
+      "unlock": 19,
+      "impacts": [
+        0,
+        2,
+        1
+      ],
+      "category": "civic_governance",
+      "unlockTopicId": "civic_governance",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "nursing_home",
+      "en": "Nursing home",
+      "vi": "Nhà dưỡng lão",
+      "icon": "🏡",
+      "cost": 5,
+      "unlock": 6,
+      "impacts": [
+        3,
+        0,
+        2
+      ],
+      "category": "healthcare",
+      "unlockTopicId": "healthcare",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "metro_station",
+      "en": "Metro station",
+      "vi": "Ga tàu điện ngầm",
+      "icon": "🚇",
+      "cost": 6,
+      "unlock": 4,
+      "impacts": [
+        1,
+        3,
+        1
+      ],
+      "category": "public_transit",
+      "unlockTopicId": "public_transit",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "airport",
+      "en": "Airport",
+      "vi": "Sân bay",
+      "icon": "✈️",
+      "cost": 8,
+      "unlock": 3,
+      "impacts": [
+        -2,
+        5,
+        0
+      ],
+      "category": "transport_networks",
+      "unlockTopicId": "transport_networks",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "port",
+      "en": "Port",
+      "vi": "Cảng",
+      "icon": "🚢",
+      "cost": 7,
+      "unlock": 3,
+      "impacts": [
+        -1,
+        4,
+        0
+      ],
+      "category": "transport_networks",
+      "unlockTopicId": "transport_networks",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "data_center",
+      "en": "Data center",
+      "vi": "Trung tâm dữ liệu",
+      "icon": "🖥️",
+      "cost": 6,
+      "unlock": 18,
+      "impacts": [
+        -1,
+        3,
+        0
+      ],
+      "category": "digital_connectivity",
+      "unlockTopicId": "digital_connectivity",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "place_of_worship",
+      "en": "Place of worship",
+      "vi": "Cơ sở tín ngưỡng",
+      "icon": "🕊️",
+      "cost": 4,
+      "unlock": 8,
+      "impacts": [
+        0,
+        0,
+        3
+      ],
+      "category": "community_services",
+      "unlockTopicId": "community_services",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "courthouse",
+      "en": "Courthouse",
+      "vi": "Tòa án",
+      "icon": "⚖️",
+      "cost": 5,
+      "unlock": 19,
+      "impacts": [
+        0,
+        1,
+        2
+      ],
+      "category": "civic_governance",
+      "unlockTopicId": "civic_governance",
+      "capacity": 0,
+      "residents": 0
+    },
+    {
+      "id": "urban_farm",
+      "en": "Urban farm",
+      "vi": "Nông trại đô thị",
+      "icon": "🌾",
+      "cost": 4,
+      "capacity": 20,
+      "residents": 0,
+      "impacts": [
+        2,
+        3,
+        1
+      ],
+      "category": "food_systems",
+      "unlockTopicId": "food_systems",
+      "unlock": 15
+    },
+    {
+      "id": "flood_barrier",
+      "en": "Flood barrier",
+      "vi": "Đê chắn lũ",
+      "icon": "🧱",
+      "cost": 6,
+      "capacity": 0,
+      "residents": 0,
+      "impacts": [
+        3,
+        1,
+        1
+      ],
+      "category": "flood_protection",
+      "unlockTopicId": "flood_protection",
+      "unlock": 16
+    },
+    {
+      "id": "retention_pond",
+      "en": "Stormwater retention pond",
+      "vi": "Hồ điều tiết nước mưa",
+      "icon": "💧",
+      "cost": 5,
+      "capacity": 0,
+      "residents": 0,
+      "impacts": [
+        3,
+        1,
+        2
+      ],
+      "category": "flood_protection",
+      "unlockTopicId": "flood_protection",
+      "unlock": 16
+    },
+    {
+      "id": "cooling_center",
+      "en": "Heat relief center",
+      "vi": "Trung tâm tránh nóng",
+      "icon": "❄️",
+      "cost": 4,
+      "capacity": 30,
+      "residents": 0,
+      "impacts": [
+        3,
+        0,
+        2
+      ],
+      "category": "climate_adaptation",
+      "unlockTopicId": "climate_adaptation",
+      "unlock": 17
+    },
+    {
+      "id": "broadband_hub",
+      "en": "Broadband network hub",
+      "vi": "Trung tâm hạ tầng băng rộng",
+      "icon": "📡",
+      "cost": 4,
+      "capacity": 100,
+      "residents": 0,
+      "impacts": [
+        0,
+        2,
+        1
+      ],
+      "category": "digital_connectivity",
+      "unlockTopicId": "digital_connectivity",
+      "unlock": 18
+    }
   ]
 }
