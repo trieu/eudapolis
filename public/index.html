@@ -31,7 +31,7 @@
   </script>
 </head>
 
-<body>
+<body data-mobile-view="city">
   <main class="app-layout mx-auto max-w-[1580px] px-3 py-4 sm:px-5 sm:py-6 lg:px-8">
     <header
       class="app-header mb-5 flex flex-col gap-4 rounded-2xl bg-slate-950 px-5 py-5 text-white shadow-xl sm:flex-row sm:items-center sm:justify-between sm:px-7">
@@ -48,7 +48,6 @@
       <div class="app-header-controls flex flex-wrap items-center gap-2 text-xs text-slate-300">
         <span data-i18n="simulation3d" class="header-badge rounded-full border border-white/10 bg-white/5 px-3 py-1.5">3D city simulation</span>
         <span data-i18n="centuryTest" class="header-badge rounded-full border border-white/10 bg-white/5 px-3 py-1.5">100-year stress test</span>
-        <span data-i18n="engine" class="header-badge rounded-full border border-white/10 bg-white/5 px-3 py-1.5">PlayCanvas Engine</span>
         <div class="language-control" role="group">
           <i class="bi bi-translate language-control-icon" aria-hidden="true"></i>
           <label for="language-select" data-i18n="language" class="language-control-label">Language</label>
@@ -71,24 +70,48 @@
         <div class="energy-card-balance">
           <strong id="en" class="energy-value" aria-live="polite" aria-atomic="true">6</strong>
           <span data-i18n="energyAvailable" class="energy-available">available to spend</span>
+          <a class="energy-shortcut" href="#learning-section"
+            aria-label="Go to Learning Library" data-i18n-aria-label="lowEnergyGoToLessons"
+            title="Go to Learning Library" data-i18n-title="lowEnergyGoToLessons">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          </a>
         </div>
       </div>
       <div class="stat-card sm:col-span-1 xl:col-span-3">
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2"><span
-            data-i18n="cityHealth" class="text-xs font-bold text-slate-500">CITY HEALTH INDICATORS</span><span
+            class="city-health-title text-xs font-bold text-slate-500"><i
+              class="bi bi-activity city-health-icon" aria-hidden="true"></i><span data-i18n="cityHealth">CITY HEALTH INDICATORS</span></span><span
             data-i18n="target" class="text-xs text-slate-400">Target: all indices ≥ 70</span></div>
         <div id="st" class="grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
       </div>
     </section>
 
-    <nav class="mobile-section-nav" aria-label="Quick navigation" data-i18n-aria-label="quickNavigation">
-      <a href="#city-section"><i class="bi bi-map" aria-hidden="true"></i> <span data-i18n="city">City</span></a><a href="#learning-section"><i class="bi bi-book" aria-hidden="true"></i> <span data-i18n="learn">Learn</span></a><a href="#account-section"><i class="bi bi-person" aria-hidden="true"></i>
-        <span data-i18n="account">Account</span></a><a href="#simulation-section"><i class="bi bi-graph-up" aria-hidden="true"></i> <span data-i18n="results">Results</span></a>
+    <nav class="mobile-section-nav" role="tablist" aria-label="Quick navigation"
+      data-i18n-aria-label="quickNavigation">
+      <button type="button" class="mobile-section-tab" id="mobile-tab-city" role="tab"
+        aria-selected="true" aria-controls="city-section build-menu-section" data-mobile-tab="city" tabindex="0">
+        <i class="bi bi-map" aria-hidden="true"></i><span data-i18n="city">City</span>
+      </button>
+      <button type="button" class="mobile-section-tab" id="mobile-tab-learn" role="tab"
+        aria-selected="false" aria-controls="learning-section lesson-section notebook-section"
+        data-mobile-tab="learn" tabindex="-1">
+        <i class="bi bi-book" aria-hidden="true"></i><span data-i18n="learn">Learn</span>
+      </button>
+      <button type="button" class="mobile-section-tab" id="mobile-tab-account" role="tab"
+        aria-selected="false" aria-controls="account-section leaderboard-section"
+        data-mobile-tab="account" tabindex="-1">
+        <i class="bi bi-person" aria-hidden="true"></i><span data-i18n="account">Account</span>
+      </button>
+      <button type="button" class="mobile-section-tab" id="mobile-tab-results" role="tab"
+        aria-selected="false" aria-controls="simulation-section" data-mobile-tab="results" tabindex="-1">
+        <i class="bi bi-graph-up" aria-hidden="true"></i><span data-i18n="results">Results</span>
+      </button>
     </nav>
 
     <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(340px,.85fr)]">
       <div class="grid min-w-0 content-start gap-5">
-        <section id="city-section" class="panel min-w-0 overflow-hidden p-3 sm:p-4">
+        <section id="city-section" class="panel min-w-0 overflow-hidden p-3 sm:p-4"
+          data-mobile-tab-view="city">
         <div class="city-heading mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
           <div class="heading-with-icon">
             <i class="bi bi-buildings heading-icon" aria-hidden="true"></i>
@@ -150,7 +173,7 @@
         </section>
 
         <div class="grid gap-5">
-        <section id="learning-section" class="panel p-4">
+        <section id="learning-section" class="panel p-4" data-mobile-tab-view="learn">
           <div class="mb-3 flex items-center justify-between">
             <div>
               <p data-i18n="knowledgeUnlocks" class="eyebrow">Knowledge unlocks capacity</p>
@@ -172,7 +195,7 @@
           </div>
         </section>
 
-        <section class="panel p-4">
+        <section id="lesson-section" class="panel p-4" data-mobile-tab-view="learn">
           <div class="mb-3 flex items-center justify-between">
             <div>
               <p data-i18n="selectedLesson" class="eyebrow">Selected lesson</p>
@@ -185,7 +208,7 @@
             <span data-i18n="chooseLesson">Choose a lesson from the library to open it.</span></div>
         </section>
 
-        <section class="panel p-4">
+        <section id="notebook-section" class="panel p-4" data-mobile-tab-view="learn">
           <div class="mb-3 flex items-center justify-between">
             <div>
               <p data-i18n="yourThinking" class="eyebrow">Your thinking</p>
@@ -198,7 +221,7 @@
       </div>
 
       <aside class="grid min-w-0 content-start gap-5">
-        <section class="panel p-4">
+        <section id="build-menu-section" class="panel p-4" data-mobile-tab-view="city">
           <div class="mb-2 flex items-center justify-between">
             <div class="heading-with-icon"><i class="bi bi-tools heading-icon" aria-hidden="true"></i><h2 data-i18n="buildMenu" class="text-sm font-extrabold text-slate-900">Build menu</h2></div><span class="tag" data-i18n="energyCosts">Costs are shown in
               energy</span>
@@ -220,7 +243,7 @@
             <p id="remove-tool-help" class="remove-tool-help"></p>
           </div>
         </section>
-        <section id="account-section" class="panel p-4">
+        <section id="account-section" class="panel p-4" data-mobile-tab-view="account">
           <div class="mb-3 flex items-center justify-between">
             <div>
               <p data-i18n="playerProfile" class="eyebrow">Player profile</p>
@@ -247,7 +270,8 @@
           </div>
           <p id="account-status" class="mt-2 text-xs text-slate-600" role="status" aria-live="polite"></p>
         </section>
-        <section id="leaderboard-section" class="panel p-4" aria-labelledby="leaderboard-title">
+        <section id="leaderboard-section" class="panel p-4" aria-labelledby="leaderboard-title"
+          data-mobile-tab-view="account">
           <div class="leaderboard-heading"><div class="heading-with-icon"><i class="bi bi-trophy heading-icon" aria-hidden="true"></i><div><h2 id="leaderboard-title" data-i18n="leaderboard" class="text-sm font-bold text-slate-700">Leaderboard</h2>
             <p data-i18n="leaderboardBestHint" class="text-xs text-slate-500">Ranked by best simulation score</p></div>
             </div>
@@ -260,7 +284,7 @@
             <button type="button" id="leaderboard-next" class="secondary-btn" data-i18n="nextPage">Next</button>
           </div>
         </section>
-        <section id="simulation-section" class="panel p-4">
+        <section id="simulation-section" class="panel p-4" data-mobile-tab-view="results">
       <div class="flex flex-col gap-3">
         <div class="heading-with-icon items-start">
           <i class="bi bi-graph-up-arrow heading-icon" aria-hidden="true"></i>

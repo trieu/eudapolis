@@ -91,6 +91,18 @@ class PanelIconTests(unittest.TestCase):
         self.assertIn("env(safe-area-inset-top)", dialog_styles)
         self.assertIn(".history-dialog.simulation-dialog > .history-header", css)
 
+    def test_simulation_summary_header_has_compact_mobile_layouts(self):
+        css = (Path(__file__).resolve().parents[1] / "public/app.css").read_text()
+        mobile = css.split("@media (max-width: 600px) {", 1)[1].split("\n.run #pal", 1)[0]
+        narrow = css.split("@media (max-width: 380px) {", 1)[1].split(
+            "@media (prefers-reduced-motion: reduce)", 1
+        )[0]
+
+        self.assertIn("grid-template-columns: minmax(0, 1fr) minmax(5rem, 6rem);", mobile)
+        self.assertIn("overflow-wrap: anywhere;", mobile)
+        self.assertIn("grid-template-columns: minmax(0, 1fr);", narrow)
+        self.assertIn(".simulation-summary-score p", narrow)
+
     def test_account_mode_buttons_have_bootstrap_icons(self):
         expected = {
             "modal-login": "bi-box-arrow-in-right",

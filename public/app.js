@@ -2658,7 +2658,11 @@
         $("#low-energy-dismiss").on("click", () => $("#low-energy-dialog")[0].close());
         $("#low-energy-lessons").on("click", () => {
           $("#low-energy-dialog")[0].close();
-          $("#learning-section")[0].scrollIntoView({ behavior: "smooth", block: "start" });
+          if (window.matchMedia("(max-width: 767px)").matches) {
+            activateMobileSectionTab("learn");
+          } else {
+            $("#learning-section")[0].scrollIntoView({ behavior: "smooth", block: "start" });
+          }
           $("#lesson-level")[0].focus({ preventScroll: true });
         });
         $("#lesson-level").on("change", event => {
@@ -2814,4 +2818,113 @@
       }
     }
 
+    function configureResponsiveBuildMenuOrder() {
+      const mobileLayout = window.matchMedia("(max-width: 767px)");
+      const buildMenu = document.getElementById("build-menu-section");
+      const citySection = document.getElementById("city-section");
+      const cityColumn = citySection?.parentElement;
+      const learningGroup = citySection?.nextElementSibling;
+      const sidebar = buildMenu?.parentElement;
+
+      if (!buildMenu || !cityColumn || !learningGroup || !sidebar) {
+        throw new Error("The responsive build menu layout is missing a required section.");
+      }
+
+      const updateOrder = () => {
+        if (mobileLayout.matches) {
+          if (buildMenu.parentElement !== cityColumn || buildMenu.nextElementSibling !== learningGroup) {
+            cityColumn.insertBefore(buildMenu, learningGroup);
+          }
+          return;
+        }
+        if (buildMenu.parentElement !== sidebar || sidebar.firstElementChild !== buildMenu) {
+          sidebar.insertBefore(buildMenu, sidebar.firstElementChild);
+        }
+      };
+
+      updateOrder();
+      mobileLayout.addEventListener("change", updateOrder);
+      window.addEventListener("resize", updateOrder, { passive: true });
+    }
+
+    function activateMobileSectionTab(view, { focus = false, scroll = true } = {}) {
+      if (!window.matchMedia("(max-width: 767px)").matches) return;
+      const nav = document.querySelector(".mobile-section-nav");
+      const tabs = Array.from(nav.querySelectorAll('[role="tab"]'));
+      const activeTab = tabs.find(tab => tab.dataset.mobileTab === view);
+      if (!activeTab) {
+        throw new Error(`Unknown mobile section tab: ${view}`);
+      }
+
+      const changed = document.body.dataset.mobileView !== view;
+      document.body.dataset.mobileView = view;
+      tabs.forEach(tab => {
+        const selected = tab === activeTab;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+
+      if (focus) activeTab.focus();
+      if (changed && scroll) {
+        nav.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+          block: "start"
+        });
+      }
+    }
+
+    function configureMobileSectionTabs() {
+      const nav = document.querySelector(".mobile-section-nav");
+      const tabs = Array.from(nav.querySelectorAll('[role="tab"]'));
+      if (!tabs.length) {
+        throw new Error("The mobile section tab list is empty.");
+      }
+
+      tabs.forEach(tab => {
+        const panelIds = (tab.getAttribute("aria-controls") || "").split(/\s+/).filter(Boolean);
+        if (!tab.dataset.mobileTab || !panelIds.length) {
+          throw new Error(`Mobile section tab ${tab.id || "(unnamed)"} is missing its view or panels.`);
+        }
+        panelIds.forEach(id => {
+          const panel = document.getElementById(id);
+          if (!panel || panel.dataset.mobileTabView !== tab.dataset.mobileTab) {
+            throw new Error(`Mobile section tab ${tab.id} references an invalid panel: ${id}`);
+          }
+        });
+      });
+
+      nav.addEventListener("click", event => {
+        const tab = event.target.closest('[role="tab"]');
+        if (tab && nav.contains(tab)) activateMobileSectionTab(tab.dataset.mobileTab);
+      });
+      nav.addEventListener("keydown", event => {
+        const currentTab = event.target.closest('[role="tab"]');
+        if (!currentTab || !nav.contains(currentTab)) return;
+
+        const currentIndex = tabs.indexOf(currentTab);
+        let nextIndex;
+        if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = tabs.length - 1;
+        else return;
+
+        event.preventDefault();
+        activateMobileSectionTab(tabs[nextIndex].dataset.mobileTab, { focus: true });
+      });
+
+      const selectedTab = tabs.find(tab => tab.getAttribute("aria-selected") === "true") || tabs[0];
+      document.body.dataset.mobileView = selectedTab.dataset.mobileTab;
+      activateMobileSectionTab(selectedTab.dataset.mobileTab, { scroll: false });
+
+      const learningShortcut = document.querySelector(".energy-shortcut");
+      learningShortcut?.addEventListener("click", event => {
+        if (!window.matchMedia("(max-width: 767px)").matches) return;
+        event.preventDefault();
+        activateMobileSectionTab("learn");
+      });
+    }
+
+    configureResponsiveBuildMenuOrder();
+    configureMobileSectionTabs();
     new EudapolisApp().initialize();
