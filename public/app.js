@@ -939,13 +939,13 @@
     function renderCityStats() {
       const metrics = cityMetrics;
       const stats = [
-        [translate("wellbeing"), metrics?.wb, "#14b8a6"],
-        [translate("wealth"), metrics?.we, "#f59e0b"],
-        [translate("happiness"), metrics?.ha, "#ec4899"]
+        { name: translate("wellbeing"), value: metrics?.wb, color: "#14b8a6", icon: "bi-heart-pulse-fill" },
+        { name: translate("wealth"), value: metrics?.we, color: "#f59e0b", icon: "bi-coin" },
+        { name: translate("happiness"), value: metrics?.ha, color: "#ec4899", icon: "bi-emoji-smile-fill" }
       ];
-      $("#st").html(stats.map(([name, value, color]) =>
-        `<div class="min-w-0"><div class="flex items-center justify-between gap-2 text-[11px]"><span class="truncate font-semibold text-slate-600">${escapeHTML(name)}</span><b class="text-slate-900">${value ?? "—"}</b></div><div class="stat-track"><i style="width:${value == null ? 0 : Math.max(2, value)}%;background:${color}"></i></div></div>`
-      ).join("") + `<div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-[11px]"><span class="font-semibold text-slate-500">${escapeHTML(translate("population"))}</span><b class="text-slate-900">${metrics ? metrics.pop.toLocaleString() : "—"}</b></div>`);
+      $("#st").html(stats.map(({ name, value, color, icon }) =>
+        `<div class="min-w-0"><div class="flex items-center justify-between gap-2 text-[11px]"><span class="city-health-metric-label truncate font-semibold text-slate-600"><i class="bi ${icon} city-health-metric-icon" style="color:${color}" aria-hidden="true"></i>${escapeHTML(name)}</span><b class="text-slate-900">${value ?? "—"}</b></div><div class="stat-track"><i style="width:${value == null ? 0 : Math.max(2, value)}%;background:${color}"></i></div></div>`
+      ).join("") + `<div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-[11px]"><span class="city-health-metric-label font-semibold text-slate-500"><i class="bi bi-people-fill city-health-metric-icon" aria-hidden="true"></i>${escapeHTML(translate("population"))}</span><b class="text-slate-900">${metrics ? metrics.pop.toLocaleString() : "—"}</b></div>`);
     }
 
     function lessonUnlockMarkup(lessonIndex) {
