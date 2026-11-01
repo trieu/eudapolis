@@ -83,13 +83,13 @@ test("uses marked.parse and permits formatting while stripping unsafe markup and
     return '<h2>Heading</h2><p><strong>Bold</strong> <em>italic</em></p><script>danger</script><img src=x onerror=alert(1)><p><a href="javascript:alert(1)">bad</a><a href="https://example.com/">good</a></p>';
   };
   state.renderGameRules("## Heading\n\n**Bold** *italic*");
-  const fragment = elements.get("game-rules-content").children[0];
+  const content = elements.get("game-rules-content");
   assert.equal(input, "## Heading\n\n**Bold** *italic*");
-  assert.deepEqual(fragment.children.map(child => child.tagName), ["H3", "P", "P"]);
-  assert.deepEqual(fragment.children[1].children.map(child => child.tagName), ["STRONG", "EM"]);
-  assert.equal(fragment.children[2].children[0].getAttribute("href"), null);
-  assert.equal(fragment.children[2].children[1].getAttribute("href"), "https://example.com/");
-  assert.equal(fragment.textContent.includes("danger"), false);
+  assert.deepEqual(content.children.map(child => child.tagName), ["H3", "P", "P"]);
+  assert.deepEqual(content.children[1].children.map(child => child.tagName), ["STRONG", "EM"]);
+  assert.equal(content.children[2].children[0].getAttribute("href"), null);
+  assert.equal(content.children[2].children[1].getAttribute("href"), "https://example.com/");
+  assert.equal(content.textContent.includes("danger"), false);
 });
 
 test("passes both real guides to marked.parse", () => {
@@ -102,7 +102,7 @@ test("passes both real guides to marked.parse", () => {
   for (const language of ["en", "vi"]) {
     const markdown = readFileSync(path.join(__dirname, `../data/game_rules/${language}.md`), "utf8");
     state.renderGameRules(markdown);
-    const children = elements.get("game-rules-content").children[0].children;
+    const children = elements.get("game-rules-content").children;
     assert.deepEqual(children.map(child => child.tagName), ["H3", "P", "OL"]);
     assert.equal(parsed.at(-1), markdown);
   }
@@ -117,7 +117,7 @@ test("loads the current language and exposes retry on failure", async () => {
     return { ok: true, text: async () => "## Hướng dẫn\n\nNội dung" };
   };
   await state.loadGameRules();
-  assert.equal(elements.get("game-rules-content").children[0].children[0].textContent, "Hướng dẫn");
+  assert.equal(elements.get("game-rules-content").children[0].textContent, "Hướng dẫn");
   assert.equal(elements.get("game-rules-status").textContent, "");
   assert.equal(elements.get("game-rules-retry").hidden, true);
   state.fetch = async () => ({ ok: false, status: 404 });
@@ -137,7 +137,7 @@ test("ignores a stale response after the language changes", async () => {
   await state.loadGameRules();
   resolveFirst({ ok: true, text: async () => "## English" });
   await first;
-  assert.equal(elements.get("game-rules-content").children[0].children[0].textContent, "Tiếng Việt");
+  assert.equal(elements.get("game-rules-content").children[0].textContent, "Tiếng Việt");
 });
 
 test("reports empty guides and ignores responses after closing the dialog", async () => {

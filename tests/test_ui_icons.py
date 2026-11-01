@@ -78,6 +78,19 @@ class PanelIconTests(unittest.TestCase):
                 self.assertTrue(any(child.attrs.get("data-i18n") == "closeHistory" for child in children))
                 self.assertTrue(any("bi-x-lg" in child.attrs.get("class", "").split() for child in children))
 
+    def test_simulation_results_dialog_fills_viewport_and_scrolls_safely(self):
+        css = (Path(__file__).resolve().parents[1] / "public/app.css").read_text()
+        start = css.index(".history-dialog.simulation-dialog {")
+        end = css.index("\n}", start) + 2
+        dialog_styles = css[start:end]
+
+        self.assertIn("width: 100%;", dialog_styles)
+        self.assertIn("height: 100dvh;", dialog_styles)
+        self.assertIn("max-height: none;", dialog_styles)
+        self.assertIn("overflow: auto;", dialog_styles)
+        self.assertIn("env(safe-area-inset-top)", dialog_styles)
+        self.assertIn(".history-dialog.simulation-dialog > .history-header", css)
+
     def test_account_mode_buttons_have_bootstrap_icons(self):
         expected = {
             "modal-login": "bi-box-arrow-in-right",
@@ -177,7 +190,7 @@ class PanelIconTests(unittest.TestCase):
             for child in descendants(button)
         ) for button in buttons))
         css = (Path(__file__).resolve().parents[1] / "public/app.css").read_text()
-        self.assertIn("justify-content: center;", css[css.index(".simulation-actions {"):css.index(".simulation-summary {")])
+        self.assertIn("justify-content: center;", css[css.index(".simulation-actions {"):css.index(".simulation-summary-card {")])
         self.assertIn(".simulation-actions #fin { flex: 1 1 100%; }", css)
         for path in (Path(__file__).resolve().parents[1] / "data/locales").glob("*.json"):
             with self.subTest(locale=path.name):

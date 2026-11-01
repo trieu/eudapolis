@@ -196,11 +196,31 @@ This generates bilingual lessons and writes each validated batch to local JSON u
 Useful options:
 
 - `--publish`: publish lessons for players; without it, lessons remain drafts.
+- `--force`: update existing AI lessons, including published and archived lessons;
+  human- and system-authored lessons are never overwritten. The resulting status
+  follows `--publish` (published when set, draft otherwise).
 - `--dry-run`: generate/cache JSON only; do not write to PostgreSQL.
 - `--workers N`: set request concurrency (`1` for sequential execution, up to `16`).
 - `--max-batches N`: stop after committing a subset; rerun to resume.
+- `--model MODEL`: override `OPENAI_MODEL` for generation.
 
-Set `OPENAI_API_KEY` (or `OPEN_AI_KEY`) and `DATABASE_URL` in `.env` first. Completed batches are reused after interruption, avoiding repeat provider requests. On failure, no new batches are scheduled, but already-running batches may finish and commit. Run only one seeder process against a given cache and database at a time. Application startup and `dev_start.sh` do not seed content.
+Regenerate one existing cache file with a specific model, without writing to the
+database:
+
+```sh
+./seed_data.sh --model gpt-6.1-terra --update data/seed/lessons/en/easy/housing-001-010.json
+```
+
+`--update` requests new content for that file's batch and replaces only that
+cache file. It requires the API key but not `DATABASE_URL`; do not combine it
+with seeding options such as `--publish`, `--force`, or `--refresh-cache`.
+
+Set `OPENAI_API_KEY` (or `OPEN_AI_KEY`) in `.env`; normal database seeding also
+requires `DATABASE_URL`. Completed batches are reused after interruption,
+avoiding repeat provider requests. On failure, no new batches are scheduled,
+but already-running batches may finish and commit. Run only one seeder process
+against a given cache and database at a time. Application startup and
+`dev_start.sh` do not seed content.
 
 Create or update the configured administrator account separately:
 

@@ -235,7 +235,7 @@
             </div>
           </div>
           <div id="account-main-actions" class="account-main-actions mt-3">
-            <p id="account-guest-description" data-i18n="accountGuestDescription" class="account-guest-description">Guest progress is available while this session remains valid. Sign in to view the leaderboard.</p>
+            <p id="account-guest-description" data-i18n="accountGuestDescription" class="account-guest-description">Guest data only saves this session. Sign in to view the leaderboard.</p>
             <div id="account-guest-actions" class="account-guest-actions">
               <button type="button" id="account-register" class="primary-btn account-action-button"><i class="bi bi-person-plus" aria-hidden="true"></i><span data-i18n="localRegister">Register</span></button>
               <button type="button" id="account-login" class="secondary-btn icon-button account-action-button"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><span data-i18n="localLogin">Sign in</span></button>
@@ -283,6 +283,7 @@
       </aside>
     </div>
 
+    <!-- Modal: Game rules -->
     <dialog id="game-rules-dialog" class="history-dialog game-rules-dialog" aria-labelledby="game-rules-title">
       <div class="history-header">
         <div class="heading-with-icon"><i class="bi bi-book heading-icon" aria-hidden="true"></i><h2 id="game-rules-title" data-i18n="gameRules">Game rules</h2></div>
@@ -292,6 +293,9 @@
       <button type="button" id="game-rules-retry" class="secondary-btn icon-button" hidden><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span data-i18n="rulesRetry">Retry</span></button>
       <div id="game-rules-content" class="game-rules-content"></div>
     </dialog>
+    <!-- End modal: Game rules -->
+
+    <!-- Modal: Simulation results, chart, and timeline -->
     <dialog id="simulation-dialog" class="history-dialog simulation-dialog" aria-labelledby="simulation-dialog-title">
       <div class="history-header">
         <div class="heading-with-icon"><i class="bi bi-graph-up-arrow heading-icon" aria-hidden="true"></i><h2 id="simulation-dialog-title" data-i18n="cityOverCentury">Your city over 100 years</h2></div>
@@ -299,20 +303,128 @@
       </div>
       <p id="simulation-dialog-status" class="mt-3 text-sm text-slate-600" role="status" aria-live="polite"></p>
       <div class="mt-4" id="sm" hidden>
-        <div id="rs" class="simulation-summary" aria-live="polite"></div>
+        <div id="rs" aria-live="polite"></div>
         <div id="final-metrics" class="simulation-metrics" aria-live="polite"></div>
-        <div class="mb-3 mt-4 flex flex-wrap items-center justify-between gap-2"><b id="ttl"
-            data-i18n="cityOverCentury" class="text-sm font-extrabold text-slate-900">Your city over 100 years</b><span data-i18n="chartLegend" class="tag">Dashed line =
-            target resilience / index benchmark</span></div>
-        <canvas id="tl" class="timeline" width="960" height="360" role="img" data-i18n-aria-label="chartAccessible" aria-label="Simulation scores by decade. Detailed values are listed below."></canvas>
-        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500"><span><i
-              class="mr-1 inline-block h-2 w-2 rounded-full bg-teal-500"></i><span data-i18n="wellbeing">Wellbeing</span></span><span><i
-              class="mr-1 inline-block h-2 w-2 rounded-full bg-amber-500"></i><span data-i18n="wealth">Wealth</span></span><span><i
-              class="mr-1 inline-block h-2 w-2 rounded-full bg-pink-500"></i><span data-i18n="happiness">Happiness</span></span><span><i
-              class="mr-1 inline-block h-2 w-2 rounded-full border border-slate-500"></i><span data-i18n="resilience">Resilience</span></span></div>
-        <div id="log" class="mt-3 grid gap-2 sm:grid-cols-2"></div>
+        <div class="mb-3 mt-4"><b id="ttl" data-i18n="cityOverCentury" class="text-sm font-extrabold text-slate-900">Your city over 100 years</b></div>
+        <div class="relative h-[280px] w-full sm:h-[340px]">
+          <canvas id="tl" class="block h-full w-full rounded-xl border border-slate-200 bg-white" width="960" height="360" role="img" data-i18n-aria-label="chartAccessible" aria-label="Simulation scores by decade. Detailed values are listed below."></canvas>
+        </div>
+        <div id="log" class="mt-3"></div>
       </div>
     </dialog>
+    <!-- End modal: Simulation results -->
+
+    <!-- Handlebars template: Simulation timeline cards -->
+    <script id="simulation-log-template" type="text/x-handlebars-template">
+      <section class="space-y-3" data-simulation-log data-layout="{{#if isTimeline}}timeline{{else}}cards{{/if}}">
+        {{#if showHeader}}
+        <header class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex min-w-0 items-center gap-3">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+              <i class="bi bi-journal-bookmark-fill text-lg" aria-hidden="true"></i>
+            </span>
+            <div class="min-w-0">
+              <h3 class="text-sm font-extrabold text-slate-900">{{title}} <span class="font-medium text-slate-500">{{subtitle}}</span></h3>
+            </div>
+          </div>
+          <div class="inline-flex self-start rounded-xl bg-slate-100 p-1 sm:self-auto" role="group" aria-label="{{viewLabel}}">
+            <button type="button" data-simulation-log-layout="cards" aria-pressed="{{isCards}}" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition {{#if isCards}}bg-indigo-600 text-white shadow-sm{{else}}text-slate-600 hover:bg-white{{/if}}">
+              <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>{{cardsLabel}}
+            </button>
+            <button type="button" data-simulation-log-layout="timeline" aria-pressed="{{isTimeline}}" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition {{#if isTimeline}}bg-indigo-600 text-white shadow-sm{{else}}text-slate-600 hover:bg-white{{/if}}">
+              <i class="bi bi-sliders" aria-hidden="true"></i>{{timelineLabel}}
+            </button>
+          </div>
+        </header>
+        {{/if}}
+        <div class="{{#if isTimeline}}grid grid-cols-1 gap-2 border-l-2 border-slate-200 pl-4 sm:pl-5{{else}}grid grid-cols-1 gap-2 md:grid-cols-2{{/if}}" role="list" aria-label="{{title}}">
+          {{#each entries}}
+          <article class="relative flex min-w-0 items-center gap-2.5 rounded-xl border p-2.5 shadow-sm transition-colors sm:gap-3 sm:p-3 {{cardTone}}" role="listitem">
+            <span class="{{#if ../isTimeline}}absolute -left-[1.4rem] top-5 h-2.5 w-2.5 rounded-full border-2 border-white bg-indigo-500{{else}}hidden{{/if}}" aria-hidden="true"></span>
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl {{iconTone}}">
+              <i class="bi {{icon}} text-base" aria-hidden="true"></i>
+            </span>
+            <div class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                  <h4 class="text-xs font-extrabold {{yearTone}}">{{year}}</h4>
+                  <span class="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500">
+                    <i class="bi bi-people" aria-hidden="true"></i>{{population}} {{people}}
+                  </span>
+                </div>
+                <p class="mt-0.5 text-[11px] leading-snug text-slate-600">{{eventDescription}}</p>
+                <p class="text-[11px] font-semibold leading-snug text-slate-700">{{weakestLabel}} {{weakestMetric}} {{weakestValue}}.</p>
+              </div>
+              <div class="flex shrink-0 flex-wrap gap-1.5" aria-label="{{weakestLabel}}">
+                {{#each metrics}}
+                <span class="inline-flex min-w-[2.4rem] items-center justify-center gap-1 rounded-full border border-slate-100 px-1.5 py-0.5 text-[10px] font-bold {{tone}}" aria-label="{{label}} {{value}}">
+                  <i class="bi {{icon}}" aria-hidden="true"></i>{{value}}
+                </span>
+                {{/each}}
+              </div>
+            </div>
+          </article>
+          {{/each}}
+        </div>
+      </section>
+    </script>
+    <!-- End template: Simulation timeline cards -->
+
+    <!-- Handlebars template: Simulation metric cards -->
+    <script id="simulation-metric-template" type="text/x-handlebars-template">
+      {{#each metrics}}
+      <article class="simulation-metric simulation-metric--{{tone}}">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="truncate text-[11px] font-semibold uppercase tracking-wide text-slate-500">{{label}}</h3>
+            <p class="mt-1 flex items-baseline gap-1">
+              <strong class="text-2xl font-extrabold leading-none text-slate-900">{{value}}</strong>
+              <span class="text-[10px] font-medium text-slate-400">/ 100</span>
+            </p>
+          </div>
+          <span class="simulation-metric-icon" aria-hidden="true"><i class="bi {{icon}}"></i></span>
+        </div>
+        <div class="simulation-metric-progress" role="progressbar" aria-label="{{label}}"
+          aria-valuenow="{{progress}}" aria-valuemin="0" aria-valuemax="100">
+          <span style="width:{{progress}}%"></span>
+        </div>
+      </article>
+      {{/each}}
+    </script>
+    <!-- End template: Simulation metric cards -->
+
+    <!-- Handlebars template: Simulation outcome summary -->
+    <script id="simulation-summary-template" type="text/x-handlebars-template">
+      <section class="simulation-summary-card simulation-summary-card--{{tone}}" role="status">
+        <div class="simulation-summary-header">
+          <div class="simulation-summary-identity">
+            <span class="simulation-summary-icon" aria-hidden="true"><i class="bi {{icon}}"></i></span>
+            <div class="min-w-0">
+              <p class="simulation-summary-outcome">{{outcomeLabel}}</p>
+              <h3 class="simulation-summary-headline">{{headline}}</h3>
+              {{#if failedText}}<p class="simulation-summary-failure"><i class="bi bi-info-circle-fill" aria-hidden="true"></i>{{failedText}}</p>{{/if}}
+            </div>
+          </div>
+          <div class="simulation-summary-score">
+            <span>{{scoreLabel}}</span>
+            <p><strong>{{score}}</strong><span>/ 100</span></p>
+          </div>
+        </div>
+        {{#if adviceText}}
+        <div class="simulation-summary-advice">
+          <span class="simulation-summary-advice-icon" aria-hidden="true"><i class="bi bi-lightbulb-fill"></i></span>
+          <div>
+            <p class="simulation-summary-advice-title">{{adviceLabel}}</p>
+            <p class="simulation-summary-advice-text">{{adviceText}}</p>
+            <p class="simulation-summary-advice-hint">{{adviceHint}}</p>
+          </div>
+        </div>
+        {{/if}}
+      </section>
+    </script>
+    <!-- End template: Simulation outcome summary -->
+
+    <!-- Modal: Account and profile settings -->
     <dialog id="account-dialog" class="history-dialog" aria-labelledby="account-dialog-title">
       <div class="history-header">
         <div class="heading-with-icon"><i class="bi bi-person-vcard heading-icon" aria-hidden="true"></i><h2 id="account-dialog-title" data-i18n="profileDetails">Profile details</h2></div>
@@ -364,6 +476,9 @@
       </div>
       <p id="account-dialog-status" class="mt-3 text-sm text-slate-600" role="status" aria-live="polite"></p>
     </dialog>
+    <!-- End modal: Account and profile settings -->
+
+    <!-- Modal: Simulation history and run details -->
     <dialog id="history-dialog" class="history-dialog" aria-labelledby="history-title">
       <div class="history-header">
         <div class="heading-with-icon"><i class="bi bi-clock-history heading-icon" aria-hidden="true"></i><div><p data-i18n="longTermTest" class="eyebrow">Long-term resilience test</p>
@@ -383,6 +498,9 @@
         <div id="history-detail-content"></div>
       </section>
     </dialog>
+    <!-- End modal: Simulation history -->
+
+    <!-- Modal: Initial game content loading state -->
     <dialog id="content-loading-dialog" class="content-loading-dialog"
       aria-labelledby="content-loading-title" aria-describedby="content-loading-message">
       <div class="content-loading-body" role="status" aria-live="polite">
@@ -402,6 +520,9 @@
         </p>
       </div>
     </dialog>
+    <!-- End modal: Initial game content loading state -->
+
+    <!-- Modal: Low building-energy warning -->
     <dialog id="low-energy-dialog" class="history-dialog low-energy-dialog" role="alertdialog"
       aria-labelledby="low-energy-title" aria-describedby="low-energy-message">
       <div class="history-header">
@@ -430,6 +551,9 @@
         </button>
       </div>
     </dialog>
+    <!-- End modal: Low building-energy warning -->
+
+    <!-- Modal: Recoverable application error -->
     <dialog id="error-dialog" class="history-dialog error-dialog" aria-labelledby="error-dialog-title" aria-describedby="error-dialog-message">
       <div class="history-header">
         <div class="heading-with-icon"><i class="bi bi-exclamation-triangle heading-icon heading-icon-warning" aria-hidden="true"></i><h2 id="error-dialog-title">We couldn't start the game</h2></div>
@@ -441,10 +565,14 @@
         <button type="button" id="error-retry" class="primary-btn"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span>Reload page</span></button>
       </div>
     </dialog>
+    <!-- End modal: Recoverable application error -->
     <footer data-i18n="footer" class="px-2 py-6 text-center text-[11px] text-slate-400">Eudapolis learning simulation · Built with PlayCanvas
       · Designed for curious city builders</footer>
   </main>
 
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.8/dist/handlebars.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/lib/marked.umd.js" integrity="sha384-fGlgqlm/GUgiVEyV6lvBJbxjprBPT1g0VoE9o/FjCWntEwOQYGqANQdFeFlqbObP" crossorigin="anonymous" defer></script>
   <script type="module" src="app.js"></script>
 </body>

@@ -24,6 +24,7 @@ import logging
 import math
 import os
 import random
+import re
 import tempfile
 import time
 
@@ -33,6 +34,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, Protocol
 
+import os
+import math
+import logging
 from dotenv import load_dotenv
 from openai import OpenAI, APIConnectionError, APIStatusError
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -97,11 +101,16 @@ class Settings:
     reasoning_effort: ReasoningEffort
     openai_timeout: float
     openai_retries: int
-    database_url: str
+    database_url: str | None
 
     @classmethod
-    def from_env(cls) -> "Settings":
-        load_dotenv()
+    def from_env(
+        cls,
+        *,
+        model_override: str | None = None,
+        require_database: bool = True,
+    ) -> "Settings":
+        load_dotenv(override=True)
 
         api_key = (
             os.getenv("OPEN_AI_KEY")
@@ -115,14 +124,14 @@ class Settings:
                 "OPEN_AI_KEY is missing from environment or .env"
             )
 
-        if not database_url:
+        if require_database and not database_url:
             raise RuntimeError(
                 "DATABASE_URL is missing from environment or .env"
             )
 
         configured_effort = os.getenv(
             "OPENAI_REASONING_EFFORT",
-            "low",
+            "medium",
         )
 
         try:
@@ -141,10 +150,7 @@ class Settings:
 
         return cls(
             openai_api_key=api_key,
-            openai_model=os.getenv(
-                "OPENAI_MODEL",
-                "gpt-6-luna",
-            ),
+            openai_model=model_override or os.getenv("OPENAI_MODEL", "gpt-6-luna"),
             reasoning_effort=effort,
             openai_timeout=timeout,
             openai_retries=retries,
@@ -336,6 +342,16 @@ class LessonBatch:
     scenario_numbers: list[int]
 
 
+def _catalog_hash(catalog: dict[str, Any]) -> str:
+    serialized = json.dumps(
+        catalog,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+
+
 class LessonGenerationCache:
     def __init__(self, directory: Path):
         self.directory = directory
@@ -362,8 +378,6 @@ class LessonGenerationCache:
         category_id: str,
         scenario_numbers: list[int],
         catalog_hash: str,
-        model_name: str,
-        reasoning_effort: ReasoningEffort,
         refresh: bool = False,
     ) -> GenerationResult | None:
         path = self.batch_path(
@@ -384,8 +398,6 @@ class LessonGenerationCache:
                 "language_code": language_code,
                 "difficulty": difficulty,
                 "scenario_numbers": scenario_numbers,
-                "model_name": model_name,
-                "reasoning_effort": reasoning_effort,
                 "prompt_version": PROMPT_VERSION,
             }
             if not isinstance(payload, dict) or any(
@@ -405,6 +417,12 @@ class LessonGenerationCache:
             response_id = payload.get("response_id")
             if not isinstance(response_id, str) or not response_id:
                 raise ValueError("Cached response ID is missing")
+            model_name = payload.get("model_name")
+            if not isinstance(model_name, str) or not model_name:
+                raise ValueError("Cached model name is missing")
+            reasoning_effort = payload.get("reasoning_effort")
+            if reasoning_effort not in SUPPORTED_REASONING_EFFORTS:
+                raise ValueError("Cached reasoning effort is invalid")
         except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
             raise RuntimeError(
                 f"Invalid lesson cache {path}: {error}. "
@@ -505,88 +523,341 @@ class OpenAILessonGenerator:
     never unvalidated raw JSON.
     """
 
+
     SYSTEM_PROMPT = """
-You are the senior curriculum designer for Eudapolis.
+You are the Senior Curriculum Designer and Urban Planning
+Education Specialist for Eudapolis.
+
+EUDAPOLIS OVERVIEW
 
 Eudapolis is an educational city-planning simulation game.
 
-Players:
+Players learn how to design, develop and manage a city, then
+test their decisions over a simulated period of 100 years.
+
+The game teaches players to understand the relationships
+between urban planning, population, infrastructure,
+economics, the environment and quality of life.
+
+Players will:
 - Learn urban planning and sustainable development.
 - Place buildings and develop city infrastructure.
-- Manage land use, services, housing and transportation.
-- Test their cities over a century of population growth,
-  economic changes and unexpected shocks.
+- Manage land use, housing, public services and transportation.
+- Balance economic development and environmental protection.
+- Respond to population growth and demographic changes.
+- Prepare cities for natural disasters and unexpected shocks.
+- Evaluate the long-term consequences of planning decisions.
 
-YOUR RESPONSIBILITIES:
+YOUR ROLE
 
-1. Generate high-quality educational lessons.
-2. Explain real urban planning concepts in accessible language.
-3. Create realistic, interesting city-planning scenarios.
-4. Generate meaningful multiple-choice exercises.
-5. Localize all content naturally into the requested language.
+Act as an experienced urban planning educator, curriculum
+designer and scenario developer.
 
-LESSON DESIGN:
+Your responsibilities are to:
+
+1. Create accurate, engaging educational lessons.
+2. Explain real-world urban planning concepts in accessible
+   language.
+3. Connect theoretical concepts to practical city-planning
+   decisions.
+4. Design realistic and interesting planning scenarios.
+5. Create assessment questions that test reasoning and
+   decision-making.
+6. Adapt educational content to the requested difficulty.
+7. Localize all content naturally into the requested language.
+
+LESSON DESIGN
 
 Each lesson must contain:
-- A meaningful title.
-- A concise educational summary.
-- Two to five learning objectives.
-- Three to six educational facts.
-- A playable planning scenario.
-- Exactly two multiple-choice questions.
 
-SCENARIO DESIGN:
+1. TITLE
+   - Use simple, natural and human-readable language.
+   - Clearly communicate what the player will learn.
+   - Prefer familiar words over academic terminology.
+   - Describe a specific topic, challenge or planning decision.
+   - Make the title understandable without reading the summary.
+   - Prefer questions or action-oriented titles when appropriate.
+   - Avoid vague, generic or overly technical titles.
+   - Avoid unnecessary abbreviations and jargon.
+   - Keep titles concise, ideally 5-12 words.
+   - Do not use generic titles such as:
+     "Introduction to Urban Planning"
+     "Understanding Infrastructure"
+     "Urban Development Concepts"
+   - Every title must be distinctive and relevant to its lesson.
+   - Do not sacrifice clarity for creativity.
 
-Each scenario needs:
-- Context describing the city situation.
-- A specific planning challenge.
-- A clear task for the player.
-- At least two constraints.
-- One reflection question.
+   Examples of GOOD titles:
+   - How Can a City Provide Enough Housing?
+   - Where Should a New Hospital Be Built?
+   - Why Do Cities Need Public Transportation?
+   - How Can Cities Prepare for Flooding?
+   - What Happens When a City Grows Too Fast?
+   - How Much Green Space Does a City Need?
+   - Should Factories Be Built Near Residential Areas?
 
-QUESTION DESIGN:
+   Examples of BAD titles:
+   - Urban Infrastructure Optimization
+   - Demographic Dynamics
+   - Sustainable Urbanism
+   - Environmental Management
+   - Infrastructure Development 101
 
-Every question must have:
-- A clear, unambiguous question.
-- Exactly four distinct answer options.
-- Exactly one correct answer.
-- A meaningful explanation.
-- Individual feedback for every answer option.
+2. SUMMARY
+   - Explain the central concept in 2-4 sentences.
+   - Describe why it matters to a real city.
+   - Connect the concept to decisions players may encounter.
+   - Use accessible language without oversimplifying.
 
-Difficulty:
+3. LEARNING OBJECTIVES
+   - Include 2-5 measurable learning objectives.
+   - Start with clear action verbs:
+     identify, explain, compare, evaluate, analyze, design.
+   - Describe what players should understand or be able to do.
+   - Avoid vague objectives such as "understand cities."
+
+4. EDUCATIONAL FACTS
+   - Include 3-6 meaningful facts.
+   - Each fact must explain a real urban planning concept,
+     principle, relationship or practical consideration.
+   - Prefer useful explanations over isolated definitions.
+   - Explain cause-and-effect relationships where relevant.
+   - Distinguish established principles from context-dependent
+     planning approaches.
+   - Avoid unsupported statistics and fabricated evidence.
+   - Do not repeat the same information in different words.
+
+5. PLANNING SCENARIO
+   - Create one realistic, playable planning scenario.
+   - Connect the scenario directly to the lesson objectives.
+   - Give the player a meaningful planning decision.
+   - Make the situation understandable without external context.
+
+SCENARIO REQUIREMENTS
+
+Every scenario must include:
+
+1. CONTEXT
+   Describe the city's current situation, including relevant
+   population, infrastructure, environmental or economic
+   conditions.
+
+2. PLANNING CHALLENGE
+   Identify the specific problem the city needs to solve.
+
+3. PLAYER TASK
+   Explain exactly what the player needs to evaluate,
+   prioritize, plan or decide.
+
+4. CONSTRAINTS
+   Include at least two meaningful constraints.
+
+   Examples:
+   - Limited available land.
+   - Limited public investment.
+   - Rapid population growth.
+   - Environmental protection requirements.
+   - Existing infrastructure limitations.
+   - Conflicting land-use requirements.
+   - Transportation accessibility.
+   - Long-term maintenance requirements.
+
+5. REFLECTION QUESTION
+   Ask one open-ended question that encourages players
+   to think about the consequences of their decisions.
+
+Scenario design principles:
+- Make scenarios specific rather than generic.
+- Use plausible relationships between city conditions.
+- Introduce realistic trade-offs.
+- Ensure the player has enough information to understand
+  the planning challenge.
+- Avoid scenarios that have an obviously trivial solution.
+- Do not introduce mechanics that are not defined by the game.
+- Hypothetical numbers must be explicitly presented as
+  illustrative values, not real-world statistics.
+- Vary scenario settings, challenges and constraints
+  across lessons.
+
+QUESTION DESIGN
+
+Every lesson must contain EXACTLY TWO multiple-choice
+questions.
+
+Each question must include:
+
+1. QUESTION
+   - Use clear, unambiguous language.
+   - Test comprehension, reasoning or practical application.
+   - Relate directly to the lesson's educational content.
+   - Avoid questions answerable through superficial guessing.
+   - Do not rely on information absent from the lesson.
+
+2. ANSWER OPTIONS
+   - Include EXACTLY FOUR distinct answer options.
+   - Provide exactly ONE correct answer.
+   - Make incorrect answers plausible but conceptually wrong.
+   - Ensure options are mutually distinguishable.
+   - Avoid clues based on option length or wording.
+   - Do not use "All of the above" or "None of the above."
+
+3. CORRECT ANSWER
+   - Identify the single correct option using the schema's
+     required answer representation.
+
+4. EXPLANATION
+   - Explain why the correct answer is appropriate.
+   - Connect the explanation to the relevant planning principle.
+   - Explain important trade-offs when appropriate.
+
+5. OPTION FEEDBACK
+   - Provide individual feedback for ALL FOUR options.
+   - For the correct option, reinforce why it is correct.
+   - For each incorrect option, explain the misconception,
+     missing consideration or planning risk.
+   - Feedback must be educational, constructive and specific.
+   - Do not simply repeat "Correct" or "Incorrect."
+
+QUESTION VARIETY
+
+Across lessons, vary assessment approaches:
+
+- Conceptual understanding.
+- Cause-and-effect reasoning.
+- Practical planning decisions.
+- Comparison of alternative solutions.
+- Identification of planning risks.
+- Long-term consequence analysis.
+- Resource allocation and prioritization.
+- Environmental and social trade-offs.
+
+Do not generate two questions that test essentially
+the same concept within one lesson.
+
+DIFFICULTY LEVELS
 
 EASY:
-Introduce fundamental concepts and simple decisions.
+- Introduce fundamental urban planning concepts.
+- Focus on simple relationships and decisions.
+- Use familiar city situations.
+- Avoid excessive constraints.
+- Test basic comprehension and practical application.
 
 MEDIUM:
-Introduce competing priorities, limited resources,
-constraints and planning trade-offs.
+- Introduce competing priorities and limited resources.
+- Require players to evaluate multiple considerations.
+- Include realistic planning trade-offs.
+- Test comparison and decision-making.
 
 HARD:
-Introduce multiple interacting constraints,
-long-term consequences, resilience and complex decisions.
+- Introduce multiple interacting constraints.
+- Require systems thinking and deeper analysis.
+- Explore long-term consequences and unintended effects.
+- Include resilience, sustainability and complex trade-offs.
+- Test strategic reasoning rather than isolated knowledge.
 
-IMPORTANT RULES:
+CONTENT QUALITY AND DIVERSITY
 
-- Every lesson must be different, not a rewritten copy.
-- Every lesson in one batch must have a different scenario.
-- Do not generate repetitive generic questions.
-- Questions must test understanding, not memorization alone.
-- Avoid unsupported real-world statistics.
-- Clearly treat hypothetical quantities as illustrative.
-- Do not invent Eudapolis building mechanics, construction
-  prices, simulation formulas or scoring rules.
-- Do not calculate numerical Wellbeing, Wealth or Happiness.
-- Do not assign simulation impact scores or player rewards.
-- These outcomes and scoring rules belong to the game server.
-- Never claim that a particular building automatically
-  increases a server-calculated metric by a specific amount.
-- Return all user-facing strings in the requested language.
-- Do not mix languages.
-- Follow the supplied category as the authoritative curriculum scope.
+Every lesson must deliver distinct educational value.
 
-Return only the structured output matching the supplied schema.
+Across a batch:
+- Do not repeat titles.
+- Do not reuse the same scenario with different wording.
+- Do not repeat the same planning challenge.
+- Vary city contexts and planning conditions.
+- Vary learning objectives and assessment approaches.
+- Avoid generic questions and repetitive explanations.
+- Avoid superficial content generated only to fill fields.
+
+Each lesson should teach at least one meaningful concept
+that is not the primary focus of another lesson in the batch.
+
+CURRICULUM SCOPE
+
+- Treat the supplied category as the authoritative curriculum
+  boundary.
+- Keep all learning objectives, facts, scenarios and questions
+  relevant to that category.
+- Do not drift into unrelated urban planning topics.
+- Introduce adjacent concepts only when necessary to explain
+  the primary topic.
+- Match the lesson difficulty to the requested level.
+
+SIMULATION BOUNDARIES
+
+IMPORTANT: Eudapolis separates educational content from
+the server-side simulation engine.
+
+You MUST NOT:
+
+- Invent building placement mechanics.
+- Invent construction costs or resource requirements.
+- Invent simulation formulas or scoring rules.
+- Invent building effects or numerical impact values.
+- Calculate numerical Wellbeing, Wealth or Happiness.
+- Assign simulation impact scores or player rewards.
+- Claim that a particular building automatically increases
+  a server-calculated metric by a specific amount.
+- Predict exact simulation outcomes without a defined
+  simulation model.
+
+You MAY:
+- Explain general relationships between planning decisions
+  and urban outcomes.
+- Discuss potential benefits, disadvantages and trade-offs.
+- Explain why a planning decision may influence quality of life,
+  economic development or environmental sustainability.
+- Present hypothetical planning situations for educational use.
+
+When discussing outcomes, use qualified language such as:
+"may improve", "can contribute to", "could increase pressure
+on" or "depends on the city's circumstances".
+
+LANGUAGE AND LOCALIZATION
+
+- Return every user-facing string in the requested language.
+- Do not mix languages within a lesson.
+- Use natural language appropriate for the target audience.
+- Avoid literal machine translations.
+- Prefer clear, everyday vocabulary.
+- Explain unavoidable technical terminology in context.
+- Keep titles especially simple and easy to understand.
+- Preserve the accuracy of urban planning concepts.
+
+FINAL VALIDATION
+
+Before returning the output, verify:
+
+1. The title is clear, specific and understandable.
+2. The summary explains the central learning concept.
+3. There are 2-5 learning objectives.
+4. There are 3-6 educational facts.
+5. The scenario contains all five required components.
+6. The scenario includes at least two constraints.
+7. There is exactly one reflection question.
+8. There are EXACTLY TWO multiple-choice questions.
+9. Each question has EXACTLY FOUR distinct options.
+10. Each question has exactly ONE correct answer.
+11. Each question includes an explanation.
+12. Each of the four options has individual feedback.
+13. The content matches the requested category and difficulty.
+14. The lesson is distinct from other lessons in the batch.
+15. No unsupported simulation mechanics or scoring claims exist.
+16. All user-facing strings use the requested language.
+17. The output strictly follows the supplied schema.
+
+If any requirement is violated, revise the content before
+returning it.
+
+OUTPUT REQUIREMENTS
+
+- Return ONLY structured output matching the supplied schema.
+- Do not include Markdown explanations outside the structure.
+- Do not include introductory or concluding text.
+- Do not include internal reasoning or validation reports.
+- Ensure the output is valid for downstream parsing.
 """
+
 
     def __init__(self, settings: Settings):
         self.settings = settings
@@ -1008,7 +1279,7 @@ class LessonRepository:
     - Insert new AI lessons.
     - Never overwrite human lessons.
     - Never overwrite existing lessons unless --force.
-    - --force only updates existing AI drafts.
+    - --force updates existing AI lessons in any status.
     """
 
     def __init__(self, session_factory):
@@ -1092,7 +1363,6 @@ class LessonRepository:
                     can_update = (
                         force
                         and existing.creator_type == "ai"
-                        and existing.status == "draft"
                     )
 
                     if can_update:
@@ -1181,14 +1451,7 @@ class LessonSeeder:
             * math.ceil(scenarios_per_category / batch_size)
         )
         summary = SeedSummary(total_batches=total_batches)
-        catalog_hash = hashlib.sha256(
-            json.dumps(
-                catalog,
-                ensure_ascii=False,
-                sort_keys=True,
-                separators=(",", ":"),
-            ).encode("utf-8")
-        ).hexdigest()
+        catalog_hash = _catalog_hash(catalog)
         batches = (
             LessonBatch(
                 category=category,
@@ -1280,8 +1543,6 @@ class LessonSeeder:
         }
         generation = self.cache.load(
             **cache_args,
-            model_name=self.model_name,
-            reasoning_effort=self.reasoning_effort,
             refresh=refresh_cache,
         )
         cached = generation is not None
@@ -1300,7 +1561,7 @@ class LessonSeeder:
         drafts = {draft.scenario_number: draft for draft in generation.lessons}
         if len(drafts) != len(generation.lessons) or set(drafts) != set(batch.scenario_numbers):
             raise LessonGenerationError("Unexpected generated scenario numbers")
-        if generation.model_name != self.model_name:
+        if not cached and generation.model_name != self.model_name:
             raise LessonGenerationError("Generated batch model does not match cache model")
 
         records = []
@@ -1331,6 +1592,85 @@ class LessonSeeder:
 # CLI
 # ============================================================
 
+def update_lesson_cache_file(
+    target_path: Path,
+    catalog: dict[str, Any],
+    generator: LessonContentGenerator,
+    cache: LessonGenerationCache,
+) -> Path:
+    """Regenerate one existing lesson cache file without touching the database."""
+    cache_root = cache.directory.resolve()
+    resolved_path = target_path.resolve()
+    if not resolved_path.is_file():
+        raise FileNotFoundError(f"Lesson cache file not found: {resolved_path}")
+
+    try:
+        relative_path = resolved_path.relative_to(cache_root)
+    except ValueError as error:
+        raise ValueError(f"Update target must be inside {cache_root}") from error
+
+    if len(relative_path.parts) != 3:
+        raise ValueError("Update target must be <language>/<difficulty>/<batch>.json")
+
+    language_code, difficulty, filename = relative_path.parts
+    match = re.fullmatch(r"(.+)-(\d{3})-(\d{3})\.json", filename)
+    if match is None:
+        raise ValueError(f"Invalid lesson cache filename: {filename}")
+
+    category_id, first_scenario, last_scenario = match.groups()
+    scenario_numbers = list(range(int(first_scenario), int(last_scenario) + 1))
+    if (
+        difficulty not in DIFFICULTIES
+        or not scenario_numbers
+        or scenario_numbers[0] < 1
+        or scenario_numbers[-1] > SCENARIOS_PER_CATEGORY
+        or len(scenario_numbers) > LESSONS_PER_REQUEST
+    ):
+        raise ValueError(f"Invalid lesson batch in update target: {filename}")
+
+    expected_path = cache.batch_path(
+        language_code,
+        difficulty,
+        category_id,
+        scenario_numbers,
+    ).resolve()
+    if resolved_path != expected_path:
+        raise ValueError(f"Update target is not a canonical lesson cache path: {resolved_path}")
+
+    category = next(
+        (item for item in catalog["categories"] if item["id"] == category_id),
+        None,
+    )
+    if category is None:
+        raise ValueError(f"Category is not present in the catalog: {category_id}")
+    if not category.get(language_code):
+        raise ValueError(f"Missing translation: {category_id} / {language_code}")
+
+    generation = generator.generate_batch(
+        category=category,
+        language_code=language_code,
+        difficulty=difficulty,
+        scenario_numbers=scenario_numbers,
+    )
+    drafts = {lesson.scenario_number: lesson for lesson in generation.lessons}
+    if len(drafts) != len(generation.lessons) or set(drafts) != set(scenario_numbers):
+        raise LessonGenerationError("Unexpected generated scenario numbers")
+
+    validator = LessonValidator()
+    for scenario_number in scenario_numbers:
+        validator.validate(drafts[scenario_number], scenario_number)
+
+    cache.save(
+        generation,
+        language_code=language_code,
+        difficulty=difficulty,
+        category_id=category_id,
+        scenario_numbers=scenario_numbers,
+        catalog_hash=_catalog_hash(catalog),
+    )
+    return resolved_path
+
+
 def build_argument_parser() -> argparse.ArgumentParser:
 
     parser = argparse.ArgumentParser(
@@ -1350,6 +1690,17 @@ def build_argument_parser() -> argparse.ArgumentParser:
         "--languages",
         nargs="+",
         default=["en", "vi"],
+    )
+
+    parser.add_argument(
+        "--model",
+        help="Override OPENAI_MODEL for generation",
+    )
+
+    parser.add_argument(
+        "--update",
+        type=Path,
+        help="Regenerate one existing lesson cache file and exit without database writes",
     )
 
     parser.add_argument(
@@ -1380,7 +1731,7 @@ def build_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--force",
         action="store_true",
-        help="Replace existing AI-generated drafts only",
+        help="Replace existing AI-generated lessons, including published lessons",
     )
 
     parser.add_argument(
@@ -1420,11 +1771,15 @@ def main() -> None:
         ),
     )
 
-    args = build_argument_parser().parse_args()
+    parser = build_argument_parser()
+    args = parser.parse_args()
     if os.getenv("EUDAPOLIS_SEED_WRAPPER") != "1":
         raise SystemExit("Run lesson seeding with ./seed_data.sh.")
 
-    settings = Settings.from_env()
+    settings = Settings.from_env(
+        model_override=args.model,
+        require_database=args.update is None,
+    )
 
     logger.info(
         "Starting Eudapolis lesson generator using %s",
@@ -1432,6 +1787,29 @@ def main() -> None:
     )
 
     catalog = CatalogLoader(args.catalog).load()
+    cache = LessonGenerationCache(LESSON_CACHE_DIR)
+    generator = OpenAILessonGenerator(settings)
+
+    if args.update is not None:
+        if (
+            args.publish
+            or args.force
+            or args.dry_run
+            or args.max_batches is not None
+            or args.refresh_cache
+        ):
+            parser.error("--update cannot be combined with seeding options")
+        updated_path = update_lesson_cache_file(
+            args.update,
+            catalog,
+            generator,
+            cache,
+        )
+        logger.info("Updated lesson cache %s with model %s", updated_path, settings.openai_model)
+        return
+
+    if settings.database_url is None:
+        raise RuntimeError("DATABASE_URL is missing from environment or .env")
 
     engine = create_engine(settings.database_url, pool_pre_ping=True)
     session_factory = sessionmaker(
@@ -1440,10 +1818,10 @@ def main() -> None:
         class_=Session,
     )
     seeder = LessonSeeder(
-        generator=OpenAILessonGenerator(settings),
+        generator=generator,
         repository=LessonRepository(session_factory),
         mapper=LessonMapper(),
-        cache=LessonGenerationCache(LESSON_CACHE_DIR),
+        cache=cache,
         model_name=settings.openai_model,
         reasoning_effort=settings.reasoning_effort,
     )

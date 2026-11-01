@@ -3,6 +3,8 @@
 
     const $ = window.jQuery;
     if (!$) throw new Error("jQuery must load before the Eudapolis application.");
+    const Handlebars = window.Handlebars;
+    if (!Handlebars) throw new Error("Handlebars must load before the Eudapolis application.");
 
     const analytics = createAnalytics({ storageKey: 'eudapolis.anonymous_user_id' });
     let W, H, CELL, RX;
@@ -250,6 +252,7 @@
         else if (quizResult) renderQuizResult();
         else if (cur >= 0) renderLessonContent(cur);
         if (TL.length && !run) {
+          drawSimulationChart(simulationChartPointCount);
           renderSimulationLog();
           renderSimulationSummary();
         }
@@ -258,30 +261,32 @@
     }
 
     let gameRulesRequest = 0;
+    const GAME_RULES_ALLOWED_TAGS = new Set([
+      "p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li",
+      "strong", "em", "del", "blockquote", "pre", "code", "br", "hr", "a",
+      "table", "thead", "tbody", "tr", "th", "td"
+    ]);
+    const GAME_RULES_HEADING_TAGS = Object.freeze({
+      h1: "h3", h2: "h3", h3: "h4", h4: "h5", h5: "h6", h6: "h6"
+    });
 
     function renderGameRules(markdown) {
       if (typeof window.marked?.parse !== "function") throw new Error("Markdown parser is unavailable.");
       const template = document.createElement("template");
       template.innerHTML = window.marked.parse(markdown);
-      const fragment = document.createDocumentFragment();
-      const allowed = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li",
-        "strong", "em", "del", "blockquote", "pre", "code", "br", "hr", "a",
-        "table", "thead", "tbody", "tr", "th", "td"]);
-      const headings = { h1: "h3", h2: "h3", h3: "h4", h4: "h5", h5: "h6", h6: "h6" };
-      function appendSafeNode(parent, node) {
+      function createSafeNode(node) {
         if (node.nodeType === Node.TEXT_NODE) {
-          parent.append(document.createTextNode(node.textContent));
-          return;
+          return document.createTextNode(node.textContent);
         }
-        if (node.nodeType !== Node.ELEMENT_NODE) return;
+        if (node.nodeType !== Node.ELEMENT_NODE) return null;
         const tag = node.tagName.toLowerCase();
-        if (!allowed.has(tag)) return;
-        const element = document.createElement(headings[tag] || tag);
+        if (!GAME_RULES_ALLOWED_TAGS.has(tag)) return null;
+        const $element = $(document.createElement(GAME_RULES_HEADING_TAGS[tag] || tag));
         if (tag === "a" && node.hasAttribute("href")) {
           const href = node.getAttribute("href");
           try {
             const url = new URL(href, window.location.href);
-            if (["http:", "https:", "mailto:"].includes(url.protocol)) element.setAttribute("href", href);
+            if (["http:", "https:", "mailto:"].includes(url.protocol)) $element.attr("href", href);
             else console.warn("Unsupported link protocol in game rules:", url.protocol);
           } catch (error) {
             if (!(error instanceof TypeError)) throw error;
@@ -289,13 +294,16 @@
           }
         }
         if (tag === "ol" && /^[1-9]\d*$/.test(node.getAttribute("start") || "")) {
-          element.setAttribute("start", node.getAttribute("start"));
+          $element.attr("start", node.getAttribute("start"));
         }
-        for (const child of node.childNodes) appendSafeNode(element, child);
-        parent.append(element);
+        for (const child of node.childNodes) {
+          const safeChild = createSafeNode(child);
+          if (safeChild) $element.append(safeChild);
+        }
+        return $element[0];
       }
-      for (const child of template.content.childNodes) appendSafeNode(fragment, child);
-      $("#game-rules-content")[0].replaceChildren(fragment);
+      const safeNodes = Array.from(template.content.childNodes, createSafeNode).filter(Boolean);
+      $("#game-rules-content").empty().append(...safeNodes);
     }
 
     async function loadGameRules() {
@@ -1239,7 +1247,7 @@
         [translate("wealth"), metrics?.we, "#f59e0b"],
         [translate("happiness"), metrics?.ha, "#ec4899"]
       ];
-      $("#st").prop("innerHTML", stats.map(([name, value, color]) =>
+      $("#st").html(stats.map(([name, value, color]) =>
         `<div class="min-w-0"><div class="flex items-center justify-between gap-2 text-[11px]"><span class="truncate font-semibold text-slate-600">${escapeHTML(name)}</span><b class="text-slate-900">${value ?? "—"}</b></div><div class="stat-track"><i style="width:${value == null ? 0 : Math.max(2, value)}%;background:${color}"></i></div></div>`
       ).join("") + `<div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-[11px]"><span class="font-semibold text-slate-500">${escapeHTML(translate("population"))}</span><b class="text-slate-900">${metrics ? metrics.pop.toLocaleString() : "—"}</b></div>`);
     }
@@ -1276,8 +1284,7 @@
         .filter(({ lesson }) => lesson.difficulty === lessonLevel);
       const pageCount = Math.max(1, Math.ceil(visibleLessons.length / LESSON_PAGE_SIZE));
       lessonPage = Math.min(lessonPage, pageCount - 1);
-      $("#bk").prop(
-        "innerHTML",
+      $("#bk").html(
         visibleLessons.slice(lessonPage * LESSON_PAGE_SIZE, (lessonPage + 1) * LESSON_PAGE_SIZE).map(({ lesson, index }) =>
           `<button class="ui-btn lesson-card w-full${done[index] != null ? " lesson-completed" : ""}" data-b="${index}"><span class="lesson-card-icon text-base">${done[index] != null ? "✅" : "📖"}</span><span class="min-w-0 flex-1"><span class="block text-xs font-bold">${index + 1}. ${escapeHTML(lesson.title)}</span><span class="block text-[10px] text-slate-400">${escapeHTML(lesson.subject)}${done[index] != null ? ` · ${escapeHTML(translate("score", { score: done[index] }))}` : ""}</span>${lessonUnlockMarkup(index)}</span><i class="bi bi-chevron-right lesson-card-arrow text-xs" aria-hidden="true"></i></button>`
         ).join("")
@@ -1285,7 +1292,7 @@
       $("#lesson-page").text(translate("lessonPage", { page: lessonPage + 1, total: pageCount }));
       $("#lesson-prev").prop("disabled", lessonPage === 0);
       $("#lesson-next").prop("disabled", lessonPage >= pageCount - 1);
-      $("#nt").prop("innerHTML", notes.length
+      $("#nt").html(notes.length
         ? notes.map(note => {
           const lesson = LESSONS.find(item => item.id === note.lessonId);
           return `<p class="rounded-lg bg-slate-50 p-3 leading-relaxed"><b class="block text-slate-700">${escapeHTML(lesson?.title ?? note.b ?? "")}</b><span class="mt-1 block">${escapeHTML(note.x)}</span></p>`;
@@ -1435,8 +1442,7 @@
         currentQuestionStartedAt = Date.now();
         trackEvent("question_viewed", { book_id: tq.b, q_index: tq.i });
       }
-      $("#rd").prop(
-        "innerHTML",
+      $("#rd").html(
         `<div class="mb-3 flex items-center justify-between gap-3"><b class="text-sm text-slate-900">${escapeHTML(lesson.title)}</b><span class="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-500">${escapeHTML(translate("questionProgress", { current: tq.i + 1, total: lesson.questions.length }))}</span></div><p class="mb-3 text-sm font-semibold text-slate-800">${escapeHTML(question.prompt)}</p><div class="grid gap-2" id="ans">${question.options.map((option, optionIndex) => {
           const answerMarker = tq.lock
             ? tq.answerResult && option.id === tq.answerResult.correct_option_id
@@ -1526,8 +1532,7 @@
 
     function renderQuizFeedback() {
       const feedbackKey = tq.answerResult.is_correct ? "mostAccurate" : "notAccurate";
-      $("#fb").prop(
-        "innerHTML",
+      $("#fb").html(
         `<div class="rounded-xl bg-slate-50 p-3"><b>${escapeHTML(translate(feedbackKey))}.</b> ${escapeHTML(tq.answerResult.feedback)}<div class="mt-3"><button class="primary-btn !px-3 !py-2 !text-xs" data-n="1">${escapeHTML(translate(tq.i + 1 < LESSONS[tq.b].questions.length ? "nextQuestion" : "seeResult"))}</button></div></div>`
       );
     }
@@ -1576,8 +1581,7 @@
       const unlockedText = unlockedBuildings.length
         ? translate("unlockedBuildings", { buildings: unlockedBuildings.map(type => `${BUILDING_DEFINITIONS[type].icon} ${BUILDING_DEFINITIONS[type].name}`).join(", ") })
         : translate(score < 3 ? "needThreePoints" : "noBuildingsUnlocked");
-      $("#rd").prop(
-        "innerHTML",
+      $("#rd").html(
         `<div class="rounded-xl bg-emerald-50 p-4"><b class="text-base text-emerald-900">${escapeHTML(translate("result", { score }))}</b><p class="mt-1 text-xs text-emerald-800">${escapeHTML(translate("energyEarned", { score }))}</p><p class="mt-2 text-xs text-slate-600">${escapeHTML(unlockedText)}</p></div>`
       );
     }
@@ -1631,46 +1635,153 @@
 
     // ── Century simulation ───────────────────────────────────────────────────
     let simulationChartPointCount = 0;
+    let simulationChart = null;
 
     function drawSimulationChart(pointCount) {
-      const chart = $("#tl")[0], context = chart.getContext("2d"), foreground = "#475569";
       simulationChartPointCount = pointCount;
-      const width = chart.clientWidth;
-      if (!width) return;
-      const height = Math.max(200, Math.min(320, Math.round(width * 0.45)));
-      const pixelRatio = window.devicePixelRatio || 1;
-      chart.width = Math.round(width * pixelRatio);
-      chart.height = Math.round(height * pixelRatio);
-      const left = 32, right = width - 18, top = 18, bottom = height - 28;
-      const xFor = index => left + index * (right - left) / 10;
-      const yFor = value => bottom - value * (bottom - top) / 100;
-      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      context.clearRect(0, 0, width, height);
-      context.font = "12px ui-sans-serif,system-ui";
-      context.fillStyle = foreground;
-      context.strokeStyle = "#dbe3ee";
-      [0, 50, 100].forEach(value => {
-        context.beginPath(); context.moveTo(left, yFor(value)); context.lineTo(right, yFor(value));
-        context.stroke(); context.fillText(value, 2, yFor(value) + 4);
-      });
-      context.setLineDash([4, 4]); context.strokeStyle = "#2563eb";
-      context.beginPath(); context.moveTo(left, yFor(70)); context.lineTo(right, yFor(70));
-      context.stroke(); context.setLineDash([]);
-      context.textAlign = "right";
-      context.fillText(translate("chartGoal"), right, yFor(70) - 3);
-      context.textAlign = "start";
-      [["wb", "#14b8a6"], ["we", "#f59e0b"], ["ha", "#ec4899"], ["R", foreground]].forEach(([key, color]) => {
-        context.strokeStyle = color; context.lineWidth = key === "R" ? 3 : 2;
-        context.setLineDash(key === "R" ? [6, 3] : []); context.beginPath();
-        TL.slice(0, pointCount).forEach((state, index) => {
-          index ? context.lineTo(xFor(index + 1), yFor(state[key])) : context.moveTo(xFor(index + 1), yFor(state[key]));
+      if (!window.Chart) throw new Error("Chart.js must load before drawing simulation results.");
+
+      const canvas = $("#tl")[0];
+      if (!canvas.clientWidth) return;
+
+      const timeline = TL.slice(0, pointCount);
+      const series = [
+        { key: "wb", label: translate("wellbeing"), color: "#14b8a6" },
+        { key: "we", label: translate("wealth"), color: "#f59e0b" },
+        { key: "ha", label: translate("happiness"), color: "#ec4899" },
+        { key: "R", label: translate("resilience"), color: "#536dfe", dash: [6, 4] }
+      ];
+      const datasets = series.map(({ key, label, color, dash = [] }) => ({
+        label,
+        data: timeline.map(state => ({ x: state.yr, y: state[key] })),
+        borderColor: color,
+        backgroundColor: color,
+        borderDash: dash,
+        borderWidth: key === "R" ? 2.5 : 2,
+        pointStyle: key === "R" ? "line" : "circle",
+        pointRadius: context => {
+          const state = timeline[context.dataIndex];
+          return state?.eventType && state.w?.[0] === key ? 4 : 0;
+        },
+        pointHoverRadius: 6,
+        pointHitRadius: 10,
+        pointBorderWidth: 2,
+        pointBorderColor: "#fff",
+        tension: 0,
+        fill: false
+      }));
+
+      const simulationGuidePlugin = {
+        id: "simulation-guides",
+        beforeDatasetsDraw(chart) {
+          const { ctx, chartArea, scales } = chart;
+          if (!chartArea) return;
+
+          ctx.save();
+          for (const state of chart.$simulationTimeline ?? []) {
+            if (!state.eventType) continue;
+            const start = scales.x.getPixelForValue(Math.max(0, state.yr - 5));
+            const end = scales.x.getPixelForValue(Math.min(100, state.yr + 5));
+            ctx.fillStyle = "rgba(244, 63, 94, 0.08)";
+            ctx.fillRect(start, chartArea.top, end - start, chartArea.bottom - chartArea.top);
+          }
+
+          const goalY = scales.y.getPixelForValue(70);
+          ctx.beginPath();
+          ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = "#6478ff";
+          ctx.lineWidth = 1;
+          ctx.moveTo(chartArea.left, goalY);
+          ctx.lineTo(chartArea.right, goalY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#334155";
+          ctx.font = "600 11px ui-sans-serif, system-ui, sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(translate("chartGoal"), chartArea.right - 4, goalY - 5);
+          ctx.restore();
+        }
+      };
+
+      const chartData = { datasets };
+      const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        interaction: { mode: "nearest", axis: "x", intersect: false },
+        layout: { padding: { top: 8, right: 8, bottom: 0, left: 0 } },
+        plugins: {
+          legend: {
+            display: true,
+            position: "bottom",
+            labels: {
+              color: "#1e293b",
+              usePointStyle: true,
+              pointStyle: "circle",
+              padding: 18,
+              boxWidth: 10,
+              font: { size: 12, weight: "600" }
+            }
+          },
+          tooltip: {
+            backgroundColor: "#fff",
+            titleColor: "#0f172a",
+            bodyColor: "#334155",
+            borderColor: "#cbd5e1",
+            borderWidth: 1,
+            padding: 12,
+            displayColors: true,
+            callbacks: {
+              title: items => items.length
+                ? translate("simulationYear", { year: items[0].parsed.x })
+                : "",
+              label: item => `${item.dataset.label}: ${item.parsed.y}`,
+              footer: items => {
+                const state = timeline.find(item => item.yr === items[0]?.parsed.x);
+                return state?.eventType ? getSimulationEventDescription(state) : "";
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            type: "linear",
+            min: 0,
+            max: 100,
+            title: {
+              display: true,
+              text: translate("yearAxis"),
+              color: "#334155",
+              font: { size: 12, weight: "600" }
+            },
+            ticks: { stepSize: 10, color: "#475569", font: { size: 11 } },
+            grid: { color: "rgba(148, 163, 184, 0.18)" },
+            border: { color: "#cbd5e1" }
+          },
+          y: {
+            min: 0,
+            max: 100,
+            ticks: { stepSize: 20, color: "#475569", font: { size: 11 } },
+            grid: { color: "rgba(148, 163, 184, 0.18)" },
+            border: { color: "#cbd5e1" }
+          }
+        }
+      };
+
+      if (!simulationChart) {
+        simulationChart = new window.Chart(canvas, {
+          type: "line",
+          data: chartData,
+          options: chartOptions,
+          plugins: [simulationGuidePlugin]
         });
-        context.stroke();
-      });
-      context.setLineDash([]); context.lineWidth = 1;
-      context.textAlign = "center";
-      for (let decade = 1; decade <= 10; decade++) context.fillText(decade * 10, xFor(decade), height - 7);
-      context.textAlign = "start";
+      } else {
+        simulationChart.data = chartData;
+        simulationChart.options = chartOptions;
+      }
+
+      simulationChart.$simulationTimeline = timeline;
+      simulationChart.update("none");
     }
 
     function setSimulationStatus(message) {
@@ -1696,38 +1807,142 @@
       return translate("noMajorShock");
     }
 
-    function simulationLogMarkup(timeline) {
-      return timeline.map(state => {
-        const weakest = `${translate("weakest")} ${translate(state.w[0])} ${state.w[1]}.`;
-        return `<p class="rounded-lg bg-slate-50 p-3 text-xs text-slate-600"><b class="text-slate-800">${escapeHTML(translate("yearLine", { year: state.yr }))}</b> ${state.pop.toLocaleString(currentLanguage())} ${escapeHTML(translate("people"))}. ${escapeHTML(getSimulationEventDescription(state))} <span class="font-semibold">${escapeHTML(weakest)}</span>${state.dead ? ` <b class="text-rose-600">${escapeHTML(translate("cityCollapsed"))}</b>` : ""}<br>${escapeHTML(translate("wellbeing"))}: ${state.wb} · ${escapeHTML(translate("wealth"))}: ${state.we} · ${escapeHTML(translate("happiness"))}: ${state.ha} · ${escapeHTML(translate("resilience"))}: ${state.R}</p>`;
-      }).join("");
+    let simulationLogLayout = "cards";
+    const simulationLogTemplateElement = document.getElementById("simulation-log-template");
+    if (!simulationLogTemplateElement) throw new Error("Simulation log template is missing.");
+    const simulationLogTemplate = Handlebars.compile(simulationLogTemplateElement.textContent.trim());
+    const simulationMetricTemplateElement = document.getElementById("simulation-metric-template");
+    if (!simulationMetricTemplateElement) throw new Error("Simulation metric template is missing.");
+    const simulationMetricTemplate = Handlebars.compile(simulationMetricTemplateElement.textContent.trim());
+    const simulationSummaryTemplateElement = document.getElementById("simulation-summary-template");
+    if (!simulationSummaryTemplateElement) throw new Error("Simulation summary template is missing.");
+    const simulationSummaryTemplate = Handlebars.compile(simulationSummaryTemplateElement.textContent.trim());
+
+    function simulationLogMarkup(timeline, { showHeader = false } = {}) {
+      const entries = timeline.map(state => {
+        const collapsed = Boolean(state.dead);
+        const vulnerableUnrest = state.eventType === "unrest" &&
+          state.eventOutcome === "unrest_after_low_happiness";
+        const vulnerableFlood = state.eventType === "flood" &&
+          state.eventOutcome === "insufficient_clinics_and_green_buffers";
+        const appearance = collapsed
+          ? {
+            icon: "bi-flag-fill",
+            iconTone: "bg-rose-50 text-rose-600",
+            cardTone: "border-rose-200 bg-rose-50/70",
+            yearTone: "text-rose-700"
+          }
+          : vulnerableUnrest
+            ? {
+              icon: "bi-cloud-rain-fill",
+              iconTone: "bg-rose-50 text-rose-600",
+              cardTone: "border-rose-200 bg-rose-50/70",
+              yearTone: "text-rose-700"
+            }
+            : vulnerableFlood
+              ? {
+                icon: "bi-exclamation-triangle-fill",
+                iconTone: "bg-amber-50 text-amber-600",
+                cardTone: "border-slate-200 bg-white",
+                yearTone: "text-slate-900"
+              }
+              : {
+                icon: "bi-tree-fill",
+                iconTone: "bg-emerald-50 text-emerald-600",
+                cardTone: "border-slate-200 bg-white",
+                yearTone: "text-slate-900"
+              };
+
+        return {
+          year: translate("simulationYear", { year: state.yr }),
+          population: state.pop.toLocaleString(currentLanguage()),
+          people: translate("people"),
+          eventDescription: collapsed
+            ? translate("cityCollapsed")
+            : getSimulationEventDescription(state),
+          weakestLabel: translate("weakest"),
+          weakestMetric: translate(state.w[0]),
+          weakestValue: state.w[1],
+          collapsed,
+          ...appearance,
+          metrics: [
+            { label: translate("wellbeing"), value: state.wb, icon: "bi-heart", tone: "text-teal-600 bg-teal-50" },
+            { label: translate("wealth"), value: state.we, icon: "bi-coin", tone: "text-amber-600 bg-amber-50" },
+            { label: translate("happiness"), value: state.ha, icon: "bi-heart-fill", tone: "text-pink-600 bg-pink-50" },
+            { label: translate("resilience"), value: state.R, icon: "bi-shield-fill", tone: "text-indigo-600 bg-indigo-50" }
+          ]
+        };
+      });
+
+      return simulationLogTemplate({
+        title: translate("simulationLogTitle"),
+        subtitle: translate("simulationLogSubtitle"),
+        viewLabel: translate("simulationLogViewLabel"),
+        cardsLabel: translate("simulationLogCards"),
+        timelineLabel: translate("simulationLogTimeline"),
+        entries,
+        showHeader,
+        isCards: simulationLogLayout === "cards",
+        isTimeline: simulationLogLayout === "timeline"
+      });
     }
 
     function renderSimulationLog(pointCount = TL.length) {
-      $("#log").prop("innerHTML", simulationLogMarkup(TL.slice(0, pointCount)));
+      $("#log").html(simulationLogMarkup(TL.slice(0, pointCount), { showHeader: true }));
     }
 
     function metricMarkup(state) {
-      return [["wellbeing", state.wb], ["wealth", state.we], ["happiness", state.ha],
-        ["resilience", state.R]].map(([label, value]) =>
-        `<div class="simulation-metric"><span>${escapeHTML(translate(label))}</span><strong>${value}</strong></div>`
-      ).join("");
+      const metrics = [
+        { label: "wellbeing", value: state.wb, icon: "bi-heart-pulse-fill", tone: "teal" },
+        { label: "wealth", value: state.we, icon: "bi-coin", tone: "amber" },
+        { label: "happiness", value: state.ha, icon: "bi-emoji-smile-fill", tone: "pink" },
+        { label: "resilience", value: state.R, icon: "bi-shield-check", tone: "indigo" }
+      ];
+
+      const localizedMetrics = metrics.map(({ label, value, icon, tone }) => {
+        if (!Number.isFinite(value) || value < 0 || value > 100) {
+          throw new RangeError(`Invalid ${label} simulation score: ${value}`);
+        }
+        return { label: translate(label), value, progress: value, icon, tone };
+      });
+
+      return simulationMetricTemplate({ metrics: localizedMetrics });
     }
 
     function renderSimulationSummary() {
       if (!TL.length) return;
       const last = TL[TL.length - 1], didCollapse = last.dead;
+      const outcome = didCollapse
+        ? "collapsed"
+        : simulationSummary.outcome === "flourishing" ? "flourishing" : "fragile";
+      const presentation = {
+        collapsed: { label: "outcomeCollapsed", tone: "rose", icon: "bi-flag-fill" },
+        flourishing: { label: "outcomeFlourishing", tone: "emerald", icon: "bi-stars" },
+        fragile: { label: "outcomeFragile", tone: "amber", icon: "bi-exclamation-triangle-fill" }
+      }[outcome];
       const headline = didCollapse
         ? translate("collapseAt", { year: didCollapse })
         : simulationSummary.outcome === "flourishing" ? translate("flourishing") : translate("fragile");
       const failedText = didCollapse ? translate("failedFirst", { index: translate(last.w[0]) }) : "";
       const adviceKey = { wellbeing: "adviceWellbeing", wealth: "adviceWealth", happiness: "adviceHappiness" }[last.w[0]];
-      const fixText = simulationSummary.outcome !== "flourishing" ? translate("fix", { advice: translate(adviceKey) }) : "";
-      $("#rs").prop(
-        "innerHTML",
-        `<p><b class="text-base text-slate-900">${escapeHTML(headline)}</b> ${escapeHTML(failedText)} ${escapeHTML(fixText)}</p><p class="mt-2 text-xs text-slate-500">${escapeHTML(translate("simulationAdvice"))}</p><p class="mt-2 text-xs font-bold">${escapeHTML(translate("finalScore", { score: simulationSummary.score }))}</p>`
-      );
-      $("#final-metrics").prop("innerHTML", metricMarkup(last));
+      if (outcome !== "flourishing" && !adviceKey) {
+        throw new Error(`Unsupported weakest simulation metric: ${last.w[0]}`);
+      }
+      if (!Number.isFinite(simulationSummary.score) || simulationSummary.score < 0 || simulationSummary.score > 100) {
+        throw new RangeError(`Invalid final simulation score: ${simulationSummary.score}`);
+      }
+      $("#rs").html(simulationSummaryTemplate({
+        ...presentation,
+        outcomeLabel: translate(presentation.label),
+        headline,
+        failedText,
+        score: simulationSummary.score,
+        scoreLabel: translate("simulationScoreLabel"),
+        adviceLabel: translate("simulationNextStep"),
+        adviceText: outcome === "flourishing" ? "" : translate(adviceKey),
+        adviceHint: outcome === "flourishing" ? "" : translate("simulationAdvice")
+      }));
+      $("#final-metrics").html(metricMarkup(last));
     }
 
     async function historyJSON(url) {
@@ -1795,8 +2010,7 @@
         const last = result.timeline[result.timeline.length - 1];
         const heading = `${historyDate(result.created_at)} · ${historyOutcome(result.summary.outcome)}`;
         const metadata = `${translate("historyScore", { score: result.summary.score })} · ${translate("historyYear", { year: last.yr })} · ${translate("historyRule", { id: result.rule_id, version: result.rule_version })}`;
-        $("#history-detail-content").prop(
-          "innerHTML",
+        $("#history-detail-content").html(
           `<p class="mt-2 text-sm"><b>${escapeHTML(heading)}</b><br>${escapeHTML(metadata)}</p><div class="simulation-metrics">${metricMarkup(last)}</div><div class="history-detail-log">${simulationLogMarkup(result.timeline)}</div>`
         );
         $("#history-status").text(translate("historyLoaded"));
@@ -1851,7 +2065,7 @@
       $("#sm").prop("hidden", false);
       $("#simulation-results-open").prop("hidden", false);
       $("#ttl").text(translate("cityOverCentury"));
-      $("#log, #rs, #final-metrics").prop("innerHTML", "");
+      $("#log, #rs, #final-metrics").html("");
       stress = 0; collapsed = 0;
       drawSimulationChart(0);
       let pointCount = 0;
@@ -2422,10 +2636,11 @@
         $("#game-rules-retry").on("click", () => { void loadGameRules(); });
         $("#simulation-results-open").on("click", openSimulationResults);
         $("#simulation-close").on("click", () => $("#simulation-dialog")[0].close());
-        $(window).on("resize", () => {
-          if ($("#simulation-dialog").prop("open") && !$("#sm").prop("hidden")) {
-            drawSimulationChart(simulationChartPointCount);
-          }
+        $("#log").on("click", "[data-simulation-log-layout]", event => {
+          const layout = $(event.currentTarget).attr("data-simulation-log-layout");
+          if (!["cards", "timeline"].includes(layout) || layout === simulationLogLayout) return;
+          simulationLogLayout = layout;
+          renderSimulationLog();
         });
         $("#building-category").on("change", event => {
           buildingCategory = event.currentTarget.value;

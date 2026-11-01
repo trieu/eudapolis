@@ -1,4 +1,5 @@
 import asyncio
+import json
 import os
 import subprocess
 import sys
@@ -15,10 +16,13 @@ from backend.models.lesson import Lesson
 from backend.scripts.seed_lessons import (
     GeneratedLesson,
     GenerationResult,
+    LessonBatch,
     LessonGenerationCache,
     LessonMapper,
     LessonRepository,
     LessonSeeder,
+    build_argument_parser,
+    update_lesson_cache_file,
 )
 
 
@@ -100,31 +104,51 @@ def test_mapper_keeps_answer_key_out_of_public_content():
     }
 
 
-def test_repository_updates_only_ai_drafts_when_forced():
+@pytest.mark.parametrize("status", ["draft", "published", "archived"])
+def test_repository_updates_ai_lessons_when_forced(status):
     engine = create_engine("sqlite://")
     Base.metadata.create_all(engine)
     factory = sessionmaker(bind=engine, expire_on_commit=False)
     repository = LessonRepository(factory)
     try:
-        assert repository.persist_batch([make_record()]).created == 1
-        updated = repository.persist_batch([make_record("Updated community planning")], force=True)
-        assert updated.updated == 1
+        initial = make_record()
+        initial.status = status
+        assert repository.persist_batch([initial]).created == 1
+        original_id = initial.id
+
+        updated_record = make_record("Updated community planning")
+        updated_record.status = "published"
+        assert repository.persist_batch([updated_record]).skipped == 1
+        updated = repository.persist_batch([updated_record], force=True)
+        assert updated.updated == 1 and updated.created == 0
 
         with factory() as session:
             lesson = session.scalar(select(Lesson))
             assert lesson is not None
+            assert lesson.id == original_id
             assert lesson.title == "Updated community planning"
+            assert lesson.status == "published"
+    finally:
+        engine.dispose()
 
-            lesson.creator_type = "human"
-            lesson.title = "Human-authored title"
-            session.commit()
 
+@pytest.mark.parametrize("creator_type", ["human", "system"])
+def test_repository_never_overwrites_non_ai_lessons(creator_type):
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine, expire_on_commit=False)
+    repository = LessonRepository(factory)
+    try:
+        original = make_record("Authored title")
+        original.creator_type = creator_type
+        assert repository.persist_batch([original]).created == 1
         skipped = repository.persist_batch([make_record("Do not replace")], force=True)
         assert skipped.skipped == 1
         with factory() as session:
             lesson = session.scalar(select(Lesson))
             assert lesson is not None
-            assert lesson.title == "Human-authored title"
+            assert lesson.title == "Authored title"
+            assert lesson.creator_type == creator_type
     finally:
         engine.dispose()
 
@@ -151,6 +175,181 @@ class FakeLessonGenerator:
             model_name="test-model",
             reasoning_effort="low",
         )
+
+
+def test_force_publish_updates_existing_published_lesson_from_cache(tmp_path):
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine, expire_on_commit=False)
+    cache = LessonGenerationCache(tmp_path / "lessons")
+    generator = FakeLessonGenerator()
+    seeder = LessonSeeder(
+        generator=generator,
+        repository=LessonRepository(factory),
+        mapper=LessonMapper(),
+        cache=cache,
+        model_name="test-model",
+        reasoning_effort="low",
+    )
+    catalog = {"categories": [{
+        "id": "community",
+        "en": "Community services",
+        "impacts": [0, 0, 1],
+    }]}
+    try:
+        first = seeder.run(catalog, ["en"], scenarios_per_category=1, batch_size=1,
+                           max_batches=1, publish=True, workers=1)
+        assert first.created == 1
+        with factory() as session:
+            original = session.scalar(select(Lesson))
+            assert original is not None
+            original_id = original.id
+
+        path = cache.batch_path("en", "easy", "community", [1])
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["lessons"][0]["title"] = "Updated cached lesson"
+        payload["lessons"][0]["summary"] = "Updated cached lesson summary."
+        path.write_text(json.dumps(payload), encoding="utf-8")
+
+        second = seeder.run(catalog, ["en"], scenarios_per_category=1, batch_size=1,
+                            max_batches=1, publish=True, force=True, workers=1)
+        assert second.updated == 1 and second.created == 0 and second.skipped == 0
+        assert generator.calls == 1
+        with factory() as session:
+            lessons = session.scalars(select(Lesson)).all()
+            assert len(lessons) == 1
+            assert lessons[0].id == original_id
+            assert lessons[0].status == "published"
+            assert lessons[0].title == "Updated cached lesson"
+            assert lessons[0].content_json["summary"] == "Updated cached lesson summary."
+    finally:
+        engine.dispose()
+
+
+def test_seeder_reuses_cache_with_different_generation_settings(tmp_path):
+    generator = FakeLessonGenerator()
+    cache = LessonGenerationCache(tmp_path / "lessons")
+    category = {
+        "id": "community",
+        "en": "Community services",
+        "impacts": [0, 0, 1],
+    }
+    batch = LessonBatch(
+        category=category,
+        category_index=0,
+        language_code="en",
+        difficulty="easy",
+        difficulty_index=0,
+        scenario_numbers=[1],
+    )
+    cache.save(
+        GenerationResult(
+            lessons=[make_lesson()],
+            response_id="cached-response",
+            model_name="previous-model",
+            reasoning_effort="low",
+        ),
+        language_code="en",
+        difficulty="easy",
+        category_id="community",
+        scenario_numbers=[1],
+        catalog_hash="catalog-hash",
+    )
+    seeder = LessonSeeder(
+        generator=generator,
+        repository=LessonRepository(None),
+        mapper=LessonMapper(),
+        cache=cache,
+        model_name="current-model",
+        reasoning_effort="high",
+    )
+
+    records = seeder._prepare_batch(
+        batch,
+        catalog_hash="catalog-hash",
+        scenarios_per_category=1,
+        category_count=1,
+        publish=True,
+        refresh_cache=False,
+    )
+
+    assert generator.calls == 0
+    assert records[0].metadata_json["generator"]["model"] == "previous-model"
+    assert records[0].metadata_json["generator"]["response_id"] == "cached-response"
+
+
+def test_update_option_regenerates_only_the_requested_cache_file(tmp_path):
+    cache = LessonGenerationCache(tmp_path / "lessons")
+    category = {
+        "id": "community",
+        "en": "Community services",
+        "impacts": [0, 0, 1],
+    }
+    catalog = {"categories": [category]}
+    target = cache.batch_path("en", "easy", "community", [1, 2])
+    cache.save(
+        GenerationResult(
+            lessons=[
+                GeneratedLesson.model_validate({**make_lesson().model_dump(), "scenario_number": number})
+                for number in [1, 2]
+            ],
+            response_id="old-response",
+            model_name="previous-model",
+            reasoning_effort="low",
+        ),
+        language_code="en",
+        difficulty="easy",
+        category_id="community",
+        scenario_numbers=[1, 2],
+        catalog_hash="old-catalog-hash",
+    )
+
+    class UpdatingGenerator:
+        def __init__(self):
+            self.calls = []
+
+        def generate_batch(self, category, language_code, difficulty, scenario_numbers):
+            self.calls.append((category, language_code, difficulty, scenario_numbers))
+            lessons = [
+                GeneratedLesson.model_validate({
+                    **make_lesson("Updated community planning").model_dump(),
+                    "scenario_number": number,
+                })
+                for number in scenario_numbers
+            ]
+            return GenerationResult(
+                lessons=lessons,
+                response_id="new-response",
+                model_name="gpt-6.1-terra",
+                reasoning_effort="low",
+            )
+
+    generator = UpdatingGenerator()
+    parsed_args = build_argument_parser().parse_args([
+        "--model",
+        "gpt-6.1-terra",
+        "--update",
+        str(target),
+    ])
+    assert parsed_args.model == "gpt-6.1-terra"
+    assert parsed_args.update == target
+
+    updated_path = update_lesson_cache_file(target, catalog, generator, cache)
+
+    assert updated_path == target.resolve()
+    assert len(generator.calls) == 1
+    assert generator.calls[0][1:] == ("en", "easy", [1, 2])
+    updated = cache.load(
+        language_code="en",
+        difficulty="easy",
+        category_id="community",
+        scenario_numbers=[1, 2],
+        catalog_hash=json.loads(target.read_text(encoding="utf-8"))["catalog_hash"],
+    )
+    assert updated is not None
+    assert updated.model_name == "gpt-6.1-terra"
+    assert updated.response_id == "new-response"
+    assert updated.lessons[0].title == "Updated community planning"
 
 
 def test_generation_commits_each_cached_batch_and_resumes(tmp_path):

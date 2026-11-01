@@ -1,10 +1,25 @@
 function createJQueryMock(findElement) {
   function $(selector) {
-    const elements = selector.split(",").map(part => findElement(part.trim().slice(1))).filter(Boolean);
+    const elements = typeof selector === "string"
+      ? selector.split(",").map(part => findElement(part.trim().slice(1))).filter(Boolean)
+      : [selector].filter(Boolean);
     const element = elements[0];
     const collection = {
       0: element,
       length: elements.length,
+      append(...children) {
+        elements.forEach(item => children.forEach(child => item.append(child)));
+        return collection;
+      },
+      empty() {
+        elements.forEach(item => item.replaceChildren());
+        return collection;
+      },
+      html(value) {
+        if (arguments.length === 0) return element?.innerHTML ?? "";
+        elements.forEach(item => { item.innerHTML = String(value ?? ""); });
+        return collection;
+      },
       prop(name, value) {
         if (arguments.length === 1) return element?.[name];
         elements.forEach(item => { item[name] = value; });
