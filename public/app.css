@@ -191,18 +191,43 @@ select:focus-visible,
 .progress-save-status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.5rem; color: #475569; font-size: 0.75rem; }
 .progress-save-status button { min-height: 36px; font-size: 0.75rem; }
 .map-control {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
-  color: #e2e8f0;
-  background: rgba(9, 20, 33, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f1f5f9;
+  background: linear-gradient(
+    145deg,
+    rgba(51, 65, 85, 0.96),
+    rgba(30, 41, 59, 0.96)
+  );
+  border: 1px solid rgba(148, 163, 184, 0.25);
   border-radius: 10px;
+
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 .map-control:hover {
-  background: rgba(37, 99, 235, 0.85);
+  color: #ffffff;
+  background: linear-gradient(
+    145deg,
+    #3b82f6,
+    #2563eb
+  );
+  border-color: rgba(96, 165, 250, 0.7);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+  transform: translateY(-1px);
+}
+.map-control:active {
+  transform: scale(0.95);
+}
+.map-control:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
 }
 .map-reset { min-height: 44px; padding: 0.45rem 0.7rem; }
 .legend-dot {
@@ -1061,13 +1086,8 @@ select:focus-visible,
 }
 .ui-btn,
 .primary-btn,
-.secondary-btn,
-.map-control {
+.secondary-btn {
   min-height: 44px;
-}
-.map-control {
-  width: 44px;
-  height: 44px;
 }
 .build-menu-scroll {
   display: flex;
@@ -1566,15 +1586,10 @@ select:focus-visible,
     box-shadow: 0 2px 6px rgba(36, 78, 132, 0.06);
   }
   .map-mode i,
-  .map-reset i { font-size: 1rem; }
+  .map-reset i { font-size: 1rem;   }
   .map-controls { gap: 0.45rem; }
   .map-control {
-    width: 3rem;
-    height: 3rem;
-    border-radius: 0.95rem;
-    background: #303d50;
     font-size: 1.35rem;
-    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
   }
   #zoom-out { order: -1; }
   #zoom-in { order: 1; }
