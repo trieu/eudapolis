@@ -39,6 +39,7 @@ function createHarness() {
     BUILDING_DEFINITIONS: {
       home: { name: "Home", icon: "H", cost: 3, category: "housing" },
       market: { name: "Market", icon: "M", cost: 4, category: "commerce" },
+      bridge: { name: "Bridge", icon: "B", cost: 2, category: "transport" },
     },
     BUILDING_CATEGORIES: { housing: "housing", commerce: "commerce" },
     BUILDING_CATEGORY_ICONS: { housing: "bi-house", commerce: "bi-shop", other: "bi-grid" },
@@ -55,6 +56,7 @@ function createHarness() {
     map: { "0,0": "home" }, energy: 2, RX: [5, 5, 5], W: 15, H: 12,
     roadTileNotification: { show(message, title) { state.notification = { message, title }; } },
     recordCityEditAfterSimulation() {}, renderCityScene() {}, trackCityMetricsChanged() {},
+    getBuildingMasteryMultiplier: () => 1,
   };
   vm.createContext(state);
   vm.runInContext(roadCode + menuCode + placementCode, state);
@@ -128,6 +130,27 @@ test("road cells reject new building placement", () => {
   assert.equal(state.map["2,2"], undefined);
   assert.equal(state.message, "roadTile");
   assert.equal(events.at(-1).data.reason, "road_reserved");
+});
+
+test("non-bridge buildings on river cells show a localized notification", () => {
+  const { state, events } = createHarness();
+  state.handleTilePlacement(5, 0);
+  assert.equal(state.map["5,0"], undefined);
+  assert.deepEqual(state.notification, {
+    message: "terrainMismatch",
+    title: "terrainMismatchTitle"
+  });
+  assert.equal(state.message, "terrainMismatch");
+  assert.equal(events.at(-1).data.reason, "wrong_terrain");
+});
+
+test("bridges remain placeable on river cells without a terrain warning", () => {
+  const { state, events } = createHarness();
+  state.sel = "bridge";
+  state.handleTilePlacement(5, 0);
+  assert.equal(state.map["5,0"], "bridge");
+  assert.equal(state.notification, undefined);
+  assert.equal(events.at(-1).name, "building_placed");
 });
 
 test("insufficient energy opens the notification modal message", () => {

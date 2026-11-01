@@ -902,6 +902,12 @@
       }
       if (isRiverTile !== (sel === "bridge")) {
         trackEvent("placement_rejected", { reason: "wrong_terrain" });
+        if (typeof roadTileNotification !== "undefined" && roadTileNotification) {
+          roadTileNotification.show(
+            translate("terrainMismatch"),
+            translate("terrainMismatchTitle")
+          );
+        }
         return setStatusMessage(translate("terrainMismatch"));
       }
       const { name: buildingName, cost } = BUILDING_DEFINITIONS[sel];

@@ -1,0 +1,143 @@
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+const root = path.join(__dirname, "..");
+const source = readFileSync(path.join(root, "public/mapview.js"), "utf8")
+  .replace('import * as pc from "playcanvas";', "")
+  .replace("export class CityMapView", "class CityMapView")
+  .replace("export default CityMapView;", "globalThis.CityMapView = CityMapView;");
+const catalog = JSON.parse(readFileSync(path.join(root, "data/seed/catalog.json"), "utf8"));
+
+class Entity {
+  constructor(name) { this.name = name; this.children = []; this.enabled = true; }
+  addChild(child) { this.children.push(child); child.parent = this; }
+  setPosition() {}
+  destroy() { this.parent.children.splice(this.parent.children.indexOf(this), 1); }
+}
+
+function harness(isMobile = false) {
+  const document = { createElement: () => ({
+    dataset: {}, classList: { toggle() {} }, setAttribute() {}, append() {}, style: {}
+  }) };
+  const context = { pc: { Entity }, document, matchMedia: () => ({ matches: isMobile }) };
+  vm.runInNewContext(source, context);
+  const map = {};
+  const definitions = Object.fromEntries(catalog.buildings.map(building => [building.id, building]));
+  const selected = [];
+  const view = new context.CityMapView({
+    canvas: { setPointerCapture() {} }, buildingMarkersRoot: { replaceChildren() {}, append() {} }, query() {}, translate() {},
+    getSelectedBuilding: () => "home", getMap: () => map,
+    getBuildingDefinitions: () => definitions, getRunState: () => false,
+    onTileSelected: (x, y) => selected.push([x, y])
+  });
+  view.setGrid({ width: 15, height: 12, cell_size: 1.18, river: Array(12).fill(7) });
+  view.buildingsRoot = new Entity("buildings");
+  view.effectsRoot = new Entity("effects");
+  view.createMaterial = key => key;
+  view.primitives = [];
+  view.addScenePrimitive = (parent, name, shape, position, size, material, rotation) => {
+    view.primitives.push({ parent, name, shape, position, size, material, rotation });
+    const entity = new Entity(name);
+    parent.addChild(entity);
+    return entity;
+  };
+  return { view, map, selected };
+}
+
+test("every catalog building renders and category models have distinct features", () => {
+  const { view } = harness();
+  for (const building of catalog.buildings) {
+    view.primitives = [];
+    view.createBuildingModel(0, 0, building.id);
+    assert.ok(view.primitives.length, `${building.id} has no model`);
+    for (const primitive of view.primitives) {
+      assert.ok(primitive.position.every(Number.isFinite), `${building.id}: invalid position`);
+      assert.ok(primitive.size.every(value => Number.isFinite(value) && value > 0), `${building.id}: invalid size`);
+    }
+  }
+  for (const [type, feature] of [
+    ["wind_turbine", "Turbine blade"], ["solar_plant", "Solar panel"],
+    ["water_tower", "Water tank"], ["community_garden", "Garden path"],
+    ["urban_farm", "Garden row"], ["bus_station", "Transit canopy"],
+    ["fire_station", "Service sign"], ["warehouse", "Plant stack"],
+    ["museum", "Civic roof feature"]
+  ]) {
+    view.primitives = [];
+    view.createBuildingModel(0, 0, type);
+    assert.ok(view.primitives.some(item => item.name === feature), `${type}: missing ${feature}`);
+  }
+});
+
+test("marker clicks target the building rather than the ground underneath", () => {
+  const { view, selected } = harness();
+  view.buildingMarkers = [{ x: 3, y: 4, screenX: 100, screenY: 100 }];
+  view.pickGridCellFromPointer = () => [8, 9];
+  const event = { pointerId: 1, isPrimary: true, button: 0, clientX: 100, clientY: 100 };
+  view.handleMapPointerDown(event);
+  view.handleMapPointerUp(event);
+  assert.deepEqual(selected, [[3, 4]]);
+  assert.deepEqual(Array.from(view.pickMapTarget({ clientX: 120, clientY: 100 })), [8, 9]);
+});
+
+test("default camera is angled while saved camera state is preserved", () => {
+  const { view } = harness();
+  assert.equal(view.yaw, view.DEFAULT_MAP_YAW);
+  assert.equal(view.zoom, 8.8);
+  view.renderMapMode = () => {};
+  view.setCameraState({ zoom: 8, yaw: .3, pitch: 1, targetX: 2, targetZ: -1, mode: "pan" });
+  assert.equal(view.yaw, .3);
+  assert.equal(view.zoom, 8);
+  view.setCameraState(null);
+  assert.equal(view.yaw, view.DEFAULT_MAP_YAW);
+});
+
+test("mobile map opens at a closer zoom than the previous default", () => {
+  const { view } = harness(true);
+  assert.equal(view.zoom, 11.5);
+});
+
+test("only the hovered building displays its existing influence overlay", () => {
+  const { view, map } = harness();
+  view.hoverTile = new Entity("hover");
+  map["1,1"] = "factory";
+  map["2,1"] = "park";
+  view.updateHoveredGridCell([1, 1]);
+  assert.equal(view.effectsRoot.children.length, 1);
+  assert.equal(view.effectsRoot.children[0].name, "factory influence");
+  view.updateHoveredGridCell([2, 1]);
+  assert.equal(view.effectsRoot.children.length, 1);
+  assert.equal(view.effectsRoot.children[0].name, "park influence");
+  view.updateHoveredGridCell(null);
+  assert.equal(view.effectsRoot.children.length, 0);
+});
+
+test("decorative trees avoid roads and river tiles", () => {
+  const { view } = harness();
+  view.terrainRoot = new Entity("terrain");
+  view.addLandscapeTrees("leaf", "trunk");
+  for (const grove of view.terrainRoot.children) {
+    const [x, y] = grove.gridKey.split(",").map(Number);
+    assert.notEqual(x, view.RX[y]);
+    assert.equal(view.isRoadTile(x, y), false);
+  }
+  assert.ok(view.terrainRoot.children.length > 0);
+});
+
+test("placing and removing buildings hides and restores decorative trees", () => {
+  const { view, map } = harness();
+  view.terrainRoot = new Entity("terrain");
+  const grove = new Entity("grove");
+  grove.gridKey = "1,1";
+  view.terrainRoot.addChild(grove);
+  view.app = {};
+  view.updateBuildingMarkers = () => {};
+  map["1,1"] = "home";
+  view.render();
+  assert.equal(grove.enabled, false);
+  delete map["1,1"];
+  view.render();
+  assert.equal(grove.enabled, true);
+});

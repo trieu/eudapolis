@@ -20,9 +20,9 @@ export class CityMapView {
     this.getBuildingDefinitions = getBuildingDefinitions; this.getRunState = getRunState;
     this.onTileSelected = onTileSelected; this.onScheduleSave = onScheduleSave || (() => {});
     this.W = 0; this.H = 0; this.CELL = 1; this.RX = [];
-    this.MIN_MAP_PITCH = .55; this.DEFAULT_MAP_PITCH = .92;
-    this.defaultMapZoom = () => matchMedia("(max-width: 767px)").matches ? 10 : 9.6;
-    this.zoom = this.defaultMapZoom(); this.yaw = 0; this.pitch = this.DEFAULT_MAP_PITCH;
+    this.MIN_MAP_PITCH = .55; this.DEFAULT_MAP_PITCH = .82; this.DEFAULT_MAP_YAW = -.55;
+    this.defaultMapZoom = () => matchMedia("(max-width: 767px)").matches ? 11.5 : 8.8;
+    this.zoom = this.defaultMapZoom(); this.yaw = this.DEFAULT_MAP_YAW; this.pitch = this.DEFAULT_MAP_PITCH;
     this.dragState = null; this.hovered = null; this.cameraTargetX = 0; this.cameraTargetZ = 0;
     this.mapMode = matchMedia("(max-width: 767px)").matches ? "pan" : "rotate"; this.mats = {};
     this.buildingMarkers = [];
@@ -49,7 +49,7 @@ export class CityMapView {
   /** Restore camera state without requiring the renderer to be initialized. */
   setCameraState(state) {
     if (!state) {
-      this.zoom = this.defaultMapZoom(); this.yaw = 0; this.pitch = this.DEFAULT_MAP_PITCH;
+      this.zoom = this.defaultMapZoom(); this.yaw = this.DEFAULT_MAP_YAW; this.pitch = this.DEFAULT_MAP_PITCH;
       this.cameraTargetX = this.cameraTargetZ = 0;
       this.mapMode = matchMedia("(max-width: 767px)").matches ? "pan" : "rotate";
     } else {
@@ -162,13 +162,14 @@ export class CityMapView {
       const treeTiles = [];
       for (let y = 0; y < this.H; y++) {
         for (let x = 0; x < this.W; x++) {
-          if (x === this.RX[y] || (x * 5 + y * 3) % 8 !== 0) continue;
+          if (x === this.RX[y] || this.isRoadTile(x, y) || (x * 5 + y * 3) % 8 !== 0) continue;
           treeTiles.push([x, y]);
         }
       }
       treeTiles.slice(0, 20).forEach(([x, y], index) => {
         const group = new pc.Entity(`Landscape grove ${x}-${y}`);
         this.terrainRoot.addChild(group);
+        group.gridKey = `${x},${y}`;
         group.setPosition(this.gridXToWorld(x), .1, this.gridYToWorld(y));
         const scale = index % 3 === 0 ? 1.15 : .85;
         this.addScenePrimitive(group, "Tree trunk", "cylinder", [0, .28 * scale, 0],
@@ -199,7 +200,7 @@ export class CityMapView {
         orthoHeight: this.zoom,
         nearClip: .1,
         farClip: 100,
-        clearColor: new pc.Color(.72, .83, .88)
+        clearColor: new pc.Color(.76, .86, .88)
       });
       this.app.root.addChild(this.cameraEntity);
       this.updateCameraPose();
@@ -219,13 +220,13 @@ export class CityMapView {
       this.hoverRoot = new pc.Entity("Tile hover");
       this.app.root.addChild(this.terrainRoot); this.app.root.addChild(this.effectsRoot); this.app.root.addChild(this.buildingsRoot); this.app.root.addChild(this.hoverRoot);
 
-      const base = this.createMaterial("base", "#1f3a45");
+      const base = this.createMaterial("base", "#52756d");
       this.addScenePrimitive(this.terrainRoot, "Terrain base", "box", [0, -.22, 0], [this.W * this.CELL + .5, .32, this.H * this.CELL + .5], base);
-      const landColors = ["#79a96d", "#8ab978", "#72a765", "#95c47d"];
+      const landColors = ["#83ac79", "#8cb580", "#7fa875", "#91b887"];
       const landMats = landColors.map((c, i) => this.createMaterial("land" + i, c));
-      const water = this.createMaterial("water", "#08a9df", { gloss: 92, metalness: .12, emissive: "#075985" });
-      const bank = this.createMaterial("bank", "#d9c17b", { gloss: 55 });
-      const road = this.createMaterial("road", "#394957", { gloss: 48 });
+      const water = this.createMaterial("water", "#50a9be", { gloss: 75, metalness: .08 });
+      const bank = this.createMaterial("bank", "#c5bd98", { gloss: 35 });
+      const road = this.createMaterial("road", "#52655e", { gloss: 30 });
       const lane = this.createMaterial("lane", "#f5e7a5", { gloss: 30 });
       const trunk = this.createMaterial("landscape-trunk", "#76543a");
       const leaf = this.createMaterial("landscape-leaf", "#32834b", { gloss: 42 });
@@ -233,7 +234,7 @@ export class CityMapView {
         for (let x = 0; x < this.W; x++) {
           const river = x === this.RX[y];
           const tileMat = river ? water : landMats[(x * 3 + y * 5) % landMats.length];
-          this.addScenePrimitive(this.terrainRoot, `Tile ${x}-${y}`, "box", [this.gridXToWorld(x), -.015, this.gridYToWorld(y)], [this.CELL * .965, .16, this.CELL * .965], tileMat);
+          this.addScenePrimitive(this.terrainRoot, `Tile ${x}-${y}`, "box", [this.gridXToWorld(x), -.015, this.gridYToWorld(y)], [this.CELL * .985, .16, this.CELL * .985], tileMat);
           if (river) {
             this.addScenePrimitive(this.terrainRoot, `River bank ${x}-${y}`, "box", [this.gridXToWorld(x), .006, this.gridYToWorld(y)], [this.CELL * .99, .018, this.CELL * .99], bank);
             this.addScenePrimitive(this.terrainRoot, `River water ${x}-${y}`, "box", [this.gridXToWorld(x), .03, this.gridYToWorld(y)], [this.CELL * .86, .026, this.CELL * .86], water);
@@ -261,7 +262,7 @@ export class CityMapView {
       this.canvas.addEventListener("wheel", event => {
         event.preventDefault(); this.zoom = Math.max(6.4, Math.min(21, this.zoom + Math.sign(event.deltaY) * .75)); this.updateCameraPose(); this.onScheduleSave(500);
       }, { passive: false });
-      this.query("#camera-reset").on("click", () => { this.yaw = 0; this.pitch = this.DEFAULT_MAP_PITCH; this.zoom = this.defaultMapZoom(); this.cameraTargetX = this.cameraTargetZ = 0; this.updateCameraPose(); this.onScheduleSave(); });
+      this.query("#camera-reset").on("click", () => { this.yaw = this.DEFAULT_MAP_YAW; this.pitch = this.DEFAULT_MAP_PITCH; this.zoom = this.defaultMapZoom(); this.cameraTargetX = this.cameraTargetZ = 0; this.updateCameraPose(); this.onScheduleSave(); });
       this.query("#map-mode").on("click", () => { this.mapMode = this.mapMode === "pan" ? "rotate" : "pan"; this.renderMapMode(); this.onScheduleSave(); });
       this.query("#zoom-in").on("click", () => { this.zoom = Math.max(6.4, this.zoom - .8); this.updateCameraPose(); this.onScheduleSave(); });
       this.query("#zoom-out").on("click", () => { this.zoom = Math.min(21, this.zoom + .8); this.updateCameraPose(); this.onScheduleSave(); });
@@ -296,7 +297,9 @@ export class CityMapView {
         if (this.dragState) this.dragState.moved = true;
         return;
       }
-      this.dragState = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, moved: false, tile: this.pickGridCellFromPointer(event) };
+      const tile = this.pickMapTarget(event);
+      this.dragState = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, moved: false, tile };
+      if (event.pointerType === "touch") this.updateHoveredGridCell(tile);
       this.canvas.setPointerCapture?.(event.pointerId);
     }
   handleMapPointerMove(event) {
@@ -319,12 +322,7 @@ export class CityMapView {
         }
         this.dragState.lastX = event.clientX; this.dragState.lastY = event.clientY;
       } else {
-        const marker = this.buildingMarkers.find(item =>
-          Number.isFinite(item.screenX) && Number.isFinite(item.screenY) &&
-          Math.abs(event.clientX - item.screenX) <= 22 &&
-          Math.abs(event.clientY - item.screenY) <= 22
-        );
-        const tile = marker ? [marker.x, marker.y] : this.pickGridCellFromPointer(event);
+        const tile = this.pickMapTarget(event);
         if (!this.isSameGridCell(tile, this.hovered)) this.updateHoveredGridCell(tile);
       }
     }
@@ -333,17 +331,31 @@ export class CityMapView {
       const state = this.dragState; this.dragState = null;
       if (state.moved) this.onScheduleSave();
       if (!state.moved && !this.getRunState()) {
-        const tile = this.pickGridCellFromPointer(event) || state.tile;
+        const tile = this.pickMapTarget(event) || state.tile;
         if (tile) this.onTileSelected(tile[0], tile[1]);
       }
     }
   isSameGridCell(a, b) { return (!a && !b) || (!!a && !!b && a[0] === b[0] && a[1] === b[1]); }
+  pickMapTarget(event) {
+      let closest = null, distance = 13;
+      for (const marker of this.buildingMarkers) {
+        const d = Math.hypot(event.clientX - marker.screenX, event.clientY - marker.screenY);
+        if (d <= distance) { closest = marker; distance = d; }
+      }
+      return closest ? [closest.x, closest.y] : this.pickGridCellFromPointer(event);
+    }
+
   updateHoveredGridCell(tile) {
       this.hovered = tile;
       if (!this.hoverTile) return;
       this.hoverTile.enabled = !!tile && !this.getRunState();
       if (tile) this.hoverTile.setPosition(this.gridXToWorld(tile[0]), .105, this.gridYToWorld(tile[1]));
       const hoveredKey = tile ? `${tile[0]},${tile[1]}` : "";
+      this.clearEntityChildren(this.effectsRoot);
+      const type = this.getMap()[hoveredKey];
+      if (type === "factory" || type === "market" || type === "park") {
+        this.addBuildingInfluenceZone(tile[0], tile[1], type);
+      }
       this.buildingMarkers.forEach(marker =>
         marker.element.classList.toggle("is-hovered", marker.key === hoveredKey)
       );
@@ -352,7 +364,7 @@ export class CityMapView {
   addBuildingInfluenceZone(x, y, type) {
       const color = type === "factory" ? "#f97316" : "#22c55e";
       const mat = this.createMaterial(`zone-${type}`, color, {
-        opacity: .28,
+        opacity: .18,
         emissive: type === "factory" ? "#9a3412" : "#166534"
       });
       const left = Math.max(-this.W * this.CELL / 2, this.gridXToWorld(x) - 2.5 * this.CELL), right = Math.min(this.W * this.CELL / 2, this.gridXToWorld(x) + 2.5 * this.CELL);
@@ -370,16 +382,14 @@ export class CityMapView {
         this.addScenePrimitive(group, "Roof", "cone", [0, .83, 0], [.92, .5, .86], roof, [0, 45, 0]);
         this.addScenePrimitive(group, "Front door", "box", [.12, .23, .316], [.15, .36, .035], wood);
         this.addScenePrimitive(group, "Window A", "box", [-.2, .49, .322], [.16, .16, .035], glass);
-        this.addScenePrimitive(group, "Window LESSONS", "box", [.37, .49, .322], [.12, .16, .035], glass);
+        this.addScenePrimitive(group, "Window B", "box", [.2, .49, .322], [.12, .16, .035], glass);
       } else if (type === "factory") {
-        this.addBuildingInfluenceZone(x, y, type);
         this.addScenePrimitive(group, "Factory hall", "box", [0, .43, 0], [.9, .78, .82], stone);
         this.addScenePrimitive(group, "Factory roof", "box", [0, .86, 0], [.98, .12, .9], dark);
         this.addScenePrimitive(group, "Chimney", "cylinder", [.28, 1.22, -.2], [.19, .78, .19], roof);
         this.addScenePrimitive(group, "Chimney cap", "cylinder", [.28, 1.63, -.2], [.24, .1, .24], dark);
         for (let i = 0; i < 3; i++) this.addScenePrimitive(group, `Factory window ${i}`, "box", [-.28 + i * .27, .48, .416], [.13, .16, .025], glass);
       } else if (type === "market") {
-        this.addBuildingInfluenceZone(x, y, type);
         this.addScenePrimitive(group, "Market base", "box", [0, .32, 0], [.86, .58, .76], gold);
         this.addScenePrimitive(group, "Market canopy", "box", [0, .7, 0], [1, .16, .9], roof);
         for (let i = -2; i <= 2; i++) this.addScenePrimitive(group, `Canopy stripe ${i}`, "box", [i * .17, .71, .02], [.055, .17, .92], i % 2 ? white : red);
@@ -392,7 +402,6 @@ export class CityMapView {
           for (let i = -2; i <= 2; i++) this.addScenePrimitive(group, "Bridge post", "box", [i * .31, .29, z], [.055, .26, .07], wood);
         }
       } else if (type === "park") {
-        this.addBuildingInfluenceZone(x, y, type);
         this.addScenePrimitive(group, "Park lawn", "box", [0, .035, 0], [.98, .055, .98], this.createMaterial("park-grass", "#54a66f"));
         for (const [tx, tz] of [[-.25, -.18], [.25, .16], [-.12, .3]]) {
           this.addScenePrimitive(group, "Tree trunk", "cylinder", [tx, .31, tz], [.09, .55, .09], trunk);
@@ -429,12 +438,70 @@ export class CityMapView {
           food_systems: "#65a30d", flood_protection: "#0e7490", climate_adaptation: "#059669",
           digital_connectivity: "#4f46e5", civic_governance: "#475569"
         };
-        const color = colors[this.getBuildingDefinitions()[type].category] || "#64748b";
-        const accent = this.createMaterial(`catalog-${this.getBuildingDefinitions()[type].category}`, color);
-        this.addScenePrimitive(group, "Building body", "box", [0, .4, 0], [.86, .75, .8], stone);
-        this.addScenePrimitive(group, "Building roof", "box", [0, .81, 0], [.96, .12, .9], accent);
-        this.addScenePrimitive(group, "Building entrance", "box", [0, .22, .41], [.2, .4, .035], wood);
-        for (const x of [-.25, .25]) this.addScenePrimitive(group, "Building window", "box", [x, .5, .41], [.16, .18, .035], glass);
+        const category = this.getBuildingDefinitions()[type]?.category;
+        const accent = this.createMaterial(`catalog-${category}`, colors[category] || "#64748b");
+        const add = (name, shape, position, size, material, rotation) =>
+          this.addScenePrimitive(group, name, shape, position, size, material, rotation);
+        const addTree = (tx, tz) => {
+          add("Tree trunk", "cylinder", [tx, .23, tz], [.07, .4, .07], trunk);
+          add("Tree crown", "sphere", [tx, .54, tz], [.32, .36, .32], leaf);
+        };
+        if (type === "wind_turbine") {
+          add("Turbine base", "cylinder", [0, .08, 0], [.38, .12, .38], stone);
+          add("Turbine tower", "cylinder", [0, .65, 0], [.09, 1.2, .09], white);
+          add("Turbine hub", "sphere", [0, 1.27, .04], [.14, .14, .14], accent);
+          for (const angle of [0, 120, 240]) {
+            const radians = angle * Math.PI / 180;
+            add("Turbine blade", "box", [Math.sin(radians) * .19, 1.27 + Math.cos(radians) * .19, .04],
+              [.07, .4, .035], white, [0, 0, -angle]);
+          }
+        } else if (type === "solar_plant") {
+          add("Solar field", "box", [0, .06, 0], [.95, .08, .9], stone);
+          for (const z of [-.22, .22]) {
+            add("Solar panel", "box", [0, .22, z], [.78, .05, .3], blue, [18, 0, 0]);
+            add("Panel support", "box", [0, .12, z], [.08, .15, .08], dark);
+          }
+        } else if (["green_space", "food_systems"].includes(category)) {
+          add("Garden plot", "box", [0, .04, 0], [.96, .06, .92], leaf);
+          if (category === "food_systems") {
+            for (const z of [-.28, 0, .28]) add("Garden row", "box", [0, .09, z], [.78, .07, .1], wood);
+          } else {
+            add("Garden path", "box", [0, .08, 0], [.18, .02, .88], stone);
+            addTree(-.28, -.2); addTree(.28, .2);
+          }
+        } else if (type === "water_tower") {
+          add("Tower support", "cylinder", [0, .42, 0], [.18, .8, .18], dark);
+          add("Water tank", "cylinder", [0, .92, 0], [.68, .4, .68], accent);
+          add("Tank roof", "cone", [0, 1.2, 0], [.72, .22, .72], white);
+        } else {
+          const tall = ["housing", "digital_connectivity"].includes(category) ||
+            ["hospital", "university", "hotel", "office"].includes(type);
+          const low = ["industry_logistics", "transport_networks", "public_transit",
+            "water_supply", "sanitation_waste", "energy_utilities", "flood_protection"].includes(category);
+          const height = tall ? 1.12 : low ? .48 : .7;
+          add("Building foundation", "box", [0, .06, 0], [.96, .1, .9], dark);
+          add("Building body", "box", [0, .1 + height / 2, 0], [.82, height, .76], stone);
+          add("Building roof", "box", [0, .12 + height, 0], [.9, .1, .84], accent);
+          add("Building entrance", "box", [0, .25, .39], [.18, .3, .035], wood);
+          const floors = tall ? 3 : 1;
+          for (let floor = 0; floor < floors; floor++) {
+            for (const wx of [-.27, .27]) {
+              add("Building window", "box", [wx, .36 + floor * .27, .39], [.15, .14, .035], glass);
+            }
+          }
+          if (["healthcare", "emergency_response", "public_safety"].includes(category)) {
+            add("Service sign", "box", [0, .1 + height + .14, 0], [.3, .22, .08], white);
+            add("Service sign stripe", "box", [0, .1 + height + .14, .045], [.2, .06, .02], accent);
+          } else if (["industry_logistics", "energy_utilities", "sanitation_waste"].includes(category)) {
+            add("Plant stack", "cylinder", [.25, .1 + height + .25, -.18], [.13, .45, .13], dark);
+          } else if (["transport_networks", "public_transit"].includes(category)) {
+            add("Transit canopy", "box", [0, .45, .53], [.85, .08, .25], accent);
+          } else if (["culture_recreation", "civic_governance", "community_services"].includes(category)) {
+            add("Civic roof feature", "cylinder", [0, .1 + height + .14, 0], [.32, .2, .32], gold);
+          } else if (category === "climate_adaptation") {
+            add("Green roof", "box", [0, .2 + height, 0], [.72, .08, .68], leaf);
+          }
+        }
       }
     }
 
@@ -445,7 +512,7 @@ export class CityMapView {
       this.buildingMarkers.forEach(marker => {
         const screen = this.cameraEntity.camera.worldToScreen(new pc.Vec3(
           this.gridXToWorld(marker.x),
-          1.8,
+          1.45,
           this.gridYToWorld(marker.y)
         ));
         const left = screen.x + canvasRect.left - stageRect.left;
@@ -471,6 +538,10 @@ export class CityMapView {
       this.clearEntityChildren(this.effectsRoot); this.clearEntityChildren(this.buildingsRoot);
       this.buildingMarkersRoot?.replaceChildren();
       this.buildingMarkers = [];
+      const map = this.getMap();
+      this.terrainRoot.children.forEach(child => {
+        if (child.gridKey) child.enabled = !map[child.gridKey];
+      });
       for (const key of Object.keys(this.getMap())) {
         const [x, y] = key.split(",").map(Number), type = this.getMap()[key];
         this.createBuildingModel(x, y, type);
