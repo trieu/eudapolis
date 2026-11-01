@@ -190,11 +190,9 @@ select:focus-visible,
 .icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; }
 .progress-save-status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.5rem; color: #475569; font-size: 0.75rem; }
 .progress-save-status button { min-height: 36px; font-size: 0.75rem; }
-.map-control {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
+.map-control,
+#history-close,
+.history-header > .secondary-btn {
   color: #f1f5f9;
   background: linear-gradient(
     145deg,
@@ -211,7 +209,23 @@ select:focus-visible,
   cursor: pointer;
   transition: all 0.2s ease;
 }
-.map-control:hover {
+.map-control {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+}
+#history-close,
+.history-header > .secondary-btn {
+  background: linear-gradient(
+    145deg,
+    #64748b,
+    #475569
+  );
+}
+.map-control:hover,
+#history-close:hover:not(:disabled),
+.history-header > .secondary-btn:hover:not(:disabled) {
   color: #ffffff;
   background: linear-gradient(
     145deg,
@@ -222,10 +236,14 @@ select:focus-visible,
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
   transform: translateY(-1px);
 }
-.map-control:active {
+.map-control:active,
+#history-close:active,
+.history-header > .secondary-btn:active {
   transform: scale(0.95);
 }
-.map-control:focus-visible {
+.map-control:focus-visible,
+#history-close:focus-visible,
+.history-header > .secondary-btn:focus-visible {
   outline: 2px solid #60a5fa;
   outline-offset: 2px;
 }
@@ -769,21 +787,18 @@ select:focus-visible,
 .history-dialog::backdrop { background: rgba(15, 23, 42, 0.65); }
 .simulation-dialog { width: min(94vw, 960px); }
 .history-dialog.simulation-dialog {
-  --simulation-dialog-top: max(1.25rem, env(safe-area-inset-top));
-  --simulation-dialog-right: max(1.25rem, env(safe-area-inset-right));
-  --simulation-dialog-bottom: max(1.25rem, env(safe-area-inset-bottom));
-  --simulation-dialog-left: max(1.25rem, env(safe-area-inset-left));
-  inset: 0;
-  width: 100%;
-  max-width: none;
-  height: 100vh;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  padding: var(--simulation-dialog-top) var(--simulation-dialog-right)
-    var(--simulation-dialog-bottom) var(--simulation-dialog-left);
+  inset: 5%;
+  width: auto;
+  max-width: 1180px;
+  max-height: 90vh;
+  margin: auto;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 1.25rem;
+  padding: 0 1.25rem 1.25rem;
+  background: #f8fafc;
+  box-shadow:
+    0 24px 70px rgba(15, 23, 42, 0.28),
+    0 6px 18px rgba(15, 23, 42, 0.12);
   overflow: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -791,15 +806,14 @@ select:focus-visible,
 }
 .history-dialog.simulation-dialog::backdrop {
   background: rgba(15, 23, 42, 0.72);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(6px);
 }
 .history-dialog.simulation-dialog > .history-header {
-  top: calc(-1 * var(--simulation-dialog-top));
-  margin: calc(-1 * var(--simulation-dialog-top))
-    calc(-1 * var(--simulation-dialog-right)) 0
-    calc(-1 * var(--simulation-dialog-left));
-  padding: var(--simulation-dialog-top) var(--simulation-dialog-right) 1rem
-    var(--simulation-dialog-left);
+  top: 0;
+  margin: 0 -1.25rem;
+  padding: 1rem 1.25rem;
+  border-radius: 1.25rem 1.25rem 0 0;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
 }
 .game-rules-dialog { width: min(94vw, 760px); }
 .game-rules-status { margin-top: 1rem; color: #475569; font-size: 0.875rem; }
