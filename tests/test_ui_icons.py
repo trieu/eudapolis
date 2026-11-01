@@ -59,6 +59,7 @@ class PanelIconTests(unittest.TestCase):
             "account-dialog": "bi-person-vcard",
             "history-dialog": "bi-clock-history",
             "error-dialog": "bi-exclamation-triangle",
+            "notification-dialog": "bi-info-circle",
         }.items():
             with self.subTest(element_id=element_id):
                 icon = next(
@@ -77,6 +78,14 @@ class PanelIconTests(unittest.TestCase):
                 children = list(descendants(self.page.ids[button_id]))
                 self.assertTrue(any(child.attrs.get("data-i18n") == "closeHistory" for child in children))
                 self.assertTrue(any("bi-x-lg" in child.attrs.get("class", "").split() for child in children))
+
+    def test_notification_dialog_has_localized_message_and_close_action(self):
+        dialog = self.page.ids["notification-dialog"]
+        self.assertEqual(dialog.attrs.get("aria-labelledby"), "notification-dialog-title")
+        self.assertEqual(dialog.attrs.get("aria-describedby"), "notification-dialog-message")
+        self.assertIn("notification-dialog-message", self.page.ids)
+        close = self.page.ids["notification-dialog-close"]
+        self.assertTrue(any(child.attrs.get("data-i18n") == "closeHistory" for child in descendants(close)))
 
     def test_simulation_results_dialog_fills_viewport_and_scrolls_safely(self):
         css = (Path(__file__).resolve().parents[1] / "public/app.css").read_text()
@@ -411,6 +420,11 @@ class PanelIconTests(unittest.TestCase):
         self.assertIn("width: min(calc(100vw - 2rem), 430px)", rules)
         self.assertIn("max-height: calc(100dvh - 2rem)", rules)
         self.assertIn("overflow-y: auto", rules)
+        backdrop_start = stylesheet.index(".content-loading-dialog::backdrop")
+        backdrop_end = stylesheet.index("\n}", backdrop_start)
+        backdrop = stylesheet[backdrop_start:backdrop_end]
+        self.assertIn("rgba(0, 0, 0, 0.94)", backdrop)
+        self.assertIn("backdrop-filter: blur(5px)", backdrop)
 
 
 class AdminIconTests(unittest.TestCase):

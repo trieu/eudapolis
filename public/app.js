@@ -72,6 +72,31 @@
       progressStorageAvailable = false;
     }
     const setStatusMessage = message => { $("#msg").text(message); };
+    let roadTileNotification;
+
+    class ModalNotification {
+      constructor(dialog, titleElement, messageElement, closeButton) {
+        if (!dialog || !titleElement || !messageElement || !closeButton) {
+          throw new Error("Notification modal is missing a required element.");
+        }
+        this.dialog = dialog;
+        this.titleElement = titleElement;
+        this.messageElement = messageElement;
+        closeButton.addEventListener("click", () => this.close());
+        dialog.addEventListener("cancel", () => this.close());
+      }
+
+      show(message, title) {
+        this.titleElement.textContent = title;
+        this.messageElement.textContent = message;
+        if (!this.dialog.open) this.dialog.showModal();
+      }
+
+      close() {
+        if (this.dialog.open) this.dialog.close();
+      }
+    }
+
     const showErrorDialog = message => {
       $("#error-dialog-message").text(message);
       const dialog = $("#error-dialog")[0];
@@ -402,6 +427,63 @@
       updateBuildingMarkers();
     }
 
+    function isRoadTile(x, y) {
+      if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || y >= H || x >= W) return false;
+      if (x === RX[y]) return false;
+      return [2, 5, 8, 10].includes(y) || [2, 6, 10, 13].includes(x);
+    }
+
+    function addRoadNetwork(landMats, road, lane) {
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          if (x === RX[y]) continue;
+          const centerX = gridXToWorld(x), centerZ = gridYToWorld(y);
+          const landMaterial = landMats[(x * 3 + y * 5) % landMats.length];
+          if (isRoadTile(x, y) && [2, 5, 8, 10].includes(y)) {
+            addScenePrimitive(terrainRoot, `Road horizontal ${x}-${y}`, "box",
+              [centerX, .085, centerZ], [CELL * .92, .025, CELL * .2], road);
+            addScenePrimitive(terrainRoot, `Lane horizontal ${x}-${y}`, "box",
+              [centerX, .102, centerZ], [CELL * .48, .012, .025], lane);
+          }
+          if (isRoadTile(x, y) && [2, 6, 10, 13].includes(x)) {
+            addScenePrimitive(terrainRoot, `Road vertical ${x}-${y}`, "box",
+              [centerX, .087, centerZ], [CELL * .2, .027, CELL * .92], road);
+            addScenePrimitive(terrainRoot, `Lane vertical ${x}-${y}`, "box",
+              [centerX, .104, centerZ], [.025, .012, CELL * .48], lane);
+          }
+          if (!isRoadTile(x, y) && (x * 7 + y * 11) % 9 === 0) {
+            addScenePrimitive(terrainRoot, `Landscape patch ${x}-${y}`, "box",
+              [centerX, .09, centerZ], [CELL * .34, .018, CELL * .34], landMaterial);
+          }
+        }
+      }
+    }
+
+    function addLandscapeTrees(leaf, trunk) {
+      const treeTiles = [];
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          if (x === RX[y] || (x * 5 + y * 3) % 8 !== 0) continue;
+          treeTiles.push([x, y]);
+        }
+      }
+      treeTiles.slice(0, 20).forEach(([x, y], index) => {
+        const group = new pc.Entity(`Landscape grove ${x}-${y}`);
+        terrainRoot.addChild(group);
+        group.setPosition(gridXToWorld(x), .1, gridYToWorld(y));
+        const scale = index % 3 === 0 ? 1.15 : .85;
+        addScenePrimitive(group, "Tree trunk", "cylinder", [0, .28 * scale, 0],
+          [.06 * scale, .42 * scale, .06 * scale], trunk);
+        addScenePrimitive(group, "Tree crown", "sphere", [0, .66 * scale, 0],
+          [.32 * scale, .4 * scale, .32 * scale], leaf);
+        if (index % 4 === 0) {
+          addScenePrimitive(group, "Tree crown second", "sphere",
+            [.2 * scale, .52 * scale, .12 * scale],
+            [.22 * scale, .28 * scale, .22 * scale], leaf);
+        }
+      });
+    }
+
     function initializePlayCanvasScene() {
       renderMapMode();
       app = new pc.Application(canvas, { graphicsDeviceOptions: { antialias: true, alpha: false } });
@@ -437,12 +519,16 @@
       hoverRoot = new pc.Entity("Tile hover");
       app.root.addChild(terrainRoot); app.root.addChild(effectsRoot); app.root.addChild(buildingsRoot); app.root.addChild(hoverRoot);
 
-      const base = createMaterial("base", "#20384a");
+      const base = createMaterial("base", "#1f3a45");
       addScenePrimitive(terrainRoot, "Terrain base", "box", [0, -.22, 0], [W * CELL + .5, .32, H * CELL + .5], base);
-      const landColors = ["#799b80", "#82a487", "#78977e", "#85a88a"];
+      const landColors = ["#79a96d", "#8ab978", "#72a765", "#95c47d"];
       const landMats = landColors.map((c, i) => createMaterial("land" + i, c));
-      const water = createMaterial("water", "#0284c7", { gloss: 92, metalness: .12, emissive: "#075985" });
-      const bank = createMaterial("bank", "#f59e0b", { gloss: 55 });
+      const water = createMaterial("water", "#08a9df", { gloss: 92, metalness: .12, emissive: "#075985" });
+      const bank = createMaterial("bank", "#d9c17b", { gloss: 55 });
+      const road = createMaterial("road", "#394957", { gloss: 48 });
+      const lane = createMaterial("lane", "#f5e7a5", { gloss: 30 });
+      const trunk = createMaterial("landscape-trunk", "#76543a");
+      const leaf = createMaterial("landscape-leaf", "#32834b", { gloss: 42 });
       for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
           const river = x === RX[y];
@@ -454,6 +540,8 @@
           }
         }
       }
+      addRoadNetwork(landMats, road, lane);
+      addLandscapeTrees(leaf, trunk);
       hoverTile = addScenePrimitive(hoverRoot, "Hover tile", "box", [0, .105, 0], [CELL * .88, .025, CELL * .88], createMaterial("hover", "#7dd3fc", { opacity: .38, emissive: "#0c4a6e" }));
       hoverTile.enabled = false;
       window.addEventListener("resize", () => {
@@ -1216,6 +1304,13 @@
         trackEvent("placement_rejected", { reason: "tile_taken" });
         return setStatusMessage(translate("tileOccupied"));
       }
+      if (isRoadTile(x, y)) {
+        trackEvent("placement_rejected", { reason: "road_reserved" });
+        if (typeof roadTileNotification !== "undefined" && roadTileNotification) {
+          roadTileNotification.show(translate("roadTile"), translate("roadTileTitle"));
+        }
+        return setStatusMessage(translate("roadTile"));
+      }
       if (isRiverTile !== (sel === "bridge")) {
         trackEvent("placement_rejected", { reason: "wrong_terrain" });
         return setStatusMessage(translate("terrainMismatch"));
@@ -1224,6 +1319,12 @@
       if (energy < cost) {
         trackEvent("energy_insufficient", { building: sel, balance: energy });
         trackEvent("placement_rejected", { reason: "no_energy" });
+        if (typeof roadTileNotification !== "undefined" && roadTileNotification) {
+          roadTileNotification.show(
+            translate("notEnoughEnergy", { building: buildingName }),
+            translate("notEnoughEnergyTitle")
+          );
+        }
         return setStatusMessage(translate("notEnoughEnergy", { building: buildingName }));
       }
 
@@ -2925,6 +3026,16 @@
       });
     }
 
+    function initializeNotifications() {
+      roadTileNotification = new ModalNotification(
+        document.getElementById("notification-dialog"),
+        document.getElementById("notification-dialog-title"),
+        document.getElementById("notification-dialog-message"),
+        document.getElementById("notification-dialog-close")
+      );
+    }
+
     configureResponsiveBuildMenuOrder();
     configureMobileSectionTabs();
+    initializeNotifications();
     new EudapolisApp().initialize();

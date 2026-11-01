@@ -14,6 +14,10 @@ const placementCode = source.slice(
   source.indexOf("    function handleTilePlacement("),
   source.indexOf("    // ── Learning, assessment and interface")
 );
+const roadCode = source.slice(
+  source.indexOf("    function isRoadTile("),
+  source.indexOf("    function addRoadNetwork(")
+);
 
 function createHarness() {
   const elements = new Map();
@@ -48,11 +52,12 @@ function createHarness() {
     renderMapMode() {},
     renderInterface: () => state.renderBuildingMenu(),
     run: false, progressReady: true, stress: 0, collapsed: 0,
-    map: { "0,0": "home" }, energy: 2, RX: [5],
+    map: { "0,0": "home" }, energy: 2, RX: [5, 5, 5], W: 15, H: 12,
+    roadTileNotification: { show(message, title) { state.notification = { message, title }; } },
     recordCityEditAfterSimulation() {}, renderCityScene() {}, trackCityMetricsChanged() {},
   };
   vm.createContext(state);
-  vm.runInContext(menuCode + placementCode, state);
+  vm.runInContext(roadCode + menuCode + placementCode, state);
   return { state, getElementById, events };
 }
 
@@ -115,4 +120,24 @@ test("removing a building retains the rounded-down energy refund", () => {
   state.handleTilePlacement(0, 0);
   assert.equal(state.energy, 3);
   assert.equal(state.message, "noBuildingHere");
+});
+
+test("road cells reject new building placement", () => {
+  const { state, events } = createHarness();
+  state.handleTilePlacement(2, 2);
+  assert.equal(state.map["2,2"], undefined);
+  assert.equal(state.message, "roadTile");
+  assert.equal(events.at(-1).data.reason, "road_reserved");
+});
+
+test("insufficient energy opens the notification modal message", () => {
+  const { state, events } = createHarness();
+  state.energy = 0;
+  state.map = {};
+  state.handleTilePlacement(0, 1);
+  assert.deepEqual(state.notification, {
+    message: "notEnoughEnergy:Home",
+    title: "notEnoughEnergyTitle"
+  });
+  assert.equal(events.at(-1).data.reason, "no_energy");
 });

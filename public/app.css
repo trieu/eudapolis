@@ -795,7 +795,28 @@ select:focus-visible,
   color: #172334;
   box-shadow: 0 20px 60px rgba(15, 23, 42, 0.35);
 }
-.content-loading-dialog::backdrop { background: rgba(15, 23, 42, 0.72); }
+.content-loading-dialog::backdrop {
+  background: 
+    radial-gradient(
+      circle at 15% 20%,
+      rgba(191, 219, 254, 0.65),
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 85% 80%,
+      rgba(216, 180, 254, 0.55),
+      transparent 50%
+    ),
+    linear-gradient(
+      135deg,
+      rgba(147, 197, 253, 0.55) 0%,
+      rgba(189, 189, 252, 0.65) 50%,
+      rgba(196, 181, 253, 0.55) 100%
+    );
+
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+}
 .content-loading-body { padding: 1.5rem; }
 .content-loading-heading {
   display: flex;
@@ -845,6 +866,21 @@ select:focus-visible,
 }
 .error-dialog { width: min(94vw, 480px); }
 .low-energy-dialog { width: min(94vw, 520px); }
+.notification-dialog { width: min(94vw, 420px); }
+.notification-dialog-message {
+  margin: 1rem 0 0;
+  color: #475569;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.notification-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+.notification-dialog-actions button { min-height: 44px; }
 .low-energy-current {
   display: flex;
   align-items: center;
