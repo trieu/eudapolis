@@ -11,7 +11,7 @@ const configuration = source.slice(
 );
 const picking = source.slice(
   source.indexOf("    function pickGridCellFromPointer("),
-  source.indexOf("    function handleMapPointerDown(")
+  source.indexOf("    mapView = new CityMapView(")
 );
 const snapshots = source.slice(
   source.indexOf("    function validateStoredPlacement("),
@@ -25,6 +25,7 @@ const context = {
   mapPoint: () => context.hit,
   LESSONS: [], BUILDING_DEFINITIONS: { home: {}, bridge: {} }, CATALOG_VERSION: "scenarios-v1",
   map: { "1,0": "home" },
+  mapView: null,
 };
 vm.createContext(context);
 vm.runInContext(`let W, H, CELL, RX;\n${configuration}\n${picking}\n${snapshots}\n${hostPersistence}

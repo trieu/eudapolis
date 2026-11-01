@@ -129,7 +129,8 @@ class PanelIconTests(unittest.TestCase):
                 self.assertEqual(icons[0].attrs.get("aria-hidden"), "true")
 
     def test_profile_details_rendering_defines_an_icon_for_each_field(self):
-        source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
+        source_root = Path(__file__).resolve().parents[1] / "public"
+        source = (source_root / "app.js").read_text() + (source_root / "mapview.js").read_text()
         for icon_class in (
             "bi-person", "bi-fingerprint", "bi-envelope", "bi-shield-check",
             "bi-calendar3", "bi-bar-chart", "bi-trophy",
@@ -168,7 +169,8 @@ class PanelIconTests(unittest.TestCase):
         self.assertIn(markers, list(descendants(map_stage)))
         self.assertEqual(markers.attrs.get("aria-hidden"), "true")
 
-        source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
+        source_root = Path(__file__).resolve().parents[1] / "public"
+        source = (source_root / "app.js").read_text() + (source_root / "mapview.js").read_text()
         for marker in ("worldToScreen", "definition.icon", "city-building-marker-label",
                        "is-hovered", "MIN_MAP_PITCH"):
             with self.subTest(marker=marker):

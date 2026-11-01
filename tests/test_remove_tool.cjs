@@ -16,7 +16,7 @@ const placementCode = source.slice(
 );
 const roadCode = source.slice(
   source.indexOf("    function isRoadTile("),
-  source.indexOf("    function addRoadNetwork(")
+  source.indexOf("    function pickGridCellFromPointer(")
 );
 
 function createHarness() {

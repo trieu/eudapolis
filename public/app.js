@@ -1,4 +1,4 @@
-    import * as pc from 'playcanvas';
+    import { CityMapView } from './mapview.js';
     import { createAnalytics } from './analytics.js';
 
     const $ = window.jQuery;
@@ -253,6 +253,7 @@
         throw new Error("Invalid grid configuration.");
       }
       W = grid.width; H = grid.height; CELL = grid.cell_size; RX = grid.river.slice();
+      if (typeof mapView !== "undefined") mapView?.setGrid(grid);
     }
 
     function selectInitialLanguage(languages, savedLanguage, defaultCode) {
@@ -355,446 +356,41 @@
       }
     }
 
-    // ── PlayCanvas scene ─────────────────────────────────────────────────────
+    // ── City map view ─────────────────────────────────────────────────────────
     const canvas = $("#city3d")[0];
     const buildingMarkersRoot = $("#city-building-markers")[0];
-    let app, cameraEntity, terrainRoot, effectsRoot, buildingsRoot, hoverRoot, hoverTile;
-    let buildingMarkers = [];
-    const MIN_MAP_PITCH = .55, DEFAULT_MAP_PITCH = .92;
-    const defaultMapZoom = () => matchMedia("(max-width: 767px)").matches ? 10 : 9.6;
-    let zoom = defaultMapZoom(), yaw = 0, pitch = DEFAULT_MAP_PITCH, dragState = null, hovered = null;
-    let cameraTargetX = 0, cameraTargetZ = 0;
-    let mapMode = matchMedia("(max-width: 767px)").matches ? "pan" : "rotate";
-    const mats = {};
+    let mapView;
 
-    function renderMapMode() {
-      if (!currentLocale()) return;
-      const label = translate(mapMode === "pan" ? "mapPan" : "mapRotate");
-      const $button = $("#map-mode");
-      $("#map-mode-label").text(label);
-      $button.attr("aria-pressed", String(mapMode === "pan"));
-      $button.attr("aria-label", translate("mapModeSwitch", { mode: label }));
-      $button.find("i").attr("class", `bi ${mapMode === "pan" ? "bi-arrows-move" : "bi-arrow-repeat"}`);
-      const helpKey = sel === "erase"
-        ? (mapMode === "pan" ? "mapRemovePanHelp" : "mapRemoveRotateHelp")
-        : (mapMode === "pan" ? "mapPanHelp" : "mapRotateHelp");
-      $("#map-help").text(translate(helpKey));
-    }
-
-    function createMaterial(key, hex, options = {}) {
-      if (mats[key]) return mats[key];
-      const color = new pc.Color().fromString(hex);
-      const m = new pc.StandardMaterial();
-      m.diffuse = color;
-      m.metalness = options.metalness ?? .02;
-      m.gloss = options.gloss ?? 35;
-      if (options.opacity !== undefined) {
-        m.opacity = options.opacity;
-        m.blendType = pc.BLEND_NORMAL;
-        m.depthWrite = false;
-      }
-      if (options.emissive) m.emissive = new pc.Color().fromString(options.emissive);
-      m.update();
-      mats[key] = m;
-      return m;
-    }
-
-    function addScenePrimitive(parent, name, type, position, scale, mat, rotation = [0, 0, 0]) {
-      const entity = new pc.Entity(name);
-      entity.addComponent("render", { type, material: mat, castShadows: false, receiveShadows: true });
-      parent.addChild(entity);
-      entity.setLocalPosition(position[0], position[1], position[2]);
-      entity.setLocalScale(scale[0], scale[1], scale[2]);
-      entity.setLocalEulerAngles(rotation[0], rotation[1], rotation[2]);
-      return entity;
-    }
-
-    function clearEntityChildren(root) {
-      if (!root) return;
-      [...root.children].forEach(child => child.destroy());
-    }
-
-    function gridXToWorld(x) { return (x - (W - 1) / 2) * CELL; }
-    function gridYToWorld(y) { return (y - (H - 1) / 2) * CELL; }
-
-    function updateCameraPose() {
-      if (!cameraEntity) return;
-      const radius = 23;
-      const horizontal = radius * Math.cos(pitch);
-      cameraEntity.setPosition(cameraTargetX + Math.sin(yaw) * horizontal, radius * Math.sin(pitch), cameraTargetZ + Math.cos(yaw) * horizontal);
-      cameraEntity.lookAt(cameraTargetX, 0, cameraTargetZ);
-      cameraEntity.camera.orthoHeight = zoom;
-      updateBuildingMarkers();
-    }
-
+    function renderMapMode() { mapView?.renderMapMode(); }
+    function renderCityScene() { mapView?.render(); }
     function isRoadTile(x, y) {
+      if (typeof mapView !== "undefined" && mapView) return mapView.isRoadTile(x, y);
       if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || y >= H || x >= W) return false;
       if (x === RX[y]) return false;
       return [2, 5, 8, 10].includes(y) || [2, 6, 10, 13].includes(x);
     }
-
-    function addRoadNetwork(landMats, road, lane) {
-      for (let y = 0; y < H; y++) {
-        for (let x = 0; x < W; x++) {
-          if (x === RX[y]) continue;
-          const centerX = gridXToWorld(x), centerZ = gridYToWorld(y);
-          const landMaterial = landMats[(x * 3 + y * 5) % landMats.length];
-          if (isRoadTile(x, y) && [2, 5, 8, 10].includes(y)) {
-            addScenePrimitive(terrainRoot, `Road horizontal ${x}-${y}`, "box",
-              [centerX, .085, centerZ], [CELL * .92, .025, CELL * .2], road);
-            addScenePrimitive(terrainRoot, `Lane horizontal ${x}-${y}`, "box",
-              [centerX, .102, centerZ], [CELL * .48, .012, .025], lane);
-          }
-          if (isRoadTile(x, y) && [2, 6, 10, 13].includes(x)) {
-            addScenePrimitive(terrainRoot, `Road vertical ${x}-${y}`, "box",
-              [centerX, .087, centerZ], [CELL * .2, .027, CELL * .92], road);
-            addScenePrimitive(terrainRoot, `Lane vertical ${x}-${y}`, "box",
-              [centerX, .104, centerZ], [.025, .012, CELL * .48], lane);
-          }
-          if (!isRoadTile(x, y) && (x * 7 + y * 11) % 9 === 0) {
-            addScenePrimitive(terrainRoot, `Landscape patch ${x}-${y}`, "box",
-              [centerX, .09, centerZ], [CELL * .34, .018, CELL * .34], landMaterial);
-          }
-        }
-      }
-    }
-
-    function addLandscapeTrees(leaf, trunk) {
-      const treeTiles = [];
-      for (let y = 0; y < H; y++) {
-        for (let x = 0; x < W; x++) {
-          if (x === RX[y] || (x * 5 + y * 3) % 8 !== 0) continue;
-          treeTiles.push([x, y]);
-        }
-      }
-      treeTiles.slice(0, 20).forEach(([x, y], index) => {
-        const group = new pc.Entity(`Landscape grove ${x}-${y}`);
-        terrainRoot.addChild(group);
-        group.setPosition(gridXToWorld(x), .1, gridYToWorld(y));
-        const scale = index % 3 === 0 ? 1.15 : .85;
-        addScenePrimitive(group, "Tree trunk", "cylinder", [0, .28 * scale, 0],
-          [.06 * scale, .42 * scale, .06 * scale], trunk);
-        addScenePrimitive(group, "Tree crown", "sphere", [0, .66 * scale, 0],
-          [.32 * scale, .4 * scale, .32 * scale], leaf);
-        if (index % 4 === 0) {
-          addScenePrimitive(group, "Tree crown second", "sphere",
-            [.2 * scale, .52 * scale, .12 * scale],
-            [.22 * scale, .28 * scale, .22 * scale], leaf);
-        }
-      });
-    }
-
-    function initializePlayCanvasScene() {
-      renderMapMode();
-      app = new pc.Application(canvas, { graphicsDeviceOptions: { antialias: true, alpha: false } });
-      app.graphicsDevice.maxPixelRatio = Math.min(window.devicePixelRatio || 1, 1.7);
-      app.setCanvasResolution(pc.RESOLUTION_AUTO);
-      app.scene.ambientLight = new pc.Color(.48, .55, .64);
-      app.scene.exposure = 1.1;
-      app.scene.toneMapping = pc.TONEMAP_ACES;
-
-      cameraEntity = new pc.Entity("City camera");
-      cameraEntity.addComponent("camera", {
-        projection: pc.PROJECTION_ORTHOGRAPHIC,
-        orthoHeight: zoom,
-        nearClip: .1,
-        farClip: 100,
-        clearColor: new pc.Color(.72, .83, .88)
-      });
-      app.root.addChild(cameraEntity);
-      updateCameraPose();
-
-      const sun = new pc.Entity("Sunlight");
-      sun.addComponent("light", { type: "directional", color: new pc.Color(1, .91, .78), intensity: 1.65 });
-      sun.setEulerAngles(42, 28, 0);
-      app.root.addChild(sun);
-      const fill = new pc.Entity("Fill light");
-      fill.addComponent("light", { type: "directional", color: new pc.Color(.55, .72, 1), intensity: .48 });
-      fill.setEulerAngles(150, -120, 0);
-      app.root.addChild(fill);
-
-      terrainRoot = new pc.Entity("Terrain");
-      effectsRoot = new pc.Entity("Influence zones");
-      buildingsRoot = new pc.Entity("City buildings");
-      hoverRoot = new pc.Entity("Tile hover");
-      app.root.addChild(terrainRoot); app.root.addChild(effectsRoot); app.root.addChild(buildingsRoot); app.root.addChild(hoverRoot);
-
-      const base = createMaterial("base", "#1f3a45");
-      addScenePrimitive(terrainRoot, "Terrain base", "box", [0, -.22, 0], [W * CELL + .5, .32, H * CELL + .5], base);
-      const landColors = ["#79a96d", "#8ab978", "#72a765", "#95c47d"];
-      const landMats = landColors.map((c, i) => createMaterial("land" + i, c));
-      const water = createMaterial("water", "#08a9df", { gloss: 92, metalness: .12, emissive: "#075985" });
-      const bank = createMaterial("bank", "#d9c17b", { gloss: 55 });
-      const road = createMaterial("road", "#394957", { gloss: 48 });
-      const lane = createMaterial("lane", "#f5e7a5", { gloss: 30 });
-      const trunk = createMaterial("landscape-trunk", "#76543a");
-      const leaf = createMaterial("landscape-leaf", "#32834b", { gloss: 42 });
-      for (let y = 0; y < H; y++) {
-        for (let x = 0; x < W; x++) {
-          const river = x === RX[y];
-          const tileMat = river ? water : landMats[(x * 3 + y * 5) % landMats.length];
-          addScenePrimitive(terrainRoot, `Tile ${x}-${y}`, "box", [gridXToWorld(x), -.015, gridYToWorld(y)], [CELL * .965, .16, CELL * .965], tileMat);
-          if (river) {
-            addScenePrimitive(terrainRoot, `River bank ${x}-${y}`, "box", [gridXToWorld(x), .006, gridYToWorld(y)], [CELL * .99, .018, CELL * .99], bank);
-            addScenePrimitive(terrainRoot, `River water ${x}-${y}`, "box", [gridXToWorld(x), .03, gridYToWorld(y)], [CELL * .86, .026, CELL * .86], water);
-          }
-        }
-      }
-      addRoadNetwork(landMats, road, lane);
-      addLandscapeTrees(leaf, trunk);
-      hoverTile = addScenePrimitive(hoverRoot, "Hover tile", "box", [0, .105, 0], [CELL * .88, .025, CELL * .88], createMaterial("hover", "#7dd3fc", { opacity: .38, emissive: "#0c4a6e" }));
-      hoverTile.enabled = false;
-      window.addEventListener("resize", () => {
-        app.resizeCanvas();
-        updateBuildingMarkers();
-      });
-      app.start();
-      renderCityScene();
-      // Keep native pointer events for pointer capture and unmodified map coordinates.
-      canvas.addEventListener("pointerdown", handleMapPointerDown);
-      canvas.addEventListener("pointermove", handleMapPointerMove);
-      canvas.addEventListener("pointerup", handleMapPointerUp);
-      canvas.addEventListener("pointercancel", event => {
-        if (dragState?.pointerId === event.pointerId) dragState = null;
-      });
-      canvas.addEventListener("pointerleave", () => { if (!dragState) updateHoveredGridCell(null); });
-      canvas.addEventListener("wheel", event => {
-        event.preventDefault(); zoom = Math.max(6.4, Math.min(21, zoom + Math.sign(event.deltaY) * .75)); updateCameraPose(); scheduleProgressSave(500);
-      }, { passive: false });
-      $("#camera-reset").on("click", () => { yaw = 0; pitch = DEFAULT_MAP_PITCH; zoom = defaultMapZoom(); cameraTargetX = cameraTargetZ = 0; updateCameraPose(); scheduleProgressSave(); });
-      $("#map-mode").on("click", () => { mapMode = mapMode === "pan" ? "rotate" : "pan"; renderMapMode(); scheduleProgressSave(); });
-      $("#zoom-in").on("click", () => { zoom = Math.max(6.4, zoom - .8); updateCameraPose(); scheduleProgressSave(); });
-      $("#zoom-out").on("click", () => { zoom = Math.min(21, zoom + .8); updateCameraPose(); scheduleProgressSave(); });
-    }
-
-    function mapPoint(clientX, clientY) {
-      if (!cameraEntity?.camera) return null;
-      const rect = canvas.getBoundingClientRect();
-      const px = clientX - rect.left;
-      const py = clientY - rect.top;
-      const near = cameraEntity.camera.screenToWorld(px, py, cameraEntity.camera.nearClip);
-      const far = cameraEntity.camera.screenToWorld(px, py, cameraEntity.camera.farClip);
-      const dy = far.y - near.y;
-      if (Math.abs(dy) < .0001) return null;
-      const t = (.11 - near.y) / dy;
-      if (t < 0) return null;
-      return { x: near.x + (far.x - near.x) * t, z: near.z + (far.z - near.z) * t };
-    }
-
+    // Kept as a small adapter for grid tests; production pointer picking lives in CityMapView.
     function pickGridCellFromPointer(event) {
+      if (mapView) return mapView.pickGridCellFromPointer(event);
       const hit = mapPoint(event.clientX, event.clientY);
       if (!hit) return null;
-      const hitX = hit.x, hitZ = hit.z;
-      const x = Math.floor(hitX / CELL + W / 2);
-      const y = Math.floor(hitZ / CELL + H / 2);
+      const x = Math.floor(hit.x / CELL + W / 2), y = Math.floor(hit.z / CELL + H / 2);
       return x >= 0 && x < W && y >= 0 && y < H ? [x, y] : null;
     }
 
-    function handleMapPointerDown(event) {
-      if (event.button !== undefined && event.button !== 0) return;
-      if (dragState || !event.isPrimary) {
-        if (dragState) dragState.moved = true;
-        return;
-      }
-      dragState = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, moved: false, tile: pickGridCellFromPointer(event) };
-      canvas.setPointerCapture?.(event.pointerId);
-    }
-    function handleMapPointerMove(event) {
-      if (dragState && event.pointerId === dragState.pointerId && event.buttons) {
-        const dx = event.clientX - dragState.lastX, dy = event.clientY - dragState.lastY;
-        if (Math.hypot(event.clientX - dragState.x, event.clientY - dragState.y) > (event.pointerType === "touch" ? 10 : 4)) dragState.moved = true;
-        if (dragState.moved) {
-          if (mapMode === "pan") {
-            const previous = mapPoint(dragState.lastX, dragState.lastY);
-            const current = mapPoint(event.clientX, event.clientY);
-            if (previous && current) {
-              cameraTargetX = Math.max(-W * CELL / 2, Math.min(W * CELL / 2, cameraTargetX + previous.x - current.x));
-              cameraTargetZ = Math.max(-H * CELL / 2, Math.min(H * CELL / 2, cameraTargetZ + previous.z - current.z));
-            }
-          } else {
-            yaw -= dx * .008;
-            pitch = Math.max(MIN_MAP_PITCH, Math.min(1.34, pitch + dy * .006));
-          }
-          updateCameraPose();
-        }
-        dragState.lastX = event.clientX; dragState.lastY = event.clientY;
-      } else {
-        const marker = buildingMarkers.find(item =>
-          Number.isFinite(item.screenX) && Number.isFinite(item.screenY) &&
-          Math.abs(event.clientX - item.screenX) <= 22 &&
-          Math.abs(event.clientY - item.screenY) <= 22
-        );
-        const tile = marker ? [marker.x, marker.y] : pickGridCellFromPointer(event);
-        if (!isSameGridCell(tile, hovered)) updateHoveredGridCell(tile);
-      }
-    }
-    function handleMapPointerUp(event) {
-      if (!dragState || event.pointerId !== dragState.pointerId) return;
-      const state = dragState; dragState = null;
-      if (state.moved) scheduleProgressSave();
-      if (!state.moved && !run) {
-        const tile = pickGridCellFromPointer(event) || state.tile;
-        if (tile) handleTilePlacement(tile[0], tile[1]);
-      }
-    }
-    function isSameGridCell(a, b) { return (!a && !b) || (!!a && !!b && a[0] === b[0] && a[1] === b[1]); }
-    function updateHoveredGridCell(tile) {
-      hovered = tile;
-      if (!hoverTile) return;
-      hoverTile.enabled = !!tile && !run;
-      if (tile) hoverTile.setPosition(gridXToWorld(tile[0]), .105, gridYToWorld(tile[1]));
-      const hoveredKey = tile ? `${tile[0]},${tile[1]}` : "";
-      buildingMarkers.forEach(marker =>
-        marker.element.classList.toggle("is-hovered", marker.key === hoveredKey)
-      );
-    }
-
-    function addBuildingInfluenceZone(x, y, type) {
-      const color = type === "factory" ? "#f97316" : "#22c55e";
-      const mat = createMaterial(`zone-${type}`, color, {
-        opacity: .28,
-        emissive: type === "factory" ? "#9a3412" : "#166534"
-      });
-      const left = Math.max(-W * CELL / 2, gridXToWorld(x) - 2.5 * CELL), right = Math.min(W * CELL / 2, gridXToWorld(x) + 2.5 * CELL);
-      const top = Math.max(-H * CELL / 2, gridYToWorld(y) - 2.5 * CELL), bottom = Math.min(H * CELL / 2, gridYToWorld(y) + 2.5 * CELL);
-      addScenePrimitive(effectsRoot, `${type} influence`, "box", [(left + right) / 2, .1, (top + bottom) / 2], [right - left, .025, bottom - top], mat);
-    }
-
-    function createBuildingModel(x, y, type) {
-      const group = new pc.Entity(`${type} ${x}-${y}`);
-      buildingsRoot.addChild(group);
-      group.setPosition(gridXToWorld(x), .09, gridYToWorld(y));
-      const stone = createMaterial("stone", "#e6e8e4"), dark = createMaterial("dark", "#334155"), roof = createMaterial("roof", "#b4533c"), wood = createMaterial("wood", "#9a6b43"), glass = createMaterial("glass", "#8dd3e8", { metalness: .18, gloss: 85 }), leaf = createMaterial("leaf", "#2f855a"), trunk = createMaterial("trunk", "#76543a"), white = createMaterial("white", "#f8fafc"), red = createMaterial("red", "#dc5151"), gold = createMaterial("gold", "#e7b94f"), blue = createMaterial("blue", "#3478b9");
-      if (type === "home") {
-        addScenePrimitive(group, "House body", "box", [0, .36, 0], [.68, .65, .62], stone);
-        addScenePrimitive(group, "Roof", "cone", [0, .83, 0], [.92, .5, .86], roof, [0, 45, 0]);
-        addScenePrimitive(group, "Front door", "box", [.12, .23, .316], [.15, .36, .035], wood);
-        addScenePrimitive(group, "Window A", "box", [-.2, .49, .322], [.16, .16, .035], glass);
-        addScenePrimitive(group, "Window LESSONS", "box", [.37, .49, .322], [.12, .16, .035], glass);
-      } else if (type === "factory") {
-        addBuildingInfluenceZone(x, y, type);
-        addScenePrimitive(group, "Factory hall", "box", [0, .43, 0], [.9, .78, .82], stone);
-        addScenePrimitive(group, "Factory roof", "box", [0, .86, 0], [.98, .12, .9], dark);
-        addScenePrimitive(group, "Chimney", "cylinder", [.28, 1.22, -.2], [.19, .78, .19], roof);
-        addScenePrimitive(group, "Chimney cap", "cylinder", [.28, 1.63, -.2], [.24, .1, .24], dark);
-        for (let i = 0; i < 3; i++) addScenePrimitive(group, `Factory window ${i}`, "box", [-.28 + i * .27, .48, .416], [.13, .16, .025], glass);
-      } else if (type === "market") {
-        addBuildingInfluenceZone(x, y, type);
-        addScenePrimitive(group, "Market base", "box", [0, .32, 0], [.86, .58, .76], gold);
-        addScenePrimitive(group, "Market canopy", "box", [0, .7, 0], [1, .16, .9], roof);
-        for (let i = -2; i <= 2; i++) addScenePrimitive(group, `Canopy stripe ${i}`, "box", [i * .17, .71, .02], [.055, .17, .92], i % 2 ? white : red);
-        addScenePrimitive(group, "Counter", "box", [0, .19, .4], [.78, .2, .12], wood);
-      } else if (type === "bridge") {
-        addScenePrimitive(group, "Bridge deck", "box", [0, .14, 0], [1.38, .15, .55], wood);
-        for (let i = -2; i <= 2; i++) addScenePrimitive(group, `Bridge plank ${i}`, "box", [i * .25, .225, 0], [.035, .025, .57], gold);
-        for (const z of [-.25, .25]) {
-          addScenePrimitive(group, "Bridge rail", "box", [0, .37, z], [1.36, .07, .055], dark);
-          for (let i = -2; i <= 2; i++) addScenePrimitive(group, "Bridge post", "box", [i * .31, .29, z], [.055, .26, .07], wood);
-        }
-      } else if (type === "park") {
-        addBuildingInfluenceZone(x, y, type);
-        addScenePrimitive(group, "Park lawn", "box", [0, .035, 0], [.98, .055, .98], createMaterial("park-grass", "#54a66f"));
-        for (const [tx, tz] of [[-.25, -.18], [.25, .16], [-.12, .3]]) {
-          addScenePrimitive(group, "Tree trunk", "cylinder", [tx, .31, tz], [.09, .55, .09], trunk);
-          addScenePrimitive(group, "Tree crown", "sphere", [tx, .7, tz], [.48, .54, .48], leaf);
-        }
-        addScenePrimitive(group, "Park path", "box", [.27, .075, -.2], [.16, .035, .8], createMaterial("path", "#d7c9a6"), [0, 0, 22]);
-      } else if (type === "clinic") {
-        addScenePrimitive(group, "Clinic building", "box", [0, .4, 0], [.9, .72, .8], white);
-        addScenePrimitive(group, "Clinic roof", "box", [0, .79, 0], [.98, .12, .88], blue);
-        addScenePrimitive(group, "Clinic cross vertical", "box", [0, .53, .412], [.13, .43, .035], red);
-        addScenePrimitive(group, "Clinic cross horizontal", "box", [0, .56, .414], [.36, .12, .04], red);
-        addScenePrimitive(group, "Clinic window", "box", [.28, .35, .414], [.2, .18, .03], glass);
-      } else if (type === "hall") {
-        addScenePrimitive(group, "Hall base", "box", [0, .37, 0], [.95, .68, .82], stone);
-        addScenePrimitive(group, "Hall roof", "box", [0, .75, 0], [1.02, .13, .9], roof);
-        addScenePrimitive(group, "Hall dome", "sphere", [0, .91, -.04], [.44, .36, .44], gold);
-        addScenePrimitive(group, "Hall entry", "box", [0, .25, .42], [.25, .45, .045], wood);
-        addScenePrimitive(group, "Hall window left", "box", [-.29, .48, .42], [.15, .2, .035], glass);
-        addScenePrimitive(group, "Hall window right", "box", [.29, .48, .42], [.15, .2, .035], glass);
-      } else if (type === "school") {
-        addScenePrimitive(group, "School body", "box", [0, .4, 0], [.98, .76, .82], gold);
-        addScenePrimitive(group, "School roof", "box", [0, .82, 0], [1.08, .15, .92], blue);
-        addScenePrimitive(group, "School entrance", "box", [0, .24, .42], [.22, .43, .04], wood);
-        for (let i = -1; i <= 1; i++) addScenePrimitive(group, "School window", "box", [i * .28, .52, .42], [.16, .17, .035], glass);
-        addScenePrimitive(group, "Flag pole", "cylinder", [.39, 1.1, -.12], [.045, .72, .045], dark);
-        addScenePrimitive(group, "School flag", "box", [.52, 1.36, -.12], [.26, .16, .035], red);
-      } else {
-        const colors = {
-          housing: "#b4533c", local_business: "#d49a24", industry_logistics: "#64748b",
-          transport_networks: "#2563eb", public_transit: "#0891b2", green_space: "#2f855a",
-          healthcare: "#dc5151", education: "#3478b9", community_services: "#0d9488",
-          culture_recreation: "#8b5cf6", water_supply: "#0284c7", sanitation_waste: "#65a30d",
-          energy_utilities: "#ca8a04", emergency_response: "#ea580c", public_safety: "#dc2626",
-          food_systems: "#65a30d", flood_protection: "#0e7490", climate_adaptation: "#059669",
-          digital_connectivity: "#4f46e5", civic_governance: "#475569"
-        };
-        const color = colors[BUILDING_DEFINITIONS[type].category] || "#64748b";
-        const accent = createMaterial(`catalog-${BUILDING_DEFINITIONS[type].category}`, color);
-        addScenePrimitive(group, "Building body", "box", [0, .4, 0], [.86, .75, .8], stone);
-        addScenePrimitive(group, "Building roof", "box", [0, .81, 0], [.96, .12, .9], accent);
-        addScenePrimitive(group, "Building entrance", "box", [0, .22, .41], [.2, .4, .035], wood);
-        for (const x of [-.25, .25]) addScenePrimitive(group, "Building window", "box", [x, .5, .41], [.16, .18, .035], glass);
-      }
-    }
-
-    function updateBuildingMarkers() {
-      if (!cameraEntity?.camera || !buildingMarkersRoot || !buildingMarkers.length) return;
-      const canvasRect = canvas.getBoundingClientRect();
-      const stageRect = buildingMarkersRoot.getBoundingClientRect();
-      buildingMarkers.forEach(marker => {
-        const screen = cameraEntity.camera.worldToScreen(new pc.Vec3(
-          gridXToWorld(marker.x),
-          1.8,
-          gridYToWorld(marker.y)
-        ));
-        const left = screen.x + canvasRect.left - stageRect.left;
-        const top = screen.y + canvasRect.top - stageRect.top;
-        const visible = Number.isFinite(left) && Number.isFinite(top) &&
-          left >= -36 && left <= stageRect.width + 36 &&
-          top >= -36 && top <= stageRect.height + 36;
-        marker.element.hidden = !visible;
-        if (visible) {
-          marker.screenX = canvasRect.left + screen.x;
-          marker.screenY = canvasRect.top + screen.y;
-          marker.element.style.left = `${left}px`;
-          marker.element.style.top = `${top}px`;
-        } else {
-          marker.screenX = marker.screenY = Number.NaN;
-        }
-      });
-    }
-
-    function renderCityScene() {
-      if (!app || !buildingsRoot) return;
-      clearEntityChildren(effectsRoot); clearEntityChildren(buildingsRoot);
-      buildingMarkersRoot?.replaceChildren();
-      buildingMarkers = [];
-      for (const key of Object.keys(map)) {
-        const [x, y] = key.split(",").map(Number), type = map[key];
-        createBuildingModel(x, y, type);
-        const definition = BUILDING_DEFINITIONS[type];
-        if (definition && buildingMarkersRoot) {
-          const marker = document.createElement("span");
-          marker.className = "city-building-marker";
-          marker.title = definition.name;
-          marker.setAttribute("aria-hidden", "true");
-          marker.dataset.tile = key;
-          const icon = document.createElement("span");
-          icon.className = "city-building-marker-icon";
-          icon.textContent = definition.icon;
-          const label = document.createElement("span");
-          label.className = "city-building-marker-label";
-          label.textContent = definition.name;
-          marker.append(icon, label);
-          buildingMarkersRoot.append(marker);
-          buildingMarkers.push({ key, x, y, element: marker });
-        }
-      }
-      if (hovered) updateHoveredGridCell(hovered);
-      updateBuildingMarkers();
-    }
-
+    mapView = new CityMapView({
+      canvas,
+      buildingMarkersRoot,
+      query: $,
+      translate,
+      isLocaleReady: currentLocale,
+      getSelectedBuilding: () => sel,
+      getMap: () => map,
+      getBuildingDefinitions: () => BUILDING_DEFINITIONS,
+      getRunState: () => run,
+      onTileSelected: (x, y) => handleTilePlacement(x, y),
+      onScheduleSave: delay => scheduleProgressSave(delay)
+    });
     // ── Analytics event envelope ─────────────────────────────────────────────
     function trackEvent(eventName, properties = {}) {
       const event = analytics.track(eventName, properties);
@@ -890,7 +486,7 @@
         quizResult: quizResult ? { lessonId: LESSONS[quizResult.bookId].id,
           score: quizResult.score, unlockedBuildings: quizResult.unlockedBuildings } : null,
         lessonLevel, lessonPage, buildingCategory, lastRunId,
-        camera: { zoom, yaw, pitch, targetX: cameraTargetX, targetZ: cameraTargetZ, mode: mapMode },
+        camera: mapView?.getCameraState() ?? null,
         previousSimulationScore, cityChangesSinceRun, simulationAttemptCount
       };
     }
@@ -1017,14 +613,7 @@
       notes.forEach(note => { visitedBooks.add(indexOf(note.lessonId)); });
       Object.keys(done).forEach(key => visitedBooks.add(Number(key)));
       lessonLevel = state.lessonLevel; lessonPage = state.lessonPage; buildingCategory = state.buildingCategory;
-      if (state.camera) {
-        ({ zoom, yaw, pitch, targetX: cameraTargetX, targetZ: cameraTargetZ, mode: mapMode } = state.camera);
-        pitch = Math.max(MIN_MAP_PITCH, Math.min(1.34, pitch));
-      } else {
-        zoom = defaultMapZoom(); yaw = 0; pitch = DEFAULT_MAP_PITCH; cameraTargetX = cameraTargetZ = 0;
-        mapMode = matchMedia("(max-width: 767px)").matches ? "pan" : "rotate";
-      }
-      updateCameraPose();
+      mapView?.setCameraState(state.camera);
       renderMapMode();
       lastRunId = state.lastRunId; previousSimulationScore = state.previousSimulationScore;
       cityChangesSinceRun = state.cityChangesSinceRun; simulationAttemptCount = state.simulationAttemptCount;
@@ -2899,7 +2488,7 @@
         }
 
         try {
-          initializePlayCanvasScene();
+          mapView.initialize();
         } catch (error) {
           console.error("PlayCanvas could not initialize:", error);
           $("#msg").text(translate("rendererFailed"));
