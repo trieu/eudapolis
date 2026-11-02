@@ -276,9 +276,13 @@
     const currentLocale = () => localeService.content;
     const currentLanguage = () => localeService.languageCode;
     const cityMapDisplayName = cityMap => {
+      if (!cityMap) return translate("mapDefault");
       const localizedName = cityMap?.metadata?.names?.[currentLanguage()];
       return typeof localizedName === "string" && localizedName.trim() ? localizedName : cityMap?.name;
     };
+    function renderCityMapCaption() {
+      $("#city-map-caption").text(cityMapDisplayName(selectedMap));
+    }
 
     function configureGrid(grid) {
       if (!grid || !Number.isInteger(grid.width) || grid.width < 1 ||
@@ -315,6 +319,7 @@
 
     async function loadLanguage(languageCode) {
       const content = await localeService.load(languageCode);
+      renderCityMapCaption();
       if (selectedMap) $("#city-map-name").text(cityMapDisplayName(selectedMap));
       configureBuildingCategories(content.buildingCategories);
       BUILDING_DEFINITIONS = content.buildings;

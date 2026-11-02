@@ -6,6 +6,7 @@ const vm = require("node:vm");
 
 const source = readFileSync(path.join(__dirname, "../public/app.js"), "utf8");
 const selector = source.slice(source.indexOf("    function cityMapPreview("), source.indexOf("    async function historyJSON("));
+const caption = source.slice(source.indexOf("    const cityMapDisplayName ="), source.indexOf("\n\n    function configureGrid"));
 
 function harness() {
   const messages = [];
@@ -45,6 +46,25 @@ test("map preview distinguishes each protected terrain type", () => {
   context.cityMapPreview({ getContext: () => painter }, { width: 7, height: 1, cell_size: 1, river: [6],
     natural_areas: types.map((type, x) => ({ x, y: 0, type })) });
   assert.equal(new Set(drawn.map(item => item[2])).size, 7);
+});
+
+test("map caption uses the active locale and translated default name", () => {
+  const values = {};
+  const context = {
+    currentLanguage: () => "vi",
+    selectedMap: { name: "Emerald Canopy", metadata: { names: { vi: "Tán Ngọc Lục Bảo" } } },
+    translate: key => key === "mapDefault" ? "Bản đồ mặc định" : key,
+    $: selector => ({ text(value) { values[selector] = value; return this; } }),
+  };
+  vm.createContext(context);
+  vm.runInContext(`${caption}\nthis.renderCityMapCaption = renderCityMapCaption;`, context);
+
+  context.renderCityMapCaption();
+  assert.equal(values["#city-map-caption"], "Tán Ngọc Lục Bảo");
+
+  context.selectedMap = null;
+  context.renderCityMapCaption();
+  assert.equal(values["#city-map-caption"], "Bản đồ mặc định");
 });
 
 test("switching maps saves first and preserves other URL parameters", async () => {
