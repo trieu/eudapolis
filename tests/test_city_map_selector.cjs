@@ -36,6 +36,16 @@ test("map preview renders the configured river and rejects invalid geometry", ()
   assert.throws(() => context.cityMapPreview(canvas, { width: 3, height: 2, cell_size: 1, river: [3, 0] }), /Invalid map/);
 });
 
+test("map preview distinguishes each protected terrain type", () => {
+  const { context } = harness();
+  const drawn = [];
+  const painter = { fillStyle: "", fillRect(x, y) { drawn.push([x, y, this.fillStyle]); } };
+  const types = ["forest", "mountain", "water", "wetland", "desert", "grassland"];
+  context.cityMapPreview({ getContext: () => painter }, { width: 7, height: 1, cell_size: 1, river: [6],
+    natural_areas: types.map((type, x) => ({ x, y: 0, type })) });
+  assert.equal(new Set(drawn.map(item => item[2])).size, 7);
+});
+
 test("switching maps saves first and preserves other URL parameters", async () => {
   const { context } = harness();
   let saved = false;

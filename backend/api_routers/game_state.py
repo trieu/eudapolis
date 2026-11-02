@@ -13,7 +13,7 @@ from backend.models.city_map_progress import CityMapProgress
 from backend.models.lesson import Lesson
 from backend.models.simulation_run import SimulationRun
 from backend.models.user_profile import UserProfile
-from backend.services.city_maps import selected_city_map
+from backend.services.city_maps import selected_city_map, valid_placement_terrain
 from backend.services.lesson_progression import category_scores
 
 
@@ -63,6 +63,7 @@ def save_game_state(body: GameStateUpdate, request: Request, response: Response,
     width = grid.width if grid else None
     height = grid.height if grid else len(RIVER)
     river = grid.river if grid else RIVER
+    protected = {(area.x, area.y) for area in grid.natural_areas} if grid else set()
     if grid and (len(data["placements"]) > grid.width * grid.height
                  or (data["camera"] and (
                      abs(data["camera"]["targetX"]) > grid.width * grid.cell_size / 2
@@ -111,7 +112,7 @@ def save_game_state(body: GameStateUpdate, request: Request, response: Response,
         point = (item["x"], item["y"])
         if (point in occupied or item["type"] not in buildings
                 or item["y"] >= height or (width is not None and item["x"] >= width)
-                or ((item["x"] == river[item["y"]]) != (item["type"] == "bridge"))):
+                or not valid_placement_terrain(item["x"], item["y"], item["type"], river, protected)):
             raise HTTPException(422, "Invalid building placement in game state")
         if not building_unlocked(item["type"]):
             raise HTTPException(422, "Game state contains a locked building")

@@ -19,7 +19,7 @@ from backend.models.economics_data import EconomicsData
 from backend.models.lesson import Lesson
 from backend.models.simulation_rule import SimulationRule
 from backend.models.weather_data import WeatherData
-from backend.services.city_maps import CityMapGrid
+from backend.services.city_maps import CityMapGrid, valid_placement_terrain
 from backend.services.lesson_progression import category_scores
 from backend.services.simulation_inputs import SimulationInputs
 from backend.utils.logging_utils import get_logger
@@ -340,6 +340,7 @@ class CitySimulation:
         self.city = city
         self.river = grid.river if grid else RIVER
         width, height = (grid.width, grid.height) if grid else (GRID_WIDTH, GRID_HEIGHT)
+        protected = {(area.x, area.y) for area in grid.natural_areas} if grid else set()
         if len(city.placements) > width * height:
             raise HTTPException(422, "Too many placements for this map")
         occupied = set()
@@ -347,7 +348,7 @@ class CitySimulation:
             if item.type not in self.buildings:
                 raise HTTPException(422, f"Unknown building: {item.type}")
             if (item.x >= width or item.y >= height or (item.x, item.y) in occupied
-                    or ((item.x == self.river[item.y]) != (item.type == "bridge"))):
+                    or not valid_placement_terrain(item.x, item.y, item.type, self.river, protected)):
                 raise HTTPException(422, "Duplicate placement or invalid terrain")
             occupied.add((item.x, item.y))
         if any(key not in self.lessons or score < 0 or score > 6 for key, score in city.mastery.items()):

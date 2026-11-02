@@ -19,9 +19,12 @@ export class CityMapView {
     this.getSelectedBuilding = getSelectedBuilding; this.getMap = getMap;
     this.getBuildingDefinitions = getBuildingDefinitions; this.getRunState = getRunState;
     this.onTileSelected = onTileSelected; this.onScheduleSave = onScheduleSave || (() => {});
-    this.W = 0; this.H = 0; this.CELL = 1; this.RX = [];
+    this.W = 0; this.H = 0; this.CELL = 1; this.RX = []; this.naturalAreas = new Map();
     this.MIN_MAP_PITCH = .55; this.DEFAULT_MAP_PITCH = .82; this.DEFAULT_MAP_YAW = -.55;
-    this.defaultMapZoom = () => matchMedia("(max-width: 767px)").matches ? 11.5 : 8.8;
+    this.defaultMapZoom = () => {
+      const base = matchMedia("(max-width: 767px)").matches ? 11.5 : 8.8;
+      return Math.min(21, base * Math.max(1, this.W / 15, this.H / 12));
+    };
     this.zoom = this.defaultMapZoom(); this.yaw = this.DEFAULT_MAP_YAW; this.pitch = this.DEFAULT_MAP_PITCH;
     this.dragState = null; this.hovered = null; this.cameraTargetX = 0; this.cameraTargetZ = 0;
     this.mapMode = matchMedia("(max-width: 767px)").matches ? "pan" : "rotate"; this.mats = {};
@@ -36,7 +39,22 @@ export class CityMapView {
         grid.river.some(x => !Number.isInteger(x) || x < 0 || x >= grid.width)) {
       throw new Error("Invalid grid configuration.");
     }
+    const naturalAreas = new Map();
+    if (grid.natural_areas !== undefined && !Array.isArray(grid.natural_areas)) {
+      throw new Error("Invalid natural areas.");
+    }
+    for (const area of grid.natural_areas || []) {
+      const key = `${area?.x},${area?.y}`;
+      if (!area || !Number.isInteger(area.x) || !Number.isInteger(area.y) ||
+          area.x < 0 || area.x >= grid.width || area.y < 0 || area.y >= grid.height ||
+          !["forest", "mountain", "water", "wetland", "desert", "grassland"].includes(area.type) ||
+          area.x === grid.river[area.y] || naturalAreas.has(key)) {
+        throw new Error("Invalid natural areas.");
+      }
+      naturalAreas.set(key, area.type);
+    }
     this.W = grid.width; this.H = grid.height; this.CELL = grid.cell_size; this.RX = grid.river.slice();
+    this.naturalAreas = naturalAreas;
   }
 
   setConfiguration(grid) { this.setGrid(grid); }
@@ -128,14 +146,14 @@ export class CityMapView {
 
   isRoadTile(x, y) {
       if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || y >= this.H || x >= this.W) return false;
-      if (x === this.RX[y]) return false;
+      if (x === this.RX[y] || this.naturalAreas.has(`${x},${y}`)) return false;
       return [2, 5, 8, 10].includes(y) || [2, 6, 10, 13].includes(x);
     }
 
   addRoadNetwork(landMats, road, lane) {
       for (let y = 0; y < this.H; y++) {
         for (let x = 0; x < this.W; x++) {
-          if (x === this.RX[y]) continue;
+          if (x === this.RX[y] || this.naturalAreas.has(`${x},${y}`)) continue;
           const centerX = this.gridXToWorld(x), centerZ = this.gridYToWorld(y);
           const landMaterial = landMats[(x * 3 + y * 5) % landMats.length];
           if (this.isRoadTile(x, y) && [2, 5, 8, 10].includes(y)) {
@@ -162,7 +180,7 @@ export class CityMapView {
       const treeTiles = [];
       for (let y = 0; y < this.H; y++) {
         for (let x = 0; x < this.W; x++) {
-          if (x === this.RX[y] || this.isRoadTile(x, y) || (x * 5 + y * 3) % 8 !== 0) continue;
+          if (x === this.RX[y] || this.naturalAreas.has(`${x},${y}`) || this.isRoadTile(x, y) || (x * 5 + y * 3) % 8 !== 0) continue;
           treeTiles.push([x, y]);
         }
       }
@@ -182,6 +200,46 @@ export class CityMapView {
             [.22 * scale, .28 * scale, .22 * scale], leaf);
         }
       });
+    }
+
+  /** Add decorative features for one protected natural cell. */
+  addNaturalArea(x, y, type) {
+      const group = new pc.Entity(`Protected ${type} ${x}-${y}`);
+      this.terrainRoot.addChild(group);
+      group.setPosition(this.gridXToWorld(x), .075, this.gridYToWorld(y));
+      const add = (name, shape, position, size, material, rotation) =>
+        this.addScenePrimitive(group, name, shape, position, size, material, rotation);
+      const trunk = this.createMaterial("natural-trunk", "#76543a");
+      const foliage = this.createMaterial("natural-foliage", "#286a40");
+      if (type === "forest") {
+        for (const [tx, tz, height] of [[-.25, -.2, .62], [.22, -.15, .76], [0, .24, .68]]) {
+          add("Forest trunk", "cylinder", [tx, .2, tz], [.08, .4, .08], trunk);
+          add("Forest canopy", "cone", [tx, height / 2 + .27, tz], [.4, height, .4], foliage);
+        }
+      } else if (type === "mountain") {
+        const rock = this.createMaterial("natural-rock", "#788686");
+        const snow = this.createMaterial("natural-snow", "#f0f3ef");
+        add("Mountain", "cone", [0, .5, 0], [.98, 1, .95], rock);
+        add("Mountain peak", "cone", [0, .89, 0], [.22, .22, .22], snow);
+      } else if (type === "water") {
+        add("Lake surface", "box", [0, .02, 0], [this.CELL * .94, .025, this.CELL * .94],
+          this.createMaterial("natural-water", "#3b95b5", { gloss: 80 }));
+      } else if (type === "wetland") {
+        const reed = this.createMaterial("natural-reed", "#71834c");
+        add("Wetland water", "box", [0, .02, 0], [this.CELL * .75, .02, this.CELL * .7],
+          this.createMaterial("natural-wet-water", "#609f94"));
+        for (const [rx, rz] of [[-.3, -.25], [.28, .12], [-.15, .3]]) {
+          add("Wetland reeds", "cylinder", [rx, .18, rz], [.05, .32, .05], reed);
+        }
+      } else if (type === "desert") {
+        add("Sand dune", "sphere", [0, .12, 0], [.8, .25, .6],
+          this.createMaterial("natural-dune", "#d4aa6b"));
+      } else if (type === "grassland") {
+        const grass = this.createMaterial("natural-grass", "#6e9a47");
+        for (const [gx, gz] of [[-.25, -.2], [.22, .17], [-.1, .3]]) {
+          add("Meadow grass", "cone", [gx, .13, gz], [.18, .24, .18], grass);
+        }
+      }
     }
 
   /** Create the PlayCanvas scene and attach map interaction handlers. */
@@ -230,15 +288,23 @@ export class CityMapView {
       const lane = this.createMaterial("lane", "#f5e7a5", { gloss: 30 });
       const trunk = this.createMaterial("landscape-trunk", "#76543a");
       const leaf = this.createMaterial("landscape-leaf", "#32834b", { gloss: 42 });
+      const naturalColors = {
+        forest: "#6d9d65", mountain: "#a1aaa0", water: "#3b95b5",
+        wetland: "#80a88b", desert: "#e1c18b", grassland: "#a7bd78"
+      };
       for (let y = 0; y < this.H; y++) {
         for (let x = 0; x < this.W; x++) {
           const river = x === this.RX[y];
-          const tileMat = river ? water : landMats[(x * 3 + y * 5) % landMats.length];
+          const nature = this.naturalAreas.get(`${x},${y}`);
+          const tileMat = river ? water : nature
+            ? this.createMaterial(`natural-${nature}`, naturalColors[nature])
+            : landMats[(x * 3 + y * 5) % landMats.length];
           this.addScenePrimitive(this.terrainRoot, `Tile ${x}-${y}`, "box", [this.gridXToWorld(x), -.015, this.gridYToWorld(y)], [this.CELL * .985, .16, this.CELL * .985], tileMat);
           if (river) {
             this.addScenePrimitive(this.terrainRoot, `River bank ${x}-${y}`, "box", [this.gridXToWorld(x), .006, this.gridYToWorld(y)], [this.CELL * .99, .018, this.CELL * .99], bank);
             this.addScenePrimitive(this.terrainRoot, `River water ${x}-${y}`, "box", [this.gridXToWorld(x), .03, this.gridYToWorld(y)], [this.CELL * .86, .026, this.CELL * .86], water);
           }
+          if (nature) this.addNaturalArea(x, y, nature);
         }
       }
       this.addRoadNetwork(landMats, road, lane);
@@ -559,7 +625,8 @@ export class CityMapView {
           add("Water tank", "cylinder", [0, .92, 0], [.68, .4, .68], accent);
           add("Tank roof", "cone", [0, 1.2, 0], [.72, .22, .72], white);
         } else {
-          const tall = ["housing", "digital_connectivity"].includes(category) ||
+          const tall = (category === "housing" && !["townhouse", "shelter"].includes(type)) ||
+            category === "digital_connectivity" ||
             ["hospital", "university", "hotel", "office"].includes(type);
           const low = ["industry_logistics", "transport_networks", "public_transit",
             "water_supply", "sanitation_waste", "energy_utilities", "flood_protection"].includes(category);
@@ -577,6 +644,11 @@ export class CityMapView {
           if (["healthcare", "emergency_response", "public_safety"].includes(category)) {
             add("Service sign", "box", [0, .1 + height + .14, 0], [.3, .22, .08], white);
             add("Service sign stripe", "box", [0, .1 + height + .14, .045], [.2, .06, .02], accent);
+            if (category === "emergency_response") {
+              add("Emergency garage", "box", [.24, .3, .39], [.25, .38, .04], dark);
+            }
+          } else if (["warehouse", "distribution_center"].includes(type)) {
+            add("Loading bay", "box", [0, .29, .39], [.4, .36, .04], dark);
           } else if (["industry_logistics", "energy_utilities", "sanitation_waste"].includes(category)) {
             add("Plant stack", "cylinder", [.25, .1 + height + .25, -.18], [.13, .45, .13], dark);
           } else if (["transport_networks", "public_transit"].includes(category)) {
@@ -585,6 +657,10 @@ export class CityMapView {
             add("Civic roof feature", "cylinder", [0, .1 + height + .14, 0], [.32, .2, .32], gold);
           } else if (category === "climate_adaptation") {
             add("Green roof", "box", [0, .2 + height, 0], [.72, .08, .68], leaf);
+          } else if (category === "housing" && !tall) {
+            add("Residential pitched roof", "cone", [0, .27 + height, 0], [1, .32, .94], roof, [0, 45, 0]);
+          } else if (category === "education") {
+            add("Education sign", "box", [0, .1 + height + .12, .16], [.3, .18, .06], gold);
           }
         }
       }

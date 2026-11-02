@@ -1077,6 +1077,44 @@ def test_lesson_path_randomizes_categories_and_selects_valid_lessons(api, monkey
     assert len({lessons[key]["unlockCategoryId"] for key in second}) == 21
 
 
+def test_protected_natural_areas_are_rejected_by_game_state_and_simulations(api):
+    from backend.models.city_map import CityMap
+
+    client, factory = api
+    types = ("forest", "mountain", "water", "wetland", "desert", "grassland")
+    with factory() as db:
+        city_map = CityMap(name="Nature", metadata_json={"grid": {
+            "width": 15, "height": 12, "cell_size": 1.18, "river": [7] * 12,
+            "natural_areas": [{"x": index, "y": 0, "type": kind} for index, kind in enumerate(types)],
+        }})
+        db.add(city_map)
+        db.commit()
+        map_id = city_map.id
+    headers = {"X-City-Map": map_id}
+    client.get("/api/profile")
+    for x, kind in enumerate(types):
+        state = {**sample_game_state(), "cityMapId": map_id,
+                 "placements": [{"x": x, "y": 0, "type": "home"}]}
+        assert client.put("/api/game-state", headers=headers, json={"revision": 0, "state": state}).status_code == 422, kind
+        city = {"city_map_id": map_id, "placements": [{"x": x, "y": 0, "type": "home"}]}
+        for endpoint in ("/api/simulation/metrics", "/api/simulation/run"):
+            assert client.post(endpoint, headers=headers, json=city).status_code == 422, (kind, endpoint)
+
+    bridge_on_protected = {"city_map_id": map_id, "placements": [
+        {"x": 8, "y": 0, "type": "home"}, {"x": 0, "y": 0, "type": "bridge"}
+    ], "mastery": {"transport_networks-easy-001": 3}}
+    assert client.post("/api/simulation/metrics", headers=headers, json=bridge_on_protected).status_code == 422
+
+    placements = [{"x": 8, "y": 0, "type": "home"}, {"x": 7, "y": 0, "type": "bridge"}]
+    mastery = {"transport_networks-easy-001": 3}
+    state = {**sample_game_state(), "cityMapId": map_id, "placements": placements,
+             "mastery": mastery, "notes": [], "drafts": {}, "currentLesson": None, "quiz": None}
+    assert client.put("/api/game-state", headers=headers, json={"revision": 0, "state": state}).status_code == 200
+    city = {"city_map_id": map_id, "placements": placements, "mastery": mastery}
+    assert client.post("/api/simulation/metrics", headers=headers, json=city).status_code == 200
+    assert client.post("/api/simulation/run", headers=headers, json=city).status_code == 200
+
+
 def test_selected_maps_have_independent_progress_and_geometry(api):
     from backend.models.city_map import CityMap
 

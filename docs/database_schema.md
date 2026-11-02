@@ -294,7 +294,16 @@ none, a guest city is copied without merging guest history.
 
 `edp_city_maps` stores a UUID primary key, name, JSONB rendering metadata, and
 creation/update timestamps. The metadata includes the grid dimensions, cell
-size, and river column for each row.
+size, river column for each row, and an optional `natural_areas` list of
+`{"x": 0, "y": 0, "type": "forest"}` cells. Supported types are `forest`,
+`mountain`, `water`, `wetland`, `desert`, and `grassland`. Cells must be
+in-bounds, unique, and not overlap the river. Buildings are rejected on these
+cells by saved-state and simulation validation. Bridges remain allowed on river
+cells. Legacy maps without `natural_areas` have no protected land cells.
+The map seeder includes five original nature samples and 24 themed worlds.
+World dimensions, river paths, and protected terrain patches are generated
+deterministically from each stable world key. Seeding inserts missing IDs only,
+so existing map metadata and saved progress are not overwritten.
 
 `edp_city_map_progress` has a composite primary key `(profile_id, city_map_id)`,
 foreign keys to the profile and map with `ON DELETE CASCADE`, a nullable JSON

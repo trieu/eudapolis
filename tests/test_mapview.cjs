@@ -62,9 +62,10 @@ test("every catalog building renders and category models have distinct features"
     ["wind_turbine", "Turbine blade"], ["solar_plant", "Solar panel"],
     ["water_tower", "Water tank"], ["community_garden", "Garden path"],
     ["urban_farm", "Garden row"], ["bus_station", "Transit canopy"],
-    ["fire_station", "Service sign"], ["warehouse", "Plant stack"],
+    ["fire_station", "Emergency garage"], ["warehouse", "Loading bay"],
     ["museum", "Civic roof feature"], ["solar_rooftop", "Rooftop solar panel"],
-    ["electrical_substation", "Transformer"], ["floodplain_park", "Garden path"]
+    ["electrical_substation", "Transformer"], ["floodplain_park", "Garden path"],
+    ["townhouse", "Residential pitched roof"], ["vocational_school", "Education sign"]
   ]) {
     view.primitives = [];
     view.createBuildingModel(0, 0, type);
@@ -127,6 +128,18 @@ test("mobile map opens at a closer zoom than the previous default", () => {
   assert.equal(view.zoom, 11.5);
 });
 
+test("large maps use a wider default camera without overriding saved zoom", () => {
+  for (const mobile of [false, true]) {
+    const { view } = harness(mobile);
+    view.setGrid({ width: 30, height: 30, cell_size: 1.18, river: Array(30).fill(15) });
+    view.renderMapMode = () => {};
+    view.setCameraState(null);
+    assert.equal(view.zoom, 21);
+    view.setCameraState({ zoom: 9, yaw: .3, pitch: 1, targetX: 2, targetZ: -1, mode: "pan" });
+    assert.equal(view.zoom, 9);
+  }
+});
+
 test("only the hovered building displays its existing influence overlay", () => {
   const { view, map } = harness();
   view.hoverTile = new Entity("hover");
@@ -152,6 +165,28 @@ test("decorative trees avoid roads and river tiles", () => {
     assert.equal(view.isRoadTile(x, y), false);
   }
   assert.ok(view.terrainRoot.children.length > 0);
+});
+
+test("protected terrain renders distinct natural features and avoids roads", () => {
+  const { view } = harness();
+  const natural = ["forest", "mountain", "water", "wetland", "desert", "grassland"];
+  view.setGrid({ width: 15, height: 12, cell_size: 1.18, river: Array(12).fill(7),
+    natural_areas: natural.map((type, x) => ({ x, y: 0, type })) });
+  view.terrainRoot = new Entity("terrain");
+  for (const [x, feature] of ["Forest canopy", "Mountain peak", "Lake surface",
+    "Wetland reeds", "Sand dune", "Meadow grass"].entries()) {
+    view.primitives = [];
+    view.addNaturalArea(x, 0, natural[x]);
+    assert.ok(view.primitives.some(item => item.name === feature), natural[x]);
+    assert.equal(view.isRoadTile(x, 0), false);
+  }
+  view.addRoadNetwork(["land"], "road", "lane");
+  assert.ok(!view.primitives.some(item => /^(Road|Lane).* [0-5]-0$/.test(item.name)));
+  view.addLandscapeTrees("leaf", "trunk");
+  assert.ok(!view.terrainRoot.children.some(item => item.gridKey && /^[0-5],0$/.test(item.gridKey)));
+  assert.throws(() => view.setGrid({ width: 15, height: 12, cell_size: 1.18,
+    river: Array(12).fill(7), natural_areas: [{ x: 7, y: 0, type: "forest" }] }), /Invalid natural areas/);
+  assert.equal(view.naturalAreas.get("0,0"), "forest");
 });
 
 test("placing and removing buildings hides and restores decorative trees", () => {

@@ -7,7 +7,7 @@
     if (!Handlebars) throw new Error("Handlebars must load before the Eudapolis application.");
 
     const analytics = createAnalytics({ storageKey: 'eudapolis.anonymous_user_id' });
-    let W, H, CELL, RX;
+    let W, H, CELL, RX, NATURAL_AREAS = new Map();
     let selectedMapId = new URL(window.location.href).searchParams.get("map");
     let selectedMap = null, defaultGrid = null, cityMapPage = 1, cityMapRequest = 0, cityMapHasNext = false, cityMapSwitching = false;
     const mapHeaders = () => selectedMapId ? { "X-City-Map": selectedMapId } : {};
@@ -283,7 +283,22 @@
           grid.river.some(x => !Number.isInteger(x) || x < 0 || x >= grid.width)) {
         throw new Error("Invalid grid configuration.");
       }
+      if (grid.natural_areas !== undefined && !Array.isArray(grid.natural_areas)) {
+        throw new Error("Invalid grid natural areas.");
+      }
+      const naturalAreas = new Map();
+      for (const area of grid.natural_areas || []) {
+        const key = `${area?.x},${area?.y}`;
+        if (!area || !Number.isInteger(area.x) || !Number.isInteger(area.y) ||
+            area.x < 0 || area.x >= grid.width || area.y < 0 || area.y >= grid.height ||
+            !["forest", "mountain", "water", "wetland", "desert", "grassland"].includes(area.type) ||
+            area.x === grid.river[area.y] || naturalAreas.has(key)) {
+          throw new Error("Invalid grid natural areas.");
+        }
+        naturalAreas.set(key, area.type);
+      }
       W = grid.width; H = grid.height; CELL = grid.cell_size; RX = grid.river.slice();
+      NATURAL_AREAS = naturalAreas;
       if (typeof mapView !== "undefined") mapView?.setGrid(grid);
     }
 
@@ -606,7 +621,7 @@
 
     function validateStoredPlacement(x, y, type) {
       if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x >= W || y < 0 || y >= H ||
-          (x === RX[y]) !== (type === "bridge")) {
+          NATURAL_AREAS.has(`${x},${y}`) || (x === RX[y]) !== (type === "bridge")) {
         throw new Error("Saved city contains a placement incompatible with the configured grid.");
       }
     }
@@ -960,6 +975,13 @@
       if (map[tileKey]) {
         trackEvent("placement_rejected", { reason: "tile_taken" });
         return setStatusMessage(translate("tileOccupied"));
+      }
+      if (NATURAL_AREAS.has(tileKey)) {
+        trackEvent("placement_rejected", { reason: "protected_nature" });
+        if (typeof roadTileNotification !== "undefined" && roadTileNotification) {
+          roadTileNotification.show(translate("protectedNature"), translate("protectedNatureTitle"));
+        }
+        return setStatusMessage(translate("protectedNature"));
       }
       if (isRoadTile(x, y)) {
         trackEvent("placement_rejected", { reason: "road_reserved" });
@@ -1846,9 +1868,16 @@
       canvas.height = grid.height;
       const context = canvas.getContext("2d");
       if (!context) throw new Error("Map preview is unavailable");
+      const colors = {
+        forest: "#397b4c", mountain: "#788686", water: "#3b95b5",
+        wetland: "#80a88b", desert: "#e1c18b", grassland: "#a7bd78"
+      };
+      const areas = new Map((grid.natural_areas || []).map(area => [`${area.x},${area.y}`, area.type]));
       for (let y = 0; y < grid.height; y++) {
         for (let x = 0; x < grid.width; x++) {
-          context.fillStyle = x === grid.river[y] ? "#55b7ca" : (x + y) % 2 ? "#9dc88f" : "#acd39c";
+          const nature = areas.get(`${x},${y}`);
+          context.fillStyle = x === grid.river[y] ? "#55b7ca" : nature ? colors[nature]
+            : (x + y) % 2 ? "#9dc88f" : "#acd39c";
           context.fillRect(x, y, 1, 1);
         }
       }

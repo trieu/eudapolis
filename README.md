@@ -56,6 +56,7 @@ Key content rules:
 
 - A tile can contain only one building; placements must fit the configured grid and cannot overlap.
 - Only bridges may be placed on river cells; other buildings must be placed on land.
+- Protected forest, mountain, water, wetland, desert, and grassland cells cannot contain buildings. Decorative trees on ordinary land are not protected areas.
 - Buildings must be unlocked by the mastery scores submitted with the simulation request.
 - At least one residential building is required to run a simulation.
 
@@ -275,17 +276,20 @@ Create or update the configured administrator account separately:
 
 This uses `ADMIN_ACCOUNT_EMAIL`, `ADMIN_ACCOUNT_PASSWORD`, and `ADMIN_ACCOUNT_NAME`; normal lesson seeding does not create the administrator profile.
 
-Seed or refresh five sample city map metadata records:
+Seed 29 protected-landscape sample city maps:
 
 ```sh
 ./seed_data.sh city-map
 ```
 
 This command requires `DATABASE_URL` in the environment or `.env`, but does not
-use an AI provider. It upserts the five samples by stable IDs and leaves other
-maps unchanged; edits to sample names or geometry are overwritten. These records
-are selectable after seeding. Changing a map's geometry can make existing
-saved placements incompatible with that map.
+use an AI provider. It retains the five nature maps and adds 24 named worlds
+with varied dimensions and terrain distributions. Each world's pseudo-random
+layout is generated reproducibly from its stable key, so rerunning the command
+does not overwrite geometry or saved progress. The worlds include river, forest,
+mountains, water, wetlands, desert and grassland, with a different dominant
+landscape in each group. Bridges remain allowed on rivers only. Protected natural
+terrain cannot be built on and does not add simulation effects.
 
 Map selection adds columns to existing run and archive tables. Recreate the
 development database as described above before using it with an older schema;

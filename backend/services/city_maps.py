@@ -1,6 +1,6 @@
 """Validation and persistence for city map metadata."""
 
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import HTTPException, Request
@@ -9,6 +9,18 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.models.city_map import CityMap
+
+NaturalAreaType = Literal["forest", "mountain", "water", "wetland", "desert", "grassland"]
+
+
+class NaturalArea(BaseModel):
+    """A protected natural terrain cell."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    x: int = Field(ge=0, strict=True)
+    y: int = Field(ge=0, strict=True)
+    type: NaturalAreaType
 
 
 class CityMapGrid(BaseModel):
@@ -20,13 +32,28 @@ class CityMapGrid(BaseModel):
     height: int = Field(ge=12, le=30, strict=True)
     cell_size: float = Field(gt=0, allow_inf_nan=False, strict=True)
     river: list[Annotated[int, Field(strict=True)]] = Field(max_length=30)
+    natural_areas: list[NaturalArea] = Field(default_factory=list, max_length=900)
 
     @model_validator(mode="after")
     def validate_river(self):
         """Require one in-bounds river cell for each grid row."""
         if len(self.river) != self.height or any(x < 0 or x >= self.width for x in self.river):
             raise ValueError("River must contain one in-bounds column per row")
+        occupied: set[tuple[int, int]] = set()
+        for area in self.natural_areas:
+            point = (area.x, area.y)
+            if area.x >= self.width or area.y >= self.height:
+                raise ValueError("Natural area must be within the grid")
+            if point in occupied or area.x == self.river[area.y]:
+                raise ValueError("Natural areas cannot overlap each other or the river")
+            occupied.add(point)
         return self
+
+
+def valid_placement_terrain(x: int, y: int, building_type: str, river: list[int],
+                            protected: set[tuple[int, int]]) -> bool:
+    """Allow bridges only on rivers and other buildings only on unprotected land."""
+    return (x, y) not in protected and ((x == river[y]) == (building_type == "bridge"))
 
 
 def create_city_map(db: Session, name: str, grid: CityMapGrid) -> CityMap:
@@ -35,7 +62,7 @@ def create_city_map(db: Session, name: str, grid: CityMapGrid) -> CityMap:
         raise ValueError("Map name must contain 1 to 200 non-whitespace characters")
     if not isinstance(grid, CityMapGrid):
         raise TypeError("grid must be validated city map geometry")
-    city_map = CityMap(name=name.strip(), metadata_json={"grid": grid.model_dump()})
+    city_map = CityMap(name=name.strip(), metadata_json={"grid": grid.model_dump(exclude_defaults=True)})
     db.add(city_map)
     db.commit()
     db.refresh(city_map)

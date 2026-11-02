@@ -29,7 +29,7 @@ const context = {
   selectedMapId: null,
 };
 vm.createContext(context);
-vm.runInContext(`let W, H, CELL, RX;\n${configuration}\n${picking}\n${snapshots}\n${hostPersistence}
+vm.runInContext(`let W, H, CELL, RX, NATURAL_AREAS = new Map();\n${configuration}\n${picking}\n${snapshots}\n${hostPersistence}
 globalThis.getGrid = () => ({ W, H, CELL, RX });`, context);
 
 function grid(width, height) {
@@ -65,6 +65,13 @@ test("rejects malformed configuration and preserves the previous grid", () => {
   context.configureGrid(grid(15, 12));
   assert.throws(() => context.configureGrid({ ...grid(19, 14), river: [5] }), /Invalid grid configuration/);
   assert.equal(context.getGrid().W, 15);
+});
+
+test("saved buildings cannot occupy protected areas while river bridges remain valid", () => {
+  context.configureGrid({ ...grid(15, 12), natural_areas: [{ x: 0, y: 0, type: "forest" }] });
+  assert.throws(() => context.validateStoredPlacement(0, 0, "home"), /incompatible/);
+  assert.doesNotThrow(() => context.validateStoredPlacement(5, 0, "bridge"));
+  assert.doesNotThrow(() => context.validateStoredPlacement(1, 0, "home"));
 });
 
 test("saved language overrides the configured default", () => {

@@ -53,6 +53,7 @@ function createHarness() {
     renderMapMode() {},
     renderInterface: () => state.renderBuildingMenu(),
     run: false, progressReady: true, stress: 0, collapsed: 0,
+    lessonPath: [], LESSONS: [], NATURAL_AREAS: new Map(),
     map: { "0,0": "home" }, energy: 2, RX: [5, 5, 5], W: 15, H: 12,
     roadTileNotification: { show(message, title) { state.notification = { message, title }; } },
     recordCityEditAfterSimulation() {}, renderCityScene() {}, trackCityMetricsChanged() {},
@@ -130,6 +131,19 @@ test("road cells reject new building placement", () => {
   assert.equal(state.map["2,2"], undefined);
   assert.equal(state.message, "roadTile");
   assert.equal(events.at(-1).data.reason, "road_reserved");
+});
+
+test("protected natural areas reject construction without consuming energy", () => {
+  const { state, events } = createHarness();
+  for (const kind of ["forest", "mountain", "water", "wetland", "desert", "grassland"]) {
+    state.NATURAL_AREAS.set("1,0", kind);
+    state.handleTilePlacement(1, 0);
+    assert.equal(state.map["1,0"], undefined);
+    assert.equal(state.energy, 2);
+    assert.equal(state.message, "protectedNature");
+    assert.deepEqual(state.notification, { message: "protectedNature", title: "protectedNatureTitle" });
+    assert.equal(events.at(-1).data.reason, "protected_nature");
+  }
 });
 
 test("non-bridge buildings on river cells show a localized notification", () => {
