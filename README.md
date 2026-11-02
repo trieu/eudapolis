@@ -34,7 +34,7 @@ New games assign 21 lessons in a randomized category order, progressing through 
 
 ## 2. Building and lesson content
 
-The catalog at `data/seed/catalog.json` defines **86 building types** and **21 bilingual building categories**. `data/locales/*.json` contains UI translations; it does not define building or lesson simulation parameters.
+The catalog at `data/seed/catalog.json` defines **108 building types** and **21 bilingual building categories**. `data/locales/*.json` contains UI translations; it does not define building or lesson simulation parameters.
 
 The lesson generator creates **1,890 distinct logical category exercises**: 630 each for easy, medium, and hard. Each exercise is available in English and Vietnamese and has two scored questions, feedback, and a stable ID. These are template-generated capacity-planning exercises, not independently authored or real-world-validated curricula.
 
@@ -47,6 +47,7 @@ Key content rules:
 - The lesson editor selects the category unlocked by a lesson. Seeded lessons default to the catalog category used to generate them. Publish matching English and Vietnamese lessons for each category and difficulty before starting a new game; path creation fails explicitly if the published pool cannot cover all categories. Changing a published lesson's category, difficulty, or status can invalidate existing paths that contain it.
 - The original eight building models are retained. Faith-based buildings have stylized models; other building types use category-colored models and apply their configured impacts.
 - Homes, apartments, affordable housing, and shelters provide population capacity. Their `residentMultiplier` scales the demographic people-per-home value; proximity effects are weighted by the same multiplier.
+- Townhouses and student housing also provide population capacity. The 22 newly added types reuse existing category peers' costs and impacts; they do not add special simulation rules.
 - Building `cost` is charged on placement; category `energyCost` and the category trade-off text are planning references, not additional game charges or simulated effects. Category impacts seed lesson effects, which are scaled by mastery and capped per metric.
 - The engine uses building `capacity` for factory and market employment and clinic, hall, and school coverage. Other capacity values are retained metadata, not real-world estimates, and do not currently change simulation results.
 - The in-game **Game rules** guide is sourced from `data/game_rules/en.md` and `data/game_rules/vi.md`. Keep both guides aligned with implemented behavior.
@@ -231,7 +232,11 @@ Generate and seed lesson content:
 
 This generates bilingual lessons and writes each validated batch to local JSON under `data/seed/lessons/`, then commits it to PostgreSQL in its own transaction. It processes up to 10 lessons per batch, runs up to three requests concurrently by default, and supports up to 16 workers.
 
-The lesson prompt is versioned. Caches generated with an older prompt are rejected; use `--refresh-cache` only when intentionally regenerating those batches. This makes new AI requests and does not replace existing database lessons unless `--force` is also supplied.
+The lesson prompt is versioned, and cache entries include a hash of the catalog.
+Caches generated with an older prompt or catalog are rejected; use
+`--refresh-cache` only when intentionally regenerating those batches. This
+makes new AI requests and does not replace existing database lessons unless
+`--force` is also supplied.
 
 Useful options:
 

@@ -533,7 +533,20 @@ export class CityMapView {
             add("Solar panel", "box", [0, .22, z], [.78, .05, .3], blue, [18, 0, 0]);
             add("Panel support", "box", [0, .12, z], [.08, .15, .08], dark);
           }
-        } else if (["green_space", "food_systems"].includes(category)) {
+        } else if (type === "solar_rooftop") {
+          add("Solar building", "box", [0, .35, 0], [.82, .6, .76], stone);
+          add("Solar building roof", "box", [0, .68, 0], [.92, .08, .86], dark);
+          for (const z of [-.2, .2]) {
+            add("Rooftop solar panel", "box", [0, .76, z], [.76, .05, .28], blue, [12, 0, 0]);
+          }
+          add("Solar building entrance", "box", [0, .24, .39], [.18, .3, .035], wood);
+        } else if (type === "electrical_substation") {
+          add("Substation foundation", "box", [0, .06, 0], [.96, .1, .9], stone);
+          for (const x of [-.25, .25]) {
+            add("Transformer", "box", [x, .35, 0], [.3, .5, .45], dark);
+            add("Transformer terminal", "cylinder", [x, .68, 0], [.08, .18, .08], gold);
+          }
+        } else if (["green_space", "food_systems"].includes(category) || type === "floodplain_park") {
           add("Garden plot", "box", [0, .04, 0], [.96, .06, .92], leaf);
           if (category === "food_systems") {
             for (const z of [-.28, 0, .28]) add("Garden row", "box", [0, .09, z], [.78, .07, .1], wood);

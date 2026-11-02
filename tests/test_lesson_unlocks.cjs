@@ -20,6 +20,8 @@ const state = {
     park: { unlockLesson: 1, icon: "🌳", name: "Park" },
     unavailable: { unlockLesson: -2, icon: "🔒", name: "Unavailable" },
   },
+  lessonPath: [],
+  LESSONS: [],
   done: {},
   language: "en",
   translate: key => locales[state.language][key],
@@ -69,4 +71,25 @@ test("building names and icons are escaped", () => {
   assert.ok(html.includes("&lt;script&gt;"));
   assert.doesNotMatch(html, /<img>|<script>/);
   delete state.BUILDING_DEFINITIONS.unsafe;
+});
+
+test("category path shows all new housing buildings as locked or unlocked together", () => {
+  const catalog = JSON.parse(readFileSync(path.join(root, "data/seed/catalog.json"), "utf8"));
+  const previous = state.BUILDING_DEFINITIONS;
+  state.BUILDING_DEFINITIONS = Object.fromEntries(catalog.buildings.map(building => [
+    building.id, { ...building, name: building.en, unlockLesson: building.unlock }
+  ]));
+  state.lessonPath = ["housing-easy-001"];
+  state.LESSONS = [{ id: "housing-easy-001", unlockCategoryId: "housing" }];
+  state.done = {};
+  const pending = state.lessonUnlockMarkup(0);
+  assert.match(pending, /Townhouse/);
+  assert.match(pending, /Student housing/);
+  assert.doesNotMatch(pending, />Home</);
+  state.done = { 0: 3 };
+  assert.match(state.lessonUnlockMarkup(0), /Buildings unlocked:/);
+  state.BUILDING_DEFINITIONS = previous;
+  state.lessonPath = [];
+  state.LESSONS = [];
+  state.done = {};
 });

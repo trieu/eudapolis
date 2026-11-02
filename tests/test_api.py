@@ -475,6 +475,52 @@ def test_new_building_unlock_and_effect(api):
     assert with_library.json()["ha"] > without_library.json()["ha"]
 
 
+def test_expanded_catalog_buildings_are_seeded_and_use_existing_gameplay(api):
+    client, _factory = api
+    equivalents = {
+        "townhouse": "social_housing", "student_housing": "shelter",
+        "distribution_center": "warehouse", "repair_workshop": "workshop",
+        "freight_terminal": "port", "ferry_terminal": "port",
+        "urban_forest": "community_garden", "botanical_garden": "playground",
+        "vocational_school": "university", "adult_learning_center": "library",
+        "art_gallery": "museum", "swimming_pool": "sports_center",
+        "solar_rooftop": "wind_turbine", "electrical_substation": "power_station",
+        "rescue_station": "fire_station", "emergency_supply_depot": "emergency_center",
+        "flood_pumping_station": "drainage_channel", "floodplain_park": "retention_pond",
+        "fiber_exchange": "broadband_hub", "public_internet_center": "community_wifi",
+        "municipal_service_center": "city_hall", "civil_registry_office": "post_office",
+    }
+    catalog = load_catalog()
+    buildings = {item["id"]: item for item in catalog["buildings"]}
+    counts = Counter(buildings[key]["category"] for key in equivalents)
+    assert len(equivalents) == 22
+    assert len(counts) == 11 and set(counts.values()) == {2}
+    contents = {
+        language: client.get("/api/content", params={"language": language}).json()
+        for language in ("en", "vi")
+    }
+    for key, reference in equivalents.items():
+        building, original = buildings[key], buildings[reference]
+        assert building["category"] == original["category"]
+        for field in ("cost", "capacity", "residents", "impacts", "unlock", "unlockCategoryId"):
+            assert building[field] == original[field], (key, field)
+        for language, content in contents.items():
+            definition = content["buildings"][key]
+            assert definition["name"] == building[language]
+            assert definition["category"] == building["category"]
+            assert content["lessons"][definition["unlockLesson"]]["id"] == (
+                f"{building['category']}-easy-001"
+            )
+        body = {"placements": [{"x": 1, "y": 0, "type": "home"},
+                               {"x": 2, "y": 0, "type": key}],
+                "mastery": {f"{building['category']}-easy-001": 6}}
+        added = client.post("/api/simulation/metrics", json=body)
+        body["placements"][1]["type"] = reference
+        comparison = client.post("/api/simulation/metrics", json=body)
+        assert added.status_code == comparison.status_code == 200
+        assert added.json() == comparison.json(), key
+
+
 def test_catalog_balance_has_viable_distinct_alternatives():
     catalog = load_catalog()
     buildings = {item["id"]: item for item in catalog["buildings"]}

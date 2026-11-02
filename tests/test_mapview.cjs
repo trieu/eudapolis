@@ -63,7 +63,8 @@ test("every catalog building renders and category models have distinct features"
     ["water_tower", "Water tank"], ["community_garden", "Garden path"],
     ["urban_farm", "Garden row"], ["bus_station", "Transit canopy"],
     ["fire_station", "Service sign"], ["warehouse", "Plant stack"],
-    ["museum", "Civic roof feature"]
+    ["museum", "Civic roof feature"], ["solar_rooftop", "Rooftop solar panel"],
+    ["electrical_substation", "Transformer"], ["floodplain_park", "Garden path"]
   ]) {
     view.primitives = [];
     view.createBuildingModel(0, 0, type);

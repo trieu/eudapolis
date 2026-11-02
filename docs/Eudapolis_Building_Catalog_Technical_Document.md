@@ -3,11 +3,11 @@
 **Technical specification**  
 **Catalog schema:** `3.0.0`
 **Source:** `data/seed/catalog.json`
-**Catalog size:** 21 categories and 86 buildings
+**Catalog size:** 21 categories and 108 buildings
 
 ## 1. Purpose and scope
 
-This document describes the Eudapolis building catalog, its 21 city-development categories, the 86 buildings currently defined, and the relationship between category investment, building construction, lesson unlocks, and city outcomes.
+This document describes the Eudapolis building catalog, its 21 city-development categories, the 108 buildings currently defined, and the relationship between category investment, building construction, lesson unlocks, and city outcomes.
 
 The catalog is data for a city-building simulation. It defines classifications and numerical parameters; it does not, by itself, define every formula used by the simulation engine. In particular, the catalog does not specify how building effects are aggregated over time, how capacity is consumed, or how distance and events modify effects.
 
@@ -42,7 +42,7 @@ The JSON root contains five keys:
 | `impactModel` | Defines outcome dimension order and the distinction between category weights and building modifiers. |
 | `costModel` | Documents the difference between category investment cost and individual building construction cost. |
 | `categories` | The 21 category definitions used for investment and lesson-based unlock mapping. |
-| `buildings` | The 86 placeable building definitions. |
+| `buildings` | The 108 placeable building definitions. |
 
 ### 3.1 Category record
 
@@ -75,7 +75,7 @@ Each building contains the following fields:
 | `residents` | number | Home-equivalent population multiplier; multiplied by `people_per_home` and demographic growth. |
 | `impacts` | integer[3] | Signed building modifiers in Health, Wealth, Happiness order. |
 
-The catalog includes all these fields on all 86 building records. A value of `0` is a valid catalog value; the engine must define whether it means “none”, “not applicable”, or another explicit behavior for `capacity` and `residents`.
+The catalog includes all these fields on all 108 building records. A value of `0` is a valid catalog value; the engine must define whether it means “none”, “not applicable”, or another explicit behavior for `capacity` and `residents`.
 
 ## 4. The 21 building categories
 
@@ -83,26 +83,26 @@ The catalog includes all these fields on all 86 building records. A value of `0`
 
 | # | Category ID | English | Vietnamese | Investment energy | Category impacts (H/W/Hap) | Buildings |
 |---:|---|---|---|---:|---:|---:|
-| 0 | `housing` | Housing and neighbourhoods | Nhà ở và khu dân cư | 3 | `H 2 / W 1 / Hap 2` | 4 |
+| 0 | `housing` | Housing and neighbourhoods | Nhà ở và khu dân cư | 3 | `H 2 / W 1 / Hap 2` | 6 |
 | 1 | `local_business` | Local businesses and markets | Kinh doanh địa phương và chợ | 2 | `H 0 / W 2 / Hap 2` | 7 |
-| 2 | `industry_logistics` | Industry and logistics | Công nghiệp và logistics | 4 | `H 0 / W 3 / Hap 0` | 3 |
-| 3 | `transport_networks` | Roads and transport infrastructure | Đường sá và hạ tầng giao thông | 3 | `H 1 / W 2 / Hap 1` | 3 |
+| 2 | `industry_logistics` | Industry and logistics | Công nghiệp và logistics | 4 | `H 0 / W 3 / Hap 0` | 5 |
+| 3 | `transport_networks` | Roads and transport infrastructure | Đường sá và hạ tầng giao thông | 3 | `H 1 / W 2 / Hap 1` | 5 |
 | 4 | `public_transit` | Public transportation | Giao thông công cộng | 4 | `H 1 / W 2 / Hap 2` | 4 |
-| 5 | `green_space` | Parks, forests and green spaces | Công viên, rừng và không gian xanh | 2 | `H 2 / W 0 / Hap 2` | 3 |
+| 5 | `green_space` | Parks, forests and green spaces | Công viên, rừng và không gian xanh | 2 | `H 2 / W 0 / Hap 2` | 5 |
 | 6 | `healthcare` | Healthcare and medical facilities | Y tế và cơ sở chăm sóc sức khỏe | 4 | `H 3 / W 0 / Hap 1` | 4 |
-| 7 | `education` | Education and skills development | Giáo dục và phát triển kỹ năng | 3 | `H 2 / W 2 / Hap 1` | 4 |
+| 7 | `education` | Education and skills development | Giáo dục và phát triển kỹ năng | 3 | `H 2 / W 2 / Hap 1` | 6 |
 | 8 | `community_services` | Community and social services | Dịch vụ cộng đồng và an sinh xã hội | 2 | `H 1 / W 0 / Hap 3` | 3 |
-| 9 | `culture_recreation` | Culture, sports and recreation | Văn hóa, thể thao và giải trí | 2 | `H 0 / W 1 / Hap 3` | 3 |
+| 9 | `culture_recreation` | Culture, sports and recreation | Văn hóa, thể thao và giải trí | 2 | `H 0 / W 1 / Hap 3` | 5 |
 | 10 | `water_supply` | Clean water and water infrastructure | Nước sạch và hạ tầng cấp nước | 4 | `H 3 / W 0 / Hap 1` | 4 |
 | 11 | `sanitation_waste` | Sanitation, sewage and waste management | Vệ sinh môi trường, thoát nước và xử lý rác thải | 3 | `H 3 / W 0 / Hap 0` | 3 |
-| 12 | `energy_utilities` | Energy and utility infrastructure | Năng lượng và hạ tầng tiện ích | 5 | `H 1 / W 3 / Hap 0` | 3 |
-| 13 | `emergency_response` | Emergency and disaster response | Ứng phó khẩn cấp và thiên tai | 4 | `H 2 / W 0 / Hap 2` | 3 |
+| 12 | `energy_utilities` | Energy and utility infrastructure | Năng lượng và hạ tầng tiện ích | 5 | `H 1 / W 3 / Hap 0` | 5 |
+| 13 | `emergency_response` | Emergency and disaster response | Ứng phó khẩn cấp và thiên tai | 4 | `H 2 / W 0 / Hap 2` | 5 |
 | 14 | `public_safety` | Public safety and security | An ninh và an toàn công cộng | 3 | `H 1 / W 0 / Hap 2` | 4 |
 | 15 | `food_systems` | Food production and distribution | Sản xuất và phân phối thực phẩm | 3 | `H 2 / W 2 / Hap 1` | 4 |
-| 16 | `flood_protection` | Flood control and drainage infrastructure | Chống ngập và hạ tầng thoát nước | 5 | `H 3 / W 1 / Hap 1` | 3 |
+| 16 | `flood_protection` | Flood control and drainage infrastructure | Chống ngập và hạ tầng thoát nước | 5 | `H 3 / W 1 / Hap 1` | 5 |
 | 17 | `climate_adaptation` | Climate adaptation and environmental protection | Thích ứng khí hậu và bảo vệ môi trường | 4 | `H 2 / W 1 / Hap 2` | 4 |
-| 18 | `digital_connectivity` | Digital infrastructure and connectivity | Hạ tầng số và kết nối Internet | 3 | `H 1 / W 2 / Hap 1` | 3 |
-| 19 | `civic_governance` | Public administration and civic infrastructure | Quản trị công và hạ tầng hành chính | 3 | `H 1 / W 2 / Hap 2` | 3 |
+| 18 | `digital_connectivity` | Digital infrastructure and connectivity | Hạ tầng số và kết nối Internet | 3 | `H 1 / W 2 / Hap 1` | 5 |
+| 19 | `civic_governance` | Public administration and civic infrastructure | Quản trị công và hạ tầng hành chính | 3 | `H 1 / W 2 / Hap 2` | 5 |
 | 20 | `religion` | Faith and places of worship | Tín ngưỡng và nơi thờ tự | 2 | `H 1 / W 0 / Hap 3` | 14 |
 
 ### 4.1 Category descriptions and trade-offs
@@ -258,7 +258,7 @@ The catalog includes all these fields on all 86 building records. A value of `0`
 
 All buildings are grouped below by their `category` value. The category ID must match one of the 21 category IDs exactly.
 
-### Housing and neighbourhoods (`housing`) — 4 building(s)
+### Housing and neighbourhoods (`housing`) — 6 building(s)
 
 | Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
 |---|---|---:|---|---:|---:|---:|
@@ -266,6 +266,8 @@ All buildings are grouped below by their `category` value. The category ID must 
 | `apartment` | Apartment building / Chung cư 🏢 | 6 | `0` / `housing` | 0 | 4 | `H 2 / W 1 / Hap 1` |
 | `social_housing` | Affordable housing / Nhà ở giá phải chăng 🏘️ | 4 | `0` / `housing` | 0 | 2 | `H 3 / W 0 / Hap 2` |
 | `shelter` | Emergency shelter / Nơi trú ẩn khẩn cấp 🏠 | 4 | `0` / `housing` | 0 | 1 | `H 3 / W 0 / Hap 1` |
+| `townhouse` | Townhouse / Nhà phố 🏘️ | 4 | `0` / `housing` | 0 | 2 | `H 3 / W 0 / Hap 2` |
+| `student_housing` | Student housing / Ký túc xá sinh viên 🏠 | 4 | `0` / `housing` | 0 | 1 | `H 3 / W 0 / Hap 1` |
 
 ### Local businesses and markets (`local_business`) — 7 building(s)
 
@@ -279,21 +281,25 @@ All buildings are grouped below by their `category` value. The category ID must 
 | `bank` | Bank / Ngân hàng 🏦 | 4 | `1` / `local_business` | 0 | 0 | `H 0 / W 4 / Hap -1` |
 | `supermarket` | Supermarket / Siêu thị 🛒 | 4 | `1` / `local_business` | 0 | 0 | `H 1 / W 2 / Hap 1` |
 
-### Industry and logistics (`industry_logistics`) — 3 building(s)
+### Industry and logistics (`industry_logistics`) — 5 building(s)
 
 | Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
 |---|---|---:|---|---:|---:|---:|
 | `factory` | Factory / Nhà máy 🏭 | 4 | `2` / `industry_logistics` | 12 | 0 | `H -30 / W 55 / Hap -25` |
 | `warehouse` | Warehouse / Kho hàng 📦 | 4 | `2` / `industry_logistics` | 0 | 0 | `H -1 / W 3 / Hap 0` |
 | `workshop` | Workshop / Xưởng sản xuất 🔧 | 3 | `2` / `industry_logistics` | 0 | 0 | `H -1 / W 2 / Hap 0` |
+| `distribution_center` | Distribution center / Trung tâm phân phối 📦 | 4 | `2` / `industry_logistics` | 0 | 0 | `H -1 / W 3 / Hap 0` |
+| `repair_workshop` | Repair workshop / Xưởng sửa chữa 🔧 | 3 | `2` / `industry_logistics` | 0 | 0 | `H -1 / W 2 / Hap 0` |
 
-### Roads and transport infrastructure (`transport_networks`) — 3 building(s)
+### Roads and transport infrastructure (`transport_networks`) — 5 building(s)
 
 | Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
 |---|---|---:|---|---:|---:|---:|
 | `bridge` | Bridge / Cầu 🌉 | 6 | `3` / `transport_networks` | 0 | 0 | `H 0 / W 0 / Hap 15` |
 | `airport` | Airport / Sân bay ✈️ | 8 | `3` / `transport_networks` | 0 | 0 | `H -2 / W 5 / Hap 0` |
 | `port` | Port / Cảng 🚢 | 7 | `3` / `transport_networks` | 0 | 0 | `H -1 / W 4 / Hap 0` |
+| `freight_terminal` | Freight terminal / Ga hàng hóa 🚚 | 7 | `3` / `transport_networks` | 0 | 0 | `H -1 / W 4 / Hap 0` |
+| `ferry_terminal` | Ferry terminal / Bến phà ⛴️ | 7 | `3` / `transport_networks` | 0 | 0 | `H -1 / W 4 / Hap 0` |
 
 ### Public transportation (`public_transit`) — 4 building(s)
 
@@ -304,13 +310,15 @@ All buildings are grouped below by their `category` value. The category ID must 
 | `bicycle_hub` | Bicycle hub / Trạm xe đạp 🚲 | 3 | `4` / `public_transit` | 0 | 0 | `H 2 / W 1 / Hap 1` |
 | `metro_station` | Metro station / Ga tàu điện ngầm 🚇 | 6 | `4` / `public_transit` | 0 | 0 | `H 2 / W 3 / Hap 0` |
 
-### Parks, forests and green spaces (`green_space`) — 3 building(s)
+### Parks, forests and green spaces (`green_space`) — 5 building(s)
 
 | Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
 |---|---|---:|---|---:|---:|---:|
 | `park` | Park / Công viên 🌳 | 3 | `5` / `green_space` | 0 | 0 | `H 25 / W 0 / Hap 30` |
 | `community_garden` | Community garden / Vườn cộng đồng 🌱 | 3 | `5` / `green_space` | 0 | 0 | `H 3 / W 0 / Hap 2` |
 | `playground` | Playground / Sân chơi 🛝 | 3 | `5` / `green_space` | 0 | 0 | `H 1 / W 0 / Hap 4` |
+| `urban_forest` | Urban forest / Rừng đô thị 🌲 | 3 | `5` / `green_space` | 0 | 0 | `H 3 / W 0 / Hap 2` |
+| `botanical_garden` | Botanical garden / Vườn thực vật 🌿 | 3 | `5` / `green_space` | 0 | 0 | `H 1 / W 0 / Hap 4` |
 
 ### Healthcare and medical facilities (`healthcare`) — 4 building(s)
 
@@ -321,7 +329,7 @@ All buildings are grouped below by their `category` value. The category ID must 
 | `pharmacy` | Pharmacy / Nhà thuốc 💊 | 3 | `6` / `healthcare` | 0 | 0 | `H 2 / W 1 / Hap 0` |
 | `nursing_home` | Nursing home / Nhà dưỡng lão 🏡 | 5 | `6` / `healthcare` | 0 | 0 | `H 3 / W 0 / Hap 2` |
 
-### Education and skills development (`education`) — 4 building(s)
+### Education and skills development (`education`) — 6 building(s)
 
 | Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
 |---|---|---:|---|---:|---:|---:|
@@ -329,6 +337,8 @@ All buildings are grouped below by their `category` value. The category ID must 
 | `childcare` | Childcare center / Trung tâm chăm sóc trẻ 🧸 | 4 | `7` / `education` | 0 | 0 | `H 2 / W 1 / Hap 2` |
 | `university` | University / Trường đại học 🎓 | 7 | `7` / `education` | 0 | 0 | `H 1 / W 4 / Hap 1` |
 | `library` | Library / Thư viện 📚 | 3 | `7` / `education` | 0 | 0 | `H 1 / W 1 / Hap 2` |
+| `vocational_school` | Vocational school / Trường dạy nghề 🎓 | 7 | `7` / `education` | 0 | 0 | `H 1 / W 4 / Hap 1` |
+| `adult_learning_center` | Adult learning center / Trung tâm giáo dục người lớn 📚 | 3 | `7` / `education` | 0 | 0 | `H 1 / W 1 / Hap 2` |
 
 ### Community and social services (`community_services`) — 3 building(s)
 
@@ -338,13 +348,15 @@ All buildings are grouped below by their `category` value. The category ID must 
 | `place_of_worship` | Place of worship / Cơ sở tín ngưỡng 🕊️ | 4 | `8` / `community_services` | 0 | 0 | `H 0 / W 0 / Hap 3` |
 | `youth_center` | Youth center / Trung tâm thanh thiếu niên 🏘️ | 4 | `8` / `community_services` | 0 | 0 | `H 1 / W 0 / Hap 2` |
 
-### Culture, sports and recreation (`culture_recreation`) — 3 building(s)
+### Culture, sports and recreation (`culture_recreation`) — 5 building(s)
 
 | Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
 |---|---|---:|---|---:|---:|---:|
 | `sports_center` | Sports center / Trung tâm thể thao 🏟️ | 4 | `9` / `culture_recreation` | 0 | 0 | `H 2 / W 0 / Hap 3` |
 | `museum` | Museum / Bảo tàng 🏛️ | 5 | `9` / `culture_recreation` | 0 | 0 | `H 0 / W 2 / Hap 3` |
 | `theater` | Theater / Nhà hát 🎭 | 4 | `9` / `culture_recreation` | 0 | 0 | `H 0 / W 1 / Hap 3` |
+| `art_gallery` | Art gallery / Phòng trưng bày nghệ thuật 🖼️ | 5 | `9` / `culture_recreation` | 0 | 0 | `H 0 / W 2 / Hap 3` |
+| `swimming_pool` | Swimming pool / Hồ bơi 🏊 | 4 | `9` / `culture_recreation` | 0 | 0 | `H 2 / W 0 / Hap 3` |
 
 ### Clean water and water infrastructure (`water_supply`) — 4 building(s)
 
@@ -363,21 +375,25 @@ All buildings are grouped below by their `category` value. The category ID must 
 | `recycling_center` | Recycling center / Trung tâm tái chế ♻️ | 4 | `11` / `sanitation_waste` | 0 | 0 | `H 3 / W 1 / Hap 1` |
 | `waste_facility` | Waste facility / Cơ sở xử lý rác 🚛 | 4 | `11` / `sanitation_waste` | 0 | 0 | `H 2 / W 2 / Hap -1` |
 
-### Energy and utility infrastructure (`energy_utilities`) — 3 building(s)
+### Energy and utility infrastructure (`energy_utilities`) — 5 building(s)
 
 | Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
 |---|---|---:|---|---:|---:|---:|
 | `solar_plant` | Solar power plant / Nhà máy điện mặt trời ☀️ | 6 | `12` / `energy_utilities` | 0 | 0 | `H 2 / W 2 / Hap 1` |
 | `wind_turbine` | Wind turbine / Tua-bin gió 🌬️ | 5 | `12` / `energy_utilities` | 0 | 0 | `H 2 / W 2 / Hap 0` |
 | `power_station` | Power station / Nhà máy điện ⚡ | 5 | `12` / `energy_utilities` | 0 | 0 | `H -2 / W 3 / Hap -1` |
+| `solar_rooftop` | Rooftop solar installation / Hệ thống điện mặt trời mái nhà ☀️ | 5 | `12` / `energy_utilities` | 0 | 0 | `H 2 / W 2 / Hap 0` |
+| `electrical_substation` | Electrical substation / Trạm biến áp ⚡ | 5 | `12` / `energy_utilities` | 0 | 0 | `H -2 / W 3 / Hap -1` |
 
-### Emergency and disaster response (`emergency_response`) — 3 building(s)
+### Emergency and disaster response (`emergency_response`) — 5 building(s)
 
 | Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
 |---|---|---:|---|---:|---:|---:|
 | `fire_station` | Fire station / Trạm cứu hỏa 🚒 | 5 | `13` / `emergency_response` | 0 | 0 | `H 3 / W 0 / Hap 1` |
 | `emergency_center` | Emergency response center / Trung tâm ứng phó khẩn cấp 🚨 | 5 | `13` / `emergency_response` | 0 | 0 | `H 2 / W 1 / Hap 1` |
 | `ambulance_depot` | Ambulance depot / Trạm xe cấp cứu 🚑 | 5 | `13` / `emergency_response` | 0 | 0 | `H 2 / W 0 / Hap 2` |
+| `rescue_station` | Rescue station / Trạm cứu hộ 🚨 | 5 | `13` / `emergency_response` | 0 | 0 | `H 3 / W 0 / Hap 1` |
+| `emergency_supply_depot` | Emergency supply depot / Kho vật tư khẩn cấp 📦 | 5 | `13` / `emergency_response` | 0 | 0 | `H 2 / W 1 / Hap 1` |
 
 ### Public safety and security (`public_safety`) — 4 building(s)
 
@@ -397,13 +413,15 @@ All buildings are grouped below by their `category` value. The category ID must 
 | `grain_silo` | Grain silo / Kho ngũ cốc 🌾 | 5 | `15` / `food_systems` | 0 | 0 | `H 0 / W 4 / Hap 0` |
 | `community_kitchen` | Community kitchen / Bếp cộng đồng 🍲 | 3 | `15` / `food_systems` | 0 | 0 | `H 2 / W 1 / Hap 2` |
 
-### Flood control and drainage infrastructure (`flood_protection`) — 3 building(s)
+### Flood control and drainage infrastructure (`flood_protection`) — 5 building(s)
 
 | Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
 |---|---|---:|---|---:|---:|---:|
 | `flood_barrier` | Flood barrier / Đê chắn lũ 🧱 | 6 | `16` / `flood_protection` | 0 | 0 | `H 4 / W 1 / Hap 0` |
 | `retention_pond` | Stormwater retention pond / Hồ điều tiết nước mưa 💧 | 5 | `16` / `flood_protection` | 0 | 0 | `H 3 / W 1 / Hap 2` |
 | `drainage_channel` | Drainage channel / Kênh thoát nước 🌊 | 4 | `16` / `flood_protection` | 0 | 0 | `H 3 / W 1 / Hap 1` |
+| `flood_pumping_station` | Flood pumping station / Trạm bơm chống ngập 💧 | 4 | `16` / `flood_protection` | 0 | 0 | `H 3 / W 1 / Hap 1` |
+| `floodplain_park` | Floodplain park / Công viên vùng ngập lũ 🌳 | 5 | `16` / `flood_protection` | 0 | 0 | `H 3 / W 1 / Hap 2` |
 
 ### Climate adaptation and environmental protection (`climate_adaptation`) — 4 building(s)
 
@@ -414,21 +432,25 @@ All buildings are grouped below by their `category` value. The category ID must 
 | `climate_shelter` | Climate resilience shelter / Nơi trú ẩn chống chịu khí hậu ⛺ | 5 | `17` / `climate_adaptation` | 0 | 0 | `H 4 / W 0 / Hap 1` |
 | `early_warning_station` | Early warning station / Trạm cảnh báo sớm 📢 | 4 | `17` / `climate_adaptation` | 0 | 0 | `H 2 / W 1 / Hap 2` |
 
-### Digital infrastructure and connectivity (`digital_connectivity`) — 3 building(s)
+### Digital infrastructure and connectivity (`digital_connectivity`) — 5 building(s)
 
 | Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
 |---|---|---:|---|---:|---:|---:|
 | `data_center` | Data center / Trung tâm dữ liệu 🖥️ | 6 | `18` / `digital_connectivity` | 0 | 0 | `H -1 / W 4 / Hap 0` |
 | `broadband_hub` | Broadband network hub / Trung tâm hạ tầng băng rộng 📡 | 4 | `18` / `digital_connectivity` | 100 | 0 | `H 0 / W 3 / Hap 1` |
 | `community_wifi` | Community Wi-Fi / Wi-Fi cộng đồng 📶 | 3 | `18` / `digital_connectivity` | 0 | 0 | `H 1 / W 2 / Hap 1` |
+| `fiber_exchange` | Fiber network exchange / Trung tâm kết nối cáp quang 📡 | 4 | `18` / `digital_connectivity` | 100 | 0 | `H 0 / W 3 / Hap 1` |
+| `public_internet_center` | Public internet center / Trung tâm internet công cộng 📶 | 3 | `18` / `digital_connectivity` | 0 | 0 | `H 1 / W 2 / Hap 1` |
 
-### Public administration and civic infrastructure (`civic_governance`) — 3 building(s)
+### Public administration and civic infrastructure (`civic_governance`) — 5 building(s)
 
 | Building ID | English / Vietnamese | Build cost | Unlock | Capacity | Residents | Building impacts (H/W/Hap) |
 |---|---|---:|---|---:|---:|---:|
 | `city_hall` | City hall / Tòa thị chính 🏛️ | 5 | `19` / `civic_governance` | 0 | 0 | `H 1 / W 1 / Hap 2` |
 | `post_office` | Post office / Bưu điện 📮 | 3 | `19` / `civic_governance` | 0 | 0 | `H 0 / W 2 / Hap 1` |
 | `courthouse` | Courthouse / Tòa án ⚖️ | 5 | `19` / `civic_governance` | 0 | 0 | `H 0 / W 1 / Hap 3` |
+| `municipal_service_center` | Municipal service center / Trung tâm dịch vụ hành chính 🏛️ | 5 | `19` / `civic_governance` | 0 | 0 | `H 1 / W 1 / Hap 2` |
+| `civil_registry_office` | Civil registry office / Văn phòng hộ tịch 📄 | 3 | `19` / `civic_governance` | 0 | 0 | `H 0 / W 2 / Hap 1` |
 
 ### Faith and places of worship (`religion`) — 14 buildings
 
@@ -541,16 +563,23 @@ The following rules should be enforced in CI or catalog-loading validation:
 
 ## 9. Current coverage and balance observations
 
-The current catalog contains **21 categories** and **86 buildings**. Every category has at least three mapped buildings.
+The current catalog contains **21 categories** and **108 buildings**. Every category has at least three mapped buildings.
 
 | Coverage | Categories |
 |---|---|
-| 3 building(s) | `industry_logistics`, `transport_networks`, `green_space`, `community_services`, `culture_recreation`, `sanitation_waste`, `energy_utilities`, `emergency_response`, `flood_protection`, `digital_connectivity`, `civic_governance` |
-| 4 building(s) | `housing`, `public_transit`, `healthcare`, `education`, `water_supply`, `public_safety`, `food_systems`, `climate_adaptation` |
+| 3 building(s) | `community_services`, `sanitation_waste` |
+| 4 building(s) | `public_transit`, `healthcare`, `water_supply`, `public_safety`, `food_systems`, `climate_adaptation` |
+| 5 building(s) | `industry_logistics`, `transport_networks`, `green_space`, `culture_recreation`, `energy_utilities`, `emergency_response`, `flood_protection`, `digital_connectivity`, `civic_governance` |
+| 6 building(s) | `housing`, `education` |
 | 7 building(s) | `local_business` |
 | 14 building(s) | `religion` |
 
-All categories now meet the minimum three-building variety target. The added records provide alternative costs, capacities, spatial roles, and trade-offs without changing the category unlock indices.
+All categories meet the minimum three-building variety target. The 22 new types
+reuse existing category peers' gameplay parameters; they do not introduce new
+special-case rules. Only the original `bridge` can be placed on river cells and
+provide river connectivity, and only the original `park` and `clinic` contribute
+to the flood-protection formula. Other buildings use the existing generic
+impact formula, regardless of their real-world function.
 
 ## 10. Recommended implementation practices
 
