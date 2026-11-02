@@ -391,6 +391,7 @@ class LessonGenerationCache:
         scenario_numbers: list[int],
         catalog_hash: str,
         refresh: bool = False,
+        skip_catalog_check: bool = False,
     ) -> GenerationResult | None:
         path = self.batch_path(
             language_code,
@@ -405,13 +406,14 @@ class LessonGenerationCache:
             payload = json.loads(path.read_text(encoding="utf-8"))
             expected_metadata = {
                 "cache_version": 1,
-                "catalog_hash": catalog_hash,
                 "category_id": category_id,
                 "language_code": language_code,
                 "difficulty": difficulty,
                 "scenario_numbers": scenario_numbers,
                 "prompt_version": PROMPT_VERSION,
             }
+            if not skip_catalog_check:
+                expected_metadata["catalog_hash"] = catalog_hash
             if not isinstance(payload, dict) or any(
                 payload.get(key) != value
                 for key, value in expected_metadata.items()
@@ -438,7 +440,8 @@ class LessonGenerationCache:
         except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
             raise RuntimeError(
                 f"Invalid lesson cache {path}: {error}. "
-                "Use --refresh-cache to replace it."
+                "Use --refresh-cache to replace it, or "
+                "--skip-catalog-check to reuse it when only catalog metadata is stale."
             ) from error
 
         return GenerationResult(
@@ -1439,6 +1442,7 @@ class LessonSeeder:
         dry_run: bool = False,
         max_batches: int | None = None,
         refresh_cache: bool = False,
+        skip_catalog_check: bool = False,
         workers: int = DEFAULT_WORKERS,
     ) -> SeedSummary:
         if scenarios_per_category < 1:
@@ -1473,6 +1477,11 @@ class LessonSeeder:
             * math.ceil(scenarios_per_category / batch_size)
         )
         summary = SeedSummary(total_batches=total_batches)
+        if skip_catalog_check:
+            logger.warning(
+                "Skipping lesson cache catalog-hash checks; cached lesson content "
+                "may describe an older catalog."
+            )
         catalog_hash = _catalog_hash(catalog)
         batches = (
             LessonBatch(
@@ -1501,6 +1510,7 @@ class LessonSeeder:
                 future = executor.submit(
                     self._prepare_batch, batch, catalog_hash, scenarios_per_category,
                     category_count, publish, refresh_cache, religion_index,
+                    skip_catalog_check,
                 )
                 pending[future] = batch
                 return True
@@ -1555,6 +1565,7 @@ class LessonSeeder:
         publish: bool,
         refresh_cache: bool,
         religion_index: int | None = None,
+        skip_catalog_check: bool = False,
     ) -> list[Lesson]:
         """Load or generate, validate and cache a single batch."""
         cache_args = {
@@ -1567,6 +1578,7 @@ class LessonSeeder:
         generation = self.cache.load(
             **cache_args,
             refresh=refresh_cache,
+            skip_catalog_check=skip_catalog_check,
         )
         cached = generation is not None
         if generation is None:
@@ -1778,6 +1790,12 @@ def build_argument_parser() -> argparse.ArgumentParser:
     )
 
     parser.add_argument(
+        "--skip-catalog-check",
+        action="store_true",
+        help="Accept valid local lesson caches whose catalog hash is stale; no new generation requests",
+    )
+
+    parser.add_argument(
         "--catalog",
         type=Path,
         default=CATALOG_PATH,
@@ -1821,6 +1839,7 @@ def main() -> None:
             or args.dry_run
             or args.max_batches is not None
             or args.refresh_cache
+            or args.skip_catalog_check
         ):
             parser.error("--update cannot be combined with seeding options")
         updated_path = update_lesson_cache_file(
@@ -1869,6 +1888,7 @@ def main() -> None:
             dry_run=args.dry_run,
             max_batches=args.max_batches,
             refresh_cache=args.refresh_cache,
+            skip_catalog_check=args.skip_catalog_check,
             workers=args.workers,
         )
         if args.dry_run:

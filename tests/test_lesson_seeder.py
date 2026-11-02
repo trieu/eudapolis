@@ -256,6 +256,42 @@ def test_force_publish_updates_existing_published_lesson_from_cache(tmp_path):
         engine.dispose()
 
 
+def test_skip_catalog_check_reuses_valid_stale_cache(tmp_path):
+    cache = LessonGenerationCache(tmp_path / "lessons")
+    generator = FakeLessonGenerator()
+    seeder = LessonSeeder(
+        generator=generator, repository=LessonRepository(None), mapper=LessonMapper(),
+        cache=cache, model_name="test-model", reasoning_effort="low",
+    )
+    catalog = {"categories": [{
+        "id": "community", "en": "Community services", "vi": "Dịch vụ cộng đồng",
+        "impacts": [0, 0, 1],
+    }]}
+    cache.save(
+        GenerationResult(
+            lessons=[make_lesson()], response_id="stale-response",
+            model_name="previous-model", reasoning_effort="low",
+        ),
+        language_code="en", difficulty="easy", category_id="community",
+        scenario_numbers=[1], catalog_hash="old-catalog-hash",
+    )
+
+    with pytest.raises(RuntimeError, match="Use --refresh-cache"):
+        seeder.run(catalog, ["en"], scenarios_per_category=1, batch_size=1,
+                   max_batches=1, dry_run=True, workers=1)
+    summary = seeder.run(catalog, ["en"], scenarios_per_category=1, batch_size=1,
+                         max_batches=1, dry_run=True, workers=1,
+                         skip_catalog_check=True)
+    assert summary.generated == 1
+    assert generator.calls == 0
+
+
+def test_skip_catalog_check_is_available_but_not_allowed_for_update():
+    args = build_argument_parser().parse_args(["--skip-catalog-check", "--force"])
+    assert args.skip_catalog_check is True
+    assert args.force is True
+
+
 def test_seeder_reuses_cache_with_different_generation_settings(tmp_path):
     generator = FakeLessonGenerator()
     cache = LessonGenerationCache(tmp_path / "lessons")

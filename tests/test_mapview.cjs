@@ -189,6 +189,20 @@ test("protected terrain renders distinct natural features and avoids roads", () 
   assert.equal(view.naturalAreas.get("0,0"), "forest");
 });
 
+test("clicking protected terrain reports its type instead of invoking placement", () => {
+  const { view, selected } = harness();
+  const natural = [];
+  view.onNaturalAreaSelected = (x, y, type) => natural.push([x, y, type]);
+  view.setGrid({ width: 15, height: 12, cell_size: 1.18, river: Array(12).fill(7),
+    natural_areas: [{ x: 1, y: 1, type: "forest" }] });
+  view.pickMapTarget = () => [1, 1];
+  const event = { pointerId: 1, isPrimary: true, button: 0, clientX: 100, clientY: 100 };
+  view.handleMapPointerDown(event);
+  view.handleMapPointerUp(event);
+  assert.deepEqual(natural, [[1, 1, "forest"]]);
+  assert.deepEqual(selected, []);
+});
+
 test("placing and removing buildings hides and restores decorative trees", () => {
   const { view, map } = harness();
   view.terrainRoot = new Entity("terrain");

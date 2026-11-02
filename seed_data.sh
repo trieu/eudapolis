@@ -4,6 +4,17 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
+python_has() {
+  .venv/bin/python -c "$1" 2>/dev/null
+}
+
+require_dependencies() {
+  if ! python_has "$1"; then
+    echo "Python dependencies are missing. Run: .venv/bin/python -m pip install -r requirements.txt" >&2
+    exit 1
+  fi
+}
+
 if [[ ! -x .venv/bin/python ]]; then
   echo "Missing .venv. Create it and install dependencies with:" >&2
   echo "  python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt" >&2
@@ -19,15 +30,25 @@ if [[ ! -f .env && !( ( "${1:-}" == "city-map" || "${1:-}" == "simulation-inputs
   exit 1
 fi
 
+if [[ "$#" -eq 0 ]]; then
+  require_dependencies 'import dotenv, pydantic, sqlalchemy'
+  require_dependencies 'import dotenv, openai, sqlalchemy'
+  echo "==> Seeding simulation inputs"
+  .venv/bin/python -m backend.scripts.seed_simulation_inputs
+  echo "==> Seeding city maps"
+  .venv/bin/python -m backend.scripts.seed_city_maps
+  echo "==> Seeding published lessons"
+  export EUDAPOLIS_SEED_WRAPPER=1
+  exec .venv/bin/python -m backend.scripts.seed_lessons \
+    --workers 5 --publish --force --skip-catalog-check
+fi
+
 if [[ "${1:-}" == "simulation-inputs" ]]; then
   if [[ "$#" -ne 1 ]]; then
     echo "Usage: ./seed_data.sh simulation-inputs" >&2
     exit 1
   fi
-  if ! .venv/bin/python -c 'import dotenv, pydantic, sqlalchemy' 2>/dev/null; then
-    echo "Python dependencies are missing. Run: .venv/bin/python -m pip install -r requirements.txt" >&2
-    exit 1
-  fi
+  require_dependencies 'import dotenv, pydantic, sqlalchemy'
   exec .venv/bin/python -m backend.scripts.seed_simulation_inputs
 fi
 
@@ -36,17 +57,11 @@ if [[ "${1:-}" == "city-map" ]]; then
     echo "Usage: ./seed_data.sh city-map" >&2
     exit 1
   fi
-  if ! .venv/bin/python -c 'import dotenv, sqlalchemy' 2>/dev/null; then
-    echo "Python dependencies are missing. Run: .venv/bin/python -m pip install -r requirements.txt" >&2
-    exit 1
-  fi
+  require_dependencies 'import dotenv, sqlalchemy'
   exec .venv/bin/python -m backend.scripts.seed_city_maps
 fi
 
-if ! .venv/bin/python -c 'import dotenv, openai, sqlalchemy' 2>/dev/null; then
-  echo "Python dependencies are missing. Run: .venv/bin/python -m pip install -r requirements.txt" >&2
-  exit 1
-fi
+require_dependencies 'import dotenv, openai, sqlalchemy'
 
 if [[ "${1:-}" == "admin" ]]; then
   if [[ "$#" -ne 1 ]]; then

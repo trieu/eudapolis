@@ -450,6 +450,7 @@
       getBuildingDefinitions: () => BUILDING_DEFINITIONS,
       getRunState: () => run,
       onTileSelected: (x, y) => handleTilePlacement(x, y),
+      onNaturalAreaSelected: (_x, _y, type) => showNaturalAreaDetails(type),
       onScheduleSave: delay => scheduleProgressSave(delay)
     });
     // ── Analytics event envelope ─────────────────────────────────────────────
@@ -946,6 +947,22 @@
 
     const countBuildings = type => Object.values(map).filter(value => value === type).length;
     const countResidences = () => Object.values(map).filter(type => BUILDING_DEFINITIONS[type].residentMultiplier > 0).length;
+    const naturalAreaTranslationKeys = Object.freeze({
+      forest: "naturalAreaForest", mountain: "naturalAreaMountain", water: "naturalAreaWater",
+      wetland: "naturalAreaWetland", desert: "naturalAreaDesert", grassland: "naturalAreaGrassland"
+    });
+
+    function showNaturalAreaDetails(type) {
+      const translationKey = naturalAreaTranslationKeys[type];
+      if (!translationKey) throw new Error(`Unknown natural area type: ${type}`);
+      const area = translate(translationKey);
+      const message = translate("protectedNatureNamed", { area });
+      if (typeof roadTileNotification !== "undefined" && roadTileNotification) {
+        roadTileNotification.show(message, translate("protectedNatureTitle"));
+      }
+      setStatusMessage(message);
+      trackEvent("natural_area_selected", { type });
+    }
 
     function handleTilePlacement(x, y) {
       if (run || !progressReady) return;

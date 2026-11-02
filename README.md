@@ -10,7 +10,7 @@ Eudapolis is an educational city-planning game. Players study lessons, build a c
 
 ## 1. Product at a glance
 
-![Infographic showing all 20 building categories, with their Health, Wealth, Happiness, and energy-cost values](media/20-building-categories-en.png)
+![Infographic showing all 20 building categories, with their Health, Wealth, Happiness, and energy-cost values](media/21-building-categories-en.png)
 
 *The game’s 20 building categories and their impact weights and energy costs.*
 
@@ -200,6 +200,12 @@ The lesson schema has changed and cannot be upgraded by `create_all()`. To rebui
 
 ### Seed content
 
+Running `./seed_data.sh` with no arguments runs the complete local seed
+pipeline: simulation inputs, 29 city maps, then published lessons using five
+workers, force-updating AI lessons and accepting structurally valid caches with
+older catalog hashes. Run the individual commands below when you want tighter
+control over one stage.
+
 Seed illustrative simulation inputs separately, without an AI provider:
 
 ```sh
@@ -263,7 +269,12 @@ with seeding options such as `--publish`, `--force`, or `--refresh-cache`.
 
 Set `OPENAI_API_KEY` (or `OPEN_AI_KEY`) in `.env`; normal database seeding also
 requires `DATABASE_URL`. Completed batches are reused after interruption,
-avoiding repeat provider requests. On failure, no new batches are scheduled,
+avoiding repeat provider requests.
+- `--skip-catalog-check`: reuse structurally valid local lesson caches even when
+their catalog hash is stale. This skips only the catalog-hash comparison;
+JSON, lesson schema, scenario, language, difficulty, and prompt-version
+validation still run. Use this only when intentionally accepting lesson
+content generated from an older catalog. On failure, no new batches are scheduled,
 but already-running batches may finish and commit. Run only one seeder process
 against a given cache and database at a time. Application startup and
 `dev_start.sh` do not seed content.

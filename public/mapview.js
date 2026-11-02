@@ -6,7 +6,7 @@ import * as pc from "playcanvas";
 export class CityMapView {
   constructor({
     canvas, buildingMarkersRoot, query, translate, isLocaleReady, getSelectedBuilding, getMap,
-    getBuildingDefinitions, getRunState, onTileSelected, onScheduleSave
+    getBuildingDefinitions, getRunState, onTileSelected, onNaturalAreaSelected, onScheduleSave
   }) {
     if (!canvas || !buildingMarkersRoot || typeof query !== "function" || typeof translate !== "function" ||
         typeof getSelectedBuilding !== "function" || typeof getMap !== "function" ||
@@ -19,6 +19,7 @@ export class CityMapView {
     this.getSelectedBuilding = getSelectedBuilding; this.getMap = getMap;
     this.getBuildingDefinitions = getBuildingDefinitions; this.getRunState = getRunState;
     this.onTileSelected = onTileSelected; this.onScheduleSave = onScheduleSave || (() => {});
+    this.onNaturalAreaSelected = onNaturalAreaSelected || (() => {});
     this.W = 0; this.H = 0; this.CELL = 1; this.RX = []; this.naturalAreas = new Map();
     this.MIN_MAP_PITCH = .55; this.DEFAULT_MAP_PITCH = .82; this.DEFAULT_MAP_YAW = -.55;
     this.defaultMapZoom = () => {
@@ -398,7 +399,11 @@ export class CityMapView {
       if (state.moved) this.onScheduleSave();
       if (!state.moved && !this.getRunState()) {
         const tile = this.pickMapTarget(event) || state.tile;
-        if (tile) this.onTileSelected(tile[0], tile[1]);
+        if (tile) {
+          const naturalAreaType = this.naturalAreas.get(`${tile[0]},${tile[1]}`);
+          if (naturalAreaType) this.onNaturalAreaSelected(tile[0], tile[1], naturalAreaType);
+          else this.onTileSelected(tile[0], tile[1]);
+        }
       }
     }
   isSameGridCell(a, b) { return (!a && !b) || (!!a && !!b && a[0] === b[0] && a[1] === b[1]); }
