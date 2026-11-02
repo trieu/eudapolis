@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "sanitation_waste",
   "language_code": "en",
   "difficulty": "hard",
   "scenario_numbers": [
@@ -16,86 +17,88 @@
     10
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_0908b27f9b65f95c006ae5c4e7b0c487d2bd2286c217746c79",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_0eee019810e3b39a006ae8672894b487d2a7d1d6be7cb13c42",
   "lessons": [
     {
       "scenario_number": 1,
-      "title": "The Riverfront Sewer Upgrade",
-      "summary": "Plan sewage collection and treatment as a connected system, balancing river protection, neighborhood disruption, and future capacity.",
+      "title": "How Should a City Expand Wastewater Treatment?",
+      "summary": "A growing city must ensure that wastewater can be collected and treated as neighborhoods expand. Treatment planning depends not only on total demand but also on the condition of pipes, the location of growth, and the ability to manage the system over time. Players weigh near-term capacity needs against long-term resilience and maintenance.",
       "learning_objectives": [
-        "Explain why sewage collection and treatment must work together.",
-        "Compare centralized treatment with phased network improvements.",
-        "Consider how growth and maintenance affect long-term sanitation."
+        "Analyze how population growth, collection networks, and treatment capacity interact.",
+        "Compare expansion choices that address immediate demand and long-term reliability.",
+        "Evaluate the consequences of postponing wastewater system investment."
       ],
       "facts": [
-        "A sewer network transports wastewater; treatment removes or reduces contaminants before discharge or reuse.",
-        "A treatment plant cannot protect communities that are not connected to a functioning collection system.",
-        "Untreated sewage can contaminate waterways and increase health risks.",
-        "Infrastructure planning should consider future population, maintenance, and exposure to flooding."
+        "Wastewater treatment depends on both treatment facilities and a functioning network that carries sewage to them.",
+        "A treatment facility cannot address wastewater that never reaches it because of broken, blocked, or absent pipes.",
+        "Planning capacity only for current demand can leave a city vulnerable when population or wastewater flows grow.",
+        "Reliable operation also depends on maintenance, staffing, and the ability to respond to equipment or power disruptions.",
+        "Expanding treatment capacity without coordinating collection improvements may leave important parts of the city unserved."
       ],
       "scenario": {
-        "context": "The river city of Bellhaven has expanded beyond its original sewer network. Several riverside neighborhoods use failing on-site systems, while the existing treatment plant is nearing its practical capacity. A larger plant is proposed downstream, near wetlands and a small fishing district.",
-        "planning_challenge": "Choose a sequence of sewer and treatment improvements that reduces pollution without shifting unacceptable risks onto one community.",
-        "player_task": "Draft a phased plan for connecting underserved neighborhoods, upgrading treatment, and monitoring river impacts.",
+        "context": "A river city is adding housing on its northern edge. Existing sewer lines already serve older neighborhoods, while some newer areas rely on separate local arrangements. The city has a Wastewater treatment facility, but planners have not yet completed a review of how growth will affect the whole collection and treatment system.",
+        "planning_challenge": "The city must plan for additional wastewater while avoiding a mismatch between collection networks and treatment capacity.",
+        "player_task": "Compare a phased expansion of the collection network and treatment system with a plan focused only on increasing treatment capacity. Recommend what the city should assess and prioritize first.",
         "constraints": [
-          "The city has limited funds for the first phase and cannot build every proposed upgrade at once.",
-          "Construction must avoid disrupting the fishing district and protect the wetland edge.",
-          "Projected population growth may increase wastewater flows during the planning period."
+          "Public investment is limited and must be spread across several years.",
+          "New development is occurring farther from the existing sewer network.",
+          "The river is a sensitive receiving environment, so treatment reliability matters.",
+          "Existing pipes require ongoing maintenance while the city plans for growth."
         ],
-        "reflection_question": "How would you make sure that a technically effective treatment upgrade also serves currently unconnected residents?"
+        "reflection_question": "How might a plan that increases treatment capacity but neglects collection networks affect different neighborhoods over time?"
       },
       "questions": [
         {
-          "prompt": "The proposed plant has ample treatment capacity, but several dense neighborhoods remain disconnected from the sewer network. What is the most important planning implication?",
-          "explanation": "Treatment capacity only benefits wastewater that reaches the plant. Extending and maintaining collection connections is necessary to address pollution from disconnected areas.",
+          "prompt": "Why should the city assess its collection network as well as the Wastewater treatment facility before planning expansion?",
+          "explanation": "Wastewater must be carried to a treatment facility. If pipes are missing, damaged, or unable to serve growing areas, treatment expansion alone will not solve the service gap.",
           "options": [
             {
-              "text": "Prioritize connecting underserved neighborhoods as part of the system plan, while checking that the plant can handle the added flow.",
+              "text": "Because treatment capacity is useful only when wastewater can reach the facility through a reliable network.",
               "is_correct": true,
-              "feedback": "Correct. Collection and treatment capacity must be planned together."
+              "feedback": "Correct. Collection and treatment are connected parts of one system, so both need to be assessed."
             },
             {
-              "text": "Build the plant first and assume wastewater from unconnected areas will reach it eventually.",
+              "text": "Because collection pipes determine the amount of wastewater that residents produce.",
               "is_correct": false,
-              "feedback": "A plant cannot treat wastewater that never enters its collection system."
+              "feedback": "Pipes carry wastewater; they do not determine how much households produce. Demand and network condition are separate planning considerations."
             },
             {
-              "text": "Focus only on riverbank cleanup because sewage collection is unrelated to water quality.",
+              "text": "Because expanding treatment capacity always makes older pipes unnecessary.",
               "is_correct": false,
-              "feedback": "Collection failures can be a direct source of water contamination."
+              "feedback": "Existing pipes may remain essential to serving established neighborhoods and require continued maintenance."
             },
             {
-              "text": "Reduce the plant's capacity so the existing network remains the only priority.",
+              "text": "Because the location of a treatment facility eliminates the need to plan for future growth.",
               "is_correct": false,
-              "feedback": "That ignores both future flows and pollution from unconnected neighborhoods."
+              "feedback": "Facility location does not remove the need to anticipate changes in demand or extend and maintain collection networks."
             }
           ]
         },
         {
-          "prompt": "The city wants to reduce river pollution while construction funds are limited. Which approach best supports a defensible phased plan?",
-          "explanation": "A phased plan should prioritize the highest-risk gaps while ensuring each stage connects to viable treatment and includes a credible path to later capacity.",
+          "prompt": "Which approach best addresses the risk of investing in treatment capacity that cannot serve new neighborhoods?",
+          "explanation": "A coordinated, phased plan checks where growth is expected, whether collection routes can serve it, and whether treatment capacity can meet the resulting demand.",
           "options": [
             {
-              "text": "Choose projects solely by which ones are easiest to construct, without considering where sewage currently escapes.",
+              "text": "Build treatment capacity first and assume all new areas will connect later.",
               "is_correct": false,
-              "feedback": "Ease of construction alone may leave the greatest pollution and health risks unaddressed."
+              "feedback": "This assumes network connections will follow without confirming their feasibility, timing, or maintenance needs."
             },
             {
-              "text": "Build only a larger plant and postpone network improvements indefinitely.",
+              "text": "Prioritize only repairs to the oldest pipes, regardless of where growth is occurring.",
               "is_correct": false,
-              "feedback": "Without collection improvements, the new capacity may not serve the areas causing the problem."
+              "feedback": "Repairs may be important, but ignoring future service needs can leave new growth without a workable system."
             },
             {
-              "text": "Map pollution and service gaps, prioritize urgent connections, and sequence plant upgrades to match expected flows.",
+              "text": "Coordinate growth forecasts, pipe condition and coverage, and treatment planning in stages.",
               "is_correct": true,
-              "feedback": "Correct. This connects public-health priorities, collection, treatment, and phasing."
+              "feedback": "Correct. Coordinating these factors helps align investment with both present needs and likely future demand."
             },
             {
-              "text": "Direct all early funding to river monitoring and make no infrastructure changes.",
+              "text": "Delay all system planning until the new neighborhoods are fully occupied.",
               "is_correct": false,
-              "feedback": "Monitoring helps identify problems but does not by itself stop sewage from reaching the river."
+              "feedback": "Waiting can make it harder to coordinate infrastructure with growth and may increase service and environmental risks."
             }
           ]
         }
@@ -103,80 +106,82 @@
     },
     {
       "scenario_number": 2,
-      "title": "A City Built on Low Ground",
-      "summary": "Explore how flood risk can compromise sanitation systems and how land use, system design, and emergency planning can reduce exposure.",
+      "title": "How Can a Sewer System Handle Heavy Rain?",
+      "summary": "Heavy rain can enter sewer networks through connections and defects, adding water that the system was not designed to carry as sewage. This can strain pipes and treatment processes and may contribute to overflows. Effective planning distinguishes stormwater from wastewater and addresses the sources of unwanted inflow as well as the capacity of downstream facilities.",
       "learning_objectives": [
-        "Identify ways flooding can disrupt sanitation services.",
-        "Relate floodplain development to contamination risk.",
-        "Plan complementary prevention and emergency measures."
+        "Explain how rainwater entering a sewer can affect wastewater collection and treatment.",
+        "Analyze why increasing treatment capacity alone may not prevent wet-weather system stress.",
+        "Compare measures that reduce inflow with measures that expand downstream capacity."
       ],
       "facts": [
-        "Floodwater can damage sanitation infrastructure or carry waste into homes and waterways.",
-        "Flood-prone sites require careful consideration before locating treatment facilities or waste storage.",
-        "Resilient planning combines risk reduction, maintenance, and response arrangements.",
-        "Keeping critical services accessible during emergencies helps protect public health."
+        "Inflow and infiltration describe rainwater or groundwater entering a sewer system through connections, openings, or leaks.",
+        "Unwanted water can use sewer capacity that is needed to convey and treat wastewater.",
+        "Increasing treatment capacity may not solve overloading if a large share of the problem comes from water entering the collection network.",
+        "Stormwater and sanitary wastewater are often managed through different systems, though their interactions depend on local design.",
+        "Inspection, repair, and coordination with stormwater planning can help identify ways to reduce wet-weather pressure."
       ],
       "scenario": {
-        "context": "Morrow's new housing district is being planned on low-lying land beside a canal. The current sewage pumping station is also in a flood-prone area, and a recent storm interrupted power and blocked access roads. The city has not yet finalized the district layout.",
-        "planning_challenge": "Provide sanitation for the growing district while reducing the likelihood that floods will cause sewage releases or service outages.",
-        "player_task": "Revise the district sanitation plan to address flood exposure, essential access, and service continuity.",
+        "context": "A coastal city has experienced several intense rainstorms. During wet periods, some sewer areas carry far more water than in dry weather, and operators report strain on the system. The city has a Wastewater treatment facility, but it has not yet mapped where rainwater enters the network.",
+        "planning_challenge": "The city must reduce wet-weather stress without assuming that a larger treatment facility alone will address the cause.",
+        "player_task": "Propose an assessment and investment sequence that distinguishes network inflow from treatment-capacity limits, while protecting service during future storms.",
         "constraints": [
-          "The canal-side area is already partly designated for housing, and moving all planned development is not feasible.",
-          "The city must maintain a route for emergency crews during severe floods.",
-          "Power reliability is uncertain during extreme weather."
+          "The sewer network includes old sections with uncertain condition.",
+          "The city has limited funds for both pipe work and treatment improvements.",
+          "Storm intensity and timing can vary, making peak conditions difficult to predict.",
+          "Repairs and investigations must be coordinated to avoid disrupting essential service."
         ],
-        "reflection_question": "Which sanitation services should be protected first when flooding affects both infrastructure and road access?"
+        "reflection_question": "What long-term risks could arise if the city treats every wet-weather problem as a shortage of treatment capacity?"
       },
       "questions": [
         {
-          "prompt": "A pumping station is repeatedly inundated during floods. Which planning response most directly reduces the risk of sewage service failure at this site?",
-          "explanation": "Reducing exposure of critical equipment to floodwater, alongside continuity planning, directly addresses the known failure pathway. No single measure removes every flood risk.",
+          "prompt": "A sewer system carries much more water during rain, but dry-weather flows remain manageable. What should planners investigate before deciding that treatment capacity must expand?",
+          "explanation": "The sharp wet-weather change suggests that rainwater or groundwater may be entering the sewer network. Identifying this source can show whether network repairs or other measures are needed before treatment expansion.",
           "options": [
             {
-              "text": "Increase housing density around the station so more residents can reach it on foot.",
-              "is_correct": false,
-              "feedback": "Density does not protect the station from flood damage and could increase the number of people exposed."
-            },
-            {
-              "text": "Assess relocation or flood protection for critical equipment and plan backup operation and access.",
+              "text": "Whether rainwater or groundwater is entering the sewer through connections, openings, or leaks.",
               "is_correct": true,
-              "feedback": "Correct. It addresses both physical exposure and continuity during disruption."
+              "feedback": "Correct. Investigating inflow and infiltration helps identify whether unwanted water is driving the wet-weather strain."
             },
             {
-              "text": "Stop monitoring the station during storms to avoid confusing readings.",
+              "text": "Whether households should use more water during storms to keep the system flowing.",
               "is_correct": false,
-              "feedback": "Monitoring is important for detecting failures and informing response."
+              "feedback": "Encouraging extra wastewater would add demand rather than identify or reduce unwanted rain-related flows."
             },
             {
-              "text": "Route stormwater into the sewage system so floodwater moves away faster.",
+              "text": "Whether the treatment facility can be moved away from the coast without studying the network.",
               "is_correct": false,
-              "feedback": "Combining stormwater with sewage can overwhelm sanitation infrastructure and worsen releases."
+              "feedback": "Relocation does not establish why sewer flows rise during rain or whether the network is allowing water to enter."
+            },
+            {
+              "text": "Whether the city can stop maintaining the collection network once a facility is expanded.",
+              "is_correct": false,
+              "feedback": "Collection systems still require inspection and maintenance, and facility expansion does not prevent inflow."
             }
           ]
         },
         {
-          "prompt": "The city cannot move every home away from the canal. Which district plan best limits sanitation-related flood harm?",
-          "explanation": "A robust plan combines careful placement of vulnerable infrastructure, safe access, and measures that reduce exposure where development remains. It does not assume that one intervention eliminates risk.",
+          "prompt": "Why might repairing sewer defects be a better first step than immediately expanding treatment capacity?",
+          "explanation": "If rainwater enters through defects, repairing those sources may reduce avoidable flows through both the network and treatment process. The city should confirm the cause before choosing an investment.",
           "options": [
             {
-              "text": "Place waste storage and the treatment site in the lowest area because it is already open space.",
+              "text": "Sewer repairs ensure that storms will never affect wastewater service.",
               "is_correct": false,
-              "feedback": "Low-lying sites may be especially exposed to flooding and contamination."
+              "feedback": "Repairs can address particular sources of inflow, but they cannot eliminate all storm-related risks."
             },
             {
-              "text": "Depend on residents to evacuate and leave sanitation facilities unplanned.",
-              "is_correct": false,
-              "feedback": "Evacuation alone does not maintain essential services or prevent contamination."
-            },
-            {
-              "text": "Build all sanitation facilities in the same flood-prone location to simplify management.",
-              "is_correct": false,
-              "feedback": "Concentrating critical services in one exposed area can create a single point of failure."
-            },
-            {
-              "text": "Keep critical sanitation equipment out of the highest-risk areas where possible, preserve emergency access, and prepare for outages.",
+              "text": "Repairs may reduce unnecessary water entering the system, while expansion alone may leave that cause unresolved.",
               "is_correct": true,
-              "feedback": "Correct. This combines land-use decisions with practical continuity planning."
+              "feedback": "Correct. Addressing the source can relieve pressure more directly if inflow is driving the problem."
+            },
+            {
+              "text": "Treatment capacity has no relationship to the amount of water entering a facility.",
+              "is_correct": false,
+              "feedback": "The volume reaching a facility can affect its operation; the key is to establish what is causing the additional flow."
+            },
+            {
+              "text": "Pipe condition matters only for stormwater drains, not wastewater sewers.",
+              "is_correct": false,
+              "feedback": "Defects in wastewater sewers can allow groundwater or rainwater to enter and increase flows."
             }
           ]
         }
@@ -184,80 +189,82 @@
     },
     {
       "scenario_number": 3,
-      "title": "The Collection Gap",
-      "summary": "Examine how informal and underserved neighborhoods can be included in safe waste collection without relying on a single service model.",
+      "title": "Where Should a Waste Facility Be Located?",
+      "summary": "The location of a waste facility can shape truck routes, nearby land use, and the distribution of environmental burdens. A site that appears convenient on a map may create concentrated impacts for nearby residents or conflict with future development. Fair siting compares alternatives transparently and includes affected communities in the decision.",
       "learning_objectives": [
-        "Explain why collection coverage is central to sanitation outcomes.",
-        "Compare service options for areas that are difficult for large vehicles to reach.",
-        "Plan inclusive services with maintenance and community access in mind."
+        "Evaluate waste-facility sites using access, land use, and potential community impacts.",
+        "Explain why fair process and transparent comparisons matter in facility siting.",
+        "Analyze how transportation routes can change the consequences of a site choice."
       ],
       "facts": [
-        "Waste left uncollected can obstruct drainage, attract pests, and contaminate public spaces.",
-        "Narrow or steep streets can make standard collection vehicles impractical.",
-        "Transfer points and smaller vehicles may help bridge access gaps when they are safely sited and maintained.",
-        "Service plans should account for affordability, reliable schedules, and safe handling."
+        "Facility siting involves more than finding an available parcel; access, surrounding uses, and long-term land-use plans also matter.",
+        "Truck routes can affect traffic, safety, noise, and the distribution of impacts across neighborhoods.",
+        "Environmental burdens may be concentrated in communities that already face other disadvantages, making distributional fairness important.",
+        "Early, accessible engagement can reveal local concerns and improve the quality of site comparisons.",
+        "A decision process should compare alternatives using clear criteria rather than treating one site as inevitable."
       ],
       "scenario": {
-        "context": "In Eastbank, a dense hillside neighborhood has narrow lanes inaccessible to the city's large collection trucks. Waste is often placed beside a stream, while a proposed transfer depot has drawn concern from nearby residents. The city is considering several service arrangements.",
-        "planning_challenge": "Create reliable waste collection for Eastbank without transferring health or environmental burdens to another nearby neighborhood.",
-        "player_task": "Select a collection approach and identify how the city will manage transfer, access, and resident concerns.",
+        "context": "A regional city needs to identify a site for a Waste facility serving several districts. One candidate parcel is near an existing industrial area but also close to a residential neighborhood. Another is farther from homes but would require longer truck trips through a busy corridor. Residents in both areas have asked how the decision will be made.",
+        "planning_challenge": "The city must select and justify a site without shifting avoidable burdens onto one community or overlooking transport consequences.",
+        "player_task": "Create a fair site-comparison process that considers land use, route impacts, community input, and the city's long-term development plans before recommending an option.",
         "constraints": [
-          "Large trucks cannot safely enter many hillside lanes.",
-          "The stream must not become a collection or disposal route.",
-          "The potential depot site is near homes and requires community consultation."
+          "Only a few parcels are large enough for further consideration.",
+          "Truck traffic must avoid creating unacceptable safety and congestion concerns.",
+          "The city must account for existing environmental burdens in nearby neighborhoods.",
+          "Residents have limited time and varied access to formal public meetings."
         ],
-        "reflection_question": "How can the city distinguish a genuinely accessible service plan from one that simply moves waste out of sight?"
+        "reflection_question": "How could the city make its decision process credible to residents who disagree about which site is least harmful?"
       },
       "questions": [
         {
-          "prompt": "Large trucks cannot enter Eastbank's narrow lanes. Which service design best addresses the access problem while preserving a managed collection chain?",
-          "explanation": "Smaller collection vehicles or organized neighborhood collection can bring waste to an appropriate transfer point, provided the site, schedule, and onward transport are managed.",
+          "prompt": "Which site-review approach best addresses both direct neighborhood impacts and the consequences of transporting waste?",
+          "explanation": "A sound comparison considers the site and its connected routes, as well as nearby land uses and existing burdens. Evaluating only the parcel would miss important impacts.",
           "options": [
             {
-              "text": "Use smaller vehicles or neighborhood collection to reach lanes, with a safely sited transfer point and reliable onward haulage.",
+              "text": "Choose the parcel with the shortest boundary to the nearest major road.",
+              "is_correct": false,
+              "feedback": "Road access is relevant, but this criterion alone ignores neighborhood impacts, routes, and long-term land use."
+            },
+            {
+              "text": "Compare candidate sites and truck routes using shared criteria, existing burdens, and community input.",
               "is_correct": true,
-              "feedback": "Correct. This bridges the access gap while retaining collection and transport."
+              "feedback": "Correct. A transparent comparison includes both the facility's location and the effects of reaching it."
             },
             {
-              "text": "Tell residents to carry waste to the stream edge so trucks can collect it there.",
+              "text": "Select the site with the fewest residents at the parcel boundary, without studying truck routes.",
               "is_correct": false,
-              "feedback": "This risks turning the stream into a dumping area and creates environmental harm."
+              "feedback": "Nearby population is one consideration, but truck routes can affect other communities and should be assessed too."
             },
             {
-              "text": "Send the large trucks into the lanes regardless of access and safety limits.",
+              "text": "Approve the industrial-area site automatically because industrial uses never affect residents.",
               "is_correct": false,
-              "feedback": "Ignoring physical constraints can create hazards and unreliable service."
-            },
-            {
-              "text": "Provide no collection until the neighborhood streets are fully rebuilt.",
-              "is_correct": false,
-              "feedback": "That leaves current waste unmanaged and delays service unnecessarily."
+              "feedback": "An industrial context does not eliminate possible impacts on nearby homes or make route analysis unnecessary."
             }
           ]
         },
         {
-          "prompt": "Residents oppose a proposed transfer depot near their homes. What is the strongest next planning step?",
-          "explanation": "Engagement should examine real impacts and alternatives, while operational details such as containment, access, and onward transport determine whether a site can be responsibly managed.",
+          "prompt": "Why is it important to consider existing environmental burdens when comparing facility sites?",
+          "explanation": "A new burden can have different consequences where residents already experience multiple environmental pressures. Considering the cumulative context helps the city evaluate fairness instead of examining a proposal in isolation.",
           "options": [
             {
-              "text": "Proceed without changes because the city has already identified the site.",
+              "text": "Because existing burdens make every new facility legally impossible.",
               "is_correct": false,
-              "feedback": "Ignoring affected residents can conceal legitimate siting and service concerns."
+              "feedback": "Existing burdens do not automatically settle the decision; they are important context for careful comparison and engagement."
             },
             {
-              "text": "Cancel all collection service in Eastbank to avoid local disagreement.",
+              "text": "Because a site with existing industry always has more spare capacity for waste.",
               "is_correct": false,
-              "feedback": "That leaves the original service gap unresolved."
+              "feedback": "Nearby industrial uses do not establish the capacity or suitability of a waste site."
             },
             {
-              "text": "Consult affected residents, compare feasible sites and service models, and assess safeguards and transport routes.",
+              "text": "Because the city can ignore community input once it has mapped existing burdens.",
+              "is_correct": false,
+              "feedback": "Mapping burdens complements community engagement; it does not replace it."
+            },
+            {
+              "text": "Because the added impact may be more serious for communities already facing multiple pressures.",
               "is_correct": true,
-              "feedback": "Correct. This addresses both community concerns and the practical collection chain."
-            },
-            {
-              "text": "Store collected waste indefinitely at the depot so onward transport is not needed.",
-              "is_correct": false,
-              "feedback": "Accumulation without onward management creates health and environmental risks."
+              "feedback": "Correct. Considering cumulative burdens helps planners assess who bears the consequences and whether alternatives are fairer."
             }
           ]
         }
@@ -265,80 +272,82 @@
     },
     {
       "scenario_number": 4,
-      "title": "Sorting Out the Organics",
-      "summary": "Plan a waste system that separates suitable organic material while preventing contamination and ensuring that processing has a viable destination.",
+      "title": "How Can Recycling Work When Materials Are Mixed?",
+      "summary": "Recycling depends on more than collecting items labeled recyclable: materials must be separated, kept sufficiently clean, and matched to available processing and end markets. Poor sorting can contaminate material and reduce its usefulness. A city should design clear instructions and collection arrangements around the materials its system can actually handle.",
       "learning_objectives": [
-        "Describe why source separation improves the management of different waste streams.",
-        "Recognize that processing capacity and end uses must match collected material.",
-        "Balance diversion goals with contamination control and service reliability."
+        "Explain how contamination can affect collected recyclable materials.",
+        "Analyze the connection between public instructions, collection practices, and processing capacity.",
+        "Design a response that addresses both sorting behavior and system limitations."
       ],
       "facts": [
-        "Separating organic waste can make biological processing more feasible.",
-        "Contamination can reduce the usefulness of separated material and complicate processing.",
-        "Collection rules, resident understanding, and processor capacity must align.",
-        "A diversion program needs a realistic destination for each collected material stream."
+        "Contamination occurs when collected recyclable materials include unsuitable materials or residues that interfere with sorting or processing.",
+        "Rules vary among recycling systems because accepted materials depend on local collection and processing arrangements.",
+        "Clear, consistent instructions can reduce confusion, but communication alone cannot overcome a lack of suitable processing capacity.",
+        "Separate collection streams can help preserve material quality when the system can manage them effectively.",
+        "Tracking what is rejected or mis-sorted can help a city refine its instructions and collection design."
       ],
       "scenario": {
-        "context": "Lakeward is considering household food-scrap collection after its landfill began receiving more waste. A nearby composting operator can accept some organics but has strict contamination limits and seasonal capacity. Many residents live in apartment buildings with limited space for sorting.",
-        "planning_challenge": "Design an organics program that is usable for residents and compatible with actual processing capacity.",
-        "player_task": "Propose a phased collection and education plan, including how the city will respond if material quality or processing capacity falls short.",
+        "context": "A dense district has expanded recycling collection, but the city's Recycling center reports that incoming loads contain a mix of accepted and unsuitable items. Residents say the rules are confusing, while collection crews report that bins are not consistently labeled. The city has not reviewed whether all collected materials have an appropriate processing route.",
+        "planning_challenge": "The city must reduce contamination without promising that every material can be recycled through the existing system.",
+        "player_task": "Develop a plan that links accepted-material rules, collection instructions, processing capacity, and monitoring of rejected loads.",
         "constraints": [
-          "The processor cannot accept unlimited material and may reduce intake seasonally.",
-          "Apartment buildings have limited room for separate containers.",
-          "The city must keep regular waste collection functioning during the transition."
+          "The district has limited space for additional collection containers.",
+          "Residents speak several languages and receive information through different channels.",
+          "The Recycling center's accepted materials and processing arrangements must be verified.",
+          "The city cannot assume that public messaging alone will solve operational problems."
         ],
-        "reflection_question": "What evidence would persuade you to expand the program, revise it, or pause a particular collection route?"
+        "reflection_question": "How should the city respond if clearer sorting instructions reduce some contamination but certain materials still lack a viable processing route?"
       },
       "questions": [
         {
-          "prompt": "The composting operator reports that a growing share of collected organics contains non-compostable items. What is the most appropriate planning response?",
-          "explanation": "The city should diagnose where contamination occurs, improve clear instructions and collection design, and coordinate changes with the processor before expanding the stream.",
+          "prompt": "Loads at the Recycling center remain contaminated despite a public information campaign. What is the most complete next step?",
+          "explanation": "The city should check whether accepted-material rules are clear and consistent with collection labels and actual processing capacity, then use load data to find where the mismatch persists.",
           "options": [
             {
-              "text": "Send all mixed waste to the composting operator so residents need not sort.",
+              "text": "Increase public messaging while leaving collection labels and accepted-material rules unchanged.",
               "is_correct": false,
-              "feedback": "Mixing streams would likely worsen contamination and may exceed the operator's acceptance conditions."
+              "feedback": "More messaging may not help if the instructions conflict with labels or do not match what the system can process."
             },
             {
-              "text": "Investigate contamination sources, adjust guidance and collection practices, and coordinate acceptable material limits with the processor.",
+              "text": "Stop monitoring rejected loads because contamination is only a household behavior issue.",
+              "is_correct": false,
+              "feedback": "Rejected-load information can reveal system-level confusion or unsuitable materials, not just individual behavior."
+            },
+            {
+              "text": "Align accepted-material rules, container labels, processing arrangements, and monitoring.",
               "is_correct": true,
-              "feedback": "Correct. This tackles the cause and keeps collection aligned with processing."
+              "feedback": "Correct. This addresses communication and operational causes together rather than assuming one source of contamination."
             },
             {
-              "text": "Expand collection immediately because more collected material always means more successfully processed organics.",
+              "text": "Accept every material residents place in recycling to make sorting easier.",
               "is_correct": false,
-              "feedback": "Collected volume alone does not show that material is suitable or can be processed."
-            },
-            {
-              "text": "Stop all ordinary waste collection and require residents to manage every discarded item themselves.",
-              "is_correct": false,
-              "feedback": "This removes essential service and is not a workable response to contamination."
+              "feedback": "Accepting unsuitable materials can worsen contamination and does not create a processing route for them."
             }
           ]
         },
         {
-          "prompt": "The processor has limited seasonal capacity, but apartment residents have little room for sorting containers. Which approach is most defensible?",
-          "explanation": "A phased program can test workable collection arrangements and align volumes with capacity, while adapting container placement and communication to apartment conditions.",
+          "prompt": "Why might recycling rules differ between two cities?",
+          "explanation": "The materials a city can accept depend on its collection and processing arrangements. A rule that fits one system may not fit another, so local instructions need to reflect actual capability.",
           "options": [
             {
-              "text": "Require each apartment to store large quantities of scraps until the processor has room.",
+              "text": "Because the basic properties of recyclable materials change at city boundaries.",
               "is_correct": false,
-              "feedback": "This ignores limited household space and risks poor storage conditions."
+              "feedback": "Material properties do not change at city boundaries; local system capabilities and arrangements can differ."
             },
             {
-              "text": "Collect without limit and assume the processor will find capacity later.",
+              "text": "Because each city should accept every item that can be recycled somewhere in the world.",
               "is_correct": false,
-              "feedback": "Unmatched collection and processing capacity can leave material without a suitable destination."
+              "feedback": "A material being recyclable in some system does not mean a particular city has the collection or processing route to handle it."
             },
             {
-              "text": "Abandon all organic waste management because one building type has limited space.",
+              "text": "Because residents in each city need entirely different environmental principles.",
               "is_correct": false,
-              "feedback": "That overlooks adaptable shared collection arrangements and phased service design."
+              "feedback": "The principles remain relevant, but practical rules are shaped by the local collection and processing system."
             },
             {
-              "text": "Pilot shared, appropriately sized collection points and match expansion to processor capacity and observed participation.",
+              "text": "Because local collection and processing systems may be able to handle different materials.",
               "is_correct": true,
-              "feedback": "Correct. It addresses building constraints and keeps program scale tied to a viable destination."
+              "feedback": "Correct. Rules should match the actual system so that collected materials have a realistic path through sorting and processing."
             }
           ]
         }
@@ -346,80 +355,82 @@
     },
     {
       "scenario_number": 5,
-      "title": "A Safer Path for Medical Waste",
-      "summary": "Consider how hazardous healthcare waste should be separated, contained, and transported without confusing it with ordinary municipal refuse.",
+      "title": "What Should Happen to Food and Yard Waste?",
+      "summary": "Food scraps and yard waste can form a substantial part of a city's discarded material, but managing them requires reliable separation and a suitable treatment route. Keeping organic material apart from other waste can create opportunities for recovery while reducing contamination in other streams. The city must consider collection participation, processing options, and the needs of neighborhoods with limited space.",
       "learning_objectives": [
-        "Distinguish healthcare waste streams that need special handling.",
-        "Trace risk through storage, collection, and final treatment.",
-        "Plan coordination between health facilities and municipal services."
+        "Compare separate organic-waste collection with mixed disposal in terms of system requirements.",
+        "Analyze how contamination and participation affect organic-waste planning.",
+        "Evaluate how neighborhood conditions should shape collection design."
       ],
       "facts": [
-        "Some healthcare waste can pose infection, chemical, or injury hazards if mishandled.",
-        "Segregation at the point of generation helps prevent hazardous material from entering ordinary waste streams.",
-        "Safe containment and documented transport help reduce exposure risks.",
-        "Municipal collection systems may need coordination with specialized treatment services."
+        "Separating organic material can make it easier to direct it to an appropriate recovery or treatment process.",
+        "When organic material is mixed with other waste, contamination can limit its usefulness and complicate handling.",
+        "A separate collection service requires clear participation instructions and a reliable destination for the collected material.",
+        "Housing type and available storage space can influence how residents participate in separation.",
+        "A city should assess the whole chain, from household separation through collection to processing, rather than treating diversion as a stand-alone goal."
       ],
       "scenario": {
-        "context": "The port city of Carden has opened several clinics near a residential district. Inspectors found sharps and other clinical waste mixed with ordinary refuse at a transfer yard. Clinics report that specialized pickups are irregular, while the municipality is being asked to take over all collection.",
-        "planning_challenge": "Establish a reliable chain for healthcare waste that protects workers and residents without sending unsuitable material through ordinary collection.",
-        "player_task": "Outline responsibilities, separation practices, interim storage, and transport coordination for the clinics and city.",
+        "context": "A city with both apartment districts and detached homes is reviewing how to manage food scraps and yard waste. Some residents have space to store separate containers, while apartment residents report that shared waste rooms are already crowded. A local Waste facility handles mixed waste, but the city has not confirmed a suitable route for separately collected organics.",
+        "planning_challenge": "The city must decide whether and how to expand organic-waste separation without creating a collection stream that lacks a dependable destination.",
+        "player_task": "Recommend a staged planning approach that assesses processing options, housing differences, resident participation, and contamination risks.",
         "constraints": [
-          "The municipality's ordinary trucks are not designed for all hazardous healthcare waste.",
-          "Specialized pickups are currently irregular.",
-          "Clinics cannot safely store large quantities for long periods."
+          "Apartment buildings have limited shared storage space.",
+          "Collection routes must work across neighborhoods with different housing patterns.",
+          "The city must confirm an appropriate processing destination before broad collection changes.",
+          "Residents need simple instructions that work across varied living situations."
         ],
-        "reflection_question": "Where in the handling chain is a failure most likely to expose workers, and what coordination could prevent it?"
+        "reflection_question": "How could the city design different collection approaches for apartments and detached homes while keeping the overall system understandable?"
       },
       "questions": [
         {
-          "prompt": "Sharps are found mixed into ordinary refuse. Which intervention most directly prevents this specific exposure pathway?",
-          "explanation": "Separating sharps where they are generated and placing them in appropriate puncture-resistant containment helps prevent injury during later handling.",
+          "prompt": "What should the city verify before asking every household to separate food scraps?",
+          "explanation": "Separation is only useful as part of a complete chain. The city needs to confirm that collected organics can be reliably collected and sent to an appropriate processing route.",
           "options": [
             {
-              "text": "Require point-of-generation segregation into appropriate puncture-resistant containers and provide staff handling guidance.",
+              "text": "That a suitable processing destination and collection plan can handle the separated material.",
               "is_correct": true,
-              "feedback": "Correct. It prevents sharps from entering the ordinary waste stream."
+              "feedback": "Correct. A dependable downstream route is essential; otherwise, separation may not lead to meaningful recovery."
             },
             {
-              "text": "Ask municipal waste workers to sort through mixed bags by hand at the transfer yard.",
+              "text": "That every household has the same amount of storage space.",
               "is_correct": false,
-              "feedback": "Hand sorting mixed refuse increases injury and exposure risks."
+              "feedback": "Housing conditions differ, so collection design should adapt rather than assume identical space."
             },
             {
-              "text": "Move the transfer yard closer to homes so residents can report problems more quickly.",
+              "text": "That mixed waste can be sent to the same process without any change in contamination.",
               "is_correct": false,
-              "feedback": "Changing the yard location does not correct unsafe segregation."
+              "feedback": "Mixing streams can affect material quality and does not establish an appropriate route for separated organics."
             },
             {
-              "text": "Mix sharps with food scraps so they are harder to see during collection.",
+              "text": "That public messages alone will ensure full participation.",
               "is_correct": false,
-              "feedback": "This increases risk and contaminates another waste stream."
+              "feedback": "Clear communication matters, but participation also depends on convenient collection arrangements and suitable housing conditions."
             }
           ]
         },
         {
-          "prompt": "Specialized pickups are irregular, and clinics have little safe storage space. What should city and health officials prioritize?",
-          "explanation": "They need a coordinated service schedule and clear interim procedures, including safe, limited storage and escalation when pickups are missed. Simply transferring the waste to ordinary trucks does not solve the hazard.",
+          "prompt": "Which response best addresses the different needs of apartments and detached homes?",
+          "explanation": "Collection design should account for storage, access, and housing patterns while maintaining clear citywide guidance. A uniform container setup may not work equally well everywhere.",
           "options": [
             {
-              "text": "Allow clinics to use municipal trucks whenever the specialist is late, without changing handling procedures.",
+              "text": "Require identical individual containers in every home, regardless of available space.",
               "is_correct": false,
-              "feedback": "Ordinary trucks may not be appropriate for hazardous healthcare waste."
+              "feedback": "This ignores the limited space common in shared apartment waste areas."
             },
             {
-              "text": "Tell clinics to keep waste indefinitely until a pickup occurs.",
+              "text": "Avoid separating organics anywhere because some buildings have limited storage.",
               "is_correct": false,
-              "feedback": "Indefinite storage conflicts with limited capacity and can increase exposure risk."
+              "feedback": "A challenge in some housing types does not prove that no collection approach can work elsewhere or be adapted."
             },
             {
-              "text": "Coordinate reliable specialist pickups, define safe interim storage limits and procedures, and establish a missed-pickup response.",
+              "text": "Design collection arrangements for each housing context and keep accepted-material instructions consistent.",
               "is_correct": true,
-              "feedback": "Correct. This addresses both the service gap and safe handling between pickups."
+              "feedback": "Correct. Adapted logistics can address different storage conditions while consistent instructions reduce confusion."
             },
             {
-              "text": "Send all clinic waste to the nearest open dump to clear storage space.",
+              "text": "Collect organics only from detached homes and provide no plan for apartment residents.",
               "is_correct": false,
-              "feedback": "Uncontrolled disposal can expose people and the environment to hazardous material."
+              "feedback": "This leaves a major part of the city without consideration and may distribute service opportunities inequitably."
             }
           ]
         }
@@ -427,80 +438,82 @@
     },
     {
       "scenario_number": 6,
-      "title": "When the Landfill Is Nearly Full",
-      "summary": "Plan for landfill capacity limits using a hierarchy of waste prevention, recovery, and residual disposal, while ensuring that alternatives are operationally credible.",
+      "title": "How Can Waste Collection Reach Every Neighborhood?",
+      "summary": "Reliable waste management depends on whether collection services reach people consistently, not only on the presence of a disposal facility. Low-density edges, informal areas, and neighborhoods with difficult road access can be missed by standard routes. Planning must match service design to local conditions while protecting public health and avoiding unfair gaps.",
       "learning_objectives": [
-        "Explain why disposal planning should include upstream waste reduction.",
-        "Assess alternatives in terms of actual capacity and destinations.",
-        "Consider transition risks when a major disposal site approaches closure."
+        "Analyze how road access and settlement patterns can create unequal collection coverage.",
+        "Compare route and service adaptations for underserved neighborhoods.",
+        "Evaluate how collection reliability connects to public health and environmental protection."
       ],
       "facts": [
-        "Landfills provide a destination for residual waste but have finite capacity and require appropriate management.",
-        "Waste prevention and reuse can reduce the amount requiring disposal.",
-        "Recycling or recovery depends on collection quality and viable processing destinations.",
-        "A transition plan should avoid uncontrolled dumping or unplanned accumulation."
+        "A citywide facility does not guarantee that every neighborhood can access regular collection.",
+        "Route design is affected by road conditions, settlement density, vehicle access, and the location of collection points.",
+        "Irregular collection can encourage unsafe storage or disposal, though local outcomes depend on available alternatives and conditions.",
+        "Service gaps should be identified with local knowledge as well as administrative coverage maps.",
+        "Adapted collection arrangements should be assessed for reliability, safety, accessibility, and ongoing operation."
       ],
       "scenario": {
-        "context": "The regional landfill serving Stonebridge is expected to stop accepting waste within several years. A proposed replacement site faces environmental review, and the nearest alternative facility has limited spare capacity. The city has uneven recycling coverage and no current plan for construction debris.",
-        "planning_challenge": "Prepare for reduced disposal capacity without assuming that a single unapproved site or diversion target will solve the problem.",
-        "player_task": "Create a transition plan that identifies near-term waste reduction, recovery, residual disposal, and contingency steps.",
+        "context": "Rapid settlement growth has occurred on the eastern edge of a city. Some roads are narrow or unpaved, and the standard collection route does not cover all homes. Residents report that waste is sometimes left in open areas. The city has a Waste facility, but no route review has examined how edge neighborhoods can reach it through regular service.",
+        "planning_challenge": "The city must improve reliable collection in underserved areas without designing routes that are unsafe or impossible to maintain.",
+        "player_task": "Identify service gaps and compare adapted collection points, smaller transfer arrangements, or revised routes, considering access, reliability, and resident needs.",
         "constraints": [
-          "The replacement landfill has not received approval.",
-          "The alternative facility has limited capacity and transport there is difficult.",
-          "The city must continue collecting household waste during the transition."
+          "Road conditions vary and can change seasonally.",
+          "The city has limited vehicles and staff for route expansion.",
+          "Collection points must be safely reachable and usable by residents.",
+          "Service changes need an operating plan, not only an initial route proposal."
         ],
-        "reflection_question": "How would you test whether a proposed diversion measure genuinely reduces the residual waste needing disposal?"
+        "reflection_question": "How should the city decide whether a neighborhood needs a revised vehicle route, a shared collection point, or another locally suited arrangement?"
       },
       "questions": [
         {
-          "prompt": "The replacement landfill is not approved and the nearby alternative has limited capacity. Which plan best avoids a fragile single-point assumption?",
-          "explanation": "A resilient transition plan diversifies measures, confirms actual destinations and capacity, and includes contingencies while reducing the residual stream.",
+          "prompt": "A standard collection truck cannot safely reach several edge neighborhoods. Which planning response is most defensible?",
+          "explanation": "The city should compare locally appropriate service arrangements against safety, access, reliability, and operating capacity rather than assume the existing route design fits every area.",
           "options": [
             {
-              "text": "Assume approval will arrive on time and make no interim arrangements.",
+              "text": "End collection service in those areas until roads meet the same standard as central streets.",
               "is_correct": false,
-              "feedback": "This leaves the city exposed if approval is delayed or denied."
+              "feedback": "This leaves residents without a service plan and may worsen unsafe disposal or storage."
             },
             {
-              "text": "Map current waste streams, expand feasible prevention and recovery, secure verified interim capacity, and prepare contingencies.",
+              "text": "Assess revised routes or accessible shared collection points with residents and operating staff.",
               "is_correct": true,
-              "feedback": "Correct. It combines reduction with realistic capacity planning and backup arrangements."
+              "feedback": "Correct. Comparing adapted options addresses access while checking whether the arrangement is practical and usable."
             },
             {
-              "text": "Send all waste to the limited alternative facility without confirming its acceptance capacity.",
+              "text": "Send the largest available truck on the route more frequently, regardless of road conditions.",
               "is_correct": false,
-              "feedback": "That risks exceeding the facility's limits and disrupting service."
+              "feedback": "More frequent trips do not resolve safety or physical access limits and could increase operational risks."
             },
             {
-              "text": "End household collection when the current landfill closes.",
+              "text": "Assume the Waste facility will solve collection gaps because it can receive waste.",
               "is_correct": false,
-              "feedback": "Ending collection would shift the problem toward uncontrolled storage or dumping."
+              "feedback": "A facility does not provide the collection service needed to move waste from homes to the facility."
             }
           ]
         },
         {
-          "prompt": "The city reports increased recycling collection, but the landfill receives no less residual waste. What is the most useful next step?",
-          "explanation": "Collection figures alone do not establish that material was accepted and processed or that residual waste declined. Tracking material destinations and composition can reveal contamination, rejected loads, or offsetting waste growth.",
+          "prompt": "Why should the city assess service reliability, not just whether a route appears on a map?",
+          "explanation": "A mapped route may not operate consistently if roads, staffing, vehicles, or access conditions prevent regular service. Reliability affects whether residents can use the system safely and predictably.",
           "options": [
             {
-              "text": "Declare the transition successful based only on collection totals.",
+              "text": "Because route maps are never useful for sanitation planning.",
               "is_correct": false,
-              "feedback": "Collected material may be rejected, contaminated, or not actually processed."
+              "feedback": "Maps are useful, but they need to be checked against real access and operating conditions."
             },
             {
-              "text": "Increase recycling collection without checking processor acceptance or residual composition.",
+              "text": "Because residents should be expected to carry waste to any available road.",
               "is_correct": false,
-              "feedback": "Expanding a stream without checking its destination may not reduce disposal needs."
+              "feedback": "This can impose unsafe or impractical burdens and does not establish accessible service."
             },
             {
-              "text": "Stop measuring waste because landfill quantities are difficult to interpret.",
+              "text": "Because a listed route guarantees that all households are served equally.",
               "is_correct": false,
-              "feedback": "Measurement is essential for diagnosing whether the plan is working."
+              "feedback": "A route line does not prove that service reaches every household or operates consistently."
             },
             {
-              "text": "Trace collected material to its destination and compare residual waste composition and quantities over time.",
+              "text": "Because actual operating conditions determine whether planned service reaches residents consistently.",
               "is_correct": true,
-              "feedback": "Correct. This tests actual diversion rather than relying on collection alone."
+              "feedback": "Correct. Reliability depends on real-world access and operations, not simply the presence of a line on a map."
             }
           ]
         }
@@ -508,80 +521,82 @@
     },
     {
       "scenario_number": 7,
-      "title": "Stormwater in the Wrong Pipe",
-      "summary": "Address cross-connections and inflow that overload sewage systems, while coordinating drainage, wastewater, and neighborhood risk management.",
+      "title": "How Should Waste Services Prepare for a Flood?",
+      "summary": "Floods can disrupt waste collection and wastewater services at the same time that sanitation needs become more urgent. A resilient plan considers exposed facilities, access routes, backup operating arrangements, and how waste will be safely handled during recovery. Preparation must also account for the fact that disruptions can affect different neighborhoods unevenly.",
       "learning_objectives": [
-        "Distinguish stormwater drainage from sanitary sewage collection.",
-        "Explain how excess inflow can stress sewer and treatment capacity.",
-        "Plan investigation and coordinated corrective actions."
+        "Analyze how floods can disrupt connected sanitation and waste services.",
+        "Evaluate preparedness measures for facilities, routes, and service continuity.",
+        "Compare immediate response needs with longer-term recovery planning."
       ],
       "facts": [
-        "Stormwater and sanitary wastewater are different flows, even where older infrastructure allows them to mix.",
-        "Unwanted stormwater entering sewers can increase flows and contribute to overloading.",
-        "Cross-connections may occur on public or private property and require investigation.",
-        "Drainage improvements must avoid shifting flood risk to other locations."
+        "Flooding can damage or block facilities, collection routes, and supporting infrastructure, depending on their location and design.",
+        "Waste and wastewater services are interdependent with access, power, staffing, and safe working conditions.",
+        "Emergency plans should identify priority services and practical alternatives when normal operations are disrupted.",
+        "Post-flood debris and contaminated materials may require careful handling and clear public instructions.",
+        "Resilience planning includes recovery and learning, not only protection against the initial hazard."
       ],
       "scenario": {
-        "context": "After heavy rain, sewer overflows occur in several neighborhoods of Dunwich. Engineers suspect illegal roof-drain connections and damaged pipes, but the municipality's storm drains also discharge toward a low-lying district. Residents want immediate drainage upgrades, while wastewater operators warn that added inflow could worsen sewer problems.",
-        "planning_challenge": "Reduce wet-weather sewage overflows without moving floodwater or contamination into another neighborhood.",
-        "player_task": "Plan an investigation and sequence of corrections across private connections, sewer defects, and stormwater drainage.",
+        "context": "A river basin city has experienced more frequent flood warnings. Its Waste facility and Wastewater treatment facility serve multiple neighborhoods, while several collection routes cross low-lying roads. The city has emergency plans for evacuation but has not integrated sanitation continuity or post-flood waste handling into them.",
+        "planning_challenge": "The city must prepare for service disruption while reducing risks to workers and residents during the flood and recovery period.",
+        "player_task": "Develop a continuity plan that identifies vulnerable service links, priority needs, safe alternatives, communication responsibilities, and recovery steps.",
         "constraints": [
-          "The city has incomplete maps of older underground pipes.",
-          "Some suspected connections are on private property and require access agreements.",
-          "The low-lying district already experiences surface flooding."
+          "Flood depth and duration are uncertain.",
+          "Some roads may become inaccessible before facilities are directly affected.",
+          "Workers must not be directed into unsafe conditions.",
+          "The city has limited storage and temporary handling options for disrupted waste flows."
         ],
-        "reflection_question": "How can the city tell whether an intervention reduces total risk rather than merely changing where water accumulates?"
+        "reflection_question": "Which service links should the city protect or provide alternatives for first, and how might that choice affect residents during recovery?"
       },
       "questions": [
         {
-          "prompt": "Sewer overflows follow heavy rain, and roof drains may be connected to sanitary sewers. What is the most appropriate first planning move?",
-          "explanation": "Confirming where excess inflow enters the sewer system helps target repairs and connection corrections instead of assuming that all wet-weather problems have one cause.",
+          "prompt": "Which preparedness plan best accounts for the way a flood can disrupt sanitation services?",
+          "explanation": "A flood can affect facilities, routes, staffing, and access at different times. A continuity plan should identify dependencies and safe alternatives rather than focus only on facility protection.",
           "options": [
             {
-              "text": "Investigate connections and pipe condition, using available flow and overflow evidence to prioritize corrective work.",
+              "text": "Protect facility buildings but leave collection routes and worker safety outside the plan.",
+              "is_correct": false,
+              "feedback": "Routes and safe access can fail even if facilities remain intact, so this plan misses essential links."
+            },
+            {
+              "text": "Identify vulnerable facilities and routes, priority services, safe alternatives, communications, and recovery steps.",
               "is_correct": true,
-              "feedback": "Correct. Diagnosis helps distinguish cross-connections, defects, and other sources of excess flow."
+              "feedback": "Correct. This considers the service chain and the needs of both response and recovery."
             },
             {
-              "text": "Route more stormwater into the sanitary sewer to clear street puddles faster.",
+              "text": "Require normal collection schedules to continue regardless of flood conditions.",
               "is_correct": false,
-              "feedback": "That can increase sewer loads and worsen wet-weather overflows."
+              "feedback": "Ignoring safety and access conditions could expose workers and residents to harm."
             },
             {
-              "text": "Replace the treatment plant before checking whether stormwater is entering the network.",
+              "text": "Wait until after flooding to decide how waste and wastewater services should operate.",
               "is_correct": false,
-              "feedback": "A plant upgrade alone may not address excess inflow or damaged collection pipes."
-            },
-            {
-              "text": "Ignore overflows that occur only during rain because they cannot affect public health.",
-              "is_correct": false,
-              "feedback": "Overflow events can still expose people and waterways to contamination."
+              "feedback": "Planning beforehand helps clarify responsibilities and alternatives when normal service is disrupted."
             }
           ]
         },
         {
-          "prompt": "The low-lying district already floods. The city is considering a new storm drain that would discharge there. What should planners do before proceeding?",
-          "explanation": "Drainage changes can transfer water and flood burden downstream. Planners should assess the receiving area's capacity and compare alternatives that manage runoff without worsening existing exposure.",
+          "prompt": "Why should worker safety be part of sanitation continuity planning?",
+          "explanation": "Keeping a service operating is not an adequate goal if the plan exposes workers to unsafe flood conditions. Safe operating limits and alternatives are part of resilient service design.",
           "options": [
             {
-              "text": "Build the drain immediately because moving water away from one street always reduces citywide risk.",
+              "text": "Because safe work rules matter only after the flood has completely ended.",
               "is_correct": false,
-              "feedback": "A drain can transfer flooding to the district receiving its discharge."
+              "feedback": "Hazards can arise during preparation and response as well as recovery, so safety must be considered throughout."
             },
             {
-              "text": "Connect the drain to the sanitary sewer without evaluating capacity.",
+              "text": "Because workers can always reach facilities by using collection vehicles as boats.",
               "is_correct": false,
-              "feedback": "That may worsen sewer overflows during rainfall."
+              "feedback": "This is not a safe or reliable assumption and invents an unsuitable operating response."
             },
             {
-              "text": "Assess the discharge's downstream effects and compare options that manage runoff without increasing risk in the low-lying district.",
+              "text": "Because maintaining service should not require sending workers into conditions that are unsafe.",
               "is_correct": true,
-              "feedback": "Correct. It considers the whole drainage system and avoids burden shifting."
+              "feedback": "Correct. Continuity plans need safe alternatives and clear limits for operations during hazardous conditions."
             },
             {
-              "text": "Close all storm drains in the city so no water can be transferred.",
+              "text": "Because worker safety is separate from whether the city can deliver sanitation services.",
               "is_correct": false,
-              "feedback": "This would not manage runoff safely and could worsen surface flooding elsewhere."
+              "feedback": "Staff are essential to service delivery, so their safety directly affects both continuity and preparedness."
             }
           ]
         }
@@ -589,80 +604,82 @@
     },
     {
       "scenario_number": 8,
-      "title": "Waste Routes Through the Heatwave",
-      "summary": "Plan waste collection and sanitation continuity during an extended heatwave, accounting for worker safety, service disruptions, and public-health exposure.",
+      "title": "How Can Wastewater Protect a Sensitive River?",
+      "summary": "Wastewater planning must consider what enters the sewer as well as what happens at the treatment stage. Some industrial or commercial discharges may require controls before they enter a shared system, because unsuitable substances can interfere with treatment or create downstream risks. Coordination between source control, collection, treatment, and environmental monitoring helps protect receiving waters.",
       "learning_objectives": [
-        "Identify how extreme heat can affect waste storage and collection.",
-        "Coordinate worker safety with continuity of essential services.",
-        "Prioritize high-risk locations during disrupted operations."
+        "Explain why source control can be important to wastewater treatment.",
+        "Analyze how industrial discharge and treatment operations can interact.",
+        "Evaluate a coordinated approach to protecting a sensitive receiving water."
       ],
       "facts": [
-        "Hot conditions can accelerate odors and decomposition in stored organic waste.",
-        "Missed collection can create exposure and pest concerns, especially near food markets and dense housing.",
-        "Worker safety measures and realistic schedules support reliable service.",
-        "Contingency plans should communicate service changes and prioritize vulnerable sites."
+        "Wastewater entering a shared sewer may contain substances that are difficult or harmful to manage through ordinary treatment processes.",
+        "Source control can involve identifying and managing discharges before they enter the public sewer system.",
+        "A treatment facility cannot be assumed to remove every substance under every operating condition.",
+        "Monitoring and communication among utilities, regulators, and dischargers can help identify problems and guide appropriate responses.",
+        "Protection of receiving waters depends on system performance and local conditions, not on the presence of a facility alone."
       ],
       "scenario": {
-        "context": "A prolonged heatwave has caused staff absences and vehicle breakdowns in Southport. The city's collection schedule is slipping, especially at crowded markets and apartment blocks. Residents have begun leaving bags in public spaces, and workers report unsafe conditions on long daytime routes.",
-        "planning_challenge": "Maintain essential collection and safe working conditions while preventing unmanaged waste accumulation during extreme heat.",
-        "player_task": "Develop a short-term service-continuity plan that prioritizes routes, communicates changes, and supports workers.",
+        "context": "A town is located upstream of a sensitive wetland. Several food-processing and light-manufacturing businesses discharge to the public sewer. The town operates a Wastewater treatment facility, but recent monitoring raised questions about the nature and timing of incoming discharges. The source of the concern has not been established.",
+        "planning_challenge": "The town must investigate possible source-related risks without assuming that the treatment facility can handle every discharge or blaming a business without evidence.",
+        "player_task": "Propose a coordinated investigation and management approach linking discharge information, sewer oversight, treatment operations, and receiving-water monitoring.",
         "constraints": [
-          "The available workforce and vehicles are reduced for an uncertain period.",
-          "Daytime heat makes some working conditions unsafe.",
-          "The city cannot collect every route at its normal frequency during the disruption."
+          "Monitoring data are incomplete and do not identify a single source.",
+          "The town must maintain essential wastewater service during investigation.",
+          "Businesses need clear and consistent requirements.",
+          "The wetland is sensitive, but the city must base interventions on evidence."
         ],
-        "reflection_question": "How should the city decide which locations receive priority when not all collection routes can be served on schedule?"
+        "reflection_question": "How can the town protect the wetland while distinguishing a source-control problem from a treatment or monitoring problem?"
       },
       "questions": [
         {
-          "prompt": "Collection capacity is reduced during extreme heat. Which route-prioritization approach best protects public health while keeping decisions transparent?",
-          "explanation": "Prioritizing locations where delay creates greater exposure—such as dense areas and food markets—can reduce immediate risks, provided the city communicates a fair, temporary schedule.",
+          "prompt": "Monitoring suggests a possible wastewater concern, but the source is unknown. What is the soundest next approach?",
+          "explanation": "A coordinated investigation can examine incoming discharges, sewer conditions, treatment operation, and receiving-water information before selecting targeted controls. This avoids unsupported blame and recognizes multiple possible causes.",
           "options": [
             {
-              "text": "Serve only the neighborhoods that complain most loudly, without publishing criteria.",
+              "text": "Require every business to stop discharging immediately without investigating the concern.",
               "is_correct": false,
-              "feedback": "This can overlook higher-risk sites and makes decisions difficult to understand."
+              "feedback": "A blanket response may disrupt essential activity without identifying the cause or choosing a proportionate solution."
             },
             {
-              "text": "Prioritize high-risk accumulation points such as food markets and dense areas, publish temporary criteria, and reassess frequently.",
+              "text": "Assume the Wastewater treatment facility removes every possible substance, so no action is needed.",
+              "is_correct": false,
+              "feedback": "Treatment performance depends on what enters the system and operating conditions; removal of every substance cannot be assumed."
+            },
+            {
+              "text": "Investigate discharge sources, sewer and treatment conditions, and receiving-water evidence together.",
               "is_correct": true,
-              "feedback": "Correct. It targets urgent risks and provides transparent, adaptable decisions."
+              "feedback": "Correct. A coordinated evidence-based review can identify where targeted action is needed."
             },
             {
-              "text": "Suspend all collection until the heatwave ends, regardless of waste accumulation.",
+              "text": "Focus only on the wetland and stop collecting information about the sewer system.",
               "is_correct": false,
-              "feedback": "Unmanaged waste can create health and sanitation problems during the delay."
-            },
-            {
-              "text": "Prioritize routes by distance from the depot alone, without considering local conditions.",
-              "is_correct": false,
-              "feedback": "Distance alone does not reflect the consequences of delayed collection."
+              "feedback": "Receiving-water monitoring is useful, but sewer and treatment information helps identify potential causes and solutions."
             }
           ]
         },
         {
-          "prompt": "Workers report unsafe heat exposure on daytime routes. What response best balances service continuity and worker safety?",
-          "explanation": "Service planning must adapt to hazardous conditions rather than relying on workers to absorb the risk. Adjusted timing, breaks, staffing, and route priorities can support both safety and essential service.",
+          "prompt": "What is the main purpose of source control in this scenario?",
+          "explanation": "Source control addresses problematic discharges before they enter a shared sewer, helping protect the collection and treatment system and reducing the chance that unsuitable material reaches the receiving water.",
           "options": [
             {
-              "text": "Require workers to finish every route at the usual pace because missed collection is inconvenient.",
+              "text": "To replace all wastewater treatment with business-by-business sewer connections.",
               "is_correct": false,
-              "feedback": "This disregards reported safety risks and may worsen staffing disruptions."
+              "feedback": "Source control complements system management; it does not mean treatment can simply be discarded."
             },
             {
-              "text": "End all collection permanently in the affected areas.",
-              "is_correct": false,
-              "feedback": "A heatwave calls for temporary adaptation and continuity planning, not abandonment."
-            },
-            {
-              "text": "Move the same full routes to nighttime without considering staffing, access, or noise constraints.",
-              "is_correct": false,
-              "feedback": "Changing hours may help, but the plan must also address practical constraints and safety."
-            },
-            {
-              "text": "Adjust schedules and route loads, provide appropriate heat-safety procedures, and prioritize essential collection during the disruption.",
+              "text": "To identify and manage discharges before they enter the public sewer.",
               "is_correct": true,
-              "feedback": "Correct. It treats worker safety and service continuity as connected planning needs."
+              "feedback": "Correct. Addressing unsuitable discharges at their source can reduce pressure on shared infrastructure and treatment."
+            },
+            {
+              "text": "To prove that businesses are responsible before collecting evidence.",
+              "is_correct": false,
+              "feedback": "Source control requires information and appropriate oversight; it should not begin with an unsupported conclusion."
+            },
+            {
+              "text": "To guarantee that no substance can ever reach the wetland.",
+              "is_correct": false,
+              "feedback": "Source controls can reduce risks, but they cannot guarantee zero impact under all conditions."
             }
           ]
         }
@@ -670,80 +687,82 @@
     },
     {
       "scenario_number": 9,
-      "title": "Who Pays for the Septic Upgrade?",
-      "summary": "Consider equitable sanitation in areas beyond sewer reach, including safe on-site systems, maintenance, affordability, and sludge management.",
+      "title": "How Can a City Reduce Waste Without Losing Service?",
+      "summary": "Reducing waste at its source can lower the amount that must be collected and managed, but prevention requires changes by households, businesses, and public institutions. Recycling and waste facilities remain important for material that is still discarded, while clear measurement helps a city see whether prevention efforts are working. A balanced strategy avoids treating disposal capacity as a substitute for reducing waste generation.",
       "learning_objectives": [
-        "Compare centralized sewers with safely managed on-site sanitation.",
-        "Explain why routine maintenance and sludge treatment matter.",
-        "Design support that does not leave low-income households with unsafe systems."
+        "Distinguish waste prevention from recycling and final waste management.",
+        "Analyze how a city can combine prevention with reliable collection and treatment.",
+        "Evaluate measures for tracking progress without relying on one indicator."
       ],
       "facts": [
-        "On-site sanitation can be appropriate where sewer networks are impractical, but systems must be correctly designed and maintained.",
-        "Septic systems require periodic inspection or desludging according to their condition and applicable guidance.",
-        "Collected sludge needs safe transport and treatment; removal alone does not complete the service chain.",
-        "Affordability and access to maintenance affect whether sanitation systems remain safe over time."
+        "Waste prevention aims to avoid creating discarded material in the first place, while recycling manages materials after they become waste.",
+        "Recycling and disposal systems remain necessary for materials that cannot be prevented or reused.",
+        "Policies that support prevention may involve procurement, reuse practices, repair, or changes in product and service choices.",
+        "Measuring only the amount sent to a facility can miss whether overall waste generation is changing.",
+        "A resilient strategy considers service reliability alongside efforts to reduce the waste stream."
       ],
       "scenario": {
-        "context": "The rural edge of Westmere is growing, but its scattered homes are costly to connect to the central sewer. Many households use aging septic systems, and a private desludging service operates irregularly. Lower-income residents say they cannot afford upgrades, while nearby wells are increasingly vulnerable to contamination.",
-        "planning_challenge": "Improve sanitation safety without presuming that every household can connect to a sewer or pay for individual upgrades immediately.",
-        "player_task": "Propose a service plan combining system assessment, maintenance, sludge handling, and support for households with limited means.",
+        "context": "A regional city is considering an expansion of its Waste facility while local institutions and businesses are also exploring reuse and waste-prevention programs. Some neighborhoods have inconsistent collection, and the city lacks comparable information on waste generation and material recovery. Decision-makers want to avoid both service failure and unnecessary reliance on disposal.",
+        "planning_challenge": "The city must decide how to coordinate waste prevention, recovery, collection, and facility planning without assuming one measure solves every problem.",
+        "player_task": "Recommend a strategy that maintains dependable service while establishing useful measures of waste generation, prevention, and recovered materials.",
         "constraints": [
-          "Homes are dispersed and sewer extension is not feasible everywhere in the near term.",
-          "The desludging provider has limited capacity and no confirmed sludge treatment destination.",
-          "Household ability to pay varies substantially."
+          "Waste collection must continue for residents and businesses.",
+          "Reliable data are limited and vary across districts.",
+          "Prevention efforts require cooperation from public institutions and private organizations.",
+          "The city must plan for residual waste that remains after prevention and recovery."
         ],
-        "reflection_question": "What responsibilities should be shared among households, service providers, and the city to keep on-site sanitation safe?"
+        "reflection_question": "What combination of measures would help the city distinguish genuine waste prevention from simply shifting material to a different management route?"
       },
       "questions": [
         {
-          "prompt": "The private desludging service removes septic contents, but the city cannot confirm where the sludge is treated. What is the key planning gap?",
-          "explanation": "Safe management includes the full chain from containment through emptying, transport, and treatment. Removal without a verified destination can simply relocate contamination.",
+          "prompt": "Which indicator set would best help the city assess whether its strategy is reducing waste rather than merely changing where it goes?",
+          "explanation": "Tracking total waste generation alongside recovery and disposal helps distinguish prevention from diversion. A single facility's incoming volume cannot reveal the full picture by itself.",
           "options": [
             {
-              "text": "The city should confirm safe transport and treatment destinations and coordinate oversight of the service chain.",
+              "text": "Track only the volume accepted at the Waste facility.",
+              "is_correct": false,
+              "feedback": "This may show one facility's throughput but cannot reveal whether waste was prevented or sent elsewhere."
+            },
+            {
+              "text": "Track only the number of public awareness events held.",
+              "is_correct": false,
+              "feedback": "Events measure activity, not whether waste generation or material management changed."
+            },
+            {
+              "text": "Track total waste generated, material recovered, and residual waste managed over time.",
               "is_correct": true,
-              "feedback": "Correct. Emptying is not a complete solution unless sludge is safely managed afterward."
+              "feedback": "Correct. These measures together help distinguish prevention, recovery, and remaining disposal needs."
             },
             {
-              "text": "The city should count every emptied tank as safely managed without further checks.",
+              "text": "Track only whether recycling containers are present in every district.",
               "is_correct": false,
-              "feedback": "That ignores the risk of unsafe transport or disposal."
-            },
-            {
-              "text": "The city should stop all inspection because private providers are responsible for every outcome.",
-              "is_correct": false,
-              "feedback": "Clear coordination and oversight are needed to understand whether the chain is safe."
-            },
-            {
-              "text": "The city should direct providers to dump sludge in the nearest open area to minimize travel.",
-              "is_correct": false,
-              "feedback": "Uncontrolled dumping creates environmental and health hazards."
+              "feedback": "Container presence does not show participation, contamination, total waste generation, or actual recovery."
             }
           ]
         },
         {
-          "prompt": "Some households cannot afford system upgrades, and sewer connections are impractical for scattered homes. Which policy best addresses both safety and equity?",
-          "explanation": "A combined approach can assess risks, support feasible upgrades, provide dependable maintenance and sludge services, and reserve sewer expansion for locations where it is appropriate.",
+          "prompt": "How should the city treat waste prevention in relation to recycling and disposal services?",
+          "explanation": "Prevention reduces material before it becomes waste, but some residual waste remains and still requires reliable management. A complete strategy combines prevention with suitable collection, recovery, and disposal arrangements.",
           "options": [
             {
-              "text": "Require every household to connect to a central sewer immediately, regardless of feasibility.",
+              "text": "Replace all collection and treatment services as soon as prevention programs begin.",
               "is_correct": false,
-              "feedback": "This ignores the dispersed settlement pattern and may impose an infeasible requirement."
+              "feedback": "Prevention does not eliminate all waste, so residents and businesses still need dependable services."
             },
             {
-              "text": "Leave all maintenance to households and provide no information or support.",
-              "is_correct": false,
-              "feedback": "This may leave households unable to maintain safe systems."
-            },
-            {
-              "text": "Assess system risks, support affordable repairs where needed, and organize dependable emptying and verified sludge treatment.",
+              "text": "Use prevention to reduce waste generation while maintaining services for material that remains.",
               "is_correct": true,
-              "feedback": "Correct. It addresses safety through a realistic service chain and accounts for affordability."
+              "feedback": "Correct. This recognizes the distinct roles of prevention and downstream management."
             },
             {
-              "text": "Focus only on building more wells without addressing sanitation sources of contamination.",
+              "text": "Count every item sent for recycling as waste prevented.",
               "is_correct": false,
-              "feedback": "Protecting water supplies matters, but it does not repair unsafe sanitation systems."
+              "feedback": "Recycling manages material after it becomes waste; it is not the same as preventing that material from being generated."
+            },
+            {
+              "text": "Expand disposal capacity first and postpone prevention because the two goals conflict.",
+              "is_correct": false,
+              "feedback": "The goals can be planned together; reliable residual management does not make prevention irrelevant."
             }
           ]
         }
@@ -751,85 +770,86 @@
     },
     {
       "scenario_number": 10,
-      "title": "Debris After the Quake",
-      "summary": "Plan post-disaster debris and sanitation operations that protect health, keep waste streams manageable, and support a resilient recovery.",
+      "title": "How Can Sanitation Services Keep Working During an Outage?",
+      "summary": "Sanitation systems depend on power, communications, staff, transport, and other services that may fail during an emergency. A disruption can affect wastewater treatment and waste collection differently, so a single generic backup plan may be inadequate. Planning for interdependencies, priorities, and restoration can reduce the chance that one failure cascades across the city.",
       "learning_objectives": [
-        "Separate disaster debris by hazard and handling needs.",
-        "Coordinate sanitation continuity with debris clearance.",
-        "Plan temporary storage and recovery without exposing residents or workers."
+        "Analyze how power, communications, staffing, and transport support sanitation services.",
+        "Compare continuity priorities for wastewater and solid-waste operations.",
+        "Evaluate how interdependent failures can create wider public-health risks."
       ],
       "facts": [
-        "Disaster debris can include ordinary rubble as well as hazardous materials that need different handling.",
-        "Rapid clearance should be coordinated with public safety and environmental safeguards.",
-        "Temporary storage sites need suitable locations, access controls, and onward destinations.",
-        "Restoring sanitation services is part of recovery, not merely a later cleanup task."
+        "Wastewater and waste services rely on supporting systems such as power, communications, transport, equipment, and staffing.",
+        "Different sanitation services have distinct operating needs, so emergency priorities should be established rather than assumed to be identical.",
+        "A backup arrangement is useful only if its fuel, staff, access, and activation responsibilities are also considered.",
+        "Communication failures can make it harder to coordinate service changes and give residents safe instructions.",
+        "Recovery planning should identify how to restore normal service and manage backlogs after the initial disruption."
       ],
       "scenario": {
-        "context": "An earthquake has damaged buildings and disrupted sewers in the city of Ardin. Rubble blocks access to some neighborhoods, while residents are reporting sewage in streets. Demolition debris includes unknown materials, and the usual disposal facility is temporarily inaccessible.",
-        "planning_challenge": "Organize debris and sanitation response without mixing potentially hazardous material into ordinary rubble or creating new exposure sites.",
-        "player_task": "Set a response sequence for sewer hazards, debris assessment, temporary staging, and safe onward handling.",
+        "context": "A severe windstorm has caused a prolonged regional power outage. The city operates a Wastewater treatment facility, a Recycling center, and a Waste facility, while collection vehicles depend on accessible roads and functioning communications. The city has emergency generators at some sites, but their availability, operating arrangements, and staffing have not been reviewed together.",
+        "planning_challenge": "The city must prioritize safe sanitation operations during the outage and coordinate recovery despite uncertain power restoration and transport access.",
+        "player_task": "Assess critical dependencies and propose a continuity and recovery framework covering facility operations, collection, communications, worker safety, and service restoration.",
         "constraints": [
-          "The usual disposal facility cannot be reached for an unknown period.",
-          "Some damaged structures may contain hazardous materials that have not yet been identified.",
-          "Emergency crews need access to blocked streets, but residents remain near proposed staging areas."
+          "The outage duration is unknown and generator readiness has not been verified.",
+          "Road blockages may limit access to facilities and neighborhoods.",
+          "Staff availability and communication channels may be disrupted.",
+          "The city must manage both immediate sanitation needs and accumulated service backlogs."
         ],
-        "reflection_question": "How should emergency planners balance rapid clearance with the need to identify and safely manage hazardous materials?"
+        "reflection_question": "How should the city decide which sanitation functions to sustain first if power, staff, and road access are all constrained?"
       },
       "questions": [
         {
-          "prompt": "Rubble from damaged buildings includes materials of unknown composition. What is the safest planning approach before treating all debris as ordinary fill?",
-          "explanation": "Unknown debris should be assessed and separated according to hazard and handling requirements. Unscreened mixing can expose workers and contaminate other material streams.",
+          "prompt": "Why is it insufficient for the city to confirm only that a sanitation facility has a generator?",
+          "explanation": "A generator may not support service if fuel, staff, access, equipment readiness, or activation procedures are missing. Continuity depends on the full set of operating dependencies.",
           "options": [
             {
-              "text": "Mix all debris together to speed removal and decide later where it can go.",
-              "is_correct": false,
-              "feedback": "Mixing unknown materials can spread hazards and make later separation harder."
-            },
-            {
-              "text": "Assess debris, segregate suspected hazardous materials, and identify safe temporary and final destinations before handling them as ordinary rubble.",
+              "text": "Because a generator is useful only when its supporting arrangements and safe operation are also verified.",
               "is_correct": true,
-              "feedback": "Correct. It combines assessment, segregation, and destination planning."
+              "feedback": "Correct. Power backup must be considered alongside fuel, staffing, access, readiness, and operating procedures."
             },
             {
-              "text": "Store all debris beside the nearest homes until the usual facility reopens.",
+              "text": "Because generators always increase wastewater flows during outages.",
               "is_correct": false,
-              "feedback": "Unmanaged storage near residents can create exposure and access problems."
+              "feedback": "A generator supplies backup power; it does not inherently increase wastewater flows."
             },
             {
-              "text": "Burn all debris on-site to reduce the volume requiring transport.",
+              "text": "Because facilities can operate indefinitely without staff once backup power is available.",
               "is_correct": false,
-              "feedback": "Open burning can create additional health and environmental hazards."
+              "feedback": "Facilities still require people and safe operating arrangements even when power is available."
+            },
+            {
+              "text": "Because collection routes are guaranteed to remain open when facilities have backup power.",
+              "is_correct": false,
+              "feedback": "Facility power does not keep roads open or ensure collection vehicles can reach neighborhoods."
             }
           ]
         },
         {
-          "prompt": "Sewer damage is causing sewage in streets while rubble blocks emergency access. Which response sequence is most defensible?",
-          "explanation": "Public-health hazards and emergency access both require immediate coordination. The city should identify and contain sewage releases while clearing priority routes with appropriate debris handling and maintaining safe temporary arrangements.",
+          "prompt": "What is the best way to set sanitation priorities during the outage?",
+          "explanation": "The city should assess each service's needs, dependencies, risks, and feasible alternatives. This supports a defensible sequence without assuming that all functions have identical requirements.",
           "options": [
             {
-              "text": "Clear every street of rubble first and postpone sewage response until all routes are open.",
+              "text": "Keep every service on its normal schedule regardless of staff or road conditions.",
               "is_correct": false,
-              "feedback": "Leaving sewage exposure unaddressed can worsen immediate health risks."
+              "feedback": "Normal schedules may be unsafe or impossible when roads and staffing are disrupted."
             },
             {
-              "text": "Ignore access routes and focus only on long-term sewer reconstruction.",
+              "text": "Prioritize whichever facility has the newest equipment, without considering public need.",
               "is_correct": false,
-              "feedback": "Emergency access is needed for response and recovery."
+              "feedback": "Equipment age alone does not establish service priority, dependencies, or consequences of interruption."
             },
             {
-              "text": "Move all debris into streets with sewage so both problems can be handled together later.",
+              "text": "Suspend all sanitation activity until regional power is fully restored.",
               "is_correct": false,
-              "feedback": "This can worsen contamination and obstruct response."
+              "feedback": "A blanket suspension ignores feasible safe operations and the need to manage urgent sanitation risks."
             },
             {
-              "text": "Coordinate urgent sewage containment with priority-route clearance, while assessing debris hazards and arranging controlled temporary staging.",
+              "text": "Compare service needs, risks, dependencies, safe operating capacity, and recovery consequences.",
               "is_correct": true,
-              "feedback": "Correct. It addresses immediate exposure, access, and safe debris management together."
+              "feedback": "Correct. This allows the city to prioritize based on the role and feasibility of each function during the disruption."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "sanitation_waste"
+  ]
 }

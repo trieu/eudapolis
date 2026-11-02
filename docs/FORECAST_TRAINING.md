@@ -95,6 +95,14 @@ until that labeling, independent validation, access controls and release
 process have been implemented. Never overwrite the existing pinned v1/v2
 artifacts: their hashes are stored in rules and saved runs depend on them.
 
+At runtime, `DefaultForecaster` validates and loads the pinned artifact once
+per simulation, then reuses its immutable numeric parameters for each
+prediction. Model-load and simulation lifecycle events are written to
+`backend.log` under the configured `LOG_DIRECTORY` (default `./logs`) through the
+shared [`backend/utils/logging_utils.py`](../backend/utils/logging_utils.py)
+utility; the rotating log is ignored by Git and does not include forecast
+input values.
+
 For the current synthetic model, see
 [`TECHNICAL_DESIGN_SIMULATION.md`](TECHNICAL_DESIGN_SIMULATION.md) and
 [`database_schema.md`](database_schema.md).

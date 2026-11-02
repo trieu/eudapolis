@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "emergency_response",
   "language_code": "en",
   "difficulty": "hard",
   "scenario_numbers": [
@@ -16,86 +17,88 @@
     20
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_02c61657a341f401006ae5c5503c7c87d2859e44d450532b3c",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_0283210c1d7cd834006ae86776209c87d2b19cb6d68c60f4e0",
   "lessons": [
     {
       "scenario_number": 11,
-      "title": "The Flooded Clinic Corridor",
-      "summary": "Plan emergency access when river flooding divides a city and threatens critical services. Effective response depends on reachable facilities, reliable routes, and coordination across neighborhoods.",
+      "title": "How Should Fire Crews Protect the Wildland Edge?",
+      "summary": "A fast-moving wildfire can threaten homes, roads, and the people who need to evacuate, especially where development meets dry vegetation. Emergency planning must consider where crews can reach quickly, how residents will receive warnings, and whether escape routes remain usable as conditions change.",
       "learning_objectives": [
-        "Explain why emergency services need more than one usable access route.",
-        "Distinguish flood protection for a facility from access to that facility.",
-        "Plan response coverage while accounting for vulnerable residents."
+        "Analyze how distance, road access, and changing fire conditions affect emergency response.",
+        "Compare response coverage with evacuation needs in a wildland-urban area.",
+        "Evaluate how a fire station and emergency response center could fit into a broader preparedness plan."
       ],
       "facts": [
-        "Floodwater can make a road impassable even when nearby buildings remain dry.",
-        "A facility’s usefulness during an emergency depends partly on whether people and responders can reach it.",
-        "Alternative routes reduce dependence on a single vulnerable crossing.",
-        "People with limited mobility may need transport and assistance, not just an open shelter."
+        "A response facility's location matters only in relation to the areas it can reach under real road and hazard conditions.",
+        "A single road serving homes near vegetation can become a bottleneck if fire, smoke, or traffic blocks it.",
+        "Warnings and evacuation planning complement fire suppression; neither replaces the other.",
+        "Wildfire conditions can change quickly, so plans need alternate routes and clear priorities for people who may need assistance.",
+        "A fire station may support local firefighting, while citywide coordination may require broader emergency planning."
       ],
       "scenario": {
-        "context": "A riverside district contains a clinic, an older residential area, and a school used as a potential shelter. Seasonal flooding can cover the only bridge connecting the district to the rest of the city.",
-        "planning_challenge": "Improve emergency access and shelter arrangements without assuming that the bridge will remain open during a flood.",
-        "player_task": "Choose a plan that provides reachable care, a viable evacuation destination, and a contingency for loss of the bridge.",
+        "context": "A growing town has homes along a dry, wooded ridge. Most residents use one winding road to reach the valley, where the town's main services are located. A fire station serves the older town center, while new homes have expanded farther along the ridge.",
+        "planning_challenge": "The town must prepare for a wildfire that could threaten ridge homes while smoke or congestion makes the main road difficult to use.",
+        "player_task": "Assess which neighborhoods face the greatest access and evacuation risks, then recommend how response coverage, warning coordination, and alternate evacuation arrangements should be prioritized.",
         "constraints": [
-          "The bridge is the district’s only direct road connection and may close during high water.",
-          "The school shelter is outside the floodplain, but some residents cannot reach it without assistance.",
-          "The clinic is inside the district and may be isolated even if its building is protected."
+          "The ridge has limited road connections, and adding a new route is not an immediate option.",
+          "The existing fire station already serves several neighborhoods.",
+          "Some residents may need additional time or assistance to evacuate.",
+          "Wind direction and fire behavior may change during an incident."
         ],
-        "reflection_question": "How would you verify that residents who cannot travel independently can still reach safety if the bridge closes?"
+        "reflection_question": "How could prioritizing a faster response to the ridge affect the town's ability to protect neighborhoods elsewhere?"
       },
       "questions": [
         {
-          "prompt": "The bridge is forecast to close before floodwater reaches the clinic. Which planning response best addresses the resulting access risk?",
-          "explanation": "Protecting a facility does not solve isolation. A second usable access arrangement or advance movement of people and supplies addresses the route failure directly.",
+          "prompt": "Why might the ridge homes remain vulnerable even if a fire station is relatively close by distance?",
+          "explanation": "Response depends on usable travel routes and conditions, not just map distance. A winding road exposed to smoke or congestion can delay crews and evacuation alike.",
           "options": [
             {
-              "text": "Protect the clinic building and assume responders can reach it through floodwater.",
+              "text": "The station's presence guarantees that every home can be reached quickly.",
               "is_correct": false,
-              "feedback": "A protected building can still be inaccessible; responders should not be assumed to travel safely through floodwater."
+              "feedback": "A facility does not guarantee access or a particular response time; road conditions and incident demands still matter."
             },
             {
-              "text": "Arrange advance transfer of critical patients and supplies, and identify a safe alternative access or service arrangement.",
+              "text": "The ridge road may be slow or blocked, limiting access for both crews and evacuees.",
               "is_correct": true,
-              "feedback": "This accounts for both the threatened route and the clinic’s continued need to serve residents."
+              "feedback": "This identifies the link between route reliability, response coverage, and evacuation risk."
             },
             {
-              "text": "Wait until the bridge is submerged before deciding whether to move patients.",
+              "text": "Wildfire risk is determined only by how many homes are on the ridge.",
               "is_correct": false,
-              "feedback": "Waiting until closure can remove the opportunity for a safe, orderly transfer."
+              "feedback": "The number of homes matters, but vegetation, access, exposure, and changing fire conditions also shape risk."
             },
             {
-              "text": "Direct every resident to the clinic because it is already located in the district.",
+              "text": "A fire station protects homes from smoke even when roads are unusable.",
               "is_correct": false,
-              "feedback": "The clinic may be isolated and is not necessarily an appropriate shelter for everyone."
+              "feedback": "A station cannot remove smoke exposure or substitute for evacuation and warning arrangements."
             }
           ]
         },
         {
-          "prompt": "Why is a designated shelter outside the floodplain not, by itself, a complete evacuation plan?",
-          "explanation": "A safe destination only works if residents can reach it, including those who need accessible transport or assistance.",
+          "prompt": "Which planning approach best addresses the possibility that the ridge road becomes unusable?",
+          "explanation": "A robust plan considers alternative ways to warn and assist residents and accounts for access limitations before an incident. Relying on the same vulnerable road leaves a single point of failure.",
           "options": [
             {
-              "text": "Because shelters outside floodplains cannot be used during emergencies.",
+              "text": "Focus only on placing firefighting resources near the road entrance.",
               "is_correct": false,
-              "feedback": "A safe, accessible shelter can be valuable; the issue is whether people can reach it."
+              "feedback": "Resources near the entrance may help, but this does not resolve evacuation or access problems farther along the ridge."
             },
             {
-              "text": "Because emergency plans should avoid using public buildings as shelters.",
+              "text": "Assume the road will remain open because it is the town's main route.",
               "is_correct": false,
-              "feedback": "Public buildings may serve as shelters when they are suitable and prepared."
+              "feedback": "A main route can still be obstructed by fire, smoke, or traffic; plans should not depend on an untested assumption."
             },
             {
-              "text": "Because the shelter’s location, accessible routes, and transport needs must also be addressed.",
+              "text": "Plan warnings, assistance for residents needing more time, and workable alternatives if the road is blocked.",
               "is_correct": true,
-              "feedback": "Evacuation planning must connect people to a safe destination, including residents who need support."
+              "feedback": "This combines communication, inclusive evacuation planning, and resilience to route failure."
             },
             {
-              "text": "Because residents should always remain in their homes during river floods.",
+              "text": "Move all response planning to the valley and leave ridge evacuation to residents.",
               "is_correct": false,
-              "feedback": "Whether to evacuate or shelter in place depends on the specific hazard and official guidance."
+              "feedback": "This overlooks the needs of people who cannot evacuate independently and the risks of delayed warning."
             }
           ]
         }
@@ -103,80 +106,82 @@
     },
     {
       "scenario_number": 12,
-      "title": "Smoke Across the Rail Yard",
-      "summary": "Coordinate wildfire response in a city where smoke, road closures, and rail infrastructure create overlapping hazards. Planning must protect evacuation routes while maintaining access to urgent services.",
+      "title": "How Can Emergency Services Reach Flood-Isolated Districts?",
+      "summary": "Floodwater can cut off neighborhoods from emergency services even when those services are nearby. Planning should account for which roads fail first, how long isolation may last, and whether response teams can reach people without relying on the same vulnerable routes.",
       "learning_objectives": [
-        "Recognize how smoke and fire can disrupt transport beyond the immediate burn area.",
-        "Compare evacuation routes by safety and resilience, not distance alone.",
-        "Coordinate emergency access for people with different mobility needs."
+        "Analyze how flood exposure and road-network dependence affect emergency access.",
+        "Compare response options for neighborhoods with different isolation risks.",
+        "Evaluate how an emergency response center can support coordination during prolonged access disruptions."
       ],
       "facts": [
-        "Smoke can make routes dangerous even when flames are not nearby.",
-        "A route that crosses a single constrained corridor may fail if that corridor is closed.",
-        "Evacuation guidance should identify safe destinations and accessible transport arrangements.",
-        "Emergency plans benefit from coordination between transport operators and response agencies."
+        "Flood risk includes disruption to roads and services, not only damage to buildings.",
+        "A route that appears direct may be unreliable if it crosses a low-lying area prone to flooding.",
+        "Multiple access paths can reduce dependence on one vulnerable connection, though their usefulness depends on whether they remain passable.",
+        "Emergency plans for isolated areas may need to consider supplies, communication, and assistance before roads are cut off.",
+        "A response center can support coordination, but its usefulness depends on reliable information and links to field teams."
       ],
       "scenario": {
-        "context": "A fast-moving brush fire approaches neighborhoods beside a rail yard. One arterial road passes near the fire perimeter, while a rail line and a second road connect the neighborhoods to a civic center. Smoke direction may shift.",
-        "planning_challenge": "Prepare a safe evacuation and emergency-access plan that can adapt if fire or smoke closes a route.",
-        "player_task": "Select a coordinated approach that avoids relying on one corridor and provides assistance for residents who cannot drive.",
+        "context": "A riverfront district contains apartment blocks, a clinic, and a small market. Two bridges connect it to the rest of the city, but both approaches pass through low-lying streets. The city's ambulance depot and emergency response center are on higher ground.",
+        "planning_challenge": "Forecast flooding could isolate the district and delay medical assistance, while the city must also maintain coverage for other neighborhoods.",
+        "player_task": "Identify the most critical access vulnerabilities and propose how the city should prepare response coordination, medical access, and communication before the bridges become unusable.",
         "constraints": [
-          "The arterial road may become unsafe because of fire or smoke.",
-          "The rail operator must confirm whether service can safely continue during the incident.",
-          "Some residents lack cars or need accessible transportation."
+          "Both bridge approaches may flood during the same event.",
+          "The district includes residents who may need urgent medical assistance.",
+          "The city has other neighborhoods that also require emergency coverage.",
+          "Forecasts provide warning but cannot specify exactly when each road will become unsafe."
         ],
-        "reflection_question": "What information would you need to update evacuation advice if wind shifts the smoke plume?"
+        "reflection_question": "What risks arise if the city concentrates its response preparations on keeping the bridges open?"
       },
       "questions": [
         {
-          "prompt": "The closest arterial route is threatened by smoke, while the rail operator has not confirmed safe service. What is the most defensible immediate planning approach?",
-          "explanation": "Unverified transport should not be treated as available. Plans should use confirmed safe routes and prepare alternatives while coordinating with operators.",
+          "prompt": "What is the key weakness in relying on the district's two bridges as if they provide independent access?",
+          "explanation": "Both bridge approaches pass through low-lying streets, so one flood event may affect both connections. Two routes do not provide meaningful redundancy if they share the same hazard.",
           "options": [
             {
-              "text": "Tell everyone to use the rail line because it avoids road congestion.",
-              "is_correct": false,
-              "feedback": "Rail service is unconfirmed, and tracks or stations may also be affected by the incident."
-            },
-            {
-              "text": "Keep the arterial route as the sole evacuation option because it is the most direct.",
-              "is_correct": false,
-              "feedback": "A direct route is not reliable if smoke or fire makes it unsafe."
-            },
-            {
-              "text": "Confirm route and rail safety with responsible agencies, communicate a safe available route, and prepare accessible transport alternatives.",
+              "text": "The bridges may be affected by the same flooding, so they may fail as a pair.",
               "is_correct": true,
-              "feedback": "This avoids assuming uncertain infrastructure is usable and addresses residents who need transport support."
+              "feedback": "This recognizes shared exposure: apparent route redundancy can be unreliable when routes depend on the same vulnerable area."
             },
             {
-              "text": "Wait for the fire to reach the neighborhood before issuing any route information.",
+              "text": "Two bridges always provide enough access during a flood.",
               "is_correct": false,
-              "feedback": "Delayed communication can leave less time for an orderly evacuation."
+              "feedback": "The number of routes alone does not establish resilience; their locations and hazard exposure matter."
+            },
+            {
+              "text": "The district's clinic means emergency transport is no longer needed.",
+              "is_correct": false,
+              "feedback": "A clinic may help with some needs but cannot be assumed to replace emergency transport or broader response."
+            },
+            {
+              "text": "The ambulance depot's distance from the river is the only relevant factor.",
+              "is_correct": false,
+              "feedback": "The depot's location matters, but route conditions, isolation duration, communication, and competing demands matter too."
             }
           ]
         },
         {
-          "prompt": "Why should an evacuation plan include more than one route or corridor when feasible?",
-          "explanation": "Redundant routes make a plan less vulnerable to a closure affecting one road, bridge, or other bottleneck.",
+          "prompt": "Which preparation best reduces the danger of medical needs going unmet during a prolonged isolation?",
+          "explanation": "Preparing before access is lost—by coordinating communication, identifying residents who may need help, and planning medical support—addresses isolation directly rather than assuming roads will remain open.",
           "options": [
             {
-              "text": "So residents can choose any route without receiving safety guidance.",
+              "text": "Wait until a bridge closes, then decide which residents need support.",
               "is_correct": false,
-              "feedback": "Route choice still needs to be guided by current hazard information."
+              "feedback": "Waiting can leave too little time to identify needs or organize assistance once access is already disrupted."
             },
             {
-              "text": "Because a single closure can otherwise cut off evacuation or responder access.",
+              "text": "Use the emergency response center only to monitor the flood forecast.",
+              "is_correct": false,
+              "feedback": "Monitoring is useful, but coordination also needs to connect information with decisions and field response."
+            },
+            {
+              "text": "Prepare in advance to identify urgent medical needs, maintain communication, and coordinate support before isolation.",
               "is_correct": true,
-              "feedback": "A backup route can preserve access when the primary corridor becomes unsafe or blocked."
+              "feedback": "This anticipates the access disruption and connects information, medical needs, and coordinated response."
             },
             {
-              "text": "Because multiple routes guarantee that no evacuation will be delayed.",
+              "text": "Send every ambulance to the riverfront district before flooding begins.",
               "is_correct": false,
-              "feedback": "Alternatives improve resilience but cannot guarantee delay-free evacuation."
-            },
-            {
-              "text": "So emergency agencies can avoid coordinating with transport operators.",
-              "is_correct": false,
-              "feedback": "Coordination remains important, especially when routes and services are shared."
+              "feedback": "This could leave other neighborhoods without coverage and does not ensure vehicles can leave or operate safely."
             }
           ]
         }
@@ -184,80 +189,82 @@
     },
     {
       "scenario_number": 13,
-      "title": "The Heatwave Without a Power Guarantee",
-      "summary": "Prepare for a prolonged heat emergency when electricity may fail and residents have unequal access to cooling. Resilient response combines outreach, accessible services, and contingency planning.",
+      "title": "How Should the City Respond to a Chemical Spill?",
+      "summary": "A hazardous-material incident can threaten people beyond the site itself, especially when wind, road closures, and nearby land uses interact. Emergency planning must make room for specialist coordination, clear public communication, and safe access without assuming that the nearest response facility can handle every hazard.",
       "learning_objectives": [
-        "Identify why power-dependent cooling plans need backup arrangements.",
-        "Plan outreach for residents at elevated heat risk.",
-        "Evaluate cooling sites by access, operating reliability, and service capacity."
+        "Analyze how a hazardous-material plume and road closures can affect emergency access.",
+        "Compare evacuation and shelter guidance as incident conditions change.",
+        "Evaluate how an emergency response center can coordinate agencies and public information."
       ],
       "facts": [
-        "Extreme heat can be dangerous indoors as well as outdoors.",
-        "Cooling centers are useful only when people can reach them and they can operate safely.",
-        "Power outages can disable cooling equipment and interrupt communications.",
-        "Heat response often requires targeted check-ins for people with limited mobility or social support."
+        "Hazardous-material response depends on identifying the substance and incident conditions; different hazards can require different protective actions.",
+        "Wind can carry airborne contaminants beyond the immediate incident site, so risk boundaries may change.",
+        "A road closure can protect the public while also delaying responders or cutting off access to other areas.",
+        "Clear, consistent public instructions help people avoid entering a danger area or taking actions that increase exposure.",
+        "Coordination among emergency services and technical specialists is important when no single service has all the necessary expertise."
       ],
       "scenario": {
-        "context": "A long heatwave is forecast for a dense district with older residents, apartment buildings, and a cooling center in a library. The center relies on grid electricity, and the local utility warns that outages are possible.",
-        "planning_challenge": "Maintain access to cooling and welfare checks despite uncertain power and transportation availability.",
-        "player_task": "Develop a response that combines a reliable cooling option, outreach, and a backup plan if the library cannot operate.",
+        "context": "A freight vehicle overturns near a warehouse district at the edge of a dense residential area. The cargo is initially unknown, winds are variable, and two roads serve the area. The city has a fire station and an emergency response center, but the situation may require outside technical specialists.",
+        "planning_challenge": "The city must protect nearby residents while responders determine the substance, possible exposure area, and safe routes.",
+        "player_task": "Develop a response priority that addresses incident coordination, public instructions, access control, and the need for specialist information as conditions become clearer.",
         "constraints": [
-          "The library’s cooling depends on electricity and no backup supply is confirmed.",
-          "Many residents have limited mobility or live alone.",
-          "A nearby community hall is accessible but has not been assessed for cooling capacity or emergency operation."
+          "The cargo is not immediately identified.",
+          "Wind direction may shift and change the potential exposure area.",
+          "Closing roads may restrict access to nearby homes and businesses.",
+          "The city must avoid issuing contradictory public guidance while information is developing."
         ],
-        "reflection_question": "Which residents should receive proactive contact, and how would you check whether they actually received support?"
+        "reflection_question": "How should the city balance early protective action against the risk of giving residents guidance that later needs to change?"
       },
       "questions": [
         {
-          "prompt": "The library loses power during the heatwave. Which response best reflects resilient emergency planning?",
-          "explanation": "A plan should not assume a power-dependent site remains functional. It should use a verified alternative and actively connect vulnerable residents to it.",
+          "prompt": "Why should the city avoid assuming that the hazard boundary will remain fixed?",
+          "explanation": "If the substance can travel through the air, changing wind conditions may alter where exposure is possible. Response zones and public guidance need to reflect updated information.",
           "options": [
             {
-              "text": "Keep directing residents to the library because it was previously designated as a cooling center.",
+              "text": "Because road closures always spread the chemical beyond the incident site.",
               "is_correct": false,
-              "feedback": "Its cooling service may no longer function after the outage."
+              "feedback": "Road closures affect access, but they do not themselves determine how a substance spreads."
             },
             {
-              "text": "Verify the community hall’s ability to operate safely, arrange access and transport, and contact residents who need assistance.",
+              "text": "Because changing wind and newly identified cargo information may alter the exposure area.",
               "is_correct": true,
-              "feedback": "This checks the alternative before relying on it and includes the people least able to self-evacuate."
+              "feedback": "This connects changing environmental conditions and incident information to the need for reassessment."
             },
             {
-              "text": "Assume residents will find another cool place without city outreach.",
+              "text": "Because a fire station can determine the substance without technical information.",
               "is_correct": false,
-              "feedback": "That leaves residents with mobility, health, or social-support barriers without a clear response."
+              "feedback": "The type of facility does not remove the need to identify the substance and consult appropriate expertise."
             },
             {
-              "text": "Close all cooling locations until grid service is restored.",
+              "text": "Because residents should decide for themselves which area is safe.",
               "is_correct": false,
-              "feedback": "This abandons the need for cooling without assessing safe alternatives."
+              "feedback": "Uncoordinated individual judgments can increase exposure; people need clear, credible instructions based on available evidence."
             }
           ]
         },
         {
-          "prompt": "Why is a list of cooling centers insufficient as a heat emergency plan?",
-          "explanation": "A directory does not ensure sites are operating, reachable, accessible, or known to residents who need them.",
+          "prompt": "What is the strongest role for the emergency response center in this incident?",
+          "explanation": "The center can help align information and decisions across responders and communicate consistent guidance. It should not be treated as a substitute for on-scene expertise.",
           "options": [
             {
-              "text": "Because cooling centers should only be used by emergency workers.",
+              "text": "Replace technical specialists and identify the cargo from a distance.",
               "is_correct": false,
-              "feedback": "Cooling sites may serve residents when appropriately prepared and operated."
+              "feedback": "Coordination does not replace substance identification or specialist knowledge."
             },
             {
-              "text": "Because every resident can be expected to travel independently to the nearest site.",
+              "text": "Keep all roads open so residents can leave by any route.",
               "is_correct": false,
-              "feedback": "Some residents need accessible transport or direct assistance."
+              "feedback": "Unrestricted access may expose residents or responders; routes must be managed according to evolving conditions."
             },
             {
-              "text": "Because plans must consider site reliability, access, communication, and support for at-risk residents.",
+              "text": "Coordinate agencies, updated information, access decisions, and consistent public instructions.",
               "is_correct": true,
-              "feedback": "A usable response connects functioning services with the people who need them."
+              "feedback": "This supports a coherent response while recognizing that decisions rely on accurate field and technical information."
             },
             {
-              "text": "Because heat emergencies do not affect indoor spaces.",
+              "text": "Issue one permanent evacuation message before responders assess the incident.",
               "is_correct": false,
-              "feedback": "Indoor spaces can also become dangerously hot, especially during outages."
+              "feedback": "Premature fixed guidance may be inappropriate if the hazard area or protective action changes."
             }
           ]
         }
@@ -265,80 +272,82 @@
     },
     {
       "scenario_number": 14,
-      "title": "Hospital Access After the Quake",
-      "summary": "Plan for a major earthquake that damages roads and buildings while demand for medical care rises. A resilient response considers facility safety, access routes, and dependencies such as water and communications.",
+      "title": "How Can the City Handle a Dangerous Heatwave?",
+      "summary": "Extreme heat can create a medical emergency across many neighborhoods at once, with greater risks for people who are isolated, medically vulnerable, or unable to reach a cool place. Emergency planning must consider demand across the whole city, access to assistance, and continuity of ambulance response for other emergencies.",
       "learning_objectives": [
-        "Distinguish structural safety from operational continuity.",
-        "Identify infrastructure dependencies that affect emergency facilities.",
-        "Prioritize redundant access and coordinated damage assessment."
+        "Analyze how heat exposure and social vulnerability can combine to increase emergency needs.",
+        "Compare ways to prioritize outreach and medical response during a citywide heat event.",
+        "Evaluate the trade-offs of concentrating response resources in one affected area."
       ],
       "facts": [
-        "A hospital may be structurally standing yet unable to function if utilities or access are disrupted.",
-        "Earthquakes can damage roads and lifelines in different places at the same time.",
-        "Post-event inspection helps determine whether buildings and routes can be used safely.",
-        "Emergency response depends on clear communication among health services, transport agencies, and responders."
+        "Heat risk is shaped by exposure, health, housing conditions, and a person's ability to access support.",
+        "A citywide hazard can generate simultaneous calls in several districts, making prioritization essential.",
+        "Outreach and welfare checks may help identify people at risk before their condition becomes critical.",
+        "Ambulance capacity used for one type of emergency may be unavailable for other urgent needs.",
+        "Emergency plans should account for people who have limited mobility, weak social connections, or difficulty receiving warnings."
       ],
       "scenario": {
-        "context": "A strong earthquake shakes a city. The main hospital appears intact, but water pressure is low, a nearby overpass is damaged, and phone networks are congested. A smaller clinic across town reports structural damage.",
-        "planning_challenge": "Maintain urgent care while avoiding unsafe assumptions about the hospital, roads, and communications.",
-        "player_task": "Choose a response that verifies operational capacity, preserves safe access, and coordinates alternate medical care.",
+        "context": "A prolonged heatwave affects a dense city. Older apartment blocks have limited cooling, while newer districts have more shaded streets but longer distances between services. The ambulance depot serves the entire city, and the emergency response center is receiving reports of distress in multiple areas.",
+        "planning_challenge": "The city needs to reduce severe heat-related harm without leaving other urgent medical calls unanswered.",
+        "player_task": "Prioritize outreach, warning, and ambulance coordination across districts, explaining how you will identify vulnerability and adapt as call patterns change.",
         "constraints": [
-          "The hospital’s water supply and structural status have not been fully verified.",
-          "The overpass is the shortest route to the hospital and may be unsafe.",
-          "The smaller clinic cannot receive patients until its building is inspected."
+          "Emergency calls may rise in several districts at the same time.",
+          "The city cannot assume all vulnerable residents are known to authorities.",
+          "The same ambulance resources must remain available for other emergencies.",
+          "Heat conditions are expected to continue for several days."
         ],
-        "reflection_question": "How can emergency managers communicate changing medical access information when normal phone networks are unreliable?"
+        "reflection_question": "How might focusing only on the neighborhoods with the highest number of calls overlook people at serious risk?"
       },
       "questions": [
         {
-          "prompt": "The hospital building appears intact, but its water supply and structural safety are unconfirmed. What should responders do before treating it as fully operational?",
-          "explanation": "Visual appearance alone cannot establish safety or service capacity. Assessment of the facility and its critical dependencies is necessary.",
+          "prompt": "Which approach best identifies heat risk beyond simply counting emergency calls?",
+          "explanation": "Call totals reflect reported need, not necessarily all exposed people. Considering health, housing, social isolation, and access to support can reveal people at risk before they call for help.",
           "options": [
             {
-              "text": "Send all patients there immediately because the building is still standing.",
+              "text": "Rank neighborhoods only by the number of calls already received.",
               "is_correct": false,
-              "feedback": "Standing does not prove the building is safe or that essential services are functioning."
+              "feedback": "Call counts can help allocate response, but they may miss people unable to seek help or whose condition has not yet become critical."
             },
             {
-              "text": "Verify safety and critical utilities, then coordinate patient routing based on confirmed capacity and safe access.",
+              "text": "Focus only on areas with the newest housing.",
+              "is_correct": false,
+              "feedback": "Building age alone does not establish who is exposed or able to cope with heat."
+            },
+            {
+              "text": "Consider exposure, health needs, housing conditions, and whether people can access assistance.",
               "is_correct": true,
-              "feedback": "This avoids overloading an unverified facility and accounts for its operational dependencies."
+              "feedback": "This combines hazard exposure with vulnerability and access, giving a fuller picture than call totals alone."
             },
             {
-              "text": "Assume the hospital is unusable and stop all assessment.",
+              "text": "Assume every resident can respond to a public warning in the same way.",
               "is_correct": false,
-              "feedback": "Its status should be assessed; unverified does not mean unusable."
-            },
-            {
-              "text": "Direct ambulances over the damaged overpass to reduce travel time.",
-              "is_correct": false,
-              "feedback": "The shortest route may be unsafe, and the overpass needs assessment."
+              "feedback": "Residents differ in mobility, health, communication access, and social support; uniform assumptions can leave some people behind."
             }
           ]
         },
         {
-          "prompt": "Why should emergency planners account for water and communications as well as building damage?",
-          "explanation": "A facility’s ability to deliver care depends on supporting systems and coordination, not only on the condition of its walls.",
+          "prompt": "Why should the city avoid dedicating all ambulance capacity to heat-related calls?",
+          "explanation": "A heatwave may increase medical demand, but other emergencies continue. Planning must balance the new surge with the need to preserve some capacity for unrelated urgent incidents.",
           "options": [
             {
-              "text": "Because utilities and communications can determine whether services operate and whether patients can be coordinated safely.",
+              "text": "Because heat-related illnesses do not require medical response.",
+              "is_correct": false,
+              "feedback": "Severe heat illness can require urgent medical care; dismissing these calls would be unsafe."
+            },
+            {
+              "text": "Because doing so could leave other urgent emergencies without timely response.",
               "is_correct": true,
-              "feedback": "These dependencies affect both facility function and the organization of response."
+              "feedback": "This recognizes the opportunity cost of assigning a shared response resource exclusively to one hazard."
             },
             {
-              "text": "Because water and communications are unrelated to medical operations.",
+              "text": "Because the emergency response center should not coordinate medical services.",
               "is_correct": false,
-              "feedback": "Both can be essential to care and emergency coordination."
+              "feedback": "Coordination is important; the challenge is to prioritize and adapt, not to avoid coordination."
             },
             {
-              "text": "Because a building inspection automatically restores utility service.",
+              "text": "Because ambulance availability is unrelated to the length of a heatwave.",
               "is_correct": false,
-              "feedback": "Inspection identifies conditions; it does not repair service disruptions."
-            },
-            {
-              "text": "Because road safety matters only after all utility systems have been repaired.",
-              "is_correct": false,
-              "feedback": "Safe access and utilities may need to be assessed and addressed in parallel."
+              "feedback": "A prolonged event can sustain demand and affect resource availability over time."
             }
           ]
         }
@@ -346,80 +355,82 @@
     },
     {
       "scenario_number": 15,
-      "title": "A Storm at the Chemical Depot",
-      "summary": "Manage a severe storm that threatens both flooding and a hazardous-material release. Emergency decisions must account for changing wind, water pathways, and the safety of responders and residents.",
+      "title": "How Should Emergency Services Prepare for an Earthquake?",
+      "summary": "An earthquake can damage buildings and disrupt the roads, communications, and utilities that emergency responders depend on. Because the full extent of damage may be unclear at first, a resilient response plan needs backup communication methods, flexible coordination, and a way to prioritize reports as information arrives.",
       "learning_objectives": [
-        "Explain why evacuation and shelter decisions depend on the type and movement of a hazard.",
-        "Avoid sending people through potentially contaminated areas.",
-        "Coordinate emergency information across environmental and response agencies."
+        "Analyze how simultaneous infrastructure failures can disrupt emergency response.",
+        "Compare response strategies when information is incomplete or delayed.",
+        "Evaluate how an emergency response center can support adaptable coordination."
       ],
       "facts": [
-        "Floodwater can carry hazardous substances beyond a facility boundary.",
-        "Wind direction can affect where airborne contaminants travel.",
-        "Evacuation routes should avoid the hazard area and be updated as conditions change.",
-        "Responder safety and reliable hazard information are essential to incident management."
+        "Disasters can create cascading failures when damaged infrastructure disrupts emergency services that depend on it.",
+        "Communications may be overloaded or damaged, so plans benefit from more than one way to share critical information.",
+        "Early reports after a major incident can be incomplete, duplicated, or inaccurate.",
+        "Prioritizing verified life-threatening needs can help responders use limited resources when many requests arrive.",
+        "A coordination center is useful when it can receive, assess, and share information, but it also needs contingency arrangements."
       ],
       "scenario": {
-        "context": "A storm surge is forecast near a chemical storage depot beside a canal. A damaged containment barrier is reported, but the substance and release direction are not yet confirmed. A residential neighborhood lies downwind under the current forecast.",
-        "planning_challenge": "Protect residents without directing them into a potentially contaminated route or making unsupported assumptions about the release.",
-        "player_task": "Plan a cautious, coordinated response that obtains hazard information, communicates protective actions, and preserves safe movement options.",
+        "context": "A strong earthquake strikes a city built across several districts. Some streets are blocked by debris, mobile networks are unreliable, and reports of building damage arrive from residents, fire crews, and local organizations. The emergency response center is operating, but it has no complete picture of conditions.",
+        "planning_challenge": "The city must direct response despite unreliable communications, competing urgent reports, and possible failures in the normal command structure.",
+        "player_task": "Recommend how to establish backup information channels, verify and prioritize reports, and coordinate response if the main communications network or response center becomes unavailable.",
         "constraints": [
-          "The substance and extent of any release are not confirmed.",
-          "The canal and several low-lying roads may flood.",
-          "Wind direction may change, affecting which areas are exposed."
+          "Some reports are unverified or duplicated.",
+          "Road closures prevent teams from reaching every reported site at once.",
+          "The normal communications network is unreliable.",
+          "The response center itself may lose access to power or communications."
         ],
-        "reflection_question": "How would you balance the need to issue timely protective guidance with uncertainty about the release?"
+        "reflection_question": "How should responders act when waiting for complete information could delay help, but acting on a false report could divert scarce resources?"
       },
       "questions": [
         {
-          "prompt": "The release is unconfirmed and wind may shift. Which response best manages risk while information is gathered?",
-          "explanation": "A sound response coordinates rapid hazard assessment and protective guidance, while avoiding routes or actions that could expose residents to an unknown plume.",
+          "prompt": "What is the main danger of depending on one communications network during the earthquake response?",
+          "explanation": "If the network is overloaded or damaged, responders may lose the ability to share information and coordinate. Backup methods reduce dependence on a single vulnerable system.",
           "options": [
             {
-              "text": "Send residents toward the depot for direct information from workers.",
-              "is_correct": false,
-              "feedback": "Approaching the suspected release could expose residents and impede responders."
-            },
-            {
-              "text": "Issue a permanent evacuation route before checking wind or flooding conditions.",
-              "is_correct": false,
-              "feedback": "A fixed route may become unsafe as wind or water conditions change."
-            },
-            {
-              "text": "Coordinate with hazardous-material and emergency agencies, share cautious updated guidance, and identify routes outside potential exposure areas.",
+              "text": "It may fail or become overloaded, disrupting coordination across the response.",
               "is_correct": true,
-              "feedback": "This combines timely coordination with route selection that accounts for evolving hazards."
+              "feedback": "This identifies a cascading risk: a communications failure can weaken the response even when crews and facilities remain available."
             },
             {
-              "text": "Say nothing until every detail of the substance is known.",
+              "text": "It makes reports too accurate to prioritize.",
               "is_correct": false,
-              "feedback": "Waiting for complete certainty may delay useful protective guidance; information can be communicated with appropriate caveats."
+              "feedback": "Accuracy and prioritization are separate issues; network dependence is risky because access to communication may be lost."
+            },
+            {
+              "text": "It prevents responders from using roads blocked by debris.",
+              "is_correct": false,
+              "feedback": "Road access is a separate constraint, though communication can help responders share information about closures."
+            },
+            {
+              "text": "It guarantees that the response center will remain operational.",
+              "is_correct": false,
+              "feedback": "A communications network cannot guarantee the center's power, equipment, or physical safety."
             }
           ]
         },
         {
-          "prompt": "Why might a route that is safe from the storm still be inappropriate during a chemical release?",
-          "explanation": "A route can avoid floodwater yet pass through an airborne or waterborne contamination area. Multiple hazard pathways must be considered.",
+          "prompt": "When reports are incomplete and teams cannot reach every site, which decision principle is most defensible?",
+          "explanation": "Responders should prioritize credible reports of immediate threats to life, while seeking enough verification to avoid diverting scarce teams on duplicate or inaccurate reports.",
           "options": [
             {
-              "text": "Because storm safety and contamination safety are always identical.",
+              "text": "Respond to whichever report arrives first, regardless of its contents.",
               "is_correct": false,
-              "feedback": "Different hazards can affect different areas and require separate assessment."
+              "feedback": "Arrival order alone ignores severity and may leave an immediate life threat unattended."
             },
             {
-              "text": "Because chemical hazards can travel through air or water, making route safety dependent on exposure conditions.",
+              "text": "Wait until every report is independently confirmed before dispatching anyone.",
+              "is_correct": false,
+              "feedback": "Complete verification may take too long when people face immediate danger; the process must balance verification with urgency."
+            },
+            {
+              "text": "Prioritize credible reports of immediate life danger while checking information as response proceeds.",
               "is_correct": true,
-              "feedback": "Wind and flood pathways can make an otherwise passable route hazardous."
+              "feedback": "This balances urgent action with verification and recognizes that information can be improved during the response."
             },
             {
-              "text": "Because evacuation routes should never be changed during an emergency.",
+              "text": "Send all available teams to the largest reported building, even without assessing conditions.",
               "is_correct": false,
-              "feedback": "Routes may need updates as conditions and hazard information change."
-            },
-            {
-              "text": "Because residents should always shelter in place near industrial sites.",
-              "is_correct": false,
-              "feedback": "The appropriate protective action depends on the specific hazard and official guidance."
+              "feedback": "Building size alone does not establish the severity or credibility of the need and could leave other urgent sites unsupported."
             }
           ]
         }
@@ -427,80 +438,82 @@
     },
     {
       "scenario_number": 16,
-      "title": "The Shelters Beyond the Checkpoint",
-      "summary": "Respond to a major transit disruption that strands travelers and overwhelms nearby emergency services. Effective planning coordinates shelter, information, accessibility, and transport recovery.",
+      "title": "How Can a Coastal City Evacuate Before a Storm Surge?",
+      "summary": "A storm surge can threaten coastal neighborhoods while also cutting roads used for evacuation and emergency response. The city must decide when to act, whom to assist first, and how to avoid sending people toward routes that may become unsafe as forecasts and conditions evolve.",
       "learning_objectives": [
-        "Plan for emergencies affecting visitors as well as residents.",
-        "Coordinate temporary shelter with transport and public information.",
-        "Consider accessibility and continuity when services are disrupted."
+        "Analyze how evacuation timing, route capacity, and changing hazard forecasts interact.",
+        "Compare ways to prioritize assistance for people with different evacuation needs.",
+        "Evaluate why response coverage and evacuation planning must be coordinated."
       ],
       "facts": [
-        "People unfamiliar with a city may not know local emergency routes or services.",
-        "A transit shutdown can strand people far from their homes and support networks.",
-        "Temporary shelters need clear information, safe access, and arrangements for people with disabilities.",
-        "Resumption of transport should be coordinated with the incident’s safety conditions."
+        "Evacuation decisions involve both hazard forecasts and the time people need to reach safety.",
+        "A route may become unsafe before the hazard reaches a neighborhood, so departure timing matters.",
+        "Residents who need mobility or transport assistance may require earlier planning than those able to leave independently.",
+        "Moving people without considering destination capacity or route conditions can shift rather than reduce risk.",
+        "Emergency responders need routes that remain usable for both public evacuation and critical response tasks."
       ],
       "scenario": {
-        "context": "A power failure and nearby fire close the central rail station during evening travel. Hundreds of commuters and visitors are stranded. The nearest emergency shelter is across a busy road, and the station’s public-address system is intermittent.",
-        "planning_challenge": "Provide safe, understandable support to a mixed group while transport operators investigate the fault and fire services manage the incident.",
-        "player_task": "Choose a response that directs people to safe assistance, communicates reliably, and avoids premature reopening of transit.",
+        "context": "A coastal city faces a forecast storm surge. The lowest district includes homes, a care facility, and a busy market. Two inland routes lead away from the coast, but one passes beneath a bridge that may close in severe conditions. The city has an ambulance depot inland and an emergency response center coordinating warnings.",
+        "planning_challenge": "The city must move people out of exposed areas early enough while keeping routes usable and arranging help for residents who cannot evacuate independently.",
+        "player_task": "Set evacuation priorities and communication needs, identify route risks, and explain how the city should adapt if forecasts worsen or a route closes.",
         "constraints": [
-          "The station announcement system is unreliable.",
-          "Many stranded people are visitors who do not know the city.",
-          "The cause of the power failure and the fire’s effect on transit infrastructure are still being assessed."
+          "Forecasts may change as the storm approaches.",
+          "Some residents need transport or additional time to evacuate.",
+          "One inland route depends on a bridge that may close.",
+          "Emergency vehicles may need to travel while residents are evacuating."
         ],
-        "reflection_question": "How can the city ensure that people who do not speak the local language or know the area receive usable instructions?"
+        "reflection_question": "How could an early evacuation order reduce exposure but create new risks if routes and destinations are not prepared?"
       },
       "questions": [
         {
-          "prompt": "The station’s announcements are intermittent and many stranded travelers are visitors. Which communication response is most robust?",
-          "explanation": "A single unreliable channel may not reach everyone. Repeated, accessible information through multiple verified channels helps people understand where to go and what is known.",
+          "prompt": "Why is it risky to use the bridge-dependent route as the city's sole evacuation plan?",
+          "explanation": "If the bridge closes, evacuees and emergency vehicles may lose a critical connection. A plan should account for route failure and avoid directing everyone toward one vulnerable path.",
           "options": [
             {
-              "text": "Use only the station loudspeaker because all travelers are within earshot.",
-              "is_correct": false,
-              "feedback": "The loudspeaker is unreliable and may not reach or be understood by everyone."
-            },
-            {
-              "text": "Provide consistent instructions through staff and other available channels, using clear accessible directions and updates.",
+              "text": "Because a bridge route may become unusable, creating a bottleneck or cutting off access.",
               "is_correct": true,
-              "feedback": "Multiple channels and understandable guidance reduce dependence on one failed system."
+              "feedback": "This accounts for the route's exposure and the consequences of relying on one vulnerable connection."
             },
             {
-              "text": "Tell travelers to leave the area without identifying safe directions or assistance.",
+              "text": "Because inland routes are always less safe than coastal roads.",
               "is_correct": false,
-              "feedback": "Unfamiliar visitors may be sent toward danger or become more confused."
+              "feedback": "Safety depends on the specific hazard and route conditions; inland routes are not inherently less safe."
             },
             {
-              "text": "Wait until transit service resumes before communicating with stranded people.",
+              "text": "Because evacuation prevents emergency vehicles from responding anywhere in the city.",
               "is_correct": false,
-              "feedback": "People need timely safety and shelter information while service is disrupted."
+              "feedback": "Evacuation can complicate traffic, but coordinated routing can allow response and evacuation needs to be considered together."
+            },
+            {
+              "text": "Because forecasts are too uncertain to use for planning.",
+              "is_correct": false,
+              "feedback": "Uncertainty calls for adaptable planning, not ignoring forecasts and their warning value."
             }
           ]
         },
         {
-          "prompt": "Why should the city avoid reopening the station solely because power has returned?",
-          "explanation": "Restored power does not confirm that fire impacts, infrastructure, and safe operating conditions have been assessed.",
+          "prompt": "Which evacuation priority best addresses residents who cannot leave quickly on their own?",
+          "explanation": "People who need transport or extra time should be identified and included in plans early, because waiting until routes are congested or unsafe can sharply limit their options.",
           "options": [
             {
-              "text": "Because transit should never resume after an emergency.",
+              "text": "Give them the same departure timing as everyone else, without additional arrangements.",
               "is_correct": false,
-              "feedback": "Service may resume when responsible operators determine conditions are safe."
+              "feedback": "Equal timing without accounting for different needs may leave some residents unable to evacuate in time."
             },
             {
-              "text": "Because the initial incident and infrastructure conditions still need assessment before safe operations can be confirmed.",
+              "text": "Plan assistance and communication for them early, while monitoring route conditions and forecast changes.",
               "is_correct": true,
-              "feedback": "Power restoration alone does not establish that the station and tracks are safe."
+              "feedback": "This recognizes that different residents need different support and that timing must adapt to changing conditions."
             },
             {
-              "text": "Because stranded passengers should be left in the station until the next day.",
+              "text": "Wait until the bridge closes before deciding who needs transport.",
               "is_correct": false,
-              "feedback": "Temporary support and clear updates are needed while the incident is managed."
+              "feedback": "Waiting until a route closes may remove options and leave too little time to arrange support."
             },
             {
-              "text": "Because visitors are not included in city emergency planning.",
+              "text": "Direct all residents to the nearest available road, regardless of destination or capacity.",
               "is_correct": false,
-              "feedback": "Emergency response must account for everyone affected, including visitors."
+              "feedback": "This ignores route safety, destination capacity, and the needs of residents who require assistance."
             }
           ]
         }
@@ -508,80 +521,82 @@
     },
     {
       "scenario_number": 17,
-      "title": "The Landslide That Cut the Valley Road",
-      "summary": "Plan response to a landslide that isolates a hillside community and threatens additional slopes. The challenge is to sustain essential services without exposing responders to unstable terrain.",
+      "title": "How Should Ambulances Respond During a Severe Blizzard?",
+      "summary": "A blizzard can slow ambulances, close roads, and increase medical demand at the same time. A sound response plan considers travel conditions, the location of urgent needs, and how to preserve access for other neighborhoods if the most direct routes fail.",
       "learning_objectives": [
-        "Recognize secondary hazards after a landslide.",
-        "Plan service continuity when a community is isolated.",
-        "Prioritize safe access assessment and emergency communication."
+        "Analyze how weather-related travel delays affect emergency coverage.",
+        "Compare response priorities when multiple calls compete for limited access.",
+        "Evaluate the risks of relying on a single ambulance route or service location."
       ],
       "facts": [
-        "Rain or ground movement can trigger additional slope failures after an initial landslide.",
-        "A blocked road can isolate residents and delay emergency assistance.",
-        "Routes and structures near unstable slopes require assessment before use.",
-        "Contingency plans should identify ways to communicate and provide essential supplies during access disruption."
+        "A shorter route may take longer or become unusable during severe weather.",
+        "Weather can increase both emergency demand and the time needed for each response.",
+        "Dispatch priorities should reflect urgency and access conditions rather than distance alone.",
+        "A response plan should consider whether multiple neighborhoods depend on the same road corridor.",
+        "An ambulance depot's location is only one part of medical response; route reliability and operational coordination also matter."
       ],
       "scenario": {
-        "context": "A landslide blocks the only road to a hillside settlement after several days of rain. The settlement has a small health post, and reports suggest another slope above the road may be moving. Mobile coverage is intermittent.",
-        "planning_challenge": "Support isolated residents while avoiding unsafe access and preparing for further ground movement.",
-        "player_task": "Select a response that assesses secondary risk, establishes reliable communication, and plans for essential needs if the road remains closed.",
+        "context": "A regional blizzard brings heavy snow and strong winds to a city. The ambulance depot is on the south side, while a northern district has a care home and scattered households. The main northbound road is drifting shut, and reports of falls and breathing problems are arriving from several districts.",
+        "planning_challenge": "The city needs to direct medical response where it is most urgent while acknowledging that travel time and access are becoming unpredictable.",
+        "player_task": "Assess which calls and routes need priority, identify areas at risk of delayed access, and recommend how dispatch coordination should adapt as roads close or reopen.",
         "constraints": [
-          "The only road is blocked and its surrounding slopes may be unstable.",
-          "The health post has limited supplies and its condition has not been checked.",
-          "Mobile communications are intermittent."
+          "The main road to the northern district may become impassable.",
+          "Calls are arriving from several parts of the city.",
+          "The ambulance depot must continue to serve the whole city.",
+          "Road conditions can change faster than normal travel plans can be updated."
         ],
-        "reflection_question": "What arrangements could sustain residents if access remains unsafe for longer than initially expected?"
+        "reflection_question": "How should the city weigh the risk of sending help into dangerous travel conditions against the consequences of delaying a response?"
       },
       "questions": [
         {
-          "prompt": "A report suggests the slope above the blocked road is still moving. What should guide the next access decision?",
-          "explanation": "A route through a potentially active slide area may put responders and residents at risk. Qualified assessment and safer alternatives should guide access.",
+          "prompt": "Why is straight-line distance from the ambulance depot a poor measure of likely access during the blizzard?",
+          "explanation": "Snowdrifts and closures can make the shortest path impassable or slow. Usable routes and changing conditions are more relevant than map distance alone.",
           "options": [
             {
-              "text": "Send a convoy immediately because the health post needs supplies.",
+              "text": "Because severe weather affects only ambulance demand, not travel.",
               "is_correct": false,
-              "feedback": "Urgent needs matter, but an unassessed unstable slope could cause further casualties."
+              "feedback": "Weather can alter both the number of emergencies and whether responders can reach them."
             },
             {
-              "text": "Assess slope and route safety with appropriate expertise, while arranging communication and alternatives for essential support.",
+              "text": "Because the shortest route may be blocked or much slower than a longer usable route.",
               "is_correct": true,
-              "feedback": "This addresses urgent needs without assuming the road is safe to use."
+              "feedback": "This correctly emphasizes route reliability and real travel conditions over simple distance."
             },
             {
-              "text": "Declare the settlement unreachable and end all support planning.",
+              "text": "Because ambulance depots cannot serve neighborhoods outside their own district.",
               "is_correct": false,
-              "feedback": "Isolation calls for alternative communication and supply planning, not abandonment."
+              "feedback": "The scenario does not establish such a boundary; the relevant issue is access and competing response needs."
             },
             {
-              "text": "Use the blocked road at night when fewer people are nearby.",
+              "text": "Because every call in a blizzard has the same urgency.",
               "is_correct": false,
-              "feedback": "Darkness does not reduce slope instability and can make hazards harder to detect."
+              "feedback": "Calls can differ in severity, so dispatch still needs to prioritize based on urgency and circumstances."
             }
           ]
         },
         {
-          "prompt": "Why is planning for a second landslide important after the first one?",
-          "explanation": "The conditions that caused the initial failure may persist, creating a secondary hazard for people near the slope and responders using nearby routes.",
+          "prompt": "Which dispatch approach best balances urgent medical needs and unsafe road conditions?",
+          "explanation": "A defensible approach weighs clinical urgency, current access, and risk to responders, then updates choices as road information changes. Neither automatic dispatch nor blanket refusal accounts for the full situation.",
           "options": [
             {
-              "text": "Because every landslide is followed by an identical second slide.",
+              "text": "Send an ambulance to every call immediately, regardless of route safety.",
               "is_correct": false,
-              "feedback": "A second slide is not certain or necessarily identical; the risk must be assessed."
+              "feedback": "This may endanger responders and vehicles without ensuring they can reach patients."
             },
             {
-              "text": "Because the original slide permanently stabilizes all surrounding slopes.",
+              "text": "Suspend all response until the blizzard ends.",
               "is_correct": false,
-              "feedback": "The first failure does not establish that nearby slopes are stable."
+              "feedback": "A blanket suspension ignores urgent life-threatening needs and may be unnecessary on passable routes."
             },
             {
-              "text": "Because continued movement or rainfall may create further failures that change safe access and evacuation decisions.",
+              "text": "Prioritize urgency and verified route conditions, reassessing as roads change.",
               "is_correct": true,
-              "feedback": "Monitoring secondary hazards helps prevent reliance on routes or locations that become unsafe."
+              "feedback": "This adapts dispatch to both medical need and the evolving ability to reach each location."
             },
             {
-              "text": "Because road repairs should begin before any hazard assessment.",
+              "text": "Choose calls solely by which address is closest to the depot.",
               "is_correct": false,
-              "feedback": "Safety assessment should inform whether and how repair work can proceed."
+              "feedback": "Distance alone misses severity and whether a route is open or safe."
             }
           ]
         }
@@ -589,80 +604,82 @@
     },
     {
       "scenario_number": 18,
-      "title": "The Evacuation Route Through the Care Home",
-      "summary": "Coordinate a coastal evacuation where a care home, bridge restrictions, and a storm forecast create competing time pressures. Planning must match evacuation timing to resident needs and route capacity.",
+      "title": "How Can Fire Crews Reach People in High-Rise Buildings?",
+      "summary": "A high-rise fire can create complex access and evacuation challenges, particularly when smoke affects shared stairs, lifts, or nearby streets. Emergency planning needs to consider building access, resident information, surrounding congestion, and how crews can respond without assuming that a fire station's proximity resolves every difficulty.",
       "learning_objectives": [
-        "Explain why evacuation timing must account for assisted-movement needs.",
-        "Identify bottlenecks that can delay vulnerable groups.",
-        "Coordinate destination readiness and transport before routes become unsafe."
+        "Analyze how building form and access constraints affect fire response.",
+        "Compare the needs of evacuation, firefighting, and access for other emergency services.",
+        "Evaluate how pre-incident information and coordination can reduce confusion during a high-rise emergency."
       ],
       "facts": [
-        "Residents who need assistance may require more time to evacuate than people traveling independently.",
-        "A bridge or narrow road can become a bottleneck for many groups at once.",
-        "An evacuation destination must be ready to receive people, not merely identified on a map.",
-        "Plans should coordinate transport, care providers, and emergency agencies."
+        "In tall buildings, vertical travel and shared circulation spaces can complicate evacuation and firefighting.",
+        "Smoke can make routes dangerous even when the building structure remains accessible.",
+        "Responders benefit from reliable information about building access and the location of people needing assistance.",
+        "Crowded streets around an incident can obstruct emergency vehicle access and evacuation movement.",
+        "Fire response planning must consider the building and its surrounding street network, not only the location of the fire station."
       ],
       "scenario": {
-        "context": "A coastal storm may produce dangerous surge overnight. A care home with residents who need assisted transport sits beyond a single bridge. A school on higher ground has been proposed as a reception site, but staffing and medical support there are not confirmed.",
-        "planning_challenge": "Decide how to organize movement early enough to avoid a bottleneck while ensuring the destination can safely receive residents.",
-        "player_task": "Choose a plan that verifies the reception site, coordinates assisted transport, and sets a trigger for moving before the bridge becomes unsafe.",
+        "context": "A dense district has several tall residential buildings next to a narrow commercial street. One building houses many older residents and has a single main entrance opening onto the busiest block. The fire station is in a neighboring district, and the street is often crowded with deliveries.",
+        "planning_challenge": "The city must prepare for a serious building fire where smoke, congestion, and residents with mobility needs could complicate both evacuation and crew access.",
+        "player_task": "Evaluate how pre-incident information, public guidance, access coordination, and response coverage should be prioritized for this district.",
         "constraints": [
-          "The bridge is the sole road route from the care home and may close under severe conditions.",
-          "Residents require different levels of mobility and medical support.",
-          "The proposed reception site has not confirmed staffing or medical arrangements."
+          "The main street has limited space for emergency vehicles and evacuation movement.",
+          "Some residents may need assistance using stairs.",
+          "Smoke could make building circulation routes unsafe.",
+          "The nearby fire station also serves other districts."
         ],
-        "reflection_question": "What information should determine the latest safe time to begin assisted evacuation?"
+        "reflection_question": "How could a plan designed only to speed fire crews' arrival create difficulties for residents trying to evacuate?"
       },
       "questions": [
         {
-          "prompt": "Why is it risky to wait for certainty about the storm’s exact landfall before arranging assisted evacuation?",
-          "explanation": "Residents needing support may take longer to move, and a single bridge can close before a last-minute evacuation is complete.",
+          "prompt": "Why is information about residents who may need evacuation assistance relevant before a high-rise fire occurs?",
+          "explanation": "Tall buildings can make movement difficult when lifts or circulation routes are unsafe. Knowing where assistance may be needed supports better preparation and reduces confusion during a fast-moving incident.",
           "options": [
             {
-              "text": "Because assisted movement and a constrained route require time, so planning and clear decision triggers should be set in advance.",
+              "text": "It guarantees that all residents can be evacuated through the main entrance.",
+              "is_correct": false,
+              "feedback": "Information helps planning but cannot guarantee a route is safe or suitable during a specific fire."
+            },
+            {
+              "text": "It helps responders and building managers anticipate support needs when ordinary routes may be unsafe or difficult.",
               "is_correct": true,
-              "feedback": "This accounts for the time needed to move residents and the possibility of losing access."
+              "feedback": "This connects resident needs with realistic planning for vertical movement and changing building conditions."
             },
             {
-              "text": "Because evacuation must always occur as soon as any storm is forecast.",
+              "text": "It means residents with mobility needs should always remain inside.",
               "is_correct": false,
-              "feedback": "Timing should follow hazard guidance and operational planning, rather than an unconditional rule."
+              "feedback": "A fixed instruction is unsafe; protective actions depend on incident conditions and appropriate emergency guidance."
             },
             {
-              "text": "Because residents who need medical support should remain in place during every storm.",
+              "text": "It removes the need to manage street access for fire crews.",
               "is_correct": false,
-              "feedback": "The appropriate action depends on the hazard, facility, and official response plan."
-            },
-            {
-              "text": "Because confirming a destination is unnecessary if transport is available.",
-              "is_correct": false,
-              "feedback": "Residents need a safe, prepared destination as well as transport."
+              "feedback": "Resident information does not solve congestion or access constraints outside the building."
             }
           ]
         },
         {
-          "prompt": "What should be confirmed about the proposed school reception site before directing care-home residents there?",
-          "explanation": "A destination must be suitable and ready for the needs of the people being moved, including staffing and medical support.",
+          "prompt": "Which planning view best accounts for the crowded street outside the residential tower?",
+          "explanation": "The street is part of the response environment. Planning should consider how emergency access and people moving away from danger interact, rather than treating the building interior as the only concern.",
           "options": [
             {
-              "text": "Only that the school is on higher ground.",
+              "text": "Treat the street only as a parking area for responding vehicles.",
               "is_correct": false,
-              "feedback": "Location alone does not confirm that the site can safely support residents."
+              "feedback": "This overlooks evacuation movement, congestion, and the possibility that limited space could obstruct access."
             },
             {
-              "text": "That it can receive the residents safely, with necessary staffing, accessibility, and medical arrangements.",
+              "text": "Assume that closing the street has no effect on residents or nearby services.",
+              "is_correct": false,
+              "feedback": "Closures can affect movement, access, and surrounding activity, so their consequences need consideration."
+            },
+            {
+              "text": "Coordinate vehicle access and pedestrian movement while considering nearby streets and evacuation needs.",
               "is_correct": true,
-              "feedback": "Readiness must match residents’ support needs, not simply the site’s elevation."
+              "feedback": "This treats street space as a shared, constrained part of the emergency response system."
             },
             {
-              "text": "That it has enough parking for private cars, regardless of resident transport needs.",
+              "text": "Focus exclusively on locating the fire station closer to the building.",
               "is_correct": false,
-              "feedback": "Parking alone does not provide accessible transport or care."
-            },
-            {
-              "text": "That it is open during normal school hours.",
-              "is_correct": false,
-              "feedback": "An emergency reception site needs arrangements appropriate to the incident, not merely normal operating hours."
+              "feedback": "Proximity alone does not address congestion, building access, or evacuation challenges."
             }
           ]
         }
@@ -670,80 +687,82 @@
     },
     {
       "scenario_number": 19,
-      "title": "When the Warning Network Goes Quiet",
-      "summary": "Maintain emergency communication during a storm when digital systems and cellular networks are unreliable. Response planning needs trusted local channels, consistent messages, and ways to identify who remains uninformed.",
+      "title": "How Should the City Handle a Second Emergency?",
+      "summary": "A major incident may be followed by another emergency before the city has recovered, exposing weaknesses in plans that assume all resources will be available. Preparedness must consider continuity, backup coordination, and how to protect essential response coverage while the first event is still unfolding.",
       "learning_objectives": [
-        "Assess the limitations of relying on a single alert channel.",
-        "Design communication redundancy for different populations.",
-        "Connect warnings to actionable instructions and confirmation of receipt."
+        "Analyze how a prolonged incident can reduce response capacity for a second emergency.",
+        "Compare continuity strategies for emergency coordination and field response.",
+        "Evaluate the trade-offs of concentrating resources on the most visible incident."
       ],
       "facts": [
-        "Network congestion or power loss can disrupt digital alerts and mobile communication.",
-        "Different residents may rely on different ways of receiving information.",
-        "Warnings should state what is known, what action is advised, and where updates will come from.",
-        "Outreach and local checks can help identify people who have not received a warning."
+        "A prolonged disaster can occupy responders, equipment, and decision-makers needed for other emergencies.",
+        "Continuity planning considers how essential coordination can continue when a facility, staff group, or communication method is unavailable.",
+        "Mutual support from neighboring jurisdictions can help, but it depends on their own conditions and capacity.",
+        "Maintaining some ability to respond to unrelated emergencies reduces the risk of a single incident overwhelming the entire system.",
+        "Backup plans are most useful when roles, communication methods, and activation decisions are clear in advance."
       ],
       "scenario": {
-        "context": "A severe storm is approaching a district where cellular coverage is already unreliable. The city’s app has delivered some alerts, but several neighborhoods report outages, and many residents depend on community organizations for information.",
-        "planning_challenge": "Ensure that urgent guidance reaches residents who may not receive digital alerts and remains consistent as conditions change.",
-        "player_task": "Select a communication plan that uses resilient channels, clear updates, and checks for groups that may be missed.",
+        "context": "A severe storm has flooded several neighborhoods, and the emergency response center has coordinated operations for most of the day. Some crews are committed to water-related rescues. While recovery is still underway, a fire is reported in a separate district and neighboring towns are also dealing with storm damage.",
+        "planning_challenge": "The city must maintain a response to the ongoing flood while ensuring the new fire receives appropriate attention and coordination.",
+        "player_task": "Evaluate how the city should preserve essential response capacity, activate backup coordination, and determine whether outside assistance is available without assuming neighboring cities are unaffected.",
         "constraints": [
-          "The mobile network and city app may not reach all residents.",
-          "Power outages could affect electronic signs and local devices.",
-          "Community organizations have local knowledge but need verified, consistent guidance."
+          "Some response crews are already committed to flood operations.",
+          "The emergency response center's staff are fatigued after prolonged operations.",
+          "Neighboring jurisdictions may have limited capacity because of the same storm.",
+          "The fire is outside the flooded area but still threatens life and property."
         ],
-        "reflection_question": "How could responders learn whether a warning reached residents who are difficult to contact digitally?"
+        "reflection_question": "What trade-offs should the city consider before moving crews away from flood operations to address the fire?"
       },
       "questions": [
         {
-          "prompt": "The city app is not reaching several neighborhoods. Which communication strategy best reduces the risk of residents being missed?",
-          "explanation": "Redundancy means using multiple suitable channels and local outreach, while keeping messages consistent and verified.",
+          "prompt": "What is the main weakness of a response plan that assigns every available crew to the first major incident?",
+          "explanation": "An all-in commitment may leave no capacity for a second emergency or changing conditions at the first incident. Maintaining some flexibility can protect citywide coverage.",
           "options": [
             {
-              "text": "Continue sending app notifications and assume people will eventually receive them.",
+              "text": "It guarantees that the first incident will end quickly.",
               "is_correct": false,
-              "feedback": "The known coverage gap means repeating one failing channel may still leave residents uninformed."
+              "feedback": "Assigning all crews does not guarantee a faster resolution, especially when hazards are complex or prolonged."
             },
             {
-              "text": "Use verified messages across available channels and coordinate with trusted local organizations to reach affected neighborhoods.",
+              "text": "It may leave the city unable to respond adequately to another urgent event.",
               "is_correct": true,
-              "feedback": "This combines channel redundancy with local knowledge and consistent guidance."
+              "feedback": "This identifies the risk of concentrating all capacity in one place while the rest of the city remains exposed."
             },
             {
-              "text": "Allow each organization to create its own warning without coordination.",
+              "text": "It prevents neighboring jurisdictions from offering assistance.",
               "is_correct": false,
-              "feedback": "Uncoordinated messages can conflict and confuse residents."
+              "feedback": "Resource assignments do not automatically prevent outside support, though neighboring capacity may be limited."
             },
             {
-              "text": "Stop all warnings until every communication system is restored.",
+              "text": "It removes the need for a backup coordination plan.",
               "is_correct": false,
-              "feedback": "Waiting removes the opportunity to provide useful guidance through channels that remain available."
+              "feedback": "A heavy commitment makes continuity planning more important, not less."
             }
           ]
         },
         {
-          "prompt": "What makes an emergency warning more actionable than a statement that a storm is approaching?",
-          "explanation": "People need to know the recommended action and how to receive reliable updates, not just that a hazard exists.",
+          "prompt": "Why should the city verify whether neighboring jurisdictions can provide mutual support?",
+          "explanation": "Nearby cities may be affected by the same storm and may need their own resources. Treating mutual aid as guaranteed can create an unrealistic plan.",
           "options": [
             {
-              "text": "It includes clear protective instructions and a reliable way to find updates as conditions change.",
+              "text": "Because neighboring jurisdictions are always required to send help.",
+              "is_correct": false,
+              "feedback": "The scenario does not establish an automatic obligation or guarantee of available resources."
+            },
+            {
+              "text": "Because neighboring towns may also be responding to storm damage and have limited capacity.",
               "is_correct": true,
-              "feedback": "Action steps and update sources help residents make informed decisions."
+              "feedback": "This accounts for a shared hazard that can constrain potential outside assistance."
             },
             {
-              "text": "It lists every possible storm outcome without recommending any action.",
+              "text": "Because local crews should never respond outside city limits.",
               "is_correct": false,
-              "feedback": "Unstructured possibilities can overwhelm people without telling them what to do."
+              "feedback": "This is not the issue; the question is whether assistance is available and how to coordinate it."
             },
             {
-              "text": "It uses technical language to demonstrate that the forecast is detailed.",
+              "text": "Because outside assistance can replace the need to prioritize local incidents.",
               "is_correct": false,
-              "feedback": "Technical language may make guidance harder to understand."
-            },
-            {
-              "text": "It guarantees that no disruption will occur if residents follow it.",
-              "is_correct": false,
-              "feedback": "Warnings cannot guarantee outcomes; they communicate risk and recommended actions."
+              "feedback": "Even if help arrives, the city still needs to prioritize and coordinate its own response."
             }
           ]
         }
@@ -751,85 +770,86 @@
     },
     {
       "scenario_number": 20,
-      "title": "The Long Recovery After the Factory Fire",
-      "summary": "Plan emergency response and recovery after an industrial fire leaves contamination concerns, disrupted employment, and damaged housing. Decisions must protect health while sustaining essential services and transparent public communication.",
+      "title": "How Can Emergency Services Reach New Neighborhoods?",
+      "summary": "As a city expands, emergency coverage can fall behind new development, particularly when roads are incomplete or distant districts rely on a few connections. Planning needs to consider future population patterns and changing access, while avoiding the assumption that one new facility will resolve every coverage gap.",
       "learning_objectives": [
-        "Distinguish immediate life-safety response from longer-term recovery decisions.",
-        "Coordinate environmental assessment with public health and housing support.",
-        "Explain why recovery plans should address uncertainty and unequal burdens."
+        "Analyze how city growth and changing road connections affect emergency response coverage.",
+        "Compare facility placement with improvements to access and coordination.",
+        "Evaluate how a phased response plan can adapt to uncertain future development."
       ],
       "facts": [
-        "A fire can leave hazards that persist after flames are extinguished.",
-        "Re-entry decisions should rely on appropriate assessment and clear public guidance.",
-        "Displaced residents may need housing, health information, and access to essential services over time.",
-        "Transparent updates help communities understand what is known, unknown, and being done."
+        "Emergency coverage depends on population distribution, road access, and the kinds of incidents a service must handle.",
+        "A facility's location can become less suitable as development expands or transport connections change.",
+        "A new facility may improve access in one area while leaving other service gaps unresolved.",
+        "Planning should consider likely future growth as well as present-day needs, while recognizing that forecasts are uncertain.",
+        "Coverage should be assessed using practical travel routes and barriers rather than geographic distance alone."
       ],
       "scenario": {
-        "context": "A major fire at an industrial plant is extinguished, but monitoring has not yet clarified whether nearby soil or buildings are contaminated. Several blocks have been evacuated, and many residents work at the plant or depend on nearby businesses.",
-        "planning_challenge": "Support displaced households and community recovery without declaring areas safe before assessment is complete.",
-        "player_task": "Choose a phased approach that maintains essential support, communicates uncertainty, and bases re-entry on verified information.",
+        "context": "A city is growing toward its eastern edge, where new housing is planned beyond an industrial corridor. The existing fire station and ambulance depot are closer to the older center. The new district currently has one completed road connection, while another planned route depends on future development.",
+        "planning_challenge": "The city must decide how to address a potential emergency coverage gap without diverting resources from established neighborhoods or assuming that planned roads will be completed on schedule.",
+        "player_task": "Compare the likely coverage implications of current and future growth, then recommend a phased approach to response planning that accounts for road access and uncertainty.",
         "constraints": [
-          "Environmental testing is incomplete and results may take time.",
-          "Some households have limited alternative housing and need support accessing services.",
-          "The plant is a major local employer, creating pressure for a rapid return to normal."
+          "The eastern district is growing, but the pace of development is uncertain.",
+          "Only one road currently connects the new district to the main network.",
+          "Existing response facilities continue to serve established neighborhoods.",
+          "The planned second road may not be available when the first homes are occupied."
         ],
-        "reflection_question": "How can decision-makers communicate uncertainty without undermining public trust or minimizing residents’ needs?"
+        "reflection_question": "How could a decision based on projected growth leave the city exposed if development or road construction follows a different timeline?"
       },
       "questions": [
         {
-          "prompt": "Local employers urge immediate re-entry, but contamination testing is incomplete. What is the most defensible approach?",
-          "explanation": "Economic pressure does not establish safety. Re-entry should follow relevant assessment, with clear interim support and communication for displaced residents.",
+          "prompt": "Which comparison gives the city the clearest picture of whether the eastern district has an emergency coverage gap?",
+          "explanation": "Assessing practical routes under current conditions and plausible future growth reveals whether distance, road dependence, or development timing could limit access.",
           "options": [
             {
-              "text": "Reopen all areas immediately to restore business activity.",
+              "text": "Compare only the straight-line distance from the district to the existing fire station.",
               "is_correct": false,
-              "feedback": "Economic importance does not substitute for evidence about health and environmental safety."
+              "feedback": "Straight-line distance ignores the road network, the single current connection, and the ambulance depot's role."
             },
             {
-              "text": "Keep restrictions in place where needed, explain what remains uncertain, and provide support while assessment proceeds.",
+              "text": "Assess reachable routes and likely access under current conditions and plausible growth scenarios.",
               "is_correct": true,
-              "feedback": "This protects residents while acknowledging the real costs of displacement and communicating the basis for decisions."
+              "feedback": "This reflects how coverage depends on both practical access and changes in where people live."
             },
             {
-              "text": "Tell residents the area is safe because the fire is extinguished.",
+              "text": "Assume the planned second road will be available before any homes are occupied.",
               "is_correct": false,
-              "feedback": "Extinguishing flames does not establish that lingering hazards are absent."
+              "feedback": "The scenario says the road's timing is uncertain, so treating it as guaranteed risks understating current exposure."
             },
             {
-              "text": "Avoid sharing any test information until the entire recovery is complete.",
+              "text": "Count the planned homes without considering where existing facilities or roads are located.",
               "is_correct": false,
-              "feedback": "Withholding updates can erode trust and prevent residents from understanding current risks."
+              "feedback": "Population growth matters, but coverage analysis also needs facility locations and route access."
             }
           ]
         },
         {
-          "prompt": "Why should recovery planning include housing and access to services as well as contamination testing?",
-          "explanation": "Technical assessment is essential, but people displaced by an incident also need practical support while decisions and repairs continue.",
+          "prompt": "Why might a phased response plan be more appropriate than a single decision based on the full projected build-out?",
+          "explanation": "Growth and road construction may occur on different timelines. A phased plan can respond to current needs and be reassessed as development and access become clearer.",
           "options": [
             {
-              "text": "Because testing is unnecessary once residents have been evacuated.",
+              "text": "Because a phased plan can never require resources to be reassigned.",
               "is_correct": false,
-              "feedback": "Assessment can inform safe re-entry and longer-term recovery decisions."
+              "feedback": "Phasing does not eliminate resource trade-offs; it provides opportunities to reassess them as conditions change."
             },
             {
-              "text": "Because residents’ immediate needs continue during the period of uncertainty and displacement.",
+              "text": "Because projected growth should never influence emergency planning.",
+              "is_correct": false,
+              "feedback": "Future growth matters, though it should be treated as uncertain rather than certain."
+            },
+            {
+              "text": "Because it can address current access limitations while adapting decisions as housing and roads develop.",
               "is_correct": true,
-              "feedback": "Support for housing and services addresses the human consequences while safety work proceeds."
+              "feedback": "This aligns planning with actual development and reduces dependence on uncertain future infrastructure."
             },
             {
-              "text": "Because recovery should focus only on restoring the employer’s operations.",
+              "text": "Because adding one response facility automatically resolves every coverage gap.",
               "is_correct": false,
-              "feedback": "Recovery must account for affected residents and community needs, not only business continuity."
-            },
-            {
-              "text": "Because providing temporary support proves that the affected area is safe.",
-              "is_correct": false,
-              "feedback": "Support arrangements do not determine environmental safety."
+              "feedback": "Coverage depends on several factors, and one facility cannot be assumed to resolve all access or service needs."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "emergency_response"
+  ]
 }

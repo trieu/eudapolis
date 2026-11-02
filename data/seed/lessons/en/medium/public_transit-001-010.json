@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "public_transit",
   "language_code": "en",
   "difficulty": "medium",
   "scenario_numbers": [
@@ -16,85 +17,86 @@
     10
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_065331c1a2a838e0006ae5bffd00e887d2a20e61267598e742",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_03ed02591feab802006ae863f139bc87d2a6504a9168745102",
   "lessons": [
     {
       "scenario_number": 1,
-      "title": "Connecting the Eastbank Homes",
-      "summary": "Transit is most useful when routes connect people to the places they need to reach. Learn to weigh coverage against useful, direct connections.",
+      "title": "How Can Transit Connect the Whole City?",
+      "summary": "A useful public transportation network connects homes, jobs, services, and other routes rather than treating each station as an isolated destination. Players compare where a bus station or rail station could strengthen connections and how gaps in the network might leave some trips difficult.",
       "learning_objectives": [
-        "Explain how route connections link residents with jobs and services.",
-        "Compare a direct route with a route that serves more stops but takes longer."
+        "Identify important destinations that a public transportation network should connect.",
+        "Explain how connections between routes can make more trips possible without a private vehicle.",
+        "Compare station locations by considering both local access and network connections."
       ],
       "facts": [
-        "Public transit can reduce dependence on private vehicles when it offers a practical alternative.",
-        "A route's usefulness depends partly on where it goes and how easily riders can reach destinations.",
-        "Indirect routes may serve more locations but can increase travel time.",
-        "Transit investment requires resources and enough potential ridership to sustain useful service."
+        "Transit is more useful when routes connect places people need to reach, such as homes, workplaces, schools, and essential services.",
+        "A station near a major destination can still be poorly connected if passengers cannot reach other parts of the city conveniently.",
+        "Transfers can extend the reach of a network, but inconvenient or poorly coordinated transfers may discourage their use.",
+        "Adding a route in one location can change how well existing routes work together; network value depends on connections as well as individual lines."
       ],
       "scenario": {
-        "context": "Eastbank has a growing residential district on one side of a river and a cluster of jobs and clinics on the other. A bridge already carries road traffic, but buses are crowded during the morning commute.",
-        "planning_challenge": "Choose how to extend the bus network so that residents can reach jobs and essential services without making the route impractically indirect.",
-        "player_task": "Plan a bus connection between Eastbank, the bridge, and the job and clinic district. Decide which stops and connections best balance access and directness.",
+        "context": "A growing city has a bus station near its civic center and a rail station serving its western employment district. Residents in the eastern neighborhoods have few direct ways to reach either area, and several important destinations lie between existing routes.",
+        "planning_challenge": "The city must improve connections across the network without concentrating service only around its established central destinations.",
+        "player_task": "Compare possible locations for an additional bus station or rail station. Identify which destinations and existing routes it should connect, and explain how your choice would help eastern residents reach more of the city.",
         "constraints": [
-          "The city can plan only one new route in this phase.",
-          "The bridge is the only existing crossing suitable for the route.",
-          "Several residential blocks are a long walk from the current bus stop."
+          "Public investment is limited, so the city cannot address every network gap at once.",
+          "The eastern neighborhoods are spread across several districts rather than clustered around one destination.",
+          "Existing routes and stations must remain useful while connections are improved."
         ],
-        "reflection_question": "Which residents might remain poorly served by your chosen route, and how could a later phase address them?"
+        "reflection_question": "How might your preferred station location affect residents whose daily destinations are outside the city center?"
       },
       "questions": [
         {
-          "prompt": "Why might a direct bus route between Eastbank and the job district be valuable even if it serves fewer stops along the way?",
-          "explanation": "A direct route can make trips faster and more convenient for people traveling between major origins and destinations, which may make transit a more practical choice.",
+          "prompt": "Why should the city consider connections to existing routes when choosing where to add a station?",
+          "explanation": "A well-connected station can let passengers reach destinations across several routes. A station that serves only one isolated destination may provide less network-wide usefulness, even if it is close to that destination.",
           "options": [
             {
-              "text": "It can reduce travel time for riders making that trip.",
+              "text": "Connections can let passengers reach more destinations through the network.",
               "is_correct": true,
-              "feedback": "Correct. Directness can improve the usefulness of a route for those traveling between its main destinations."
+              "feedback": "Correct. Connections can extend the usefulness of existing routes and give passengers more ways to travel."
             },
             {
-              "text": "It guarantees that every resident will live close to a bus stop.",
+              "text": "A station is useful only when every passenger travels directly to it.",
               "is_correct": false,
-              "feedback": "A direct route does not necessarily provide broad neighborhood coverage."
+              "feedback": "This overlooks trips that involve transfers and the way routes can work together."
             },
             {
-              "text": "It removes the need to consider whether enough people will ride.",
+              "text": "Existing routes should be ignored because a new station replaces them.",
               "is_correct": false,
-              "feedback": "Potential ridership remains important when planning transit service."
+              "feedback": "A new station does not necessarily replace existing routes; planning should consider how the network functions as a whole."
             },
             {
-              "text": "It ensures that the bridge will never experience traffic delays.",
+              "text": "The most central location always provides the best connections.",
               "is_correct": false,
-              "feedback": "A bus route does not guarantee that road traffic or bridge delays disappear."
+              "feedback": "Centrality alone does not show whether a station connects underserved neighborhoods or useful destinations."
             }
           ]
         },
         {
-          "prompt": "The route can either make a long detour through several neighborhoods or connect Eastbank more directly to jobs and clinics. What is the most relevant trade-off?",
-          "explanation": "A detour may bring stops closer to more residents, while a more direct alignment can make key trips quicker. Planners must consider both access and travel time.",
+          "prompt": "The eastern districts have limited transit access. Which assessment best supports a fair network improvement?",
+          "explanation": "Comparing access gaps and destinations helps the city understand who is poorly served and where a connection could address that problem. Choosing a location solely by centrality may preserve existing gaps.",
           "options": [
             {
-              "text": "A detour always costs less and is therefore automatically preferable.",
+              "text": "Choose the site closest to the civic center, regardless of who can reach it.",
               "is_correct": false,
-              "feedback": "Cost cannot be assumed from the route shape alone, and it is not the only planning consideration."
+              "feedback": "The civic center may be important, but this choice does not assess the eastern districts' access problem."
             },
             {
-              "text": "A route serving more stops may improve nearby access but make some trips less direct.",
+              "text": "Map eastern residents' access to destinations and compare options for linking them to existing routes.",
               "is_correct": true,
-              "feedback": "Correct. More coverage can come at the cost of longer trips for some riders."
+              "feedback": "Correct. This directly examines who lacks access and how a new connection could improve their trips."
             },
             {
-              "text": "A direct route makes neighborhood access irrelevant.",
+              "text": "Place the station where it would serve only the greatest number of current transit passengers.",
               "is_correct": false,
-              "feedback": "Residents still need convenient access to stops and destinations."
+              "feedback": "Current passenger totals may miss residents who use transit less because access is poor."
             },
             {
-              "text": "The only trade-off is whether buses use the bridge or a different crossing.",
+              "text": "Avoid connections to current routes so the new station serves as a separate destination.",
               "is_correct": false,
-              "feedback": "The city has several connected choices, including stop access, coverage, and travel time."
+              "feedback": "Keeping the station separate would limit the network connections that could help residents reach more places."
             }
           ]
         }
@@ -102,79 +104,80 @@
     },
     {
       "scenario_number": 2,
-      "title": "The Market Street Bottleneck",
-      "summary": "Frequent, reliable service can be undermined by slow traffic. Explore how street priority can help transit while requiring trade-offs among street users.",
+      "title": "Where Should a Station Serve Underserved Residents?",
+      "summary": "Station location affects who can conveniently reach public transportation. Planning for access means considering residents who are currently poorly served, not just choosing the location that appears most prominent or busiest.",
       "learning_objectives": [
-        "Describe how congestion can affect bus reliability.",
-        "Assess the trade-offs of dedicating street space to transit."
+        "Identify groups and neighborhoods that may have limited access to transit.",
+        "Compare potential station sites using access to residents and essential destinations.",
+        "Explain why existing passenger numbers may not reveal unmet travel needs."
       ],
       "facts": [
-        "Buses sharing congested roads can face unpredictable delays.",
-        "Transit priority can help buses move more reliably through a bottleneck.",
-        "Changing street space can affect deliveries, cyclists, drivers, and pedestrians.",
-        "Reliable service is important because riders need to plan their trips."
+        "A station may be physically close to a neighborhood yet difficult to use if routes, street connections, or barriers make reaching it inconvenient.",
+        "Areas with few current transit riders may still have significant travel needs if service is limited or destinations are hard to reach.",
+        "Comparing access across neighborhoods can reveal who benefits from a proposed station and who remains underserved.",
+        "Serving a range of residents and destinations can require trade-offs with the goal of maximizing use at one busy location."
       ],
       "scenario": {
-        "context": "Market Street connects a dense neighborhood to a rail station. Buses are often delayed near the market, where delivery vehicles, private cars, cyclists, and pedestrians all use a limited street corridor.",
-        "planning_challenge": "Improve bus reliability without ignoring the needs of other street users and businesses.",
-        "player_task": "Choose a street-planning approach for the congested section and explain how it could support bus travel while addressing competing needs.",
+        "context": "A city is considering a metro station for a district with a large hospital, older apartment blocks, and a growing residential area. A different candidate site is near the district's busiest shopping street, where several existing routes already operate.",
+        "planning_challenge": "The city needs to decide whether the station should prioritize a busy established area or improve access for residents who currently have fewer travel options.",
+        "player_task": "Compare the two candidate areas. Consider who can reach each location, which essential destinations are served, and whether existing transit use gives a complete picture of unmet need.",
         "constraints": [
-          "The street is too narrow to add another general traffic lane.",
-          "Market businesses need access for deliveries.",
-          "The city wants to retain safe space for people walking and cycling."
+          "Only one station location can be advanced for further planning.",
+          "The hospital and residential areas have different travel patterns and access needs.",
+          "Existing routes near the shopping street should not be treated as proof that other parts of the district are adequately served."
         ],
-        "reflection_question": "How would you find out whether your street changes improved reliability without causing unacceptable problems for other users?"
+        "reflection_question": "What evidence would help you decide whether a lower-ridership area has an unmet need for transit?"
       },
       "questions": [
         {
-          "prompt": "What is a likely benefit of giving buses priority through a congested street bottleneck?",
-          "explanation": "Priority can reduce the effect of general traffic delays on buses, making service more dependable, though it does not eliminate all congestion.",
+          "prompt": "Why might current passenger numbers understate the need for transit in a poorly served neighborhood?",
+          "explanation": "When service is hard to reach or does not connect people to useful destinations, residents may be unable to use it. Low use can therefore reflect limited access rather than a lack of travel need.",
           "options": [
             {
-              "text": "It guarantees that every bus will arrive exactly on schedule.",
-              "is_correct": false,
-              "feedback": "Priority may improve reliability but cannot guarantee exact arrival times under all conditions."
-            },
-            {
-              "text": "It can help buses avoid some delays caused by general traffic.",
+              "text": "Residents with limited service may be unable to use transit even when they need it.",
               "is_correct": true,
-              "feedback": "Correct. Bus priority can make trips through a bottleneck more reliable."
+              "feedback": "Correct. Low observed use does not necessarily mean low demand if access is poor."
             },
             {
-              "text": "It removes the need to provide delivery access to businesses.",
+              "text": "Passenger counts measure every trip residents would like to make.",
               "is_correct": false,
-              "feedback": "Businesses may still need workable arrangements for deliveries."
+              "feedback": "Counts describe observed travel, not all unmet travel needs or trips people cannot make."
             },
             {
-              "text": "It ensures that walking and cycling no longer need street space.",
+              "text": "A neighborhood with few current riders has no destinations worth serving.",
               "is_correct": false,
-              "feedback": "Pedestrians and cyclists still need safe, usable space."
+              "feedback": "This assumes low use means low need and ignores residents' access to jobs, services, and other destinations."
+            },
+            {
+              "text": "Only busy shopping areas can generate useful transit trips.",
+              "is_correct": false,
+              "feedback": "Transit can also serve residential areas and essential destinations such as hospitals."
             }
           ]
         },
         {
-          "prompt": "The city is considering bus priority on Market Street. Which planning approach best accounts for the competing needs described?",
-          "explanation": "A sound plan addresses bus movement while also considering delivery access and safe walking and cycling, rather than assuming one group can be ignored.",
+          "prompt": "Which comparison is most helpful when evaluating the proposed station sites?",
+          "explanation": "Considering who can reach each location and which destinations they need to reach makes the comparison responsive to access and unmet need, rather than relying on prominence alone.",
           "options": [
             {
-              "text": "Reserve the entire street for buses and leave no space for anyone else.",
+              "text": "Compare only how visible each site is from the main road.",
               "is_correct": false,
-              "feedback": "This disregards the stated needs of businesses, pedestrians, and cyclists."
+              "feedback": "Visibility does not show whether residents can reach the station or whether it serves important destinations."
             },
             {
-              "text": "Keep the street unchanged because any change would affect someone.",
+              "text": "Select the site with the most existing routes, without examining who those routes serve.",
               "is_correct": false,
-              "feedback": "Avoiding all change does not address the existing bus delays."
+              "feedback": "Route count alone can overlook unequal access and whether residents can reach destinations they need."
             },
             {
-              "text": "Design a priority treatment and work out safe walking, cycling, and delivery arrangements alongside it.",
+              "text": "Assess which residents and essential destinations each site can serve, including areas with limited current access.",
               "is_correct": true,
-              "feedback": "Correct. This approach considers the transit objective together with other essential street functions."
+              "feedback": "Correct. This compares access and the people who could benefit, including those whose needs may not appear in current ridership."
             },
             {
-              "text": "Widen the street by removing all sidewalks.",
+              "text": "Choose the busiest area because it must have the greatest unmet need.",
               "is_correct": false,
-              "feedback": "Removing sidewalks conflicts with the goal of maintaining safe walking space."
+              "feedback": "A busy area may already have substantial service, while unmet needs may be greater elsewhere."
             }
           ]
         }
@@ -182,79 +185,80 @@
     },
     {
       "scenario_number": 3,
-      "title": "A Fair Fare for Harbor Workers",
-      "summary": "Fare policy affects both the resources available for service and who can afford to use it. Consider affordability and financial sustainability together.",
+      "title": "How Can Stations Make Transfers Easier?",
+      "summary": "Passengers often need to change between transit services to complete a journey. Planning convenient transfer points can make a network more useful, while poor connections can add time, confusion, or barriers to a trip.",
       "learning_objectives": [
-        "Explain why fares involve both access and revenue considerations.",
-        "Identify how targeted fare assistance differs from a universal fare change."
+        "Explain how transfers can extend the reach of a transit network.",
+        "Identify features of a transfer that may make it difficult for passengers.",
+        "Evaluate station options based on connections between transit services."
       ],
       "facts": [
-        "Fare revenue can contribute to transit operations, but it is not the only possible funding source.",
-        "High fares can create barriers for people with limited incomes.",
-        "Fare assistance can be designed for groups facing affordability barriers.",
-        "A fare decision should be considered alongside service quality and the city's funding capacity."
+        "A transfer connects services and can allow passengers to reach destinations that no single route serves directly.",
+        "Long, confusing, or inaccessible transfers may make a journey harder, especially for people carrying items or with mobility limitations.",
+        "A station's usefulness depends partly on the quality of its connections to nearby services, not only on its location.",
+        "Connections should be considered from the passenger's point of view, including the path between services and the places each service reaches."
       ],
       "scenario": {
-        "context": "Harbor workers rely on buses for early and late shifts. Some residents report that repeated fares are difficult to afford, while the transit agency says it needs dependable operating resources to maintain useful service.",
-        "planning_challenge": "Improve fare access for riders facing financial barriers without making unsupported assumptions about how the network will be funded.",
-        "player_task": "Recommend a fare-policy direction and identify what information the city should examine before adopting it.",
+        "context": "A town plans a rail station near a busy bus corridor. One possible site is beside the bus station but separated from it by a difficult pedestrian crossing. Another is slightly farther away but has a clearer walking connection and space for a bicycle hub.",
+        "planning_challenge": "The town must choose a station location that supports useful transfers without assuming that proximity on a map guarantees an easy passenger journey.",
+        "player_task": "Compare the two sites by tracing how passengers would move between rail, buses, and bicycles. Recommend a location and describe any connection issues planners should address.",
         "constraints": [
-          "The city has not yet identified a replacement source for any lost fare revenue.",
-          "Workers need service outside standard office hours.",
-          "The city wants to avoid making transit unaffordable for low-income riders."
+          "The rail station must serve the same broad town area as the existing bus corridor.",
+          "The sites differ in how convenient and clear their connections are.",
+          "The town has limited ability to change surrounding streets."
         ],
-        "reflection_question": "What evidence would help the city judge whether a fare change is improving access while preserving useful service?"
+        "reflection_question": "Which passengers could be most affected if a transfer is close in distance but difficult to navigate?"
       },
       "questions": [
         {
-          "prompt": "Why should the city consider both affordability and operating resources when changing fares?",
-          "explanation": "Lower fares may make transit more accessible, but a fare policy also needs to be considered in relation to the resources needed to maintain service.",
+          "prompt": "What is the strongest reason to evaluate the walking path between a rail station and a bus station?",
+          "explanation": "Passengers experience the actual transfer path, not just the distance between map symbols. A difficult or inaccessible path can make a potentially useful connection less practical.",
           "options": [
             {
-              "text": "Because fares determine where every bus route must go.",
-              "is_correct": false,
-              "feedback": "Fare policy does not by itself determine route alignments."
-            },
-            {
-              "text": "Because affordability affects access, while fare revenue can contribute to service funding.",
+              "text": "The path determines whether passengers can make the connection conveniently and accessibly.",
               "is_correct": true,
-              "feedback": "Correct. The city must weigh rider access against the resources needed for operations."
+              "feedback": "Correct. A clear, practical path is part of the passenger's transfer experience."
             },
             {
-              "text": "Because raising fares always increases ridership.",
+              "text": "A short distance guarantees that every passenger can transfer easily.",
               "is_correct": false,
-              "feedback": "A higher fare does not necessarily increase ridership and may deter some riders."
+              "feedback": "A short route can still involve barriers, confusing crossings, or other difficulties."
             },
             {
-              "text": "Because fare revenue is the only possible way to fund transit.",
+              "text": "Walking connections matter only when a station has no transit service.",
               "is_correct": false,
-              "feedback": "Transit can have funding sources beyond fares, although none should be assumed without evidence."
+              "feedback": "Walking is often part of the transfer between transit services, even when both stations are served."
+            },
+            {
+              "text": "Passengers should always avoid transfers and use only one route.",
+              "is_correct": false,
+              "feedback": "Transfers can make more destinations reachable; the planning task is to make useful connections practical."
             }
           ]
         },
         {
-          "prompt": "What is a prudent next step before the city promises a broad fare reduction?",
-          "explanation": "The city should estimate who would benefit, assess the funding implications, and identify a credible way to sustain the service riders depend on.",
+          "prompt": "Which site is better supported by the information in the scenario?",
+          "explanation": "The site with a clearer connection may make transfers easier, even though it is somewhat farther away. The town should still assess the actual passenger path and the bicycle connection rather than relying on distance alone.",
           "options": [
             {
-              "text": "Assume ridership will rise enough to cover any revenue change.",
+              "text": "The site beside the bus station, because closeness always outweighs crossing difficulty.",
               "is_correct": false,
-              "feedback": "That assumes an outcome without evidence."
+              "feedback": "Proximity is useful, but a difficult crossing can undermine the transfer."
             },
             {
-              "text": "Reduce service for late shifts without asking workers.",
-              "is_correct": false,
-              "feedback": "This could harm the riders whose access is a key concern."
-            },
-            {
-              "text": "Review affordability needs and identify how the service would be funded under the proposed policy.",
+              "text": "The site with the clearer walking connection, after checking the full transfer path and access needs.",
               "is_correct": true,
-              "feedback": "Correct. Evidence on access and a credible funding plan are both relevant."
+              "feedback": "Correct. The scenario specifically identifies a clearer connection, which may make transferring more practical."
             },
             {
-              "text": "Set fares without considering who uses the buses.",
+              "text": "Neither site, because rail and bus services should never share a transfer area.",
               "is_correct": false,
-              "feedback": "Ignoring riders' circumstances would miss the central affordability issue."
+              "feedback": "Connecting services can help passengers reach more destinations when transfers are planned well."
+            },
+            {
+              "text": "The site that prevents bicycle access, because bicycles compete with transit.",
+              "is_correct": false,
+              "feedback": "This assumes a conflict without evidence; a bicycle hub can be considered as part of a multimodal connection."
             }
           ]
         }
@@ -262,79 +266,80 @@
     },
     {
       "scenario_number": 4,
-      "title": "The Last Bus Home",
-      "summary": "A transit network must serve more than peak-hour commuters. Learn to weigh off-peak access against limited operating resources and demand.",
+      "title": "Should a Growing Town Choose Bus or Rail?",
+      "summary": "Different transit modes suit different patterns of demand, geography, and development. A town should compare the reach, investment needs, and likely passenger base of its options rather than assuming one mode is best everywhere.",
       "learning_objectives": [
-        "Explain why service timing matters to riders with different schedules.",
-        "Compare extending service hours with concentrating service during peak demand."
+        "Compare bus and rail options using context-specific planning considerations.",
+        "Explain why expected ridership matters when considering substantial transit investment.",
+        "Identify information needed before selecting a transit mode."
       ],
       "facts": [
-        "Transit needs vary across times of day and days of the week.",
-        "Shift workers may depend on service outside conventional commuting hours.",
-        "Extending hours uses operating resources that could otherwise support service elsewhere.",
-        "Rider needs and likely demand are relevant when setting schedules."
+        "Transit investment should be considered in light of the number and distribution of people and destinations it may serve.",
+        "A mode that works well in one urban context may be a poor fit in another; density, route patterns, and local travel needs matter.",
+        "Public transportation can reduce dependence on private vehicles, but services need a sufficient passenger base to be viable over time.",
+        "Comparing alternatives requires considering who can reach each service and what trips it could support, not just the mode's name."
       ],
       "scenario": {
-        "context": "A hospital, a hotel district, and a college share a corridor. Many workers finish after the current last bus, while demand on some midday trips is modest.",
-        "planning_challenge": "Decide whether and how to extend service hours while making careful use of operating capacity.",
-        "player_task": "Develop a service-scheduling recommendation that considers late-shift access and the corridor's varying demand throughout the day.",
+        "context": "A town is growing around a compact center, while new housing is spreading along a long corridor. Planners are considering a bus station to connect several neighborhoods or a rail station near the center. They have not yet established how many residents would use either option.",
+        "planning_challenge": "The town must avoid committing to a mode based on assumptions that have not been tested against travel needs and the shape of growth.",
+        "player_task": "Recommend what information the town should compare before choosing. Assess which neighborhoods and destinations each option could serve and how likely passenger use relates to the scale of investment.",
         "constraints": [
-          "The operating budget cannot support an unlimited increase in service hours.",
-          "The hospital has staff finishing at different times.",
-          "The city has incomplete information about how many people would use late buses."
+          "Public investment is substantial relative to the town's available resources.",
+          "Growth is spread between a compact center and a long corridor.",
+          "The town lacks a reliable estimate of future transit demand."
         ],
-        "reflection_question": "How could the city learn whether extended service is meeting a real need and which time periods matter most?"
+        "reflection_question": "How could choosing a mode before understanding where residents travel lead to a poor long-term fit?"
       },
       "questions": [
         {
-          "prompt": "Why might a bus service that ends before late shifts finish be a serious access problem?",
-          "explanation": "Workers finishing after the final bus may lack a practical transit option for getting home, even if daytime service is useful.",
+          "prompt": "Why should the town investigate potential ridership before selecting a major transit investment?",
+          "explanation": "Transit requires substantial investment and a sufficient passenger base. Understanding likely users and their destinations helps the town judge whether an option fits actual travel needs.",
           "options": [
             {
-              "text": "It may leave late-shift workers without a practical transit trip home.",
+              "text": "Expected passenger use helps test whether the investment matches the town's travel needs.",
               "is_correct": true,
-              "feedback": "Correct. Service timing can determine whether transit is usable for people with nonstandard schedules."
+              "feedback": "Correct. Ridership assessment helps relate the scale and reach of a proposal to likely use."
             },
             {
-              "text": "It proves that no one uses the corridor during the day.",
+              "text": "A transit project will always attract enough riders once it is built.",
               "is_correct": false,
-              "feedback": "The end time says nothing about daytime ridership."
+              "feedback": "This assumes demand without examining whether the service connects people to useful destinations."
             },
             {
-              "text": "It means that the city must close the hospital at night.",
+              "text": "Ridership is unrelated to the usefulness of public transportation.",
               "is_correct": false,
-              "feedback": "Transit schedules do not determine whether the hospital operates."
+              "feedback": "Passenger demand is an important consideration when planning services that require substantial investment."
             },
             {
-              "text": "It guarantees that late-shift workers will all drive.",
+              "text": "The town should choose the most expensive mode because it must serve more people.",
               "is_correct": false,
-              "feedback": "The effect on individual travel choices cannot be guaranteed."
+              "feedback": "Investment level alone does not establish whether a mode fits local travel patterns or demand."
             }
           ]
         },
         {
-          "prompt": "Given limited operating resources and uncertain late-night demand, what is the most responsible way to consider later service?",
-          "explanation": "A measured approach can address the access concern while gathering evidence on demand and keeping the resource trade-off visible.",
+          "prompt": "Which approach offers the most defensible comparison between the bus and rail proposals?",
+          "explanation": "The town should compare who each option serves, where destinations and growth are located, and whether likely use supports the investment. This makes the choice responsive to local context.",
           "options": [
             {
-              "text": "Extend all routes through the night without assessing costs or need.",
+              "text": "Assume rail is best because it is designed for cities.",
               "is_correct": false,
-              "feedback": "This ignores the operating constraint and the uncertainty about demand."
+              "feedback": "This generalization ignores the town's growth pattern, travel needs, and passenger demand."
             },
             {
-              "text": "Reject any late service because midday demand is modest.",
-              "is_correct": false,
-              "feedback": "Midday demand does not establish whether late-shift workers need service."
-            },
-            {
-              "text": "Examine shift schedules and potential riders, then consider a targeted extension and evaluate its use.",
+              "text": "Compare access to neighborhoods and destinations, likely passenger use, and investment needs for each option.",
               "is_correct": true,
-              "feedback": "Correct. This matches service planning to identified needs while testing uncertain demand."
+              "feedback": "Correct. These factors allow planners to judge which option better fits the town rather than relying on assumptions."
             },
             {
-              "text": "Remove all service during the day to pay for late buses.",
+              "text": "Choose the option nearest the current town hall without examining other destinations.",
               "is_correct": false,
-              "feedback": "That is an extreme response that disregards existing daytime riders."
+              "feedback": "A single destination does not represent the town's full travel needs or the reach of either proposal."
+            },
+            {
+              "text": "Select a mode first and estimate demand only after the decision is final.",
+              "is_correct": false,
+              "feedback": "Estimating demand after committing can prevent meaningful comparison of alternatives."
             }
           ]
         }
@@ -342,79 +347,80 @@
     },
     {
       "scenario_number": 5,
-      "title": "The Hilltop Transfer",
-      "summary": "Transfers can expand the reach of transit, but poor connections can make a journey inconvenient. Plan a transfer point with rider access and street safety in mind.",
+      "title": "How Can a Bicycle Hub Extend Transit Access?",
+      "summary": "A bicycle hub can support journeys that combine cycling and public transportation. This can help people reach a station from places that are not convenient to serve directly, but planners need to consider who can use the connection and whether it serves as an alternative rather than a barrier.",
       "learning_objectives": [
-        "Explain how transfers can connect riders to destinations beyond a single route.",
-        "Identify features of a convenient and safe transfer."
+        "Explain how cycling can support access to public transportation.",
+        "Compare bicycle access with other ways of reaching a transit station.",
+        "Identify groups who may not be able to rely on cycling as their only station access option."
       ],
       "facts": [
-        "Connecting routes can extend the range of destinations reachable by transit.",
-        "Transfers may add waiting time and inconvenience if schedules and stops are poorly coordinated.",
-        "A transfer point should be accessible and safe for people moving between services.",
-        "The location of a transfer affects who can use it and how easily."
+        "The first or last part of a trip can determine whether a person can use a transit service at all.",
+        "A bicycle hub near a transit station may let some passengers combine cycling with longer public transit journeys.",
+        "Cycling is not a practical option for everyone or every trip, so it should be considered alongside other access needs.",
+        "A station can be more reachable when it is connected to several modes, but the suitability of each connection depends on local conditions and users."
       ],
       "scenario": {
-        "context": "A bus serves the hilltop neighborhood but does not reach the industrial area. A second route passes near the hill's base and continues to workplaces, but the routes currently stop on opposite sides of a busy intersection.",
-        "planning_challenge": "Create a practical connection between the two routes without assuming that a transfer is automatically convenient for every rider.",
-        "player_task": "Choose how to organize the transfer and identify what access and safety details the city should address.",
+        "context": "A rail station serves a university and employment area, but nearby neighborhoods are separated from it by a wide district. The city is considering a bicycle hub at the station while residents also ask for better bus access.",
+        "planning_challenge": "The city must decide how cycling should fit into a broader plan for reaching the rail station, without treating one access option as suitable for everyone.",
+        "player_task": "Assess which residents and trips could benefit from a bicycle hub, then compare its role with bus access. Recommend how the city can avoid leaving people without a practical way to reach the station.",
         "constraints": [
-          "The two routes cannot be merged into one route in this planning phase.",
-          "The intersection has heavy pedestrian crossings.",
-          "The hilltop bus has limited space for detours."
+          "The station is not within convenient walking distance of every neighborhood.",
+          "Residents differ in their ability and willingness to cycle.",
+          "The city cannot assume that a bicycle hub alone addresses all station access needs."
         ],
-        "reflection_question": "Which riders might find this transfer difficult, and what design or service adjustments could reduce the difficulty?"
+        "reflection_question": "How could the city combine cycling and transit access without making cycling a requirement for using the rail station?"
       },
       "questions": [
         {
-          "prompt": "What is the main network benefit of connecting the hilltop and industrial-area routes?",
-          "explanation": "A transfer can allow riders to travel between areas that are not served by a single route, extending the network's reach.",
+          "prompt": "How might a bicycle hub support the rail station?",
+          "explanation": "It can help some passengers travel between their starting point and the station by bicycle, extending the station's reach. It should complement rather than replace other ways of getting to transit.",
           "options": [
             {
-              "text": "It guarantees a seat for every rider on both buses.",
-              "is_correct": false,
-              "feedback": "A transfer arrangement does not guarantee seating capacity."
-            },
-            {
-              "text": "It can let riders reach destinations beyond the area served by either route alone.",
+              "text": "It may let some passengers combine a bicycle trip with a longer transit journey.",
               "is_correct": true,
-              "feedback": "Correct. Connected routes can provide access to a wider set of destinations."
+              "feedback": "Correct. This is a practical way cycling can support access to public transportation."
             },
             {
-              "text": "It means that the hilltop bus must make every trip to the industrial area.",
+              "text": "It makes the station accessible to every resident, regardless of their needs.",
               "is_correct": false,
-              "feedback": "The scenario says the routes remain separate in this phase."
+              "feedback": "Cycling is not a suitable or available option for everyone, so other access needs remain."
             },
             {
-              "text": "It eliminates the need to consider the crossing between stops.",
+              "text": "It removes the need to connect the station to bus services.",
               "is_correct": false,
-              "feedback": "Safe and convenient movement between the stops remains essential."
+              "feedback": "A bicycle hub can complement transit, but it does not establish that bus access is unnecessary."
+            },
+            {
+              "text": "It guarantees that more people will use rail.",
+              "is_correct": false,
+              "feedback": "A bicycle hub may improve access for some people, but the effect on use depends on local circumstances."
             }
           ]
         },
         {
-          "prompt": "Which change would most directly make the transfer more practical for riders?",
-          "explanation": "Placing stops near one another with a safe crossing and considering connection timing can reduce the effort and uncertainty involved in changing buses.",
+          "prompt": "What is the main reason to compare the bicycle hub with bus access?",
+          "explanation": "Different residents have different abilities and travel needs. Comparing access options helps planners avoid depending on cycling alone to reach the rail station.",
           "options": [
             {
-              "text": "Move the stops farther apart so buses do not interact.",
-              "is_correct": false,
-              "feedback": "Greater distance would generally make the transfer less convenient."
-            },
-            {
-              "text": "Leave the busy crossing unaddressed because riders can choose whether to cross.",
-              "is_correct": false,
-              "feedback": "This ignores the stated pedestrian safety concern."
-            },
-            {
-              "text": "Coordinate nearby stops, a safe crossing, and connection timing where feasible.",
+              "text": "Cycling can suit some passengers but cannot be assumed to work for everyone.",
               "is_correct": true,
-              "feedback": "Correct. These measures address the physical and scheduling aspects of a transfer."
+              "feedback": "Correct. Planning should recognize different needs and retain practical alternatives."
             },
             {
-              "text": "Add a detour to the hilltop route despite its limited capacity for detours.",
+              "text": "Bus and bicycle access can never serve the same station.",
               "is_correct": false,
-              "feedback": "This conflicts with a stated constraint and does not directly improve the transfer point."
+              "feedback": "Multiple modes can connect passengers to one station and may serve different needs."
+            },
+            {
+              "text": "A bicycle hub is always more accessible than a bus connection.",
+              "is_correct": false,
+              "feedback": "Accessibility depends on the person and local conditions; no single mode is automatically best for everyone."
+            },
+            {
+              "text": "Bus access matters only for neighborhoods beside the station.",
+              "is_correct": false,
+              "feedback": "Bus connections may help people from farther neighborhoods reach the station."
             }
           ]
         }
@@ -422,79 +428,80 @@
     },
     {
       "scenario_number": 6,
-      "title": "Transit for the New Clinic",
-      "summary": "A new destination can change travel patterns and make a service gap more important. Learn to plan transit access around changing land use and realistic demand.",
+      "title": "How Can Transit Serve a Shift-Work District?",
+      "summary": "Transit needs can vary across the day because workplaces and travel schedules differ. A network planned only around conventional daytime trips may not serve workers who travel at other times, so planners should examine who travels, when, and to which destinations.",
       "learning_objectives": [
-        "Connect transit planning with the location of public services.",
-        "Consider how a new destination may affect route demand and access."
+        "Identify how travel schedules can affect transit usefulness.",
+        "Evaluate transit plans using the timing and destinations of workers' trips.",
+        "Explain why a station's location alone does not guarantee useful service."
       ],
       "facts": [
-        "Transit planning and land-use decisions influence one another.",
-        "A new clinic can create trips from multiple neighborhoods and at varied times.",
-        "A route should be considered in relation to the people and destinations it serves.",
-        "Planners need evidence about likely riders before making long-term service assumptions."
+        "The usefulness of transit depends on whether service is available when people need to travel, as well as where it goes.",
+        "A district with shift-based workplaces may have travel patterns that differ from a conventional daytime office area.",
+        "Understanding the destinations and schedules of likely passengers helps planners evaluate whether a proposed connection fits local needs.",
+        "A station can be well located for some users but poorly matched to the schedules or trip patterns of others."
       ],
       "scenario": {
-        "context": "A clinic is being built on the edge of a district where several neighborhoods have limited bus access. The clinic expects patients, staff, and visitors, but the city has not yet collected detailed travel information.",
-        "planning_challenge": "Plan a transit connection to the clinic that considers access from nearby neighborhoods and uncertainty about future travel demand.",
-        "player_task": "Propose a route or connection planning approach and identify information the city should collect as the clinic opens.",
+        "context": "A city's industrial district has a rail station nearby, but many workers begin or finish shifts outside the busiest travel period. A bus station serves the city center, and the city is considering whether to strengthen transit links to the industrial area.",
+        "planning_challenge": "The city must decide how to assess transit access for workers whose travel times may not match the area's usual peak pattern.",
+        "player_task": "Compare the current station location and the possible bus connection. Identify what information about workers' schedules and destinations the city should gather before deciding how to improve access.",
         "constraints": [
-          "The clinic site is fixed and cannot be moved.",
-          "The city has limited capacity to introduce new service everywhere at once.",
-          "Travel demand to the clinic is not yet well documented."
+          "Workers travel at different times, including outside the most common commuting periods.",
+          "The industrial district has multiple employers and destinations.",
+          "The city has limited resources for improving connections and should avoid assuming all workers share one schedule."
         ],
-        "reflection_question": "How might the city revise its transit plan if actual clinic travel patterns differ from its early expectations?"
+        "reflection_question": "What might happen if planners evaluate this district using only the travel patterns of typical daytime commuters?"
       },
       "questions": [
         {
-          "prompt": "Why should the city consider the clinic's location when planning transit routes?",
-          "explanation": "The clinic is a destination that can generate trips, and its relationship to neighborhoods affects how easily people can reach care by transit.",
+          "prompt": "What information is especially important when evaluating transit for the industrial district?",
+          "explanation": "Knowing when workers travel and where their trips begin and end helps planners judge whether existing or proposed connections match real needs.",
           "options": [
             {
-              "text": "Because locating a public service can affect where people need to travel.",
+              "text": "Workers' travel times and destinations across different shifts.",
               "is_correct": true,
-              "feedback": "Correct. Transit planning should account for important destinations and the trips they create."
+              "feedback": "Correct. This information reveals whether transit connections fit the district's varied schedules and trips."
             },
             {
-              "text": "Because a clinic automatically determines how many buses the city can afford.",
+              "text": "Only the district's total land area.",
               "is_correct": false,
-              "feedback": "The clinic's location does not determine the city's operating budget."
+              "feedback": "Land area alone does not show when workers travel or which destinations they need to reach."
             },
             {
-              "text": "Because every patient will use public transit if a route exists.",
+              "text": "Only the number of rail stations in the wider city.",
               "is_correct": false,
-              "feedback": "A route may improve access, but it does not guarantee every patient will ride."
+              "feedback": "A citywide station count does not establish whether this district's workers can use transit when needed."
             },
             {
-              "text": "Because transit routes should never serve neighborhoods without clinics.",
+              "text": "The assumption that every worker travels during the usual morning peak.",
               "is_correct": false,
-              "feedback": "Routes can serve many types of destinations and community needs."
+              "feedback": "The scenario states that workers have varied shifts, so this assumption could overlook their needs."
             }
           ]
         },
         {
-          "prompt": "What is a sensible way to respond to uncertainty about clinic travel demand?",
-          "explanation": "Collecting information after service begins can show where riders come from and when trips occur, supporting informed adjustments.",
+          "prompt": "Why might a nearby rail station still fail to meet many workers' needs?",
+          "explanation": "Physical proximity is not enough if the available connection does not fit workers' schedules or destinations. Both the location and the trip pattern matter.",
           "options": [
             {
-              "text": "Assume all trips will happen during the morning peak and plan only for that period.",
+              "text": "A station's distance from the district is the only factor that matters.",
               "is_correct": false,
-              "feedback": "The scenario does not establish that clinic travel is limited to morning peak hours."
+              "feedback": "Distance matters, but timing and connections to actual destinations also shape whether people can use a station."
             },
             {
-              "text": "Wait until the clinic closes before considering transit access.",
-              "is_correct": false,
-              "feedback": "That would fail to address access while the clinic is operating."
-            },
-            {
-              "text": "Track travel patterns as the clinic opens and use the evidence to refine service planning.",
+              "text": "Workers may travel at times or to destinations that the connection does not serve well.",
               "is_correct": true,
-              "feedback": "Correct. Monitoring actual patterns helps the city adapt to real demand."
+              "feedback": "Correct. A nearby station may not be useful for trips that do not fit its connections or timing."
             },
             {
-              "text": "Build a route without considering which neighborhoods need to reach the clinic.",
+              "text": "Rail stations cannot serve employment districts.",
               "is_correct": false,
-              "feedback": "The route's usefulness depends partly on the origins and destinations it connects."
+              "feedback": "Rail can serve employment areas; the issue here is whether the connection suits workers' travel needs."
+            },
+            {
+              "text": "Transit is useful only for trips to the city center.",
+              "is_correct": false,
+              "feedback": "Transit can connect employment districts and other destinations, not just city centers."
             }
           ]
         }
@@ -502,79 +509,80 @@
     },
     {
       "scenario_number": 7,
-      "title": "A Flood-Ready Bus Corridor",
-      "summary": "Hazards can disrupt transit and isolate riders. Consider how route choices, backup connections, and vulnerable destinations shape resilience planning.",
+      "title": "How Can Transit Stay Useful During a Flood?",
+      "summary": "Public transportation can be disrupted when floods affect stations, routes, or access streets. Resilient transit planning considers which connections are vulnerable and how people can continue reaching essential destinations when one part of the network is unavailable.",
       "learning_objectives": [
-        "Explain why transit resilience matters during disruptions.",
-        "Identify ways to reduce dependence on a single vulnerable route segment."
+        "Identify how flooding can disrupt transit access and connections.",
+        "Compare transit station locations in relation to flood exposure and alternative routes.",
+        "Explain why resilience includes both infrastructure and continuity of passenger access."
       ],
       "facts": [
-        "Flooding or other hazards can make a route segment temporarily unusable.",
-        "Transit disruptions can particularly affect people who depend on service for essential trips.",
-        "Alternative connections can improve resilience, although they require planning and resources.",
-        "Resilience planning should consider both infrastructure exposure and the destinations people need to reach."
+        "Flooding can interrupt a transit journey even if the station itself remains usable, for example when access streets or connecting routes are affected.",
+        "A network with alternative ways to reach important destinations may be less dependent on a single vulnerable connection.",
+        "Considering hazards when planning transit locations can help reduce exposure, though local conditions determine which measures are appropriate.",
+        "Resilience planning should account for people who rely on transit to reach essential services, especially when normal routes are disrupted."
       ],
       "scenario": {
-        "context": "The main bus corridor to the riverside district crosses a low-lying underpass that has flooded during severe storms. The corridor serves a care home, apartments, and a food market.",
-        "planning_challenge": "Reduce the risk that flooding will cut off essential destinations while recognizing that alternate routes may take longer or require additional coordination.",
-        "player_task": "Plan a disruption response and consider whether a longer-term route alternative or connection is warranted.",
+        "context": "A riverside city has a rail station and bus station that connect several neighborhoods to a hospital and emergency services. Flooding has repeatedly affected streets leading to the rail station, while a higher-ground site is being considered for a future transit connection.",
+        "planning_challenge": "The city must strengthen transit access during floods without assuming that moving one station alone will protect every journey.",
+        "player_task": "Compare the vulnerable access routes with the higher-ground option. Identify essential destinations and consider how alternate connections could help residents when flooding disrupts normal travel.",
         "constraints": [
-          "The underpass cannot be relocated in this planning phase.",
-          "The alternate road is longer and also serves other neighborhoods.",
-          "The city must maintain access to the care home during disruptions as far as practicable."
+          "Some neighborhoods have only a small number of practical routes to the existing rail station.",
+          "The higher-ground location is farther from some riverside residents.",
+          "The city must consider continued access to essential destinations, not just protection of station structures."
         ],
-        "reflection_question": "How would you decide whether the added reliability of an alternate connection is worth its operational and planning demands?"
+        "reflection_question": "How could a plan that protects a station building still leave passengers unable to complete essential trips?"
       },
       "questions": [
         {
-          "prompt": "Why is the underpass a resilience concern for the bus network?",
-          "explanation": "If flooding closes the underpass, a key route may be interrupted, affecting riders and important destinations along the corridor.",
+          "prompt": "Why should planners consider streets and connecting routes when assessing flood risk to a station?",
+          "explanation": "Passengers may be unable to reach a station if its access streets or connecting routes flood, even when the station structure is not directly affected.",
           "options": [
             {
-              "text": "A single vulnerable segment can disrupt access to several destinations when it closes.",
+              "text": "A station can remain intact while routes needed to reach it are disrupted.",
               "is_correct": true,
-              "feedback": "Correct. A hazard affecting one critical link can have wider network consequences."
+              "feedback": "Correct. Passenger access depends on the surrounding connections as well as the station itself."
             },
             {
-              "text": "Flooding means the care home should stop operating permanently.",
+              "text": "Flooding affects only station buildings and never nearby travel routes.",
               "is_correct": false,
-              "feedback": "A transit hazard does not imply that the care home must close."
+              "feedback": "Floods can affect streets and other connections that passengers need to reach transit."
             },
             {
-              "text": "A bus corridor cannot be affected by weather because buses use roads.",
+              "text": "A higher-ground station automatically provides access to every neighborhood.",
               "is_correct": false,
-              "feedback": "Road-based transit can be disrupted by flooding and other hazards."
+              "feedback": "A safer location may still be farther from some residents and needs to be assessed in relation to access."
             },
             {
-              "text": "The underpass matters only if every resident owns a car.",
+              "text": "The city should ignore flood exposure if a station is popular.",
               "is_correct": false,
-              "feedback": "The concern is specifically that transit riders may lose access."
+              "feedback": "Popularity does not remove the risk that flooding could interrupt access and essential trips."
             }
           ]
         },
         {
-          "prompt": "Which approach best addresses the risk while respecting the longer alternate route?",
-          "explanation": "A planned diversion or connection can preserve some service during flooding, while the city evaluates the resource and coordination implications of that longer route.",
+          "prompt": "Which approach best supports transit resilience in the scenario?",
+          "explanation": "Resilience involves considering vulnerable links, alternative connections, and access to essential destinations. Relying on one station or route may leave passengers stranded when it is disrupted.",
           "options": [
             {
-              "text": "Assume buses can always pass through the flooded underpass.",
+              "text": "Protect the station structure and assume the rest of the journey will remain possible.",
               "is_correct": false,
-              "feedback": "This disregards the known hazard."
+              "feedback": "This overlooks access streets and connecting routes that may also be affected."
             },
             {
-              "text": "Plan how service could use the alternate road during closures and assess the resulting access and operating implications.",
+              "text": "Assess vulnerable routes and plan alternative ways to reach essential destinations.",
               "is_correct": true,
-              "feedback": "Correct. This prepares for disruption while recognizing the alternate route's trade-offs."
+              "feedback": "Correct. This considers the wider journey and helps reduce dependence on a single vulnerable connection."
             },
             {
-              "text": "Cancel every bus in the district whenever rain is forecast.",
+              "text": "Move every transit connection to higher ground without checking who can reach it.",
               "is_correct": false,
-              "feedback": "This would be a broad response that does not account for actual conditions or available alternatives."
+              "feedback": "Higher ground may reduce exposure, but location changes must also account for passenger access."
             },
             {
-              "text": "Ignore the care home because the market is also served by the corridor.",
+              "text": "Focus only on the busiest trip and disregard access to essential services.",
               "is_correct": false,
-              "feedback": "The care home is an important destination and should be part of resilience planning."
+              "feedback": "Resilience planning should consider critical destinations and the people who depend on transit."
             }
           ]
         }
@@ -582,79 +590,80 @@
     },
     {
       "scenario_number": 8,
-      "title": "The Bus Stop on the Edge",
-      "summary": "A route may pass near a neighborhood without being equally usable by everyone. Explore how accessible stops and pedestrian connections shape transit access.",
+      "title": "Should a New Station Follow or Shape Growth?",
+      "summary": "A transit station can serve existing development, but its location may also influence where future activity is considered. Planners need to compare current passenger needs with the risk of placing a station where development and transit demand may not materialize.",
       "learning_objectives": [
-        "Explain why proximity alone does not ensure accessible transit.",
-        "Consider mobility and pedestrian barriers when planning stops."
+        "Compare station locations serving existing communities with locations intended to support future growth.",
+        "Explain why projected development should be treated as uncertain.",
+        "Evaluate transit proposals using current access and plausible future demand."
       ],
       "facts": [
-        "Riders need a usable path between their homes and transit stops.",
-        "Steep slopes, missing sidewalks, and unsafe crossings can limit access.",
-        "Accessible stop design matters for people with mobility needs and many other riders.",
-        "A transit route's reach depends on both service and the connections to it."
+        "Transit is more likely to meet immediate needs when it connects existing residents and destinations.",
+        "A station may be considered as part of a longer-term growth plan, but future development and passenger demand are uncertain.",
+        "Planning solely around projected growth can leave a service poorly used if that growth does not occur as expected.",
+        "Comparing current needs with future possibilities helps cities make decisions that are useful across more than one planning horizon."
       ],
       "scenario": {
-        "context": "A bus route skirts the edge of a neighborhood with steep streets. Residents with mobility limitations and caregivers with strollers report difficulty reaching the nearest stop, despite the route appearing close on a map.",
-        "planning_challenge": "Improve practical access to the existing route while balancing stop placement, street safety, and service directness.",
-        "player_task": "Identify a stop-access improvement or route adjustment and explain which barriers it addresses.",
+        "context": "A city is considering a rail station either near an established neighborhood with schools and workplaces or at the edge of town where housing is proposed but not yet built. The city hopes the outer site could guide future development.",
+        "planning_challenge": "The city must weigh serving current residents against the possibility that a station could support a future growth area.",
+        "player_task": "Compare both locations. Explain who could use each station now, what future assumptions the outer site depends on, and what evidence would make that option more credible.",
         "constraints": [
-          "The route serves a wider district and cannot make a lengthy detour through every street.",
-          "Some streets lack continuous sidewalks.",
-          "The city has not completed an accessibility audit of all nearby stops."
+          "The outer development proposal has not yet been completed.",
+          "The established neighborhood already has residents and destinations with current travel needs.",
+          "Public investment is limited and should be evaluated against both present use and uncertain future demand."
         ],
-        "reflection_question": "What should the city inspect or ask residents before deciding whether the route itself or the paths to its stops need the greater change?"
+        "reflection_question": "How could the city avoid leaving either current residents or future planning goals out of its decision?"
       },
       "questions": [
         {
-          "prompt": "Why can a bus route that appears close on a map still be difficult for some residents to use?",
-          "explanation": "Map distance does not capture barriers such as steep slopes, missing sidewalks, or unsafe crossings along the path to a stop.",
+          "prompt": "What is a key risk of choosing the outer station site mainly because of proposed future growth?",
+          "explanation": "The proposed development may not occur as expected. If the city plans primarily around uncertain growth, the station may not serve the passenger base anticipated.",
           "options": [
             {
-              "text": "Because buses can only serve people who live directly beside the route.",
-              "is_correct": false,
-              "feedback": "Residents can reach stops by walking or other means, though access may be difficult."
-            },
-            {
-              "text": "Because geographic proximity does not guarantee a safe, accessible path to the stop.",
+              "text": "The proposed development and its future passenger demand may not materialize.",
               "is_correct": true,
-              "feedback": "Correct. The route's practical accessibility depends on the connection between homes and stops."
+              "feedback": "Correct. Future growth is uncertain, so a station plan should test the assumptions behind it."
             },
             {
-              "text": "Because accessibility is relevant only inside the bus.",
+              "text": "Existing neighborhoods cannot use rail service.",
               "is_correct": false,
-              "feedback": "The journey to and from a stop also affects whether service is usable."
+              "feedback": "Established neighborhoods may have current residents and destinations that could use a rail connection."
             },
             {
-              "text": "Because a route on a map always runs too infrequently.",
+              "text": "Stations always prevent nearby development.",
               "is_correct": false,
-              "feedback": "The issue described is stop access, not service frequency."
+              "feedback": "The scenario does not establish that a station prevents growth; the concern is whether growth will occur."
+            },
+            {
+              "text": "A station should be selected without considering who might use it.",
+              "is_correct": false,
+              "feedback": "Understanding present and potential users is essential to comparing transit proposals."
             }
           ]
         },
         {
-          "prompt": "What is a useful first step before deciding on a major route detour?",
-          "explanation": "An accessibility audit and consultation can clarify whether the main barrier is stop location, pedestrian connections, or another part of the journey.",
+          "prompt": "Which evidence would best help assess the outer station proposal?",
+          "explanation": "Evidence about whether the proposed development is likely to proceed and what trips it could generate helps assess the site's future passenger potential alongside current needs elsewhere.",
           "options": [
             {
-              "text": "Assume the reported access problems will disappear without changes.",
-              "is_correct": false,
-              "feedback": "This dismisses residents' reported barriers without investigation."
-            },
-            {
-              "text": "Move every stop to the neighborhood's steepest street.",
-              "is_correct": false,
-              "feedback": "That could worsen access for the people experiencing difficulty."
-            },
-            {
-              "text": "Assess walking routes and stop accessibility with affected residents before choosing an intervention.",
+              "text": "Whether the proposed development is likely to proceed and what travel needs it may create.",
               "is_correct": true,
-              "feedback": "Correct. Diagnosing the barriers helps target improvements without assuming a detour is the only solution."
+              "feedback": "Correct. This tests the assumptions about future growth and potential transit use."
             },
             {
-              "text": "Remove sidewalks so buses can travel more directly.",
+              "text": "The name of the neighborhood, without information about residents or destinations.",
               "is_correct": false,
-              "feedback": "This would worsen pedestrian access rather than address it."
+              "feedback": "A place name does not show whether development will occur or what travel needs may arise."
+            },
+            {
+              "text": "Whether the outer site is farther from the city center than the existing neighborhood.",
+              "is_correct": false,
+              "feedback": "Distance from the center alone does not establish future demand or the site's usefulness."
+            },
+            {
+              "text": "The assumption that every proposed housing project will be completed.",
+              "is_correct": false,
+              "feedback": "Assuming certainty is not evidence and could lead to an overconfident demand estimate."
             }
           ]
         }
@@ -662,79 +671,80 @@
     },
     {
       "scenario_number": 9,
-      "title": "Sharing the Transit Investment",
-      "summary": "A transit investment can benefit some areas more than others. Learn to examine who gains access and how route choices distribute benefits and burdens.",
+      "title": "How Can a Transit Plan Serve Older Residents?",
+      "summary": "Transit planning should account for the needs of people who may face barriers reaching or using a station. Considering walking routes, transfers, and access to essential destinations helps planners assess whether a network works for older residents as well as other passengers.",
       "learning_objectives": [
-        "Evaluate how route decisions distribute access across neighborhoods.",
-        "Use equity considerations alongside ridership and connectivity."
+        "Identify access barriers that can affect older transit passengers.",
+        "Compare station options by considering passenger journeys beyond the station entrance.",
+        "Explain why accessible connections are part of effective transit planning."
       ],
       "facts": [
-        "Transit planning decisions can distribute access unevenly across a city.",
-        "Ridership potential is relevant, but it is not the only consideration in public-service planning.",
-        "Residents with limited alternatives may depend more heavily on transit.",
-        "Transparent criteria help planners explain trade-offs among competing neighborhoods."
+        "A station's usefulness depends partly on how passengers reach it and continue their trip after arrival.",
+        "Long or difficult transfers may create greater challenges for people with limited mobility or those carrying belongings.",
+        "Access to essential destinations can matter especially to residents who depend on transit for daily needs.",
+        "Planning should consider the range of users and avoid assuming that one walking route or transfer works equally well for everyone."
       ],
       "scenario": {
-        "context": "The city has capacity to improve one of two bus corridors first. The central corridor has many potential riders, while the outer corridor serves fewer people but connects several neighborhoods with limited alternatives to transit.",
-        "planning_challenge": "Recommend a way to prioritize investment that considers potential use, access needs, and the consequences of delaying improvement elsewhere.",
-        "player_task": "Choose a prioritization approach and state what evidence and criteria should guide the decision.",
+        "context": "A neighborhood has many older residents, a health clinic, and a bus station several blocks away. The city is considering a rail station near a shopping street, while residents report that the walking route includes a busy crossing and a steep approach.",
+        "planning_challenge": "The city must assess whether the proposed station would be practically reachable for older residents and whether it connects them to important destinations.",
+        "player_task": "Review the complete passenger journey from neighborhood to station and onward to the clinic and other destinations. Identify access concerns and compare how alternative locations or connections could address them.",
         "constraints": [
-          "Only one corridor can receive the planned improvement in this phase.",
-          "The city has incomplete information about current and unmet travel needs.",
-          "Both corridors connect residents to important destinations."
+          "The neighborhood's older residents have varied mobility and travel needs.",
+          "The proposed station is near useful destinations but has a challenging approach.",
+          "Changes to surrounding streets and connections are limited."
         ],
-        "reflection_question": "How could the city explain its choice to residents in the corridor that does not receive the first improvement?"
+        "reflection_question": "What might a transit plan overlook if it measures access only by straight-line distance to a station?"
       },
       "questions": [
         {
-          "prompt": "Why would it be incomplete to prioritize the corridor with the most potential riders automatically?",
-          "explanation": "Potential ridership matters, but planners should also consider how much residents depend on transit and whether the service addresses unmet access needs.",
+          "prompt": "Why is straight-line distance an incomplete measure of station access?",
+          "explanation": "A short distance does not show whether the actual route is easy to navigate or whether crossings and slopes create barriers. The whole passenger journey matters.",
           "options": [
             {
-              "text": "Because ridership is never relevant to transit planning.",
-              "is_correct": false,
-              "feedback": "Ridership is relevant, though it should not be the sole consideration."
-            },
-            {
-              "text": "Because the city should consider both potential use and the access needs of people with few alternatives.",
+              "text": "The actual route may include barriers that affect whether people can reach the station.",
               "is_correct": true,
-              "feedback": "Correct. This recognizes both service viability and equity concerns."
+              "feedback": "Correct. Route conditions can make a nearby station difficult to use."
             },
             {
-              "text": "Because the corridor with fewer riders must always be selected.",
+              "text": "Every person moves along a straight line between home and a station.",
               "is_correct": false,
-              "feedback": "The scenario does not establish that lower ridership should always take priority."
+              "feedback": "People must follow actual streets and paths, which may differ from a straight-line measurement."
             },
             {
-              "text": "Because important destinations should not be connected by buses.",
+              "text": "Distance is irrelevant to transit access.",
               "is_correct": false,
-              "feedback": "Connecting people to important destinations is a central transit purpose."
+              "feedback": "Distance matters, but it is only one part of a broader access assessment."
+            },
+            {
+              "text": "A station is accessible whenever it is near a shopping street.",
+              "is_correct": false,
+              "feedback": "Nearby destinations do not guarantee that the station approach is practical for all users."
             }
           ]
         },
         {
-          "prompt": "What would make the city's corridor-prioritization decision more transparent and defensible?",
-          "explanation": "Stating criteria and examining evidence helps residents understand how the city balanced ridership, unmet need, and access to destinations.",
+          "prompt": "Which assessment best reflects the needs described in the scenario?",
+          "explanation": "Assessing the full route, including the crossing, slope, transfer, and access to the clinic, helps identify practical barriers for older residents with varied mobility needs.",
           "options": [
             {
-              "text": "Choose a corridor without explaining the basis for the choice.",
+              "text": "Check only the number of destinations near the station.",
               "is_correct": false,
-              "feedback": "An unexplained decision makes it harder to understand how trade-offs were considered."
+              "feedback": "Destinations matter, but this does not examine whether residents can reach the station or use its connections."
             },
             {
-              "text": "Use only the number of current riders, even though unmet need is unknown.",
-              "is_correct": false,
-              "feedback": "Current use alone may overlook people who cannot presently access useful service."
-            },
-            {
-              "text": "Publish criteria that include likely use, unmet access needs, and important connections, then review available evidence.",
+              "text": "Evaluate the full journey, including the approach, crossings, transfers, and access to essential destinations.",
               "is_correct": true,
-              "feedback": "Correct. Clear criteria make the trade-offs more understandable and grounded."
+              "feedback": "Correct. This considers the actual barriers and connections passengers experience."
             },
             {
-              "text": "Promise that both corridors will be improved immediately despite the stated capacity limit.",
+              "text": "Assume the steep approach is acceptable because all older residents have the same abilities.",
               "is_correct": false,
-              "feedback": "That promise conflicts with the constraint that only one corridor can be improved in this phase."
+              "feedback": "Older residents have varied needs; planners should not assume one route works equally well for everyone."
+            },
+            {
+              "text": "Choose the most distant site because longer walks always improve access.",
+              "is_correct": false,
+              "feedback": "Longer walks can create additional barriers and do not automatically improve access."
             }
           ]
         }
@@ -742,84 +752,84 @@
     },
     {
       "scenario_number": 10,
-      "title": "The New Homes and the Transit Gap",
-      "summary": "Housing growth can change where transit demand arises. Plan for a new neighborhood while avoiding assumptions that development alone guarantees sufficient ridership or access.",
+      "title": "How Can Transit Support a New University District?",
+      "summary": "A university district can generate many trips with varied origins and destinations. Transit planning should examine how students, staff, and nearby residents travel, and should connect the campus with the wider city rather than assuming every trip begins and ends at the university.",
       "learning_objectives": [
-        "Explain how housing growth can affect transit needs.",
-        "Coordinate route planning with development timing and destinations."
+        "Identify travel patterns that matter when planning transit for a university district.",
+        "Compare station locations by considering campus access and connections to other destinations.",
+        "Explain why transit planning should include nearby residents as well as campus users."
       ],
       "facts": [
-        "New housing can create additional travel needs and potential transit riders.",
-        "Transit planning benefits from considering housing, jobs, and services together.",
-        "A new development does not guarantee that residents will use transit.",
-        "Planning routes before or alongside growth can help identify access gaps early."
+        "A major destination such as a university can attract trips from many neighborhoods, so its transit connections affect more than the immediate campus area.",
+        "Students, staff, and nearby residents may have different destinations and travel schedules.",
+        "A station serving a campus can be more useful when it also connects with routes reaching other parts of the city.",
+        "Planning around one prominent destination alone may overlook nearby communities and trips that do not involve that destination."
       ],
       "scenario": {
-        "context": "A former warehouse district is being converted into housing, with a school and small shops planned nearby. The nearest bus route runs along the district's edge, and residents are expected to move in over several stages.",
-        "planning_challenge": "Decide how to plan transit access as the district grows, while considering the route's connection to jobs and other destinations beyond the new homes.",
-        "player_task": "Propose a phased transit-planning approach and identify what should be coordinated with the housing and service development.",
+        "context": "A new university campus is being developed beside an established neighborhood. The city is considering a metro station near the campus entrance or a bus station at a nearby junction that connects several neighborhoods. A bicycle hub is also under consideration for station access.",
+        "planning_challenge": "The city must decide how to connect the university while avoiding a transit plan that serves only campus trips or overlooks nearby residents.",
+        "player_task": "Compare the metro and bus station options using the travel needs of students, staff, and neighborhood residents. Consider connections to other destinations and whether cycling could complement, but not replace, other access options.",
         "constraints": [
-          "Homes will be occupied in stages rather than all at once.",
-          "The existing route already serves destinations outside the district.",
-          "The city has not confirmed how many residents will travel by bus."
+          "The campus and established neighborhood have different travel needs.",
+          "The city must choose where to focus its limited transit investment.",
+          "Some potential users may not be able or willing to cycle to a station."
         ],
-        "reflection_question": "What signs would tell the city that the transit plan needs adjustment as each stage of the district is occupied?"
+        "reflection_question": "How might a plan designed only around the campus entrance affect people living and traveling nearby?"
       },
       "questions": [
         {
-          "prompt": "Why should the city consider the new homes and nearby shops and school together when planning transit?",
-          "explanation": "Housing, education, and shopping create related travel needs. Considering them together can help shape connections to useful destinations rather than treating the homes in isolation.",
+          "prompt": "Why should planners include nearby residents when assessing transit for the university district?",
+          "explanation": "The station and its connections affect more than students and staff. Nearby residents have their own destinations and may benefit from, or be overlooked by, the proposed network.",
           "options": [
             {
-              "text": "Because transit planning can connect residents with multiple destinations created by land-use decisions.",
+              "text": "Nearby residents may have travel needs that differ from campus trips.",
               "is_correct": true,
-              "feedback": "Correct. Coordinating land use and transit can help make routes useful for varied trips."
+              "feedback": "Correct. Considering residents helps the city plan for the broader district rather than one destination alone."
             },
             {
-              "text": "Because building homes automatically guarantees enough bus riders for any route.",
+              "text": "Only people enrolled at the university can use public transit.",
               "is_correct": false,
-              "feedback": "The number of residents who will use buses is not guaranteed."
+              "feedback": "Public transit can serve many users, including staff, residents, and other travelers."
             },
             {
-              "text": "Because a school and shops mean the existing route must be removed.",
+              "text": "Residents should be excluded because a campus is a single destination.",
               "is_correct": false,
-              "feedback": "Their presence does not establish that the existing route should be removed."
+              "feedback": "A campus can generate many trips, but the surrounding neighborhood also has travel needs."
             },
             {
-              "text": "Because residents should only travel within the new district.",
+              "text": "A university station makes connections to other destinations unnecessary.",
               "is_correct": false,
-              "feedback": "The scenario notes that the existing route serves destinations beyond the district."
+              "feedback": "Connections to the wider city can help users reach destinations beyond the campus."
             }
           ]
         },
         {
-          "prompt": "What is the strongest approach given that residents will arrive in stages and bus use is uncertain?",
-          "explanation": "Phased planning lets the city monitor actual occupancy and travel patterns while coordinating access to the growing district and the wider network.",
+          "prompt": "Which evaluation best compares the proposed transit options?",
+          "explanation": "Comparing the users and destinations each option serves, along with connections to the wider network and access needs, gives a more complete basis for the decision.",
           "options": [
             {
-              "text": "Wait until every home is occupied before considering any transit access.",
+              "text": "Choose the metro station solely because it is closest to the campus entrance.",
               "is_correct": false,
-              "feedback": "This could leave early residents without a useful connection."
+              "feedback": "Campus proximity matters, but this ignores neighborhood residents and connections to other destinations."
             },
             {
-              "text": "Assume all residents will ride the bus and make no further observations.",
-              "is_correct": false,
-              "feedback": "That assumes travel behavior instead of learning from it."
-            },
-            {
-              "text": "Coordinate access as development proceeds and review actual travel patterns to adjust connections over time.",
+              "text": "Evaluate campus and neighborhood trips, wider route connections, and the role of cycling as one access option.",
               "is_correct": true,
-              "feedback": "Correct. A phased, evidence-informed approach responds to growth without pretending demand is already known."
+              "feedback": "Correct. This considers different users and treats the bicycle hub as a possible complement rather than the only access method."
             },
             {
-              "text": "Reroute the existing bus away from all destinations beyond the district.",
+              "text": "Assume the bicycle hub will meet every user's access needs.",
               "is_correct": false,
-              "feedback": "That would disregard the route's existing role in the wider network."
+              "feedback": "Cycling may help some users, but it cannot be assumed to suit everyone."
+            },
+            {
+              "text": "Compare only the number of campus buildings near each site.",
+              "is_correct": false,
+              "feedback": "Building proximity does not capture residents' trips or how each option connects to the wider city."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "public_transit"
+  ]
 }

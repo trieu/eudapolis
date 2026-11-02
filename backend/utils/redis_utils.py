@@ -1,5 +1,4 @@
 import json
-import logging
 import os
 import threading
 import time
@@ -8,8 +7,9 @@ from collections import OrderedDict
 from redis import Redis
 from redis.exceptions import RedisError
 
+from backend.utils.logging_utils import get_logger
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 REDIS_URL = os.getenv("REDIS_URL")
 REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", "")
 redis_client = Redis.from_url(REDIS_URL, socket_connect_timeout=1, socket_timeout=1) if REDIS_URL else None

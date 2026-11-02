@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "climate_adaptation",
   "language_code": "en",
   "difficulty": "medium",
   "scenario_numbers": [
@@ -16,85 +17,86 @@
     20
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_04e25471a5e3f62e006ae5c215ba2c87d2887c7a89411a3d51",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_054f23497149d6e8006ae86568b70887d29951fe09ed434c81",
   "lessons": [
     {
       "scenario_number": 11,
-      "title": "A Cooler Route to the Clinic",
-      "summary": "Explore how shade and connected walking routes can help people cope with hotter days while protecting access to essential services.",
+      "title": "Where Should a Heat Relief Center Go?",
+      "summary": "A heat relief center is most useful when people at greatest risk can reach it during hot weather. Choosing a site involves more than finding an available building: access, nearby services, and the needs of residents all matter. Players compare possible locations while considering who may otherwise be left out.",
       "learning_objectives": [
-        "Explain how tree shade can reduce direct exposure to sun along streets.",
-        "Recognize why heat-adaptation measures should be planned around vulnerable residents and essential destinations.",
-        "Balance near-term route access with the time needed for planted vegetation to mature."
+        "Identify groups and places that may face greater danger during extreme heat.",
+        "Compare potential heat relief center locations using access and community needs.",
+        "Explain how a location decision can affect who benefits from a climate adaptation service."
       ],
       "facts": [
-        "Street trees can provide shade that reduces direct solar exposure for people walking.",
-        "Newly planted trees may take time to grow into substantial shade providers.",
-        "Older adults, young children, and people with some health conditions can be especially vulnerable during heat.",
-        "A useful shaded route must connect people to destinations, not merely place trees in isolated spots."
+        "Older adults, people with some health conditions, outdoor workers, and people without reliable home cooling may face heightened heat risks, though vulnerability varies by person and place.",
+        "A service that is physically nearby may still be difficult to use if walking routes are unsafe, transit is limited, or operating hours do not fit residents' needs.",
+        "Locating heat relief near trusted community services may make it easier for residents to learn about and use it.",
+        "Planning should consider both present heat exposure and how population or neighborhood conditions may change over time."
       ],
       "scenario": {
-        "context": "A growing neighborhood has a health clinic, a bus stop, and several apartment blocks along a sun-exposed street. Residents report that walking to the clinic is uncomfortable during hot afternoons.",
-        "planning_challenge": "Improve comfort on the route to the clinic without blocking access for buses, emergency vehicles, or people with limited mobility.",
-        "player_task": "Plan a connected, heat-conscious route between the apartment blocks, bus stop, and clinic, considering shade and safe pedestrian access.",
+        "context": "Eastbank has experienced several dangerous heat waves. Its older district has many residents who live alone and limited access to public transit, while a newer commercial area has more available sites but fewer residents nearby. The city is considering a Heat relief center.",
+        "planning_challenge": "The city must choose a location that can serve residents at risk without making access difficult for people with limited mobility or transportation.",
+        "player_task": "Compare candidate locations by considering nearby residents, safe routes, transit access, and whether the center can serve people who are most exposed to heat. Recommend a location and identify an access improvement that could support it.",
         "constraints": [
-          "The street must remain accessible to buses and emergency vehicles.",
-          "Some residents need a step-free path, and newly planted trees will not provide full shade immediately."
+          "Only a small number of suitable sites are available.",
+          "The neighborhood with the greatest heat vulnerability has limited transit and some unsafe walking routes.",
+          "The city must avoid choosing a location that is convenient only for daytime visitors."
         ],
-        "reflection_question": "How could the city support residents on this route while waiting for young trees to mature?"
+        "reflection_question": "How might your choice change if the most heat-vulnerable residents cannot easily travel beyond their neighborhood?"
       },
       "questions": [
         {
-          "prompt": "Why is it more useful to plan shade along the whole route to the clinic than to plant trees only beside the clinic entrance?",
-          "explanation": "People experience heat while traveling as well as at their destination, so continuous shade can help protect them throughout the journey.",
+          "prompt": "Which consideration is most important when comparing locations for a Heat relief center?",
+          "explanation": "A center can help only if people who need it can reach and use it. Considering vulnerable residents and practical access is more informative than choosing a site solely for convenience to the city.",
           "options": [
             {
-              "text": "Because shade along the journey can reduce sun exposure for people walking to the clinic.",
+              "text": "Choose the site with the most visible frontage, regardless of nearby residents.",
+              "is_correct": false,
+              "feedback": "Visibility may help people notice a service, but it does not show whether those at greatest risk can reach it."
+            },
+            {
+              "text": "Choose the site that is easiest for the planning office to supervise.",
+              "is_correct": false,
+              "feedback": "Administrative convenience is not a substitute for evaluating residents' exposure, routes, and transportation."
+            },
+            {
+              "text": "Compare heat vulnerability with safe walking routes and transit access.",
               "is_correct": true,
-              "feedback": "Correct. A connected shaded route addresses exposure during the trip, not just at the destination."
+              "feedback": "This approach connects the location to both need and practical access, helping reveal who may benefit or be excluded."
             },
             {
-              "text": "Because trees beside the clinic would prevent all heat from entering nearby buildings.",
+              "text": "Choose the site farthest from homes to keep heat-related activity separate.",
               "is_correct": false,
-              "feedback": "Trees do not prevent all heat from entering buildings, and this does not address exposure along the route."
-            },
-            {
-              "text": "Because a route without trees cannot be used by buses.",
-              "is_correct": false,
-              "feedback": "Bus access does not depend on whether a walking route is shaded."
-            },
-            {
-              "text": "Because tree shade is most effective only when it is far from people’s destinations.",
-              "is_correct": false,
-              "feedback": "There is no reason to keep shade far from destinations; the aim is to provide useful shade where people travel and gather."
+              "feedback": "Distance from homes can make a center harder to reach, especially for people with limited mobility or transportation."
             }
           ]
         },
         {
-          "prompt": "Young trees will take several years to provide substantial shade. What is the most sensible planning response?",
-          "explanation": "Long-term planting can build future resilience, while complementary near-term measures can address heat exposure before trees mature.",
+          "prompt": "A location is near many residents at risk, but its walking route has little shade and difficult crossings. What is the best planning response?",
+          "explanation": "Proximity alone does not guarantee access. Improving the route or considering another accessible site addresses a practical barrier without assuming that nearby residents can safely reach the center.",
           "options": [
             {
-              "text": "Wait to make any heat-safety improvements until the trees are fully grown.",
+              "text": "Treat the location as accessible because it is geographically close.",
               "is_correct": false,
-              "feedback": "This leaves residents without support during the years before trees provide substantial shade."
+              "feedback": "A short distance can still be an unsafe or uncomfortable trip during extreme heat."
             },
             {
-              "text": "Plant appropriate trees for long-term shade and consider temporary or other near-term shade measures.",
+              "text": "Assess route improvements and compare them with other accessible locations.",
               "is_correct": true,
-              "feedback": "Correct. This combines a lasting adaptation measure with attention to immediate needs."
+              "feedback": "This weighs the site's potential value against the real journey residents must make."
             },
             {
-              "text": "Remove the pedestrian route because shade is not available yet.",
+              "text": "Move the center to the commercial area without checking who lives nearby.",
               "is_correct": false,
-              "feedback": "Closing the route would reduce access to an essential service rather than address heat exposure."
+              "feedback": "A different site may reduce route problems but could leave the most vulnerable residents underserved."
             },
             {
-              "text": "Plant trees only where they will not shade anyone, so growth does not affect the street.",
+              "text": "Assume residents will arrange private transportation when needed.",
               "is_correct": false,
-              "feedback": "That would miss the purpose of planting trees for heat adaptation."
+              "feedback": "That assumption overlooks people who do not have a car or cannot arrange a ride during a heat emergency."
             }
           ]
         }
@@ -102,79 +104,80 @@
     },
     {
       "scenario_number": 12,
-      "title": "Room for the River",
-      "summary": "Consider how floodplains and open space can reduce exposure to river flooding while protecting homes and other land uses.",
+      "title": "Which Buildings Should Get Green Roofs?",
+      "summary": "Green roofs add vegetation to rooftops and can contribute to managing rainwater and reducing heat exposure, depending on their design and local conditions. They are not suitable in the same way for every building, and installation needs to be considered alongside structural capacity and long-term care. Players decide how to prioritize candidate sites rather than assuming one roof fits all.",
       "learning_objectives": [
-        "Describe how floodplains can temporarily hold floodwater.",
-        "Identify why avoiding new development in high-risk flood areas can reduce future exposure.",
-        "Compare the long-term value of flood storage with pressure for developable land."
+        "Explain how green roofs may contribute to climate adaptation.",
+        "Compare candidate buildings using roof suitability, exposure, and maintenance needs.",
+        "Evaluate why a city should check building conditions before selecting a green roof site."
       ],
       "facts": [
-        "A floodplain is low-lying land beside a river that can be covered by water during floods.",
-        "Keeping suitable floodplain land open can give high water more room to spread temporarily.",
-        "Building in areas exposed to flooding can put people and property at risk.",
-        "Floodplain planning should consider connections to the wider river system, not just one parcel."
+        "Vegetated roofs can retain some rainfall and may help moderate roof temperatures, but results depend on design, weather, and building conditions.",
+        "A building's structure and roof condition need professional assessment before a green roof is planned.",
+        "Green roofs require ongoing care; neglect can undermine their intended benefits.",
+        "A roof's potential contribution should be considered alongside other local needs, such as heat exposure, runoff pathways, and who uses the building."
       ],
       "scenario": {
-        "context": "A riverside district has an undeveloped low-lying parcel near established homes. Developers are interested in building there, while residents recall periodic river floods.",
-        "planning_challenge": "Decide how the parcel can support the district without increasing exposure to river flooding.",
-        "player_task": "Create a land-use plan for the parcel that considers flood storage, nearby residents, and the district’s need for useful public space.",
+        "context": "Riverton has frequent summer downpours followed by hot periods. The city is considering green roofs on a public library, a warehouse, and a community clinic. The buildings differ in age, roof condition, surrounding land cover, and access to maintenance staff.",
+        "planning_challenge": "The city needs to select a realistic first site without treating roof area alone as proof that a building is suitable.",
+        "player_task": "Compare the candidate buildings by considering professional structural review, roof condition, local heat and runoff concerns, and a credible maintenance plan. Recommend which site should be assessed first and what information is still needed.",
         "constraints": [
-          "The parcel is in a location that can flood during high river levels.",
-          "Nearby residents need access to the river, but new vulnerable uses should not be placed casually in flood-prone areas."
+          "The city can initially investigate only a limited number of roofs.",
+          "The older warehouse has a large roof but its structural condition is uncertain.",
+          "Maintenance staff already have substantial duties at public facilities."
         ],
-        "reflection_question": "Which community needs could be served by keeping flood-prone land open, and how might the plan avoid shifting risk elsewhere?"
+        "reflection_question": "How could your choice change if the building with the greatest potential environmental need is also the most difficult to maintain?"
       },
       "questions": [
         {
-          "prompt": "Why can keeping suitable land beside a river open help a district manage flooding?",
-          "explanation": "Open floodplain can provide space for water to spread temporarily, reducing pressure to place people and buildings in an exposed area.",
+          "prompt": "Why should a city assess a building's roof structure before planning a green roof?",
+          "explanation": "Vegetation and associated materials add demands that a roof must be able to support. A professional assessment helps determine whether the proposal is suitable and what design considerations may be needed.",
           "options": [
             {
-              "text": "It guarantees that the river will never flood nearby streets.",
+              "text": "Because every green roof requires the same structure and installation approach.",
               "is_correct": false,
-              "feedback": "Keeping land open can help manage floodwater, but it cannot guarantee that flooding will never occur."
+              "feedback": "Buildings and green roof designs differ, so a single assumption cannot establish suitability."
             },
             {
-              "text": "It gives high water room to spread temporarily instead of placing more development in an exposed area.",
+              "text": "Because a larger roof automatically has greater structural capacity.",
+              "is_correct": false,
+              "feedback": "Roof area does not reveal its condition or ability to support a proposed system."
+            },
+            {
+              "text": "Because structural suitability affects whether the proposal can be safely designed.",
               "is_correct": true,
-              "feedback": "Correct. Floodplain space can accommodate water and help limit new exposure."
+              "feedback": "A professional review checks an essential site condition before the city commits to a design."
             },
             {
-              "text": "It makes rainfall disappear before it reaches the river.",
+              "text": "Because structural review determines how much rain the neighborhood receives.",
               "is_correct": false,
-              "feedback": "Open land does not make rainfall disappear; it can provide space for water to move or collect."
-            },
-            {
-              "text": "It prevents every flood from reaching any building in the district.",
-              "is_correct": false,
-              "feedback": "Floodplain protection does not eliminate all flood risk for the whole district."
+              "feedback": "A roof inspection cannot determine rainfall; it addresses the building's capacity and condition."
             }
           ]
         },
         {
-          "prompt": "A proposal would place a care home on the parcel because the site is attractive and close to the river. What is the key planning concern?",
-          "explanation": "A care home houses people who may need assistance during an emergency, so locating it in a flood-prone area could increase exposure and complicate evacuation.",
+          "prompt": "Two roofs appear suitable, but only one has a clear plan for regular care. Which principle should guide the city's choice?",
+          "explanation": "Long-term care is part of making an adaptation measure work over time. A site with a credible maintenance plan may be a more practical starting point, even if another roof also appears promising.",
           "options": [
             {
-              "text": "The care home should be evaluated for flood exposure and access to safe evacuation before the location is chosen.",
+              "text": "Select the roof with the strongest maintenance plan, while continuing to assess the other site.",
               "is_correct": true,
-              "feedback": "Correct. The vulnerability of residents and the ability to evacuate are central considerations."
+              "feedback": "This recognizes that ongoing care matters without ruling out future options before more information is available."
             },
             {
-              "text": "The river view proves the site is safe from flooding.",
+              "text": "Select the roof that is easiest to see from the street.",
               "is_correct": false,
-              "feedback": "A river view says nothing about whether the site is exposed to floods."
+              "feedback": "Visibility does not establish environmental value, structural suitability, or long-term care."
             },
             {
-              "text": "Flood risk matters only for homes, not for care facilities.",
+              "text": "Ignore maintenance because rainfall and heat will maintain the vegetation.",
               "is_correct": false,
-              "feedback": "Care facilities also need to protect occupants from hazards and provide safe access."
+              "feedback": "Green roofs can require ongoing attention; weather alone is not a reliable maintenance plan."
             },
             {
-              "text": "A care home automatically prevents water from entering the parcel.",
+              "text": "Select the largest roof even if nobody is responsible for its care.",
               "is_correct": false,
-              "feedback": "A building does not prevent flooding and may place occupants in harm’s way."
+              "feedback": "Size alone does not make a project viable, and a lack of maintenance responsibility is a significant risk."
             }
           ]
         }
@@ -182,79 +185,80 @@
     },
     {
       "scenario_number": 13,
-      "title": "Protecting the Marsh Edge",
-      "summary": "Learn how wetlands can support habitat and water management, and why development near them requires careful site planning.",
+      "title": "How Can Warnings Reach Everyone in Time?",
+      "summary": "An early warning is useful only when people receive it, understand it, and have time to act. A warning station can support preparedness, but communication channels and clear instructions are also important. Players design a warning approach that accounts for residents who may not receive a standard digital alert.",
       "learning_objectives": [
-        "Explain how wetlands support habitat and can retain or slow some water.",
-        "Recognize that protecting a wetland also requires attention to surrounding land and runoff.",
-        "Evaluate development proposals for their potential effects on sensitive ecosystems."
+        "Describe the stages between detecting a hazard and enabling residents to act.",
+        "Identify communication barriers that can leave some residents uninformed.",
+        "Design a warning approach that combines timely messages with clear protective guidance."
       ],
       "facts": [
-        "Wetlands are habitats where water strongly influences soil and plant life.",
-        "Wetlands can support diverse species and provide space for water to collect or move slowly.",
-        "Runoff from nearby development can carry sediment and pollutants into wetlands.",
-        "A protected wetland can still be affected by activities on adjacent land."
+        "Early warning involves more than detecting a hazard: messages need to reach people and explain what action to take.",
+        "Different communication channels can reach different groups; relying on a single channel may leave gaps.",
+        "Warnings are more useful when they use clear language and provide practical instructions suited to the hazard.",
+        "Preparedness plans should consider people with disabilities, language differences, limited internet access, and visitors unfamiliar with local systems."
       ],
       "scenario": {
-        "context": "The town of Fenwick is considering a new workshop district beside a marsh used by birds and other wildlife. The marsh also receives water from surrounding streets after storms.",
-        "planning_challenge": "Accommodate local employment needs while reducing the risk that construction and runoff will damage the marsh.",
-        "player_task": "Propose how the town should assess and plan development around the marsh, including how to protect habitat and manage runoff.",
+        "context": "Pine Valley faces fast-moving storms that can cause sudden flooding in low-lying areas. The city plans to use an Early warning station, but some residents have unreliable mobile service, and the valley also hosts seasonal visitors who may not know local evacuation routes.",
+        "planning_challenge": "The city must make warnings understandable and accessible in the short period that may be available before dangerous conditions develop.",
+        "player_task": "Propose how the Early warning station should fit into a broader communication plan. Identify complementary channels, decide what essential instructions a message should contain, and consider how visitors and residents with limited connectivity will be reached.",
         "constraints": [
-          "The marsh is ecologically sensitive and connected to nearby drainage.",
-          "The town needs employment space, but the site must not be treated as isolated from the marsh."
+          "Mobile service is unreliable in parts of the valley.",
+          "The available time between a warning and dangerous flooding may be short.",
+          "Visitors may not recognize neighborhood names or evacuation routes."
         ],
-        "reflection_question": "What should planners examine beyond the marsh boundary when evaluating a nearby development proposal?"
+        "reflection_question": "How would you test whether residents and visitors can understand and act on the warning plan before a storm occurs?"
       },
       "questions": [
         {
-          "prompt": "Why should planners examine runoff from a proposed workshop district near a marsh?",
-          "explanation": "Water flowing from developed land can carry sediment or pollutants into the wetland, affecting habitat and water quality.",
+          "prompt": "Which approach best addresses the risk that a single warning channel may not reach everyone?",
+          "explanation": "Using complementary channels can reduce dependence on any one technology or communication route. The plan should be tailored to groups who may otherwise miss a message.",
           "options": [
             {
-              "text": "Runoff can carry sediment and pollutants into the marsh, so its path and quality matter.",
+              "text": "Use multiple complementary channels and check which groups each can reach.",
               "is_correct": true,
-              "feedback": "Correct. The relationship between the development and the wetland includes the water that drains between them."
+              "feedback": "This recognizes that communication access differs and builds a plan around coverage rather than one assumed audience."
             },
             {
-              "text": "Runoff is always clean once it leaves a workshop district.",
+              "text": "Send a longer message through the same mobile network.",
               "is_correct": false,
-              "feedback": "Runoff can carry pollutants or sediment, so it should not be assumed clean."
+              "feedback": "More detail cannot help people who do not receive the message because their service is unavailable."
             },
             {
-              "text": "The marsh is affected only by activities inside its boundary.",
+              "text": "Send warnings only to people registered with city services.",
               "is_correct": false,
-              "feedback": "Adjacent land uses and drainage can influence a wetland even when they lie outside its boundary."
+              "feedback": "Visitors and residents who are not registered could be missed, even though they may be exposed."
             },
             {
-              "text": "Runoff has no connection to habitat or water quality.",
+              "text": "Wait until flooding is visible so everyone can confirm the danger.",
               "is_correct": false,
-              "feedback": "Runoff can affect both water quality and the conditions wildlife depend on."
+              "feedback": "Waiting for visible flooding can eliminate the time people need to respond safely."
             }
           ]
         },
         {
-          "prompt": "The town wants jobs but also wants to protect the marsh. Which planning approach best addresses both goals?",
-          "explanation": "Evaluating alternative locations and managing runoff allows planners to consider employment needs without assuming that every adjacent site is suitable for development.",
+          "prompt": "What makes a flood warning more actionable for a visitor unfamiliar with the area?",
+          "explanation": "A warning should translate hazard information into clear actions. Instructions that do not depend on local knowledge are more useful to people unfamiliar with neighborhood names or routes.",
           "options": [
             {
-              "text": "Approve the proposal immediately because employment needs always outweigh ecological concerns.",
+              "text": "Use technical rainfall terms without describing what people should do.",
               "is_correct": false,
-              "feedback": "This ignores possible damage to a sensitive wetland and does not evaluate alternatives."
+              "feedback": "Technical information alone may not help recipients choose a safe action."
             },
             {
-              "text": "Ban all employment uses everywhere in town, regardless of location or impact.",
+              "text": "Name only a local street and assume visitors recognize it.",
               "is_correct": false,
-              "feedback": "A town can consider employment while assessing where and how development can occur responsibly."
+              "feedback": "An unfamiliar street name may not help a visitor understand where to go."
             },
             {
-              "text": "Assess site alternatives and likely effects, then require a plan to protect the marsh and manage runoff.",
+              "text": "Explain the hazard, the action to take, and how to find the relevant safe route.",
               "is_correct": true,
-              "feedback": "Correct. This approach weighs economic needs alongside ecological impacts and practical mitigation."
+              "feedback": "Clear, practical instructions help recipients connect a warning to a response, even if they lack local knowledge."
             },
             {
-              "text": "Build directly in the marsh so runoff cannot reach it from outside.",
+              "text": "Send a warning only after local residents have already evacuated.",
               "is_correct": false,
-              "feedback": "Building in the marsh would directly disturb the habitat and would not solve runoff concerns."
+              "feedback": "This delays information for visitors and others who may need more time to respond."
             }
           ]
         }
@@ -262,79 +266,80 @@
     },
     {
       "scenario_number": 14,
-      "title": "A Shoreline That Can Move",
-      "summary": "Examine how coastal adaptation can reduce exposure while acknowledging that shorelines and sea conditions change over time.",
+      "title": "What Makes a Climate Shelter Ready?",
+      "summary": "A climate resilience shelter needs more than a suitable building: it must be accessible, understood by residents, and prepared for the conditions in which it may be used. Different hazards can create different needs, so planning should not assume that one facility or operating approach suits every emergency. Players weigh readiness and community access alongside the shelter's location.",
       "learning_objectives": [
-        "Explain why coastal risk planning should account for changing conditions over time.",
-        "Compare protecting, accommodating, and relocating uses in exposed coastal areas.",
-        "Recognize that a shoreline intervention may transfer erosion or flood impacts to other places."
+        "Identify practical factors that affect whether residents can use a climate resilience shelter.",
+        "Compare shelter readiness needs for different hazards.",
+        "Evaluate how communication, accessibility, and operating plans support resilience."
       ],
       "facts": [
-        "Coastal flooding and erosion can threaten buildings, infrastructure, and natural habitats.",
-        "Hard coastal structures can alter how waves and sediment affect nearby shoreline areas.",
-        "Some adaptation approaches reduce exposure by limiting new development in risky locations.",
-        "Long-term plans may combine protection, accommodation, and managed relocation depending on local conditions."
+        "Shelter planning should account for the hazards a community faces and the likely needs of people seeking refuge.",
+        "A shelter that is difficult to reach or inaccessible to people with disabilities may fail to serve residents who need it.",
+        "Operating plans, staffing, supplies, and communication are important considerations alongside a facility's physical condition.",
+        "A shelter can support emergency response, but it does not replace actions that reduce exposure or protect people where they live."
       ],
       "scenario": {
-        "context": "The coastal neighborhood of Bellhaven has a public road and several homes close to an eroding shore. Residents want the road protected, while environmental groups are concerned about effects on nearby beaches.",
-        "planning_challenge": "Plan for access and safety while avoiding an intervention that simply shifts shoreline problems to another part of the coast.",
-        "player_task": "Compare options for the road and nearby homes, and propose a flexible plan that considers future coastal change and the neighboring shore.",
+        "context": "Hillford is exposed to both severe heat and occasional windstorms. The city is considering a Climate resilience shelter in a public building near the edge of town. Several lower-income neighborhoods are farther away, and some residents use mobility aids.",
+        "planning_challenge": "The proposed facility may be suitable as a building, but the city has not established how residents will reach it or how it will operate during different hazards.",
+        "player_task": "Review the proposed shelter plan. Identify access and operating needs for heat and windstorm events, consider which residents may face barriers, and recommend what should be resolved before the location is treated as ready.",
         "constraints": [
-          "The road serves residents and emergency access.",
-          "The beach and adjacent shoreline may be affected by structures built to protect one segment."
+          "The proposed site is distant from some neighborhoods with limited transport.",
+          "The shelter may be needed during more than one type of hazard.",
+          "The city has limited staff available for emergency planning."
         ],
-        "reflection_question": "How can a coastal plan protect people without assuming that the current shoreline will remain unchanged?"
+        "reflection_question": "Which readiness gap would you address first, and how might that priority affect residents with different needs?"
       },
       "questions": [
         {
-          "prompt": "Why should the town assess effects on neighboring shoreline segments before building a hard structure to protect one stretch of coast?",
-          "explanation": "A coastal structure can change wave and sediment patterns, potentially shifting erosion or other impacts to nearby areas.",
+          "prompt": "Why is it risky to describe a shelter as ready based only on the condition of its building?",
+          "explanation": "A usable shelter also depends on access, operations, communication, and suitability for the hazard. A sound building may still be unavailable or difficult to use when residents need it.",
           "options": [
             {
-              "text": "Because coastal structures can alter wave and sediment effects beyond the protected segment.",
+              "text": "Because a building's appearance is the only factor that changes during an emergency.",
+              "is_correct": false,
+              "feedback": "Appearance alone does not capture practical access, operating capacity, or residents' needs."
+            },
+            {
+              "text": "Because residents may be unable to reach or use it without accessible routes and an operating plan.",
               "is_correct": true,
-              "feedback": "Correct. Planning should consider possible impacts along the connected shoreline."
+              "feedback": "Readiness includes how people get there and what support is available, not just the facility itself."
             },
             {
-              "text": "Because a structure always makes every nearby beach wider.",
+              "text": "Because shelters should be reserved only for people who own homes.",
               "is_correct": false,
-              "feedback": "There is no guarantee that a structure will widen nearby beaches; effects depend on coastal conditions."
+              "feedback": "A shelter plan should consider people exposed to hazards, not restrict its purpose by home ownership."
             },
             {
-              "text": "Because neighboring shorelines have no connection to the location of the structure.",
+              "text": "Because a shelter eliminates the need for other emergency preparations.",
               "is_correct": false,
-              "feedback": "Coastal processes can connect adjacent shoreline areas."
-            },
-            {
-              "text": "Because a structure prevents the sea level from changing.",
-              "is_correct": false,
-              "feedback": "A local structure does not control sea-level change."
+              "feedback": "Shelters are one part of preparedness and do not replace warning, access, or risk-reduction measures."
             }
           ]
         },
         {
-          "prompt": "The road is important, but repeated coastal change may make its current location increasingly exposed. What is a sound long-term planning principle?",
-          "explanation": "A flexible strategy can preserve access and safety while recognizing that relocating or adapting uses may become necessary as conditions change.",
+          "prompt": "The shelter is accessible by car but difficult to reach for residents who use mobility aids. What should planners examine?",
+          "explanation": "Access must be considered from the perspective of different users. Reviewing routes, transport options, and facility accessibility can reveal barriers that a car-focused assessment misses.",
           "options": [
             {
-              "text": "Assume the coast will remain fixed and plan only for current conditions.",
-              "is_correct": false,
-              "feedback": "This overlooks the possibility of future coastal change and exposure."
-            },
-            {
-              "text": "Consider staged adaptation, including whether some uses may eventually need to move away from the exposed shore.",
+              "text": "Whether alternative accessible transport and routes can support those residents.",
               "is_correct": true,
-              "feedback": "Correct. A staged plan can address present needs while keeping future options open."
+              "feedback": "This directly investigates whether people with mobility needs can reach and use the shelter."
             },
             {
-              "text": "Move every coastal resident inland immediately without evaluating risk or community needs.",
+              "text": "Whether the building has a prominent sign visible from the highway.",
               "is_correct": false,
-              "feedback": "A blanket relocation decision ignores local evidence, access, and the needs of residents."
+              "feedback": "A sign may aid awareness but does not resolve the physical barriers to reaching the site."
             },
             {
-              "text": "Protect the road at any cost, even if the action increases risks elsewhere.",
+              "text": "Whether residents can wait until the hazard passes before traveling.",
               "is_correct": false,
-              "feedback": "A responsible plan considers impacts on the wider shoreline and community."
+              "feedback": "Delaying travel may increase exposure and does not create a safe access plan."
+            },
+            {
+              "text": "Whether the shelter can serve only people who arrive before an alert.",
+              "is_correct": false,
+              "feedback": "A cutoff rule does not address access and may exclude people who need additional travel time."
             }
           ]
         }
@@ -342,79 +347,80 @@
     },
     {
       "scenario_number": 15,
-      "title": "Keeping the Hillside Green",
-      "summary": "Explore how vegetation and careful land-use choices can reduce erosion risks and protect water quality on steep slopes.",
+      "title": "Should Green Roofs Be Spread Across a District?",
+      "summary": "A collection of green roofs may contribute to environmental goals across different parts of a district, but spreading projects widely is not automatically better than concentrating effort where needs and building conditions are strongest. The city must consider local exposure, roof suitability, and long-term maintenance together. Players compare a broad rollout with a more focused first phase.",
       "learning_objectives": [
-        "Describe how vegetation can help stabilize soil on slopes.",
-        "Identify why steep terrain can make development and road construction more challenging.",
-        "Connect hillside land-use planning with downstream water quality and safety."
+        "Compare concentrated and distributed approaches to green roof planning.",
+        "Analyze how site conditions and maintenance capacity affect project sequencing.",
+        "Explain why the location of environmental measures can matter as much as their number."
       ],
       "facts": [
-        "Plant roots can help hold soil in place, though their effectiveness depends on site conditions.",
-        "Removing vegetation on steep slopes can increase the potential for soil erosion.",
-        "Eroded soil can be carried into streams and affect water quality or habitat.",
-        "Roads and buildings on slopes require attention to drainage and ground stability."
+        "The contribution of a green roof depends on site conditions, design, and upkeep; the same approach may not suit every building.",
+        "A distributed set of projects may address needs across several areas, while a focused first phase may be easier to assess and maintain.",
+        "Prioritizing sites requires considering local conditions rather than selecting buildings only by visibility or roof area.",
+        "Monitoring projects can help a city learn whether its approach is suitable before expanding it."
       ],
       "scenario": {
-        "context": "The town of Alder Glen is considering a hillside road to serve a small cluster of homes. The slope drains toward a stream that supplies water to neighborhoods downstream.",
-        "planning_challenge": "Improve access without needlessly destabilizing the slope or increasing sediment reaching the stream.",
-        "player_task": "Review the proposed access plan and recommend how land use, vegetation, and drainage should be addressed before construction proceeds.",
+        "context": "The central district of Larkspur has hot, paved blocks and occasional runoff problems after heavy rain. Some public buildings have promising roofs, but they are located in different neighborhoods and have different maintenance arrangements. The city is considering green roofs as part of its environmental adaptation work.",
+        "planning_challenge": "The city must decide whether to begin with a few well-supported sites or distribute projects across the district before maintenance responsibilities are settled.",
+        "player_task": "Compare a focused pilot with a more distributed approach. Identify how local heat and runoff concerns, building suitability, community coverage, and maintenance capacity should influence the first phase.",
         "constraints": [
-          "The hillside is steep and drains toward a sensitive stream.",
-          "Residents need reliable access, but the road alignment and construction footprint can affect slope stability."
+          "The city has limited staff to coordinate and monitor projects.",
+          "Promising candidate roofs are spread across several neighborhoods.",
+          "Some neighborhoods have greater heat exposure, while others report more runoff concerns."
         ],
-        "reflection_question": "How might choices made on the hillside affect people and ecosystems downstream?"
+        "reflection_question": "What evidence would persuade you to expand from a focused first phase to a wider district program?"
       },
       "questions": [
         {
-          "prompt": "Why should the town minimize unnecessary vegetation removal when planning construction on a steep slope?",
-          "explanation": "Vegetation and roots can help hold soil in place; disturbing too much of it may increase erosion risk, although site-specific assessment is still needed.",
+          "prompt": "What is a sound reason to start with a focused group of green roof sites?",
+          "explanation": "A focused first phase can be easier to support and monitor when staff capacity is limited. It also lets the city learn from site-specific conditions before deciding whether broader application is appropriate.",
           "options": [
             {
-              "text": "Because vegetation always makes every slope completely stable.",
+              "text": "It guarantees that one design will work equally well on every building.",
               "is_correct": false,
-              "feedback": "Vegetation can help, but it does not guarantee complete slope stability."
+              "feedback": "A focused phase cannot prove that different buildings and neighborhoods have identical needs."
             },
             {
-              "text": "Because removing vegetation can leave more soil exposed to erosion.",
+              "text": "It removes the need to plan for future maintenance.",
+              "is_correct": false,
+              "feedback": "Any selected roofs still need a credible plan for ongoing care."
+            },
+            {
+              "text": "It can make coordination and learning more manageable before wider expansion.",
               "is_correct": true,
-              "feedback": "Correct. Limiting disturbance can help reduce the amount of exposed soil."
+              "feedback": "A limited, supported first phase can help the city assess suitability and improve its approach over time."
             },
             {
-              "text": "Because roots stop all rain from reaching the ground.",
+              "text": "It ensures that the highest-need neighborhoods receive no projects.",
               "is_correct": false,
-              "feedback": "Roots do not prevent all rainfall from reaching the soil."
-            },
-            {
-              "text": "Because erosion on a hillside cannot affect waterways below it.",
-              "is_correct": false,
-              "feedback": "Eroded soil can move downhill and reach streams."
+              "feedback": "Site selection should still consider local need; a focused phase is not a reason to ignore vulnerable areas."
             }
           ]
         },
         {
-          "prompt": "Why does the proposed road plan need to consider drainage toward the stream?",
-          "explanation": "Water flowing from a road or disturbed slope may carry sediment downstream, so managing drainage helps protect stream conditions.",
+          "prompt": "Why might selecting green roof sites only by roof size be a weak strategy?",
+          "explanation": "Roof size does not show whether a building is suitable, maintained, or located where an environmental need exists. Good prioritization considers several relevant site conditions.",
           "options": [
             {
-              "text": "Because road drainage can carry sediment from disturbed ground toward the stream.",
+              "text": "A large roof always has less environmental value than a small one.",
+              "is_correct": false,
+              "feedback": "Size alone does not establish greater or lesser value; context and suitability matter."
+            },
+            {
+              "text": "Roof size does not reveal building suitability, local needs, or maintenance capacity.",
               "is_correct": true,
-              "feedback": "Correct. Drainage connects construction activity on the slope with downstream water quality."
+              "feedback": "Considering these factors gives a more grounded basis for choosing sites than size alone."
             },
             {
-              "text": "Because streams are unaffected by water flowing in from hillsides.",
+              "text": "Roof size determines which residents can receive emergency warnings.",
               "is_correct": false,
-              "feedback": "Hillside drainage can affect streams, including by carrying sediment."
+              "feedback": "Warning access is a communication-planning issue, not a reason to select a green roof by size."
             },
             {
-              "text": "Because the stream will automatically remove all sediment without impact.",
+              "text": "A roof's area is the only condition that can be assessed before construction.",
               "is_correct": false,
-              "feedback": "A stream does not necessarily remove sediment without affecting water quality or habitat."
-            },
-            {
-              "text": "Because drainage planning is needed only after erosion has already damaged the road.",
-              "is_correct": false,
-              "feedback": "Planning drainage before construction can help prevent or reduce problems."
+              "feedback": "Condition, structural suitability, local context, and maintenance arrangements can all be investigated."
             }
           ]
         }
@@ -422,79 +428,80 @@
     },
     {
       "scenario_number": 16,
-      "title": "A Wet Route to School",
-      "summary": "Consider how a city can manage heavy rainfall around a school while keeping routes safe and protecting nearby waterways.",
+      "title": "How Should a Shelter Prepare for a Power Outage?",
+      "summary": "Climate hazards can disrupt the services people rely on, including power. A climate resilience shelter should therefore be planned around the needs it must meet during disruptions, not simply its ordinary-day operations. Players identify dependencies and consider how to keep essential support available without assuming that a shelter can function independently of the wider community.",
       "learning_objectives": [
-        "Explain how permeable surfaces can allow some rainwater to soak into the ground.",
-        "Recognize that green stormwater measures need maintenance and suitable site conditions.",
-        "Plan stormwater management around safe access to schools and downstream water quality."
+        "Identify critical services a shelter may depend on during a power disruption.",
+        "Analyze how infrastructure interruptions can affect residents seeking refuge.",
+        "Prioritize continuity measures while recognizing limits and dependencies."
       ],
       "facts": [
-        "Permeable surfaces allow some water to pass through instead of running off immediately.",
-        "Rain gardens can collect and filter some runoff when appropriately designed and maintained.",
-        "Stormwater measures should be suited to local soils, slopes, and drainage conditions.",
-        "Safe, accessible routes remain important during and after heavy rainfall."
+        "A power outage can affect lighting, communications, equipment, and other services, depending on the facility and its users.",
+        "Continuity planning begins by identifying which services are essential and how they may be disrupted.",
+        "Backup arrangements need to be appropriate to expected hazards, duration, safety requirements, and operational capacity.",
+        "A shelter's resilience also depends on access, staffing, supplies, and coordination with other emergency services."
       ],
       "scenario": {
-        "context": "A school district has recurring puddles near the main entrance after intense rain. Water flows from a large paved area toward a small creek, and families need a reliable path to the school.",
-        "planning_challenge": "Reduce runoff and improve access without creating new barriers or directing water onto neighboring properties.",
-        "player_task": "Propose a school-site plan that considers permeable surfaces, planted stormwater areas, drainage, and a safe route for students.",
+        "context": "A riverside neighborhood in Bellport has experienced heat waves and severe storms that sometimes interrupt electricity. The city has a Climate resilience shelter, but its operating plan assumes normal power and reliable phone service. Residents who depend on powered medical equipment may need support during an outage.",
+        "planning_challenge": "The city must identify which shelter services are most important to maintain when electricity or communications are disrupted.",
+        "player_task": "Review the shelter's dependencies and prioritize continuity planning. Consider communication, lighting, essential user needs, staff procedures, and coordination with emergency services, while identifying information that must be checked before selecting specific backup measures.",
         "constraints": [
-          "The school must remain accessible during construction and wet weather.",
-          "Soil and drainage conditions have not yet been fully assessed, and runoff must not simply be shifted to nearby homes."
+          "Power interruptions can affect the shelter and nearby communications.",
+          "The facility has limited space for additional equipment and supplies.",
+          "Residents may have needs that cannot be met by a general shelter plan alone."
         ],
-        "reflection_question": "What should planners check to make sure a green stormwater feature remains useful and safe over time?"
+        "reflection_question": "How would you decide which services must continue first if the shelter cannot maintain every normal operation?"
       },
       "questions": [
         {
-          "prompt": "Why should planners assess soil and drainage conditions before choosing a rain garden location?",
-          "explanation": "A rain garden needs suitable conditions to manage water effectively; local soil, slope, and drainage influence where and how it can work.",
+          "prompt": "What should planners do first when preparing a shelter for possible power interruptions?",
+          "explanation": "Identifying critical services and their dependencies helps planners choose suitable continuity measures. Without this step, they may focus on equipment that does not address the most important needs.",
           "options": [
             {
-              "text": "Because rain gardens work identically in every soil and slope condition.",
-              "is_correct": false,
-              "feedback": "Site conditions matter, so the same design may not work equally well everywhere."
-            },
-            {
-              "text": "Because site conditions affect how water enters, moves through, and drains from the feature.",
+              "text": "Identify essential services, who depends on them, and how outages could affect them.",
               "is_correct": true,
-              "feedback": "Correct. Assessment helps match the feature to the site and avoid drainage problems."
+              "feedback": "This creates a needs-based foundation for choosing practical continuity measures."
             },
             {
-              "text": "Because soil conditions determine whether students can attend school.",
+              "text": "Assume all services can continue unchanged during an outage.",
               "is_correct": false,
-              "feedback": "Soil assessment is relevant to stormwater design, not to whether students can attend school."
+              "feedback": "An outage may affect multiple systems, so normal operations should not be assumed."
             },
             {
-              "text": "Because a rain garden should be placed wherever runoff can be sent to a neighbor’s property.",
+              "text": "Purchase the largest backup device available without reviewing facility needs.",
               "is_correct": false,
-              "feedback": "Stormwater planning should not shift problems onto neighboring properties."
+              "feedback": "Equipment should follow an assessment of essential loads, site conditions, and operational requirements."
+            },
+            {
+              "text": "Cancel shelter planning because emergency services will always restore power immediately.",
+              "is_correct": false,
+              "feedback": "Restoration timing is uncertain, and a shelter should plan for plausible service disruptions."
             }
           ]
         },
         {
-          "prompt": "The school adds permeable paving but does not plan for upkeep. What is the main concern?",
-          "explanation": "Permeable surfaces can lose effectiveness if they are not maintained, so long-term performance depends on ongoing care as well as installation.",
+          "prompt": "Why should the shelter's continuity plan consider residents who rely on powered medical equipment?",
+          "explanation": "A general outage plan may overlook people with specific needs. Identifying those needs supports appropriate coordination and helps the city determine what services the shelter can safely provide.",
           "options": [
             {
-              "text": "Permeable paving may become less effective if it is not maintained as needed.",
+              "text": "Because their needs can affect what support and coordination are required during an outage.",
               "is_correct": true,
-              "feedback": "Correct. Maintenance is part of making a stormwater measure work over time."
+              "feedback": "Recognizing specific needs helps planners assess the shelter's capabilities and coordinate appropriate support."
             },
             {
-              "text": "Permeable paving automatically cleans every pollutant from rainwater.",
+              "text": "Because the shelter can assume responsibility for every medical service without coordination.",
               "is_correct": false,
-              "feedback": "Permeable paving does not guarantee that all pollutants are removed."
+              "feedback": "A shelter should understand its limits and coordinate with relevant services rather than make unsupported assumptions."
             },
             {
-              "text": "Maintenance is unnecessary because rainwater always clears the surface completely.",
+              "text": "Because residents with medical needs should be excluded from shelter planning.",
               "is_correct": false,
-              "feedback": "Surfaces may need maintenance; rain alone cannot be assumed to keep them effective."
+              "feedback": "Exclusion ignores people who may be especially affected and does not solve the planning challenge."
             },
             {
-              "text": "The paving will prevent any future heavy rainfall.",
+              "text": "Because medical equipment will not be affected by a loss of electricity.",
               "is_correct": false,
-              "feedback": "A surface cannot prevent rainfall from occurring."
+              "feedback": "Powered equipment may be directly affected, which is why its requirements need careful consideration."
             }
           ]
         }
@@ -502,79 +509,80 @@
     },
     {
       "scenario_number": 17,
-      "title": "Shade for the Transit Plaza",
-      "summary": "Plan a heat-resilient transit plaza that offers shade while protecting passenger movement, accessible paths, and nearby habitat.",
+      "title": "Where Should an Early Warning Station Be Placed?",
+      "summary": "An early warning station can support hazard monitoring, but its value depends on whether it helps the city understand risks in the places that matter. A site should be chosen with local exposure, information gaps, and communication arrangements in mind. Players compare candidate areas while recognizing that a station alone does not ensure residents will receive or act on warnings.",
       "learning_objectives": [
-        "Explain how shade and reflective design choices can reduce exposure to intense sun in public spaces.",
-        "Identify competing needs in a busy transit plaza, including accessibility and movement.",
-        "Distinguish immediate heat protections from longer-term environmental improvements."
+        "Compare early warning station sites using local hazard exposure and information gaps.",
+        "Explain why monitoring and public communication are connected but distinct tasks.",
+        "Evaluate how existing knowledge and community access should shape a monitoring plan."
       ],
       "facts": [
-        "Shaded public spaces can reduce people’s direct exposure to sunlight.",
-        "Light-colored materials may reflect more sunlight than darker materials, though design choices should consider glare and local conditions.",
-        "Transit spaces need clear, accessible paths for passengers and emergency access.",
-        "Vegetated areas can provide environmental benefits but require appropriate space and care."
+        "Monitoring locations should reflect the hazard being observed and the places where better information could support decisions.",
+        "Existing data and local knowledge can help identify blind spots before a new monitoring site is selected.",
+        "A warning station supports observation, while public alerting also requires clear communication and response planning.",
+        "Monitoring should be reviewed over time because land use, infrastructure, and exposure can change."
       ],
       "scenario": {
-        "context": "A busy transit plaza serves commuters, market workers, and a nearby senior center. The plaza has little shade, but an adjacent planted strip supports local pollinators.",
-        "planning_challenge": "Improve comfort during hot weather without obstructing transit operations, accessible circulation, or the pollinator habitat.",
-        "player_task": "Develop a plaza improvement plan that combines shade, usable pedestrian space, and protection for the planted strip.",
+        "context": "Marshfield includes a low-lying industrial waterfront and several residential blocks beside a creek. Flood reports are inconsistent, and the city is considering where an Early warning station could provide useful information. Some residents receive official alerts, but others rely on community organizations for local updates.",
+        "planning_challenge": "The city must choose a monitoring location that addresses an information gap without confusing monitoring equipment with a complete warning system.",
+        "player_task": "Compare the waterfront, creekside, and existing public-facility locations. Consider which hazard information is missing, who may be exposed, what existing data is available, and how observations would connect to public warnings.",
         "constraints": [
-          "Bus and emergency vehicle movement must remain clear.",
-          "The existing planted strip supports pollinators and should not be treated as vacant space."
+          "The city can initially assess only a limited number of candidate sites.",
+          "Flooding may develop differently along the waterfront and the creek.",
+          "Some residents do not routinely receive official digital alerts."
         ],
-        "reflection_question": "How can the city provide near-term relief from heat while preserving habitat and planning for longer-term shade?"
+        "reflection_question": "What additional local information would you seek before deciding where monitoring is most useful?"
       },
       "questions": [
         {
-          "prompt": "Why should the plaza plan preserve clear accessible paths even as it adds shade structures or planting?",
-          "explanation": "Heat adaptation should not create new obstacles for people using mobility aids or make it harder for passengers to reach transit safely.",
+          "prompt": "Which factor should most directly guide the choice of an Early warning station site?",
+          "explanation": "The site should help address a relevant monitoring need, such as a hazard area or information gap. Its usefulness depends on the hazard and local conditions rather than on convenience alone.",
           "options": [
             {
-              "text": "Because accessible circulation is essential for people to reach transit safely and independently.",
+              "text": "Whether the location has the most attractive view of the waterfront.",
+              "is_correct": false,
+              "feedback": "A view does not establish whether the site can provide information relevant to the hazard."
+            },
+            {
+              "text": "Whether the location addresses a monitoring gap linked to local exposure.",
               "is_correct": true,
-              "feedback": "Correct. Shade improvements should work with, not obstruct, safe and accessible movement."
+              "feedback": "This connects the station's purpose with the places and conditions the city needs to understand."
             },
             {
-              "text": "Because accessible paths prevent all heat from reaching the plaza.",
+              "text": "Whether the location is nearest to the city hall, regardless of hazard patterns.",
               "is_correct": false,
-              "feedback": "Accessible paths support movement; they do not eliminate heat."
+              "feedback": "Administrative proximity alone does not make a site useful for observing local hazards."
             },
             {
-              "text": "Because shade structures can only be used by people who do not need accessible routes.",
+              "text": "Whether a station there would remove the need for public communication.",
               "is_correct": false,
-              "feedback": "Shade and accessible routes should be planned to serve a range of users."
-            },
-            {
-              "text": "Because planting is always harmful to transit operations.",
-              "is_correct": false,
-              "feedback": "Planting can be compatible with transit when appropriately located and designed."
+              "feedback": "Monitoring does not by itself inform residents; warning communication and response planning remain necessary."
             }
           ]
         },
         {
-          "prompt": "The pollinator strip occupies land that could fit more paving. What is the most balanced response?",
-          "explanation": "The planted area provides habitat, so the plan should seek shade and circulation solutions that protect its ecological function rather than assuming it is unused space.",
+          "prompt": "The city installs a station, but some residents still miss alerts. What does this indicate?",
+          "explanation": "Monitoring and public warning are connected but distinct functions. The city needs to examine how observations become messages and whether those messages reach different groups.",
           "options": [
             {
-              "text": "Remove the entire strip because transit spaces should contain no vegetation.",
+              "text": "The monitoring station has made communication planning unnecessary.",
               "is_correct": false,
-              "feedback": "This dismisses the strip’s habitat role without considering alternatives."
+              "feedback": "A station does not ensure that people receive, understand, or act on warnings."
             },
             {
-              "text": "Preserve the habitat and look for shade and circulation improvements that do not unnecessarily displace it.",
+              "text": "The remaining issue is likely warning reach, channels, or message design.",
               "is_correct": true,
-              "feedback": "Correct. This approach considers both the plaza’s human use and its ecological value."
+              "feedback": "The city should review how information is shared, including residents who do not receive digital alerts."
             },
             {
-              "text": "Block all transit access so the planted strip can expand without considering passengers.",
+              "text": "Residents who miss alerts are not exposed to the hazard.",
               "is_correct": false,
-              "feedback": "The plaza must continue to serve its transit function."
+              "feedback": "Missing an alert does not reduce exposure and may increase the risk of being unprepared."
             },
             {
-              "text": "Pave the strip and assume pollinators will use the paved surface instead.",
+              "text": "The station should be moved without investigating communication gaps.",
               "is_correct": false,
-              "feedback": "Paving would remove habitat rather than provide a substitute for it."
+              "feedback": "A location change may not solve a problem with how alerts reach residents."
             }
           ]
         }
@@ -582,79 +590,80 @@
     },
     {
       "scenario_number": 18,
-      "title": "A Fire-Smart Neighborhood Edge",
-      "summary": "Explore how land-use patterns, vegetation management, and evacuation planning can reduce wildfire exposure without treating all natural areas as hazards.",
+      "title": "How Can a Heat Center Protect People During Smoke?",
+      "summary": "Heat and wildfire smoke can occur at the same time, creating competing needs for people seeking relief. A Heat relief center may need to be considered alongside indoor air conditions, information, and the needs of residents with respiratory sensitivities. Players plan for overlapping hazards rather than assuming that a response to one danger is automatically safe for another.",
       "learning_objectives": [
-        "Recognize how development near flammable vegetation can increase wildfire exposure.",
-        "Explain why evacuation access and emergency planning are part of climate adaptation.",
-        "Balance wildfire risk reduction with the ecological value of natural landscapes."
+        "Explain why simultaneous climate hazards can create conflicting public health needs.",
+        "Identify information and facility conditions to assess before using a heat center during smoke.",
+        "Compare response options without assuming an unverified building capability."
       ],
       "facts": [
-        "Wildfire risk depends on factors such as weather, vegetation, terrain, and exposure of people and property.",
-        "Development near flammable vegetation can make evacuation and emergency response more challenging.",
-        "Careful vegetation management near buildings can reduce some fire hazards when guided by local expertise.",
-        "Natural areas can provide habitat and other environmental benefits, so risk planning should be targeted rather than indiscriminate."
+        "Heat and smoke can overlap, and measures that provide relief from one hazard may not adequately address another.",
+        "People with respiratory conditions may be especially concerned about smoky air, though individual needs vary.",
+        "A facility's ability to provide a suitable indoor environment depends on its actual design, operation, and conditions at the time.",
+        "Public guidance should make clear what is known, what actions are available, and where residents can seek updated information."
       ],
       "scenario": {
-        "context": "The town of Pine Ridge is considering homes at the edge of a wooded area. A single narrow road connects the site to the town, and the woods are important habitat for native species.",
-        "planning_challenge": "Address wildfire exposure and evacuation limitations while respecting the ecological value of the woodland.",
-        "player_task": "Recommend whether and how the town should plan for development at the edge, including access, emergency readiness, and targeted vegetation management.",
+        "context": "During a prolonged hot spell in Westhaven, smoke from a regional wildfire reaches the city. The Heat relief center is in a public building, but planners have not assessed how its indoor air conditions would be managed during smoky weather. Residents with respiratory sensitivities and people without home cooling are both seeking guidance.",
+        "planning_challenge": "The city must respond to heat exposure without assuming that the center is automatically suitable when outdoor air quality is poor.",
+        "player_task": "Identify what facility information should be checked, how residents should receive updated guidance, and how the city can consider the distinct needs of people facing heat and smoke exposure.",
         "constraints": [
-          "The proposed site has only one narrow access road.",
-          "The woodland supports native habitat, and broad clearing could cause environmental harm."
+          "Heat and smoke are occurring at the same time.",
+          "The city has not confirmed the building's indoor air capabilities.",
+          "Residents have different health needs and may lack access to home cooling."
         ],
-        "reflection_question": "How can a town reduce wildfire exposure without assuming that clearing all nearby vegetation is the best solution?"
+        "reflection_question": "How should the city communicate if it cannot immediately confirm whether the center provides suitable conditions during smoky weather?"
       },
       "questions": [
         {
-          "prompt": "Why is the single narrow access road a key concern in planning homes near the woodland?",
-          "explanation": "A constrained road can complicate evacuation and emergency response during a wildfire, so access capacity and emergency planning matter.",
+          "prompt": "What is the most responsible first step before directing residents to a heat center during smoky conditions?",
+          "explanation": "The city should verify the facility's actual conditions and capabilities rather than assume it can address both hazards. Guidance can then reflect what is known and what remains uncertain.",
           "options": [
             {
-              "text": "It could limit evacuation and emergency response if a wildfire threatens the area.",
+              "text": "Assume that any indoor public building protects everyone from smoke.",
+              "is_correct": false,
+              "feedback": "Indoor conditions vary, and the building's performance should not be assumed."
+            },
+            {
+              "text": "Check the facility's relevant indoor air conditions and capabilities before making claims.",
               "is_correct": true,
-              "feedback": "Correct. Safe access and evacuation are important considerations for development in exposed locations."
+              "feedback": "Verification supports guidance that is accurate for the particular building and situation."
             },
             {
-              "text": "It guarantees that wildfire cannot reach the homes.",
+              "text": "Close all heat relief services whenever smoke is reported.",
               "is_correct": false,
-              "feedback": "A narrow road does not prevent a wildfire from reaching the site."
+              "feedback": "A blanket response may leave people exposed to heat without considering facility conditions or alternatives."
             },
             {
-              "text": "It means that residents will never need an emergency plan.",
+              "text": "Tell residents that heat is the only hazard that matters.",
               "is_correct": false,
-              "feedback": "Limited access makes emergency planning more important, not less."
-            },
-            {
-              "text": "It proves that every tree in the woodland should be removed.",
-              "is_correct": false,
-              "feedback": "A road constraint does not justify removing all woodland; planning should consider targeted risk reduction and habitat."
+              "feedback": "Ignoring smoke overlooks a simultaneous risk, especially for people with respiratory sensitivities."
             }
           ]
         },
         {
-          "prompt": "Which approach best balances wildfire adaptation and woodland protection?",
-          "explanation": "Targeted measures near development and careful site planning can address exposure while avoiding unnecessary destruction of habitat.",
+          "prompt": "Why should public guidance address both heat and smoke during this event?",
+          "explanation": "Residents may face different risks and needs, and advice focused on only one hazard can be incomplete. Clear guidance should explain available options and acknowledge relevant uncertainty.",
           "options": [
             {
-              "text": "Clear the entire woodland so no natural habitat remains near the town.",
-              "is_correct": false,
-              "feedback": "Broad clearing can cause ecological harm and is not automatically the best risk-reduction strategy."
-            },
-            {
-              "text": "Approve the homes without considering vegetation, access, or emergency response.",
-              "is_correct": false,
-              "feedback": "This ignores important sources of exposure and evacuation difficulty."
-            },
-            {
-              "text": "Assess the site and access, plan emergency readiness, and consider targeted vegetation management guided by local expertise.",
+              "text": "Because different residents may need to weigh distinct risks and available options.",
               "is_correct": true,
-              "feedback": "Correct. This addresses safety while recognizing that management should be informed and limited to appropriate areas."
+              "feedback": "Considering both hazards helps residents receive guidance that reflects the conditions they may actually face."
             },
             {
-              "text": "Assume native habitat makes wildfire impossible.",
+              "text": "Because mentioning two hazards guarantees that neither will cause harm.",
               "is_correct": false,
-              "feedback": "Habitat value does not eliminate wildfire risk."
+              "feedback": "Communication can support decisions but cannot guarantee that hazards will not cause harm."
+            },
+            {
+              "text": "Because smoke information can replace heat-related guidance entirely.",
+              "is_correct": false,
+              "feedback": "Replacing one hazard's guidance with another leaves heat exposure unaddressed."
+            },
+            {
+              "text": "Because the city should claim the center is suitable before checking it.",
+              "is_correct": false,
+              "feedback": "Unverified claims can mislead residents; suitability should be assessed and communicated honestly."
             }
           ]
         }
@@ -662,79 +671,80 @@
     },
     {
       "scenario_number": 19,
-      "title": "A Cooler, Cleaner Freight Corridor",
-      "summary": "Consider how a freight district can prepare for extreme heat while reducing pollution exposure for nearby residents and workers.",
+      "title": "Who Will Maintain Green Roofs Over Time?",
+      "summary": "Green roofs may contribute to climate adaptation, but their long-term value depends partly on clear responsibility for inspection and care. A city that focuses only on installation can overlook the people, schedules, and building access needed to maintain them. Players create an approach that balances environmental priorities with realistic stewardship.",
       "learning_objectives": [
-        "Explain how heat can create health and operational challenges in industrial areas.",
-        "Recognize the value of separating sensitive uses from sources of air pollution where feasible.",
-        "Plan environmental improvements that account for freight access and long-term community health."
+        "Explain why long-term maintenance is part of green roof planning.",
+        "Identify responsibilities that should be clarified before a project begins.",
+        "Evaluate how maintenance capacity can affect project sequencing and continuity."
       ],
       "facts": [
-        "Extreme heat can make outdoor work and waiting areas more hazardous without appropriate protections.",
-        "Freight activity can create air pollution that affects nearby residents and workers.",
-        "Land-use buffers and careful placement of sensitive uses can help reduce exposure, though they do not eliminate pollution.",
-        "Trees and other green infrastructure need suitable locations and maintenance, and should not obstruct safe freight operations."
+        "Green roofs can require inspection and care appropriate to their design and the building's conditions.",
+        "Responsibility should be clear among owners, operators, maintenance staff, and public agencies where relevant.",
+        "A maintenance plan should consider access, staff capacity, and how problems will be reported and addressed.",
+        "Planning for upkeep from the outset can help prevent a promising adaptation project from being neglected."
       ],
       "scenario": {
-        "context": "A freight corridor lies beside a residential neighborhood and an outdoor worker waiting area. Residents report discomfort during hot weather and concern about vehicle pollution.",
-        "planning_challenge": "Improve heat protection and reduce exposure to freight-related pollution while keeping goods movement reliable.",
-        "player_task": "Plan a set of land-use and public-space improvements for the corridor, considering shade, sensitive uses, freight circulation, and monitoring.",
+        "context": "The city of Northgate is considering green roofs on several public buildings. One department is enthusiastic about the environmental goals, but building managers have not agreed on who will inspect and maintain the roofs after installation. Staff already have competing responsibilities at these facilities.",
+        "planning_challenge": "The city must decide how to proceed without creating projects that lack a responsible long-term owner.",
+        "player_task": "Recommend how the city should clarify maintenance responsibilities, access, staff capacity, and reporting before selecting an initial group of roofs. Explain whether a phased approach could help align projects with available stewardship.",
         "constraints": [
-          "Freight access must remain functional for local businesses.",
-          "Residents and workers need protection, but landscaping alone cannot eliminate air pollution."
+          "Existing staff already have substantial maintenance duties.",
+          "Different departments manage the candidate buildings.",
+          "The city wants to pursue adaptation while avoiding commitments it cannot sustain."
         ],
-        "reflection_question": "Which measures address heat exposure, and which address pollution exposure, in this corridor?"
+        "reflection_question": "How might clear maintenance responsibilities affect which buildings the city selects first?"
       },
       "questions": [
         {
-          "prompt": "Why is it important not to present tree planting as the only response to freight-related air pollution?",
-          "explanation": "Trees may contribute to a greener environment, but they do not eliminate emissions; planning should also address exposure through land-use choices and other appropriate measures.",
+          "prompt": "Which step best reduces the risk that a green roof will be neglected after installation?",
+          "explanation": "Maintenance should be assigned and planned before a project begins. Clear responsibility and feasible procedures make it more likely that needed care is not left to assumption.",
           "options": [
             {
-              "text": "Because trees cannot reduce any direct sun exposure.",
+              "text": "Assume whichever staff member notices a problem will take responsibility.",
               "is_correct": false,
-              "feedback": "Trees can provide shade, which may reduce direct sun exposure."
+              "feedback": "Informal expectations can leave responsibilities unclear, especially across departments."
             },
             {
-              "text": "Because trees do not eliminate vehicle emissions, so additional exposure-reduction measures may be needed.",
+              "text": "Define who inspects and maintains the roof, and how problems are reported.",
               "is_correct": true,
-              "feedback": "Correct. Planting may have benefits, but it is not a substitute for addressing pollution sources and exposure."
+              "feedback": "Named responsibilities and reporting procedures make ongoing care part of the project plan."
             },
             {
-              "text": "Because air pollution is unrelated to freight activity.",
+              "text": "Choose the roof with the greatest area and decide about care later.",
               "is_correct": false,
-              "feedback": "Freight activity can contribute to pollution exposure."
+              "feedback": "Selecting a site before considering maintenance can create a project the city is not prepared to sustain."
             },
             {
-              "text": "Because planting trees requires closing every freight route.",
+              "text": "Assume that installation permanently removes the need for roof care.",
               "is_correct": false,
-              "feedback": "Trees can sometimes be planned alongside freight uses, provided safe operations are considered."
+              "feedback": "Green roofs can need continued attention; installation alone is not a maintenance strategy."
             }
           ]
         },
         {
-          "prompt": "The city is deciding where to locate a new childcare center near the corridor. What consideration is most relevant?",
-          "explanation": "Childcare is a sensitive use, so planners should carefully assess exposure to pollution and heat and consider safer locations or protective measures.",
+          "prompt": "Several buildings are suitable, but staffing is limited. What is a reasonable way to sequence the work?",
+          "explanation": "A phased approach can align the number of projects with available care and coordination capacity. It allows the city to build experience while keeping long-term responsibilities in view.",
           "options": [
             {
-              "text": "Choose the site closest to the busiest freight activity because children are unaffected by pollution.",
-              "is_correct": false,
-              "feedback": "Children can be affected by pollution, so exposure should be taken seriously."
-            },
-            {
-              "text": "Assess heat and pollution exposure and consider locating the center away from the most affected areas where feasible.",
+              "text": "Start with sites that have clear stewardship and match the city's capacity, then reassess expansion.",
               "is_correct": true,
-              "feedback": "Correct. The siting decision should take the health needs of children and local exposure conditions into account."
+              "feedback": "This connects project selection to the ability to care for roofs over time and leaves room to learn."
             },
             {
-              "text": "Ignore exposure because the building will be used during the day only.",
+              "text": "Begin all projects at once because maintenance capacity is unrelated to project size.",
               "is_correct": false,
-              "feedback": "Daytime use does not make heat or pollution exposure irrelevant."
+              "feedback": "More projects can increase coordination and care demands, so capacity is relevant."
             },
             {
-              "text": "Place the center where freight vehicles need to turn, so the area is used efficiently.",
+              "text": "Select only buildings with the most senior management.",
               "is_correct": false,
-              "feedback": "This could conflict with safe operations and does not address exposure to a sensitive use."
+              "feedback": "Seniority does not establish whether maintenance responsibilities and practical capacity are clear."
+            },
+            {
+              "text": "Delay every project until the city can guarantee that no maintenance issue will occur.",
+              "is_correct": false,
+              "feedback": "No plan can guarantee that problems will never occur; the city can instead prepare for inspection and response."
             }
           ]
         }
@@ -742,84 +752,84 @@
     },
     {
       "scenario_number": 20,
-      "title": "Saving the Urban Creek",
-      "summary": "Learn how environmental protection and climate adaptation can work together when a creek faces both hotter conditions and intense rainfall.",
+      "title": "When Should the City Revisit Its Climate Plan?",
+      "summary": "Climate risks, populations, and infrastructure can change, so adaptation planning should not be treated as a one-time decision. Reviewing evidence over time can help a city adjust its priorities, while maintaining actions that remain useful. Players design a review process that supports learning without waiting for a major disaster to reveal a weakness.",
       "learning_objectives": [
-        "Explain how riparian vegetation can support stream habitat and shade the water’s edge.",
-        "Recognize that restoring a creek corridor requires attention to flood risk and nearby access.",
-        "Balance habitat protection with community needs and long-term maintenance."
+        "Explain why climate adaptation priorities may need revision over time.",
+        "Identify information that can help a city review climate measures.",
+        "Design a review approach that connects changing conditions with practical planning decisions."
       ],
       "facts": [
-        "Riparian zones are areas alongside rivers and streams that can support vegetation and wildlife.",
-        "Vegetation beside streams can provide shade and habitat, depending on local conditions.",
-        "Flooding can affect paths and facilities placed close to a creek, so setbacks and access planning matter.",
-        "Restoration work should consider upstream and downstream conditions, not just one stream segment."
+        "Hazard exposure can change as weather patterns, land use, infrastructure, and population change.",
+        "Reviewing local observations and updated information can reveal whether assumptions in an adaptation plan still hold.",
+        "Evaluation should consider who is served, what gaps remain, and whether responsibilities and operations are still workable.",
+        "Revising a plan does not necessarily mean abandoning earlier actions; it can mean adjusting them or filling new gaps."
       ],
       "scenario": {
-        "context": "A neighborhood creek has lost much of its native vegetation. Residents use a path beside it, while intense storms sometimes flood low sections and summer heat stresses local wildlife.",
-        "planning_challenge": "Restore ecological function and improve climate resilience without leaving residents without a safe way to reach the creek.",
-        "player_task": "Design a creek-corridor plan that considers native planting, flood exposure, path access, and coordination with upstream land uses.",
+        "context": "After several years of hotter summers, Lakewood has a Heat relief center, an Early warning station, and green roofs on selected public buildings. New housing has appeared in an area previously identified as low priority, and staff have received reports that some residents do not know about local heat services.",
+        "planning_challenge": "The city needs to review its climate adaptation priorities as population patterns and public awareness change, without assuming that earlier investments are either automatically sufficient or useless.",
+        "player_task": "Propose a periodic review using information about changing exposure, access to services, communication reach, and project maintenance. Recommend how the city should decide whether to continue, adjust, or supplement its current approach.",
         "constraints": [
-          "Some sections of the path are low and flood-prone.",
-          "The creek corridor is connected to upstream drainage and downstream habitat."
+          "The city has limited staff time for evaluation.",
+          "New development may have changed which residents face heat exposure.",
+          "Reports of low awareness may reflect gaps that are not visible in city facility records."
         ],
-        "reflection_question": "How could the city protect creek habitat while helping residents understand and navigate changing flood conditions?"
+        "reflection_question": "What kinds of evidence would convince you that a previously low-priority neighborhood now needs more attention?"
       },
       "questions": [
         {
-          "prompt": "Why should the creek plan consider upstream land uses as well as planting beside the local path?",
-          "explanation": "Runoff and other effects can travel along the creek, so actions elsewhere in the watershed may influence local flooding, water quality, and habitat.",
+          "prompt": "Why should Lakewood revisit its adaptation priorities after new housing appears?",
+          "explanation": "New development can change where people live and who may be exposed. Reviewing current conditions helps the city assess whether its earlier priorities still match present needs.",
           "options": [
             {
-              "text": "Because conditions upstream can influence water and habitat along the local creek segment.",
+              "text": "Because population and exposure patterns may have changed since the original plan.",
               "is_correct": true,
-              "feedback": "Correct. A creek is connected to its wider watershed, so local planning should consider those connections."
+              "feedback": "Reassessment connects current planning decisions to today's residents and conditions."
             },
             {
-              "text": "Because upstream land uses have no effect once water reaches the neighborhood.",
+              "text": "Because any new housing proves that the city's previous measures failed.",
               "is_correct": false,
-              "feedback": "Upstream conditions can influence water quantity and quality downstream."
+              "feedback": "New development does not by itself show that earlier measures failed; it signals a reason to review changing needs."
             },
             {
-              "text": "Because planting along the path makes watershed planning unnecessary.",
+              "text": "Because a climate plan should be replaced completely every year.",
               "is_correct": false,
-              "feedback": "Local planting can help, but it does not replace attention to the wider watershed."
+              "feedback": "Regular review can support adjustment, but it does not require a complete replacement on an arbitrary schedule."
             },
             {
-              "text": "Because the creek stops flowing whenever it reaches a neighborhood path.",
+              "text": "Because new residents will automatically know how to use existing services.",
               "is_correct": false,
-              "feedback": "A path does not stop the creek or disconnect it from upstream areas."
+              "feedback": "New residents may not know about services, so communication and access should be checked."
             }
           ]
         },
         {
-          "prompt": "Some low sections of the creek path flood during intense storms. What is the most responsible planning response?",
-          "explanation": "A useful plan can preserve access where safe while recognizing flood exposure, communicating risk, and considering alternative routes or placement for vulnerable facilities.",
+          "prompt": "Which review method would best reveal whether residents know how to use existing heat services?",
+          "explanation": "Facility records can show that a service exists but not whether residents know about it or can access it. Direct community input and assessment of communication reach can reveal those gaps.",
           "options": [
             {
-              "text": "Assume the path is safe in every storm because it is used for recreation.",
+              "text": "Count the city's buildings without asking how residents receive information.",
               "is_correct": false,
-              "feedback": "Regular use does not remove flood risk during intense storms."
+              "feedback": "A building count does not show public awareness or whether messages reach residents."
             },
             {
-              "text": "Assess flood exposure and consider safer access options, clear information, or alternative path alignments for vulnerable sections.",
+              "text": "Ask residents and community organizations about awareness and access, alongside service records.",
               "is_correct": true,
-              "feedback": "Correct. This approach acknowledges changing conditions while maintaining attention to public access."
+              "feedback": "Combining community feedback with records gives a fuller view of whether services are known and usable."
             },
             {
-              "text": "Build new essential facilities in the lowest flood-prone sections to make them easier to reach.",
+              "text": "Assume that a service is known if it has been open for several years.",
               "is_correct": false,
-              "feedback": "Placing essential facilities in exposed low areas can increase risk."
+              "feedback": "A service's age does not establish awareness, especially for new residents or people missed by communication."
             },
             {
-              "text": "Remove all creek vegetation so water cannot reach the path.",
+              "text": "Review only the green roofs because they are visible from above.",
               "is_correct": false,
-              "feedback": "Removing vegetation can harm habitat and does not guarantee that flooding will not reach the path."
+              "feedback": "That would not assess awareness or access to heat services and would leave important parts of the plan unevaluated."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "climate_adaptation"
+  ]
 }

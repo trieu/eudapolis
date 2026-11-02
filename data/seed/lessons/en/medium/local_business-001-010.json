@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "local_business",
   "language_code": "en",
   "difficulty": "medium",
   "scenario_numbers": [
@@ -16,83 +17,86 @@
     10
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_0a3e7016fcfd8fcd006ae5bf89527c87d2a00cdeaf358b4bea",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_090a969d0187c3b2006ae8639ecb1087d2b0e1310c5a90cddd",
   "lessons": [
     {
       "scenario_number": 1,
-      "title": "A Market Within Reach",
-      "summary": "Explore how walking access and local demand shape the usefulness of a neighborhood market.",
+      "title": "Where Should the Market Serve the City?",
+      "summary": "A market is more useful when it is reachable by the people who rely on it, but the most accessible location may also be in demand for other uses. Planners should compare the needs of nearby residents with travel options and competing land uses before choosing a site.",
       "learning_objectives": [
-        "Explain why nearby customers matter to a local market.",
-        "Compare market access with the needs of surrounding residents."
+        "Identify groups of residents who may depend on a market.",
+        "Compare potential market locations by accessibility and nearby demand.",
+        "Evaluate how a market location may compete with other uses for land."
       ],
       "facts": [
-        "Local businesses rely partly on people who can reach them conveniently.",
-        "A market is more useful when its goods and services match nearby demand.",
-        "A location that is convenient for some residents may be difficult for others to reach."
+        "A market's potential customer base depends partly on how easily people can reach it.",
+        "Walking routes, public transport, and connections to surrounding neighborhoods can affect who benefits from a commercial location.",
+        "A highly accessible site may also be attractive for other businesses or uses, creating land-use trade-offs.",
+        "The best location depends on local demand and travel patterns; there is no universally ideal market site."
       ],
       "scenario": {
-        "context": "A growing neighborhood has many households but no nearby place to buy everyday groceries. Residents without cars say the existing shops are difficult to reach.",
-        "planning_challenge": "Choose a suitable location for a small neighborhood market without assuming that a shop will succeed regardless of its customers.",
-        "player_task": "Plan a market location and consider which nearby residents it should serve.",
+        "context": "A growing city has a central district with good bus connections and several surrounding residential neighborhoods. Residents in the eastern neighborhood have few nearby places to buy everyday goods. The city is considering a Market, while the central district has interest from other businesses.",
+        "planning_challenge": "The city must choose a location that serves residents without overlooking the competition for centrally located land.",
+        "player_task": "Compare a central transit-connected site with a site nearer the eastern neighborhood. Recommend which location better addresses the city's needs, explaining who can reach it and what land-use trade-offs matter.",
         "constraints": [
-          "The available site is near homes but has limited space.",
-          "The larger shopping street is farther away for residents traveling on foot."
+          "Only one of the two proposed sites is available for the Market.",
+          "The eastern neighborhood has fewer convenient travel connections than the central district.",
+          "The central site is attractive to several possible commercial uses."
         ],
-        "reflection_question": "Which residents might still have difficulty reaching the market, and how could the plan address that?"
+        "reflection_question": "How might your recommendation change if the eastern neighborhood's population grew or its transport connections improved?"
       },
       "questions": [
         {
-          "prompt": "Why is a location near homes a promising starting point for this neighborhood market?",
-          "explanation": "Nearby residents are potential customers, and a convenient location can make routine shopping easier. Success still depends on whether the market meets local needs.",
+          "prompt": "Which consideration best helps determine whether a proposed Market location serves the people who need it?",
+          "explanation": "Accessibility and the location of potential customers help planners judge who can use a market. A central address alone does not show whether underserved neighborhoods can reach it.",
           "options": [
             {
-              "text": "It may make everyday shopping more accessible to nearby customers.",
+              "text": "Whether residents from nearby and underserved neighborhoods can reach the site",
               "is_correct": true,
-              "feedback": "Correct. Convenient access can help connect the market with local demand."
+              "feedback": "Correct. Considering both customer locations and travel access helps reveal who may benefit."
             },
             {
-              "text": "It guarantees the market will be profitable.",
+              "text": "Whether the site is the farthest possible distance from other businesses",
               "is_correct": false,
-              "feedback": "A convenient site does not guarantee enough demand or business success."
+              "feedback": "Distance from other businesses alone does not show whether residents can access the market or whether demand exists."
             },
             {
-              "text": "It means the market no longer needs to consider what residents want.",
+              "text": "Whether the site is in the newest part of the city",
               "is_correct": false,
-              "feedback": "Businesses still need to offer goods and services that suit their customers."
+              "feedback": "A new district may or may not have enough demand or suitable connections; age of development is not decisive."
             },
             {
-              "text": "It prevents land costs from changing.",
+              "text": "Whether the site is the only place where commercial activity can occur",
               "is_correct": false,
-              "feedback": "The presence of commercial activity does not prevent land costs from changing."
+              "feedback": "The scenario does not establish that commercial activity is restricted to one site, and this does not assess access."
             }
           ]
         },
         {
-          "prompt": "The market attracts many customers, but residents say its products do not meet their everyday needs. What is the most useful next step?",
-          "explanation": "Local demand is not just the number of visitors; it also concerns what people need and are willing to use. Gathering input can help the business adapt.",
+          "prompt": "Why might the central site involve a trade-off even if it is easy to reach?",
+          "explanation": "Accessibility can make a site valuable to many users and businesses. The city must weigh the Market's potential role against competing demands for the same land.",
           "options": [
             {
-              "text": "Assume that high visitor numbers prove the current selection is suitable.",
+              "text": "Central locations cannot serve residents from more than one neighborhood",
               "is_correct": false,
-              "feedback": "Visitors alone do not show that the market is meeting residents' needs."
+              "feedback": "A central location can serve multiple neighborhoods; the issue is whether people can reach it and what else needs the land."
             },
             {
-              "text": "Ask residents what they need and consider adapting the market's offer.",
+              "text": "A well-connected site may also be sought for other commercial uses",
               "is_correct": true,
-              "feedback": "Correct. Matching the offer to local demand is central to a useful local business."
+              "feedback": "Correct. Accessibility can increase competition for land, so the city must consider alternative uses."
             },
             {
-              "text": "Move the market farther from the homes it was intended to serve.",
+              "text": "Markets only serve people who live next door",
               "is_correct": false,
-              "feedback": "Moving it farther away could make access less convenient without addressing the product mismatch."
+              "feedback": "People may travel from elsewhere, depending on the market and available transport."
             },
             {
-              "text": "Treat the market as successful because it has opened.",
+              "text": "The market's location determines demand regardless of local circumstances",
               "is_correct": false,
-              "feedback": "Opening a business does not show whether it is useful or sustainable."
+              "feedback": "Demand depends on local circumstances and access; location does not guarantee customers."
             }
           ]
         }
@@ -100,77 +104,80 @@
     },
     {
       "scenario_number": 2,
-      "title": "A Market for the Morning Rush",
-      "summary": "Consider how business hours, travel patterns, and customer needs interact.",
+      "title": "How Can Shops Serve More Neighbors?",
+      "summary": "Neighborhood shops can make everyday purchases more convenient when they are close to residents, but their success depends on local demand and access. Planning for a growing neighborhood means considering where people live and whether the proposed businesses can reach enough customers.",
       "learning_objectives": [
-        "Identify how daily routines influence demand for local businesses.",
-        "Use customer feedback to guide business planning."
+        "Explain how proximity can affect access to neighborhood businesses.",
+        "Analyze local demand when considering a Neighborhood shop.",
+        "Compare business access needs across different parts of a neighborhood."
       ],
       "facts": [
-        "Demand can vary by time of day.",
-        "A business that is accessible during customers' routine trips may be easier to use.",
-        "Observing and asking customers can help planners understand local needs."
+        "Nearby businesses can reduce the distance residents need to travel for some everyday purchases.",
+        "A shop's potential customer base depends on the number and needs of people it can reasonably serve.",
+        "Physical barriers, such as a busy road, can make two nearby areas less accessible to one another.",
+        "Adding commercial space does not guarantee that businesses will be viable if demand is limited."
       ],
       "scenario": {
-        "context": "A small transit stop serves commuters from several nearby blocks. Residents request a food stall, while an existing shop nearby is busiest in the evening.",
-        "planning_challenge": "Help shape a new local business that fits commuter routines without assuming that all customers have the same schedule.",
-        "player_task": "Choose what information to gather and how to assess whether a morning-oriented stall could serve the area.",
+        "context": "A residential district is expanding along both sides of a busy arterial road. Most existing Neighborhood shops are on the western side, while new homes are being added to the east. Residents report that crossing the road is difficult, and business owners are uncertain about the area's future demand.",
+        "planning_challenge": "The city must decide how to address access to everyday shops on both sides of the road without assuming that every proposed location can support a business.",
+        "player_task": "Assess where a Neighborhood shop could best serve the growing district. Consider the road barrier, the distribution of homes, and the need to match business space to local demand.",
         "constraints": [
-          "The proposed stall has limited operating space.",
-          "Some nearby residents travel at different times from commuters."
+          "The arterial road creates a difficult crossing between the two sides of the district.",
+          "The new eastern residential area is still growing, so its future customer base is uncertain.",
+          "The city has limited space suitable for additional commercial activity."
         ],
-        "reflection_question": "How could the business serve commuters without overlooking residents with different daily routines?"
+        "reflection_question": "What information would you gather before deciding whether the eastern side can support a Neighborhood shop?"
       },
       "questions": [
         {
-          "prompt": "What is the best way to assess whether a morning food stall fits local demand?",
-          "explanation": "Observing the site at relevant times and asking potential customers provides evidence about travel patterns and needs.",
+          "prompt": "Which approach best accounts for the road dividing the district?",
+          "explanation": "A barrier can make a nearby business difficult to reach. Planners should consider how residents actually move between homes and possible shop locations, not just straight-line distance.",
           "options": [
             {
-              "text": "Use the evening shop's busiest period as proof that the stall should also operate only in the evening.",
+              "text": "Assume the road has no effect because the homes are geographically close",
               "is_correct": false,
-              "feedback": "The existing shop's customers and schedule may differ from those of a commuter stall."
+              "feedback": "Geographic closeness does not ensure easy access when a road is difficult to cross."
             },
             {
-              "text": "Assume every person using the transit stop wants the same food.",
+              "text": "Place all new shops on the western side because businesses already exist there",
               "is_correct": false,
-              "feedback": "Transit users may have different preferences and needs."
+              "feedback": "Existing businesses do not prove that the western side is the best location for new residents on the east."
             },
             {
-              "text": "Observe morning activity and ask commuters and nearby residents about their needs.",
+              "text": "Compare actual routes and crossings from homes on both sides to potential shop sites",
               "is_correct": true,
-              "feedback": "Correct. This gathers evidence about the relevant customers and time period."
+              "feedback": "Correct. Real routes reveal whether the barrier limits access and which locations serve residents better."
             },
             {
-              "text": "Choose operating hours without considering when potential customers pass by.",
+              "text": "Choose a location based only on the number of new homes",
               "is_correct": false,
-              "feedback": "Customer routines are important when judging whether the location and schedule fit demand."
+              "feedback": "The number of homes matters, but access across the road and the wider customer base also matter."
             }
           ]
         },
         {
-          "prompt": "Why might a stall near the transit stop still struggle to attract customers?",
-          "explanation": "A convenient location is only one factor. The stall also needs to offer something customers want and operate in a way that fits their routines.",
+          "prompt": "Why should the city be cautious about adding commercial space immediately in the eastern area?",
+          "explanation": "The eastern customer base is still developing. Considering likely demand helps avoid treating additional commercial space as a guarantee of a viable business.",
           "options": [
             {
-              "text": "Because proximity to transit guarantees that nobody will walk there.",
+              "text": "New residential areas cannot support neighborhood businesses",
               "is_correct": false,
-              "feedback": "The scenario provides no reason to conclude that transit access prevents walking."
+              "feedback": "New areas may support businesses; the question is whether local demand is sufficient and when it may develop."
             },
             {
-              "text": "Because local businesses do not depend on customer needs.",
+              "text": "Commercial space is useful only when it is beside an arterial road",
               "is_correct": false,
-              "feedback": "Businesses depend in part on whether their offer matches customer demand."
+              "feedback": "A road location is not automatically best; access, customers, and local conditions all matter."
             },
             {
-              "text": "Because a stall near commuters cannot serve any other customers.",
+              "text": "A shop will always attract enough customers if it is near new homes",
               "is_correct": false,
-              "feedback": "The location may serve multiple groups, depending on its offer and schedule."
+              "feedback": "Nearby homes can contribute to demand, but they do not guarantee that a business will be viable."
             },
             {
-              "text": "Because its offer or hours may not match the needs and routines of potential customers.",
+              "text": "The city's estimate of future customers is uncertain and should be assessed",
               "is_correct": true,
-              "feedback": "Correct. Accessibility helps, but the business also needs to fit customers' needs."
+              "feedback": "Correct. The city should consider the pace of residential growth and likely customer demand before making a decision."
             }
           ]
         }
@@ -178,77 +185,80 @@
     },
     {
       "scenario_number": 3,
-      "title": "Keeping a Corner for Shops",
-      "summary": "Examine how commercial growth can support local services while affecting land costs.",
+      "title": "Should Offices Be Near Homes?",
+      "summary": "Offices can support local employment and bring workers into an area, while also creating demand for services such as restaurants and shops. Locating workplaces near homes may shorten some trips, but the result depends on how well the area is connected and whether jobs match local circumstances.",
       "learning_objectives": [
-        "Describe a possible land-cost trade-off associated with commercial growth.",
-        "Distinguish business activity from guaranteed community benefit."
+        "Explain how office locations can influence travel patterns.",
+        "Compare potential benefits and pressures of locating offices near housing.",
+        "Evaluate how nearby businesses may relate to workplace demand."
       ],
       "facts": [
-        "Commercial activity may make a location more attractive for investment.",
-        "Growing demand for land can contribute to higher land costs.",
-        "The benefits of business growth depend on who can access and afford the resulting services and spaces."
+        "Where jobs are located in relation to homes can influence how far people travel to work.",
+        "Workers may create demand for nearby services, but the scale and type of demand depend on the workforce and local context.",
+        "A mix of workplaces and homes can support activity at different times, although it does not eliminate the need for convenient transport.",
+        "Office development can compete with other uses for land, so planners must consider neighborhood priorities."
       ],
       "scenario": {
-        "context": "A residential district is becoming more popular. Several small shops are interested in opening near its central square, where residents already gather.",
-        "planning_challenge": "Encourage useful local commerce while paying attention to the possibility that rising demand for sites could increase land costs.",
-        "player_task": "Plan for a mix of shops that serves residents and consider how the city can monitor pressure on nearby land.",
+        "context": "A city district has empty land between a residential area and a bus corridor. A company is interested in an Office there. Residents welcome nearby jobs but worry about added traffic during busy periods. Local restaurants and shops hope new workers could bring customers.",
+        "planning_challenge": "The city must decide whether the site is suitable for an Office while considering access, travel demand, and nearby uses.",
+        "player_task": "Evaluate the proposed Office location. Explain how its relationship to homes and the bus corridor may affect commuting and whether nearby businesses are likely to have a relevant customer base.",
         "constraints": [
-          "The square has only a few suitable commercial sites.",
-          "Residents want local services but are concerned about the cost of staying in the district."
+          "The bus corridor has limited service outside its busiest periods.",
+          "Residents are concerned about traffic during peak travel times.",
+          "The site is also being considered for other neighborhood uses."
         ],
-        "reflection_question": "What signs would help the city notice whether commercial success is making it harder for existing residents or businesses to remain?"
+        "reflection_question": "What additional information would help you judge whether the Office would support local businesses without worsening travel problems?"
       },
       "questions": [
         {
-          "prompt": "What is a plausible trade-off when several businesses compete for a small number of attractive sites?",
-          "explanation": "Commercial growth can improve access to services, but greater competition for limited land may contribute to higher land costs.",
+          "prompt": "Which conclusion about locating an Office near homes is most defensible?",
+          "explanation": "Proximity between homes and jobs may reduce some commute distances, but actual travel depends on where workers live and how they can reach the site.",
           "options": [
             {
-              "text": "More commercial interest can support services while also adding pressure to land costs.",
+              "text": "It may shorten some trips, depending on workers' homes and travel options",
               "is_correct": true,
-              "feedback": "Correct. This captures both the potential benefit and the trade-off."
+              "feedback": "Correct. Nearness can help, but it does not guarantee that all workers will live nearby or travel without difficulty."
             },
             {
-              "text": "More commercial interest guarantees that housing costs will fall.",
+              "text": "It ensures that every employee will walk to work",
               "is_correct": false,
-              "feedback": "Commercial interest does not guarantee lower housing or land costs."
+              "feedback": "An Office near housing does not establish where employees live or how they travel."
             },
             {
-              "text": "New shops make the amount of available land unlimited.",
+              "text": "It removes the need to consider the bus corridor",
               "is_correct": false,
-              "feedback": "Opening businesses does not create additional land."
+              "feedback": "Transport access remains relevant even when workplaces are near homes."
             },
             {
-              "text": "Land costs cannot change when local businesses open.",
+              "text": "It guarantees that nearby restaurants will be successful",
               "is_correct": false,
-              "feedback": "Commercial growth may contribute to greater demand for land."
+              "feedback": "Workers may contribute to demand, but business success depends on local circumstances and customer needs."
             }
           ]
         },
         {
-          "prompt": "Which approach best helps the city understand whether the district's commercial growth is creating unwanted pressure?",
-          "explanation": "Monitoring changes in land costs and listening to residents and small businesses can reveal whether growth is creating difficulties for people who already rely on the district.",
+          "prompt": "What is the most useful next step for assessing the Office proposal's effect on nearby restaurants?",
+          "explanation": "The potential customer base depends on the number and routines of workers, as well as the restaurants' accessibility and offerings. A simple assumption that workers guarantee business success is not enough.",
           "options": [
             {
-              "text": "Count new shop signs and assume this alone shows how existing residents are affected.",
+              "text": "Assume every worker will eat at a nearby restaurant each day",
               "is_correct": false,
-              "feedback": "The number of shops does not reveal whether residents or businesses can still afford to stay."
+              "feedback": "Workers have varied routines and choices, so this assumption overstates predictable demand."
             },
             {
-              "text": "Assume that any rise in land interest is beneficial to everyone.",
-              "is_correct": false,
-              "feedback": "Different groups may experience the effects of land-cost changes differently."
-            },
-            {
-              "text": "Track land-cost changes and hear from residents and existing businesses.",
+              "text": "Assess likely worker numbers, schedules, access, and the restaurants' customer needs",
               "is_correct": true,
-              "feedback": "Correct. These sources can help the city understand both market changes and lived effects."
+              "feedback": "Correct. These factors provide a more grounded way to consider whether office activity could support nearby restaurants."
             },
             {
-              "text": "Stop asking questions once the first new business opens.",
+              "text": "Measure only how close the restaurants are to the Office site",
               "is_correct": false,
-              "feedback": "Ongoing attention is useful because the effects of growth can change over time."
+              "feedback": "Distance matters, but customer routines and the wider local market matter too."
+            },
+            {
+              "text": "Treat new restaurants as evidence that the Office will reduce traffic",
+              "is_correct": false,
+              "feedback": "Nearby restaurants do not establish how workers travel or whether traffic will decrease."
             }
           ]
         }
@@ -256,77 +266,80 @@
     },
     {
       "scenario_number": 4,
-      "title": "A Market That Welcomes Everyone",
-      "summary": "Plan a public market with attention to who can reach it and take part.",
+      "title": "How Can Restaurants Balance Evening Demand?",
+      "summary": "Restaurants may add activity to a district and benefit from nearby residents or visitors, but busy periods can place pressure on streets and neighboring uses. Planning should consider when customers arrive, how they travel, and whether the district can accommodate changing activity.",
       "learning_objectives": [
-        "Recognize that access includes more than the market's location.",
-        "Consider how layout and customer needs affect market participation."
+        "Identify how business activity can vary by time of day.",
+        "Evaluate potential conflicts between restaurant activity and nearby uses.",
+        "Compare access and demand when considering restaurant locations."
       ],
       "facts": [
-        "A market may be geographically close yet difficult for some people to use.",
-        "Access can depend on routes, entrances, operating times, and the needs of visitors.",
-        "Consulting potential users can reveal barriers that a plan may otherwise overlook."
+        "Business demand can vary across the day and week, so a district's activity is not always evenly distributed.",
+        "Restaurants may draw customers from beyond the immediate neighborhood, depending on their location and appeal.",
+        "Customer travel and deliveries can affect nearby streets, particularly when several activities are concentrated in one area.",
+        "A restaurant's potential benefits and pressures depend on local demand, accessibility, and its surrounding context."
       ],
       "scenario": {
-        "context": "A town plans a weekly market in a renovated hall. The hall is near the town center, but its entrance faces a busy road and several regular bus routes stop a short distance away.",
-        "planning_challenge": "Make the market practical for a range of visitors, including people who walk, use transit, or have mobility needs.",
-        "player_task": "Review how people will approach and use the hall, then identify access improvements to discuss with the market organizers.",
+        "context": "A riverfront district has quiet streets during the day but attracts visitors in the evening. A group of local owners proposes a Restaurant near homes and a popular walking route. The city wants more local business activity, while residents are concerned about evening noise and crowded streets.",
+        "planning_challenge": "The city must assess whether the proposed location can support evening business activity while remaining compatible with nearby homes and public routes.",
+        "player_task": "Review the location and likely patterns of customer visits. Recommend what considerations should guide the decision, including access, the timing of activity, and the needs of nearby residents.",
         "constraints": [
-          "The hall's existing entrance cannot be relocated.",
-          "The market must share the surrounding streets with regular traffic."
+          "The closest homes are beside the proposed site.",
+          "The walking route is already busy during some evening periods.",
+          "The district has fewer customers during the day than in the evening."
         ],
-        "reflection_question": "Whose experience should the organizers observe before deciding that the market is accessible?"
+        "reflection_question": "How could the city weigh the benefits of evening activity against the concerns of residents who live nearby?"
       },
       "questions": [
         {
-          "prompt": "Why is being near the town center not enough to establish that the market is accessible?",
-          "explanation": "Distance is only one part of access. The route, entrance, transit connection, and needs of different visitors also matter.",
+          "prompt": "Which factor is especially important when evaluating this Restaurant location?",
+          "explanation": "Because visitor activity is concentrated in the evening, the city should consider when customers arrive and how those trips may affect nearby homes and the walking route.",
           "options": [
             {
-              "text": "Because access depends only on how many vendors are inside.",
+              "text": "Whether the district is equally busy at every hour",
               "is_correct": false,
-              "feedback": "The number of vendors does not establish whether visitors can reach or use the market."
+              "feedback": "The scenario says activity changes by time, so assuming even demand overlooks an important feature."
             },
             {
-              "text": "Because visitors may face barriers on the route or at the entrance despite the central location.",
+              "text": "Whether the site is far from every public route",
+              "is_correct": false,
+              "feedback": "Distance from routes alone does not resolve the balance between access and neighborhood impacts."
+            },
+            {
+              "text": "How evening customer activity may interact with nearby homes and the busy walking route",
               "is_correct": true,
-              "feedback": "Correct. A central location can still be difficult for some people to use."
+              "feedback": "Correct. Timing and neighboring uses are central to evaluating the likely trade-offs."
             },
             {
-              "text": "Because markets can only be accessible outside town centers.",
+              "text": "Whether evening visitors can be counted as permanent residents",
               "is_correct": false,
-              "feedback": "The scenario does not support that claim; access depends on the details of the site and routes."
-            },
-            {
-              "text": "Because transit connections are never relevant to a market.",
-              "is_correct": false,
-              "feedback": "Transit can be an important part of how visitors reach a market."
+              "feedback": "Visitors and residents are different groups; counting visitors as residents would misrepresent demand."
             }
           ]
         },
         {
-          "prompt": "What is the most useful way to find out whether the market's approach and entrance work for different visitors?",
-          "explanation": "Including people with varied travel methods and mobility needs in a review can identify real barriers and possible improvements.",
+          "prompt": "Why would it be risky to assume that the Restaurant will benefit everyone in the district equally?",
+          "explanation": "Some residents may value added activity while others may experience noise or crowding. Benefits and pressures vary by location, access, and daily routine.",
           "options": [
             {
-              "text": "Ask only the market's organizers, who already know the building.",
+              "text": "All restaurants serve only people who live beside them",
               "is_correct": false,
-              "feedback": "Organizers' knowledge is useful, but it cannot substitute for the experience of visitors."
+              "feedback": "Customers may come from beyond the immediate area, depending on local conditions."
             },
             {
-              "text": "Assume that anyone who can see the hall can enter it.",
-              "is_correct": false,
-              "feedback": "Visibility does not show whether the route and entrance are usable."
-            },
-            {
-              "text": "Review the site with people who use different routes and have different access needs.",
+              "text": "Evening activity may be convenient for visitors but disruptive for some nearby residents",
               "is_correct": true,
-              "feedback": "Correct. Diverse users can help reveal barriers the design team may miss."
+              "feedback": "Correct. Different groups can experience the same business activity differently, making local context important."
             },
             {
-              "text": "Evaluate only how vendors move supplies into the hall.",
+              "text": "A district with visitors cannot also have local residents",
               "is_correct": false,
-              "feedback": "Vendor logistics matter, but the question also concerns access for visitors."
+              "feedback": "Visitors and residents can share the same district, with different needs and schedules."
+            },
+            {
+              "text": "Business activity has no relationship to nearby street use",
+              "is_correct": false,
+              "feedback": "Customer trips and deliveries can affect streets, especially when activity is concentrated."
             }
           ]
         }
@@ -334,77 +347,80 @@
     },
     {
       "scenario_number": 5,
-      "title": "The Weekend Market and the Quiet Street",
-      "summary": "Balance the appeal of a periodic market with its effects on nearby residents and businesses.",
+      "title": "Can a Hotel Support a Seasonal District?",
+      "summary": "A hotel may attract visitors and support demand for nearby businesses, but visitor activity can rise and fall with the season. Planners should consider the local economy throughout the year rather than judging a proposal only by its busiest period.",
       "learning_objectives": [
-        "Identify possible conflicts between market activity and nearby uses.",
-        "Compare ways to manage a market's operating impacts."
+        "Explain why visitor demand may change across seasons.",
+        "Analyze how a Hotel proposal may relate to nearby businesses.",
+        "Evaluate the risks of relying heavily on seasonal demand."
       ],
       "facts": [
-        "Markets can attract customers and activity to nearby businesses.",
-        "Concentrated activity can also affect traffic, noise, deliveries, and residents.",
-        "Operating schedules and site arrangements can help manage conflicts."
+        "Tourist activity can vary across seasons, affecting the consistency of demand for visitor-oriented businesses.",
+        "Hotels may bring potential customers to nearby businesses, but they do not guarantee that those businesses will be viable.",
+        "A local economy that depends on one customer group may be more exposed to changes affecting that group.",
+        "Assessing both busy and quiet periods can give planners a more complete view of a commercial proposal."
       ],
       "scenario": {
-        "context": "A neighborhood association proposes a weekend street market. Nearby shopkeepers welcome more visitors, while residents worry about blocked access and early-morning noise.",
-        "planning_challenge": "Help the organizers accommodate the market while considering both its commercial potential and its effects on the surrounding street.",
-        "player_task": "Develop a plan for market hours, access, and vendor setup that can be discussed with residents and businesses.",
+        "context": "A coastal town receives many visitors in summer and far fewer in winter. A developer proposes a Hotel near the waterfront, where a Restaurant and several Neighborhood shops operate. Residents want more economic activity but worry that the town is becoming too dependent on seasonal visitors.",
+        "planning_challenge": "The town must consider whether the Hotel fits its commercial needs across both peak and quiet seasons.",
+        "player_task": "Evaluate how the proposal could affect the area's visitor demand and local business mix. Identify ways to judge the proposal without assuming that summer demand will continue year-round.",
         "constraints": [
-          "The street must remain usable by emergency services.",
-          "Vendors need time to set up before opening."
+          "Visitor numbers vary substantially between summer and winter.",
+          "The waterfront has limited land available for commercial development.",
+          "The existing businesses serve both residents and visitors."
         ],
-        "reflection_question": "How could the organizers learn whether their arrangements are working for both vendors and neighbors?"
+        "reflection_question": "What changes in visitor patterns or local demand would make the Hotel proposal more or less suitable?"
       },
       "questions": [
         {
-          "prompt": "Which plan best addresses the main conflict in this scenario?",
-          "explanation": "A workable arrangement accounts for vendor setup while protecting essential access and limiting avoidable disruption to residents.",
+          "prompt": "Why should the town examine winter as well as summer when assessing the Hotel proposal?",
+          "explanation": "Seasonal variation affects how consistently visitor-oriented businesses may find customers. The peak season alone does not represent the full year.",
           "options": [
             {
-              "text": "Allow setup at any hour and close every nearby route for the whole day.",
+              "text": "Summer demand always predicts the number of customers in every season",
               "is_correct": false,
-              "feedback": "This ignores residents' concerns and the requirement to maintain emergency access."
+              "feedback": "The scenario explicitly describes substantial seasonal variation, so summer is not a reliable stand-in for the whole year."
             },
             {
-              "text": "Cancel the market because all commercial activity creates unavoidable conflict.",
+              "text": "The Hotel will necessarily replace all existing businesses in winter",
               "is_correct": false,
-              "feedback": "The scenario calls for managing trade-offs, not assuming they cannot be addressed."
+              "feedback": "The scenario does not establish that outcome; the key concern is changing demand, not a guaranteed replacement."
             },
             {
-              "text": "Set agreed setup and market hours, maintain emergency access, and coordinate with affected neighbors.",
+              "text": "Quiet-season conditions help reveal how dependent businesses may be on peak visitors",
               "is_correct": true,
-              "feedback": "Correct. This approach addresses access and disruption while allowing the market to operate."
+              "feedback": "Correct. Considering quieter periods helps assess whether the commercial area can remain supported when visitor numbers fall."
             },
             {
-              "text": "Set market hours without considering vendor setup or nearby residents.",
+              "text": "Winter demand is the only demand that matters to a coastal town",
               "is_correct": false,
-              "feedback": "Both setup needs and residents' concerns are part of the planning challenge."
+              "feedback": "Both peak and quiet periods matter when judging year-round conditions."
             }
           ]
         },
         {
-          "prompt": "Why might the street market benefit nearby shops but still require careful planning?",
-          "explanation": "Market visitors may bring customers to the area, but concentrated activity can also create noise, access, and delivery challenges.",
+          "prompt": "Which planning approach best reduces the risk of judging the proposal from an incomplete picture?",
+          "explanation": "Looking at residents, visitors, existing businesses, and seasonal variation gives a broader basis for assessing the commercial role of the Hotel.",
           "options": [
             {
-              "text": "Because market visitors can support nearby businesses while market activity may disrupt access or daily routines.",
+              "text": "Count only the visitors expected during the busiest weeks",
+              "is_correct": false,
+              "feedback": "Peak-period estimates omit the quieter season and may overstate year-round demand."
+            },
+            {
+              "text": "Assume that nearby shops will gain customers in every season",
+              "is_correct": false,
+              "feedback": "Nearby businesses may benefit, but the effect depends on customer numbers and seasonal patterns."
+            },
+            {
+              "text": "Ignore resident demand because the proposal is intended for visitors",
+              "is_correct": false,
+              "feedback": "Residents are part of the local customer base and economy, so excluding them would miss important context."
+            },
+            {
+              "text": "Compare likely visitor and resident demand across both busy and quiet periods",
               "is_correct": true,
-              "feedback": "Correct. Both the commercial opportunity and potential impacts deserve consideration."
-            },
-            {
-              "text": "Because any increase in visitors always harms nearby shops.",
-              "is_correct": false,
-              "feedback": "Visitors may also become customers; harm is not inevitable."
-            },
-            {
-              "text": "Because a market has no possible effects beyond its own stalls.",
-              "is_correct": false,
-              "feedback": "Market activity can affect nearby streets, residents, and businesses."
-            },
-            {
-              "text": "Because nearby shops are guaranteed to receive the same number of customers.",
-              "is_correct": false,
-              "feedback": "The market does not guarantee a particular outcome for other businesses."
+              "feedback": "Correct. This approach considers the full-year pattern and avoids treating visitor demand as constant."
             }
           ]
         }
@@ -412,77 +428,80 @@
     },
     {
       "scenario_number": 6,
-      "title": "From Pop-Up Stalls to Lasting Shops",
-      "summary": "Use a temporary market as a way to learn about demand before making longer-term decisions.",
+      "title": "How Much Supermarket Space Does the District Need?",
+      "summary": "A Supermarket can serve a broad area, but its role should be assessed alongside smaller businesses and the needs of residents who may not have convenient access to it. Planners should compare customer reach, travel options, and the possible pressure on existing shops rather than treating one format as a complete solution.",
       "learning_objectives": [
-        "Explain how a temporary trial can provide information about local demand.",
-        "Distinguish observed interest from proof of long-term business success."
+        "Compare the potential service areas of different business types.",
+        "Evaluate how a Supermarket proposal may affect existing shops.",
+        "Identify access considerations for residents with limited travel options."
       ],
       "facts": [
-        "A temporary market can show how people respond to a location and a range of goods.",
-        "A short trial offers limited evidence and may not capture every season or customer group.",
-        "Learning from a pilot can help inform later decisions without guaranteeing success."
+        "Different businesses may serve customers from different distances and for different needs.",
+        "A large commercial destination can draw customers from a wide area, depending on access and local demand.",
+        "A broad customer reach does not ensure convenient access for every resident.",
+        "New commercial activity can place competitive pressure on existing businesses, but the outcome depends on local circumstances."
       ],
       "scenario": {
-        "context": "A vacant paved lot may be suitable for a permanent covered market, but residents disagree about whether enough people would use it. The owner is open to a short trial.",
-        "planning_challenge": "Design a temporary market trial that provides useful evidence while avoiding claims that one event proves long-term demand.",
-        "player_task": "Propose what to observe and whom to consult during the trial before recommending what should happen next.",
+        "context": "A district has several Neighborhood shops and one proposed Supermarket site beside a major road. The site is easy to reach by car, but residents without cars live in older housing farther from the road. Shop owners are concerned about competition, while families want more choice.",
+        "planning_challenge": "The city must assess whether the proposal serves a broad range of residents and how it may interact with existing businesses.",
+        "player_task": "Compare the Supermarket's likely reach with the access needs of residents and the role of existing shops. Recommend what evidence the city should consider before deciding.",
         "constraints": [
-          "The trial can run for only a limited period.",
-          "The lot has no permanent market facilities."
+          "Many residents in the older housing area do not have access to a car.",
+          "The proposed site is beside a major road but is not close to every neighborhood.",
+          "Existing Neighborhood shops depend on local customers."
         ],
-        "reflection_question": "What additional evidence would you want before recommending a permanent market?"
+        "reflection_question": "How could the city assess whether the proposal expands choice while maintaining convenient access for residents with different travel options?"
       },
       "questions": [
         {
-          "prompt": "What is the strongest conclusion a short market trial can support?",
-          "explanation": "A pilot can provide evidence about attendance, customer interest, and practical issues during the trial, but it cannot guarantee long-term viability.",
+          "prompt": "What does the proposed Supermarket's road access fail to establish on its own?",
+          "explanation": "A road-connected site may be convenient for some customers, but that does not show that residents without cars can reach it easily.",
           "options": [
             {
-              "text": "One busy day proves the permanent market will succeed in every season.",
-              "is_correct": false,
-              "feedback": "A single day is too limited to establish year-round success."
-            },
-            {
-              "text": "A trial can provide evidence about observed interest and practical challenges during the period tested.",
+              "text": "Whether residents without cars can reach it conveniently",
               "is_correct": true,
-              "feedback": "Correct. That is a useful conclusion without overstating what a short trial shows."
+              "feedback": "Correct. Access should be considered from the perspective of residents with different travel options."
             },
             {
-              "text": "A trial has no value because temporary activity can never inform planning.",
+              "text": "Whether the city has any existing shops",
               "is_correct": false,
-              "feedback": "A trial can reveal useful information even though its evidence has limits."
+              "feedback": "The scenario already identifies existing shops; road access does not erase their presence."
             },
             {
-              "text": "If vendors attend, every nearby resident must want a permanent market.",
+              "text": "Whether residents want any choice in where they shop",
               "is_correct": false,
-              "feedback": "Vendor participation does not establish that all residents support or would use the market."
+              "feedback": "Road access does not tell planners whether residents value choice or what they need."
+            },
+            {
+              "text": "Whether a Supermarket can serve customers from beyond the site",
+              "is_correct": false,
+              "feedback": "A supermarket may attract customers from a wider area; the concern is whether access works for different groups."
             }
           ]
         },
         {
-          "prompt": "Which information would make the trial more useful for a later planning decision?",
-          "explanation": "Combining observations of customer activity with feedback from varied users and vendors gives a fuller picture than relying on one measure alone.",
+          "prompt": "Which conclusion about possible competition with Neighborhood shops is most balanced?",
+          "explanation": "A Supermarket may compete for some customers, but the effect on smaller businesses depends on local demand, access, and the different needs each business serves.",
           "options": [
             {
-              "text": "Record only the number of stalls, without observing visitors or asking questions.",
+              "text": "Every Neighborhood shop will close if a Supermarket opens",
               "is_correct": false,
-              "feedback": "The number of stalls alone says little about customer demand or the site's practical performance."
+              "feedback": "This is an unsupported certainty; the outcome depends on local circumstances and business differences."
             },
             {
-              "text": "Ask only the most enthusiastic visitors whether the market should become permanent.",
+              "text": "A Supermarket cannot affect existing shops because it serves a larger area",
               "is_correct": false,
-              "feedback": "A narrow group of respondents may not represent other potential users or vendors."
+              "feedback": "A larger service area does not prevent competition for some customers."
             },
             {
-              "text": "Observe attendance and access, and gather feedback from a range of visitors and vendors.",
+              "text": "Competition is possible, but its extent depends on local demand and how customers use each business",
               "is_correct": true,
-              "feedback": "Correct. This combines practical observations with perspectives from different participants."
+              "feedback": "Correct. This recognizes a real possibility without claiming a guaranteed outcome."
             },
             {
-              "text": "Treat the weather on one trial day as proof of typical demand.",
+              "text": "Existing shops should be ignored because only new businesses matter",
               "is_correct": false,
-              "feedback": "One day's conditions may not represent other times or circumstances."
+              "feedback": "Existing businesses are part of the district's current commercial network and should be included in the assessment."
             }
           ]
         }
@@ -490,77 +509,80 @@
     },
     {
       "scenario_number": 7,
-      "title": "Where Should the Food Street Go?",
-      "summary": "Compare the accessibility and trade-offs of concentrating shops along a commercial street.",
+      "title": "Where Should a Bank Serve a Growing District?",
+      "summary": "A Bank may provide a locally needed service, but its usefulness depends on whether residents and businesses can reach it. A proposal should be considered in relation to the district's needs, existing services, and competition for accessible commercial sites.",
       "learning_objectives": [
-        "Assess how street location can connect shops with customers.",
-        "Recognize that commercial concentration may affect neighboring land uses."
+        "Identify access and demand questions relevant to a Bank location.",
+        "Compare a proposed service location with the needs of residents and businesses.",
+        "Evaluate how competition for commercial sites may shape a planning choice."
       ],
       "facts": [
-        "A connected group of businesses can make it easier for customers to visit several shops in one trip.",
-        "The usefulness of a commercial street depends on routes, customer needs, and the businesses present.",
-        "Concentrating commercial activity can increase competition for attractive sites."
+        "The presence of a service in a district does not by itself show that all residents can access it conveniently.",
+        "Businesses may rely on different services, so planners should consider the needs of both residents and local firms.",
+        "Accessible commercial sites can be valuable to multiple businesses and may involve competing priorities.",
+        "Local demand and accessibility influence whether a proposed business location is appropriate."
       ],
       "scenario": {
-        "context": "A city is choosing between a food street beside a busy bus corridor and scattered food shops within several residential blocks. Local vendors want visibility, while residents value short trips and quiet streets.",
-        "planning_challenge": "Compare the options in terms of customer access, local convenience, and potential pressure on a concentrated area.",
-        "player_task": "Recommend which pattern to explore further and explain what customer and neighborhood information should guide the choice.",
+        "context": "A fast-growing district has many small businesses but no nearby Bank. Residents currently travel to the city center for some banking needs. A Bank is proposed for the district's main commercial street, where a Restaurant is also seeking space. The district has limited sites with convenient access.",
+        "planning_challenge": "The city must weigh the value of a locally accessible Bank against other commercial needs for a scarce site.",
+        "player_task": "Assess the proposal by identifying who may benefit, what access barriers remain, and how the site decision should account for competing commercial uses.",
         "constraints": [
-          "The city has limited suitable sites for new food businesses.",
-          "Residents have different preferences about travel distance and street activity."
+          "The district has few commercially suitable sites with convenient access.",
+          "The proposed Bank and Restaurant are both interested in the same area.",
+          "The district's population and number of businesses are still growing."
         ],
-        "reflection_question": "What evidence could show whether concentrating shops or spreading them out better serves different residents?"
+        "reflection_question": "What information about residents' and businesses' needs would help the city compare the two proposals?"
       },
       "questions": [
         {
-          "prompt": "What is a potential advantage of a connected food street compared with isolated shops?",
-          "explanation": "A cluster can give customers access to several businesses in one area, though its usefulness depends on access and local demand.",
+          "prompt": "Which evidence would be most useful when evaluating the Bank proposal?",
+          "explanation": "The city should establish who needs the service, where they are, and how they can reach it. This links local demand to practical accessibility.",
           "options": [
             {
-              "text": "It guarantees that every shop will attract enough customers.",
-              "is_correct": false,
-              "feedback": "Clustering does not guarantee customer demand for every business."
-            },
-            {
-              "text": "It means residents no longer need access routes to the shops.",
-              "is_correct": false,
-              "feedback": "Customers still need convenient ways to reach a food street."
-            },
-            {
-              "text": "It can make it easier for customers to visit several businesses in one trip.",
+              "text": "The number of businesses and residents who may need the service, and their access to the site",
               "is_correct": true,
-              "feedback": "Correct. A connected cluster can make multi-stop visits more convenient."
+              "feedback": "Correct. This connects potential demand with the ability of users to reach the Bank."
             },
             {
-              "text": "It prevents competition between businesses.",
+              "text": "Whether the Bank has the most distinctive exterior design",
               "is_correct": false,
-              "feedback": "Nearby businesses may still compete for customers."
+              "feedback": "Design may matter for other reasons, but it does not answer the main questions about demand and access."
+            },
+            {
+              "text": "Whether the Restaurant proposal has already been withdrawn",
+              "is_correct": false,
+              "feedback": "The competing proposal is relevant, but this alone would not establish who needs banking services or can reach them."
+            },
+            {
+              "text": "Whether every resident currently travels to the city center",
+              "is_correct": false,
+              "feedback": "The scenario says residents travel for some needs; assuming every resident does so would overstate the evidence."
             }
           ]
         },
         {
-          "prompt": "Which comparison would best support a decision between a food street and scattered shops?",
-          "explanation": "Comparing travel access and customer needs across the two patterns helps reveal who benefits and what trade-offs each option creates.",
+          "prompt": "Why is the proposed location a planning trade-off?",
+          "explanation": "The site is accessible and limited, while more than one business wants space there. The city must consider the service needs of the district alongside other commercial priorities.",
           "options": [
             {
-              "text": "Choose the food street solely because it places all businesses together.",
+              "text": "A Bank and a Restaurant can never serve the same district",
               "is_correct": false,
-              "feedback": "Concentration alone does not show that the site is accessible or fits local needs."
+              "feedback": "Both can serve a district; the issue is their competition for a limited suitable site."
             },
             {
-              "text": "Compare who can conveniently reach each option and consider how each pattern affects nearby streets.",
+              "text": "The Bank is automatically the better choice because it is a service business",
+              "is_correct": false,
+              "feedback": "The label alone does not settle the decision; local needs, access, and alternatives matter."
+            },
+            {
+              "text": "The Restaurant is automatically preferable because it already exists elsewhere",
+              "is_correct": false,
+              "feedback": "Existing restaurants do not establish which proposal best meets this district's needs."
+            },
+            {
+              "text": "The site is scarce, so the city must compare the proposals against local needs",
               "is_correct": true,
-              "feedback": "Correct. This considers both customer access and neighborhood effects."
-            },
-            {
-              "text": "Assume scattered shops always serve every resident equally.",
-              "is_correct": false,
-              "feedback": "Scattered shops may still be unevenly located or difficult for some people to reach."
-            },
-            {
-              "text": "Ignore residents' travel patterns because only vendors use commercial streets.",
-              "is_correct": false,
-              "feedback": "Residents and other customers are essential to assessing local demand and access."
+              "feedback": "Correct. Limited accessible land makes it important to weigh competing uses rather than assume one is always preferable."
             }
           ]
         }
@@ -568,77 +590,80 @@
     },
     {
       "scenario_number": 8,
-      "title": "A Fair Chance for Local Vendors",
-      "summary": "Explore how market rules can balance a useful mix of goods with opportunities for small vendors.",
+      "title": "Can Local Businesses Keep Pace With Growth?",
+      "summary": "Rapid growth can create new demand for local businesses, but demand may appear unevenly as different neighborhoods develop. Planning should consider where residents are moving, how they reach commercial areas, and whether new business locations reflect actual local needs.",
       "learning_objectives": [
-        "Explain why a market's range of vendors can matter to customers.",
-        "Consider how participation rules affect local businesses."
+        "Analyze how uneven population growth affects local business demand.",
+        "Compare business locations with the distribution of new residents.",
+        "Evaluate the risks of making commercial decisions before demand is clear."
       ],
       "facts": [
-        "A varied mix of goods may serve a wider range of customer needs.",
-        "Rules for stall access can affect which businesses are able to participate.",
-        "A well-designed process should consider customer needs as well as vendor opportunities."
+        "Population growth can create new customers, but the location and timing of that growth matter.",
+        "A city's average population change can hide large differences between neighborhoods.",
+        "Commercial locations are more useful when they are accessible to their intended customers.",
+        "Planning based on uncertain growth forecasts should consider alternative growth patterns rather than assume one outcome."
       ],
       "scenario": {
-        "context": "A public market has more applicants than available stalls. Some applicants are established traders, while others are new neighborhood producers. Residents want a useful range of everyday goods.",
-        "planning_challenge": "Help the market choose a transparent way to allocate stalls that considers variety, customer needs, and opportunities for vendors.",
-        "player_task": "Propose criteria for selecting stallholders and explain how the market could review the results.",
+        "context": "A city expects its population to grow, but planners disagree about where new housing will be built. One forecast favors the northern edge, while another expects infill near the center. A developer proposes a Market at the northern edge, and a Neighborhood shop owner is considering a central location.",
+        "planning_challenge": "The city must decide how to support local business access when the location of future growth is uncertain.",
+        "player_task": "Compare the two proposals against the alternative growth forecasts. Recommend what information and flexibility should guide the city's decision.",
         "constraints": [
-          "There are fewer stalls than applicants.",
-          "The market wants to offer a useful mix rather than duplicate every product."
+          "The growth forecasts point to different parts of the city.",
+          "The Market proposal and the Neighborhood shop proposal target different customer areas.",
+          "The city cannot assume that either forecast will occur exactly as expected."
         ],
-        "reflection_question": "How can the market tell whether its vendor mix is serving customers while providing a fair opportunity to participate?"
+        "reflection_question": "How could the city avoid leaving residents underserved if growth occurs in a different area than expected?"
       },
       "questions": [
         {
-          "prompt": "Why might a market consider the range of goods when allocating its limited stalls?",
-          "explanation": "A range of goods can help the market meet different customer needs and avoid using scarce space for unnecessary duplication.",
+          "prompt": "Why is it risky to base the city's business plan on only one of the growth forecasts?",
+          "explanation": "The forecasts disagree about where residents will live. A plan based on only one outcome could place businesses far from the eventual customer base.",
           "options": [
             {
-              "text": "A varied mix can better serve different customer needs when space is limited.",
+              "text": "All forecasts about city growth are equally reliable",
+              "is_correct": false,
+              "feedback": "The scenario does not say the forecasts are equally reliable; it shows uncertainty that planners must account for."
+            },
+            {
+              "text": "The eventual distribution of residents may differ from the chosen forecast",
               "is_correct": true,
-              "feedback": "Correct. Variety is a relevant consideration when the market has limited stalls."
+              "feedback": "Correct. Considering more than one plausible growth pattern reduces the risk of overlooking future customers elsewhere."
             },
             {
-              "text": "Variety guarantees that every vendor will earn a profit.",
+              "text": "A Market can serve only people who live in the same block",
               "is_correct": false,
-              "feedback": "A varied offer does not guarantee business success."
+              "feedback": "A market's potential customer area can extend beyond one block; access and local context shape its reach."
             },
             {
-              "text": "The market should avoid learning what customers want.",
+              "text": "Population growth has no connection to local business demand",
               "is_correct": false,
-              "feedback": "Customer needs are relevant to deciding whether the vendor mix is useful."
-            },
-            {
-              "text": "Duplicate goods always make a market more accessible.",
-              "is_correct": false,
-              "feedback": "Duplicate offerings do not inherently improve access and may crowd out other needs."
+              "feedback": "Growth can create new customers, although its location and timing affect where demand appears."
             }
           ]
         },
         {
-          "prompt": "Which stall-allocation approach best addresses both the limited space and the need for a fair process?",
-          "explanation": "Clear criteria that consider the market's desired range and are communicated to all applicants make the decision more transparent and responsive to its purpose.",
+          "prompt": "Which response best addresses uncertainty about where growth will occur?",
+          "explanation": "Comparing alternative growth patterns and monitoring where residents actually settle helps the city avoid treating one uncertain forecast as a fact.",
           "options": [
             {
-              "text": "Select applicants privately without explaining how decisions are made.",
+              "text": "Build every proposed business at the northern edge immediately",
               "is_correct": false,
-              "feedback": "An unexplained process makes it difficult for applicants to understand or assess the decisions."
+              "feedback": "This assumes the northern forecast will occur and ignores the alternative central-growth scenario."
             },
             {
-              "text": "Give every stall to the same product category regardless of customer needs.",
+              "text": "Ignore future population changes and use only current demand",
               "is_correct": false,
-              "feedback": "This would not reflect the goal of providing a useful range of goods."
+              "feedback": "Current demand matters, but the scenario also requires the city to consider likely future change."
             },
             {
-              "text": "Use clear, shared criteria that consider customer needs and the mix of goods, then review how it works.",
+              "text": "Compare both forecasts and revisit business needs as growth becomes clearer",
               "is_correct": true,
-              "feedback": "Correct. Transparent criteria connect allocation decisions to the market's goals."
+              "feedback": "Correct. Comparing scenarios and updating decisions as evidence changes is a sensible response to uncertainty."
             },
             {
-              "text": "Choose vendors only by how long they have been in business.",
+              "text": "Assume both forecasts will happen fully and at the same time",
               "is_correct": false,
-              "feedback": "Experience alone may not provide a useful mix or a fair opportunity for different applicants."
+              "feedback": "The forecasts offer competing patterns, not a guarantee that both will happen exactly as described."
             }
           ]
         }
@@ -646,77 +671,80 @@
     },
     {
       "scenario_number": 9,
-      "title": "Shopping Through the Slow Season",
-      "summary": "Plan for seasonal changes in demand so local businesses can respond to changing customer patterns.",
+      "title": "How Can a Business Street Stay Welcoming?",
+      "summary": "Commercial growth can bring customers and new investment, but rising land demand may make it harder for some existing businesses to remain. Planners should consider who benefits from a changing business district and how a range of businesses contributes to local needs.",
       "learning_objectives": [
-        "Recognize that local demand may change across seasons.",
-        "Identify information that can help businesses adapt to seasonal shifts."
+        "Explain how commercial growth can contribute to pressure on land costs.",
+        "Analyze how a changing business mix may affect local customers.",
+        "Evaluate planning choices that balance new investment with existing business needs."
       ],
       "facts": [
-        "Customer numbers and needs can change with seasons and local routines.",
-        "Businesses can use observations and customer feedback to understand changing demand.",
-        "A plan suited to one period may need adjustment in another."
+        "Commercial growth can increase competition for desirable land and may contribute to higher land costs.",
+        "Changes in land costs can place pressure on businesses with fewer resources, although the effects vary by place and market conditions.",
+        "A variety of businesses may serve different customer groups and needs.",
+        "Planning decisions can consider both new investment and the role of existing businesses without assuming that either group has identical needs."
       ],
       "scenario": {
-        "context": "A cluster of outdoor market stalls is busy during warm months but quiet in colder weather. Vendors want to keep serving the area, and residents would value more year-round access to everyday goods.",
-        "planning_challenge": "Consider how vendors and the city can respond to seasonal changes without assuming that summer demand continues unchanged.",
-        "player_task": "Suggest what the vendors should learn about off-season needs and identify a practical direction to explore for colder months.",
+        "context": "A once-quiet main street is gaining visitors and new investment. A proposed Hotel and several Restaurants could increase activity, while long-standing Neighborhood shops say they are worried about rising land costs. Residents want a livelier street but value access to familiar local businesses.",
+        "planning_challenge": "The city must consider the benefits of commercial growth alongside the risk that the street's existing business mix may become harder to sustain.",
+        "player_task": "Assess how the proposals may affect different groups of businesses and customers. Recommend what the city should monitor as the street changes, without assuming that growth guarantees either widespread benefit or displacement.",
         "constraints": [
-          "The market is outdoors.",
-          "Vendors have limited time and resources to change their offer."
+          "The street has limited commercial space.",
+          "Interest in the district is increasing, but future land-cost changes are uncertain.",
+          "Residents value both new activity and existing neighborhood services."
         ],
-        "reflection_question": "What would you monitor over several seasons to judge whether the market's changes are meeting local needs?"
+        "reflection_question": "How could the city tell whether the changing business mix continues to serve the people who live nearby?"
       },
       "questions": [
         {
-          "prompt": "What is a sound first step for the market during its quieter season?",
-          "explanation": "The market should learn how customer routines and needs change before choosing how to adapt its offer or operations.",
+          "prompt": "Why might rising interest in the street create a challenge for existing Neighborhood shops?",
+          "explanation": "More competition for desirable commercial land may contribute to higher land costs, which can put pressure on some businesses. This is a risk to assess, not a guaranteed outcome.",
           "options": [
             {
-              "text": "Keep exactly the same plan because seasonal conditions cannot affect demand.",
+              "text": "More interest always causes every existing business to close",
               "is_correct": false,
-              "feedback": "The scenario shows that activity changes by season, so adaptation may be worth exploring."
+              "feedback": "That is too certain. Land-cost pressure can occur, but the outcome depends on local conditions."
             },
             {
-              "text": "Ask residents and vendors about colder-season needs and observe how customer activity changes.",
+              "text": "Rising interest may increase competition for commercial space and contribute to higher land costs",
               "is_correct": true,
-              "feedback": "Correct. This gathers relevant information before making a change."
+              "feedback": "Correct. Increased demand for desirable sites can create cost pressure, which may affect businesses differently."
             },
             {
-              "text": "Assume that quiet periods prove residents no longer need local goods.",
+              "text": "Existing shops cannot be affected by changes in land demand",
               "is_correct": false,
-              "feedback": "Low attendance does not establish that residents have no need for local goods."
+              "feedback": "Businesses can be affected by costs and competition for space, so existing shops should not be assumed immune."
             },
             {
-              "text": "Change every stall's offer without consulting vendors or customers.",
+              "text": "Only visitors use Neighborhood shops",
               "is_correct": false,
-              "feedback": "Making changes without understanding demand or vendor capacity may not address the problem."
+              "feedback": "Neighborhood shops may serve residents as well as other customers; their role should be assessed locally."
             }
           ]
         },
         {
-          "prompt": "Why should the market review activity over more than one season before judging a change?",
-          "explanation": "Comparing across seasons helps distinguish a temporary shift from a recurring pattern and gives a clearer view of changing customer needs.",
+          "prompt": "What is the best way to judge whether the street's changing business mix still serves nearby residents?",
+          "explanation": "Checking which businesses remain, what needs they meet, and whether residents can access them helps evaluate whether commercial change is serving the local community.",
           "options": [
             {
-              "text": "Because one season's attendance always predicts activity for the entire future.",
+              "text": "Count only the number of new businesses opening",
               "is_correct": false,
-              "feedback": "One season cannot establish what activity will be in every future period."
+              "feedback": "New openings show change, but not whether residents' needs are being met or existing services remain accessible."
             },
             {
-              "text": "Because seasonal demand never changes from year to year.",
+              "text": "Assume that more visitors mean all residents benefit equally",
               "is_correct": false,
-              "feedback": "Demand can vary, and planners should avoid assuming it remains fixed."
+              "feedback": "Different groups may experience the changes differently, so equal benefit should not be assumed."
             },
             {
-              "text": "Because comparison over time can show whether needs and customer activity differ by season.",
+              "text": "Track which services are available, who can reach them, and how the business mix changes",
               "is_correct": true,
-              "feedback": "Correct. Comparing periods provides a better basis for understanding seasonal patterns."
+              "feedback": "Correct. These observations connect commercial change to the needs and access of nearby residents."
             },
             {
-              "text": "Because reviewing activity removes all uncertainty about business success.",
+              "text": "Treat any change in the business mix as evidence of failure",
               "is_correct": false,
-              "feedback": "Review can improve understanding, but it cannot remove all uncertainty or guarantee success."
+              "feedback": "Change is not automatically harmful; the important question is how it affects local needs and access."
             }
           ]
         }
@@ -724,82 +752,84 @@
     },
     {
       "scenario_number": 10,
-      "title": "A Business Hub After the Flood",
-      "summary": "Consider how local businesses can prepare for disruptions while retaining customer access.",
+      "title": "How Can Local Businesses Recover After a Shock?",
+      "summary": "A disruption can reduce customer access or interrupt normal business activity, and different businesses may face different challenges. Planning for a commercial district should consider its connections, the needs of its businesses and customers, and how dependence on a narrow range of activity may shape recovery.",
       "learning_objectives": [
-        "Identify how disruptions can affect access to local businesses.",
-        "Compare resilience measures that support continuity without promising uninterrupted service."
+        "Analyze how a disruption may affect local business access and demand.",
+        "Compare the needs of different businesses during recovery planning.",
+        "Evaluate how a varied business district may respond to changing conditions."
       ],
       "facts": [
-        "Disruptions can affect both business operations and the routes customers use.",
-        "Planning alternative access or operating arrangements can help businesses respond to disruption.",
-        "Preparedness can reduce some difficulties but cannot guarantee that services will always remain available."
+        "A disruption can affect businesses through changes in access, customer activity, or the ability to operate normally.",
+        "Businesses in the same district may have different customers and operating needs, so a single response may not suit all of them.",
+        "Commercial districts that rely heavily on one customer group or activity may be more exposed when that group is disrupted.",
+        "Planning for recovery benefits from understanding which connections and local services businesses and customers depend on."
       ],
       "scenario": {
-        "context": "A riverside district has a small group of food shops and a weekly market. Flooding sometimes closes the road that connects the district to the rest of the city, cutting off deliveries and making travel difficult.",
-        "planning_challenge": "Help the district plan for disruptions while considering how customers and vendors can maintain access when the usual road is closed.",
-        "player_task": "Identify vulnerable connections, consult businesses and residents, and propose a continuity plan for goods, communication, and alternative routes.",
+        "context": "After a severe storm, a city's central commercial district faces temporary road closures. A Market, an Office, Restaurants, and Neighborhood shops are all affected in different ways. Some residents can still reach the area on foot, while deliveries and customers from distant neighborhoods have difficulty getting there.",
+        "planning_challenge": "The city must identify what is disrupting business activity and decide which access and recovery needs deserve attention first.",
+        "player_task": "Compare how the closures may affect different businesses and customers. Recommend priorities for restoring commercial access while considering the needs of both nearby residents and businesses that rely on wider connections.",
         "constraints": [
-          "The district has only one main road connection.",
-          "The market has limited indoor space for vendors."
+          "Some roads will remain closed during recovery.",
+          "Businesses have different customer patterns and delivery needs.",
+          "The city has limited capacity to address every access problem at once."
         ],
-        "reflection_question": "Which parts of the continuity plan should be revisited after a disruption, and why?"
+        "reflection_question": "What might the city learn from this disruption that could help its commercial district handle future shocks?"
       },
       "questions": [
         {
-          "prompt": "Which planning response best addresses the business district's reliance on one flood-prone road?",
-          "explanation": "A continuity plan should identify alternative ways to reach the district or obtain essential goods and establish how businesses will communicate during disruptions.",
+          "prompt": "Why should the city assess the needs of each type of business rather than assume all are affected in the same way?",
+          "explanation": "A Market, an Office, Restaurants, and Neighborhood shops may depend on different customers and access arrangements. Identifying those differences helps the city set relevant recovery priorities.",
           "options": [
             {
-              "text": "Assume that the road will always remain open during flooding.",
+              "text": "Businesses in the same district always have identical customer patterns",
               "is_correct": false,
-              "feedback": "The scenario states that flooding sometimes closes the road, so assuming it stays open ignores the risk."
+              "feedback": "The scenario specifically identifies different businesses, whose customers and operating needs may differ."
             },
             {
-              "text": "Identify alternative access or delivery arrangements and agree how businesses will communicate with customers.",
+              "text": "Only businesses that serve distant customers are affected by closures",
+              "is_correct": false,
+              "feedback": "Nearby customers and businesses can also be affected, even if some can still travel on foot."
+            },
+            {
+              "text": "Different businesses may rely on different customers, deliveries, and access routes",
               "is_correct": true,
-              "feedback": "Correct. This addresses both access and continuity during a disruption."
+              "feedback": "Correct. Understanding those differences helps the city respond to actual access and recovery needs."
             },
             {
-              "text": "Move all businesses to the same riverside site without considering flood exposure.",
+              "text": "Road closures affect traffic but cannot affect commercial activity",
               "is_correct": false,
-              "feedback": "Concentrating activity at a vulnerable location does not resolve the access problem."
-            },
-            {
-              "text": "Plan only for how vendors can decorate their stalls after the flood.",
-              "is_correct": false,
-              "feedback": "Decoration does not address the central concerns of access, deliveries, and operating continuity."
+              "feedback": "Closures can affect whether customers and deliveries can reach businesses, which may disrupt activity."
             }
           ]
         },
         {
-          "prompt": "Why should the district review its continuity plan after an actual disruption?",
-          "explanation": "A disruption reveals which arrangements worked, which failed, and what residents and businesses still need, allowing the plan to be improved.",
+          "prompt": "With limited recovery capacity, which priority-setting approach is most defensible?",
+          "explanation": "The city should identify which access problems affect people and business activity most, while considering both nearby users and wider connections. This is more responsive than assuming one closure matters equally to everyone.",
           "options": [
             {
-              "text": "Because a completed plan cannot be improved after real experience.",
+              "text": "Restore access based only on which business is largest",
               "is_correct": false,
-              "feedback": "Experience can reveal gaps and inform improvements."
+              "feedback": "Business size alone does not show which access problem is most important for customers, workers, or deliveries."
             },
             {
-              "text": "Because review guarantees that no future flood will affect businesses.",
-              "is_correct": false,
-              "feedback": "Review can improve preparedness but cannot guarantee protection from every future event."
-            },
-            {
-              "text": "Because only customers, not vendors or residents, can assess what happened.",
-              "is_correct": false,
-              "feedback": "Vendors and residents also experience the disruption and can provide important information."
-            },
-            {
-              "text": "Because experience can show which access and communication arrangements worked and what needs adjustment.",
+              "text": "Assess affected customers and business needs, then prioritize the most consequential access gaps",
               "is_correct": true,
-              "feedback": "Correct. Reviewing real outcomes helps the district refine its preparations."
+              "feedback": "Correct. Comparing actual access needs allows limited recovery effort to address the most significant gaps."
+            },
+            {
+              "text": "Prioritize only distant visitors and ignore nearby residents",
+              "is_correct": false,
+              "feedback": "Nearby residents may depend on local businesses and should be included in recovery planning."
+            },
+            {
+              "text": "Wait until every road is open before considering business access",
+              "is_correct": false,
+              "feedback": "The city can assess and prioritize access needs during recovery; waiting for full reopening overlooks current impacts."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "local_business"
+  ]
 }

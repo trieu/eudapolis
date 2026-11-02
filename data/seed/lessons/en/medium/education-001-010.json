@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "education",
   "language_code": "en",
   "difficulty": "medium",
   "scenario_numbers": [
@@ -16,85 +17,86 @@
     10
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_052959a4bc48ed9f006ae5c070364887d2a11d954e52860538",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_0cf46e764295215b006ae8644787a087d2a2fd8117853ec423",
   "lessons": [
     {
       "scenario_number": 1,
-      "title": "A School Within Reach",
-      "summary": "School access depends not only on classroom capacity but also on whether children can reach it safely and conveniently.",
+      "title": "How Can a Growing City Plan School Capacity?",
+      "summary": "When a city gains families, demand for school places can rise unevenly across neighborhoods. Planners need to compare population trends with available capacity and consider how quickly needs may change before deciding where school provision should be prioritized.",
       "learning_objectives": [
-        "Distinguish school capacity from school accessibility.",
-        "Compare school siting with safe-route improvements."
+        "Identify population changes that may affect demand for school places.",
+        "Compare neighborhood needs when planning school capacity.",
+        "Evaluate the risks of planning only for current enrollment."
       ],
       "facts": [
-        "A school may have enough places yet remain difficult for some neighborhoods to reach.",
-        "Walking distance, safe crossings, and transit connections affect practical access.",
-        "New school capacity can take time to plan and build.",
-        "School locations should be considered alongside housing growth."
+        "School demand depends partly on the number and ages of children in the population, not just the total population.",
+        "A citywide count can hide local shortages if families are concentrated in particular neighborhoods.",
+        "Planning only for present demand can leave a city unprepared for growth, while assuming growth everywhere can misdirect limited attention.",
+        "School planning often involves uncertainty because household patterns and population growth can change over time."
       ],
       "scenario": {
-        "context": "A growing neighborhood has many young families. Its existing school has limited remaining capacity, and children from the eastern blocks must cross a busy road to get there.",
-        "planning_challenge": "Improve access to education while deciding whether the main need is additional places, safer routes, or both.",
-        "player_task": "Review where families live and choose a plan that addresses school access without ignoring capacity limits.",
+        "context": "The district of Eastbank has added many new homes, and more families with young children are moving in. Its existing School serves several neighborhoods, but local officials have not yet compared current enrollment with projected neighborhood growth.",
+        "planning_challenge": "The city needs to decide where school capacity planning should focus without assuming that growth is equal across Eastbank.",
+        "player_task": "Compare neighborhood population trends and available school places, then recommend which areas should receive priority in the next school-capacity plan.",
         "constraints": [
-          "The existing school cannot accommodate unlimited enrollment.",
-          "The city has limited land near the eastern blocks.",
-          "Any route improvement must account for the busy road."
+          "Public investment for education planning is limited.",
+          "Population growth is concentrated in some neighborhoods but uncertain elsewhere.",
+          "The existing School serves residents across more than one neighborhood."
         ],
-        "reflection_question": "How could the city tell whether families need a closer school, a safer route, or more classroom capacity?"
+        "reflection_question": "What evidence would you monitor over the next few years to check whether your school-capacity priorities remain appropriate?"
       },
       "questions": [
         {
-          "prompt": "The school still has room for some additional pupils, but children from the eastern blocks face an unsafe road crossing. What should planners investigate first?",
-          "explanation": "Understanding the access barrier helps determine whether safer routes, transit, or a new school site is the most suitable response.",
+          "prompt": "Why should planners examine neighborhood-level population trends when considering school capacity?",
+          "explanation": "Children may be concentrated in particular neighborhoods, so a citywide average can conceal a local shortage or overstate need elsewhere.",
           "options": [
             {
-              "text": "Whether a safer crossing or route could make the existing school reachable",
+              "text": "Because local patterns can reveal where demand is likely to be greatest.",
               "is_correct": true,
-              "feedback": "Correct. The barrier may be access rather than a lack of school places."
+              "feedback": "Correct. Comparing local population patterns with available places helps identify where planning attention may be most needed."
             },
             {
-              "text": "Whether every eastern household should move closer to the school",
+              "text": "Because total city population determines school demand equally in every neighborhood.",
               "is_correct": false,
-              "feedback": "Relocating families is not a practical or equitable access plan."
+              "feedback": "This overlooks how children and families may be distributed unevenly across the city."
             },
             {
-              "text": "Whether the school should stop accepting pupils from the east",
+              "text": "Because current enrollment guarantees future demand will stay unchanged.",
               "is_correct": false,
-              "feedback": "Excluding pupils does not solve the unsafe journey."
+              "feedback": "Enrollment is useful evidence, but population growth and household patterns can change future demand."
             },
             {
-              "text": "Whether classroom capacity can be ignored because the road is the only issue",
+              "text": "Because a school plan should focus on areas with the fewest residents.",
               "is_correct": false,
-              "feedback": "Access matters, but planners must still monitor available places."
+              "feedback": "Low population alone does not show whether an area needs more school places; planners should consider children and existing capacity."
             }
           ]
         },
         {
-          "prompt": "Why should planners compare school locations with where new housing is expected?",
-          "explanation": "Coordinating schools and housing can help ensure that capacity and access keep pace with population growth.",
+          "prompt": "A city plans school places using only current enrollment, despite rapid family growth in one district. What is the main risk?",
+          "explanation": "Current enrollment may not reflect near-future demand in a rapidly growing area. Planning should consider both present conditions and plausible population change.",
           "options": [
             {
-              "text": "Because schools must always be placed at the geographic center of the city",
+              "text": "The city may plan for too many places in every neighborhood.",
               "is_correct": false,
-              "feedback": "A central location is not automatically accessible or appropriate."
+              "feedback": "That is possible in some circumstances, but it does not capture the specific risk of ignoring known growth in one district."
             },
             {
-              "text": "Because housing growth can change where school places and safe routes are needed",
+              "text": "The city may overlook an emerging local shortage of school places.",
               "is_correct": true,
-              "feedback": "Correct. Expected growth affects both demand and the best location for services."
+              "feedback": "Correct. Using current enrollment alone can leave the plan behind population change and increase pressure in the growing district."
             },
             {
-              "text": "Because new housing removes the need to assess existing school capacity",
+              "text": "The city will know exactly how many children will enroll in future years.",
               "is_correct": false,
-              "feedback": "Housing growth can increase demand, making capacity assessment more important."
+              "feedback": "Current enrollment cannot remove uncertainty about future population and enrollment."
             },
             {
-              "text": "Because the number of classrooms determines where all housing must be built",
+              "text": "The city will no longer need to compare neighborhood conditions.",
               "is_correct": false,
-              "feedback": "Planning should coordinate land uses rather than treat schools as the sole determinant."
+              "feedback": "Neighborhood comparison remains important because demand and existing capacity can vary across the city."
             }
           ]
         }
@@ -102,79 +104,80 @@
     },
     {
       "scenario_number": 2,
-      "title": "Keeping the Learning Hub Open",
-      "summary": "Adult learning can support changing skills needs, but programs work best when their users can reach them and schedules fit daily life.",
+      "title": "Where Should Childcare Be Easier to Reach?",
+      "summary": "Childcare access affects whether families can find care near home, work, or other daily destinations. A city planning childcare centers should consider where young children live, which households face access barriers, and how local service patterns may change.",
       "learning_objectives": [
-        "Identify access barriers to adult education.",
-        "Balance program location, timing, and intended learners."
+        "Explain how childcare access can affect families' daily choices.",
+        "Compare possible locations using population and access needs.",
+        "Evaluate how a city can identify underserved households."
       ],
       "facts": [
-        "Skills needs can change as local industries change.",
-        "Adult learners may need classes outside standard school hours.",
-        "Transit access and childcare responsibilities can affect participation.",
-        "A program's existence does not guarantee that intended learners can use it."
+        "The location of childcare can affect how easily caregivers combine care with work, study, and other responsibilities.",
+        "A count of childcare centers alone does not show whether families can reach them conveniently.",
+        "Demand depends on the number and distribution of young children as well as the circumstances of local households.",
+        "Access gaps can exist even when a city has childcare provision, if services are concentrated far from some families."
       ],
       "scenario": {
-        "context": "A former warehouse district is shifting from manufacturing toward logistics and repair services. Residents have asked for practical training, while the nearest adult learning center is across town.",
-        "planning_challenge": "Decide how to connect residents to training while responding to limited facilities and different work schedules.",
-        "player_task": "Choose a location and operating approach for a pilot skills program, using local feedback to guide the plan.",
+        "context": "In Harborview, many young families live in recently developed residential areas, while childcare centers are concentrated near the older town center. Some caregivers travel to work in a different part of the city, and the city has limited funds for expanding services.",
+        "planning_challenge": "The city must decide which areas need closer attention when improving access to childcare.",
+        "player_task": "Compare the locations of young families, existing childcare centers, and common daily travel patterns. Recommend how the city should prioritize future childcare access planning.",
         "constraints": [
-          "Only one existing public building is available for the pilot.",
-          "Many potential learners work shifts.",
-          "The city cannot assume which specific skills employers will need without consultation."
+          "Funds for additional childcare provision are limited.",
+          "Young children and caregivers are not evenly distributed across Harborview.",
+          "Caregivers may travel between home, work, and other destinations."
         ],
-        "reflection_question": "What information would help ensure the program teaches skills that residents and local employers actually need?"
+        "reflection_question": "How might your priorities change if the city learns that many caregivers work outside the neighborhoods where they live?"
       },
       "questions": [
         {
-          "prompt": "Why should planners consult both residents and local employers before selecting training courses?",
-          "explanation": "Consultation helps align learning opportunities with learners' circumstances and credible local demand, rather than relying on assumptions.",
+          "prompt": "Which information would best help Harborview identify areas where childcare access may be difficult?",
+          "explanation": "Combining the location of young families with existing services and daily travel patterns gives a more useful picture than counting facilities alone.",
           "options": [
             {
-              "text": "To guarantee that every learner will obtain a job immediately",
+              "text": "The number of childcare centers in the city, without their locations.",
               "is_correct": false,
-              "feedback": "Training can support opportunity but cannot guarantee an individual job outcome."
+              "feedback": "A total count cannot show whether centers are convenient for families in different neighborhoods."
             },
             {
-              "text": "To identify useful skills and barriers that a course schedule or location should address",
+              "text": "The location of young families, existing centers, and common travel patterns.",
               "is_correct": true,
-              "feedback": "Correct. Both groups can inform course relevance and practical access."
+              "feedback": "Correct. These details help planners assess who may be underserved and how access relates to daily routines."
             },
             {
-              "text": "To let employers decide which residents are allowed to attend",
+              "text": "The number of workplaces in the city, without information about families.",
               "is_correct": false,
-              "feedback": "Employers can advise on skills needs, but access should not be controlled that way."
+              "feedback": "Workplaces may matter to travel, but this information alone does not show where young children live or what childcare is available."
             },
             {
-              "text": "To avoid reviewing whether the available building is accessible",
+              "text": "The age of the oldest childcare center in Harborview.",
               "is_correct": false,
-              "feedback": "Consultation does not replace checking the facility's accessibility."
+              "feedback": "Age alone does not establish whether families can reach childcare or whether services match local needs."
             }
           ]
         },
         {
-          "prompt": "Many potential learners work shifts. Which approach best responds to that constraint?",
-          "explanation": "Flexible scheduling can make training more usable for shift workers, provided the facility and staffing arrangements can support it.",
+          "prompt": "Why can a city have several childcare centers and still have families with poor access?",
+          "explanation": "Facilities may be concentrated in areas that are inconvenient for some households. Access depends on where services and families are located and how people travel.",
           "options": [
             {
-              "text": "Offer only weekday classes during standard working hours",
+              "text": "Because the total number of centers always determines access.",
               "is_correct": false,
-              "feedback": "That schedule may exclude many of the intended learners."
+              "feedback": "The number of centers is only part of the picture; their locations relative to families also matter."
             },
             {
-              "text": "Require all employers to change their shifts before courses begin",
+              "text": "Because childcare access is unrelated to where families live.",
               "is_correct": false,
-              "feedback": "The city cannot assume employers will reorganize work schedules."
+              "feedback": "Location is central to whether families can conveniently reach a service."
             },
             {
-              "text": "Explore varied or repeated class times and ask learners which are feasible",
+              "text": "Because services may be clustered away from some families' homes or daily routes.",
               "is_correct": true,
-              "feedback": "Correct. Flexible scheduling informed by learners can reduce a known access barrier."
+              "feedback": "Correct. A citywide count can hide neighborhoods where the existing pattern does not serve families well."
             },
             {
-              "text": "Move the program farther away so it can operate without consultation",
+              "text": "Because every family has the same travel needs.",
               "is_correct": false,
-              "feedback": "Distance does not solve scheduling barriers and may worsen access."
+              "feedback": "Families differ in where they live, work, and travel, so access needs are not identical."
             }
           ]
         }
@@ -182,79 +185,80 @@
     },
     {
       "scenario_number": 3,
-      "title": "A Library That Teaches More Than Books",
-      "summary": "Libraries can support informal learning through accessible spaces, digital resources, and community programs, complementing rather than replacing schools.",
+      "title": "How Can a University Support Local Skills?",
+      "summary": "A University can contribute to a city's skills base, but its educational role is strongest when learning opportunities relate to changing community and workforce needs. Planners should consider who can access those opportunities and avoid assuming that a new institution will automatically solve a skills gap.",
       "learning_objectives": [
-        "Explain how public libraries can support lifelong learning.",
-        "Plan services that address digital access barriers."
+        "Explain how higher education can contribute to long-term human capital.",
+        "Compare education priorities with evidence about local skills needs.",
+        "Evaluate why access and relevance both matter to education planning."
       ],
       "facts": [
-        "Libraries can provide learning resources for people of different ages.",
-        "Access to devices and internet can influence participation in digital learning.",
-        "Community partnerships can extend the range of learning support.",
-        "Informal learning services complement formal education; they do not replace it."
+        "Education can build knowledge and skills over time, so its benefits may take years to become evident.",
+        "A skills gap is a mismatch between the capabilities available and the capabilities needed for particular work or community goals.",
+        "An institution's presence does not by itself ensure that local residents can access or benefit from its programs.",
+        "Education planning is more responsive when it considers changing learner needs and local economic conditions."
       ],
       "scenario": {
-        "context": "The Riverside library is well used, but residents in nearby apartment blocks report limited access to computers and quiet study space. A redevelopment proposal would convert part of the library into a commercial room.",
-        "planning_challenge": "Protect the library's learning role while deciding how to meet digital and study-space needs.",
-        "player_task": "Recommend a library plan that keeps learning services accessible and makes effective use of the limited interior space.",
+        "context": "Riverton has a growing University and a nearby industrial district shifting toward more technical work. Some local residents have asked for training options, while others are concerned that existing education opportunities are difficult to access. The city does not yet have a clear picture of residents' skills or employers' changing needs.",
+        "planning_challenge": "The city needs to decide how to connect higher education planning with local skills needs without assuming that one institution can address every gap.",
+        "player_task": "Recommend what evidence the city should gather and which groups should be involved before setting priorities for University-linked education and skills development.",
         "constraints": [
-          "The building cannot be expanded in the current plan.",
-          "The library must continue serving readers of all ages.",
-          "The proposed commercial use would occupy space currently available to the public."
+          "The types of work in the industrial district are changing.",
+          "The city has incomplete information about residents' skills and learning needs.",
+          "Access to existing education opportunities may differ among residents."
         ],
-        "reflection_question": "Which residents might be overlooked if library services are designed around people who already have devices and quiet study space?"
+        "reflection_question": "How would you tell whether education opportunities are reaching the residents and skills needs the city intended to support?"
       },
       "questions": [
         {
-          "prompt": "Why might providing public computer access at the library support educational opportunity?",
-          "explanation": "Shared digital access can help people who lack suitable devices or internet at home use learning resources and complete study tasks.",
+          "prompt": "Before setting University-related skills priorities, what should Riverton do first?",
+          "explanation": "The city needs evidence about residents' skills and learning needs, as well as changing work requirements, to identify relevant priorities.",
           "options": [
             {
-              "text": "It ensures that all learners will have identical educational outcomes",
+              "text": "Choose programs based only on the University's current offerings.",
               "is_correct": false,
-              "feedback": "Access can reduce a barrier but cannot ensure identical outcomes."
+              "feedback": "Existing offerings are relevant context, but they do not establish whether programs match local needs or are accessible."
             },
             {
-              "text": "It can give residents without suitable home access a place to use digital learning resources",
+              "text": "Gather information about residents' skills, access barriers, and changing work needs.",
               "is_correct": true,
-              "feedback": "Correct. Shared access can address a practical barrier to participation."
+              "feedback": "Correct. This evidence can help align education planning with actual needs rather than assumptions."
             },
             {
-              "text": "It makes schools unnecessary for every age group",
+              "text": "Assume every resident wants the same type of training.",
               "is_correct": false,
-              "feedback": "A library complements formal education rather than replacing schools."
+              "feedback": "Residents may have different goals, backgrounds, and access needs; a single assumption risks excluding groups."
             },
             {
-              "text": "It means quiet study space is no longer useful",
+              "text": "Treat the University's presence as proof that the skills gap is resolved.",
               "is_correct": false,
-              "feedback": "Devices and quiet space address different learning needs."
+              "feedback": "An institution can contribute to skills development, but its presence alone does not show that the right people can access relevant learning."
             }
           ]
         },
         {
-          "prompt": "The library must serve children, adults, and older residents in a limited space. What is the strongest planning response?",
-          "explanation": "Understanding who uses the library and when helps planners allocate space and services without assuming one group has the same needs as all others.",
+          "prompt": "Why should the city consider access as well as program relevance when planning University-linked learning?",
+          "explanation": "A program can match local needs but still have limited reach if residents face barriers to taking part. Both relevance and access shape who may benefit.",
           "options": [
             {
-              "text": "Dedicate the entire building to whichever group visits most on one day",
+              "text": "Because relevant programs are useful only when every resident enrolls.",
               "is_correct": false,
-              "feedback": "A single day's use may not represent the needs of the whole community."
+              "feedback": "The goal is not necessarily universal enrollment; the important point is whether intended learners can access appropriate opportunities."
             },
             {
-              "text": "Remove all learning services so that every visitor has the same empty space",
+              "text": "Because access determines which jobs the University creates.",
               "is_correct": false,
-              "feedback": "That would discard the library's learning role rather than plan for it."
+              "feedback": "Access to learning and job creation are different issues; the scenario asks how residents can reach education opportunities."
             },
             {
-              "text": "Ask users about needs and usage patterns, then organize shared spaces and schedules accordingly",
+              "text": "Because a program can address a real need but remain out of reach for some residents.",
               "is_correct": true,
-              "feedback": "Correct. Evidence about different users supports a more balanced use of space."
+              "feedback": "Correct. Relevance without access may leave the intended learners unable to participate."
             },
             {
-              "text": "Assume that only children benefit from educational library services",
+              "text": "Because the city should prioritize programs unrelated to local work.",
               "is_correct": false,
-              "feedback": "Libraries can support learning across ages."
+              "feedback": "This ignores the need to consider changing local skills requirements when evaluating education priorities."
             }
           ]
         }
@@ -262,79 +266,80 @@
     },
     {
       "scenario_number": 4,
-      "title": "Skills After the Factory Closure",
-      "summary": "A major employer's closure can disrupt livelihoods, and local training plans should respond to affected residents without assuming retraining alone solves every challenge.",
+      "title": "How Can a Library Help More People Learn?",
+      "summary": "A Library can support learning beyond formal schooling, including reading, information access, and lifelong learning. Planning for library services means considering who uses them, who may be missing, and whether locations and programs respond to different community needs.",
       "learning_objectives": [
-        "Recognize the role and limits of workforce retraining.",
-        "Plan training access during an economic transition."
+        "Describe how libraries can support learning at different ages.",
+        "Identify groups who may face barriers to using library services.",
+        "Evaluate ways to make library planning responsive to community needs."
       ],
       "facts": [
-        "Economic changes can alter demand for particular job skills.",
-        "Retraining can help people prepare for different opportunities but takes time.",
-        "Learners may face barriers such as transport, caregiving, and lost work hours.",
-        "Training plans should be based on credible information about both learners and prospective employers."
+        "Learning continues beyond childhood and formal education, so education planning can include opportunities for adults and older residents.",
+        "A Library may support access to reading and information, but a facility's presence does not guarantee that all residents can use it.",
+        "Residents can differ in their schedules, interests, language needs, and ability to reach services.",
+        "Community input and information about who uses a service can help identify gaps that a simple facility count would miss."
       ],
       "scenario": {
-        "context": "A large factory has announced that it will close over the next year. Some workers are interested in maintenance, health support, and transport-related training, but the city has only a small training center.",
-        "planning_challenge": "Support workers through transition while avoiding a program that promises jobs or overlooks residents' immediate needs.",
-        "player_task": "Design a phased training response and identify what information should guide course selection and access.",
+        "context": "Maple Ward has one Library near its commercial center. Families in newer outer neighborhoods say the trip is difficult, while adults seeking help with reading and digital information have asked for different kinds of programs. The city has not recently reviewed who uses the Library.",
+        "planning_challenge": "The city must decide how to make library-based learning more responsive without assuming that one location or one program suits everyone.",
+        "player_task": "Propose a way to assess who is using the Library, who may be missing, and which access or program changes should be considered first.",
         "constraints": [
-          "The center has limited capacity.",
-          "Workers have different prior experience and schedules.",
-          "The city cannot promise that training will lead to a particular job."
+          "The Library is concentrated near the commercial center.",
+          "Residents have different travel patterns and learning interests.",
+          "The city has limited capacity to expand services at once."
         ],
-        "reflection_question": "What should the city provide alongside training so workers are not expected to manage the transition alone?"
+        "reflection_question": "What signs would convince you that library-based learning opportunities are reaching people who were previously underserved?"
       },
       "questions": [
         {
-          "prompt": "Which statement best describes what a workforce training program can reasonably promise?",
-          "explanation": "Training can build relevant skills and improve preparedness, but employment depends on wider conditions and individual circumstances.",
+          "prompt": "Which approach would best reveal whether Maple Ward's Library serves different community groups?",
+          "explanation": "Reviewing patterns of use alongside community input can help reveal who is participating and what barriers or unmet learning interests remain.",
           "options": [
             {
-              "text": "Every participant will be hired by a local employer",
+              "text": "Count the books in the Library and assume that all groups are served.",
               "is_correct": false,
-              "feedback": "A city cannot guarantee hiring outcomes."
+              "feedback": "A collection count does not show who can reach or use the service, or whether programs meet their needs."
             },
             {
-              "text": "Training can help participants develop skills relevant to opportunities, while employment remains uncertain",
+              "text": "Ask current users what they value and seek input from residents who do not use it.",
               "is_correct": true,
-              "feedback": "Correct. This describes a useful contribution without overpromising."
+              "feedback": "Correct. Hearing from users and non-users helps identify both strengths and barriers that a facility count cannot show."
             },
             {
-              "text": "The program will eliminate all effects of the factory closure",
+              "text": "Offer the same program to every resident without gathering information.",
               "is_correct": false,
-              "feedback": "Training cannot by itself remove the broader effects of an economic shock."
+              "feedback": "A single approach may not fit different interests, schedules, or access needs."
             },
             {
-              "text": "Only workers with identical experience can benefit from learning",
+              "text": "Review only the Library's location and ignore how residents use it.",
               "is_correct": false,
-              "feedback": "Different learners may benefit, although their needs and starting points vary."
+              "feedback": "Location matters, but service use and community learning needs also help determine whether provision is responsive."
             }
           ]
         },
         {
-          "prompt": "The center has limited places and workers have varied backgrounds. What is a sound first step in planning enrollment and courses?",
-          "explanation": "Assessing workers' experience, interests, and realistic opportunities helps match limited places and courses to actual needs.",
+          "prompt": "Why is library planning relevant to adults as well as children?",
+          "explanation": "Learning can continue throughout life. Libraries may contribute to reading and information access for people at different ages, not only school-age children.",
           "options": [
             {
-              "text": "Select courses based only on the most popular job title in the city",
+              "text": "Because adults no longer need formal or informal learning opportunities.",
               "is_correct": false,
-              "feedback": "Popularity alone does not show that a course fits learners or credible demand."
+              "feedback": "Adults may have continuing learning needs, so planning should not treat education as limited to childhood."
             },
             {
-              "text": "Enroll people at random and offer the same course to everyone",
-              "is_correct": false,
-              "feedback": "This ignores varied experience and can misdirect limited capacity."
-            },
-            {
-              "text": "Collect information about workers' skills and interests alongside evidence of local opportunities",
+              "text": "Because lifelong learning can include adults seeking reading and information support.",
               "is_correct": true,
-              "feedback": "Correct. A combined assessment supports more relevant course planning."
+              "feedback": "Correct. Library services can be part of learning opportunities beyond formal schooling."
             },
             {
-              "text": "Wait until the factory closes before considering any access needs",
+              "text": "Because libraries should replace every school program.",
               "is_correct": false,
-              "feedback": "Planning ahead can identify barriers and prepare support before closure."
+              "feedback": "Libraries can complement learning but are not a substitute for all school education."
+            },
+            {
+              "text": "Because all adults have identical learning interests.",
+              "is_correct": false,
+              "feedback": "Adults have varied interests and circumstances, which is why responsive planning matters."
             }
           ]
         }
@@ -342,79 +347,80 @@
     },
     {
       "scenario_number": 5,
-      "title": "A School That Can Grow Carefully",
-      "summary": "School planning must account for enrollment change over time, using flexible options and evidence rather than building for a single forecast as if it were certain.",
+      "title": "How Should Education Services Reach Outer Neighborhoods?",
+      "summary": "Education services are more useful when residents can access them, but access can be uneven across a city. Planners should compare where learners live with the locations of schools and libraries, while considering the limits of available resources and existing travel patterns.",
       "learning_objectives": [
-        "Use enrollment forecasts cautiously in school planning.",
-        "Compare flexible capacity approaches with fixed expansion."
+        "Compare the distribution of learners with the location of education services.",
+        "Explain how distance and travel patterns can affect access.",
+        "Evaluate priorities for addressing geographic service gaps."
       ],
       "facts": [
-        "Enrollment can change as households move and neighborhood age profiles shift.",
-        "Forecasts are estimates, not guarantees.",
-        "Flexible spaces and phased decisions can help planners respond to uncertainty.",
-        "School capacity should be reviewed alongside travel access and educational needs."
+        "A city may have enough education facilities overall while some neighborhoods remain poorly served.",
+        "Distance, travel options, and the location of daily destinations can affect whether residents can reach a service.",
+        "Comparing population distribution with facility locations can help identify potential access gaps.",
+        "A proposed service change should be considered in the context of current provision and community needs."
       ],
       "scenario": {
-        "context": "A new housing area is expected to attract families, but the timing and number of school-age residents are uncertain. The nearby school is already busy, and a permanent expansion would use land reserved for a future community facility.",
-        "planning_challenge": "Prepare for potential enrollment growth without treating an uncertain forecast as certain or losing sight of other community needs.",
-        "player_task": "Compare a phased capacity plan with immediate permanent expansion and identify what evidence should trigger a later decision.",
+        "context": "The outer neighborhoods of Glenhaven have grown faster than the central districts. The city's School and Library are both in the center, and families in the outer neighborhoods report long journeys for some learning activities. The city needs to review access but cannot address every gap at once.",
+        "planning_challenge": "Glenhaven must identify which geographic barriers to education services deserve priority.",
+        "player_task": "Map where school-age children and other learners live in relation to the School and Library. Recommend which access gaps the city should investigate first and what local information it should gather.",
         "constraints": [
-          "The forecast has a wide range of possible outcomes.",
-          "The reserved land has a potential community use.",
-          "Any temporary approach must still provide a suitable learning environment."
+          "Recent growth has been concentrated in the outer neighborhoods.",
+          "Education facilities are currently concentrated in the city center.",
+          "The city must prioritize among several possible access gaps."
         ],
-        "reflection_question": "What signs would persuade you that a temporary measure should become a permanent school expansion?"
+        "reflection_question": "How might your recommendation differ if outer-neighborhood residents travel to the center regularly for other reasons?"
       },
       "questions": [
         {
-          "prompt": "Why should planners treat an enrollment forecast as an estimate rather than a certainty?",
-          "explanation": "Population and household changes are uncertain, so a forecast should inform decisions but be checked against observed enrollment over time.",
+          "prompt": "Which comparison would most directly help Glenhaven identify possible geographic access gaps?",
+          "explanation": "Comparing where learners live with where education services are located can show areas that may be difficult to serve from existing facilities.",
           "options": [
             {
-              "text": "Because forecasts are useless and should never affect planning",
-              "is_correct": false,
-              "feedback": "Forecasts can inform planning, even though they are uncertain."
-            },
-            {
-              "text": "Because actual enrollment may differ as housing and household patterns change",
+              "text": "The location of learners compared with the location of the School and Library.",
               "is_correct": true,
-              "feedback": "Correct. Changing conditions can make a forecast differ from reality."
+              "feedback": "Correct. This comparison connects the distribution of need with the distribution of services."
             },
             {
-              "text": "Because schools do not need to respond to population growth",
+              "text": "The number of facilities in Glenhaven compared with the number of city departments.",
               "is_correct": false,
-              "feedback": "Growth can create real capacity needs."
+              "feedback": "City department totals do not reveal whether learners can reach education services."
             },
             {
-              "text": "Because a forecast always exaggerates the number of pupils",
+              "text": "The age of central buildings compared with the age of outer neighborhoods.",
               "is_correct": false,
-              "feedback": "Forecasts can be higher or lower than what eventually occurs."
+              "feedback": "This does not directly measure the relationship between learners and education-service locations."
+            },
+            {
+              "text": "The total city population compared with the number of parks.",
+              "is_correct": false,
+              "feedback": "Park provision is outside the main education-access question, and citywide totals can hide local gaps."
             }
           ]
         },
         {
-          "prompt": "Which approach best preserves options when future enrollment is uncertain?",
-          "explanation": "Phased planning can address immediate pressures while allowing later decisions to reflect observed demand and the value of competing land uses.",
+          "prompt": "Why should planners consider travel patterns before concluding that a centrally located service is inaccessible?",
+          "explanation": "Distance matters, but residents' regular routes and travel options can affect how difficult it is to reach a service. Local evidence helps distinguish apparent gaps from practical barriers.",
           "options": [
             {
-              "text": "Commit all reserved land immediately, without monitoring enrollment",
-              "is_correct": false,
-              "feedback": "This removes flexibility and ignores uncertain demand and other community needs."
-            },
-            {
-              "text": "Do nothing until the school is unable to serve pupils",
-              "is_correct": false,
-              "feedback": "Waiting for a crisis risks leaving too little time to respond."
-            },
-            {
-              "text": "Consider a suitable phased response, monitor enrollment, and define evidence for a permanent decision",
+              "text": "Because travel patterns can show whether residents already pass near the service.",
               "is_correct": true,
-              "feedback": "Correct. This addresses current needs while keeping future choices evidence-based."
+              "feedback": "Correct. Understanding daily travel can add context to distance and help planners assess practical access."
             },
             {
-              "text": "Use the largest forecast as a guaranteed enrollment figure",
+              "text": "Because a central location guarantees equal access for everyone.",
               "is_correct": false,
-              "feedback": "The high end of a range is not a certainty."
+              "feedback": "A central location may still be difficult for some residents to reach, depending on their location and travel options."
+            },
+            {
+              "text": "Because travel patterns make population information unnecessary.",
+              "is_correct": false,
+              "feedback": "Both population distribution and travel information matter for understanding access."
+            },
+            {
+              "text": "Because services should be placed only where people already travel.",
+              "is_correct": false,
+              "feedback": "Existing travel is useful evidence, but it should not be the only consideration; residents with poor access may be absent from those patterns."
             }
           ]
         }
@@ -422,79 +428,80 @@
     },
     {
       "scenario_number": 6,
-      "title": "Learning Across the Neighborhood",
-      "summary": "Education access is shaped by neighborhood connections, and equitable planning considers groups who may face different barriers to reaching services.",
+      "title": "When Should a City Expand School Provision?",
+      "summary": "School planning must respond to present needs while allowing for uncertain future population changes. A staged approach can help a city review evidence over time, but delaying action too long may leave growing communities without adequate provision.",
       "learning_objectives": [
-        "Identify how transport and location influence education access.",
-        "Use community input to reveal unequal barriers."
+        "Explain why future school demand is uncertain.",
+        "Compare immediate planning with a staged review approach.",
+        "Evaluate evidence that could signal a need to revisit school plans."
       ],
       "facts": [
-        "Distance alone does not capture the difficulty of reaching a learning service.",
-        "Transit frequency, route safety, disability access, and travel time can matter.",
-        "Different groups may experience the same route differently.",
-        "Consultation and access mapping can uncover barriers that averages conceal."
+        "Population forecasts are estimates, not guarantees, because household and migration patterns can change.",
+        "Enrollment trends and neighborhood development can provide useful evidence for reviewing school plans.",
+        "Planning in stages can preserve flexibility when future demand is uncertain, but it requires regular monitoring.",
+        "Waiting for perfect certainty can be risky if current evidence already points to increasing pressure."
       ],
       "scenario": {
-        "context": "The city operates a central vocational center. Residents in the hill district report that travel is difficult, particularly for people with mobility limitations and those relying on infrequent buses.",
-        "planning_challenge": "Improve fair access to training without assuming that a single central location serves everyone equally.",
-        "player_task": "Propose a way to assess and address access barriers, considering transport, service location, and the needs of different learners.",
+        "context": "Northfield has an existing School that currently serves its neighborhoods. A large housing proposal is under discussion, but its timing and the number of families it may attract are uncertain. The city must decide how to prepare without treating an unconfirmed forecast as certain.",
+        "planning_challenge": "The city needs a school-capacity plan that can respond to housing growth while avoiding decisions based solely on uncertain projections.",
+        "player_task": "Recommend what the city should monitor, what steps it can plan now, and what evidence should prompt a review of future school provision.",
         "constraints": [
-          "The city cannot open a full new center immediately.",
-          "Bus service is infrequent in the hill district.",
-          "The existing center has step-free access only at its rear entrance."
+          "The timing and scale of housing growth are uncertain.",
+          "The existing School currently serves the area.",
+          "Education planning requires enough lead time to respond to changing demand."
         ],
-        "reflection_question": "How might the city include learners who are least likely to attend a public consultation at the central center?"
+        "reflection_question": "What would be the risk of waiting until the housing proposal is fully occupied before reviewing school needs?"
       },
       "questions": [
         {
-          "prompt": "Why is measuring straight-line distance to the vocational center insufficient to judge access?",
-          "explanation": "Actual access depends on the usable route, transport availability, travel conditions, and whether the building can be entered and used.",
+          "prompt": "Which approach best balances uncertain growth with the need to prepare for possible school demand?",
+          "explanation": "Monitoring enrollment and development while setting review points helps preserve flexibility without ignoring emerging signs of pressure.",
           "options": [
             {
-              "text": "Because everyone travels by car, regardless of distance",
+              "text": "Treat the largest possible forecast as certain and plan around it alone.",
               "is_correct": false,
-              "feedback": "Travel modes vary, and planners should not assume car access."
+              "feedback": "This risks basing decisions on an uncertain estimate without considering other plausible outcomes."
             },
             {
-              "text": "Because a short distance can still involve an inaccessible entrance or difficult journey",
+              "text": "Make no plans until every future household is known.",
+              "is_correct": false,
+              "feedback": "Perfect certainty is unlikely, and waiting may leave too little time to respond to rising demand."
+            },
+            {
+              "text": "Monitor enrollment and development, and set clear points for reviewing the plan.",
               "is_correct": true,
-              "feedback": "Correct. Route and building accessibility affect practical access."
+              "feedback": "Correct. Regular review lets the city adapt its planning as evidence changes."
             },
             {
-              "text": "Because distance has no relationship to whether people can attend",
+              "text": "Assume current enrollment will remain stable regardless of new housing.",
               "is_correct": false,
-              "feedback": "Distance can matter, though it is only one part of access."
-            },
-            {
-              "text": "Because the center's courses determine the length of every bus route",
-              "is_correct": false,
-              "feedback": "Course offerings do not determine transport routes."
+              "feedback": "New housing may change the population served, so current enrollment alone is not a reliable basis for assuming no change."
             }
           ]
         },
         {
-          "prompt": "How can planners better hear from residents who rarely travel to the central center?",
-          "explanation": "Taking engagement to affected neighborhoods and offering accessible ways to participate can reach people absent from central-site meetings.",
+          "prompt": "Why can waiting for complete certainty create a problem in school planning?",
+          "explanation": "Education provision takes planning, and a city that waits too long may not respond in time if enrollment pressure becomes clear.",
           "options": [
             {
-              "text": "Hold every consultation inside the center during the workday",
+              "text": "Because population forecasts are always exact years in advance.",
               "is_correct": false,
-              "feedback": "That format may reproduce the very access barriers under discussion."
+              "feedback": "Forecasts are uncertain; the point is that planning should use evidence without requiring perfect prediction."
             },
             {
-              "text": "Ask only current center users to speak for all residents",
-              "is_correct": false,
-              "feedback": "Current users may not represent people unable to reach the service."
-            },
-            {
-              "text": "Offer neighborhood-based and accessible consultation methods, including options beyond in-person meetings",
+              "text": "Because the city may lose time to prepare if demand begins to rise.",
               "is_correct": true,
-              "feedback": "Correct. Multiple accessible formats can include people otherwise missed."
+              "feedback": "Correct. Waiting too long can make it harder to respond in a timely way to changing needs."
             },
             {
-              "text": "Assume that no response means residents have no access concerns",
+              "text": "Because school demand cannot be monitored over time.",
               "is_correct": false,
-              "feedback": "Nonparticipation may reflect barriers rather than lack of concern."
+              "feedback": "Enrollment and neighborhood development can be monitored and used to revisit plans."
+            },
+            {
+              "text": "Because uncertain housing proposals always increase school enrollment.",
+              "is_correct": false,
+              "feedback": "The effect is not guaranteed; uncertainty is a reason to monitor and plan flexibly, not to assume a fixed outcome."
             }
           ]
         }
@@ -502,79 +509,80 @@
     },
     {
       "scenario_number": 7,
-      "title": "A Shared Workshop for New Skills",
-      "summary": "Community-based skills programs can broaden learning opportunities when they are matched to local needs and supported by appropriate space and partnerships.",
+      "title": "How Can a Library Support Learning Beyond School?",
+      "summary": "Learning does not end when people leave school, and libraries can offer opportunities for people with different ages and goals. A city should connect library planning with the needs of learners who may not be served by formal education alone, while checking that proposed programs are useful and reachable.",
       "learning_objectives": [
-        "Assess the potential of community partnerships in skills development.",
-        "Match a learning space to program needs and safety requirements."
+        "Distinguish lifelong learning needs from school-age education needs.",
+        "Identify how a Library may complement formal education.",
+        "Evaluate ways to match library programs with community interests."
       ],
       "facts": [
-        "Community organizations may know local learners and their needs.",
-        "Practical training can require suitable equipment, supervision, and safe space.",
-        "Partnerships need clear roles and reliable arrangements.",
-        "A convenient venue does not automatically make every course suitable there."
+        "Lifelong learning includes opportunities for people at different stages of life, not only students in school.",
+        "A Library can complement formal education by providing access to learning resources and information.",
+        "Programs are more likely to be relevant when planners learn about intended users' goals and barriers.",
+        "A library service can complement schools and universities without replacing their distinct roles."
       ],
       "scenario": {
-        "context": "A neighborhood association offers an unused hall for evening learning. Residents have requested bicycle repair and basic digital skills classes, while a nearby college may be able to provide instructors.",
-        "planning_challenge": "Determine whether the hall can host useful learning opportunities and how to coordinate partners responsibly.",
-        "player_task": "Develop a pilot partnership plan that checks the venue, course needs, and responsibilities before classes begin.",
+        "context": "In Stonebridge, many adults are interested in improving reading and information skills, while local teenagers use the Library mainly for study space. The city wants its Library to support learning for more residents but has not asked either group what would be most useful.",
+        "planning_challenge": "The city must choose how to develop library-based learning that complements, rather than duplicates, other education services.",
+        "player_task": "Recommend how to gather input from adult learners and teenagers, then propose priorities for library-based learning that respond to their different needs.",
         "constraints": [
-          "The hall has limited storage and no dedicated workshop equipment.",
-          "The college has limited instructor availability.",
-          "Classes must not interfere with other community uses of the hall."
+          "Adults and teenagers have different learning goals.",
+          "The Library has limited staff time for new programming.",
+          "Schools and other education providers already serve some learning needs."
         ],
-        "reflection_question": "What responsibilities should be agreed upon before a community group and college jointly offer classes?"
+        "reflection_question": "How could the city tell whether new library learning opportunities complement existing education rather than simply duplicate it?"
       },
       "questions": [
         {
-          "prompt": "Before offering bicycle repair training in the hall, what should planners check?",
-          "explanation": "Practical instruction requires a venue and arrangements suited to the equipment, activities, and safety needs of the course.",
+          "prompt": "What is the strongest reason to ask both adults and teenagers about their learning goals before planning Library programs?",
+          "explanation": "Different groups may have different needs, so direct input helps the city avoid assuming a single program will serve everyone well.",
           "options": [
             {
-              "text": "Whether the hall can safely accommodate the necessary activities and equipment, and what resources are missing",
+              "text": "Their different goals can help guide relevant program priorities.",
               "is_correct": true,
-              "feedback": "Correct. A venue should be checked against the practical and safety needs of the course."
+              "feedback": "Correct. Gathering input makes it easier to plan around the actual interests and needs of different learners."
             },
             {
-              "text": "Whether the hall is popular for unrelated events, which proves it is suitable",
+              "text": "One group's preferences can be assumed to represent every resident.",
               "is_correct": false,
-              "feedback": "Popularity does not establish suitability for workshop activities."
+              "feedback": "The scenario explicitly describes different groups with different needs, so one group's views cannot stand in for everyone."
             },
             {
-              "text": "Whether the course can be advertised before deciding where it will take place",
+              "text": "Library programs should always replace school learning.",
               "is_correct": false,
-              "feedback": "Promotion should not precede basic feasibility and safety checks."
+              "feedback": "Libraries can complement formal education, but they do not need to replace school services."
             },
             {
-              "text": "Whether participants can supply every missing item, without further assessment",
+              "text": "The city can avoid checking whether programs are useful.",
               "is_correct": false,
-              "feedback": "Resource needs and responsibilities should be assessed rather than assumed."
+              "feedback": "Input is a way to understand relevance, not a reason to stop assessing whether programs meet learners' needs."
             }
           ]
         },
         {
-          "prompt": "What is the main value of agreeing roles with the college and neighborhood association in advance?",
-          "explanation": "Clear roles help partners coordinate instructors, venue access, resources, and day-to-day responsibilities.",
+          "prompt": "Which statement best describes a Library's role in learning beyond school?",
+          "explanation": "A Library can support learning and information access for different ages while complementing schools and universities.",
           "options": [
             {
-              "text": "It guarantees that every class will have unlimited resources",
-              "is_correct": false,
-              "feedback": "An agreement clarifies responsibilities but does not create unlimited resources."
-            },
-            {
-              "text": "It makes the neighborhood association responsible for all teaching and safety",
-              "is_correct": false,
-              "feedback": "Responsibilities should be agreed among partners, not assigned by assumption."
-            },
-            {
-              "text": "It reduces confusion about who provides instruction, space, and necessary support",
+              "text": "It can complement formal education by supporting learning for people at different life stages.",
               "is_correct": true,
-              "feedback": "Correct. Clear arrangements make the partnership more workable."
+              "feedback": "Correct. This recognizes both lifelong learning and the complementary role of library services."
             },
             {
-              "text": "It removes the need to ask learners whether the courses meet their needs",
+              "text": "It should take over every education role from schools and universities.",
               "is_correct": false,
-              "feedback": "Learner feedback remains important."
+              "feedback": "Different education institutions have distinct roles; a Library can complement them rather than replace them all."
+            },
+            {
+              "text": "It is relevant only to people who are currently enrolled in school.",
+              "is_correct": false,
+              "feedback": "Lifelong learning includes adults and others who are not currently students."
+            },
+            {
+              "text": "Its learning role depends only on the number of books it contains.",
+              "is_correct": false,
+              "feedback": "Resources matter, but relevance, access, and learners' needs also shape how a Library can support learning."
             }
           ]
         }
@@ -582,79 +590,80 @@
     },
     {
       "scenario_number": 8,
-      "title": "Digital Skills Without Digital Exclusion",
-      "summary": "Digital skills programs should build confidence and practical ability while ensuring that people without personal devices or reliable connectivity can participate.",
+      "title": "How Can Schools Prepare for Disruptions?",
+      "summary": "Disruptions can interrupt learning and make it harder for students and families to access education. Planning for continuity means identifying likely local risks, understanding which learners may be most affected, and deciding how education services can prepare without assuming any single response will work everywhere.",
       "learning_objectives": [
-        "Differentiate digital instruction from access to digital equipment.",
-        "Plan inclusive participation in a technology course."
+        "Identify how local disruptions can affect access to education.",
+        "Compare education-continuity needs across different groups.",
+        "Evaluate preparedness priorities for schools and learning services."
       ],
       "facts": [
-        "Learning digital skills requires opportunities to practice.",
-        "Some learners may lack a suitable device, reliable internet, or confidence.",
-        "Accessible teaching can use varied starting points and paced instruction.",
-        "Course design should consider privacy and safe handling of personal information."
+        "A disruption can affect education through damage, temporary inaccessibility, interrupted travel, or changes in household circumstances.",
+        "The effects of a disruption depend on local conditions and on which learners and services are exposed.",
+        "Preparedness planning can include identifying risks, communication needs, and ways to maintain learning access.",
+        "Education continuity requires coordination among education providers, families, and relevant city services."
       ],
       "scenario": {
-        "context": "A community center will host a basic online-services course. Residents include confident smartphone users and people who have never used a computer; some have no device or home internet.",
-        "planning_challenge": "Design a course that supports varied experience without leaving device-limited residents behind.",
-        "player_task": "Choose practical provisions and a teaching approach that allow learners with different starting points to take part.",
+        "context": "The riverside neighborhoods of Brookside have experienced occasional severe storms that can interrupt travel and close public facilities. The School and Library serve residents on both sides of the river, and some students depend on regular access to these services for learning. The city has not reviewed education continuity plans recently.",
+        "planning_challenge": "Brookside needs to prepare for possible storm-related interruptions to school and library access while recognizing that impacts may vary by neighborhood.",
+        "player_task": "Identify which learners and services could be most affected, then recommend what information and coordination the city should prioritize in an education-continuity review.",
         "constraints": [
-          "The center has only a small number of computers.",
-          "Course sessions are short.",
-          "Learners may need to practice tasks involving personal accounts."
+          "Storm impacts and travel interruptions vary by location and event.",
+          "The School and Library serve residents from multiple neighborhoods.",
+          "The city has limited staff time for preparedness planning."
         ],
-        "reflection_question": "How can a course help learners practice safely without asking them to expose private account information?"
+        "reflection_question": "How might a continuity plan that works for one neighborhood fail to meet the needs of another?"
       },
       "questions": [
         {
-          "prompt": "The center has fewer computers than expected learners. Which response best addresses the access problem?",
-          "explanation": "A planned combination of shared equipment, scheduling, and appropriate practice arrangements is more inclusive than assuming everyone can bring a device.",
+          "prompt": "What should Brookside examine first when reviewing education continuity for storms?",
+          "explanation": "The city should identify which learners and services may be affected and how local conditions influence access, rather than assuming every area faces the same disruption.",
           "options": [
             {
-              "text": "Require each learner to bring a personal computer",
-              "is_correct": false,
-              "feedback": "That excludes people who lack a suitable device."
-            },
-            {
-              "text": "Cancel all instruction until every learner owns a computer",
-              "is_correct": false,
-              "feedback": "Ownership is not a prerequisite for providing shared learning access."
-            },
-            {
-              "text": "Arrange shared-device use or additional practice sessions and explain the available options clearly",
+              "text": "Which learners and services may be affected in different neighborhoods.",
               "is_correct": true,
-              "feedback": "Correct. This recognizes the equipment limit while seeking ways for learners to practice."
+              "feedback": "Correct. Identifying varied exposure and access needs is a practical starting point for continuity planning."
             },
             {
-              "text": "Teach only by lecture, because practice is not needed for digital skills",
+              "text": "Whether every neighborhood experiences identical storm impacts.",
               "is_correct": false,
-              "feedback": "Practical skills benefit from opportunities to practice."
+              "feedback": "Impacts can vary by location, so assuming they are identical may overlook important needs."
+            },
+            {
+              "text": "How to prevent all storms from occurring.",
+              "is_correct": false,
+              "feedback": "The scenario concerns preparing education services for possible interruptions, not eliminating storms."
+            },
+            {
+              "text": "Whether education services are unnecessary during disruptions.",
+              "is_correct": false,
+              "feedback": "Disruptions can make access more difficult, which is why continuity needs should be considered."
             }
           ]
         },
         {
-          "prompt": "Learners will practice using online services that involve personal accounts. What is the most appropriate teaching approach?",
-          "explanation": "Learners should be able to practice while protecting credentials and personal data, using safe demonstrations or individual private access where appropriate.",
+          "prompt": "Why is coordination with families and education providers important in continuity planning?",
+          "explanation": "Education access during disruption depends on the needs of learners and how providers and families can communicate and respond together.",
           "options": [
             {
-              "text": "Ask learners to share passwords with the instructor for convenience",
+              "text": "Because the city can assume families will respond in the same way.",
               "is_correct": false,
-              "feedback": "Passwords are private and should not be shared."
+              "feedback": "Families' circumstances can differ, so planning should not depend on a single assumed response."
             },
             {
-              "text": "Use safe demonstrations or private practice and explain basic account-safety principles",
+              "text": "Because coordination can help clarify communication and learning-access needs.",
               "is_correct": true,
-              "feedback": "Correct. This supports learning while respecting privacy and security."
+              "feedback": "Correct. Working with providers and families helps planners identify practical needs and possible continuity approaches."
             },
             {
-              "text": "Display one learner's personal account to the whole class",
+              "text": "Because coordination removes the need to understand local risks.",
               "is_correct": false,
-              "feedback": "Exposing personal account information is inappropriate."
+              "feedback": "Coordination helps, but it does not replace identifying how local risks may affect services and learners."
             },
             {
-              "text": "Avoid teaching any online service because privacy can never be protected",
+              "text": "Because only families should make decisions about city education services.",
               "is_correct": false,
-              "feedback": "Privacy risks can be managed with safe practice methods."
+              "feedback": "Families are important partners, but continuity planning also involves providers and relevant city services."
             }
           ]
         }
@@ -662,79 +671,80 @@
     },
     {
       "scenario_number": 9,
-      "title": "An Apprenticeship Pathway for Everyone",
-      "summary": "Education pathways are stronger when students can access clear information, relevant guidance, and fair opportunities to explore different careers.",
+      "title": "What Learning Can Help Workers Adapt to Change?",
+      "summary": "When local industries change, workers may need new knowledge or skills, and education services can help support adaptation over time. Planning should be based on evidence about workers' goals and changing skill needs, while recognizing that training alone cannot guarantee particular job outcomes.",
       "learning_objectives": [
-        "Explain how career guidance can connect education with future pathways.",
-        "Identify practices that support equitable access to apprenticeships."
+        "Explain how changing work can create new learning needs.",
+        "Compare the roles of a University and a Library in supporting adult learning.",
+        "Evaluate why training priorities should be guided by evidence."
       ],
       "facts": [
-        "Students may have limited information about available career pathways.",
-        "Guidance can help learners compare options without dictating a single choice.",
-        "Outreach methods affect who learns about opportunities.",
-        "Selection processes should be transparent and relevant to the opportunity."
+        "Changes in local industries can alter the skills employers seek and the learning needs of workers.",
+        "Adult learning can support adaptation, but the usefulness of training depends on its relevance and accessibility.",
+        "A University and a Library can have different, potentially complementary roles in learning and information access.",
+        "Education programs can contribute to workforce development, but they do not guarantee a specific job or economic outcome."
       ],
       "scenario": {
-        "context": "A group of local employers is offering a small number of apprenticeship placements. Notices have mainly reached students at one well-connected school, while other schools have asked how their students can participate.",
-        "planning_challenge": "Make opportunity information and application access fair without promising placements to everyone.",
-        "player_task": "Propose an outreach and guidance plan that helps students across the city understand the pathway and apply through clear criteria.",
+        "context": "Lakeside's manufacturing sector is changing, and some workers are considering different career paths. The city has a University and a Library, but it has not gathered information about workers' existing skills, desired training, or access barriers. Public attention is focused on quickly announcing a new training initiative.",
+        "planning_challenge": "The city must set a credible adult-learning priority without promising that one program will guarantee employment.",
+        "player_task": "Recommend how Lakeside should assess workers' needs and consider the complementary roles of its University and Library when planning learning opportunities.",
         "constraints": [
-          "The number of placements is limited.",
-          "Employers set role-specific requirements.",
-          "Some schools have fewer staff available for career guidance."
+          "Workers have different experience and training goals.",
+          "Local skills needs are changing.",
+          "The city lacks information about access barriers and current skills."
         ],
-        "reflection_question": "What could the city do to broaden awareness without implying that every applicant will receive a placement?"
+        "reflection_question": "What outcomes could the city track to assess whether its learning opportunities are useful without claiming they guarantee jobs?"
       },
       "questions": [
         {
-          "prompt": "What is the best way to address the fact that apprenticeship notices reached only one well-connected school?",
-          "explanation": "Wider, timely outreach through multiple channels can make students aware of opportunities without guaranteeing selection.",
+          "prompt": "What is a sound first step before Lakeside announces its adult-learning priorities?",
+          "explanation": "The city should assess workers' current skills, goals, and access barriers alongside changing local skill needs so its priorities respond to evidence.",
           "options": [
             {
-              "text": "Keep using the same channel because interested students will find the notice",
+              "text": "Promise that one training course will lead every participant to a job.",
               "is_correct": false,
-              "feedback": "That approach can preserve unequal awareness."
+              "feedback": "Training may support adaptation, but it cannot guarantee a particular employment outcome."
             },
             {
-              "text": "Share clear information through multiple schools and accessible channels, with application guidance",
+              "text": "Assess workers' skills and goals, access barriers, and changing skill needs.",
               "is_correct": true,
-              "feedback": "Correct. Broader outreach and guidance can make access to information fairer."
+              "feedback": "Correct. This evidence helps the city plan relevant and reachable learning opportunities."
             },
             {
-              "text": "Promise a placement to every student who receives the notice",
+              "text": "Assume all workers need the same training because they work in one sector.",
               "is_correct": false,
-              "feedback": "The limited number of placements makes that promise impossible."
+              "feedback": "Workers may have different experience, goals, and learning needs even within the same sector."
             },
             {
-              "text": "Exclude students from schools that did not receive the first notice",
+              "text": "Choose a program before finding out what skills local work requires.",
               "is_correct": false,
-              "feedback": "That would penalize students for an outreach gap."
+              "feedback": "Without information about changing skill needs, the city risks choosing training that does not address the local context."
             }
           ]
         },
         {
-          "prompt": "Why should selection criteria for apprenticeships be clear and relevant to each role?",
-          "explanation": "Transparent, role-related criteria help applicants understand the process and make decisions based on the actual opportunity.",
+          "prompt": "Which statement best describes the relationship between adult training and employment outcomes?",
+          "explanation": "Relevant, accessible learning can contribute to workforce development, but employment also depends on factors beyond training and cannot be guaranteed by a program.",
           "options": [
             {
-              "text": "So applicants can understand what is expected and employers can assess relevant preparation fairly",
+              "text": "Training guarantees a specific job for every participant.",
+              "is_correct": false,
+              "feedback": "This overstates what education planning can promise; employment outcomes depend on more than training."
+            },
+            {
+              "text": "Training has no possible connection to changing work needs.",
+              "is_correct": false,
+              "feedback": "Learning can support workers adapting to changing skill needs, even though it cannot guarantee a job."
+            },
+            {
+              "text": "Relevant and accessible learning can support adaptation without guaranteeing a job.",
               "is_correct": true,
-              "feedback": "Correct. Clear and relevant criteria support an understandable selection process."
+              "feedback": "Correct. This recognizes the potential contribution of training while avoiding an unsupported promise."
             },
             {
-              "text": "So employers can select candidates using unrelated personal preferences",
+              "text": "Only a University can support any form of adult learning.",
               "is_correct": false,
-              "feedback": "Unrelated preferences do not establish suitability for the role."
-            },
-            {
-              "text": "So schools can guarantee that their recommended students are selected",
-              "is_correct": false,
-              "feedback": "Selection still depends on the defined criteria and available placements."
-            },
-            {
-              "text": "So no career guidance is needed for students",
-              "is_correct": false,
-              "feedback": "Clear criteria help, but students may still benefit from guidance."
+              "feedback": "Adult learning may involve different services; a Library can also support learning and information access."
             }
           ]
         }
@@ -742,84 +752,84 @@
     },
     {
       "scenario_number": 10,
-      "title": "Learning After the Flood",
-      "summary": "Education continuity during a disaster depends on protecting learners and staff, adapting delivery, and planning for disruptions that may last beyond the immediate emergency.",
+      "title": "How Should Education Planning Follow Changing Families?",
+      "summary": "A city's education needs can shift as households change in size, age, and location. Planning across childcare, schools, and libraries requires attention to different life stages and regular review, rather than assuming that one service or one population trend represents everyone's needs.",
       "learning_objectives": [
-        "Identify ways to maintain learning during a disruption.",
-        "Balance education continuity with safety and recovery needs."
+        "Compare education needs at different stages of life.",
+        "Explain how changing household patterns can affect service demand.",
+        "Design a review approach that considers several education services."
       ],
       "facts": [
-        "A disaster may make school buildings or routes temporarily unsafe.",
-        "Learning continuity can involve temporary spaces or remote approaches where feasible.",
-        "Not all learners have equal access to devices, connectivity, or a safe place to study.",
-        "Recovery planning should consider staff, families, and changing conditions over time."
+        "Childcare, schools, and libraries serve different learning and care needs, so changes in one age group do not describe demand for every service.",
+        "Household patterns and population distribution can change over time and affect where education services are needed.",
+        "Reviewing several age groups and neighborhoods can reveal needs that a single citywide measure misses.",
+        "Education planning benefits from periodic review because demographic and learning needs can evolve."
       ],
       "scenario": {
-        "context": "Seasonal flooding has damaged two school buildings and blocked some routes. Classes are interrupted, and families are sheltering in different parts of the city. Some have reliable internet; others do not.",
-        "planning_challenge": "Support continued learning while prioritizing safety and avoiding an approach that assumes all households have the same resources.",
-        "player_task": "Create a short-term continuity plan and identify how the city will adapt it as buildings and routes are assessed.",
+        "context": "Over the past decade, Cedar City has attracted young families to its northern edge, while some central neighborhoods now have more older residents and adults seeking learning opportunities. The city has a Childcare center, a School, and a Library, but its education plan has not been reviewed since the population began to shift.",
+        "planning_challenge": "Cedar City needs to update education priorities for different age groups without assuming that growth in one area means all services should shift there.",
+        "player_task": "Compare the needs of young children, school-age residents, and adult learners across neighborhoods. Recommend what evidence the city should use to revise its education priorities.",
         "constraints": [
-          "The damaged buildings cannot reopen until they are declared safe.",
-          "Families are dispersed and access to devices varies.",
-          "Teachers and school staff are also affected by the flooding."
+          "Population patterns differ between northern and central neighborhoods.",
+          "Childcare, school, and library services serve different needs.",
+          "The city must prioritize among several education needs."
         ],
-        "reflection_question": "How should the city decide when to move from temporary learning arrangements back to regular school operations?"
+        "reflection_question": "How could the city avoid improving access for one age group while overlooking another group's changing learning needs?"
       },
       "questions": [
         {
-          "prompt": "Why would a remote-only learning plan risk excluding some students after the flood?",
-          "explanation": "Displacement, unreliable internet, and lack of devices can prevent some students from participating in online lessons.",
+          "prompt": "Why should Cedar City review needs by both age group and neighborhood?",
+          "explanation": "Different services support different life stages, and population changes are not evenly distributed. Looking at both dimensions can reveal needs obscured by a single citywide total.",
           "options": [
             {
-              "text": "Because remote learning is never useful during a disruption",
+              "text": "Because growth in one neighborhood proves every education service should move there.",
               "is_correct": false,
-              "feedback": "Remote options can help some learners when they are feasible."
+              "feedback": "Growth in one area does not show that all age groups or services have the same needs there."
             },
             {
-              "text": "Because all displaced families will have reliable internet but prefer printed books",
+              "text": "Because the same population trend affects childcare, schools, and libraries identically.",
               "is_correct": false,
-              "feedback": "The scenario states that household access varies; preferences cannot be assumed."
+              "feedback": "These services address different needs, and age groups can be distributed differently across neighborhoods."
             },
             {
-              "text": "Because some families may lack a device, connectivity, or a suitable place to study",
+              "text": "Because age and location together can reveal different service needs and access gaps.",
               "is_correct": true,
-              "feedback": "Correct. Unequal access can make a remote-only plan inaccessible to some students."
+              "feedback": "Correct. This approach helps the city avoid relying on a single measure that can conceal local differences."
             },
             {
-              "text": "Because school buildings must always remain open during flooding",
+              "text": "Because a citywide population total is always enough for education planning.",
               "is_correct": false,
-              "feedback": "Buildings should not reopen until they are assessed as safe."
+              "feedback": "A total can hide variation in age, location, and access to specific education services."
             }
           ]
         },
         {
-          "prompt": "What should guide the decision to reopen a flood-damaged school building?",
-          "explanation": "Safety assessments and usable routes should guide reopening; continuity plans should adapt as those conditions change.",
+          "prompt": "Which review approach best reflects the different roles of the Childcare center, School, and Library?",
+          "explanation": "A sound review considers the needs of different age groups and the distinct services each facility supports, rather than treating them as interchangeable.",
           "options": [
             {
-              "text": "A desire to return to the usual timetable regardless of building condition",
-              "is_correct": false,
-              "feedback": "A normal timetable cannot take priority over safety."
-            },
-            {
-              "text": "Whether the building and access routes have been assessed as safe for students and staff",
+              "text": "Assess young children's, school-age residents', and adult learners' needs separately across neighborhoods.",
               "is_correct": true,
-              "feedback": "Correct. Safety is a necessary consideration before reopening."
+              "feedback": "Correct. It respects the different purposes of the services and the changing distribution of residents."
             },
             {
-              "text": "Whether every family owns a device for online learning",
+              "text": "Use School enrollment alone to decide every education priority.",
               "is_correct": false,
-              "feedback": "Device ownership does not establish that a damaged building is safe."
+              "feedback": "School enrollment cannot represent childcare needs or adult learning needs served through a Library."
             },
             {
-              "text": "Whether temporary arrangements have been used for a fixed number of days, regardless of conditions",
+              "text": "Assume a Library serves only children and disregard adult learners.",
               "is_correct": false,
-              "feedback": "Reopening should respond to actual safety and recovery conditions, not an arbitrary duration."
+              "feedback": "Libraries can support learning beyond childhood, including adult learning and information access."
+            },
+            {
+              "text": "Focus on the Childcare center and assume other services will adjust automatically.",
+              "is_correct": false,
+              "feedback": "Different services require their own consideration; one service's planning does not resolve the needs of others."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "education"
+  ]
 }

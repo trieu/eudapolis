@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "civic_governance",
   "language_code": "en",
   "difficulty": "easy",
   "scenario_numbers": [
@@ -16,84 +17,86 @@
     20
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_0bff50202c4a0689006ae5bf5b78d087d295dc1eb4515ce52d",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_098d2fbfaf0982d5006ae863586ffc87d2b98c46c106101f6b",
   "lessons": [
     {
       "scenario_number": 11,
-      "title": "A Clear Route to City Services",
-      "summary": "Public service offices work better when residents can find them and understand where to go. Clear signs and accessible information help people navigate government services.",
+      "title": "Where Should City Hall Serve Residents?",
+      "summary": "The location of a city hall can affect how easily residents reach public services and take part in civic life. When choosing a site, planners should consider who lives where and how people can travel there, not just which location is easiest to develop.",
       "learning_objectives": [
-        "Explain how clear public information supports access to services.",
-        "Identify ways to make civic facilities easier to navigate."
+        "Identify factors that affect residents’ access to city hall.",
+        "Compare central and neighborhood locations for a civic service.",
+        "Explain how travel options can shape access to public administration."
       ],
       "facts": [
-        "Public administration includes organizing and delivering public services.",
-        "Signs can help residents find the right service desk or office.",
-        "Information should be understandable to people with different needs and language skills.",
-        "A visible service directory can reduce confusion without changing how services are delivered."
+        "A centrally located civic facility may be easier for residents from several parts of a city to reach, but central location alone does not guarantee convenient access.",
+        "Walking, cycling, public transport and road connections can affect who is able to reach a public facility.",
+        "A location that is convenient for one neighborhood may be difficult for residents in outlying areas.",
+        "Access decisions can involve trade-offs between serving the largest number of people and reducing travel burdens for less-connected communities."
       ],
       "scenario": {
-        "context": "Residents visiting the neighborhood civic center often enter the wrong office because several services share the building.",
-        "planning_challenge": "Make the civic center easier to navigate using clear, inclusive information.",
-        "player_task": "Plan improvements to how residents find the correct service and understand where to ask for help.",
+        "context": "A growing town plans a city hall to provide a clear public point of contact. Most residents live in the central district, while a smaller but growing neighborhood lies beyond a river. The existing bridge is the only direct connection between the two areas.",
+        "planning_challenge": "The town must choose a location that is useful to residents across the town, including people who face a longer or more difficult trip.",
+        "player_task": "Compare a central site near the main transport routes with a site closer to the newer neighborhood. Decide which access needs should guide the choice and explain your reasoning.",
         "constraints": [
-          "The existing building layout cannot be changed.",
-          "The directory must be useful to residents with limited mobility or vision."
+          "Only two suitable sites are available.",
+          "The river crossing makes travel from the newer neighborhood less direct.",
+          "The town wants residents from all areas to be able to reach civic services."
         ],
-        "reflection_question": "How could you learn whether the new wayfinding information is helping residents?"
+        "reflection_question": "How might your preferred location affect residents who have the fewest travel options?"
       },
       "questions": [
         {
-          "prompt": "Which approach most directly helps a first-time visitor find the right office?",
-          "explanation": "A clearly organized directory at the entrance gives visitors an immediate overview of services and where to find them.",
+          "prompt": "Which consideration is most useful when comparing possible city hall locations?",
+          "explanation": "Considering who can reach each site and by what routes helps planners assess access across the whole town rather than assuming that one location works equally well for everyone.",
           "options": [
             {
-              "text": "Put a readable service directory at the entrance and mark routes to offices.",
+              "text": "Whether residents from different neighborhoods can reach the site",
               "is_correct": true,
-              "feedback": "Correct. This provides useful information before visitors need to choose a route."
+              "feedback": "Correct. Comparing travel access across neighborhoods reveals who may face extra barriers."
             },
             {
-              "text": "Place all service information in an office at the back of the building.",
+              "text": "Whether the site is the newest parcel in town",
               "is_correct": false,
-              "feedback": "Visitors may have to find the office before they can learn where to go."
+              "feedback": "A parcel’s age does not show whether residents can reach public services there."
             },
             {
-              "text": "Use signs that show only department logos.",
+              "text": "Whether the site is farthest from every neighborhood",
               "is_correct": false,
-              "feedback": "Logos alone may not explain which service is available in each office."
+              "feedback": "A location that is distant from everyone would make access harder, not more balanced."
             },
             {
-              "text": "Remove signs so visitors ask staff for directions.",
+              "text": "Whether the town can avoid considering travel routes",
               "is_correct": false,
-              "feedback": "This makes navigation depend on finding available staff."
+              "feedback": "Travel routes are a central part of evaluating practical access."
             }
           ]
         },
         {
-          "prompt": "Why should the directory use readable text and accessible formats?",
-          "explanation": "Residents have different abilities and needs; accessible information helps more people use the service independently.",
+          "prompt": "The bridge makes the newer neighborhood harder to reach from the central district. What should planners do with this information?",
+          "explanation": "A physical barrier can make a short-looking trip difficult in practice. Planners should account for the actual routes residents use when comparing access.",
           "options": [
             {
-              "text": "So the directory can replace every public service.",
+              "text": "Assume the river affects only people who live beside it",
               "is_correct": false,
-              "feedback": "A directory provides guidance; it does not deliver services."
+              "feedback": "The bridge may affect anyone traveling between the two parts of town."
             },
             {
-              "text": "So only frequent visitors can use it.",
-              "is_correct": false,
-              "feedback": "Public information should also support people who are unfamiliar with the building."
-            },
-            {
-              "text": "So residents with different needs can understand and use it.",
+              "text": "Consider how the bridge changes travel from each potential site",
               "is_correct": true,
-              "feedback": "Correct. Readability and accessible formats make information more inclusive."
+              "feedback": "Correct. Evaluating real routes helps reveal access barriers that a map distance alone may hide."
             },
             {
-              "text": "So the building no longer needs staff.",
+              "text": "Choose a location without considering neighborhood access",
               "is_correct": false,
-              "feedback": "Wayfinding can help, but it does not eliminate the need for staff."
+              "feedback": "Ignoring access would leave an important planning consideration unresolved."
+            },
+            {
+              "text": "Treat the bridge as proof that the newer neighborhood should not receive services",
+              "is_correct": false,
+              "feedback": "A travel barrier is a reason to consider access carefully, not to exclude residents."
             }
           ]
         }
@@ -101,78 +104,80 @@
     },
     {
       "scenario_number": 12,
-      "title": "A Shared Civic Service Desk",
-      "summary": "Coordinating public services can make it easier for residents to get help, but coordination requires clear responsibilities. A shared service point can connect people with the right department.",
+      "title": "How Can Mail Reach Every Neighborhood?",
+      "summary": "A post office is part of civic infrastructure that helps people send and receive mail. Its location and the routes people use to reach it can matter especially to residents who do not have many alternatives for handling mail.",
       "learning_objectives": [
-        "Describe how coordination can simplify access to public services.",
-        "Recognize why departments need clear responsibilities."
+        "Explain why access to a post office can matter to residents.",
+        "Identify how neighborhood travel routes affect access to civic facilities.",
+        "Compare service access needs across different parts of a town."
       ],
       "facts": [
-        "Residents may need help from more than one public department.",
-        "Coordination can reduce the effort of navigating separate services.",
-        "A shared contact point should know how to direct requests.",
-        "Departments still need to know who is responsible for each decision."
+        "A post office provides a place for people to send and receive mail; its usefulness depends partly on whether people can reach it.",
+        "A single facility may be convenient for some neighborhoods and inconvenient for others.",
+        "Walking routes and transport connections can matter to people who cannot easily travel by car.",
+        "The best location depends on local settlement patterns and travel conditions, so there is no universal placement rule."
       ],
       "scenario": {
-        "context": "Residents seeking permits often make several trips because they are sent between offices for information.",
-        "planning_challenge": "Improve coordination while preserving clear responsibility for decisions.",
-        "player_task": "Plan a shared first point of contact that directs residents to the appropriate permit staff.",
+        "context": "A coastal town has one post office near its old harbor. New homes have appeared inland, where some residents have limited transport choices. The town is reviewing whether the current arrangement still serves its changing population.",
+        "planning_challenge": "Residents in the inland area report that reaching the post office is difficult, while harbor residents rely on the existing location.",
+        "player_task": "Assess which groups face the greatest barriers and recommend whether to retain the current location, seek a more reachable site, or improve connections to the existing one.",
         "constraints": [
-          "Permit decisions remain the responsibility of the relevant department.",
-          "The plan must use the existing civic building."
+          "The town can plan for only one post office site in this review.",
+          "The harbor location is familiar and continues to serve its surrounding area.",
+          "The inland neighborhood has fewer convenient travel options."
         ],
-        "reflection_question": "How would residents know which department is responsible for a final decision?"
+        "reflection_question": "What information would help you decide whether moving the post office or improving access to its current location is fairer?"
       },
       "questions": [
         {
-          "prompt": "What is the main purpose of a shared first point of contact?",
-          "explanation": "It can help residents identify the appropriate service and route their request without taking over each department's decision-making role.",
+          "prompt": "Why should planners consider travel options when reviewing the post office location?",
+          "explanation": "A facility can be physically present yet difficult for some residents to use. Considering routes and available travel options helps planners identify unequal access.",
           "options": [
             {
-              "text": "Make every department use identical permit rules.",
+              "text": "Because residents in every neighborhood travel in the same way",
               "is_correct": false,
-              "feedback": "A shared contact point does not require departments to have identical rules."
+              "feedback": "Travel options can differ, so assuming they are identical may overlook barriers."
             },
             {
-              "text": "Help residents reach the appropriate service more easily.",
+              "text": "Because a post office is useful only to people who live nearby",
+              "is_correct": false,
+              "feedback": "Residents from farther away may also need access to postal services."
+            },
+            {
+              "text": "Because difficult routes can make the facility less reachable for some residents",
               "is_correct": true,
-              "feedback": "Correct. The point of contact helps direct residents to the right department."
+              "feedback": "Correct. Access depends on practical journeys as well as the facility’s location."
             },
             {
-              "text": "Allow the contact desk to approve every permit.",
+              "text": "Because travel conditions determine how much mail the post office sends",
               "is_correct": false,
-              "feedback": "Permit decisions remain with the responsible department in this scenario."
-            },
-            {
-              "text": "Prevent residents from asking questions in person.",
-              "is_correct": false,
-              "feedback": "The purpose is to improve access, not block questions."
+              "feedback": "The question is about residents’ access, not the volume of mail handled."
             }
           ]
         },
         {
-          "prompt": "Why should the plan keep responsibility for permit decisions clear?",
-          "explanation": "Clear accountability helps staff and residents understand who can make or explain a decision.",
+          "prompt": "Which approach best helps the town compare keeping the post office where it is with moving it?",
+          "explanation": "Comparing who benefits and who faces barriers under each option gives the town a clearer basis for balancing continuity with wider access.",
           "options": [
             {
-              "text": "So residents cannot appeal a decision.",
-              "is_correct": false,
-              "feedback": "Clarity about responsibility does not remove any applicable review process."
-            },
-            {
-              "text": "So the shared desk can avoid recording requests.",
-              "is_correct": false,
-              "feedback": "Avoiding records does not improve accountability."
-            },
-            {
-              "text": "So every request is handled by whichever office is nearest.",
-              "is_correct": false,
-              "feedback": "Physical proximity does not establish the appropriate authority."
-            },
-            {
-              "text": "So residents and staff know which department owns the decision.",
+              "text": "Consider how each option affects harbor and inland residents",
               "is_correct": true,
-              "feedback": "Correct. Clear responsibility makes the process easier to understand and follow."
+              "feedback": "Correct. Comparing impacts across both areas helps reveal whose access improves or worsens."
+            },
+            {
+              "text": "Choose the option that changes the current arrangement the least, without reviewing access",
+              "is_correct": false,
+              "feedback": "Continuity may matter, but it does not answer whether residents can reach the service."
+            },
+            {
+              "text": "Judge only by which site is closest to the harbor",
+              "is_correct": false,
+              "feedback": "That leaves inland residents’ access out of the comparison."
+            },
+            {
+              "text": "Assume the inland residents can all find another way to send mail",
+              "is_correct": false,
+              "feedback": "That assumption is unsupported and may ignore residents with limited alternatives."
             }
           ]
         }
@@ -180,78 +185,80 @@
     },
     {
       "scenario_number": 13,
-      "title": "A Civic Hall That Works for Everyone",
-      "summary": "Public buildings are part of civic infrastructure. Planning for accessible entrances and service areas helps residents with varied mobility needs use public services.",
+      "title": "Can Everyone Reach the Courthouse?",
+      "summary": "A courthouse is a civic facility where people may need to attend important proceedings. Planning for clear, practical access helps people participate and supports confidence that public processes are open to the community.",
       "learning_objectives": [
-        "Explain why accessibility is a public-service concern.",
-        "Identify an access improvement that supports independent visits."
+        "Identify access needs relevant to a courthouse location.",
+        "Explain why clear routes can support participation in civic processes.",
+        "Evaluate how different residents may experience a proposed courthouse site."
       ],
       "facts": [
-        "Civic facilities should be usable by people with different mobility needs.",
-        "An accessible route should connect the entrance to the services residents need.",
-        "Accessibility includes more than reaching the building's front door.",
-        "Residents can help identify barriers through consultation."
+        "People who need to attend a proceeding must be able to find and reach the courthouse.",
+        "Clear routes and understandable directions can reduce avoidable obstacles to participation.",
+        "Access needs vary, so planners should consider more than the experience of a typical visitor.",
+        "A location decision should consider both the facility’s civic role and how residents can reach it."
       ],
       "scenario": {
-        "context": "The town hall has a step at its main entrance, and residents who use mobility aids must ask staff for another way inside.",
-        "planning_challenge": "Make the main public route into the hall more inclusive.",
-        "player_task": "Plan an accessible entrance route that connects to the public service area.",
+        "context": "A district is planning a courthouse near a busy commercial area. Visitors from neighboring towns also attend proceedings, and some are unfamiliar with the district. The proposed site is close to a major road but has confusing pedestrian approaches.",
+        "planning_challenge": "The district needs a courthouse location that people can find and reach without treating car access as the only measure of convenience.",
+        "player_task": "Review the site’s approach routes and identify what should be improved or compared before the district confirms the location.",
         "constraints": [
-          "The historic exterior must be treated carefully.",
-          "The route must remain usable during ordinary public opening hours."
+          "The proposed site is close to a major road but has confusing walking routes.",
+          "Visitors come from both the district and neighboring towns.",
+          "The district has limited room to change the surrounding street layout."
         ],
-        "reflection_question": "Which residents should be consulted when checking whether the route works?"
+        "reflection_question": "How could a courthouse that is difficult to find affect a visitor’s experience of the public process?"
       },
       "questions": [
         {
-          "prompt": "Which plan best addresses the barrier described?",
-          "explanation": "A step-free route that leads to the service area addresses access to both the building and its public services.",
+          "prompt": "Which issue should planners examine before confirming the courthouse site?",
+          "explanation": "Visitors need to find and reach the courthouse. Reviewing approach routes helps identify barriers that proximity to a major road does not reveal.",
           "options": [
             {
-              "text": "Provide a step-free route from the entrance to the service area.",
+              "text": "Whether the building is the most prominent structure nearby",
+              "is_correct": false,
+              "feedback": "Prominence does not necessarily make the route clear or accessible."
+            },
+            {
+              "text": "Whether visitors can understand and use routes to the entrance",
               "is_correct": true,
-              "feedback": "Correct. It supports access through the building to the services residents need."
+              "feedback": "Correct. Clear, usable routes support people who need to attend proceedings."
             },
             {
-              "text": "Add a sign explaining that the entrance has a step.",
+              "text": "Whether visitors already know the district well",
               "is_correct": false,
-              "feedback": "A sign informs visitors but does not remove the physical barrier."
+              "feedback": "Many visitors may be unfamiliar with the area, so planning should not rely on local knowledge."
             },
             {
-              "text": "Ask residents who need access to visit only by appointment.",
+              "text": "Whether the site avoids all nearby streets",
               "is_correct": false,
-              "feedback": "This places an extra burden on residents rather than improving access."
-            },
-            {
-              "text": "Move the service directory farther inside.",
-              "is_correct": false,
-              "feedback": "That does not provide an accessible way into the building."
+              "feedback": "Street connections are relevant to access; avoiding them is not a useful general goal."
             }
           ]
         },
         {
-          "prompt": "Why is it useful to consult residents with different mobility needs?",
-          "explanation": "People who encounter barriers can identify practical problems that may not be apparent to planners alone.",
+          "prompt": "Why is closeness to a major road not enough to show that the courthouse is easy to reach?",
+          "explanation": "A major road may help some journeys, but visitors also need a clear and usable route from their travel mode to the courthouse entrance.",
           "options": [
             {
-              "text": "To have residents take over building maintenance.",
+              "text": "Because major roads never connect to civic buildings",
               "is_correct": false,
-              "feedback": "Consultation gathers experience; it does not transfer maintenance duties."
+              "feedback": "Road connections may be useful, but they do not alone establish convenient access."
             },
             {
-              "text": "To avoid checking the route after it is built.",
+              "text": "Because only residents of the district may attend proceedings",
               "is_correct": false,
-              "feedback": "Consultation is useful, but the route should still be checked."
+              "feedback": "The scenario says visitors also come from neighboring towns."
             },
             {
-              "text": "To discover barriers planners might otherwise overlook.",
+              "text": "Because the building’s appearance matters more than its routes",
+              "is_correct": false,
+              "feedback": "Appearance does not resolve the stated difficulty of finding and reaching the site."
+            },
+            {
+              "text": "Because the final approach may still be confusing or difficult to use",
               "is_correct": true,
-              "feedback": "Correct. First-hand experience can reveal whether an access plan works in practice."
-            },
-            {
-              "text": "To limit the route to residents who attend meetings.",
-              "is_correct": false,
-              "feedback": "Consultation should improve access for the broader public."
+              "feedback": "Correct. The full journey, including the approach to the entrance, matters."
             }
           ]
         }
@@ -259,78 +266,80 @@
     },
     {
       "scenario_number": 14,
-      "title": "Keeping the Public Water Point Reliable",
-      "summary": "Civic infrastructure needs upkeep as well as construction. A clear maintenance process helps a public water point remain dependable and gives residents a way to report problems.",
+      "title": "How Can City Hall Make Services Easier to Find?",
+      "summary": "Residents may need help with several kinds of public administration and may not know which office to contact. Clear information and coordination at city hall can make services easier to navigate, though coordination depends on the institutions involved.",
       "learning_objectives": [
-        "Distinguish infrastructure provision from infrastructure maintenance.",
-        "Explain why a reporting process supports reliable public services."
+        "Explain how clear service information can help residents navigate city hall.",
+        "Identify a simple way to improve coordination between public offices.",
+        "Distinguish service navigation from creating additional services."
       ],
       "facts": [
-        "Public infrastructure can fail or deteriorate over time.",
-        "Maintenance requires identifying problems and assigning responsibility for follow-up.",
-        "Residents may notice service problems before administrators do.",
-        "A reporting channel is most useful when people know how to use it."
+        "Residents can have difficulty accessing services when information about where to go is unclear.",
+        "Clear directions and points of contact can help people find the appropriate public office.",
+        "Coordination requires public offices to communicate and clarify their responsibilities.",
+        "Making services easier to navigate does not by itself guarantee that every service need can be met."
       ],
       "scenario": {
-        "context": "A public water point in a neighborhood park sometimes stops working, and residents are unsure whom to notify.",
-        "planning_challenge": "Make maintenance concerns easier to report and track.",
-        "player_task": "Plan a clear process for reporting faults and directing them to the responsible public team.",
+        "context": "A town’s city hall houses several public offices. Residents often arrive unsure which office handles their question, and staff sometimes send them elsewhere without explaining the next step.",
+        "planning_challenge": "The town wants to make it easier for residents to find the right public office without assuming that the offices can be reorganized.",
+        "player_task": "Propose a straightforward way for city hall to explain where residents should begin and how offices should direct people when another office is responsible.",
         "constraints": [
-          "The plan cannot assume that every resident has internet access.",
-          "The responsible maintenance team must remain identifiable."
+          "The existing offices will remain in place during the review.",
+          "The town has limited staff time for new procedures.",
+          "Residents need clear guidance before being sent from one office to another."
         ],
-        "reflection_question": "How could the city tell whether reported faults are being followed up?"
+        "reflection_question": "How would you tell whether your proposed changes made the service journey clearer for residents?"
       },
       "questions": [
         {
-          "prompt": "Which reporting plan best fits the constraints?",
-          "explanation": "Offering an offline way to report problems supports residents without internet access while routing reports to a known responsible team.",
+          "prompt": "Which action most directly addresses residents not knowing which city hall office to visit?",
+          "explanation": "A clear starting point and directions to the responsible office address the navigation problem without promising new services or changing office responsibilities.",
           "options": [
             {
-              "text": "Accept reports only through a smartphone application.",
-              "is_correct": false,
-              "feedback": "This excludes residents who do not have internet access or use smartphones."
-            },
-            {
-              "text": "Provide a posted phone or in-person reporting route and name the responsible team.",
+              "text": "Give residents clear guidance about where to begin and where to go next",
               "is_correct": true,
-              "feedback": "Correct. It offers an offline option and clarifies who receives the report."
+              "feedback": "Correct. Clear directions help residents navigate existing public offices."
             },
             {
-              "text": "Tell residents to wait until the water point is repaired on its own.",
+              "text": "Add more offices without explaining their roles",
               "is_correct": false,
-              "feedback": "Waiting does not notify anyone who can arrange maintenance."
+              "feedback": "More offices could make navigation harder if responsibilities remain unclear."
             },
             {
-              "text": "Remove the public water point from the park map.",
+              "text": "Tell residents to visit every office in turn",
               "is_correct": false,
-              "feedback": "Removing it from a map does not address the fault."
+              "feedback": "This creates extra effort and does not improve coordination."
+            },
+            {
+              "text": "Assume that residents already know which office handles each issue",
+              "is_correct": false,
+              "feedback": "The scenario shows that this assumption is not working."
             }
           ]
         },
         {
-          "prompt": "What is an important next step after a fault is reported?",
-          "explanation": "Assigning and tracking follow-up makes it possible to check whether the report reached the responsible team and was acted on.",
+          "prompt": "If one office must direct a resident to another, what practice best supports coordination?",
+          "explanation": "A useful referral tells the resident what to do next and makes clear which office is responsible, reducing avoidable confusion.",
           "options": [
             {
-              "text": "Delete the report so staff can focus on new requests.",
+              "text": "Send the resident away without naming the next office",
               "is_correct": false,
-              "feedback": "Deleting it prevents the city from tracking whether the problem was addressed."
+              "feedback": "That leaves the resident with the same navigation problem."
             },
             {
-              "text": "Send the report to every department without identifying an owner.",
+              "text": "Ask the resident to determine the offices’ responsibilities alone",
               "is_correct": false,
-              "feedback": "Unclear ownership can make follow-up less reliable."
+              "feedback": "Residents should not have to resolve unclear internal roles without guidance."
             },
             {
-              "text": "Wait for several residents to report the same fault.",
-              "is_correct": false,
-              "feedback": "Repeated reports should not be a prerequisite for responding to a known problem."
-            },
-            {
-              "text": "Record who is responsible for following up and whether action occurred.",
+              "text": "Explain the next step and identify the office responsible",
               "is_correct": true,
-              "feedback": "Correct. Tracking responsibility and follow-up supports accountable maintenance."
+              "feedback": "Correct. A clear referral helps residents continue their service journey."
+            },
+            {
+              "text": "Avoid communicating with the other office",
+              "is_correct": false,
+              "feedback": "Lack of communication can make referrals less reliable."
             }
           ]
         }
@@ -338,78 +347,80 @@
     },
     {
       "scenario_number": 15,
-      "title": "Notices Residents Can Understand",
-      "summary": "Public notices help residents take part in civic life when they are timely and understandable. Choosing suitable channels and clear language can broaden access to information.",
+      "title": "How Should the Town Share Public Notices?",
+      "summary": "Public notices help residents learn about civic decisions and services, but a notice reaches people only if they can access and understand it. Using postal communication alongside other suitable channels can help a town avoid relying on one method alone.",
       "learning_objectives": [
-        "Explain how public notices support participation.",
-        "Identify ways to make civic information easier to access."
+        "Explain why public notices need to reach different groups of residents.",
+        "Compare postal communication with other notice channels.",
+        "Identify a risk of relying on only one method to share civic information."
       ],
       "facts": [
-        "Residents need timely information to respond to public proposals.",
-        "Different communication channels reach different people.",
-        "Plain language can make official information easier to understand.",
-        "Sharing a notice is not the same as listening to residents' views."
+        "Public information is useful only when residents can find and understand it.",
+        "Postal notices can reach people through mail, while other communication channels may reach different audiences.",
+        "Relying on a single channel may leave out residents who do not use or receive that channel.",
+        "The appropriate mix of communication methods depends on local needs and the type of notice."
       ],
       "scenario": {
-        "context": "The city plans to discuss a proposed change to a neighborhood street, but the first announcement was posted only on a noticeboard at city hall.",
-        "planning_challenge": "Reach residents who may not routinely visit city hall.",
-        "player_task": "Plan an announcement approach that gives residents clear information and a way to participate.",
+        "context": "A town is preparing to announce a change to a public meeting schedule. Some residents regularly check the town’s website, while others rely on mailed information or community noticeboards. A post office serves several neighborhoods, but not everyone visits it.",
+        "planning_challenge": "The town must share the update in a way that gives residents a reasonable chance to learn about it.",
+        "player_task": "Recommend a communication approach that considers postal notices and other channels, and explain which residents each method may reach.",
         "constraints": [
-          "The proposal is still open for public comment.",
-          "The announcement must identify how and when residents can respond."
+          "The town has limited staff time for distributing information.",
+          "Not all residents use the same communication channels.",
+          "A notice must be clear enough for residents to understand what has changed."
         ],
-        "reflection_question": "How would you check whether residents had a fair opportunity to hear about the discussion?"
+        "reflection_question": "How could the town check whether its chosen channels reached residents who are often missed?"
       },
       "questions": [
         {
-          "prompt": "Which approach is most likely to make the discussion information accessible to more residents?",
-          "explanation": "Combining clear language with more than one suitable channel can reach people who do not visit city hall.",
+          "prompt": "Why might the town use more than one channel for its meeting notice?",
+          "explanation": "Different residents rely on different ways of receiving information. Multiple suitable channels can reduce the chance that one group is missed.",
           "options": [
             {
-              "text": "Keep the notice at city hall and assume everyone will see it.",
+              "text": "Because one communication channel always fails",
               "is_correct": false,
-              "feedback": "That relies on residents visiting one location."
+              "feedback": "No channel is guaranteed to fail; the concern is that one channel may not reach everyone."
             },
             {
-              "text": "Publish a notice using plain language through several appropriate local channels.",
+              "text": "Because different residents may rely on different ways of getting information",
               "is_correct": true,
-              "feedback": "Correct. Multiple channels and clear language can broaden access."
+              "feedback": "Correct. Using appropriate channels can broaden the notice’s reach."
             },
             {
-              "text": "Share only a technical planning document with no summary.",
+              "text": "Because a notice is clear only when it is sent by mail",
               "is_correct": false,
-              "feedback": "A technical document alone may be difficult for many residents to understand."
+              "feedback": "Clarity depends on the message, not only on whether it is mailed."
             },
             {
-              "text": "Announce the proposal after the comment period ends.",
+              "text": "Because the town should send every notice to every address regardless of need",
               "is_correct": false,
-              "feedback": "Residents need information before the opportunity to respond closes."
+              "feedback": "Communication choices should suit the notice and local circumstances."
             }
           ]
         },
         {
-          "prompt": "What must the announcement include if residents are to respond meaningfully?",
-          "explanation": "Residents need to know how and when to submit comments so they can participate before the opportunity closes.",
+          "prompt": "What is a likely risk if the town shares the notice only on its website?",
+          "explanation": "Residents who do not use or regularly access the website may not see the update. Considering other channels can help address that gap.",
           "options": [
             {
-              "text": "Only the name of the city department.",
-              "is_correct": false,
-              "feedback": "That does not tell residents how or when they can participate."
-            },
-            {
-              "text": "A statement that the proposal is already final.",
-              "is_correct": false,
-              "feedback": "The scenario says public comment is still open."
-            },
-            {
-              "text": "A clear response method and deadline.",
+              "text": "Residents who do not use the website may miss the update",
               "is_correct": true,
-              "feedback": "Correct. These details make the participation opportunity actionable."
+              "feedback": "Correct. A single channel can leave out people who rely on other ways of receiving information."
             },
             {
-              "text": "A list of unrelated city projects.",
+              "text": "The notice will automatically be delivered to every household",
               "is_correct": false,
-              "feedback": "Unrelated information does not explain how to respond to this proposal."
+              "feedback": "A website does not automatically deliver information to every resident."
+            },
+            {
+              "text": "The post office will no longer be able to receive mail",
+              "is_correct": false,
+              "feedback": "The town’s website choice does not determine whether the post office can receive mail."
+            },
+            {
+              "text": "The meeting schedule will become easier to understand without explanation",
+              "is_correct": false,
+              "feedback": "A communication channel does not make unclear content understandable."
             }
           ]
         }
@@ -417,78 +428,80 @@
     },
     {
       "scenario_number": 16,
-      "title": "One Place to Report Streetlight Outages",
-      "summary": "A simple civic reporting system can help residents alert the city to infrastructure problems. Clear categories and follow-up responsibilities make reports more useful to public staff.",
+      "title": "How Can Civic Services Keep Working During Disruption?",
+      "summary": "Public offices need to be prepared for interruptions such as a building closure or a breakdown in communications. Planning how staff will share essential information and maintain access can help protect continuity, even when the usual arrangements are unavailable.",
       "learning_objectives": [
-        "Describe what information makes an infrastructure report actionable.",
-        "Explain why reports need clear routing."
+        "Identify a disruption that could interrupt public administration.",
+        "Explain why civic offices need continuity plans.",
+        "Compare ways to communicate service changes during an interruption."
       ],
       "facts": [
-        "Useful reports identify the problem and its location.",
-        "Public staff need reports to reach the appropriate team.",
-        "A tracking reference can help residents follow up.",
-        "A reporting system should not promise a repair time it cannot guarantee."
+        "A disruption to a public building or communication channel can make normal services harder to access.",
+        "Continuity planning considers how essential public functions can proceed when usual arrangements are interrupted.",
+        "Clear information about temporary changes helps residents know where or how to seek assistance.",
+        "Plans should fit the city’s institutional capacity and should not assume that every alternative is always available."
       ],
       "scenario": {
-        "context": "Residents report streetlight outages to different offices, and some reports lack the location of the light.",
-        "planning_challenge": "Make outage reports easier to route without promising outcomes the city cannot assure.",
-        "player_task": "Plan a straightforward reporting process that captures location and directs reports to the appropriate team.",
+        "context": "A severe storm has damaged the area around city hall, and staff expect the building to be closed temporarily. The town must still inform residents about changes to public office arrangements. Its post office and courthouse are also important civic facilities, but their availability during the storm is not yet confirmed.",
+        "planning_challenge": "The town needs a practical response that keeps residents informed without assuming that another civic building can automatically take over city hall’s work.",
+        "player_task": "Create a simple continuity plan: identify what information residents need, how the town can share updates, and what must be confirmed before naming an alternative service location.",
         "constraints": [
-          "Residents must have a way to report by phone or in person.",
-          "The city cannot guarantee an exact repair date when a report is made."
+          "City hall is temporarily unavailable.",
+          "The status of other public buildings has not been confirmed.",
+          "The town has limited staff available for emergency communications."
         ],
-        "reflection_question": "What information could help staff locate an outage without requiring residents to know technical streetlight details?"
+        "reflection_question": "What should the town verify before telling residents to go to an alternative location?"
       },
       "questions": [
         {
-          "prompt": "Which information is most essential for staff to locate a reported outage?",
-          "explanation": "A clear street or landmark location helps the responsible team find the affected light.",
+          "prompt": "What is the most important first step before directing residents to another civic building?",
+          "explanation": "The town should confirm that the proposed alternative is available and appropriate rather than assuming that another building can take over city hall’s work.",
           "options": [
             {
-              "text": "The resident's favorite route through the city.",
+              "text": "Assume every civic building can provide the same services",
               "is_correct": false,
-              "feedback": "A personal preference does not identify the faulty streetlight."
+              "feedback": "Different buildings may have different roles and may also be affected by the storm."
             },
             {
-              "text": "The resident's opinion about all city services.",
+              "text": "Wait until every service can resume normally before sharing any information",
               "is_correct": false,
-              "feedback": "That does not locate the outage."
+              "feedback": "Residents still need timely updates about the interruption."
             },
             {
-              "text": "The street or nearby landmark where the light is out.",
+              "text": "Confirm that the alternative location is available and suitable",
               "is_correct": true,
-              "feedback": "Correct. A usable location helps staff find the problem."
+              "feedback": "Correct. Verification prevents residents being sent to a place that cannot help them."
             },
             {
-              "text": "The name of the streetlight manufacturer, which residents may not know.",
+              "text": "Tell residents to visit all civic buildings until they find help",
               "is_correct": false,
-              "feedback": "This is not as practical or essential as the location."
+              "feedback": "That creates unnecessary travel and confusion."
             }
           ]
         },
         {
-          "prompt": "Why should the reporting process avoid guaranteeing an exact repair date?",
-          "explanation": "The city may need to inspect the issue and organize follow-up; making an unsupported promise can mislead residents.",
+          "prompt": "Why should the town communicate temporary service changes during the closure?",
+          "explanation": "Clear updates help residents understand what has changed and avoid relying on outdated expectations about where or how to get assistance.",
           "options": [
             {
-              "text": "Because reports should not be sent to staff.",
-              "is_correct": false,
-              "feedback": "Reports should still reach the appropriate team."
-            },
-            {
-              "text": "Because the city may not know the repair schedule when the report is made.",
+              "text": "To help residents know what arrangements are currently available",
               "is_correct": true,
-              "feedback": "Correct. Acknowledging uncertainty avoids promising a timeline that is not established."
+              "feedback": "Correct. Timely information supports access when usual arrangements are interrupted."
             },
             {
-              "text": "Because residents should repair public lights themselves.",
+              "text": "To guarantee that the storm causes no disruption",
               "is_correct": false,
-              "feedback": "Public infrastructure maintenance is not assigned to residents in this scenario."
+              "feedback": "Communication can reduce confusion, but it cannot prevent the storm’s effects."
             },
             {
-              "text": "Because location information is never useful.",
+              "text": "To avoid checking whether other facilities are open",
               "is_correct": false,
-              "feedback": "Location is important for finding the outage."
+              "feedback": "The town still needs to verify the status of any suggested alternative."
+            },
+            {
+              "text": "To make every public office perform the same role",
+              "is_correct": false,
+              "feedback": "An update does not change the responsibilities of different offices."
             }
           ]
         }
@@ -496,78 +509,80 @@
     },
     {
       "scenario_number": 17,
-      "title": "A Fair Queue at the Licensing Office",
-      "summary": "Public offices can make service more understandable by explaining how requests are handled. A transparent queue can clarify order while still making room for legitimate access needs.",
+      "title": "How Can City Hall Build Trust Through Openness?",
+      "summary": "Residents are more able to follow civic decisions when a town explains what it is deciding and how people can take part. Clear, timely information can support public trust, although openness works best when institutions also respond responsibly to questions and concerns.",
       "learning_objectives": [
-        "Explain how transparent procedures build public trust.",
-        "Recognize the difference between fair order and identical treatment."
+        "Explain how clear public information can support trust.",
+        "Identify ways residents can learn about and contribute to a civic decision.",
+        "Distinguish sharing information from guaranteeing agreement."
       ],
       "facts": [
-        "Residents should be able to understand how a service process works.",
-        "A queue can make the order of service visible.",
-        "Some residents may need an accessible alternative to standing in line.",
-        "Staff should explain any exceptions to the usual process."
+        "People are better able to take part in civic decisions when they can find information about them.",
+        "Explaining the purpose and process of a decision can make public administration easier to understand.",
+        "Openness can support trust, but it does not guarantee that everyone will agree with the outcome.",
+        "Public institutions need to consider and respond to residents’ input for participation to be meaningful."
       ],
       "scenario": {
-        "context": "People waiting for business licenses are unsure whether requests are handled in order, and some visitors cannot stand for long periods.",
-        "planning_challenge": "Make the service process clear while accommodating access needs.",
-        "player_task": "Plan a queue procedure that communicates the usual order and provides an accessible way to wait.",
+        "context": "The town is considering changes to the public area around city hall. Nearby residents have heard rumors about the proposal, but the town has not yet explained its purpose or how comments will be considered.",
+        "planning_challenge": "The town wants residents to have a fair opportunity to understand the proposal and share relevant concerns before a decision is made.",
+        "player_task": "Plan a simple public information and participation approach that explains the proposal, tells residents how to comment, and clarifies how their input will be considered.",
         "constraints": [
-          "Staff capacity is limited.",
-          "Residents should be able to ask about the process without disrupting service."
+          "The decision has not yet been made.",
+          "The town has limited time to organize public outreach.",
+          "Residents have received incomplete and conflicting information."
         ],
-        "reflection_question": "How can staff explain an accommodation without disclosing private information about another visitor?"
+        "reflection_question": "What could the town do to show residents that their comments were considered, even if the final decision differs from their preferences?"
       },
       "questions": [
         {
-          "prompt": "Which queue plan best balances clarity and accessibility?",
-          "explanation": "A visible explanation of the usual order, combined with an accessible waiting option, supports both transparency and inclusion.",
+          "prompt": "Which step would most directly help residents take part in the proposed city hall-area decision?",
+          "explanation": "Residents need both understandable information and a clear way to contribute before they can participate meaningfully.",
           "options": [
             {
-              "text": "Use an explained order of service and offer an accessible way to wait.",
+              "text": "Share the proposal and explain how residents can submit comments",
               "is_correct": true,
-              "feedback": "Correct. It makes the process understandable without requiring everyone to wait in the same way."
+              "feedback": "Correct. This gives residents information and a practical way to contribute."
             },
             {
-              "text": "Allow staff to choose visitors at random without explanation.",
+              "text": "Announce the final decision before explaining the proposal",
               "is_correct": false,
-              "feedback": "An unexplained process can make residents doubt whether service is fair."
+              "feedback": "That would not give residents a meaningful opportunity to comment beforehand."
             },
             {
-              "text": "Require everyone to stand in one physical line.",
+              "text": "Share only the town’s preferred outcome",
               "is_correct": false,
-              "feedback": "This creates a barrier for some visitors."
+              "feedback": "Residents need to understand the proposal and process, not only the preferred result."
             },
             {
-              "text": "Let visitors negotiate their own order with one another.",
+              "text": "Avoid explaining how comments will be considered",
               "is_correct": false,
-              "feedback": "That provides no consistent, clear procedure."
+              "feedback": "Without that information, residents may not understand how participation relates to the decision."
             }
           ]
         },
         {
-          "prompt": "Why is it useful to explain exceptions to the usual queue process?",
-          "explanation": "A general explanation of how accommodations work can support trust while protecting an individual's privacy.",
+          "prompt": "What should the town not promise when it invites comments?",
+          "explanation": "Participation allows residents to contribute, but decision-makers may still need to weigh different views and constraints. Openness should not be presented as a guarantee of agreement.",
           "options": [
             {
-              "text": "So staff can disclose each visitor's private circumstances.",
+              "text": "That residents will receive information about the proposal",
               "is_correct": false,
-              "feedback": "Private details should not be shared to explain a general process."
+              "feedback": "Providing information is a reasonable part of a transparent process."
             },
             {
-              "text": "So residents understand that the process has a consistent, fair basis.",
+              "text": "That there will be a way to submit comments",
+              "is_correct": false,
+              "feedback": "A clear way to contribute supports participation."
+            },
+            {
+              "text": "That every resident will agree with the result",
               "is_correct": true,
-              "feedback": "Correct. Explaining the procedure helps residents understand how service is organized."
+              "feedback": "Correct. Public input matters, but it cannot guarantee a unanimous outcome."
             },
             {
-              "text": "So staff can remove the usual order entirely.",
+              "text": "That the town will explain how comments are considered",
               "is_correct": false,
-              "feedback": "An accommodation need not eliminate the normal queue procedure."
-            },
-            {
-              "text": "So residents with access needs must leave the office.",
-              "is_correct": false,
-              "feedback": "That would deny access rather than accommodate it."
+              "feedback": "Explaining the process can help residents understand how their input is handled."
             }
           ]
         }
@@ -575,78 +590,80 @@
     },
     {
       "scenario_number": 18,
-      "title": "Preparing the Civic Center for Heavy Rain",
-      "summary": "Public facilities can support community response during disruptions, but preparedness needs planning and coordination. Clear roles and accessible information help a civic center serve residents during heavy rain.",
+      "title": "Can Residents Understand Where to Get Help?",
+      "summary": "Public services are easier to use when residents can understand signs, directions and basic service information. Considering different language and communication needs can make civic infrastructure more welcoming and usable for a wider range of people.",
       "learning_objectives": [
-        "Identify basic coordination needs for a public facility during a disruption.",
-        "Explain why emergency information should be accessible."
+        "Identify communication barriers that can make public facilities difficult to use.",
+        "Explain why clear directions matter at civic buildings.",
+        "Suggest ways to make public service information easier to understand."
       ],
       "facts": [
-        "Public facilities may be used to share information during disruptions.",
-        "Preparedness includes knowing who communicates and who coordinates services.",
-        "Information should be available to residents who cannot use a single communication channel.",
-        "A plan should be reviewed and updated as needs change."
+        "A public building can be difficult to use if visitors cannot understand signs or service directions.",
+        "Plain language and clear wayfinding can help residents navigate unfamiliar public facilities.",
+        "Residents may have different language and communication needs, so one format may not work for everyone.",
+        "Providing accessible information is part of considering how people experience civic services."
       ],
       "scenario": {
-        "context": "Heavy rain sometimes disrupts travel in the low-lying district. The civic center may be used to share updates, but staff have no agreed communication plan.",
-        "planning_challenge": "Prepare the center to provide clear updates without assuming it can solve every disruption.",
-        "player_task": "Plan who coordinates public updates and how residents can receive them.",
+        "context": "A city hall receives many first-time visitors. Some residents speak limited English, and others have difficulty following small-print signs. People sometimes wait in the wrong area before learning where to ask for help.",
+        "planning_challenge": "The city wants to make basic service directions easier for a wider range of residents to understand.",
+        "player_task": "Recommend improvements to the information residents encounter when entering city hall, considering plain language, sign visibility and different ways to communicate directions.",
         "constraints": [
-          "Some residents may lose internet access during severe weather.",
-          "The center's role is to communicate and coordinate, not to promise that travel routes will remain open."
+          "The city hall layout will not change during this review.",
+          "Staff time for updating signs and information is limited.",
+          "Residents have different language and reading needs."
         ],
-        "reflection_question": "How could the city keep updates useful when conditions change quickly?"
+        "reflection_question": "How could the city learn whether its updated directions work for residents with different communication needs?"
       },
       "questions": [
         {
-          "prompt": "Which preparedness plan best addresses the communication constraints?",
-          "explanation": "Assigning a coordination role and using both online and offline channels helps residents receive updates if internet access is disrupted.",
+          "prompt": "Which change most directly addresses visitors waiting in the wrong area?",
+          "explanation": "Clear, visible directions at the point where visitors enter can help them identify where to ask for assistance.",
           "options": [
             {
-              "text": "Post updates only on the city's social media account.",
-              "is_correct": false,
-              "feedback": "This may not reach residents who lose internet access."
-            },
-            {
-              "text": "Let each staff member issue separate, uncoordinated messages.",
-              "is_correct": false,
-              "feedback": "Conflicting messages can make the situation harder to understand."
-            },
-            {
-              "text": "Assign responsibility for coordinated updates and use online and offline channels.",
+              "text": "Use clearer, more visible directions near the entrance",
               "is_correct": true,
-              "feedback": "Correct. Clear responsibility and multiple channels support reliable communication."
+              "feedback": "Correct. Visitors can use clear directions before choosing where to wait."
             },
             {
-              "text": "Promise that all routes will stay open throughout the rain.",
+              "text": "Make the signs smaller so more information fits",
               "is_correct": false,
-              "feedback": "The center cannot guarantee that travel routes will remain open."
+              "feedback": "Smaller signs may be harder for visitors to read."
+            },
+            {
+              "text": "Keep all directions in staff-only areas",
+              "is_correct": false,
+              "feedback": "Visitors need to see directions before they choose where to go."
+            },
+            {
+              "text": "Assume first-time visitors can infer the correct area",
+              "is_correct": false,
+              "feedback": "The scenario shows that visitors are already having trouble finding it."
             }
           ]
         },
         {
-          "prompt": "Why should public updates be checked and refreshed as conditions change?",
-          "explanation": "Outdated information can mislead residents; reviewing updates helps keep guidance relevant to current conditions.",
+          "prompt": "Why might the city provide directions in more than one clear format?",
+          "explanation": "Residents have different language and reading needs. More than one understandable format can help a broader group use the information.",
           "options": [
             {
-              "text": "So residents receive information that reflects current conditions.",
+              "text": "Because every resident prefers identical information",
+              "is_correct": false,
+              "feedback": "The scenario describes differing communication needs."
+            },
+            {
+              "text": "Because a single format may not be accessible or understandable to everyone",
               "is_correct": true,
-              "feedback": "Correct. Changing circumstances make timely, accurate updates important."
+              "feedback": "Correct. Multiple clear formats can reduce communication barriers."
             },
             {
-              "text": "So the city can avoid assigning anyone to coordinate.",
+              "text": "Because directions should be hidden from residents who do not speak English",
               "is_correct": false,
-              "feedback": "Refreshing information requires clear responsibility, not less coordination."
+              "feedback": "That would exclude residents rather than help them navigate services."
             },
             {
-              "text": "So every update can be replaced with a permanent promise.",
+              "text": "Because the building layout must be changed whenever signs are updated",
               "is_correct": false,
-              "feedback": "A permanent promise may not reflect changing conditions."
-            },
-            {
-              "text": "So residents do not have to receive any information.",
-              "is_correct": false,
-              "feedback": "The purpose is to keep useful information available."
+              "feedback": "Clearer information can be considered without changing the layout."
             }
           ]
         }
@@ -654,78 +671,80 @@
     },
     {
       "scenario_number": 19,
-      "title": "Listening Before Choosing a Library Site",
-      "summary": "Civic decisions can affect different neighborhoods in different ways. Listening to residents before choosing a public facility site helps decision-makers understand local needs and explain trade-offs.",
+      "title": "Why Does a Courthouse Need Clear Public Processes?",
+      "summary": "A courthouse is associated with formal public procedures, so residents should be able to understand how to approach the institution and what general steps to expect. Clear public-facing information can reduce confusion, while consistent procedures help people see that the institution treats cases according to established rules.",
       "learning_objectives": [
-        "Describe how public consultation can inform a siting decision.",
-        "Distinguish listening to residents from promising to adopt every suggestion."
+        "Explain why clear public-facing procedures matter at a courthouse.",
+        "Identify how consistent information can reduce confusion for visitors.",
+        "Distinguish procedural clarity from a guaranteed outcome in a case."
       ],
       "facts": [
-        "Consultation can reveal local needs and concerns.",
-        "Different sites may have different advantages and constraints.",
-        "Decision-makers should explain how input informed the choice.",
-        "Public consultation does not mean every request can be fulfilled."
+        "Clear information about public procedures can help visitors know what steps to expect.",
+        "Consistent guidance makes it easier for people to navigate an unfamiliar civic institution.",
+        "Procedural information should explain processes without promising a particular decision or outcome.",
+        "Public trust depends on institutional conduct and capacity as well as the information provided."
       ],
       "scenario": {
-        "context": "The city is considering two possible locations for a small public library. Residents in both areas want convenient access, and each site has different practical limitations.",
-        "planning_challenge": "Gather useful local input before recommending a site.",
-        "player_task": "Plan a consultation that gives residents a clear way to describe access needs and concerns about both locations.",
+        "context": "A district courthouse receives visitors who are unsure where to ask general questions and what to do when they arrive. Different information sheets give inconsistent directions, leading some people to repeat steps or seek help from the wrong place.",
+        "planning_challenge": "The district needs to make general visitor guidance consistent while preserving the distinction between explaining a process and advising someone on an individual case.",
+        "player_task": "Propose a way to review and present general courthouse visitor information so it is consistent, understandable and appropriately limited.",
         "constraints": [
-          "The city can select only one site in this planning exercise.",
-          "The final decision must consider practical constraints as well as public input."
+          "The courthouse’s formal procedures are not being changed in this review.",
+          "Existing information sheets conflict with one another.",
+          "Visitor guidance must not promise a particular case outcome."
         ],
-        "reflection_question": "How should decision-makers report back to residents whose preferred site is not selected?"
+        "reflection_question": "How can clear visitor information support public confidence without suggesting that every case will have the same result?"
       },
       "questions": [
         {
-          "prompt": "What is the most useful purpose of consulting residents before selecting the site?",
-          "explanation": "Residents can identify local access needs and concerns that planners should consider alongside practical constraints.",
+          "prompt": "Which problem should the district address first in its visitor information?",
+          "explanation": "Conflicting directions create avoidable confusion. Reviewing and aligning general guidance can give visitors a more consistent understanding of the process.",
           "options": [
             {
-              "text": "To guarantee that every resident's preferred site is chosen.",
-              "is_correct": false,
-              "feedback": "Consultation informs a decision but cannot guarantee that all preferences can be met."
-            },
-            {
-              "text": "To learn about local needs and concerns before weighing the options.",
+              "text": "Make the guidance consistent across the information sheets",
               "is_correct": true,
-              "feedback": "Correct. Public input provides relevant information for the siting decision."
+              "feedback": "Correct. Consistent directions reduce the risk that visitors receive conflicting instructions."
             },
             {
-              "text": "To avoid examining the practical limitations of either site.",
+              "text": "Promise that every case will reach the same outcome",
               "is_correct": false,
-              "feedback": "The scenario requires practical constraints to remain part of the decision."
+              "feedback": "Guidance should explain procedures, not guarantee case results."
             },
             {
-              "text": "To announce a decision that has already been made.",
+              "text": "Remove all information about what visitors should do",
               "is_correct": false,
-              "feedback": "That would not provide a genuine opportunity for input before the decision."
+              "feedback": "Removing guidance would leave visitors without help navigating the institution."
+            },
+            {
+              "text": "Add more sheets without checking the existing directions",
+              "is_correct": false,
+              "feedback": "Adding material without resolving conflicts could make confusion worse."
             }
           ]
         },
         {
-          "prompt": "If a different site is selected from the one many residents preferred, what is a constructive next step?",
-          "explanation": "Explaining how input and constraints shaped the decision helps residents understand how their participation was considered.",
+          "prompt": "Which statement is appropriate for general courthouse visitor guidance?",
+          "explanation": "Visitor guidance can explain what steps to expect, but it should not promise how a particular case will be decided.",
           "options": [
             {
-              "text": "Ignore questions about the decision.",
+              "text": "Following these steps guarantees a particular result in your case",
               "is_correct": false,
-              "feedback": "Silence can undermine understanding and public trust."
+              "feedback": "A process guide should not promise a case outcome."
             },
             {
-              "text": "Claim that every suggestion was followed exactly.",
+              "text": "Every visitor’s circumstances and case are identical",
               "is_correct": false,
-              "feedback": "That would be inaccurate if the preferred site was not selected."
+              "feedback": "The guide should not assume that all cases are the same."
             },
             {
-              "text": "Explain the reasons for the choice and how public input was considered.",
+              "text": "This information explains general steps visitors may need to follow",
               "is_correct": true,
-              "feedback": "Correct. A clear account supports transparency even when preferences differ."
+              "feedback": "Correct. This explains the guide’s purpose without guaranteeing an outcome."
             },
             {
-              "text": "Cancel all future opportunities for public input.",
+              "text": "The courthouse’s public procedures do not need to be explained",
               "is_correct": false,
-              "feedback": "One difficult choice is not a reason to end civic participation."
+              "feedback": "The scenario identifies confusion that clear information could address."
             }
           ]
         }
@@ -733,83 +752,84 @@
     },
     {
       "scenario_number": 20,
-      "title": "Protecting Public Records During a Move",
-      "summary": "Administrative records help public offices maintain continuity and account for decisions. Planning a move requires organizing records responsibly while protecting private information.",
+      "title": "Which Civic Facility Needs Attention First?",
+      "summary": "A town with limited administrative capacity may need to decide which civic facility issue to address first. Comparing urgency, public access and the ability to maintain improvements helps decision-makers prioritize without assuming that one building always matters more than another.",
       "learning_objectives": [
-        "Explain why public records support administrative continuity.",
-        "Recognize the need to protect private information during records handling."
+        "Compare civic facility needs using clear public-interest criteria.",
+        "Explain why maintenance capacity matters when setting priorities.",
+        "Evaluate how urgency and access can inform a planning decision."
       ],
       "facts": [
-        "Records can help staff understand past decisions and ongoing requests.",
-        "Organized records support continuity when offices or staff change.",
-        "Some records contain information that should not be publicly exposed.",
-        "A move plan should identify who is responsible for records and access."
+        "Public administrators often need to prioritize when they cannot address every need at once.",
+        "Urgency, the number and needs of people affected, and the ability to maintain a response are useful considerations.",
+        "City halls, post offices and courthouses serve different civic roles, so their needs should be evaluated in context.",
+        "A priority decision should be explained clearly so residents can understand why one issue is addressed before another."
       ],
       "scenario": {
-        "context": "A district office is moving to a shared civic building. Boxes of service-request files include both public forms and documents containing personal information.",
-        "planning_challenge": "Maintain access to needed administrative records while protecting confidential information.",
-        "player_task": "Plan how records will be identified, secured, and transferred to the new office.",
+        "context": "A small town is reviewing three civic facilities: city hall has unclear visitor directions, the post office is difficult to reach from a newer neighborhood, and the courthouse needs clearer general visitor information. The town can focus its staff on one issue first, then review the others later.",
+        "planning_challenge": "The town must choose an initial priority without treating all needs as identical or overlooking the people affected by each one.",
+        "player_task": "Compare the three issues using urgency, access barriers and the town’s ability to follow through. Select one issue to address first and explain how the remaining needs will stay on the agenda.",
         "constraints": [
-          "Ongoing requests must remain traceable during the move.",
-          "Personal information must not be left where the public can see it."
+          "Staff capacity allows focused work on only one issue at a time.",
+          "Each facility serves a different civic purpose.",
+          "The town must be able to maintain and review any improvement it makes."
         ],
-        "reflection_question": "What steps would help staff confirm that an ongoing request's record was not misplaced during the move?"
+        "reflection_question": "What information about affected residents or the town’s capacity could change your priority?"
       },
       "questions": [
         {
-          "prompt": "Which move procedure best balances continuity and privacy?",
-          "explanation": "Identifying and securely transferring records preserves needed information while restricting access to personal documents.",
+          "prompt": "Which approach is most defensible when choosing which facility issue to address first?",
+          "explanation": "Using consistent criteria such as urgency, access barriers and follow-through capacity makes the choice more reasoned than relying on a building’s name or a personal preference.",
           "options": [
             {
-              "text": "Mix all files into unlabeled boxes to save sorting time.",
+              "text": "Select the building that officials visit most often",
               "is_correct": false,
-              "feedback": "Unlabeled mixed files make records hard to trace and can expose sensitive information."
+              "feedback": "Officials’ routines do not show which residents face the greatest barriers."
             },
             {
-              "text": "Leave personal documents in an open public area for collection.",
-              "is_correct": false,
-              "feedback": "This fails to protect confidential information."
-            },
-            {
-              "text": "Identify records, secure personal files, and assign responsibility for transfer.",
+              "text": "Compare urgency, affected residents and the town’s ability to follow through",
               "is_correct": true,
-              "feedback": "Correct. Organization and secure handling support continuity and privacy."
+              "feedback": "Correct. These criteria connect priorities to public need and practical capacity."
             },
             {
-              "text": "Discard every record before the move.",
+              "text": "Choose the issue that is easiest to ignore after the decision",
               "is_correct": false,
-              "feedback": "Discarding everything could make ongoing requests and past decisions impossible to trace."
+              "feedback": "Ignoring the remaining needs would not be responsible prioritization."
+            },
+            {
+              "text": "Assume the courthouse always has priority over every other civic facility",
+              "is_correct": false,
+              "feedback": "The appropriate priority depends on the specific needs and circumstances."
             }
           ]
         },
         {
-          "prompt": "Why should the office keep ongoing requests traceable during the move?",
-          "explanation": "Traceability helps staff continue work and determine what has happened to each request after the office changes location.",
+          "prompt": "Why should the town keep the other two issues on its agenda after choosing a first priority?",
+          "explanation": "A capacity limit may require sequencing work, but it does not make the other access or information needs disappear. Tracking them supports later review and follow-through.",
           "options": [
             {
-              "text": "So staff can continue handling requests without losing their status.",
+              "text": "Because prioritizing one issue proves the others are unimportant",
+              "is_correct": false,
+              "feedback": "A first priority is a sequence choice, not proof that other needs do not matter."
+            },
+            {
+              "text": "Because the town should start all three projects at once",
+              "is_correct": false,
+              "feedback": "The scenario says staff capacity allows focused work on only one issue at a time."
+            },
+            {
+              "text": "Because the remaining needs still affect residents and may need later attention",
               "is_correct": true,
-              "feedback": "Correct. Traceable records support continuity of public service."
+              "feedback": "Correct. Keeping them visible helps the town plan beyond the immediate priority."
             },
             {
-              "text": "So residents can access every confidential document.",
+              "text": "Because the town must change the role of each civic building",
               "is_correct": false,
-              "feedback": "Traceability does not remove privacy protections."
-            },
-            {
-              "text": "So the office can stop responding to requests.",
-              "is_correct": false,
-              "feedback": "The purpose is to maintain service, not discontinue it."
-            },
-            {
-              "text": "So records no longer need an assigned custodian.",
-              "is_correct": false,
-              "feedback": "Clear responsibility remains important for safe record handling."
+              "feedback": "The planning challenge concerns prioritizing issues, not changing institutional roles."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "civic_governance"
+  ]
 }

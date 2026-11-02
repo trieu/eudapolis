@@ -2,7 +2,9 @@
 
 import math
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from typing import Any
 
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, model_validator
@@ -20,6 +22,9 @@ from backend.models.weather_data import WeatherData
 from backend.services.city_maps import CityMapGrid
 from backend.services.lesson_progression import category_scores
 from backend.services.simulation_inputs import SimulationInputs
+from backend.utils.logging_utils import get_logger
+
+logger = get_logger(__name__)
 
 GRID_WIDTH = config.grid_width
 GRID_HEIGHT = config.grid_height
@@ -28,6 +33,9 @@ GRID_CAPACITY = GRID_WIDTH * GRID_HEIGHT
 _BASE_RIVER = [5, 5, 6, 6, 5, 4, 4, 5, 5, 5, 5, 5]
 RIVER = _BASE_RIVER + [_BASE_RIVER[-1]] * (GRID_HEIGHT - len(_BASE_RIVER))
 CONTENT_UNAVAILABLE_DETAIL = "Game content is not available for this language"
+_CORE_BUILDINGS = frozenset(
+    {"home", "factory", "market", "bridge", "park", "clinic", "hall", "school"}
+)
 
 
 class Placement(BaseModel):
@@ -48,7 +56,7 @@ class CityInput(BaseModel):
     city_map_id: str | None = Field(default=None, max_length=36)
 
     @model_validator(mode="after")
-    def validate_default_grid(self):
+    def validate_default_grid(self) -> "CityInput":
         """Retain the configured bounds for requests without a map."""
         if self.city_map_id is None and (
             len(self.placements) > GRID_CAPACITY
@@ -58,16 +66,241 @@ class CityInput(BaseModel):
         return self
 
 
-def rounded(value):
+def rounded(value: float) -> int:
     """Round a simulation value using half-up behavior."""
     return math.floor(value + 0.5)
+
+
+@dataclass(frozen=True, slots=True)
+class _StaticCityMetrics:
+    """City metrics that do not change as population grows between decades."""
+
+    pollution_ratio: float
+    green_ratio: float
+    employment_capacity: float
+    service_capacities: Mapping[str, float]
+    lesson_effects: Mapping[str, float]
+    isolation: float
+    custom_buildings: tuple[str, ...]
+
+
+class CityMetricsCalculator:
+    """Calculate city metrics while caching values fixed by the city layout."""
+
+    def __init__(
+        self,
+        city: CityInput,
+        buildings: Mapping[str, Building],
+        lessons: Mapping[str, Lesson],
+        demographics: DemographicsData,
+        parameters: Mapping[str, Any],
+        river: list[int],
+        counts: Counter[str],
+        lesson_by_order: Mapping[int, str],
+        unlocked_categories: Mapping[str, int] | None,
+    ) -> None:
+        self.city = city
+        self.buildings = buildings
+        self.lessons = lessons
+        self.demographics = demographics
+        self.parameters = parameters
+        self.river = river
+        self.counts = counts
+        self.lesson_by_order = lesson_by_order
+        self.unlocked_categories = unlocked_categories
+        self._resident_multipliers = {
+            key: building.metadata_json.get(
+                "residentMultiplier", 1 if key == "home" else 0
+            )
+            for key, building in buildings.items()
+        }
+        self._housing_units = sum(
+            count * self.residents_multiplier(key)
+            for key, count in counts.items()
+        )
+        self.has_residential_building = any(
+            self.residents_multiplier(key) > 0 for key in counts
+        )
+        self._static_metrics: _StaticCityMetrics | None = None
+
+    def mastery(self, building: str) -> float:
+        """Return the lesson-based mastery multiplier for a building."""
+        unlock = self.buildings[building].metadata_json["unlockLesson"]
+        if unlock < 0:
+            return 1
+        if self.unlocked_categories is not None:
+            category = self.buildings[building].metadata_json.get("category")
+            if not isinstance(category, str) or category not in self.unlocked_categories:
+                raise HTTPException(503, "Building category is unavailable for mastery")
+            return 0.5 + self.unlocked_categories[category] / 6
+        lesson_key = self.lesson_by_order.get(unlock)
+        if lesson_key is None:
+            raise HTTPException(503, CONTENT_UNAVAILABLE_DETAIL)
+        return 0.5 + self.city.mastery.get(lesson_key, 0) / 6
+
+    def impact(self, building: str, metric: str) -> float:
+        """Return a building's configured impact for one metric."""
+        return self.buildings[building].impact_scores[metric]
+
+    def residents_multiplier(self, building: str) -> float:
+        """Return the population multiplier for a building."""
+        return self._resident_multipliers[building]
+
+    def metrics(self, growth: float = 1) -> dict[str, int]:
+        """Calculate city population and wellbeing metrics."""
+        population = rounded(
+            self.demographics.people_per_home * self._housing_units * growth
+        )
+        if not population:
+            return {"pop": 0, "wb": 0, "we": 0, "ha": 0}
+
+        static = self._get_static_metrics()
+
+        def coverage(kind: str) -> float:
+            return min(1, static.service_capacities[kind] / population)
+
+        market_coverage = coverage("market")
+        employment = min(1, static.employment_capacity / population)
+        values = {
+            "wellbeing": self.impact("clinic", "wellbeing") * coverage("clinic")
+            + self.impact("park", "wellbeing") * static.green_ratio
+            - self.impact("factory", "wellbeing") * (1 - static.pollution_ratio),
+            "wealth": self.impact("factory", "wealth") * employment
+            + self.impact("school", "wealth") * coverage("school")
+            + self.impact("market", "wealth") * market_coverage,
+            "happiness": self.impact("park", "happiness") * static.green_ratio
+            + self.impact("hall", "happiness") * coverage("hall")
+            - self.impact("factory", "happiness") * (1 - static.pollution_ratio)
+            + self.impact("market", "happiness") * market_coverage
+            - static.isolation,
+        }
+        for metric, effect in static.lesson_effects.items():
+            values[metric] += max(-10, min(10, effect))
+        for key in static.custom_buildings:
+            for metric in values:
+                values[metric] += (
+                    self.counts[key]
+                    * self.demographics.people_per_home
+                    / population
+                    * self.mastery(key)
+                    * self.impact(key, metric)
+                )
+
+        def clamp(value: float) -> int:
+            return max(0, min(100, rounded(value)))
+
+        return {
+            "pop": population,
+            "wb": clamp(values["wellbeing"]),
+            "we": clamp(values["wealth"]),
+            "ha": clamp(values["happiness"]),
+        }
+
+    def _get_static_metrics(self) -> _StaticCityMetrics:
+        """Build the unchanged-layout metrics once, on the first populated step."""
+        if self._static_metrics is not None:
+            return self._static_metrics
+
+        placements = self.city.placements
+        placement_indexes = {
+            (placement.x, placement.y): index
+            for index, placement in enumerate(placements)
+        }
+        pollution = 0.0
+        green = 0.0
+        homes = [
+            placement for placement in placements
+            if self.residents_multiplier(placement.type) > 0
+        ]
+        for home in homes:
+            # Limit lookups to the existing radius and preserve placement order.
+            nearby_indexes = sorted(
+                index
+                for x in range(max(0, home.x - 2), home.x + 3)
+                for y in range(max(0, home.y - 2), home.y + 3)
+                if (index := placement_indexes.get((x, y))) is not None
+            )
+            near_green = False
+            for index in nearby_indexes:
+                other = placements[index]
+                distance = max(abs(other.x - home.x), abs(other.y - home.y))
+                if other.type == "factory":
+                    pollution += self.residents_multiplier(home.type) / max(distance, 1)
+                if other.type in ("park", "market"):
+                    near_green = True
+            green += near_green * self.residents_multiplier(home.type)
+
+        pollution_ratio = min(
+            1,
+            pollution / (self._housing_units * self.parameters["pollution_normalizer"]),
+        )
+        green_ratio = green / self._housing_units
+        employment_capacity = sum(
+            self.counts[key]
+            * self.buildings[key].metadata_json["capacity"]
+            * self.mastery(key)
+            for key in ("factory", "market")
+            if self.counts[key]
+        )
+        service_capacities = {}
+        for kind in ("clinic", "market", "school", "hall"):
+            if not self.counts[kind]:
+                service_capacities[kind] = 0
+                continue
+            capacity = (
+                self.parameters["market_service_capacity"]
+                if kind == "market"
+                else self.buildings[kind].metadata_json["capacity"]
+            )
+            service_capacities[kind] = (
+                self.counts[kind] * capacity * self.mastery(kind)
+            )
+
+        left = any(
+            item.type != "bridge" and item.x < self.river[item.y]
+            for item in placements
+        )
+        right = any(
+            item.type != "bridge" and item.x > self.river[item.y]
+            for item in placements
+        )
+        isolation = (
+            self.impact("bridge", "happiness")
+            if left and right and not self.counts["bridge"]
+            else 0
+        )
+        lesson_effects = {"wellbeing": 0.0, "wealth": 0.0, "happiness": 0.0}
+        for key, score in self.city.mastery.items():
+            for metric in lesson_effects:
+                lesson_effects[metric] += (
+                    self.lessons[key].impact_scores[metric]
+                    * score
+                    / 6
+                    * self.parameters["lesson_impact_scale"]
+                )
+
+        self._static_metrics = _StaticCityMetrics(
+            pollution_ratio=pollution_ratio,
+            green_ratio=green_ratio,
+            employment_capacity=employment_capacity,
+            service_capacities=service_capacities,
+            lesson_effects=lesson_effects,
+            isolation=isolation,
+            custom_buildings=tuple(self.counts.keys() - _CORE_BUILDINGS),
+        )
+        return self._static_metrics
 
 
 class CitySimulation:
     """Run deterministic or hybrid city simulations."""
 
-    def __init__(self, db: Session, city: CityInput, grid: CityMapGrid | None = None,
-                 input_provider: Callable[[Session], SimulationInputs] | None = None):
+    def __init__(
+        self,
+        db: Session,
+        city: CityInput,
+        grid: CityMapGrid | None = None,
+        input_provider: Callable[[Session], SimulationInputs] | None = None,
+    ) -> None:
         """Load and validate simulation inputs for a city."""
         query = select(SimulationRule)
         if city.rule_id is None:
@@ -134,92 +367,50 @@ class CitySimulation:
                     raise HTTPException(422, f"Building is locked: {item.type}")
                 if city.mastery.get(lesson_key, 0) < 3:
                     raise HTTPException(422, f"Building is locked: {item.type}")
+        self.metrics_calculator = CityMetricsCalculator(
+            city=self.city,
+            buildings=self.buildings,
+            lessons=self.lessons,
+            demographics=self.demographics,
+            parameters=self.p,
+            river=self.river,
+            counts=self.counts,
+            lesson_by_order=self.lesson_by_order,
+            unlocked_categories=self.unlocked_categories,
+        )
+        self.forecasts: list[dict[str, Any]] = []
+        logger.info(
+            "Initialized city simulation rule_id=%s engine=%s placements=%d",
+            self.rule.id,
+            self.rule.engine_type,
+            len(city.placements),
+        )
 
-    def mastery(self, building):
+    def mastery(self, building: str) -> float:
         """Return the lesson-based mastery multiplier for a building."""
-        unlock = self.buildings[building].metadata_json["unlockLesson"]
-        if unlock < 0:
-            return 1
-        if self.unlocked_categories is not None:
-            category = self.buildings[building].metadata_json.get("category")
-            if not isinstance(category, str) or category not in self.unlocked_categories:
-                raise HTTPException(503, "Building category is unavailable for mastery")
-            return 0.5 + self.unlocked_categories[category] / 6
-        lesson_key = self.lesson_by_order.get(unlock)
-        if lesson_key is None:
-            raise HTTPException(503, CONTENT_UNAVAILABLE_DETAIL)
-        return 0.5 + self.city.mastery.get(lesson_key, 0) / 6
+        return self.metrics_calculator.mastery(building)
 
-    def impact(self, building, metric):
+    def impact(self, building: str, metric: str) -> float:
         """Return a building's configured impact for one metric."""
-        return self.buildings[building].impact_scores[metric]
+        return self.metrics_calculator.impact(building, metric)
 
-    def residents_multiplier(self, building):
+    def residents_multiplier(self, building: str) -> float:
         """Return the population multiplier for a building."""
-        return self.buildings[building].metadata_json.get("residentMultiplier", 1 if building == "home" else 0)
+        return self.metrics_calculator.residents_multiplier(building)
 
-    def metrics(self, growth: float = 1):
+    def metrics(self, growth: float = 1) -> dict[str, int]:
         """Calculate city population and wellbeing metrics."""
-        housing_units = sum(count * self.residents_multiplier(key) for key, count in self.counts.items())
-        pop = rounded(self.demographics.people_per_home * housing_units * growth)
-        if not pop:
-            return {"pop": 0, "wb": 0, "we": 0, "ha": 0}
+        return self.metrics_calculator.metrics(growth)
 
-        def coverage(kind, capacity=None):
-            """Calculate service coverage for one building category."""
-            if not self.counts[kind]:
-                return 0
-            capacity = capacity if capacity is not None else self.buildings[kind].metadata_json["capacity"]
-            return min(1, self.counts[kind] * capacity * self.mastery(kind) / pop)
-        homes = [item for item in self.city.placements if self.residents_multiplier(item.type) > 0]
-        pollution = green = 0
-        for home in homes:
-            near_green = False
-            for other in self.city.placements:
-                distance = max(abs(other.x - home.x), abs(other.y - home.y))
-                if other.type == "factory" and distance < 3:
-                    pollution += self.residents_multiplier(home.type) / max(distance, 1)
-                if other.type in ("park", "market") and distance < 3:
-                    near_green = True
-            green += near_green * self.residents_multiplier(home.type)
-        pollution_ratio = min(1, pollution / (housing_units * self.p["pollution_normalizer"]))
-        green_ratio = green / housing_units
-        employment = min(1, sum(self.counts[k] * self.buildings[k].metadata_json["capacity"] * self.mastery(k)
-                                for k in ("factory", "market") if self.counts[k]) / pop)
-        left = any(item.type != "bridge" and item.x < self.river[item.y] for item in self.city.placements)
-        right = any(item.type != "bridge" and item.x > self.river[item.y] for item in self.city.placements)
-        isolation = self.impact("bridge", "happiness") if left and right and not self.counts["bridge"] else 0
-        market_coverage = coverage("market", self.p["market_service_capacity"])
-        values = {
-            "wellbeing": self.impact("clinic", "wellbeing") * coverage("clinic")
-                + self.impact("park", "wellbeing") * green_ratio
-                - self.impact("factory", "wellbeing") * (1 - pollution_ratio),
-            "wealth": self.impact("factory", "wealth") * employment
-                + self.impact("school", "wealth") * coverage("school")
-                + self.impact("market", "wealth") * market_coverage,
-            "happiness": self.impact("park", "happiness") * green_ratio
-                + self.impact("hall", "happiness") * coverage("hall")
-                - self.impact("factory", "happiness") * (1 - pollution_ratio)
-                + self.impact("market", "happiness") * market_coverage - isolation,
-        }
-        lesson_effects = {metric: 0.0 for metric in values}
-        for key, score in self.city.mastery.items():
-            for metric in values:
-                lesson_effects[metric] += self.lessons[key].impact_scores[metric] * score / 6 * self.p["lesson_impact_scale"]
-        for metric in values:
-            values[metric] += max(-10, min(10, lesson_effects[metric]))
-        core = {"home", "factory", "market", "bridge", "park", "clinic", "hall", "school"}
-        for key in self.counts.keys() - core:
-            for metric in values:
-                values[metric] += (self.counts[key] * self.demographics.people_per_home / pop
-                                   * self.mastery(key) * self.impact(key, metric))
-        clamp = lambda value: max(0, min(100, rounded(value)))
-        return {"pop": pop, "wb": clamp(values["wellbeing"]), "we": clamp(values["wealth"]), "ha": clamp(values["happiness"])}
-
-    def timeline(self):
+    def timeline(self) -> list[dict[str, Any]]:
         """Simulate each decade and record shocks and resilience."""
-        if not any(self.residents_multiplier(key) > 0 for key in self.counts):
+        if not self.metrics_calculator.has_residential_building:
             raise HTTPException(422, "A residential building is required to run the simulation")
+        logger.info(
+            "Running city simulation rule_id=%s horizon=%d",
+            self.rule.id,
+            self.p["decades"],
+        )
         result, resilience, collapse, growth_factor = [], 100, 0, 1
         self.forecasts = []
         diversity = sum(self.counts[k] > 0 for k in ("factory", "market", "school")) / 3
@@ -271,9 +462,15 @@ class CitySimulation:
                            "eventType": event, "eventOutcome": outcome, "w": weakest, "dead": collapse})
             if collapse:
                 break
+        logger.info(
+            "Completed city simulation rule_id=%s steps=%d collapsed=%s",
+            self.rule.id,
+            len(result),
+            bool(collapse),
+        )
         return result
 
-    def summary(self, timeline):
+    def summary(self, timeline: list[dict[str, Any]]) -> dict[str, int | str]:
         """Summarize the final simulation outcome and score."""
         last = timeline[-1]
         mastery = list(self.city.mastery.values())

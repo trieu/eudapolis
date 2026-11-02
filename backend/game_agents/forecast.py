@@ -3,15 +3,31 @@
 import hashlib
 import json
 import math
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from fastapi import HTTPException
+
+from backend.utils.logging_utils import get_logger
+
+logger = get_logger(__name__)
 
 MODEL_DIR = Path(__file__).resolve().parents[2] / "data" / "ml"
 FEATURES = ["flood_severity", "recession_severity", "growth_per_decade", "decade",
             "flood_x_decade", "recession_x_decade"]
 TARGETS = ["flood_severity", "recession_severity", "growth_per_decade"]
 BOUNDS = [(0.0, 100.0), (0.0, 100.0), (-0.1, 0.2)]
+
+
+@dataclass(frozen=True, slots=True)
+class _ForecastParameters:
+    """Immutable numeric parameters validated once when a model is loaded."""
+
+    intercept: tuple[float, ...]
+    coefficients: tuple[tuple[float, ...], ...]
+    residual_p10: tuple[float, ...]
+    residual_p90: tuple[float, ...]
 
 
 def forecast_features(flood: float, recession: float, growth: float, decade: int) -> list[float]:
@@ -22,7 +38,7 @@ def forecast_features(flood: float, recession: float, growth: float, decade: int
 class DefaultForecaster:
     """Load and execute a checked forecast model artifact."""
 
-    def __init__(self, config):
+    def __init__(self, config: dict[str, Any]) -> None:
         """Validate the configured model and load its artifact."""
         if not isinstance(config, dict):
             raise HTTPException(503, "Invalid forecast model configuration")
@@ -53,22 +69,52 @@ class DefaultForecaster:
         except (ValueError, KeyError, TypeError, UnicodeDecodeError) as error:
             raise HTTPException(503, "Invalid forecast model artifact") from error
         self.artifact = artifact
+        self._parameters = _ForecastParameters(
+            intercept=tuple(float(value) for value in artifact["intercept"]),
+            coefficients=tuple(
+                tuple(float(value) for value in row)
+                for row in artifact["coefficients"]
+            ),
+            residual_p10=tuple(float(value) for value in artifact["residual_p10"]),
+            residual_p90=tuple(float(value) for value in artifact["residual_p90"]),
+        )
         self.model_id = artifact["model_id"]
         self.sha256 = config["sha256"]
+        logger.info("Loaded forecast model model_id=%s", self.model_id)
 
-    def predict(self, flood, recession, growth, decade):
+    def predict(
+        self,
+        flood: float,
+        recession: float,
+        growth: float,
+        decade: int,
+    ) -> dict[str, dict[str, float]]:
         """Return bounded forecast quantiles for one decade."""
+        raw_inputs = (flood, recession, growth)
+        if (
+            not isinstance(decade, int)
+            or isinstance(decade, bool)
+            or any(
+                not isinstance(value, (int, float))
+                or isinstance(value, bool)
+                or not math.isfinite(value)
+                for value in raw_inputs
+            )
+        ):
+            raise HTTPException(422, "Forecast inputs must be finite")
         inputs = forecast_features(flood, recession, growth, decade)
         if not all(math.isfinite(value) for value in inputs):
             raise HTTPException(422, "Forecast inputs must be finite")
         result = {}
         for index, target in enumerate(TARGETS):
-            value = self.artifact["intercept"][index] + sum(
-                weight * feature for weight, feature in zip(self.artifact["coefficients"][index], inputs)
+            value = self._parameters.intercept[index] + sum(
+                weight * feature
+                for weight, feature in zip(self._parameters.coefficients[index], inputs)
             )
             lo, hi = BOUNDS[index]
-            clamp = lambda number: max(lo, min(hi, number))
-            result[target] = {"p10": clamp(value + self.artifact["residual_p10"][index]),
-                              "p50": clamp(value),
-                              "p90": clamp(value + self.artifact["residual_p90"][index])}
+            result[target] = {
+                "p10": max(lo, min(hi, value + self._parameters.residual_p10[index])),
+                "p50": max(lo, min(hi, value)),
+                "p90": max(lo, min(hi, value + self._parameters.residual_p90[index])),
+            }
         return result

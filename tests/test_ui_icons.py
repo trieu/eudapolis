@@ -545,6 +545,41 @@ class AdminIconTests(unittest.TestCase):
             with self.subTest(marker=marker):
                 self.assertIn(marker, source if marker == "renderPerformanceReport" else admin_html + source)
 
+    def test_json_editors_have_accessible_format_validation_and_copy_controls(self):
+        editable_fields = [
+            element for element in descendants(self.page.root)
+            if element.tag == "textarea" and "data-json-input" in element.attrs
+        ]
+        self.assertEqual(len(editable_fields), 6)
+        for field in editable_fields:
+            with self.subTest(field=field.attrs.get("id")):
+                self.assertIn("aria-describedby", field.attrs)
+                self.assertIn("data-json-label", field.attrs)
+                self.assertTrue(
+                    any("data-json-editor" in parent.attrs
+                        for parent in self._ancestors(field))
+                )
+                actions = {
+                    element.attrs.get("data-json-action")
+                    for element in descendants(self.page.root)
+                    if element.tag == "button"
+                    and element.attrs.get("data-json-target") == field.attrs.get("id")
+                }
+                self.assertEqual(actions, {"format", "copy"})
+
+        game_state = self.page.ids["playerDetailGameState"]
+        self.assertIn("readonly", game_state.attrs)
+        self.assertIn("disabled", self.page.ids["playerGameStateCopy"].attrs)
+        source = (Path(__file__).resolve().parents[1] / "public/admin.js").read_text()
+        self.assertIn("parseJsonField", source)
+        self.assertIn("navigator.clipboard.writeText", source)
+
+    @staticmethod
+    def _ancestors(element):
+        while element.parent is not None:
+            yield element.parent
+            element = element.parent
+
 
 if __name__ == "__main__":
     unittest.main()

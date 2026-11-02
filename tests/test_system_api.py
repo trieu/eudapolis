@@ -314,6 +314,83 @@ def test_manager_can_copy_lesson_and_building(system_api):
     assert copied_building.json()["name"] == "Copied library"
 
 
+def test_admin_and_moderator_mutations_are_audited_without_values(caplog, system_api):
+    client, ids = system_api
+    caplog.set_level("INFO", logger="backend.api_routers.system")
+    building = {
+        "key": "audit-building",
+        "language_code": "en",
+        "name": "Audit Building",
+        "purpose": "Audit test",
+        "creator_type": "human",
+        "creator_id": None,
+        "impact_scores": {},
+        "metadata_json": {},
+        "csrfToken": "csrf",
+    }
+    created = session_request(
+        client,
+        "POST",
+        "/api/system/buildings",
+        "moderator-token",
+        json=building,
+    )
+    assert created.status_code == 200
+    update_csrf = session_request(
+        client, "GET", "/api/auth/csrf", "moderator-token"
+    ).json()["csrfToken"]
+    updated = session_request(
+        client,
+        "PUT",
+        f"/api/system/buildings/{created.json()['id']}",
+        "moderator-token",
+        json={
+            **building,
+            "name": "Updated Audit Building",
+            "csrfToken": update_csrf,
+        },
+    )
+    assert updated.status_code == 200
+    profile_csrf = session_request(
+        client, "GET", "/api/auth/csrf", "admin-token"
+    ).json()["csrfToken"]
+    profile_update = session_request(
+        client,
+        "PATCH",
+        f"/api/system/profiles/{ids['normal']}",
+        "admin-token",
+        json={"display_name": "Updated Player", "csrfToken": profile_csrf},
+    )
+    assert profile_update.status_code == 200
+
+    events = [
+        json.loads(record.getMessage().split(" ", 1)[1])
+        for record in caplog.records
+        if record.name == "backend.api_routers.system"
+        and record.getMessage().startswith("manager_api_mutation ")
+    ]
+    assert any(
+        event["actor_profile_id"] == ids["moderator"]
+        and event["actor_role"] == "moderator"
+        and event["action"] == "updated"
+        and event["resource"] == "building"
+        and event["resource_id"] == created.json()["id"]
+        and "name" in event["fields"]
+        for event in events
+    )
+    assert any(
+        event["actor_profile_id"] == ids["admin"]
+        and event["actor_role"] == "administrator"
+        and event["action"] == "updated"
+        and event["resource"] == "profile"
+        and event["resource_id"] == ids["normal"]
+        and event["fields"] == ["display_name"]
+        for event in events
+    )
+    assert "Updated Audit Building" not in caplog.text
+    assert "Updated Player" not in caplog.text
+
+
 def test_manager_sets_and_copies_lesson_unlock_category(system_api):
     client, _ = system_api
     categories = session_request(client, "GET", "/api/system/building-categories", "moderator-token").json()

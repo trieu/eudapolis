@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "transport_networks",
   "language_code": "en",
   "difficulty": "hard",
   "scenario_numbers": [
@@ -16,84 +17,86 @@
     30
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_02964608680ca8df006ae5c347352087d2b1724062f627ac79",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_0b2955b3ea6201f7006ae86645e96087d2b24eb922269464e4",
   "lessons": [
     {
       "scenario_number": 21,
-      "title": "The Freight Bypass Debate",
-      "summary": "Explore how routing heavy vehicles around a neighborhood can improve local conditions while creating new impacts elsewhere.",
+      "title": "Should the City Rely on One Bridge?",
+      "summary": "A bridge can connect separated parts of a city, but a route that depends on a single crossing may leave people and businesses vulnerable when it is disrupted. Planning for alternative routes, maintenance, and access to essential services can improve network resilience, though additional connections may use scarce land and affect nearby communities.",
       "learning_objectives": [
-        "Compare the local and regional effects of freight routes.",
-        "Use land-use buffers and route alternatives to reduce exposure to traffic harms."
+        "Analyze how dependence on one crossing can affect network resilience.",
+        "Compare the benefits and trade-offs of alternative routes.",
+        "Evaluate which destinations should remain reachable during a disruption."
       ],
       "facts": [
-        "Freight routes connect producers, warehouses and customers, but heavy vehicles can create noise, emissions and safety concerns.",
-        "A bypass may reduce through-traffic on local streets while shifting traffic and environmental burdens to other areas.",
-        "Route planning should consider homes, schools, sensitive ecosystems and access to jobs."
+        "A bridge may shorten journeys across a river or other barrier, but it can also concentrate traffic on a limited number of approaches.",
+        "When one critical link is unavailable, the effect depends on whether usable alternatives connect people to the places they need.",
+        "Alternative routes can improve resilience, but may require land, investment, and coordination across neighborhoods.",
+        "Planning for disruptions includes considering access for emergency services, deliveries, and daily travel, not only routine trips."
       ],
       "scenario": {
-        "context": "The growing port city of Bellwether has a freight corridor passing beside a school and several apartment blocks. A proposed bypass would cross the edge of a wetland and pass near a small farming community.",
-        "planning_challenge": "Choose how to improve freight connectivity without simply transferring unacceptable harms from one community to another.",
-        "player_task": "Plan a freight-routing approach and supporting street or land-use measures, then explain how you would compare impacts across affected areas.",
+        "context": "Northbank and Southbank are growing districts separated by a wide river. Most cross-river trips use one bridge and its approach roads. A maintenance closure or incident can make journeys between the districts much longer. A second possible crossing would pass near established homes and open space.",
+        "planning_challenge": "The city must reduce the risks created by dependence on one cross-river route without creating unacceptable impacts along a new corridor.",
+        "player_task": "Compare improving connections to existing routes with planning an additional crossing. Identify which destinations need reliable cross-river access and explain how each approach would affect resilience, land use, and nearby communities.",
         "constraints": [
-          "The wetland is protected from direct road construction.",
-          "The existing corridor must remain usable during any transition.",
-          "The farming community has limited alternative access to the regional road network."
+          "The existing bridge and its approaches must remain maintainable.",
+          "Land near the potential second crossing includes homes and valued open space.",
+          "Public investment is limited, so the city cannot address every route at once."
         ],
-        "reflection_question": "How would you ensure that a reduction in traffic harms for one neighborhood does not unfairly increase them for another?"
+        "reflection_question": "How would you decide whether a second crossing is worth its local land-use impacts?"
       },
       "questions": [
         {
-          "prompt": "Why might a freight bypass fail to solve the city’s transport problem even if it reduces trucks on the school-side street?",
-          "explanation": "A bypass can relocate traffic impacts rather than eliminate them, and its route may affect other communities, ecosystems or access needs.",
+          "prompt": "Why can a city become vulnerable when most cross-river trips depend on one bridge?",
+          "explanation": "A single heavily relied-on link can become a network bottleneck. If it is closed or disrupted, alternative routes may be too distant or unsuitable for essential trips.",
           "options": [
             {
-              "text": "It could shift noise, pollution and safety risks to people living along the new route.",
+              "text": "Because a bridge prevents all travel to destinations on the other side.",
+              "is_correct": false,
+              "feedback": "A bridge enables crossing; the risk comes from having too few usable alternatives, not from the bridge preventing travel."
+            },
+            {
+              "text": "Because disruption to that link may affect many trips when alternatives are limited.",
               "is_correct": true,
-              "feedback": "Correct. Assessing who receives the new burdens is essential when rerouting traffic."
+              "feedback": "This identifies the network dependency: a disruption to a critical link can have wider consequences when the network has little redundancy."
             },
             {
-              "text": "A bypass always removes the need for streets within the city.",
+              "text": "Because every additional bridge necessarily increases travel time.",
               "is_correct": false,
-              "feedback": "Incorrect. Local streets remain necessary for local access and circulation."
+              "feedback": "The effect of another connection depends on its location, use, and impacts; it does not necessarily increase travel time."
             },
             {
-              "text": "Freight vehicles cannot use roads outside the port district.",
+              "text": "Because maintenance is unnecessary when a city has more than one crossing.",
               "is_correct": false,
-              "feedback": "Incorrect. Freight routes commonly connect multiple districts and destinations."
-            },
-            {
-              "text": "The existing corridor would automatically become a pedestrian path.",
-              "is_correct": false,
-              "feedback": "Incorrect. A route’s future use depends on a separate planning decision."
+              "feedback": "Alternative routes do not remove the need to maintain bridges and their approaches."
             }
           ]
         },
         {
-          "prompt": "Which comparison would best help planners judge the proposed bypass fairly?",
-          "explanation": "A fair comparison examines benefits and harms across the whole affected area, including the existing route, proposed route and protected land.",
+          "prompt": "The city can improve the existing bridge approaches or plan a second crossing near homes and open space. Which assessment is most useful before choosing?",
+          "explanation": "The decision should compare how each approach supports essential travel and resilience with its maintenance, land, and community impacts. This avoids treating a new crossing as automatically beneficial.",
           "options": [
             {
-              "text": "Compare only travel time from the port to the city center.",
+              "text": "Choose the second crossing because more infrastructure is always more resilient.",
               "is_correct": false,
-              "feedback": "Incorrect. Travel time alone misses neighborhood, environmental and access effects."
+              "feedback": "A new link may help, but its actual contribution depends on its usefulness, connections, and local impacts."
             },
             {
-              "text": "Compare traffic exposure, safety, access and ecological effects along both routes and nearby communities.",
+              "text": "Choose the approach improvements because existing infrastructure has no environmental effects.",
+              "is_correct": false,
+              "feedback": "Work on existing routes can still affect communities and the environment; it should be assessed rather than presumed harmless."
+            },
+            {
+              "text": "Compare essential destinations, alternative routes, maintenance needs, and impacts on nearby land.",
               "is_correct": true,
-              "feedback": "Correct. This accounts for the main trade-offs and their distribution."
+              "feedback": "This compares network performance and resilience with the real trade-offs of both options."
             },
             {
-              "text": "Count only how many trucks use the existing street today.",
+              "text": "Select whichever option is closest to the river, without considering the approach roads.",
               "is_correct": false,
-              "feedback": "Incorrect. That does not show where traffic or harms would move."
-            },
-            {
-              "text": "Choose whichever route is shortest, regardless of surroundings.",
-              "is_correct": false,
-              "feedback": "Incorrect. The shortest route may have serious impacts on people or ecosystems."
+              "feedback": "A crossing functions as part of a network; its approaches and connections can determine whether it is useful."
             }
           ]
         }
@@ -101,78 +104,81 @@
     },
     {
       "scenario_number": 22,
-      "title": "A Bridge for Both Banks",
-      "summary": "Consider how bridge access can strengthen connections while managing induced traffic and neighborhood disruption.",
+      "title": "How Should the Airport Connect to the City?",
+      "summary": "An airport's road connections influence how travelers, workers, and goods reach it, while also shaping traffic and land-use pressure along the way. A resilient access plan considers more than a fast route: it weighs network alternatives, surrounding neighborhoods, and the needs of different users. The best choice depends on how these factors interact in the city's wider transport network.",
       "learning_objectives": [
-        "Explain how a new crossing changes access and route choices.",
-        "Evaluate bridge proposals using land use, traffic and community impacts."
+        "Analyze how airport access routes affect the wider transport network.",
+        "Compare directness, redundancy, and neighborhood impacts in route planning.",
+        "Evaluate how access plans can serve different airport users."
       ],
       "facts": [
-        "A bridge can shorten trips across a barrier and connect previously separated districts.",
-        "A new crossing may attract additional trips or redirect traffic onto streets not designed for it.",
-        "The approaches to a bridge often shape nearby land use and can be as disruptive as the crossing itself."
+        "An airport access route can connect travelers, workers, and deliveries to the wider city network.",
+        "A direct route may be convenient but can concentrate traffic on one corridor or junction.",
+        "Alternative routes can provide options during disruption, although their value depends on connections and capacity across the network.",
+        "Road access planning should consider people living and working near routes as well as airport users.",
+        "Airport access may involve competing goals, including reliable journeys, limited land use, and reduced traffic impacts."
       ],
       "scenario": {
-        "context": "Two districts of the city of Marlin Bay are separated by a wide river. The only nearby bridge is frequently congested, and emergency vehicles face long detours. A proposed second bridge approaches through a residential quarter on one bank.",
-        "planning_challenge": "Improve cross-river resilience and access without overwhelming residential streets or ignoring alternatives to a large new crossing.",
-        "player_task": "Develop a crossing and approach-street plan that addresses everyday travel, emergency access and the effects on nearby residents.",
+        "context": "Eastfield Airport is expanding its passenger and cargo activity. Most road access uses a corridor that passes through two residential districts. A proposed alternative route could connect the airport to a regional road, but its alignment would pass near wetlands and require coordination with a neighboring municipality.",
+        "planning_challenge": "The city must plan airport access that can serve varied users without overloading nearby streets or shifting costs and impacts to neighboring areas.",
+        "player_task": "Compare options for improving the existing corridor, developing an alternative connection, or combining measures. Explain how your preferred approach would address reliability, local impacts, and coordination beyond the city boundary.",
         "constraints": [
-          "The riverbank contains a habitat area where construction is restricted.",
-          "The residential approach streets are narrow and already used by pedestrians and cyclists.",
-          "The current bridge must remain open for most of the construction period."
+          "Residential streets already experience heavy traffic at busy periods.",
+          "The possible alternative route is near protected wetlands.",
+          "The airport and regional roads cross municipal boundaries, requiring cooperation."
         ],
-        "reflection_question": "What evidence would convince you that a new crossing is better than improving the existing bridge or managing demand?"
+        "reflection_question": "Which airport users and neighboring communities might be overlooked if the city judges access only by how quickly cars reach the terminal?"
       },
       "questions": [
         {
-          "prompt": "Why should planners examine the streets leading to a proposed bridge, not just the bridge itself?",
-          "explanation": "A crossing funnels travel onto its approaches, which can create congestion, safety risks and neighborhood impacts if those streets cannot handle the change.",
+          "prompt": "Why should airport access planning consider more than the travel time from the city center to the terminal?",
+          "explanation": "Airport access serves several groups and interacts with the surrounding network. A fast central route could still create neighborhood impacts, fail to serve workers, or be vulnerable to disruption.",
           "options": [
             {
-              "text": "Because bridge approaches can redirect traffic onto local streets and change conditions there.",
+              "text": "Because airport access only matters to people who live beside the airport.",
+              "is_correct": false,
+              "feedback": "Travelers, workers, businesses, and nearby residents can all be affected by airport access routes."
+            },
+            {
+              "text": "Because a direct route guarantees that all users can reach the airport reliably.",
+              "is_correct": false,
+              "feedback": "A direct route may still be disrupted or inaccessible to some users, especially if there are few alternatives."
+            },
+            {
+              "text": "Because access planning should consider users, network reliability, and effects on surrounding communities.",
               "is_correct": true,
-              "feedback": "Correct. The network effects extend beyond the structure."
+              "feedback": "This reflects the interconnected effects of airport routes and the need to assess both access and local impacts."
             },
             {
-              "text": "Because streets near bridges do not need to connect to other destinations.",
+              "text": "Because airport traffic has no connection to the rest of the road network.",
               "is_correct": false,
-              "feedback": "Incorrect. Their connections determine how traffic reaches and leaves the crossing."
-            },
-            {
-              "text": "Because traffic impacts occur only in the middle of a river.",
-              "is_correct": false,
-              "feedback": "Incorrect. Most traffic impacts occur on land, especially at approaches and junctions."
-            },
-            {
-              "text": "Because a bridge automatically eliminates congestion on every nearby road.",
-              "is_correct": false,
-              "feedback": "Incorrect. A crossing may shift or attract traffic rather than remove congestion everywhere."
+              "feedback": "Airport traffic uses and affects the wider network, including junctions and local streets."
             }
           ]
         },
         {
-          "prompt": "The second bridge would improve emergency access, but its approach would bring more traffic onto narrow residential streets. What is the most balanced planning response?",
-          "explanation": "A balanced proposal protects the access benefit while addressing traffic distribution and safety on the approach streets.",
+          "prompt": "The proposed airport route may improve regional access but passes near wetlands and crosses a municipal boundary. What is the strongest next planning step?",
+          "explanation": "The city should assess route alternatives and impacts while coordinating with the neighboring municipality and relevant environmental authorities. Network benefits do not eliminate cross-boundary or environmental responsibilities.",
           "options": [
             {
-              "text": "Ignore the approach streets because emergency access is the only relevant benefit.",
+              "text": "Approve the route before consulting neighboring jurisdictions to avoid delay.",
               "is_correct": false,
-              "feedback": "Incorrect. Residents and other road users also experience the consequences."
+              "feedback": "Skipping coordination risks conflict and ignores impacts or connections outside the city's authority."
             },
             {
-              "text": "Assess route options and pair the crossing with measures that protect local access and vulnerable users.",
+              "text": "Compare alternatives and coordinate on cross-boundary connections and wetland impacts.",
               "is_correct": true,
-              "feedback": "Correct. This considers both the network-wide benefit and local impacts."
+              "feedback": "This addresses both the regional network role and the environmental constraint before committing to a route."
             },
             {
-              "text": "Reject all cross-river connections because any new traffic is harmful.",
+              "text": "Assess only the airport's internal roads because city roads are unrelated.",
               "is_correct": false,
-              "feedback": "Incorrect. This overlooks the real access and resilience problem."
+              "feedback": "The scenario concerns connections between the airport and the regional network, so city and regional routes matter."
             },
             {
-              "text": "Build the bridge first and decide afterward which streets it should use.",
+              "text": "Reject every alternative route because wetlands are nearby, without reviewing alignments.",
               "is_correct": false,
-              "feedback": "Incorrect. Approach impacts should be considered before committing to the project."
+              "feedback": "Environmental constraints require careful assessment; they do not by themselves establish that every possible alternative is unacceptable."
             }
           ]
         }
@@ -180,78 +186,81 @@
     },
     {
       "scenario_number": 23,
-      "title": "The Market Street Bottleneck",
-      "summary": "Learn how intersection design and network choices can address congestion without assuming that adding road capacity is always the answer.",
+      "title": "Where Should Port Freight Routes Go?",
+      "summary": "A port can bring goods into a region, but freight routes may compete with local traffic for road space and affect neighborhoods along the way. Planning a freight network means considering destinations, route continuity, safety, and the distribution of impacts. A route that improves port access may still create problems if it shifts heavy traffic onto unsuitable local streets.",
       "learning_objectives": [
-        "Distinguish a local bottleneck from a network-wide capacity problem.",
-        "Compare operational, demand-management and street-design responses."
+        "Analyze how port freight routes interact with neighborhood streets and regional roads.",
+        "Compare route options using continuity, safety, and impact considerations.",
+        "Evaluate how freight planning can distribute benefits and burdens."
       ],
       "facts": [
-        "A bottleneck occurs where travel demand exceeds the ability of a part of the network to move people or vehicles effectively.",
-        "Adding capacity at one point can move queues to the next constrained junction.",
-        "Changes to signal timing, access, delivery schedules or travel modes can sometimes address bottlenecks without widening a road."
+        "Port traffic often connects to inland destinations through a sequence of roads, so a useful route must work as a connected corridor.",
+        "When heavy vehicles use streets not suited to their role, conflicts with local travel and neighborhood activity may increase.",
+        "Routing freight on a broader network can reduce some local conflicts, but may transfer traffic or environmental burdens elsewhere.",
+        "Freight planning should consider the location of homes, schools, businesses, and other sensitive uses along candidate routes.",
+        "A port access plan depends on coordination between port operations, road authorities, and communities along the corridor."
       ],
       "scenario": {
-        "context": "At the center of Alderwick, buses, delivery vans, cyclists and cars converge at Market Street. Queues block a nearby junction during the morning peak, but widening the street would remove a row of mature trees and narrow the sidewalk.",
-        "planning_challenge": "Reduce the junction’s disruption while preserving safe access and avoiding a fix that merely pushes congestion to the next block.",
-        "player_task": "Choose a planning response and identify what network effects and user needs should be monitored.",
+        "context": "Harborview's port is expanding its role as a regional freight gateway. Trucks currently travel through a residential district to reach inland warehouses. A candidate corridor could connect the port to a regional road, but it would pass close to a school and divide an area where local businesses rely on foot traffic.",
+        "planning_challenge": "The city needs a more reliable freight connection while avoiding a simple transfer of safety and environmental impacts from one neighborhood to another.",
+        "player_task": "Compare the current route, the candidate corridor, and possible routing or street-management alternatives. Identify who benefits and who bears the impacts under each approach, then recommend what the city should investigate before deciding.",
         "constraints": [
-          "The tree row and sidewalk must be retained.",
-          "The next junction already has limited capacity.",
-          "Market Street businesses require regular deliveries."
+          "The existing route passes through residential streets.",
+          "The candidate corridor is near a school and local businesses.",
+          "The regional road connection requires cooperation with another road authority."
         ],
-        "reflection_question": "How would you tell whether a bottleneck intervention improved movement overall rather than just moving the queue?"
+        "reflection_question": "How can the city judge whether a freight route is fair when it reduces impacts in one district but may increase them in another?"
       },
       "questions": [
         {
-          "prompt": "Why can widening Market Street alone make congestion worse at the next junction?",
-          "explanation": "Increasing flow through one constrained location can send more vehicles toward a downstream junction that cannot handle them, relocating the bottleneck.",
+          "prompt": "What is the main risk of judging a port freight route only by whether it creates a shorter path to inland destinations?",
+          "explanation": "A shorter path may shift heavy traffic onto streets near homes, schools, or businesses. Route quality also depends on continuity, safety, and where impacts fall.",
           "options": [
             {
-              "text": "It may allow more traffic to reach the already constrained next junction.",
+              "text": "A short route always makes freight travel less efficient.",
+              "is_correct": false,
+              "feedback": "Shorter routes may be useful; the problem is assuming distance alone captures all relevant effects."
+            },
+            {
+              "text": "The route may concentrate heavy traffic and its impacts on unsuitable or sensitive streets.",
               "is_correct": true,
-              "feedback": "Correct. Network capacity is linked; relieving one point can expose another constraint."
+              "feedback": "This recognizes that route choice affects communities and street functions as well as freight distance."
             },
             {
-              "text": "Wider streets prevent vehicles from reaching other junctions.",
+              "text": "The port will no longer need connections to inland roads.",
               "is_correct": false,
-              "feedback": "Incorrect. Vehicles still travel through the connected network."
+              "feedback": "A port still relies on connected routes to reach inland destinations."
             },
             {
-              "text": "Trees directly control how many vehicles can enter the next junction.",
+              "text": "Shorter routes prevent the city from coordinating with road authorities.",
               "is_correct": false,
-              "feedback": "Incorrect. The concern here is downstream traffic capacity, not a direct effect of trees."
-            },
-            {
-              "text": "A wider street always reduces travel demand throughout the city.",
-              "is_correct": false,
-              "feedback": "Incorrect. Road widening does not guarantee lower demand."
+              "feedback": "Route length does not prevent coordination; governance and impacts still need to be addressed."
             }
           ]
         },
         {
-          "prompt": "Which first step best tests whether the Market Street problem is a junction bottleneck rather than a citywide shortage of road space?",
-          "explanation": "Observing where queues begin and how they interact with adjacent links helps identify the actual constraint before choosing a response.",
+          "prompt": "A new freight corridor would ease truck traffic in one neighborhood but pass near a school and local businesses elsewhere. What should the city do before selecting it?",
+          "explanation": "The city should compare impacts along the full corridor and assess alternatives and safeguards. This helps reveal whether a proposed solution merely shifts burdens to a different community.",
           "options": [
             {
-              "text": "Widen every road that connects to Market Street at once.",
+              "text": "Select it because reducing truck traffic in the original neighborhood is sufficient.",
               "is_correct": false,
-              "feedback": "Incorrect. This commits to a broad intervention without diagnosing the problem."
+              "feedback": "That ignores the corridor's effects on the school, businesses, and other communities."
             },
             {
-              "text": "Observe traffic flows, queue locations, delivery activity and effects on other users at connected junctions.",
+              "text": "Evaluate the full route, compare alternatives, and consider who bears each impact.",
               "is_correct": true,
-              "feedback": "Correct. Network observation helps identify the cause and likely consequences of interventions."
+              "feedback": "This evaluates the network as a whole and makes the distribution of costs and benefits visible."
             },
             {
-              "text": "Count only vehicles parked outside nearby shops.",
+              "text": "Reject it solely because it is near a school, without examining any other route.",
               "is_correct": false,
-              "feedback": "Incorrect. Parking counts alone do not identify the movement bottleneck."
+              "feedback": "The school is an important consideration, but a sound decision compares the full set of impacts and options."
             },
             {
-              "text": "Assume that the busiest road is always the only source of congestion.",
+              "text": "Let the port decide without involving road authorities or affected communities.",
               "is_correct": false,
-              "feedback": "Incorrect. Congestion can result from interactions among multiple links and junctions."
+              "feedback": "The route crosses public streets and affects communities, so coordination and public considerations matter."
             }
           ]
         }
@@ -259,78 +268,81 @@
     },
     {
       "scenario_number": 24,
-      "title": "The Floodable Underpass",
-      "summary": "Plan transport infrastructure that maintains essential connections when extreme rainfall floods a low-lying route.",
+      "title": "Can a Bypass Help Without Dividing a Neighborhood?",
+      "summary": "A bypass can give some through-traffic an alternative to streets in a town center, but a new road may also divide neighborhoods or change where traffic and development pressure occur. Its effects depend on its connections and on whether local streets remain safe and useful. Planning should test who gains access, who faces new burdens, and how the network may change over time.",
       "learning_objectives": [
-        "Assess how infrastructure exposure affects transport continuity.",
-        "Compare redundancy, elevation and demand-management approaches to resilience."
+        "Explain how a bypass can redistribute traffic rather than simply remove it.",
+        "Compare network access benefits with neighborhood and land-use impacts.",
+        "Evaluate how connections at each end of a bypass shape its consequences."
       ],
       "facts": [
-        "Low-lying roads and underpasses can be vulnerable to flooding and may become unsafe or unusable.",
-        "A resilient network provides ways to reach important destinations when one route is disrupted.",
-        "Designing for hazards includes considering maintenance, warnings, safe closures and accessible alternatives."
+        "A bypass can offer through-traffic a route around a center, but it does not guarantee that every vehicle will leave local streets.",
+        "Where a bypass connects to the existing network can influence traffic patterns and development pressure.",
+        "A new road may create barriers to walking and local connections if it cuts through established areas.",
+        "Traffic changes on one route can shift congestion or environmental impacts to other places.",
+        "The long-term effects of a bypass depend on surrounding land use, network links, and how local streets are managed."
       ],
       "scenario": {
-        "context": "In the coastal city of Northhaven, a busy underpass connects a hospital district to several neighborhoods. Heavy rainfall increasingly floods the underpass, and the nearest alternate route is a long detour that is difficult for people without cars.",
-        "planning_challenge": "Maintain reliable access to essential services while reducing exposure to flooding and ensuring safe alternatives for different travelers.",
-        "player_task": "Propose a resilience plan for the underpass corridor and its alternatives, including how essential trips would be handled during closures.",
+        "context": "Mereford's historic center sits on the main road between two regional towns. Through-traffic contributes to congestion near shops and a public square. A proposed bypass would pass between two residential neighborhoods and connect to roads near agricultural land.",
+        "planning_challenge": "The city must decide whether the bypass would address through-traffic while preserving neighborhood connections and limiting unwanted land-use pressure.",
+        "player_task": "Assess the proposed alignment and its end connections against options for improving the existing corridor. Identify likely changes in access, traffic distribution, neighborhood continuity, and development pressure before recommending a course of action.",
         "constraints": [
-          "The underpass cannot be deepened because of underground utilities.",
-          "The hospital must remain reachable during severe weather.",
-          "A nearby park is designated for stormwater storage and should not lose that function."
+          "The historic center has limited space for widening its main road.",
+          "The proposed alignment passes between established residential areas.",
+          "Agricultural land near the proposed connections is valued by the community."
         ],
-        "reflection_question": "Which trips should receive priority during a flood disruption, and how can the plan remain fair to people who cannot drive?"
+        "reflection_question": "What evidence would help distinguish a genuine reduction in town-center traffic from traffic and development pressure that have simply moved elsewhere?"
       },
       "questions": [
         {
-          "prompt": "Which approach most directly improves network resilience when the underpass is flooded?",
-          "explanation": "A usable alternative route or service allows essential trips to continue when the vulnerable link is closed.",
+          "prompt": "Why is it not enough to assume that a bypass will eliminate traffic problems in a town center?",
+          "explanation": "A bypass can provide an alternative for some through-trips, but local traffic may remain and impacts can move to the bypass, its connections, or nearby areas.",
           "options": [
             {
-              "text": "Provide and communicate a safe alternative connection, while maintaining clear closure procedures for the underpass.",
+              "text": "Because a bypass can shift some traffic and impacts without removing local trips or congestion everywhere.",
               "is_correct": true,
-              "feedback": "Correct. Redundancy and safe operations help preserve access during disruption."
+              "feedback": "This captures the need to evaluate the whole network and distinguish through-traffic from local travel."
             },
             {
-              "text": "Keep the underpass open during flooding so no trip has to change route.",
+              "text": "Because bypasses cannot connect to roads outside a town.",
               "is_correct": false,
-              "feedback": "Incorrect. Keeping an unsafe route open can endanger travelers."
+              "feedback": "A bypass is typically considered in relation to other roads; the quality of those connections is part of the planning question."
             },
             {
-              "text": "Focus only on widening the underpass approaches.",
+              "text": "Because traffic patterns never change when a new route is available.",
               "is_correct": false,
-              "feedback": "Incorrect. Wider approaches do not resolve flood exposure or provide an alternate route."
+              "feedback": "Routes can influence travel patterns, although exact changes depend on local conditions."
             },
             {
-              "text": "Remove the park’s stormwater role to create more road space.",
+              "text": "Because a bypass always increases traffic in the town center.",
               "is_correct": false,
-              "feedback": "Incorrect. This could undermine flood management and does not necessarily provide resilient access."
+              "feedback": "That outcome cannot be assumed; the effects depend on the network and travel patterns."
             }
           ]
         },
         {
-          "prompt": "Why should the city plan alternatives for people who do not have access to a car?",
-          "explanation": "A detour usable only by drivers does not preserve equitable access for people who depend on walking, cycling or public transport.",
+          "prompt": "Which feature should be examined closely when evaluating the proposed bypass?",
+          "explanation": "The locations and design of connections influence how traffic reaches the bypass and what happens to nearby streets and land. They are central to understanding both network benefits and local effects.",
           "options": [
             {
-              "text": "Because a road closure can otherwise leave some residents without practical access to essential destinations.",
+              "text": "Only the length of the bypass, because its endpoints do not affect traffic.",
+              "is_correct": false,
+              "feedback": "Endpoints shape how the bypass connects to existing roads and can influence where traffic and pressure occur."
+            },
+            {
+              "text": "Only whether the road avoids the historic center, because other areas are unaffected.",
+              "is_correct": false,
+              "feedback": "The proposed alignment and connections may affect neighborhoods and agricultural land outside the center."
+            },
+            {
+              "text": "How its alignment and end connections affect traffic, neighborhood links, and nearby land.",
               "is_correct": true,
-              "feedback": "Correct. Resilience includes access for different users, not only vehicles."
+              "feedback": "This considers how the bypass operates as part of a network and its relationship to surrounding communities."
             },
             {
-              "text": "Because non-drivers never need to reach hospitals during severe weather.",
+              "text": "Whether every local trip can be moved onto the bypass.",
               "is_correct": false,
-              "feedback": "Incorrect. Everyone may need essential services."
-            },
-            {
-              "text": "Because alternatives make flood warnings unnecessary.",
-              "is_correct": false,
-              "feedback": "Incorrect. Alternatives complement, rather than replace, warnings and safe closure procedures."
-            },
-            {
-              "text": "Because a longer car detour is always accessible to every traveler.",
-              "is_correct": false,
-              "feedback": "Incorrect. A car-only detour does not serve people without cars."
+              "feedback": "A bypass is not necessarily appropriate for local trips; local access and through-travel have different needs."
             }
           ]
         }
@@ -338,78 +350,81 @@
     },
     {
       "scenario_number": 25,
-      "title": "The School Crossing Corridor",
-      "summary": "Examine how street design can protect children while balancing through-traffic and neighborhood access.",
+      "title": "Which Road Links Need Attention First?",
+      "summary": "Road networks depend on connected links, and the condition of a critical segment can matter more than its length alone. When maintenance resources are limited, planners must consider the role of each link, available alternatives, users, and the consequences of disruption. Prioritizing maintenance is therefore a network decision, not simply a choice to repair the most visible road.",
       "learning_objectives": [
-        "Identify safety conflicts between vehicle movement and walking routes.",
-        "Evaluate corridor changes through the experience of vulnerable road users."
+        "Analyze how a road segment's network role affects maintenance priorities.",
+        "Compare maintenance needs using connectivity, condition, and alternative-route considerations.",
+        "Evaluate the risks of delaying attention to a critical link."
       ],
       "facts": [
-        "Children walking or cycling are vulnerable road users and may need safe crossings and clear sightlines.",
-        "Traffic speed, turning movements, crossing distance and sidewalk continuity all affect street safety.",
-        "A route’s usefulness depends on safe access to destinations, not only on how much traffic it carries."
+        "A short road segment can be important if many routes or essential destinations depend on it.",
+        "A network's ability to cope with a closure depends partly on the availability and suitability of alternative routes.",
+        "Maintenance priorities should consider condition and network function, not only traffic volume or road length.",
+        "Delaying maintenance on a critical link may increase disruption risk, while prioritizing it may defer work elsewhere.",
+        "The best maintenance sequence depends on local conditions, users, and the consequences of failure."
       ],
       "scenario": {
-        "context": "The town of Greenford plans to connect an industrial district to a regional road using a street beside a primary school. The street is already a popular walking route, and its only marked crossing is far from the school entrance.",
-        "planning_challenge": "Maintain useful freight and local access while making the school route safer and more direct for children and caregivers.",
-        "player_task": "Design a corridor plan that addresses crossings, vehicle movements and the needs of nearby homes and businesses.",
+        "context": "Stonevale has several aging road links and limited funds for near-term maintenance. A short approach road connects a bridge to an emergency clinic and two districts. A longer outer road carries substantial regional traffic but has more possible detours. Other local streets have deteriorating surfaces but serve mostly nearby trips.",
+        "planning_challenge": "The city needs to prioritize maintenance without treating traffic volume or road length as the only measures of importance.",
+        "player_task": "Develop criteria for comparing the bridge approach, outer road, and local streets. Explain how condition, alternative routes, essential access, and the consequences of delay should shape the maintenance sequence.",
         "constraints": [
-          "The school entrance and existing buildings cannot be relocated.",
-          "Large delivery vehicles need access to the industrial district.",
-          "The school route must remain usable during construction."
+          "The available public investment cannot address every road at once.",
+          "Closing the bridge approach would affect cross-district access.",
+          "The outer road supports regional journeys, while local streets serve nearby residents."
         ],
-        "reflection_question": "How should the needs of children walking to school influence decisions about a corridor’s through-traffic function?"
+        "reflection_question": "How should a city balance the needs of a critical low-volume link against those of a heavily used road?"
       },
       "questions": [
         {
-          "prompt": "Which measure most directly addresses the risk created by children crossing far from the school entrance?",
-          "explanation": "A convenient, visible crossing near the school reduces the need to make unsafe or indirect crossings, though detailed design should also account for traffic speed and turning movements.",
+          "prompt": "Why might a short road segment deserve priority over a longer, busier road?",
+          "explanation": "A short segment may be a critical link with few alternatives and may connect people to essential destinations. Its network role and the consequences of disruption can outweigh its length or traffic volume alone.",
           "options": [
             {
-              "text": "Provide a safe, visible crossing aligned with the school’s main walking route.",
+              "text": "Short roads never require maintenance.",
+              "is_correct": false,
+              "feedback": "Length does not determine whether maintenance is needed or important."
+            },
+            {
+              "text": "Its failure could disrupt essential access if few suitable alternatives exist.",
               "is_correct": true,
-              "feedback": "Correct. A crossing where people need to travel addresses the stated access and safety problem."
+              "feedback": "This correctly emphasizes connectivity, alternatives, and the consequences of losing a critical link."
             },
             {
-              "text": "Add more freight traffic so drivers become accustomed to the street.",
+              "text": "Busy roads should always be maintained last.",
               "is_correct": false,
-              "feedback": "Incorrect. More traffic does not make a distant crossing safer."
+              "feedback": "Traffic volume matters, but it should be weighed alongside condition, network role, and alternatives."
             },
             {
-              "text": "Move the marked crossing farther from the school entrance.",
+              "text": "A road is important only when it connects two city boundaries.",
               "is_correct": false,
-              "feedback": "Incorrect. This lengthens the route and may encourage informal crossings."
-            },
-            {
-              "text": "Remove the sidewalk to prevent children from walking beside vehicles.",
-              "is_correct": false,
-              "feedback": "Incorrect. Removing pedestrian space undermines safe access rather than improving it."
+              "feedback": "Local links can be important when they serve essential destinations or connect districts."
             }
           ]
         },
         {
-          "prompt": "Why is it important to consider turning movements as well as vehicle speed near the school?",
-          "explanation": "Turning vehicles can cross pedestrian paths, creating conflict even where through-traffic speeds are moderate.",
+          "prompt": "The city cannot repair all roads immediately. Which maintenance-prioritization approach is most defensible?",
+          "explanation": "A clear comparison should account for condition, the importance of each link, who depends on it, and whether alternatives are practical. This makes trade-offs explicit instead of relying on a single measure.",
           "options": [
             {
-              "text": "Turning vehicles can conflict with children crossing at intersections and driveways.",
+              "text": "Repair the longest road first, regardless of condition or detours.",
+              "is_correct": false,
+              "feedback": "Length alone does not show the risks of failure or the importance of a road to the network."
+            },
+            {
+              "text": "Prioritize only the road with the highest traffic volume.",
+              "is_correct": false,
+              "feedback": "Traffic volume is relevant, but it can overlook critical lower-volume links and essential access."
+            },
+            {
+              "text": "Compare condition, network role, alternative routes, and the consequences of delay.",
               "is_correct": true,
-              "feedback": "Correct. Safety depends on interactions at conflict points as well as speed."
+              "feedback": "These criteria support a reasoned priority based on both road needs and network consequences."
             },
             {
-              "text": "Turning movements determine whether freight vehicles need to make deliveries.",
+              "text": "Choose whichever road is easiest to repair, without considering users.",
               "is_correct": false,
-              "feedback": "Incorrect. Deliveries may require turns, but that does not explain the pedestrian safety concern."
-            },
-            {
-              "text": "Turning vehicles cannot enter or leave a school corridor.",
-              "is_correct": false,
-              "feedback": "Incorrect. Access points and intersections commonly involve turning movements."
-            },
-            {
-              "text": "Only straight-moving vehicles can create road safety risks.",
-              "is_correct": false,
-              "feedback": "Incorrect. Turning movements are an important source of potential conflict."
+              "feedback": "Ease of work may matter, but ignoring users and network function can create poor priorities."
             }
           ]
         }
@@ -417,78 +432,81 @@
     },
     {
       "scenario_number": 26,
-      "title": "Connecting the New District",
-      "summary": "Explore how street connectivity in a growing district can support access while protecting natural features and managing through-traffic.",
+      "title": "How Can Roads Stay Useful During Floods?",
+      "summary": "Flooding can interrupt road access and isolate communities, especially where routes cross low-lying land or depend on a small number of vulnerable links. Resilient planning considers where disruptions may occur, which destinations need access, and whether alternate routes are usable. A route that avoids one hazard may still create environmental or land-use trade-offs elsewhere.",
       "learning_objectives": [
-        "Explain the benefits and risks of connected street networks.",
-        "Plan connections that balance access, route choice and environmental protection."
+        "Analyze how flood exposure and network dependence can combine to isolate communities.",
+        "Compare road-route options using access, hazard, and environmental considerations.",
+        "Evaluate which connections should be prioritized for resilience planning."
       ],
       "facts": [
-        "Connected street networks can offer multiple routes and make destinations more accessible.",
-        "A highly connected network can also expose local streets to cut-through traffic if routes are not designed for their context.",
-        "Barriers such as rivers or habitat areas can make careful, limited connections especially important."
+        "Flood risk to roads depends on local conditions, including elevation, drainage, and the nature of the hazard.",
+        "When several communities rely on the same vulnerable link, disruption can affect access beyond the flooded location.",
+        "An alternate route improves resilience only if it remains usable and connects people to relevant destinations.",
+        "Moving a route away from a hazard can create other impacts, such as land disturbance or effects on sensitive areas.",
+        "Resilience planning should consider emergency access and ordinary trips during recovery, not just whether a road remains open."
       ],
       "scenario": {
-        "context": "The city of Redmere is planning a new housing district on former farmland beside a wooded stream corridor. The draft layout has one vehicle entrance, which could create long queues, while a proposed second link would cross the stream habitat.",
-        "planning_challenge": "Create a connected, legible neighborhood without sacrificing the stream corridor or turning residential streets into unwanted shortcuts.",
-        "player_task": "Propose a street-network structure and explain how it would serve residents, emergency access and walking or cycling trips.",
+        "context": "Lowmarsh contains a riverside district, a hilltop neighborhood, and a health center connected by a few roads. Repeated heavy-rain events have flooded low-lying sections. A possible higher route could improve access to the health center but would pass along the edge of a wetland and require a new connection to existing streets.",
+        "planning_challenge": "The city must reduce the risk of isolation during floods while avoiding an approach that shifts environmental impacts or fails to connect the places residents need to reach.",
+        "player_task": "Identify which routes and destinations are most vulnerable, then compare improving existing links with planning a higher alternative. Explain how you would assess flood exposure, route usability, access during recovery, and wetland effects.",
         "constraints": [
-          "The stream corridor must remain unbuilt and ecologically connected.",
-          "The district needs more than one way to reach essential services during disruption.",
-          "Existing neighborhoods should not receive heavy cut-through traffic."
+          "Some low-lying road sections are exposed to recurring flood disruption.",
+          "The potential higher route is near a wetland.",
+          "The city has limited investment and cannot protect every road at once."
         ],
-        "reflection_question": "How can a plan provide useful route choice without making every residential street a through-route?"
+        "reflection_question": "How would you decide which communities need a more reliable route first if no single project can protect the entire network?"
       },
       "questions": [
         {
-          "prompt": "Why can a single vehicle entrance be a serious weakness in the new district’s network?",
-          "explanation": "If the only entrance is blocked or congested, access for residents and emergency services can be disrupted, and all trips depend on one connection.",
+          "prompt": "What determines whether an alternative road provides meaningful resilience during flooding?",
+          "explanation": "An alternative matters when it can remain usable during the disruption and connects people to the destinations they need. A second route that floods too or leads nowhere useful may provide little practical redundancy.",
           "options": [
             {
-              "text": "It concentrates access at one point, leaving little redundancy if that point is blocked or congested.",
+              "text": "Whether it stays usable during the hazard and connects to relevant destinations.",
               "is_correct": true,
-              "feedback": "Correct. A single access point creates a network vulnerability."
+              "feedback": "This identifies the practical test for redundancy: an alternative must function when needed and serve useful trips."
             },
             {
-              "text": "It guarantees that walking and cycling are impossible everywhere in the district.",
+              "text": "Whether it is longer than the road that floods.",
               "is_correct": false,
-              "feedback": "Incorrect. Walking and cycling connections can exist independently of vehicle entrances."
+              "feedback": "Length alone does not establish whether a route is safe or useful during a flood."
             },
             {
-              "text": "It prevents the city from protecting the stream corridor.",
+              "text": "Whether it crosses the same low-lying area as the existing route.",
               "is_correct": false,
-              "feedback": "Incorrect. Stream protection and access design are related but not mutually determined."
+              "feedback": "Sharing the same exposure may leave both routes vulnerable to the same disruption."
             },
             {
-              "text": "It ensures that all nearby streets will carry equal traffic.",
+              "text": "Whether it is built without considering connections to the rest of the network.",
               "is_correct": false,
-              "feedback": "Incorrect. A single entrance tends to concentrate, not evenly distribute, vehicle movements."
+              "feedback": "A route's connections determine whether it can provide access to needed destinations."
             }
           ]
         },
         {
-          "prompt": "Which design response best provides route choice while respecting the stream and nearby neighborhoods?",
-          "explanation": "A plan can add carefully located connections, including non-motorized links, while managing traffic on residential streets and avoiding construction in the protected corridor.",
+          "prompt": "A higher route could reach the health center but would pass near a wetland. What is the most appropriate planning response?",
+          "explanation": "The city should compare the access and resilience benefits with wetland effects and other route options. Hazard reduction does not automatically outweigh environmental impacts, and the decision should be based on the full set of trade-offs.",
           "options": [
             {
-              "text": "Build a high-speed road directly through the stream corridor.",
+              "text": "Build the route because flood resilience always takes priority over environmental effects.",
               "is_correct": false,
-              "feedback": "Incorrect. This violates the stated habitat constraint."
+              "feedback": "Resilience is important, but the scenario requires assessment of environmental impacts and alternatives as well."
             },
             {
-              "text": "Create a second, carefully placed access connection and safe walking and cycling links, while managing through-traffic on local streets.",
+              "text": "Dismiss the route because any route near a wetland is necessarily unacceptable.",
+              "is_correct": false,
+              "feedback": "Proximity calls for careful review; it does not by itself establish the outcome of an assessment."
+            },
+            {
+              "text": "Compare route alternatives, flood performance, essential access, and wetland impacts.",
               "is_correct": true,
-              "feedback": "Correct. This improves redundancy and local access without assuming every street should carry through-traffic."
+              "feedback": "This evaluates the route as a resilience measure while recognizing environmental and network constraints."
             },
             {
-              "text": "Keep one entrance and prohibit all walking and cycling connections.",
+              "text": "Assess only whether the route is shorter than the current road.",
               "is_correct": false,
-              "feedback": "Incorrect. This preserves the network’s single point of failure and limits non-motorized access."
-            },
-            {
-              "text": "Connect every residential street to the regional highway without considering traffic effects.",
-              "is_correct": false,
-              "feedback": "Incorrect. Unmanaged connections could invite cut-through traffic and undermine neighborhood conditions."
+              "feedback": "Travel distance alone does not address flood reliability, health access, or wetland impacts."
             }
           ]
         }
@@ -496,78 +514,81 @@
     },
     {
       "scenario_number": 27,
-      "title": "The Aging Viaduct",
-      "summary": "Consider how to manage a deteriorating transport link while preserving access, preparing for disruption and avoiding rushed long-term commitments.",
+      "title": "Connecting Remote Communities Without Isolating Them",
+      "summary": "A road connection can make services and opportunities more reachable for a remote community, but a route that serves only through-traffic may bypass local needs or create new burdens. Planning must distinguish regional movement from access to nearby destinations and consider who can use each connection. The appropriate approach depends on geography, existing links, and the long-term role of the route.",
       "learning_objectives": [
-        "Compare maintenance, replacement and network-management options for aging infrastructure.",
-        "Plan for temporary disruption and long-term access needs."
+        "Compare regional connectivity with local access needs.",
+        "Analyze how route alignment can include or bypass remote communities.",
+        "Evaluate the social and environmental trade-offs of improving a remote connection."
       ],
       "facts": [
-        "Infrastructure condition and maintenance needs can affect reliability and safety over time.",
-        "Replacing a major link may require temporary closures that disrupt connected neighborhoods and services.",
-        "A project’s long-term value depends on how it fits the wider network and future land-use needs."
+        "A regional route can improve connections between settlements while still leaving some local destinations difficult to reach.",
+        "Route alignment and junction locations influence whether nearby communities can access a road or experience mainly its impacts.",
+        "The benefits of connectivity depend on who can use the route and which destinations it links.",
+        "Improved access can support opportunity, but new roads may also affect land, community patterns, and sensitive environments.",
+        "Planning should consider local input and existing travel needs rather than treating remote areas as empty space."
       ],
       "scenario": {
-        "context": "The elevated viaduct serving Westmere’s employment district is nearing the end of its useful life. Engineers advise that it needs substantial work, but the city has not yet chosen between staged repair and replacement. A full closure would affect buses, freight and emergency access.",
-        "planning_challenge": "Select a path that manages safety and aging infrastructure while limiting disruption and preserving reliable connections during work.",
-        "player_task": "Outline a decision process and interim transport plan, including how the city should protect critical trips during construction.",
+        "context": "Pine Ridge is a remote settlement connected to the regional center by a narrow winding road. A proposed new route could connect the region more directly to a mountain pass, but its current alignment bypasses Pine Ridge and crosses land used for community gatherings. A shorter spur to the settlement is also being considered.",
+        "planning_challenge": "The region must improve connectivity while ensuring that the route serves local needs and does not disregard community land or environmental concerns.",
+        "player_task": "Compare the bypass alignment, a connection that includes Pine Ridge, and improvements to the existing road. Assess regional travel, local access, land impacts, and who would benefit from each option.",
         "constraints": [
-          "The viaduct cannot be closed for an extended period without a substitute access plan.",
-          "A nearby residential street is unsuitable for heavy detour traffic.",
-          "The city must also maintain other aging transport links with limited staff and resources."
+          "The settlement currently has limited road access to the regional center.",
+          "The proposed alignment crosses land important to the community.",
+          "The mountain area includes sensitive habitats and limited space for new routes."
         ],
-        "reflection_question": "What information should decision-makers weigh before choosing between repeated repair and full replacement?"
+        "reflection_question": "How should planners weigh regional travel benefits against a remote community's need for direct access and control over affected land?"
       },
       "questions": [
         {
-          "prompt": "What is the strongest reason to plan detours and service changes before viaduct work begins?",
-          "explanation": "Advance planning protects access and safety during disruption, especially for essential services and users who cannot easily switch routes.",
+          "prompt": "Why might a faster regional route fail to meet the needs of a remote settlement?",
+          "explanation": "If the route bypasses the settlement, it may improve movement between regional destinations without improving local access. Route connections and the needs of people living nearby both matter.",
           "options": [
             {
-              "text": "Construction can interrupt established routes, so alternatives and operating arrangements need to be ready in advance.",
+              "text": "Because faster routes can never improve access for remote areas.",
+              "is_correct": false,
+              "feedback": "A faster route may help, but its benefits depend on whether it connects to the settlement and its destinations."
+            },
+            {
+              "text": "Because the alignment may serve through-travel while leaving local destinations difficult to reach.",
               "is_correct": true,
-              "feedback": "Correct. Planning ahead reduces the risk of unsafe or inaccessible detours."
+              "feedback": "This distinguishes regional connectivity from direct local access."
             },
             {
-              "text": "Detours guarantee that the viaduct will not need maintenance again.",
+              "text": "Because remote settlements do not use regional roads.",
               "is_correct": false,
-              "feedback": "Incorrect. A detour manages disruption but does not determine future maintenance needs."
+              "feedback": "Remote communities may rely on regional roads; the planning question is how the route serves them."
             },
             {
-              "text": "Any detour can use the nearest residential street regardless of its design.",
+              "text": "Because a road that bypasses a settlement automatically closes its existing road.",
               "is_correct": false,
-              "feedback": "Incorrect. The scenario specifically notes that the nearby residential street is unsuitable for heavy traffic."
-            },
-            {
-              "text": "Transport services and emergency access are unaffected by construction closures.",
-              "is_correct": false,
-              "feedback": "Incorrect. Closures can disrupt both services and emergency response."
+              "feedback": "That outcome is not established; the concern is whether the new route addresses local access."
             }
           ]
         },
         {
-          "prompt": "Which information is most useful when comparing staged repair with replacement?",
-          "explanation": "The decision should reflect condition, safety, life-cycle maintenance, disruption, available alternatives and fit with future network needs rather than a single factor.",
+          "prompt": "The preferred regional alignment crosses land used for community gatherings. What should planners do before committing to it?",
+          "explanation": "Planners should examine alternative alignments and consult the affected community about land use and access. Regional connectivity objectives do not remove the need to understand local impacts.",
           "options": [
             {
-              "text": "Only the number of vehicles using the viaduct on one typical day.",
+              "text": "Proceed because regional travel benefits make local land impacts irrelevant.",
               "is_correct": false,
-              "feedback": "Incorrect. A single-day count cannot show condition, long-term needs or disruption."
+              "feedback": "This ignores the community's land use and the distribution of benefits and burdens."
             },
             {
-              "text": "Structural condition, safety, future maintenance needs, closure impacts and the availability of workable alternatives.",
+              "text": "Compare alternatives and work with the community to understand land and access impacts.",
               "is_correct": true,
-              "feedback": "Correct. These factors enable a balanced long-term comparison."
+              "feedback": "This supports informed route selection and recognizes the people directly affected."
             },
             {
-              "text": "Which option produces the most road space, without considering cost or access.",
+              "text": "Choose the route that avoids the settlement, without considering where it passes.",
               "is_correct": false,
-              "feedback": "Incorrect. Road space alone is not enough to judge the options."
+              "feedback": "Avoiding a settlement does not ensure that the route avoids sensitive or community-valued land."
             },
             {
-              "text": "Whether the viaduct looks newer than nearby streets.",
+              "text": "Ask only regional travelers which alignment they prefer.",
               "is_correct": false,
-              "feedback": "Incorrect. Appearance is not a reliable measure of structural condition or network value."
+              "feedback": "Regional users are one group, but the directly affected community and environmental context also matter."
             }
           ]
         }
@@ -575,78 +596,81 @@
     },
     {
       "scenario_number": 28,
-      "title": "Deliveries Before Dawn",
-      "summary": "Balance reliable deliveries with residents’ health and street access through route and time-of-day planning.",
+      "title": "Which Streets Should Carry Heavy Freight?",
+      "summary": "Heavy freight and local travel can compete for space, particularly where regional routes pass through built-up areas. A coherent route hierarchy helps planners decide which roads should carry through-movement and which should prioritize access to homes and businesses. This does not remove trade-offs: rerouting freight may shift noise, safety concerns, or congestion to other communities.",
       "learning_objectives": [
-        "Identify how delivery routes and schedules affect nearby communities.",
-        "Compare freight-management measures that reduce conflicts without blocking essential access."
+        "Explain how a route hierarchy can distinguish through-freight from local access.",
+        "Analyze how freight route changes distribute impacts across neighborhoods.",
+        "Compare road-network options using continuity, suitability, and community effects."
       ],
       "facts": [
-        "Freight supports shops and workplaces, but delivery vehicles can create noise, emissions and conflicts with other street users.",
-        "Delivery timing and routing can change where and when impacts occur.",
-        "Freight plans should consider loading access, worker needs and the people living along routes."
+        "A route hierarchy assigns different roles to roads, such as carrying regional movement or providing local access.",
+        "A freight route should be considered as a connected sequence, not as a single isolated street.",
+        "Moving heavy traffic off local streets may reduce some conflicts but can create new impacts along the alternative route.",
+        "Street design and surrounding land use influence whether a road is suitable for different types of travel.",
+        "A route plan should assess both the movement of goods and the safety and access needs of people living along it."
       ],
       "scenario": {
-        "context": "In Easton, a shopping district receives early-morning deliveries through a narrow residential street. Residents report disruptive noise, while shopkeepers say daytime deliveries would conflict with busy pedestrian activity and curbside loading is limited.",
-        "planning_challenge": "Improve delivery reliability while reducing the most harmful conflicts for residents, shoppers, workers and other road users.",
-        "player_task": "Develop a delivery-management plan that considers routes, timing, loading arrangements and how impacts will be assessed.",
+        "context": "Westmere's industrial district sends freight toward a regional interchange. Trucks currently use several residential streets because the road network lacks a clear continuous route. An alternative corridor would connect two existing roads but run near a market and a dense residential area.",
+        "planning_challenge": "The city needs a legible freight route that supports regional movement without transferring unacceptable impacts to another neighborhood or undermining local access.",
+        "player_task": "Map the freight journey from the industrial district to the interchange and compare the current pattern with the proposed corridor. Recommend criteria for deciding which roads should carry through-freight and how local access and affected communities should be considered.",
         "constraints": [
-          "Shops need regular deliveries and cannot all use the same loading space simultaneously.",
-          "The residential street has limited sidewalk width and no suitable area for large vehicles to wait.",
-          "Any alternative route passes near a clinic."
+          "The current truck route passes through residential streets.",
+          "The proposed corridor is near a market and dense housing.",
+          "The connection must join existing roads to form a continuous route."
         ],
-        "reflection_question": "Whose needs might be overlooked if the city focuses only on reducing delivery noise on the residential street?"
+        "reflection_question": "What process would help the city decide whether a freight corridor improves the network overall rather than merely moving its burdens?"
       },
       "questions": [
         {
-          "prompt": "Why would simply rerouting all delivery vehicles past the clinic be an incomplete solution?",
-          "explanation": "A route change may reduce one neighborhood’s exposure but introduce noise, traffic or safety concerns near another sensitive destination.",
+          "prompt": "What is the purpose of establishing a route hierarchy for freight and local streets?",
+          "explanation": "A hierarchy clarifies which roads are intended for regional movement and which primarily serve local access. This can help planners assess conflicts while recognizing that route choices affect multiple communities.",
           "options": [
             {
-              "text": "It may transfer impacts from residents to clinic users and nearby people rather than reduce them overall.",
+              "text": "To ensure every street carries the same amount of heavy traffic.",
+              "is_correct": false,
+              "feedback": "A hierarchy differentiates road roles; it does not make all streets carry identical traffic."
+            },
+            {
+              "text": "To distinguish roads for through-movement from those focused on local access.",
               "is_correct": true,
-              "feedback": "Correct. The effects of a route change must be checked along the full route."
+              "feedback": "This is the core purpose of a route hierarchy and helps identify where freight and local needs may conflict."
             },
             {
-              "text": "Clinics never receive deliveries or have people arriving by road.",
+              "text": "To eliminate the need for connections between roads.",
               "is_correct": false,
-              "feedback": "Incorrect. A clinic is an active destination whose access and surroundings matter."
+              "feedback": "Freight routes need connected links; a hierarchy helps organize their roles rather than remove connections."
             },
             {
-              "text": "Delivery vehicles cannot use more than one route in a city.",
+              "text": "To make community impacts irrelevant once a route is designated.",
               "is_correct": false,
-              "feedback": "Incorrect. Freight management can involve several routes and schedules."
-            },
-            {
-              "text": "Changing routes automatically makes all deliveries quieter.",
-              "is_correct": false,
-              "feedback": "Incorrect. Vehicle noise and other impacts can remain or shift to new locations."
+              "feedback": "Designating a route does not remove the need to assess safety, access, and impacts on people along it."
             }
           ]
         },
         {
-          "prompt": "Which approach best addresses both the shops’ loading needs and the street’s competing uses?",
-          "explanation": "Coordinated loading and scheduling can reduce vehicle conflicts while maintaining deliveries, provided impacts and access are reviewed across the corridor.",
+          "prompt": "The proposed corridor would remove trucks from several residential streets but pass near a market and dense housing. Which evaluation is most appropriate?",
+          "explanation": "The city should examine the whole freight journey and compare impacts for both the streets that would see less traffic and those that may receive more. This tests whether the corridor is suitable and whether burdens are being shifted.",
           "options": [
             {
-              "text": "Ban every delivery vehicle from the district without arranging an alternative supply method.",
+              "text": "Approve it because reducing traffic on any residential street is enough.",
               "is_correct": false,
-              "feedback": "Incorrect. This ignores the shops’ stated need for deliveries."
+              "feedback": "The proposal may create impacts in the market and housing area that also need consideration."
             },
             {
-              "text": "Coordinate delivery windows and suitable loading locations, then assess noise, safety and access along each route.",
+              "text": "Assess route continuity, street suitability, local access, and impacts on all affected communities.",
               "is_correct": true,
-              "feedback": "Correct. This considers practical operations and the distribution of impacts."
+              "feedback": "This evaluates the corridor as part of a network and recognizes both benefits and displaced impacts."
             },
             {
-              "text": "Let every vehicle wait on the residential sidewalk until a shop is ready.",
+              "text": "Reject it because freight should never pass through a built-up area.",
               "is_correct": false,
-              "feedback": "Incorrect. This blocks pedestrian access and creates safety problems."
+              "feedback": "Freight routes may serve urban destinations; the planning task is to assess suitable routes and impacts."
             },
             {
-              "text": "Send every vehicle through the clinic approach because it is not residential.",
+              "text": "Choose the corridor with the fewest road connections, regardless of access needs.",
               "is_correct": false,
-              "feedback": "Incorrect. Clinic access and nearby users also deserve consideration."
+              "feedback": "A route still needs effective connections, and the number of connections alone does not establish suitability."
             }
           ]
         }
@@ -654,78 +678,81 @@
     },
     {
       "scenario_number": 29,
-      "title": "The Evacuation Route Question",
-      "summary": "Plan transport access for emergencies while considering daily use, evacuation bottlenecks and the needs of people with limited mobility.",
+      "title": "Will Wider Roads Solve the City's Congestion?",
+      "summary": "Widening a road may provide more space for traffic in the short term, but congestion is shaped by travel choices, bottlenecks, and the wider network. Added road capacity can influence how and when people travel, so its long-term effect is not guaranteed. Planners should compare widening with network management and alternatives while considering land use, pollution, and the needs of different travelers.",
       "learning_objectives": [
-        "Apply network redundancy and accessibility to emergency-route planning.",
-        "Assess how evacuation demand can interact with everyday transport constraints."
+        "Explain why adding road capacity may not resolve congestion in the long term.",
+        "Compare widening with network-level approaches to congestion.",
+        "Analyze trade-offs between traffic movement, land consumption, and environmental impacts."
       ],
       "facts": [
-        "Emergency routes need to remain usable under the hazards and disruptions for which they are intended.",
-        "A route that depends on one bridge or junction can become a critical point of failure.",
-        "Evacuation planning should account for people who need assistance or do not have private vehicles."
+        "Congestion can result from several interacting factors, including bottlenecks, travel patterns, and how trips connect across the network.",
+        "Adding road capacity may change travel behavior, so congestion outcomes cannot be predicted from the added space alone.",
+        "Widening roads can require land and may affect nearby communities or the environment.",
+        "Improvements to one road can shift queues or traffic pressure to connecting streets and junctions.",
+        "A sound congestion strategy compares alternatives and looks beyond a single corridor or short-term travel time."
       ],
       "scenario": {
-        "context": "The hillside settlement of Pine Reach has one road down to the valley. Wildfire risk is increasing, and the road crosses a bridge that can be blocked by debris. Many residents are older adults, and the nearest shelter is across the valley.",
-        "planning_challenge": "Improve evacuation readiness without creating a route that is itself unsafe, inaccessible or difficult to maintain.",
-        "player_task": "Develop a transport and evacuation access plan, including alternative movement options, communication and support for residents who need assistance.",
+        "context": "Southgate's main road is congested during commuting periods. A proposal would widen the road along a corridor with shops, housing, and a riverside path. Another approach would focus on improving junction connections and managing travel demand, but it would not add road space on the main corridor.",
+        "planning_challenge": "The city must decide how to respond to congestion without assuming that more road capacity will produce a lasting network-wide solution.",
+        "player_task": "Compare corridor widening with the junction and travel-management approach. Consider bottlenecks beyond the main road, possible changes in travel patterns, land and environmental impacts, and how success should be evaluated over time.",
         "constraints": [
-          "The steep hillside is unstable in several areas and unsuitable for unrestricted road construction.",
-          "The bridge is the only existing vehicle crossing of the creek.",
-          "The settlement has limited space for vehicles to queue near the valley road."
+          "The main road is bordered by homes and businesses.",
+          "The riverside path and nearby land are valued community resources.",
+          "Congestion also occurs at connecting junctions outside the proposed widening area."
         ],
-        "reflection_question": "How can emergency planning include people who cannot evacuate independently by car?"
+        "reflection_question": "What changes in travel patterns or downstream bottlenecks could make a road-widening project fall short of its intended goal?"
       },
       "questions": [
         {
-          "prompt": "Why is relying on the existing bridge as the sole evacuation connection risky?",
-          "explanation": "If a hazard blocks the bridge, the settlement may lose its only vehicle route, so relying on it alone creates a single point of failure.",
+          "prompt": "Why should a city avoid assuming that widening one congested road will permanently solve congestion?",
+          "explanation": "Congestion depends on travel patterns and connected bottlenecks. Added capacity may influence behavior or shift pressure to other parts of the network, so long-term effects need evaluation.",
           "options": [
             {
-              "text": "A blocked bridge could cut off the only vehicle connection when residents need it most.",
+              "text": "Because road capacity never affects travel conditions.",
+              "is_correct": false,
+              "feedback": "Capacity can affect travel conditions; the point is that the long-term network result is not guaranteed."
+            },
+            {
+              "text": "Because congestion is influenced by the wider network and travel behavior, not just one road's width.",
               "is_correct": true,
-              "feedback": "Correct. The plan should recognize this network vulnerability."
+              "feedback": "This explains why a corridor-only solution may fail to address the causes or downstream effects of congestion."
             },
             {
-              "text": "Bridges are always closed during every emergency, so roads are unnecessary.",
+              "text": "Because widening automatically closes all connecting junctions.",
               "is_correct": false,
-              "feedback": "Incorrect. The problem is specific vulnerability, not a universal closure rule."
+              "feedback": "That is not a necessary result of widening; the relevant concern is how connected links interact."
             },
             {
-              "text": "The bridge prevents residents from receiving evacuation information.",
+              "text": "Because every road-widening project eliminates all nearby trips.",
               "is_correct": false,
-              "feedback": "Incorrect. Communication and physical access are separate planning needs."
-            },
-            {
-              "text": "An evacuation route is useful only for people who live beside it.",
-              "is_correct": false,
-              "feedback": "Incorrect. The route may serve the whole settlement, though access and capacity must be considered."
+              "feedback": "Widening does not eliminate trips; it may affect travel patterns and can have local impacts."
             }
           ]
         },
         {
-          "prompt": "Which plan best accounts for residents who cannot evacuate independently by car?",
-          "explanation": "An inclusive plan identifies those who may need help, arranges accessible transport and communication, and considers where people can safely gather or receive support.",
+          "prompt": "Which comparison best helps Southgate choose a congestion strategy?",
+          "explanation": "Comparing the corridor proposal with network-level alternatives reveals whether congestion may move to another bottleneck and what land, environmental, and community costs each option could involve.",
           "options": [
             {
-              "text": "Assume relatives will always be available to drive anyone who needs help.",
+              "text": "Compare only the number of lanes proposed, without examining connecting roads.",
               "is_correct": false,
-              "feedback": "Incorrect. Informal help may not be available or sufficient during an emergency."
+              "feedback": "This overlooks the junction bottlenecks and wider network that contribute to the problem."
             },
             {
-              "text": "Arrange accessible assistance and clear communication in advance, while identifying safe pickup and shelter procedures.",
+              "text": "Compare travel patterns, connected bottlenecks, land impacts, and long-term network effects across the options.",
               "is_correct": true,
-              "feedback": "Correct. Advance arrangements address mobility, information and support needs."
+              "feedback": "This assesses both the immediate corridor and the system-level consequences of different approaches."
             },
             {
-              "text": "Focus exclusively on adding vehicle lanes to the existing bridge.",
+              "text": "Choose widening because a larger road always reduces pollution.",
               "is_correct": false,
-              "feedback": "Incorrect. More lanes alone do not help people without cars or solve bridge vulnerability."
+              "feedback": "The environmental effect cannot be assumed; widening can use land and influence traffic patterns."
             },
             {
-              "text": "Tell residents who cannot drive to remain at home during every evacuation.",
+              "text": "Choose the option that changes no travel behavior, because behavior is unrelated to congestion.",
               "is_correct": false,
-              "feedback": "Incorrect. This could expose them to danger and fails to provide support."
+              "feedback": "Travel behavior is one factor shaping congestion and should be considered in the assessment."
             }
           ]
         }
@@ -733,83 +760,85 @@
     },
     {
       "scenario_number": 30,
-      "title": "The Corridor at the City Edge",
-      "summary": "Explore how a regional road can connect a city while shaping growth, traffic exposure and access to jobs and services.",
+      "title": "How Should Neighboring Cities Share a Road Plan?",
+      "summary": "Road networks often cross municipal boundaries, while decisions about one segment can affect travel and impacts in another jurisdiction. Coordinated planning can help align connections, maintenance, and land-use decisions, but it requires agreement on priorities and responsibilities. A city should assess regional benefits alongside local impacts rather than treating its boundary as the edge of the transport system.",
       "learning_objectives": [
-        "Analyze how regional road connections influence land use and travel patterns.",
-        "Evaluate corridor plans for access, safety and environmental justice over time."
+        "Analyze how municipal boundaries can complicate road-network planning.",
+        "Compare local and regional consequences of alternative road connections.",
+        "Evaluate what neighboring authorities need to coordinate for a cross-boundary route."
       ],
       "facts": [
-        "A regional road can improve access between cities and support freight and longer-distance travel.",
-        "New or improved road access can influence where development occurs and how people travel over time.",
-        "The distribution of noise, pollution, safety risks and access benefits matters, especially for communities near a corridor."
+        "Road networks do not stop at administrative boundaries, so route changes in one jurisdiction can affect travel in another.",
+        "A cross-boundary connection is useful only if adjoining road segments connect appropriately and can support the intended role.",
+        "Local benefits and burdens may differ from regional benefits, creating competing priorities between jurisdictions.",
+        "Coordination can include route alignment, maintenance responsibilities, timing, and how communities are consulted.",
+        "Planning at a regional scale should still account for local neighborhoods and environmental conditions along the route."
       ],
       "scenario": {
-        "context": "The city of Stonebridge is considering an upgrade to the highway at its edge. The project could improve freight reliability and connect an employment area, but it may divide a low-income neighborhood and encourage development near a flood-prone plain.",
-        "planning_challenge": "Improve regional connectivity without worsening neighborhood division, directing growth into hazard-prone land or concentrating environmental burdens.",
-        "player_task": "Prepare a corridor plan that considers route design, neighborhood access, future land use and how affected communities will be involved.",
+        "context": "Two neighboring cities, Alder and Brook, are considering a road connection across their shared boundary. Alder expects the connection to improve access to a regional employment area. Brook is concerned that its boundary streets may receive more through-traffic, while a local conservation area lies near one possible alignment.",
+        "planning_challenge": "The cities need to decide whether and how to connect their road networks while addressing unequal local impacts and shared responsibilities.",
+        "player_task": "Compare the proposed connection with alternatives, including improving existing cross-boundary links. Identify what each city should assess and agree on regarding traffic, local access, environmental effects, maintenance, and consultation.",
         "constraints": [
-          "The flood-prone plain must not be treated as risk-free development land.",
-          "The neighborhood needs safe access to schools and local services on both sides of the corridor.",
-          "Regional freight access must be maintained during any construction."
+          "Alder and Brook have different priorities for the connection.",
+          "Brook's boundary streets already serve nearby homes and businesses.",
+          "A conservation area lies near a possible alignment."
         ],
-        "reflection_question": "How should planners weigh regional travel benefits against the long-term effects on communities beside the corridor?"
+        "reflection_question": "What should the two cities do if a route provides regional benefits but concentrates its local impacts in only one jurisdiction?"
       },
       "questions": [
         {
-          "prompt": "Why should the city consider future land use when evaluating the highway upgrade?",
-          "explanation": "Improved access can shape development location and travel patterns, so the corridor’s consequences may extend beyond immediate traffic operations.",
+          "prompt": "Why should Alder and Brook plan the proposed road connection together?",
+          "explanation": "A road link crosses their shared boundary, and its effects may be felt in both jurisdictions. Coordination helps align the route and adjoining connections while addressing responsibilities and local impacts.",
           "options": [
             {
-              "text": "Because better access can influence where development occurs and may encourage growth in areas exposed to hazards.",
+              "text": "Because a road connection affects only the jurisdiction that builds its segment.",
+              "is_correct": false,
+              "feedback": "Traffic and impacts can cross boundaries along with the road itself."
+            },
+            {
+              "text": "Because the link and adjoining routes function as part of a shared network with effects on both cities.",
               "is_correct": true,
-              "feedback": "Correct. Transport choices can shape future land use and risk."
+              "feedback": "This recognizes that network performance and local impacts extend beyond administrative borders."
             },
             {
-              "text": "Because road projects have no relationship to where people choose to build.",
+              "text": "Because coordination guarantees that neither city will experience any impacts.",
               "is_correct": false,
-              "feedback": "Incorrect. Accessibility can affect development decisions."
+              "feedback": "Coordination supports better decisions but cannot guarantee the absence of impacts."
             },
             {
-              "text": "Because the flood-prone plain becomes safe once a highway is nearby.",
+              "text": "Because city boundaries prevent roads from connecting across them.",
               "is_correct": false,
-              "feedback": "Incorrect. A road does not remove flood risk."
-            },
-            {
-              "text": "Because future land use matters only after the highway has been completed.",
-              "is_correct": false,
-              "feedback": "Incorrect. Land-use implications should inform decisions before implementation."
+              "feedback": "Roads can connect across boundaries; the planning challenge is coordinating how they do so."
             }
           ]
         },
         {
-          "prompt": "Which planning criterion best captures whether the upgrade treats nearby communities fairly?",
-          "explanation": "Fair evaluation considers both the distribution of harms and benefits and whether residents retain safe access to important destinations.",
+          "prompt": "The proposed link could benefit the region but increase through-traffic on Brook's boundary streets. What is a strong basis for the cities' decision?",
+          "explanation": "The cities should assess regional connections and local effects together, compare alternatives, and agree on responsibilities and consultation. This makes the distribution of benefits and burdens part of the decision.",
           "options": [
             {
-              "text": "Whether the project shortens freight trips, regardless of impacts on neighborhood access.",
+              "text": "Alder should select the alignment because it expects the largest regional benefit.",
               "is_correct": false,
-              "feedback": "Incorrect. Freight benefits alone do not address local burdens or access."
+              "feedback": "This overlooks Brook's local impacts and the need for joint planning across the boundary."
             },
             {
-              "text": "How traffic, pollution, safety effects and access benefits are distributed among affected communities.",
+              "text": "Brook should reject all cross-boundary connections without comparing alternatives.",
+              "is_correct": false,
+              "feedback": "A rejection without comparison does not establish whether another route could meet regional needs with different impacts."
+            },
+            {
+              "text": "Compare regional access, local traffic, environmental effects, and shared responsibilities across alternatives.",
               "is_correct": true,
-              "feedback": "Correct. This directly evaluates who benefits and who bears the costs."
+              "feedback": "This evaluates the shared network and the unequal distribution of costs and benefits."
             },
             {
-              "text": "Whether the highway has the largest possible number of lanes.",
+              "text": "Choose the route that requires the least discussion between the cities.",
               "is_correct": false,
-              "feedback": "Incorrect. Lane count alone says little about fairness or long-term outcomes."
-            },
-            {
-              "text": "Whether the neighborhood is divided by the corridor, since division is unavoidable once a road is built.",
-              "is_correct": false,
-              "feedback": "Incorrect. Planners can evaluate and mitigate the ways a corridor affects connections and access."
+              "feedback": "Avoiding coordination does not address network connections, environmental concerns, or community impacts."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "transport_networks"
+  ]
 }

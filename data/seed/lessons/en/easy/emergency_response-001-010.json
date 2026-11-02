@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "emergency_response",
   "language_code": "en",
   "difficulty": "easy",
   "scenario_numbers": [
@@ -16,83 +17,84 @@
     10
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_0d04809b4f314239006ae5be992f4087d2ac83cedd5121fa7d",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_07a770e65c3a01d4006ae862a5bf0487d29d64e7cc70a1de61",
   "lessons": [
     {
       "scenario_number": 1,
-      "title": "A Clear Route to Higher Ground",
-      "summary": "Learn how flood warnings, evacuation routes and accessible information help people move away from danger in time.",
+      "title": "Where Are Emergency Services Missing?",
+      "summary": "Emergency services are most useful when people can reach them in time. A city should consider which neighborhoods are far from help, rather than placing services only where land is convenient. Players can use this idea when deciding where a fire station might best serve the city.",
       "learning_objectives": [
-        "Explain why flood evacuation routes should lead away from low-lying areas.",
-        "Recognize the value of clear, timely warnings and backup routes."
+        "Identify neighborhoods that may have limited access to emergency services.",
+        "Explain why service coverage matters when choosing a location.",
+        "Compare a citywide coverage need with a convenient site choice."
       ],
       "facts": [
-        "Floodwater can make roads unsafe or impassable.",
-        "Warnings are more useful when they tell people what action to take.",
-        "A backup route helps when the main route is blocked."
+        "A service location affects which parts of a city can be reached quickly; distance is only one factor because routes and barriers also matter.",
+        "A fire station may help nearby areas, but its usefulness depends on whether responders can travel from it to where help is needed.",
+        "A map of homes, roads, and existing services can reveal areas that may be overlooked."
       ],
       "scenario": {
-        "context": "A riverside neighborhood has received a flood warning. Some streets near the river are low-lying, and residents need time to leave.",
-        "planning_challenge": "Help residents reach safer ground without directing them through streets likely to flood first.",
-        "player_task": "Plan a clearly communicated primary evacuation route and identify a safer alternative.",
+        "context": "A growing town has one fire station near its old center. New homes have spread to the east, where a river and a few road crossings separate the neighborhood from the center.",
+        "planning_challenge": "The city needs to consider whether its current fire-service coverage reaches the newer eastern neighborhood reliably.",
+        "player_task": "Review the road connections and existing service location, then decide whether a second fire station should be considered and which area it should serve.",
         "constraints": [
-          "The closest bridge may become unusable as water rises.",
-          "Not every resident receives messages on a mobile phone."
+          "The river limits the number of direct routes between the center and the eastern neighborhood.",
+          "Available sites are limited, and the city also needs to preserve land for other community uses."
         ],
-        "reflection_question": "How could the city make sure people without mobile phones learn about the evacuation?"
+        "reflection_question": "How might your choice serve both the eastern neighborhood and the rest of the town?"
       },
       "questions": [
         {
-          "prompt": "A flood warning predicts that low streets may become impassable. Which route is the safest choice for an evacuation plan?",
-          "explanation": "A route that avoids low-lying streets and leads to higher ground is less likely to be cut off by rising water.",
+          "prompt": "Why should the city examine service coverage before choosing a site for another fire station?",
+          "explanation": "Looking at coverage helps identify areas that may be difficult to reach from the existing station. A convenient site is not necessarily the one that best addresses a service gap.",
           "options": [
             {
-              "text": "A route through the lowest streets because it is shortest.",
-              "is_correct": false,
-              "feedback": "A short route is not helpful if floodwater makes it unsafe or impassable."
-            },
-            {
-              "text": "A route away from the river toward higher ground.",
+              "text": "To find neighborhoods that may be difficult to reach from existing services.",
               "is_correct": true,
-              "feedback": "Correct. Moving away from the river and toward higher ground reduces exposure to floodwater."
+              "feedback": "Correct. Identifying coverage gaps helps the city consider a location that addresses an unmet need."
             },
             {
-              "text": "A route that crosses the river twice.",
+              "text": "To make every station equally close to the city boundary.",
               "is_correct": false,
-              "feedback": "Crossings can become dangerous or unavailable during a flood."
+              "feedback": "Equal distance from the boundary does not show whether residents can reach emergency help in time."
             },
             {
-              "text": "A route that ends beside the river.",
+              "text": "To avoid considering road connections.",
               "is_correct": false,
-              "feedback": "The destination should be safer than the threatened area, not still exposed to the river."
+              "feedback": "Road connections matter because they influence how responders can reach different neighborhoods."
+            },
+            {
+              "text": "To ensure all services are placed in the oldest part of town.",
+              "is_correct": false,
+              "feedback": "Focusing only on the old center could leave newer neighborhoods with limited access."
             }
           ]
         },
         {
-          "prompt": "Why should the city identify an alternative evacuation route?",
-          "explanation": "Flooding can block the intended route, so a known alternative can help people continue toward safety.",
+          "prompt": "The river has only a few crossings. What is the most useful next step when considering service coverage east of it?",
+          "explanation": "The river and limited crossings can affect travel routes, so examining those connections gives a more realistic picture of access than measuring straight-line distance alone.",
           "options": [
             {
-              "text": "So people can avoid following any official guidance.",
+              "text": "Choose a site based only on how close it is to the river.",
               "is_correct": false,
-              "feedback": "Alternative routes supplement guidance; they do not replace clear official directions."
+              "feedback": "Proximity to the river does not show whether a site has usable routes to the neighborhood."
             },
             {
-              "text": "So the evacuation can use the route with the most river crossings.",
-              "is_correct": false,
-              "feedback": "More crossings can create additional hazards during flooding."
-            },
-            {
-              "text": "So people have another way to reach safety if the main route is blocked.",
+              "text": "Review which road crossings connect the station area to eastern homes.",
               "is_correct": true,
-              "feedback": "Correct. A backup route is useful when flooding or damage closes the primary route."
+              "feedback": "Correct. Reviewing actual connections helps reveal whether responders can reach the area."
             },
             {
-              "text": "So warnings can be sent only after the main route closes.",
+              "text": "Assume the river improves access by separating neighborhoods.",
               "is_correct": false,
-              "feedback": "Waiting until closure may leave people too little time to evacuate."
+              "feedback": "A river may act as a barrier when crossings are limited."
+            },
+            {
+              "text": "Ignore the eastern homes until the town grows further.",
+              "is_correct": false,
+              "feedback": "Waiting could leave an existing neighborhood without adequate consideration of service access."
             }
           ]
         }
@@ -100,77 +102,78 @@
     },
     {
       "scenario_number": 2,
-      "title": "Keeping a Wildfire Escape Open",
-      "summary": "Explore how early evacuation, clear directions and road access support a safer response to wildfire risk.",
+      "title": "Can Responders Reach the Neighborhood?",
+      "summary": "Emergency response depends on both where services are based and the routes available to them. A nearby service may still be hard to reach if a bridge, narrow street, or other bottleneck interrupts travel. Players can assess access before deciding where an ambulance depot may best support a community.",
       "learning_objectives": [
-        "Identify why evacuation should begin before a fire reaches a neighborhood.",
-        "Explain why keeping escape roads clear matters."
+        "Explain how road bottlenecks can affect emergency access.",
+        "Identify route alternatives that may support response.",
+        "Evaluate service access using both location and road connections."
       ],
       "facts": [
-        "Wildfires can spread and change direction, making conditions uncertain.",
-        "An early warning gives people more time to leave.",
-        "Blocked roads can delay evacuation and emergency responders."
+        "The practical route between a service and a neighborhood can matter more than straight-line distance.",
+        "A bridge closure or blocked main road can make a route longer or unusable.",
+        "Considering alternative routes can help planners notice fragile connections before an emergency."
       ],
       "scenario": {
-        "context": "Dry conditions have increased wildfire danger near a small settlement. Smoke is visible on a nearby hillside, and authorities are monitoring the fire.",
-        "planning_challenge": "Prepare residents to leave promptly while keeping the main road usable for evacuation and response vehicles.",
-        "player_task": "Choose how to communicate an early evacuation instruction and keep the route clear.",
+        "context": "A district with several apartment blocks has an ambulance depot across a canal. Most vehicles use one bridge, and a planned road repair may temporarily close it.",
+        "planning_challenge": "The city wants to maintain access for emergency vehicles while the main bridge is unavailable.",
+        "player_task": "Review the alternate street connections and decide how the city should plan for ambulance access during the repair, including whether a different depot location should be considered.",
         "constraints": [
-          "The settlement has only one main road out.",
-          "Some residents may need extra time or assistance to leave."
+          "The repair will limit use of the main bridge for a period of time.",
+          "Several narrow residential streets are not suitable for every vehicle or route."
         ],
-        "reflection_question": "How could the city help residents who cannot evacuate quickly on their own?"
+        "reflection_question": "What could happen if the city plans around the usual route but does not prepare for its closure?"
       },
       "questions": [
         {
-          "prompt": "Smoke is visible near the settlement, and officials advise evacuation. What is the best response?",
-          "explanation": "Following an official evacuation instruction promptly gives residents more time to leave before conditions worsen.",
+          "prompt": "Why is straight-line distance alone a poor way to judge whether an ambulance depot can serve a neighborhood?",
+          "explanation": "A straight-line measure does not account for barriers, bridge closures, or the actual roads vehicles can use. Access depends on available routes as well as location.",
           "options": [
             {
-              "text": "Wait until flames are visible from every home.",
+              "text": "It automatically includes road repairs and closures.",
               "is_correct": false,
-              "feedback": "Waiting for flames to arrive can remove valuable time to evacuate."
+              "feedback": "A straight-line measure does not reflect changing road conditions."
             },
             {
-              "text": "Leave promptly using the advised route.",
+              "text": "It shows the number of ambulances available.",
+              "is_correct": false,
+              "feedback": "Distance does not indicate the number of vehicles or their availability."
+            },
+            {
+              "text": "It may ignore barriers and the routes vehicles can actually travel.",
               "is_correct": true,
-              "feedback": "Correct. Acting on the warning early helps people leave before the route or conditions become more dangerous."
+              "feedback": "Correct. Real access depends on usable roads and crossings, not just map distance."
             },
             {
-              "text": "Drive toward the hillside to check the fire.",
+              "text": "It guarantees the fastest response in every situation.",
               "is_correct": false,
-              "feedback": "Approaching the fire increases danger and can obstruct responders."
-            },
-            {
-              "text": "Ignore the warning unless the road is already blocked.",
-              "is_correct": false,
-              "feedback": "A blocked road may mean it is already too late to leave safely."
+              "feedback": "No distance measure can guarantee response speed under all conditions."
             }
           ]
         },
         {
-          "prompt": "Why should parked vehicles and other obstructions be kept off the settlement's only escape road?",
-          "explanation": "A clear road allows residents to evacuate and leaves space for emergency vehicles to travel.",
+          "prompt": "What is a sensible planning consideration while the main bridge is closed?",
+          "explanation": "Identifying usable alternate routes helps the city understand whether ambulance access can continue during the closure and where the remaining route risks are.",
           "options": [
             {
-              "text": "To make the road appear wider on a map.",
+              "text": "Assume the usual route will remain available.",
               "is_correct": false,
-              "feedback": "The important benefit is keeping the real road usable, not changing how it appears."
+              "feedback": "The scenario states that the bridge will be closed, so relying on it leaves an obvious access gap."
             },
             {
-              "text": "To ensure residents have to use the hillside instead.",
-              "is_correct": false,
-              "feedback": "Directing people toward the fire area would be unsafe."
-            },
-            {
-              "text": "To reserve the road for visitors only.",
-              "is_correct": false,
-              "feedback": "The road is needed for evacuation and emergency response."
-            },
-            {
-              "text": "To prevent delays for evacuees and responders.",
+              "text": "Review which alternate roads can safely connect the depot and district.",
               "is_correct": true,
-              "feedback": "Correct. A clear route supports movement out of danger and access for response crews."
+              "feedback": "Correct. Checking usable alternatives is a practical way to plan for the closure."
+            },
+            {
+              "text": "Direct every vehicle onto the narrowest residential street.",
+              "is_correct": false,
+              "feedback": "A narrow street may not be appropriate for every emergency vehicle or route."
+            },
+            {
+              "text": "Choose a depot site without looking at roads.",
+              "is_correct": false,
+              "feedback": "Road access is central to whether a depot can serve the district."
             }
           ]
         }
@@ -178,77 +181,78 @@
     },
     {
       "scenario_number": 3,
-      "title": "A Cool Place During the Heat",
-      "summary": "Learn how local cooling spaces and accessible information can help residents during a heat emergency.",
+      "title": "How Should the City Coordinate a Major Emergency?",
+      "summary": "A major emergency can involve several neighborhoods and multiple response teams. Clear coordination helps services share information and organize their efforts. An emergency response center may be considered as part of this planning, but its usefulness depends on communication and access across the city.",
       "learning_objectives": [
-        "Describe how a public cooling space can support people during extreme heat.",
-        "Consider access and communication when planning a heat response."
+        "Explain why coordination matters during a large emergency.",
+        "Identify information that response teams may need to share.",
+        "Distinguish coordination needs from the location of individual response services."
       ],
       "facts": [
-        "Extreme heat can be dangerous, especially for people with health vulnerabilities.",
-        "A cooling space is useful only if people can reach it and know it is open.",
-        "Water, shade and timely public information can support heat-safety efforts."
+        "When several teams respond to one event, shared information can help them avoid confusion and direct attention to changing needs.",
+        "A central coordination point can support communication, but it does not replace local response services.",
+        "Coordination plans should account for communication disruptions and access to affected areas."
       ],
       "scenario": {
-        "context": "A prolonged heat alert is forecast for a district with many older residents and several apartment blocks. The community center is available as a temporary cooling space.",
-        "planning_challenge": "Make the cooling space reachable and ensure residents know when and how to use it.",
-        "player_task": "Plan accessible directions and outreach for the community center during the heat alert.",
+        "context": "A coastal town has a fire station and an ambulance depot in different districts. A severe storm may affect several neighborhoods at once, and the teams currently share updates informally.",
+        "planning_challenge": "The city needs a clearer way to coordinate services when a storm affects more than one area.",
+        "player_task": "Decide what information and communication steps teams should coordinate, and consider whether an emergency response center would help organize those efforts.",
         "constraints": [
-          "Some residents have limited mobility.",
-          "Not all households receive the same communication channels."
+          "Storm damage may interrupt some communication links.",
+          "The teams need to continue operating in their own areas while sharing updates."
         ],
-        "reflection_question": "What additional ways could the city share heat-safety information with residents who are isolated?"
+        "reflection_question": "How could the city keep teams informed if their usual communication method fails?"
       },
       "questions": [
         {
-          "prompt": "What makes the community center most useful as a cooling space during a heat alert?",
-          "explanation": "A cooling space can help only when residents can access it and know that it is available.",
+          "prompt": "What is the main purpose of coordination during a major emergency involving several teams?",
+          "explanation": "Coordination lets teams share relevant information and organize their efforts as conditions change. It complements, rather than replaces, local response services.",
           "options": [
             {
-              "text": "Keeping its location and opening information easy to find and access.",
+              "text": "To help teams share information and organize their response.",
               "is_correct": true,
-              "feedback": "Correct. Clear information and accessibility help residents make use of the cooling space."
+              "feedback": "Correct. Shared information supports a more coordinated response across affected areas."
             },
             {
-              "text": "Hiding its location so fewer people ask about it.",
+              "text": "To make local response services unnecessary.",
               "is_correct": false,
-              "feedback": "Residents need to know where the space is and whether it is open."
+              "feedback": "Coordination supports local teams; it does not remove the need for them."
             },
             {
-              "text": "Placing all information in a format only available online.",
+              "text": "To ensure every team handles the same neighborhood.",
               "is_correct": false,
-              "feedback": "Some residents may not have internet access or use online services."
+              "feedback": "Duplicating effort can leave other affected areas without attention."
             },
             {
-              "text": "Opening it only after the heat alert ends.",
+              "text": "To prevent the emergency from affecting any buildings.",
               "is_correct": false,
-              "feedback": "The space needs to be available during the period of risk."
+              "feedback": "Coordination helps organize response but cannot guarantee that damage will not occur."
             }
           ]
         },
         {
-          "prompt": "A resident with limited mobility lives several blocks from the center. What should planners consider?",
-          "explanation": "Planning for mobility needs can make the cooling resource reachable to people who might otherwise be unable to use it.",
+          "prompt": "The storm could interrupt communication links. What should planners include in their coordination plan?",
+          "explanation": "A plan should consider disruptions to usual communication so that teams are not left without a way to share essential updates.",
           "options": [
             {
-              "text": "Assume the resident can walk there if the temperature is high.",
+              "text": "A rule that teams stop responding when a link fails.",
               "is_correct": false,
-              "feedback": "High heat and limited mobility can make walking unsafe or impossible."
+              "feedback": "Stopping all response would not address the emergency or support affected residents."
             },
             {
-              "text": "Send directions only through a mobile app.",
-              "is_correct": false,
-              "feedback": "An app alone may not reach everyone and does not solve the mobility barrier."
-            },
-            {
-              "text": "Consider accessible transport or other assistance to reach the center.",
+              "text": "A plan for sharing updates if the usual method is unavailable.",
               "is_correct": true,
-              "feedback": "Correct. Assistance can address the practical barrier between a resident and the cooling space."
+              "feedback": "Correct. Planning for communication disruption helps teams continue coordinating."
             },
             {
-              "text": "Close the center to residents who need assistance.",
+              "text": "A decision to share information only after the storm ends.",
               "is_correct": false,
-              "feedback": "Excluding people with access needs defeats the purpose of a public cooling resource."
+              "feedback": "Delayed updates may prevent teams from adapting to changing conditions."
+            },
+            {
+              "text": "A requirement that every team work independently.",
+              "is_correct": false,
+              "feedback": "Independent work without information-sharing can make coordination harder."
             }
           ]
         }
@@ -256,77 +260,78 @@
     },
     {
       "scenario_number": 4,
-      "title": "Finding Safe Paths After an Earthquake",
-      "summary": "Understand why earthquake response planning includes safe open areas, clear routes and checks for hazards.",
+      "title": "Where Should Fire Services Prepare for New Risks?",
+      "summary": "The places where people live and work influence the kinds of emergencies a city may need to address. Planners should consider nearby land uses and routes when reviewing fire-service coverage. A fire station is one part of preparedness; sensible planning also considers how the surrounding area may change.",
       "learning_objectives": [
-        "Recognize that damaged structures and roads can create post-earthquake hazards.",
-        "Explain why designated safe areas and clear instructions are useful."
+        "Identify how nearby land uses can shape emergency planning needs.",
+        "Explain why fire-service access should be considered as an area develops.",
+        "Compare a current service location with future neighborhood needs."
       ],
       "facts": [
-        "Earthquakes may damage buildings, bridges and utility systems.",
-        "People should avoid visibly damaged structures until they have been checked.",
-        "A designated gathering area can help people move away from immediate hazards."
+        "New development can change where people gather and where emergency response may be needed.",
+        "The suitability of a fire-service location depends partly on its routes to the areas it may serve.",
+        "Planning for changing land use can help a city avoid relying only on today's pattern of development."
       ],
       "scenario": {
-        "context": "A moderate earthquake has shaken a busy neighborhood. Some residents are outside, and there are reports of cracked walls and debris near a shopping street.",
-        "planning_challenge": "Guide people away from damaged buildings while keeping movement orderly and safe.",
-        "player_task": "Identify a safe gathering area and communicate a route that avoids reported damage.",
+        "context": "A town is considering a new mixed-use district beside an established residential area. The nearest fire station is on the far side of the town, and one connecting street is often busy.",
+        "planning_challenge": "The city needs to consider whether its fire-service arrangements will remain suitable as the district develops.",
+        "player_task": "Review the planned land uses, nearby homes, and road connections, then decide what service-coverage questions should be addressed before the district grows.",
         "constraints": [
-          "The shopping street has fallen debris.",
-          "A bridge nearby has not yet been inspected."
+          "The existing station has a long route to the proposed district.",
+          "The plan must also preserve connections to the established residential area."
         ],
-        "reflection_question": "How should the city update its guidance if the first chosen route is found to be unsafe?"
+        "reflection_question": "How might future development change which parts of the town need the most attention?"
       },
       "questions": [
         {
-          "prompt": "After the shaking stops, which destination is a safer choice for people leaving a street with damaged buildings?",
-          "explanation": "An open area away from damaged structures reduces exposure to falling debris while buildings are assessed.",
+          "prompt": "Why should planners consider future land use when reviewing fire-service coverage?",
+          "explanation": "As new homes and destinations are added, the location and pattern of potential response needs may change. Planning only for present conditions can overlook future access needs.",
           "options": [
             {
-              "text": "A narrow alley between cracked buildings.",
+              "text": "Because land use never changes after a district is planned.",
               "is_correct": false,
-              "feedback": "Nearby damaged buildings can shed debris into a narrow alley."
+              "feedback": "Cities can continue to change, so assuming the plan will never evolve is unwise."
             },
             {
-              "text": "A designated open area away from damaged structures.",
+              "text": "Because new development can change where response needs may arise.",
               "is_correct": true,
-              "feedback": "Correct. An open area provides distance from potential building damage."
+              "feedback": "Correct. New homes and activity areas can affect the pattern of service needs."
             },
             {
-              "text": "The bridge that has not been inspected.",
+              "text": "Because a new district removes the need to serve existing homes.",
               "is_correct": false,
-              "feedback": "The bridge may have been damaged and should not be assumed safe."
+              "feedback": "Existing residents still need consideration when new development is planned."
             },
             {
-              "text": "The shopping street beneath the reported debris.",
+              "text": "Because road access is unrelated to fire-service coverage.",
               "is_correct": false,
-              "feedback": "Reported debris makes this an unsafe place to gather."
+              "feedback": "Routes are an important part of whether responders can reach an area."
             }
           ]
         },
         {
-          "prompt": "Why should residents be told to avoid the uninspected bridge?",
-          "explanation": "An earthquake can damage infrastructure that looks usable, so an uninspected bridge should not be assumed safe.",
+          "prompt": "The nearest station has a long route to the proposed district. What should the city examine first?",
+          "explanation": "Reviewing routes and the needs of both the new and existing areas helps the city assess coverage before choosing a response. It avoids assuming that a nearby-looking site is accessible in practice.",
           "options": [
             {
-              "text": "Because bridges are always closed permanently after earthquakes.",
-              "is_correct": false,
-              "feedback": "The bridge's condition needs assessment; permanent closure is not established."
-            },
-            {
-              "text": "Because avoiding it will make the earthquake stop sooner.",
-              "is_correct": false,
-              "feedback": "Avoiding a bridge does not affect the earthquake."
-            },
-            {
-              "text": "Because it is farther from the shopping street.",
-              "is_correct": false,
-              "feedback": "Distance from one hazard does not establish that an uninspected bridge is safe."
-            },
-            {
-              "text": "Because hidden structural damage could make crossing dangerous.",
+              "text": "Whether roads can connect the station to the new and existing neighborhoods.",
               "is_correct": true,
-              "feedback": "Correct. The bridge should be checked before people rely on it."
+              "feedback": "Correct. The city needs to understand how routes serve both areas."
+            },
+            {
+              "text": "Whether the proposed district has a different name from nearby areas.",
+              "is_correct": false,
+              "feedback": "A district's name does not establish whether emergency access is adequate."
+            },
+            {
+              "text": "Whether the station can ignore the established residential area.",
+              "is_correct": false,
+              "feedback": "The existing neighborhood remains part of the service-planning decision."
+            },
+            {
+              "text": "Whether development can proceed without considering services.",
+              "is_correct": false,
+              "feedback": "Ignoring emergency access can leave future residents and destinations underserved."
             }
           ]
         }
@@ -334,77 +339,78 @@
     },
     {
       "scenario_number": 5,
-      "title": "Responding to a Chemical Spill",
-      "summary": "Learn how distance, official instructions and controlled access can reduce exposure during a hazardous-material incident.",
+      "title": "How Can Emergency Plans Include Everyone?",
+      "summary": "People may face different challenges during an emergency, including difficulty traveling, receiving warnings, or finding assistance. Planning should consider who may need extra support and how services can reach them. An ambulance depot can be part of service planning, but access and communication matter too.",
       "learning_objectives": [
-        "Explain why people should avoid approaching an unknown chemical spill.",
-        "Recognize the role of official instructions in choosing protective actions."
+        "Identify groups that may face barriers during an emergency.",
+        "Explain why emergency planning should consider varied access needs.",
+        "Evaluate how service and communication plans can include more residents."
       ],
       "facts": [
-        "An unknown spill may release harmful substances or vapors.",
-        "People should not touch or investigate an unknown hazardous substance.",
-        "Emergency authorities can assess conditions and give location-specific instructions."
+        "People with limited mobility may need additional time or assistance to reach safety or receive help.",
+        "Warnings and response instructions are more useful when people can access and understand them.",
+        "Planning with residents can help reveal barriers that are not obvious from a map alone."
       ],
       "scenario": {
-        "context": "A delivery vehicle has spilled an unknown substance near a market. People are gathering to look, and the wind is carrying an unusual odor toward nearby shops.",
-        "planning_challenge": "Keep the public away from possible exposure while responders assess the spill.",
-        "player_task": "Plan a clear safety message and restrict access around the reported incident.",
+        "context": "An older neighborhood includes an assisted-living residence and several homes where residents have limited mobility. The nearest ambulance depot serves a wider district, and emergency notices are currently posted only online.",
+        "planning_challenge": "The city needs to make its emergency arrangements more accessible to residents who may need extra help or may not receive online notices.",
+        "player_task": "Identify the residents who could face barriers and propose improvements to communication and access planning, while considering the role of nearby emergency services.",
         "constraints": [
-          "The substance has not been identified.",
-          "The incident is close to a busy pedestrian area."
+          "The city has limited staff time for outreach and planning.",
+          "Some residents may not use or have reliable access to online notices."
         ],
-        "reflection_question": "How can the city keep people informed without encouraging them to approach the incident?"
+        "reflection_question": "How could residents help the city discover barriers that planners might otherwise miss?"
       },
       "questions": [
         {
-          "prompt": "What should a passerby do after noticing an unknown chemical spill?",
-          "explanation": "Moving away and alerting emergency services avoids unnecessary exposure and allows trained responders to assess the hazard.",
+          "prompt": "Why should the city use more than online notices to share emergency information?",
+          "explanation": "Some residents may not have reliable internet access or may not use online channels. Multiple accessible ways to share information can help reach more people.",
           "options": [
             {
-              "text": "Touch the substance to identify its texture.",
+              "text": "Online notices are always confusing to every resident.",
               "is_correct": false,
-              "feedback": "Touching an unknown substance may cause harmful exposure."
+              "feedback": "The issue is not that online notices confuse everyone; it is that some residents may not access them."
             },
             {
-              "text": "Move away and report the spill to emergency services.",
+              "text": "Different residents may have different access to online information.",
               "is_correct": true,
-              "feedback": "Correct. Keep distance and let trained responders assess the incident."
+              "feedback": "Correct. Using additional communication methods can help include people who might otherwise miss a notice."
             },
             {
-              "text": "Walk closer to take photographs for social media.",
+              "text": "Emergency information should be shared only with service teams.",
               "is_correct": false,
-              "feedback": "Approaching the spill can expose the person and impede response."
+              "feedback": "Residents need useful information to understand and prepare for emergencies."
             },
             {
-              "text": "Pour water on it without knowing what it is.",
+              "text": "Printed notices guarantee that no one will need assistance.",
               "is_correct": false,
-              "feedback": "An unverified cleanup action could worsen the hazard or create additional danger."
+              "feedback": "Printed information can help, but it cannot guarantee that every person receives the support they need."
             }
           ]
         },
         {
-          "prompt": "Why should access around the spill be controlled while responders assess it?",
-          "explanation": "Keeping people out of the area reduces the chance of exposure and leaves room for response work.",
+          "prompt": "What is a useful way to learn about barriers faced by residents with limited mobility?",
+          "explanation": "Residents can describe practical challenges that may not appear on a map or in a general plan. Including their input helps planners make more informed arrangements.",
           "options": [
             {
-              "text": "To encourage more people to gather at a safe distance nearby.",
+              "text": "Assume every resident can use the same route.",
               "is_correct": false,
-              "feedback": "Gathering nearby can still create crowding and exposure risks."
+              "feedback": "People may have different mobility needs, so a single assumption can overlook barriers."
             },
             {
-              "text": "To prevent emergency services from reaching the site.",
-              "is_correct": false,
-              "feedback": "Responders need access to assess and manage the incident."
-            },
-            {
-              "text": "To reduce public exposure and keep the response area clear.",
+              "text": "Ask residents and care providers about access challenges.",
               "is_correct": true,
-              "feedback": "Correct. A controlled perimeter helps protect the public and supports responders."
+              "feedback": "Correct. Their experience can reveal specific barriers and support needs."
             },
             {
-              "text": "To conceal all information about the incident indefinitely.",
+              "text": "Consider only the location of the ambulance depot.",
               "is_correct": false,
-              "feedback": "People need clear safety information, not silence."
+              "feedback": "Location matters, but it does not reveal all communication and mobility barriers."
+            },
+            {
+              "text": "Wait for an emergency to identify who needs assistance.",
+              "is_correct": false,
+              "feedback": "Waiting until an emergency can leave too little time to plan appropriate support."
             }
           ]
         }
@@ -412,77 +418,78 @@
     },
     {
       "scenario_number": 6,
-      "title": "A Shelter Before the Storm",
-      "summary": "Explore how storm shelters, timely alerts and accessible planning can protect residents when severe weather threatens.",
+      "title": "What If One Response Route Fails?",
+      "summary": "An emergency plan that relies on a single route can be vulnerable when that route is blocked. Considering alternate access can help services continue reaching people during disruptions. This is especially important when a fire station or ambulance depot serves areas separated by a bridge or other bottleneck.",
       "learning_objectives": [
-        "Identify features of a useful severe-weather shelter plan.",
-        "Explain why people need enough warning and a safe route to shelter."
+        "Explain why relying on one route can create risk.",
+        "Identify alternate access options for emergency services.",
+        "Compare routine travel plans with plans for disruptions."
       ],
       "facts": [
-        "Severe storms can make outdoor travel dangerous.",
-        "People need clear instructions about where to shelter and when to go.",
-        "Shelter planning should account for people who need assistance."
+        "A route that works in normal conditions may be blocked by damage, flooding, or maintenance.",
+        "Alternate routes can provide options when a main connection is unavailable, though their suitability must be checked.",
+        "Emergency planning should consider both usual access and foreseeable disruptions."
       ],
       "scenario": {
-        "context": "A severe storm watch has been issued for a district of small homes. The library has a basement shelter area, but some residents live far from it.",
-        "planning_challenge": "Help residents reach an appropriate shelter before dangerous conditions begin.",
-        "player_task": "Prepare an alert that gives residents time, a destination and a way to ask for assistance.",
+        "context": "A riverside district is served from the opposite bank by an ambulance depot. One bridge is the usual connection, while a longer road leads to another crossing outside the district.",
+        "planning_challenge": "The city wants to avoid depending entirely on the bridge when planning emergency access.",
+        "player_task": "Compare the usual and alternate routes, identify weaknesses, and decide what contingency steps should be considered for ambulance service.",
         "constraints": [
-          "The library is not within easy walking distance for every household.",
-          "Outdoor travel may become unsafe as the storm approaches."
+          "The alternate crossing adds travel distance.",
+          "The usual bridge may be unavailable during flooding or repair."
         ],
-        "reflection_question": "How might the city help residents who are too far from the library to reach it safely?"
+        "reflection_question": "What trade-offs should the city consider when choosing how much to rely on an alternate route?"
       },
       "questions": [
         {
-          "prompt": "Why should residents receive shelter instructions before severe weather arrives?",
-          "explanation": "Early instructions give people time to move to shelter before outdoor travel becomes dangerous.",
+          "prompt": "What is the main risk of planning emergency access around only one bridge?",
+          "explanation": "If the bridge is blocked, the planned route may become unusable. A plan that recognizes alternate access is less dependent on one connection.",
           "options": [
             {
-              "text": "So they can wait until the storm is directly overhead.",
+              "text": "The bridge will always be too far from the district.",
               "is_correct": false,
-              "feedback": "Waiting until conditions are most dangerous can make travel to shelter unsafe."
+              "feedback": "The scenario does not say the bridge is always too far; it highlights the risk of its closure."
             },
             {
-              "text": "So they can leave after the warning is withdrawn.",
+              "text": "A bridge cannot be used by emergency vehicles.",
               "is_correct": false,
-              "feedback": "That would miss the period when shelter may be needed."
+              "feedback": "The scenario describes it as the usual connection, not as unusable under normal conditions."
             },
             {
-              "text": "So they have time to reach a safe place before conditions worsen.",
+              "text": "A closure could remove the only planned route to the district.",
               "is_correct": true,
-              "feedback": "Correct. Timely guidance gives people a safer opportunity to act."
+              "feedback": "Correct. Depending on one route creates a vulnerability if it is blocked."
             },
             {
-              "text": "So they can gather outdoors to watch the storm.",
+              "text": "The alternate road will necessarily be unsafe.",
               "is_correct": false,
-              "feedback": "Gathering outdoors during a severe storm is unsafe."
+              "feedback": "The scenario says it is longer, not that it is unsafe; its suitability should be assessed."
             }
           ]
         },
         {
-          "prompt": "Some households cannot safely reach the library shelter. What is the most useful planning response?",
-          "explanation": "A shelter plan should address distance and access barriers rather than assuming every resident can reach the same location.",
+          "prompt": "The alternate route is longer but may remain available during bridge repairs. What should the city do?",
+          "explanation": "A longer route may still provide useful access during a closure. The city should assess its suitability and include it in contingency planning rather than dismissing it based only on distance.",
           "options": [
             {
-              "text": "Identify appropriate nearby shelter options or assistance for those households.",
+              "text": "Ignore the alternate route because it is longer.",
+              "is_correct": false,
+              "feedback": "A longer route may still be important when the usual crossing is unavailable."
+            },
+            {
+              "text": "Assess the alternate route and plan for its use when needed.",
               "is_correct": true,
-              "feedback": "Correct. Alternative arrangements can address distance and mobility barriers."
+              "feedback": "Correct. Evaluating and planning for the alternative can reduce dependence on the bridge."
             },
             {
-              "text": "Tell everyone to travel to the library no matter the conditions.",
+              "text": "Assume both routes will always be open.",
               "is_correct": false,
-              "feedback": "Travel may become unsafe, and some residents may not be able to make the trip."
+              "feedback": "Contingency planning should consider that routes may be disrupted."
             },
             {
-              "text": "Assume residents will find shelter without guidance.",
+              "text": "Close the usual bridge permanently without reviewing access needs.",
               "is_correct": false,
-              "feedback": "Clear plans and information help residents act safely."
-            },
-            {
-              "text": "Wait until the storm begins before asking who needs help.",
-              "is_correct": false,
-              "feedback": "Waiting can leave too little time to arrange safe assistance."
+              "feedback": "That would make a major decision without assessing the effects on access."
             }
           ]
         }
@@ -490,77 +497,78 @@
     },
     {
       "scenario_number": 7,
-      "title": "A Faster Path to Urgent Care",
-      "summary": "Learn how emergency access depends on clear routes, coordination and keeping roads usable for responders.",
+      "title": "How Should a City Prepare for a Brush Fire?",
+      "summary": "A city near undeveloped land may face fire risks that differ from those in its dense center. Emergency planning should consider where homes meet vegetation and how responders can reach those areas. A fire station can support response planning, but local routes and changing conditions are also important.",
       "learning_objectives": [
-        "Explain why emergency routes should remain clear.",
-        "Recognize how access to urgent care can be affected by road disruption."
+        "Identify why the edge of a city may need specific fire-response planning.",
+        "Explain how access routes affect response to a fire near undeveloped land.",
+        "Evaluate where service coverage should be reviewed as development expands."
       ],
       "facts": [
-        "Emergency vehicles need usable routes to reach people in need.",
-        "Road closures can delay access to care.",
-        "Coordination and timely information help responders choose a workable route."
+        "The boundary between homes and undeveloped vegetation can create specific emergency-planning concerns.",
+        "Road access influences whether responders can reach an area and whether residents have routes away from danger.",
+        "Development at the city edge can change the areas that need attention in fire planning."
       ],
       "scenario": {
-        "context": "A neighborhood clinic is receiving urgent patients after a local incident. A street market has narrowed the road used by ambulances, and a nearby intersection is temporarily closed.",
-        "planning_challenge": "Maintain a clear way for responders to reach the clinic and affected residents.",
-        "player_task": "Coordinate a temporary access route and communicate it to emergency services and the public.",
+        "context": "A small city is building new homes near a wooded hillside. The existing fire station is in the center, and two narrow roads connect the new homes to the main street.",
+        "planning_challenge": "The city needs to consider whether its fire-response planning accounts for the hillside edge and the limited road connections.",
+        "player_task": "Review the relationship between the new homes, vegetation, and available roads, then identify service and access issues the city should address.",
         "constraints": [
-          "The usual route is partly blocked by market activity.",
-          "The closest intersection is closed for repair."
+          "Only two narrow roads connect the new homes to the main street.",
+          "The wooded hillside is environmentally protected, limiting changes to the land."
         ],
-        "reflection_question": "How should the city keep the temporary route usable while the incident continues?"
+        "reflection_question": "How could the city reduce risk while respecting the protected hillside and maintaining access?"
       },
       "questions": [
         {
-          "prompt": "The usual ambulance route is partly blocked and the nearby intersection is closed. What is the best planning step?",
-          "explanation": "Responders need a confirmed usable alternative route when the usual path is obstructed.",
+          "prompt": "Why does development next to wooded land deserve attention in fire-response planning?",
+          "explanation": "Homes near vegetation may face different fire-related concerns than homes in the dense center. The city should consider the location of development and the routes serving it.",
           "options": [
             {
-              "text": "Direct every vehicle through the closed intersection.",
+              "text": "Because the city center no longer needs emergency services.",
               "is_correct": false,
-              "feedback": "A closed intersection cannot be assumed usable."
+              "feedback": "New development does not remove the needs of existing neighborhoods."
             },
             {
-              "text": "Ask responders to find their own way without updated information.",
-              "is_correct": false,
-              "feedback": "Without coordination, responders may face avoidable delays."
-            },
-            {
-              "text": "Keep the market in place and wait for the route to clear by itself.",
-              "is_correct": false,
-              "feedback": "This does not address the current access problem."
-            },
-            {
-              "text": "Identify and communicate a clear, usable alternative route.",
+              "text": "Because the edge location and nearby vegetation may create different planning needs.",
               "is_correct": true,
-              "feedback": "Correct. A confirmed alternative route can help responders reach the clinic."
+              "feedback": "Correct. The relationship between homes and nearby vegetation is relevant to fire planning."
+            },
+            {
+              "text": "Because protected land guarantees fires cannot occur.",
+              "is_correct": false,
+              "feedback": "Environmental protection does not guarantee that a fire cannot occur."
+            },
+            {
+              "text": "Because narrow roads make all emergency response impossible.",
+              "is_correct": false,
+              "feedback": "Narrow roads can create access challenges, but the city should assess them rather than assume response is impossible."
             }
           ]
         },
         {
-          "prompt": "Why should the temporary ambulance route be kept clear of parked vehicles and deliveries?",
-          "explanation": "Obstructions can slow emergency vehicles and delay their access to people and care facilities.",
+          "prompt": "What is the most relevant access issue to examine for the new homes?",
+          "explanation": "The two narrow roads are the only stated connections to the main street. Reviewing their suitability helps the city understand access for responders and residents.",
           "options": [
             {
-              "text": "To preserve access for emergency vehicles during the incident.",
+              "text": "Whether the wooded hillside can be renamed.",
+              "is_correct": false,
+              "feedback": "A name change does not address emergency access."
+            },
+            {
+              "text": "Whether the two roads provide workable connections for response and evacuation planning.",
               "is_correct": true,
-              "feedback": "Correct. Keeping the route clear supports timely emergency access."
+              "feedback": "Correct. The limited roads are central to understanding access and possible bottlenecks."
             },
             {
-              "text": "To make it harder for residents to reach the clinic.",
+              "text": "Whether every home is placed in the city center.",
               "is_correct": false,
-              "feedback": "The aim is to support access to care, not prevent it."
+              "feedback": "The scenario concerns existing edge development and its access, not relocating all homes."
             },
             {
-              "text": "To ensure all traffic uses the same route during all future events.",
+              "text": "Whether the fire station can operate without roads.",
               "is_correct": false,
-              "feedback": "Routes should be adapted to the situation and confirmed conditions."
-            },
-            {
-              "text": "To let market deliveries use the road more easily.",
-              "is_correct": false,
-              "feedback": "The route's immediate purpose is to maintain emergency access."
+              "feedback": "Road access is a practical part of reaching the area."
             }
           ]
         }
@@ -568,77 +576,78 @@
     },
     {
       "scenario_number": 8,
-      "title": "Staying Connected During an Outage",
-      "summary": "Consider how backup communication methods help residents receive emergency instructions when power or networks fail.",
+      "title": "Where Should Emergency Coordination Stay Safe?",
+      "summary": "A coordination location needs to remain usable during the hazard it helps manage. For a flood-prone city, planners should consider whether a proposed emergency response center could itself be isolated or disrupted. No site removes every risk, so access and backup arrangements also matter.",
       "learning_objectives": [
-        "Explain why emergency plans need more than one communication channel.",
-        "Identify ways to share urgent information when electronic networks are unavailable."
+        "Explain why a coordination site should be assessed for hazard exposure.",
+        "Identify how flooding can affect access to emergency services.",
+        "Compare site safety with communication and route continuity."
       ],
       "facts": [
-        "Power or communications networks may fail during an emergency.",
-        "Using more than one communication channel can reach more residents.",
-        "Messages should give clear, practical instructions."
+        "A coordination location exposed to the same hazard as the areas it serves may become difficult to use during an emergency.",
+        "Flooding can affect both buildings and the roads needed to reach them.",
+        "Planners should consider site conditions and alternative ways to maintain coordination if access is disrupted."
       ],
       "scenario": {
-        "context": "A windstorm has caused a widespread power outage. Some mobile networks are unreliable, and residents are asking where to find updates and assistance.",
-        "planning_challenge": "Continue sharing accurate instructions despite disruptions to common communication channels.",
-        "player_task": "Plan a backup way to distribute emergency updates across the affected district.",
+        "context": "A low-lying city is considering a location for an emergency response center near the river. The site is close to the town's main roads, but parts of those roads have flooded in past storms.",
+        "planning_challenge": "The city needs to balance convenient connections with the risk that flooding could disrupt the center or its routes.",
+        "player_task": "Compare the proposed location with other available sites, considering flood exposure, access, and how coordination could continue if roads are blocked.",
         "constraints": [
-          "Some residents have no battery power for their phones.",
-          "The outage affects several neighborhoods at once."
+          "Higher-ground sites are farther from some neighborhoods.",
+          "The available sites have different road connections, and no location is free of all access concerns."
         ],
-        "reflection_question": "Which groups might still miss the city's updates, and how could the plan reach them?"
+        "reflection_question": "How should the city balance convenient access in normal conditions with reliability during floods?"
       },
       "questions": [
         {
-          "prompt": "Mobile networks are unreliable and some phones have no power. What is the strongest communication plan?",
-          "explanation": "Using non-digital channels alongside electronic updates helps reach people when power or networks fail.",
+          "prompt": "Why should the city assess flood exposure before selecting an emergency response center site?",
+          "explanation": "If flooding disrupts the center or its access routes, coordination may be harder when it is most needed. Site assessment helps reveal this risk.",
           "options": [
             {
-              "text": "Send updates only through a mobile application.",
+              "text": "Because a riverside location is always safer than higher ground.",
               "is_correct": false,
-              "feedback": "People without power or a working connection may not receive app updates."
+              "feedback": "The scenario gives reason to assess flood exposure rather than assume a riverside site is safe."
             },
             {
-              "text": "Use backup channels such as local radio and in-person announcements where safe.",
+              "text": "Because flooding could disrupt the center or the roads used to reach it.",
               "is_correct": true,
-              "feedback": "Correct. Multiple channels can reach residents when digital services are disrupted."
+              "feedback": "Correct. Both the site and its access routes may be affected."
             },
             {
-              "text": "Stop sending updates until every network works again.",
+              "text": "Because emergency coordination does not need road access.",
               "is_correct": false,
-              "feedback": "Residents still need guidance during the outage."
+              "feedback": "Roads may matter for access, even though coordination also depends on communication."
             },
             {
-              "text": "Share instructions only with people who visit city offices.",
+              "text": "Because moving farther from the river guarantees perfect safety.",
               "is_correct": false,
-              "feedback": "Many affected residents may not be able to reach an office."
+              "feedback": "A different site may reduce some risks, but no location is free of every concern."
             }
           ]
         },
         {
-          "prompt": "What makes an emergency update most useful to residents?",
-          "explanation": "Clear, actionable instructions help people understand what to do rather than leaving them to guess.",
+          "prompt": "What is a balanced way to compare the proposed riverside site with higher-ground sites?",
+          "explanation": "A sound comparison considers both convenient connections and how reliable the site and its routes may be during flooding. Distance from the river alone is not enough to decide.",
           "options": [
             {
-              "text": "A long message full of technical terms but no recommended action.",
+              "text": "Choose the closest site without reviewing hazard exposure.",
               "is_correct": false,
-              "feedback": "Technical detail without practical guidance may confuse residents."
+              "feedback": "Convenience alone overlooks the possibility that flooding could disrupt the site."
             },
             {
-              "text": "An unverified rumor repeated quickly.",
+              "text": "Choose the highest site without considering its connections.",
               "is_correct": false,
-              "feedback": "Unverified information can mislead people and increase risk."
+              "feedback": "A higher site may reduce some flood concerns, but access and service connections still matter."
             },
             {
-              "text": "A clear, verified message stating the hazard and what action to take.",
+              "text": "Compare flood exposure, road access, and continuity options together.",
               "is_correct": true,
-              "feedback": "Correct. Reliable information with practical instructions supports safer decisions."
+              "feedback": "Correct. Considering these factors together reveals important trade-offs."
             },
             {
-              "text": "A message that gives no indication of where to get further updates.",
+              "text": "Assume the same site will work equally well in every emergency.",
               "is_correct": false,
-              "feedback": "Residents benefit from knowing how to find continuing information."
+              "feedback": "Different hazards can affect a site and its routes in different ways."
             }
           ]
         }
@@ -646,77 +655,78 @@
     },
     {
       "scenario_number": 9,
-      "title": "Watching the Hillside",
-      "summary": "Learn how to respond to landslide warnings by avoiding threatened slopes and communicating safe alternatives.",
+      "title": "Who Needs Help First When Demand Rises?",
+      "summary": "A city may face more emergency calls than its services can address at once. Planning should identify urgent needs and consider which areas have fewer alternatives for help. An ambulance depot can be part of the service network, but prioritization should be guided by conditions and clear procedures, not assumptions about neighborhoods.",
       "learning_objectives": [
-        "Recognize warning signs and alerts that may indicate landslide danger.",
-        "Explain why routes near an unstable slope may need to be avoided."
+        "Explain why emergency response plans may need to prioritize urgent needs.",
+        "Identify factors that can help planners assess service gaps.",
+        "Compare immediate demand with the needs of areas that have limited access."
       ],
       "facts": [
-        "Heavy rain can contribute to slope instability in vulnerable places.",
-        "Cracks, ground movement or official alerts may signal a need for caution.",
-        "Routes near a threatened slope can become unsafe or blocked."
+        "During a large incident, response teams may need to prioritize cases based on urgency and available information.",
+        "Areas with limited routes or few nearby services may have fewer alternatives when demand rises.",
+        "Clear procedures can help teams make decisions consistently when resources are stretched."
       ],
       "scenario": {
-        "context": "After prolonged rain, residents report new cracks on a hillside above a small road. Officials are assessing the slope and have advised people to stay clear of the area.",
-        "planning_challenge": "Keep people away from the threatened slope while maintaining access to homes and essential services by a safe route.",
-        "player_task": "Communicate the restricted area and identify an alternative route that avoids the hillside.",
+        "context": "After a severe storm, several neighborhoods request assistance. The city has an ambulance depot, but one district has limited road access and another has many residents needing urgent medical attention.",
+        "planning_challenge": "The city needs to decide how to organize response when not every request can be handled at the same time.",
+        "player_task": "Consider urgency, access, and available information, then propose how teams should prioritize requests and keep track of areas still waiting for help.",
         "constraints": [
-          "The hillside road is the shortest route to several homes.",
-          "The slope has not yet been declared safe."
+          "Response teams cannot reach every request simultaneously.",
+          "Storm damage has made information about some locations incomplete."
         ],
-        "reflection_question": "How can the city keep residents informed while the slope is being assessed?"
+        "reflection_question": "How can the city make fair decisions when urgent needs and limited access overlap?"
       },
       "questions": [
         {
-          "prompt": "Officials have advised people to stay away from a cracked hillside. Which action best follows that advice?",
-          "explanation": "Avoiding the threatened slope reduces exposure while experts assess whether it is stable.",
+          "prompt": "When many requests arrive at once, what should guide the order of response?",
+          "explanation": "Prioritizing according to urgency and available information helps teams respond to the most pressing needs while recognizing that conditions can change.",
           "options": [
             {
-              "text": "Use the hillside road quickly before it closes.",
+              "text": "The order in which neighborhoods were built.",
               "is_correct": false,
-              "feedback": "The road remains near the suspected hazard, and speed does not make it safe."
+              "feedback": "The age of a neighborhood does not indicate how urgent a current request is."
             },
             {
-              "text": "Gather at the base of the slope to watch for movement.",
-              "is_correct": false,
-              "feedback": "Gathering near the slope can expose people to danger."
-            },
-            {
-              "text": "Ignore the warning unless a landslide has already occurred.",
-              "is_correct": false,
-              "feedback": "Warnings are meant to reduce risk before an incident happens."
-            },
-            {
-              "text": "Stay clear of the slope and use a confirmed alternative route.",
+              "text": "The urgency of needs and the information available to teams.",
               "is_correct": true,
-              "feedback": "Correct. Keeping distance and using a safer route follows the precautionary guidance."
+              "feedback": "Correct. Urgency and reliable information are relevant to prioritizing response."
+            },
+            {
+              "text": "The number of requests from the easiest area to reach only.",
+              "is_correct": false,
+              "feedback": "Ease of access alone can cause urgent needs elsewhere to be overlooked."
+            },
+            {
+              "text": "A fixed plan that cannot change as conditions change.",
+              "is_correct": false,
+              "feedback": "Changing conditions may require teams to reassess priorities."
             }
           ]
         },
         {
-          "prompt": "Why should the hillside road not be treated as safe just because it is the shortest route?",
-          "explanation": "Convenience does not remove the hazard; a route close to an unstable slope may become unsafe or blocked.",
+          "prompt": "Why should the city track areas that are still waiting for assistance?",
+          "explanation": "Tracking pending requests helps teams see which needs remain and can support reassessment as information and access change.",
           "options": [
             {
-              "text": "Because a short route is always slower in an emergency.",
-              "is_correct": false,
-              "feedback": "Route length alone does not determine travel time or safety."
-            },
-            {
-              "text": "Because the slope may move or block the road while it is being assessed.",
+              "text": "To ensure unresolved needs remain visible as teams update priorities.",
               "is_correct": true,
-              "feedback": "Correct. The reported cracks and ongoing assessment mean conditions may be unsafe or change."
+              "feedback": "Correct. Keeping track of outstanding requests helps the city avoid losing sight of them."
             },
             {
-              "text": "Because emergency routes should never pass near homes.",
+              "text": "To avoid receiving any new information from residents.",
               "is_correct": false,
-              "feedback": "The relevant concern is the threatened slope, not the presence of homes."
+              "feedback": "New information may help teams understand needs and changing conditions."
             },
             {
-              "text": "Because alternative routes are always free of hazards.",
+              "text": "To assume every waiting request is no longer important.",
               "is_correct": false,
-              "feedback": "Alternative routes also need to be checked; none is automatically hazard-free."
+              "feedback": "Waiting does not mean a request has become unimportant."
+            },
+            {
+              "text": "To replace the need for clear response procedures.",
+              "is_correct": false,
+              "feedback": "Tracking supports planning but does not replace procedures for making decisions."
             }
           ]
         }
@@ -724,82 +734,82 @@
     },
     {
       "scenario_number": 10,
-      "title": "Evacuating Everyone Safely",
-      "summary": "Explore how evacuation plans can account for residents who need assistance, while preserving clear communication and practical routes.",
+      "title": "How Can Emergency Services Keep Working After a Disaster?",
+      "summary": "A disaster can damage buildings, roads, and communication links that response services depend on. Planning for continuity means considering how essential coordination and access can continue when usual arrangements are disrupted. Cities should review vulnerabilities and prepare alternatives without assuming any single plan will prevent all interruptions.",
       "learning_objectives": [
-        "Explain why evacuation plans should account for different mobility and support needs.",
-        "Identify ways to coordinate assistance without delaying urgent action."
+        "Identify infrastructure that emergency services may depend on.",
+        "Explain why continuity planning matters after a disaster.",
+        "Evaluate backup options for communication and access."
       ],
       "facts": [
-        "Some residents may need help to evacuate safely.",
-        "A plan is more useful when people know how to request assistance.",
-        "Routes and instructions should be understandable and accessible."
+        "Emergency services may rely on roads, communication links, and usable facilities to continue operating.",
+        "Disaster damage can interrupt several connected systems at once, so planners should consider more than one point of failure.",
+        "Backup arrangements can provide options, but their usefulness depends on whether they remain accessible and workable."
       ],
       "scenario": {
-        "context": "A fast-moving storm is expected to affect a mixed-use district. The evacuation notice reaches most households, but several residents have mobility limitations and live alone.",
-        "planning_challenge": "Make evacuation instructions practical for residents who may need support while avoiding delays in leaving the threatened area.",
-        "player_task": "Arrange a way for residents to request or receive assistance and share accessible evacuation guidance.",
+        "context": "A district's emergency response center, fire station, and ambulance depot rely on a road corridor that crosses a low-lying area. A storm could damage that road and interrupt local communications.",
+        "planning_challenge": "The city needs to consider how emergency response and coordination could continue if both the road and communication links are disrupted.",
+        "player_task": "Identify the key dependencies, compare possible backup routes and communication approaches, and decide which continuity measures the city should prepare.",
         "constraints": [
-          "The warning period is limited.",
-          "Some residents are not registered with city support services."
+          "The district has few alternate roads.",
+          "The city has limited staff time to prepare and maintain backup arrangements."
         ],
-        "reflection_question": "How could the city discover unmet support needs before the next emergency?"
+        "reflection_question": "Which backup measure would you prioritize, and what other risk would still remain?"
       },
       "questions": [
         {
-          "prompt": "What is a useful way to support residents who may not be able to evacuate independently?",
-          "explanation": "A clear way to request assistance helps identify who needs support and allows the response to be coordinated.",
+          "prompt": "What does continuity planning focus on in this scenario?",
+          "explanation": "Continuity planning considers how services can keep operating when usual routes or communication links fail. It involves identifying dependencies and preparing workable alternatives.",
           "options": [
             {
-              "text": "Tell residents to wait without contacting anyone until conditions worsen.",
+              "text": "Guaranteeing that no road or communication link will ever fail.",
               "is_correct": false,
-              "feedback": "Waiting may leave too little time to provide help."
+              "feedback": "Planning cannot guarantee that infrastructure will never be disrupted."
             },
             {
-              "text": "Assume every resident can use the same route at the same pace.",
-              "is_correct": false,
-              "feedback": "People can have different mobility and support needs."
-            },
-            {
-              "text": "Provide clear instructions for requesting assistance and coordinate help early.",
+              "text": "Considering how services could continue when usual arrangements are disrupted.",
               "is_correct": true,
-              "feedback": "Correct. Early, coordinated assistance makes the plan more practical for residents who need support."
+              "feedback": "Correct. Continuity planning prepares for interruptions to essential access and communication."
             },
             {
-              "text": "Exclude residents with mobility limitations from the evacuation notice.",
+              "text": "Removing the need for emergency services after a storm.",
               "is_correct": false,
-              "feedback": "Everyone in the threatened area needs clear safety information."
+              "feedback": "A disaster may increase the need for emergency services rather than remove it."
+            },
+            {
+              "text": "Relying more heavily on the one low-lying road corridor.",
+              "is_correct": false,
+              "feedback": "Depending further on a vulnerable route would not address the stated risk."
             }
           ]
         },
         {
-          "prompt": "Why should evacuation information be provided in accessible, understandable formats?",
-          "explanation": "Residents need to understand the warning and their options in order to act safely, including people with different communication needs.",
+          "prompt": "Which dependency should the city consider when preparing backup arrangements?",
+          "explanation": "The scenario identifies both road access and communication links as potential points of disruption. Considering both helps avoid a plan that depends on only one functioning system.",
           "options": [
             {
-              "text": "So only residents who already know the route can use it.",
+              "text": "Only the names of the service buildings.",
               "is_correct": false,
-              "feedback": "Information should help all affected residents understand what to do."
+              "feedback": "Names do not determine whether services can operate during a disruption."
             },
             {
-              "text": "So residents can understand the warning and take appropriate action.",
+              "text": "Road access and communication links used by the services.",
               "is_correct": true,
-              "feedback": "Correct. Accessible communication helps people act on safety instructions."
+              "feedback": "Correct. Both are identified as dependencies that a storm could interrupt."
             },
             {
-              "text": "So the city can avoid explaining where assistance is available.",
+              "text": "Only the amount of new development in the district.",
               "is_correct": false,
-              "feedback": "Information about assistance can be essential to residents who need it."
+              "feedback": "Development may matter in other planning questions, but the stated continuity risks are road and communication disruptions."
             },
             {
-              "text": "So every resident is required to travel at exactly the same time.",
+              "text": "Whether every service is located in the same building.",
               "is_correct": false,
-              "feedback": "Accessible information supports safe decisions; it does not require identical travel timing."
+              "feedback": "The scenario does not require co-location; it asks planners to consider access and communication dependencies."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "emergency_response"
+  ]
 }

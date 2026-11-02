@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "flood_protection",
   "language_code": "en",
   "difficulty": "medium",
   "scenario_numbers": [
@@ -16,85 +17,86 @@
     20
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_0a730bf3ac98ea66006ae5c1dd7ebc87d29dc7ef829af76fb5",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_02944d3b77b4c0d4006ae86561ff8c87d2aa532b117f14d6a1",
   "lessons": [
     {
       "scenario_number": 11,
-      "title": "A Drainage Plan for Low-lying Homes",
-      "summary": "Learn how drainage capacity, land elevation, and maintenance affect flood risk in a residential district.",
+      "title": "How Should a Neighborhood Slow Heavy Rain?",
+      "summary": "Flood protection can combine infrastructure that temporarily holds rainwater with measures that guide excess water away. Choosing how these approaches work together depends on the shape of the catchment, available land, and where flood risks occur. Players compare a stormwater retention pond with a drainage channel as parts of a wider plan.",
       "learning_objectives": [
-        "Explain how drainage infrastructure moves stormwater away from developed areas.",
-        "Identify why low-lying neighborhoods can face greater flood exposure.",
-        "Balance infrastructure investment with ongoing maintenance needs."
+        "Compare how temporary water storage and drainage address heavy rainfall.",
+        "Evaluate how local land and downstream conditions shape flood-control choices.",
+        "Design a plan that considers both water storage and safe water movement."
       ],
       "facts": [
-        "Storm drains collect runoff and convey it through pipes or channels.",
-        "Low-lying land can receive runoff from higher ground as well as its own rainfall.",
-        "A drainage system's performance depends partly on keeping inlets and channels clear.",
-        "Infrastructure reduces some flood risks but cannot eliminate every flood hazard."
+        "A retention pond can temporarily hold stormwater, which may reduce the amount of water moving through a drainage system at once.",
+        "A drainage channel can convey water, but its usefulness depends on where the water goes and whether downstream areas can manage it.",
+        "Storage and conveyance address different parts of flood risk; one does not automatically replace the other.",
+        "Flood-control plans should consider the drainage area that sends water toward a site, not just the site itself."
       ],
       "scenario": {
-        "context": "The residential district of Brookside sits below a gently sloping area. Residents report that intense storms leave water pooled near several homes.",
-        "planning_challenge": "Plan an approach that addresses runoff reaching the low-lying streets while recognizing that drainage infrastructure needs continuing upkeep.",
-        "player_task": "Choose where to prioritize drainage improvements and explain how the city will keep the system functional over time.",
+        "context": "A growing neighborhood sits below a sloping district. Heavy rain sends water downhill toward homes and a small commercial street. An open parcel near the neighborhood could be considered for a stormwater retention pond, while an existing drainage channel passes nearby.",
+        "planning_challenge": "The city needs to reduce the chance that intense rain overwhelms the neighborhood without simply moving the problem to another area.",
+        "player_task": "Evaluate how temporary storage and water conveyance could complement one another, and decide what additional site and downstream information the city should gather before selecting an approach.",
         "constraints": [
-          "The city has limited capital for this phase and cannot upgrade every street.",
-          "Maintenance crews must continue serving the rest of the city."
+          "The open parcel is one of the few remaining sites that could be considered for water storage.",
+          "The drainage channel passes near homes and connects to a downstream area with its own flood concerns.",
+          "The city has limited public investment and must account for ongoing maintenance."
         ],
-        "reflection_question": "How would you decide whether the next investment should target the homes with the most frequent ponding or the streets carrying runoff from uphill?"
+        "reflection_question": "How might your preferred plan change if the downstream area has less capacity to handle stormwater than the neighborhood does?"
       },
       "questions": [
         {
-          "prompt": "Why might Brookside receive more stormwater than falls directly on its streets?",
-          "explanation": "Because Brookside is downhill, runoff from higher ground can flow into the district in addition to local rainfall.",
+          "prompt": "Why might a plan combine a retention pond with a drainage channel?",
+          "explanation": "A pond can temporarily store some stormwater, while a channel conveys water. Combining distinct functions may help manage both the timing and movement of water, depending on local conditions.",
           "options": [
             {
-              "text": "Higher ground can send runoff downhill into the district.",
+              "text": "Because a channel always prevents flooding once a pond is present.",
+              "is_correct": false,
+              "feedback": "Neither feature guarantees that flooding will stop; performance depends on rainfall, design, maintenance, and conditions across the drainage area."
+            },
+            {
+              "text": "Because storage can hold water temporarily while a channel helps convey water onward.",
               "is_correct": true,
-              "feedback": "Correct. Topography can bring runoff from outside the neighborhood into low-lying streets."
+              "feedback": "Correct. Storage and conveyance serve different roles and may complement each other when planned for local and downstream conditions."
             },
             {
-              "text": "Storm drains always move water uphill toward low areas.",
+              "text": "Because a pond removes the need to consider where stormwater flows.",
               "is_correct": false,
-              "feedback": "Drainage systems do not inherently move water uphill; gravity and system design determine flow."
+              "feedback": "Stored water and excess flows still need to be considered as part of the wider drainage system."
             },
             {
-              "text": "Homes create rainfall that collects on nearby streets.",
+              "text": "Because channels are useful only when rainfall is light.",
               "is_correct": false,
-              "feedback": "Buildings do not create rainfall. The issue is where rainwater flows after it falls."
-            },
-            {
-              "text": "Low-lying areas cannot receive runoff from other places.",
-              "is_correct": false,
-              "feedback": "Low-lying areas can receive runoff flowing from higher elevations."
+              "feedback": "Channels can be part of plans for many rainfall conditions, but their limits and downstream connections must be assessed."
             }
           ]
         },
         {
-          "prompt": "After installing improved drains, which action best supports their continued function?",
-          "explanation": "Clearing inlets and inspecting the system helps prevent debris and blockages from reducing drainage capacity.",
+          "prompt": "Before selecting the parcel for a retention pond, which information is most useful?",
+          "explanation": "Flood planning should account for where runoff comes from and where it may go. Catchment and downstream information helps the city assess whether the parcel fits into a broader plan.",
           "options": [
             {
-              "text": "Stop inspecting the system because new drains do not clog.",
+              "text": "The age of the neighborhood's street signs.",
               "is_correct": false,
-              "feedback": "New infrastructure can still collect debris and requires maintenance."
+              "feedback": "This does not show how water reaches or leaves the proposed site."
             },
             {
-              "text": "Rely on residents to redirect every storm by hand.",
+              "text": "Whether the parcel is visible from the commercial street.",
               "is_correct": false,
-              "feedback": "Resident action cannot replace systematic inspection and maintenance."
+              "feedback": "Visibility alone does not establish whether the site can help manage stormwater."
             },
             {
-              "text": "Schedule inspections and clear blocked inlets and channels.",
+              "text": "The number of shops in the nearest district, without mapping runoff.",
+              "is_correct": false,
+              "feedback": "Nearby activity may matter for broader planning, but runoff pathways and downstream conditions are essential to this decision."
+            },
+            {
+              "text": "The area that drains toward the parcel and the conditions downstream.",
               "is_correct": true,
-              "feedback": "Correct. Regular upkeep helps drainage infrastructure remain functional."
-            },
-            {
-              "text": "Add more pavement so rain reaches the drains faster.",
-              "is_correct": false,
-              "feedback": "More pavement can increase runoff and does not ensure that drains remain clear."
+              "feedback": "Correct. These details help assess how the site relates to the wider movement and management of stormwater."
             }
           ]
         }
@@ -102,79 +104,80 @@
     },
     {
       "scenario_number": 12,
-      "title": "Making Room for Rain in the Market Quarter",
-      "summary": "Explore how permeable surfaces can reduce runoff and why they complement rather than replace drainage infrastructure.",
+      "title": "Who Will Keep the Drains Clear?",
+      "summary": "Flood-control infrastructure needs regular inspection and maintenance as well as initial planning. Debris, sediment, and damaged components can reduce the usefulness of drainage systems over time. Players consider how a city can make upkeep part of its flood-protection plan rather than treating it as an afterthought.",
       "learning_objectives": [
-        "Describe how permeable surfaces affect stormwater runoff.",
-        "Compare runoff management approaches in a built-up commercial area.",
-        "Recognize that multiple measures may be needed to manage flood risk."
+        "Explain why maintenance is important to drainage performance.",
+        "Identify operational information a city should gather before choosing an intervention.",
+        "Evaluate the trade-off between new infrastructure and reliable upkeep."
       ],
       "facts": [
-        "Impervious surfaces such as roofs and conventional pavement limit water soaking into the ground.",
-        "Permeable surfaces allow some rainwater to infiltrate where soil and site conditions permit.",
-        "Infiltration measures may be unsuitable or require special design in some locations.",
-        "Permeable surfaces can complement, but do not automatically replace, drains and channels."
+        "Debris and sediment can obstruct drainage pathways, so inspection and clearing are practical parts of flood-risk management.",
+        "Maintenance needs vary with site conditions, infrastructure design, and the amount of material entering a drainage system.",
+        "Building new infrastructure without planning for its upkeep can leave a city with assets that are less dependable over time.",
+        "Responsibility for maintenance should be clear across the agencies or service teams involved."
       ],
       "scenario": {
-        "context": "The Market Quarter has wide paved sidewalks and a large paved plaza. During heavy rain, water flows quickly toward nearby shops and collects at street corners.",
-        "planning_challenge": "Reduce rapid runoff without undermining the district's busy public spaces or assuming one intervention will solve every drainage problem.",
-        "player_task": "Select locations for permeable surfaces or other runoff measures and coordinate them with the district's drainage network.",
+        "context": "A low-lying district experiences street ponding during intense rain. Residents report that leaves and litter collect at several drainage inlets, while the city is also considering a new drainage channel nearby.",
+        "planning_challenge": "The city must decide whether to prioritize a new channel, improve inspection and clearing practices, or coordinate both actions.",
+        "player_task": "Review the reported blockage locations, identify who should inspect and maintain the drainage network, and recommend how the city should weigh upkeep against new construction.",
         "constraints": [
-          "The plaza must remain accessible for market activity.",
-          "Some underground utilities limit where the ground can be disturbed."
+          "The maintenance team has limited staff and must also respond to other city service needs.",
+          "The city has limited public investment for both construction and ongoing operations.",
+          "Blockages are reported in several locations, but the city has not yet confirmed their frequency or causes."
         ],
-        "reflection_question": "What site conditions would you investigate before deciding where permeable surfaces are appropriate?"
+        "reflection_question": "What evidence would help you decide whether recurring ponding is mainly a maintenance problem, a capacity problem, or a combination?"
       },
       "questions": [
         {
-          "prompt": "How can a permeable surface help manage stormwater in the Market Quarter?",
-          "explanation": "Where conditions permit, a permeable surface lets some water soak into the ground instead of becoming immediate surface runoff.",
+          "prompt": "Why should the city plan maintenance alongside drainage construction?",
+          "explanation": "Drainage infrastructure may become less effective if debris, sediment, or damage is not addressed. Planning upkeep supports the intended function over time.",
           "options": [
             {
-              "text": "It makes all rainfall disappear before reaching the ground.",
-              "is_correct": false,
-              "feedback": "Permeable surfaces do not eliminate rainfall; they can allow some water to infiltrate."
-            },
-            {
-              "text": "It can let some rain soak into the ground and reduce immediate runoff.",
+              "text": "Because regular inspection can identify obstructions or damage that may hinder drainage.",
               "is_correct": true,
-              "feedback": "Correct. Infiltration can reduce the amount of water flowing across the surface."
+              "feedback": "Correct. Inspection and upkeep help the city identify problems that can interfere with water movement."
             },
             {
-              "text": "It guarantees that nearby streets will never flood.",
+              "text": "Because maintenance guarantees that no street will flood.",
               "is_correct": false,
-              "feedback": "No single surface treatment guarantees that flooding will never occur."
+              "feedback": "Maintenance can support reliable infrastructure, but it cannot eliminate all flood risk, especially during severe events."
             },
             {
-              "text": "It increases runoff by preventing water from entering the soil.",
+              "text": "Because a new channel never needs upkeep once it is built.",
               "is_correct": false,
-              "feedback": "That describes an impervious surface, not a permeable one."
+              "feedback": "New infrastructure can still collect sediment or debris and may require ongoing inspection and care."
+            },
+            {
+              "text": "Because maintenance is needed only after a major flood has occurred.",
+              "is_correct": false,
+              "feedback": "Waiting until after a flood may leave obstructions or damage unaddressed beforehand."
             }
           ]
         },
         {
-          "prompt": "Why should the city assess underground utilities before installing a permeable area?",
-          "explanation": "Construction and infiltration can interact with buried utilities and site conditions, so these should be assessed before choosing a location.",
+          "prompt": "What is the most useful first step when reports identify several possible blockage locations?",
+          "explanation": "Checking locations and documenting the type and frequency of blockage helps distinguish maintenance issues from other causes of ponding and supports more informed decisions.",
           "options": [
             {
-              "text": "Utilities determine how much rain falls in the district.",
+              "text": "Build a flood barrier without inspecting the drainage network.",
               "is_correct": false,
-              "feedback": "Underground utilities do not determine rainfall."
+              "feedback": "A barrier may address some forms of flood exposure, but it does not establish whether reported drainage blockages are contributing to the problem."
             },
             {
-              "text": "Permeable surfaces work only above water pipes.",
+              "text": "Assume every report describes the same cause and response.",
               "is_correct": false,
-              "feedback": "There is no general rule that permeable surfaces work only above pipes."
+              "feedback": "Different sites may have different causes, so treating every report alike risks choosing an unsuitable response."
             },
             {
-              "text": "Underground conditions and infrastructure can affect where installation is suitable.",
+              "text": "Inspect and record the reported locations, conditions, and recurring patterns.",
               "is_correct": true,
-              "feedback": "Correct. Utility locations and site conditions should inform design and placement."
+              "feedback": "Correct. Local observations can help the city understand the problem and choose between maintenance, infrastructure changes, or both."
             },
             {
-              "text": "Checking utilities eliminates the need to maintain drains.",
+              "text": "Wait for a severe flood to reveal which locations matter.",
               "is_correct": false,
-              "feedback": "Utility checks do not remove the need for drainage maintenance."
+              "feedback": "Waiting can increase exposure and loses an opportunity to investigate reported problems before a severe event."
             }
           ]
         }
@@ -182,79 +185,80 @@
     },
     {
       "scenario_number": 13,
-      "title": "Protecting the Riverfront Without Ignoring the City",
-      "summary": "Consider how flood defenses can protect one area while requiring careful attention to water movement and neighboring places.",
+      "title": "Should Open Land Be Saved for Rainwater?",
+      "summary": "As cities grow, open land can be attractive for development and may also be valuable for managing stormwater. A stormwater retention pond is one possible use, but deciding where to reserve land requires comparing flood pathways, competing needs, and long-term upkeep. Players assess how to protect space for water management without assuming that every open parcel is suitable.",
       "learning_objectives": [
-        "Explain how levees or floodwalls can reduce exposure to river flooding.",
-        "Recognize that defenses need inspection and maintenance.",
-        "Consider potential effects on areas beyond a protected site."
+        "Identify why open land can matter to stormwater planning.",
+        "Compare land-use demands when considering a retention pond.",
+        "Evaluate what site information is needed before reserving land."
       ],
       "facts": [
-        "Levees and floodwalls are barriers intended to reduce flooding from a waterway.",
-        "A barrier's protection depends on its design, condition, and the flood event.",
-        "Defenses can alter how water moves and may affect locations beyond the protected area.",
-        "Barriers require inspection and maintenance, and residual risk remains."
+        "A site can be open yet still be poorly located or unsuitable for stormwater storage; local topography and drainage connections matter.",
+        "Reserving land early can preserve options that may be harder to secure after development occurs.",
+        "Land designated for water management still has opportunity costs and may require ongoing care.",
+        "Flood planning is stronger when land-use decisions and drainage planning are considered together."
       ],
       "scenario": {
-        "context": "The Eastbank riverfront includes homes, a clinic, and a road used by emergency vehicles. A nearby riverside park sometimes floods during high water.",
-        "planning_challenge": "Evaluate a proposed floodwall for the built-up riverfront while accounting for the park and for the possibility that water may still exceed or bypass a defense.",
-        "player_task": "Decide whether to advance the floodwall proposal, identify necessary studies and upkeep, and describe how the city will communicate remaining risk.",
+        "context": "A fast-growing town has one large undeveloped parcel between a residential district and a seasonal stream. The parcel is being considered for future development, while nearby streets have experienced ponding after heavy rain.",
+        "planning_challenge": "The town must weigh development pressure against the possibility that some or all of the parcel could support stormwater management.",
+        "player_task": "Compare the parcel's drainage role, the needs of nearby residents, and competing land-use proposals. Recommend what further assessment or land-use decision should come first.",
         "constraints": [
-          "The park is valued as public open space and should not be treated as expendable.",
-          "The project must preserve access for emergency vehicles."
+          "The parcel is among the few large undeveloped sites near the affected district.",
+          "The town has not mapped how much runoff reaches the parcel or how water leaves it.",
+          "Housing demand is increasing, and setting land aside has an opportunity cost."
         ],
-        "reflection_question": "How could the city protect critical riverfront uses while avoiding an assumption that a wall makes the area completely safe?"
+        "reflection_question": "How would you explain the long-term value and opportunity cost of reserving part of this parcel for stormwater management?"
       },
       "questions": [
         {
-          "prompt": "What is a key reason to study areas beyond the proposed floodwall before approving it?",
-          "explanation": "A barrier can affect water movement, so planners need to consider potential consequences for nearby areas as well as the intended protected area.",
+          "prompt": "What should the town assess before deciding that the open parcel is a suitable retention pond site?",
+          "explanation": "Open space alone does not demonstrate suitability. The town needs to understand runoff pathways, topography, drainage connections, and possible effects beyond the parcel.",
           "options": [
             {
-              "text": "A wall guarantees that river water will stop moving everywhere.",
+              "text": "Whether the parcel is large enough for the town's preferred building design.",
               "is_correct": false,
-              "feedback": "A floodwall does not stop all river movement."
+              "feedback": "The parcel's size may matter, but it does not show whether stormwater reaches the site or whether water can be managed there."
             },
             {
-              "text": "Water movement and flood exposure elsewhere may be affected by the defense.",
+              "text": "How runoff reaches and leaves the site, along with its topography and surrounding conditions.",
               "is_correct": true,
-              "feedback": "Correct. Planning should consider possible effects beyond the immediate protected location."
+              "feedback": "Correct. These factors help establish whether the parcel can play a useful and responsible role in stormwater planning."
             },
             {
-              "text": "The park's location determines whether rainfall occurs.",
+              "text": "Whether the town can avoid discussing the land-use trade-off.",
               "is_correct": false,
-              "feedback": "A park does not determine rainfall."
+              "feedback": "The competing need for development is central to the decision and should be considered openly."
             },
             {
-              "text": "Studying neighboring areas replaces inspection of the wall.",
+              "text": "Whether all undeveloped land in town can be treated as interchangeable.",
               "is_correct": false,
-              "feedback": "Both broader impact assessment and ongoing inspection are important."
+              "feedback": "Sites differ in drainage connections, elevation, and surrounding uses, so they cannot be assumed to serve the same purpose."
             }
           ]
         },
         {
-          "prompt": "Which statement best describes the protection offered by a floodwall?",
-          "explanation": "A floodwall can reduce exposure to specified flood hazards, but its effectiveness depends on conditions and it does not remove all risk.",
+          "prompt": "Why might the town consider reserving land for stormwater management before nearby development is approved?",
+          "explanation": "Once a site is developed, it may be more difficult to preserve it for water-management purposes. Early consideration keeps options available while the town evaluates competing needs.",
           "options": [
             {
-              "text": "It removes all flood risk from every location behind it.",
+              "text": "Because undeveloped land always prevents flooding without planning.",
               "is_correct": false,
-              "feedback": "Floodwalls cannot eliminate every source or level of flood risk."
+              "feedback": "Open land does not automatically prevent flooding; its role depends on location, drainage, and management."
             },
             {
-              "text": "Once built, it never needs inspection.",
+              "text": "Because land set aside for water management never has an opportunity cost.",
               "is_correct": false,
-              "feedback": "Flood defenses need inspection and maintenance."
+              "feedback": "Reserving land can mean foregoing or changing other uses, so the trade-off should be evaluated."
             },
             {
-              "text": "It can reduce exposure, but residual risk remains and upkeep is necessary.",
+              "text": "Because development can make it harder to keep future stormwater options open.",
               "is_correct": true,
-              "feedback": "Correct. Defenses reduce certain risks but do not guarantee complete protection."
+              "feedback": "Correct. Considering flood needs early can preserve choices that may be more difficult to make after development."
             },
             {
-              "text": "It protects only against rain falling directly on the wall.",
+              "text": "Because a retention pond is appropriate on every undeveloped parcel.",
               "is_correct": false,
-              "feedback": "A floodwall is intended to serve as a barrier against floodwater, not merely direct rainfall."
+              "feedback": "A parcel's suitability depends on its physical setting and connections to the drainage system."
             }
           ]
         }
@@ -262,79 +266,80 @@
     },
     {
       "scenario_number": 14,
-      "title": "A Retention Basin for the New District",
-      "summary": "Learn how temporary stormwater storage can reduce peak runoff and why a basin's location and maintenance matter.",
+      "title": "What Can a Flood Barrier Not Protect?",
+      "summary": "A flood barrier can be part of a plan to reduce exposure to certain flood pathways, but it should not be treated as a guarantee against every kind of flooding. Water may enter by other routes, and conditions can exceed what a plan anticipated. Players identify residual risks and consider how to complement a barrier with broader preparedness and drainage planning.",
       "learning_objectives": [
-        "Explain the purpose of a stormwater retention or detention area.",
-        "Identify location and land-use considerations for storage infrastructure.",
-        "Distinguish temporary water storage from permanent flood prevention."
+        "Explain why a flood barrier does not remove all flood risk.",
+        "Identify flood pathways that may remain relevant after a barrier is considered.",
+        "Evaluate how a city can plan for residual risk."
       ],
       "facts": [
-        "A detention basin can temporarily store stormwater and release it more gradually.",
-        "Storage can help reduce the peak flow reaching downstream drainage infrastructure.",
-        "A basin needs an appropriate outlet and a plan for inspection and maintenance.",
-        "A storage feature does not guarantee protection against every storm."
+        "A barrier may reduce exposure to water arriving from a particular direction, but it does not automatically address rainfall ponding or all other pathways.",
+        "Flood risk depends on both the likelihood of flooding and the people, buildings, and services exposed to it.",
+        "Conditions can exceed assumptions used in planning, so communities need to consider what happens if protective measures are overtopped, bypassed, or unavailable.",
+        "Communicating residual risk helps residents and decision-makers avoid treating protection as a promise of complete safety."
       ],
       "scenario": {
-        "context": "The expanding Northfield district is adding homes and roads upstream of an older neighborhood. Planners are considering a basin on land between the new development and the downstream drainage channel.",
-        "planning_challenge": "Determine whether temporary storage is appropriate and how it can be integrated with downstream infrastructure and surrounding land uses.",
-        "player_task": "Choose a suitable basin location, outline how its outlet connects to the drainage network, and set priorities for maintenance.",
+        "context": "A riverside district is considering a flood barrier along one edge of the neighborhood. Several streets behind the proposed alignment are also low-lying, and residents report that rainwater sometimes collects there even when the river is not high.",
+        "planning_challenge": "The city must assess whether the barrier addresses the district's main risks and what risks could remain.",
+        "player_task": "Map the different ways water may reach homes and streets, then recommend how the city should discuss and plan for risks that the barrier may not address.",
         "constraints": [
-          "The candidate land is also considered for a future community facility.",
-          "The downstream channel has limited capacity during intense storms."
+          "The barrier proposal follows only one edge of the district.",
+          "Some low-lying streets have a history of rain-related ponding.",
+          "Public investment is limited, and residents need clear information about the limits of protection."
         ],
-        "reflection_question": "What evidence would help the city compare the basin's flood-management value with the other possible uses of the site?"
+        "reflection_question": "How should the city communicate the value of a barrier while making clear that some flood risks may remain?"
       },
       "questions": [
         {
-          "prompt": "How can a detention basin help the downstream neighborhood?",
-          "explanation": "By temporarily storing stormwater and releasing it more gradually, a basin can reduce peak flow reaching downstream infrastructure.",
+          "prompt": "Why might street ponding continue even if a flood barrier reduces exposure to river water?",
+          "explanation": "A barrier along one edge may not address rainwater that accumulates within the district. Flood planning should consider multiple water pathways.",
           "options": [
             {
-              "text": "It can store water temporarily and release it more gradually.",
+              "text": "Because every barrier causes rain to fall more heavily.",
+              "is_correct": false,
+              "feedback": "A barrier does not determine rainfall. The key issue is that rainfall ponding may be a separate pathway from river flooding."
+            },
+            {
+              "text": "Because flood barriers have no possible role in reducing exposure.",
+              "is_correct": false,
+              "feedback": "A barrier may help address a particular source of flood exposure, even though it cannot address every source."
+            },
+            {
+              "text": "Because rainwater ponding is a separate risk pathway the barrier may not address.",
               "is_correct": true,
-              "feedback": "Correct. Temporary storage can help reduce peak downstream flow."
+              "feedback": "Correct. A complete assessment distinguishes river flooding from rainfall that collects within the neighborhood."
             },
             {
-              "text": "It permanently removes all water from the drainage system.",
+              "text": "Because a barrier makes drainage planning unnecessary.",
               "is_correct": false,
-              "feedback": "A detention basin stores water temporarily; it does not permanently remove all stormwater."
-            },
-            {
-              "text": "It increases the downstream channel's physical size automatically.",
-              "is_correct": false,
-              "feedback": "A basin does not change the dimensions of the downstream channel."
-            },
-            {
-              "text": "It prevents rainfall from reaching the new district.",
-              "is_correct": false,
-              "feedback": "A basin manages runoff after rain falls; it does not prevent rainfall."
+              "feedback": "Drainage still matters where rainfall can collect behind or away from the barrier."
             }
           ]
         },
         {
-          "prompt": "Why should planners examine the basin's outlet and downstream channel together?",
-          "explanation": "The basin's benefit depends partly on how water is released and on the receiving channel's capacity.",
+          "prompt": "Which statement best describes residual flood risk after a barrier is planned?",
+          "explanation": "Protective measures can reduce some exposure without eliminating all risk. Planning should consider other pathways and events that may exceed expectations.",
           "options": [
             {
-              "text": "An outlet is needed only if the basin is never expected to fill.",
-              "is_correct": false,
-              "feedback": "An appropriate outlet is important to manage stored water, including after the basin fills."
-            },
-            {
-              "text": "The outlet and channel affect how stored water reaches downstream areas.",
+              "text": "The city should still consider other water pathways and conditions beyond the plan's assumptions.",
               "is_correct": true,
-              "feedback": "Correct. Release timing and receiving capacity are connected planning concerns."
+              "feedback": "Correct. Residual risk includes flooding that the barrier does not address or circumstances that exceed planning assumptions."
             },
             {
-              "text": "The downstream channel controls whether the city has rainfall.",
+              "text": "The barrier guarantees that the protected district cannot flood.",
               "is_correct": false,
-              "feedback": "A channel does not determine rainfall."
+              "feedback": "No single measure should be presented as a guarantee against every flood pathway or event."
             },
             {
-              "text": "Examining the channel removes the need to inspect the basin.",
+              "text": "Only the area outside the barrier needs flood planning.",
               "is_correct": false,
-              "feedback": "The basin itself also needs inspection and maintenance."
+              "feedback": "Areas behind a barrier may still face rainfall ponding or other flood risks."
+            },
+            {
+              "text": "Residual risk matters only after a barrier has failed.",
+              "is_correct": false,
+              "feedback": "Considering residual risk beforehand helps the city prepare and communicate realistically."
             }
           ]
         }
@@ -342,79 +347,80 @@
     },
     {
       "scenario_number": 15,
-      "title": "Keeping the Old Canal Clear",
-      "summary": "Understand why existing drainage channels can lose capacity when debris and sediment accumulate.",
+      "title": "How Does New Paving Change Runoff?",
+      "summary": "Development that replaces absorbent ground with roofs and pavement can change how rain moves across a site. More rapid runoff may put greater pressure on local drainage, although the scale of the effect depends on site conditions and the wider catchment. Players consider how growth and flood-control planning should be coordinated.",
       "learning_objectives": [
-        "Describe how blockages can affect drainage channels.",
-        "Compare maintenance with expansion as responses to drainage problems.",
-        "Plan for routine upkeep of existing infrastructure."
+        "Explain how replacing absorbent ground with paved surfaces can affect runoff.",
+        "Analyze the relationship between development patterns and drainage pressure.",
+        "Compare development proposals using flood-risk considerations."
       ],
       "facts": [
-        "Debris and sediment can obstruct channels and reduce their ability to convey water.",
-        "Maintenance can help preserve the intended function of existing infrastructure.",
-        "A blockage may contribute to local flooding, but other causes may also be involved.",
-        "Routine maintenance is an ongoing responsibility rather than a one-time construction task."
+        "Rain that falls on roofs and paved surfaces generally has fewer opportunities to soak into the ground at those locations.",
+        "When runoff reaches drainage pathways more quickly or in greater amounts, existing drainage may face greater pressure.",
+        "The effect of new development depends on factors such as site design, ground conditions, rainfall, and the surrounding drainage network.",
+        "Planning growth alongside drainage assessment can help identify pressure before it becomes a recurring local problem."
       ],
       "scenario": {
-        "context": "The Old Canal carries stormwater through the center of a mixed-use neighborhood. Residents have seen water back up near its bends, where litter and sediment often collect.",
-        "planning_challenge": "Decide whether the city's first response should focus on clearing and inspecting the existing canal or on proposing a larger channel.",
-        "player_task": "Develop a maintenance-first assessment plan and specify what evidence would justify considering a major capacity project.",
+        "context": "A town is reviewing two proposals for a former field near an older neighborhood. One proposal would cover much of the site with buildings and parking; another would develop less intensively while preserving more open ground. The older neighborhood has experienced ponding during heavy rain.",
+        "planning_challenge": "The town needs to consider how different development patterns could affect runoff and whether the nearby drainage network can manage the additional pressure.",
+        "player_task": "Compare the proposals from a stormwater perspective and identify what site and drainage information should inform the town's decision.",
         "constraints": [
-          "Work along the canal must maintain safe access for pedestrians.",
-          "The capital budget is limited, but routine maintenance crews are available."
+          "The town wants to accommodate growth but has limited space for new development.",
+          "The capacity and condition of nearby drainage infrastructure are not fully documented.",
+          "The affected neighborhood already experiences rain-related ponding."
         ],
-        "reflection_question": "What observations would help distinguish a maintenance problem from a need for a larger infrastructure upgrade?"
+        "reflection_question": "What trade-offs should the town discuss if a development proposal offers needed space for growth but could increase pressure on drainage?"
       },
       "questions": [
         {
-          "prompt": "Why might removing accumulated debris and sediment help the Old Canal?",
-          "explanation": "Obstructions can reduce a channel's ability to convey water, so clearing them can help restore its intended function.",
+          "prompt": "Why can extensive new paving increase pressure on a nearby drainage system?",
+          "explanation": "Roofs and pavement provide fewer opportunities for rain to soak into the ground at those locations, which can increase or speed runoff toward drainage pathways.",
           "options": [
             {
-              "text": "It guarantees the canal can carry any possible flood.",
+              "text": "Paving always sends all rainfall directly into one drain.",
               "is_correct": false,
-              "feedback": "Clearing obstructions does not make a channel capable of handling every possible flood."
+              "feedback": "Runoff pathways vary by site. Paving can affect runoff, but it does not mean all rain reaches one drain."
             },
             {
-              "text": "It can restore some of the channel's ability to convey water.",
+              "text": "Paved surfaces can reduce local infiltration opportunities and contribute to more rapid runoff.",
               "is_correct": true,
-              "feedback": "Correct. Removing obstructions can help the existing channel function as intended."
+              "feedback": "Correct. This can add pressure to drainage, depending on site design and wider conditions."
             },
             {
-              "text": "It prevents all future sediment from entering the canal.",
+              "text": "Paving makes rainfall harmless to the drainage network.",
               "is_correct": false,
-              "feedback": "Cleaning does not prevent future debris or sediment accumulation."
+              "feedback": "Paved areas can contribute runoff and may increase, rather than remove, pressure on drainage."
             },
             {
-              "text": "It changes the neighborhood's rainfall patterns.",
+              "text": "New development has no relationship to runoff because rainfall is unchanged.",
               "is_correct": false,
-              "feedback": "Channel maintenance does not change rainfall patterns."
+              "feedback": "Even if rainfall is unchanged, changing the ground surface can affect how water moves after it falls."
             }
           ]
         },
         {
-          "prompt": "What is a sensible first step before concluding that the canal must be enlarged?",
-          "explanation": "Inspecting and addressing blockages helps determine whether poor performance is partly due to maintenance before committing to a major expansion.",
+          "prompt": "What is the most defensible way to compare the two development proposals?",
+          "explanation": "A sound comparison considers how each proposal changes the site, how runoff may reach existing drainage, and what the town still needs to learn about system capacity.",
           "options": [
             {
-              "text": "Inspect the canal and address blockages, then assess its performance.",
+              "text": "Select the proposal with the largest paved area because it is easiest to describe.",
+              "is_correct": false,
+              "feedback": "Ease of description does not reveal the proposal's runoff implications or the drainage system's ability to manage them."
+            },
+            {
+              "text": "Assume either proposal will have the same effect because both are on the same field.",
+              "is_correct": false,
+              "feedback": "Different site layouts and amounts of open ground can affect runoff differently."
+            },
+            {
+              "text": "Compare site coverage and runoff pathways, and investigate nearby drainage conditions.",
               "is_correct": true,
-              "feedback": "Correct. Maintenance and observation can clarify whether an expansion is needed."
+              "feedback": "Correct. This approach connects land-use changes with the local drainage system instead of relying on assumptions."
             },
             {
-              "text": "Assume every backup is caused by a channel that is too small.",
+              "text": "Ignore ponding in the older neighborhood because it predates the proposals.",
               "is_correct": false,
-              "feedback": "Backups can have different causes, including obstructions."
-            },
-            {
-              "text": "Stop all maintenance until the channel is enlarged.",
-              "is_correct": false,
-              "feedback": "Deferring maintenance can leave avoidable blockages in place."
-            },
-            {
-              "text": "Build a barrier across the canal to hold water in the neighborhood.",
-              "is_correct": false,
-              "feedback": "Blocking the canal would obstruct drainage rather than address the problem."
+              "feedback": "Existing ponding is relevant context for understanding current vulnerability and possible additional pressure."
             }
           ]
         }
@@ -422,79 +428,80 @@
     },
     {
       "scenario_number": 16,
-      "title": "Coordinating Drains Across City Borders",
-      "summary": "Explore why drainage planning requires coordination when runoff crosses municipal boundaries.",
+      "title": "Which Flood Risks Need Attention First?",
+      "summary": "Flood planning involves deciding how to address risks across neighborhoods with different levels of exposure and ability to prepare. A consistent assessment can help a city identify where flooding may threaten residents, essential services, or housing most seriously. Players prioritize investigation and planning without assuming that one infrastructure choice fits every community.",
       "learning_objectives": [
-        "Recognize that watersheds and runoff do not follow administrative borders.",
-        "Explain why upstream and downstream communities should coordinate.",
-        "Identify shared information that can support drainage planning."
+        "Compare flood exposure across neighborhoods using relevant evidence.",
+        "Explain why vulnerability and access to services matter in prioritization.",
+        "Design a fair process for identifying flood-planning priorities."
       ],
       "facts": [
-        "A watershed is an area from which water drains toward a common outlet.",
-        "Runoff generated in one jurisdiction can affect another jurisdiction downstream.",
-        "Coordinated planning can help align infrastructure, maintenance, and emergency communication.",
-        "Local projects should be considered in the context of the wider drainage system."
+        "Flood exposure alone does not describe the full consequences; who and what are in harm's way also matter.",
+        "Residents may differ in their ability to receive warnings, relocate temporarily, or recover after flooding.",
+        "A transparent process can make it clearer why some sites receive attention before others.",
+        "Infrastructure options, such as a flood barrier, retention pond, or drainage channel, should be assessed in relation to the local risk rather than applied uniformly."
       ],
       "scenario": {
-        "context": "Eudapolis is planning drainage works near its western border. A neighboring town lies downstream and reports flooding after storms that pass through both jurisdictions.",
-        "planning_challenge": "Plan improvements that address local drainage without simply shifting unmanaged water to the neighboring town.",
-        "player_task": "Propose a cross-border planning process, identify information to share, and select measures for joint evaluation.",
+        "context": "After repeated rain-related flooding, a city is reviewing two districts. One has more frequent street ponding near homes, while the other has a low-lying route used to reach clinics and other services. Residents in both districts have asked for action.",
+        "planning_challenge": "The city must prioritize assessment and planning while acknowledging that different kinds of harm and exposure are involved.",
+        "player_task": "Propose a transparent way to compare the districts, identify whose experience and access needs should be included, and recommend what further information should guide infrastructure planning.",
         "constraints": [
-          "Each jurisdiction controls its own land and infrastructure.",
-          "The two planning teams have different budget cycles."
+          "The city has limited funding for immediate studies and improvements.",
+          "Flood records are incomplete and may not represent every resident's experience.",
+          "The districts face different kinds of exposure and community needs."
         ],
-        "reflection_question": "Which decisions should be coordinated across the border, and which can each city make independently?"
+        "reflection_question": "How can the city prioritize urgent flood risks without overlooking residents whose needs are less visible in existing records?"
       },
       "questions": [
         {
-          "prompt": "Why is coordination with the downstream town relevant to Eudapolis's drainage plan?",
-          "explanation": "Water can flow across administrative borders, so work in Eudapolis may affect downstream flows and neighboring flood exposure.",
+          "prompt": "Which approach best supports a fair comparison of the two districts?",
+          "explanation": "A fair assessment considers the type and frequency of exposure, who or what is affected, and residents' ability to access important services and prepare for flooding.",
           "options": [
             {
-              "text": "Administrative borders redirect water back to its source.",
+              "text": "Prioritize only the district with the greatest number of recorded flood reports.",
               "is_correct": false,
-              "feedback": "Political boundaries do not control the direction of water flow."
+              "feedback": "Reports are useful, but incomplete records may miss exposure or impacts that are less often documented."
             },
             {
-              "text": "Runoff can cross the border and affect downstream places.",
+              "text": "Use the same infrastructure proposal in both districts to avoid comparison.",
+              "is_correct": false,
+              "feedback": "Different risks and local conditions may call for different assessments or approaches."
+            },
+            {
+              "text": "Compare exposure, potential consequences, service access, and gaps in the evidence.",
               "is_correct": true,
-              "feedback": "Correct. Drainage systems follow terrain and flow paths, not jurisdiction lines."
+              "feedback": "Correct. This approach recognizes that flood risk and community consequences are not captured by a single measure."
             },
             {
-              "text": "The neighboring town controls rainfall in Eudapolis.",
+              "text": "Choose the district with the more visible problem without asking residents.",
               "is_correct": false,
-              "feedback": "A neighboring government does not control rainfall."
-            },
-            {
-              "text": "Coordination means both towns must use identical infrastructure.",
-              "is_correct": false,
-              "feedback": "Coordination does not require identical designs; it helps align decisions and manage shared effects."
+              "feedback": "Visible conditions do not reveal every impact, and excluding residents can leave important needs unrecognized."
             }
           ]
         },
         {
-          "prompt": "Which information would be especially useful to share with the downstream town?",
-          "explanation": "Shared flow-path, drainage, and project information can help both jurisdictions understand how water moves and how proposed works may interact.",
+          "prompt": "Why should the city include residents' experiences when flood records are incomplete?",
+          "explanation": "Local experience can reveal impacts or recurring problems missing from formal records. It can complement, but should not replace, other evidence and assessment.",
           "options": [
             {
-              "text": "Only the names of streets in Eudapolis.",
-              "is_correct": false,
-              "feedback": "Street names alone do not explain cross-border water movement."
-            },
-            {
-              "text": "Plans for upstream drainage changes and relevant flow-path information.",
+              "text": "Residents can provide evidence about impacts that may not appear in existing records.",
               "is_correct": true,
-              "feedback": "Correct. These details help the towns assess downstream effects and coordinate planning."
+              "feedback": "Correct. Community input can help identify overlooked experiences and improve the evidence base."
             },
             {
-              "text": "A promise that flooding cannot occur after construction.",
+              "text": "Residents' reports make technical assessment unnecessary.",
               "is_correct": false,
-              "feedback": "No plan should promise that flooding is impossible."
+              "feedback": "Community knowledge is valuable, but it should be considered alongside drainage, exposure, and other relevant information."
             },
             {
-              "text": "The location of every private business, without drainage context.",
+              "text": "Only residents who have experienced flooding should influence any city decision.",
               "is_correct": false,
-              "feedback": "Business locations alone do not provide the drainage information needed for coordination."
+              "feedback": "Direct experience matters, but planning also needs to consider broader community needs and technical evidence."
+            },
+            {
+              "text": "Public input is useful only after all infrastructure decisions are final.",
+              "is_correct": false,
+              "feedback": "Input gathered earlier can help identify needs and shape the assessment before decisions are settled."
             }
           ]
         }
@@ -502,79 +509,80 @@
     },
     {
       "scenario_number": 17,
-      "title": "Keeping the Clinic Accessible in Heavy Rain",
-      "summary": "Plan drainage around a critical service while considering safe access, system reliability, and residual flood risk.",
+      "title": "What If High Tides Slow Drainage?",
+      "summary": "In a coastal city, the conditions at the outlet of a drainage system can affect how water moves away from inland areas. High tides may coincide with heavy rainfall, making it important to consider interactions between coastal water levels and drainage planning. Players evaluate whether a plan that focuses only on inland infrastructure overlooks the outlet conditions.",
       "learning_objectives": [
-        "Identify why access routes matter when planning flood protection for critical services.",
-        "Coordinate site drainage with surrounding streets and infrastructure.",
-        "Recognize the value of contingency planning alongside physical defenses."
+        "Explain why downstream outlet conditions matter to drainage planning.",
+        "Analyze how coinciding coastal and rainfall conditions can complicate flood management.",
+        "Identify information needed to coordinate flood protection and drainage."
       ],
       "facts": [
-        "Protecting a critical facility includes considering how people and emergency services reach it.",
-        "Water may affect roads even when a building itself is protected.",
-        "Facility drainage should be coordinated with the surrounding drainage network.",
-        "Contingency planning remains important because infrastructure cannot remove all flood risk."
+        "Drainage depends not only on the route water takes but also on the conditions where it is discharged.",
+        "When high coastal water levels coincide with heavy rain, water may be more difficult to move out of some drainage systems; the effect depends on local design and conditions.",
+        "A drainage channel should be assessed as part of a connected system that includes its outlet and receiving waters.",
+        "A flood barrier and drainage improvements address different considerations and may need to be evaluated together in coastal settings."
       ],
       "scenario": {
-        "context": "The Central Clinic occupies a low point between two busy roads. Its building has remained open during past storms, but one approach road has sometimes become difficult to use.",
-        "planning_challenge": "Improve the clinic's flood preparedness without treating building protection as a substitute for safe routes and operational planning.",
-        "player_task": "Prioritize site and street drainage assessments, identify an alternate access route, and outline a procedure for communicating during severe weather.",
+        "context": "A coastal district has a drainage channel that carries rainwater toward an estuary. Residents report that street ponding can last longer when heavy rain occurs near high tide. The city is also discussing a flood barrier along part of the shoreline.",
+        "planning_challenge": "The city needs to assess how coastal water levels, rainfall, the channel, and the proposed barrier interact before choosing a response.",
+        "player_task": "Identify what information about tides, rainfall timing, channel conditions, and the outlet should be reviewed, then recommend how the city should compare drainage and barrier options.",
         "constraints": [
-          "The clinic must remain reachable by emergency vehicles where conditions allow.",
-          "The city cannot close both approach roads at the same time for construction."
+          "Heavy rain and high tide sometimes occur close together.",
+          "The drainage channel serves several districts before reaching the estuary.",
+          "The shoreline and nearby land are used for multiple community purposes."
         ],
-        "reflection_question": "How should the city decide which combination of route improvements and operational preparations is most robust?"
+        "reflection_question": "What could go wrong if the city improves the inland drainage channel without considering conditions at its outlet?"
       },
       "questions": [
         {
-          "prompt": "Why should planners assess the roads around the clinic as well as the clinic building?",
-          "explanation": "A facility may remain dry but still be difficult to reach if nearby routes are flooded.",
+          "prompt": "Why are conditions at the estuary outlet relevant to the district's drainage plan?",
+          "explanation": "A drainage system's ability to convey water depends partly on its receiving point. High water at the outlet may complicate drainage during some conditions.",
           "options": [
             {
-              "text": "A dry building is automatically accessible from every direction.",
+              "text": "Because the outlet determines how much rain falls inland.",
               "is_correct": false,
-              "feedback": "Building protection does not guarantee that surrounding roads remain passable."
+              "feedback": "The outlet does not determine rainfall; it is relevant because of how water can leave the drainage system."
             },
             {
-              "text": "Flooded approach roads can disrupt access even if the building is protected.",
+              "text": "Because high coastal water can affect the movement of water out of the channel.",
               "is_correct": true,
-              "feedback": "Correct. Access routes are part of critical-service resilience."
+              "feedback": "Correct. Downstream conditions can influence how well a drainage pathway conveys water."
             },
             {
-              "text": "Roads determine whether a clinic needs water indoors.",
+              "text": "Because the channel has no relationship to the estuary it reaches.",
               "is_correct": false,
-              "feedback": "Road drainage and a clinic's indoor water needs are separate concerns."
+              "feedback": "The channel and its receiving water are connected parts of a drainage system."
             },
             {
-              "text": "Only the building's roof affects access during storms.",
+              "text": "Because a flood barrier guarantees that the channel outlet will remain clear.",
               "is_correct": false,
-              "feedback": "The condition of streets and approaches also affects access."
+              "feedback": "A barrier does not automatically resolve outlet conditions or all drainage constraints."
             }
           ]
         },
         {
-          "prompt": "Why include an alternate access plan even after drainage improvements?",
-          "explanation": "Drainage improvements can reduce risk but cannot guarantee that all routes remain passable in every storm, so a contingency plan is prudent.",
+          "prompt": "What information would most help the city evaluate reports of longer-lasting ponding near high tide?",
+          "explanation": "Comparing rainfall timing, tide conditions, and channel and outlet conditions can help determine whether the reported pattern is connected to downstream water levels.",
           "options": [
             {
-              "text": "Because drainage improvements can reduce risk but cannot guarantee every route stays open.",
+              "text": "Records of rainfall timing, tide levels, and drainage conditions near the channel outlet.",
               "is_correct": true,
-              "feedback": "Correct. Contingency planning addresses the residual risk that infrastructure cannot eliminate."
+              "feedback": "Correct. Looking at these conditions together can help the city investigate the reported interaction."
             },
             {
-              "text": "Because an alternate route makes inspections unnecessary.",
+              "text": "A map of businesses that do not use the drainage channel.",
               "is_correct": false,
-              "feedback": "Alternate access does not replace infrastructure inspection and maintenance."
+              "feedback": "This would not establish how rainfall and outlet conditions relate to ponding."
             },
             {
-              "text": "Because clinics should never use the main road.",
+              "text": "A count of shoreline buildings, without any water-level or drainage information.",
               "is_correct": false,
-              "feedback": "An alternate plan supplements normal access; it does not mean the main road must never be used."
+              "feedback": "Building exposure may matter, but it does not explain the reported timing of ponding."
             },
             {
-              "text": "Because a route plan prevents rainfall from reaching the district.",
+              "text": "A decision that high tide is unrelated to drainage before reviewing records.",
               "is_correct": false,
-              "feedback": "An access plan does not alter rainfall."
+              "feedback": "That conclusion should be tested with local evidence rather than assumed in advance."
             }
           ]
         }
@@ -582,79 +590,80 @@
     },
     {
       "scenario_number": 18,
-      "title": "Planning Drainage for a Reused Industrial Site",
-      "summary": "Consider how soil conditions and past land uses can shape the suitability of infiltration-based stormwater measures.",
+      "title": "How Can Flood Plans Adapt as Conditions Change?",
+      "summary": "Flood plans are made under uncertainty: rainfall patterns, development, and infrastructure conditions can change over time. A city can use monitoring and periodic review to check whether its assumptions remain useful and to adjust priorities as evidence develops. Players consider how to plan for the long term without relying on a single fixed forecast.",
       "learning_objectives": [
-        "Explain why site conditions matter when choosing infiltration measures.",
-        "Distinguish infiltration from the conveyance role of drains.",
-        "Use investigation to guide stormwater design on previously developed land."
+        "Explain why flood plans should be reviewed as conditions change.",
+        "Identify indicators that can help a city reassess flood assumptions.",
+        "Evaluate how phased decisions can preserve flexibility under uncertainty."
       ],
       "facts": [
-        "Infiltration measures rely on water entering the soil and may not suit every site.",
-        "Soil properties and groundwater conditions can affect infiltration design.",
-        "Past industrial use may require investigation before disturbing soil or allowing infiltration.",
-        "Drainage conveyance and on-site infiltration can be combined when site conditions support it."
+        "Long-term planning involves uncertainty about future rainfall, land use, and the condition of infrastructure.",
+        "Monitoring flood reports, drainage conditions, and development patterns can help a city identify when assumptions need review.",
+        "Phased planning can allow decisions to be revisited as evidence and community needs change.",
+        "Flexibility does not eliminate the need for maintenance or present-day action; it helps connect current decisions with future learning."
       ],
       "scenario": {
-        "context": "The city is converting a former industrial parcel into a mixed-use district. A proposal includes rain gardens, but records about past soil handling are incomplete.",
-        "planning_challenge": "Plan stormwater management without assuming that infiltration is safe or effective before the site has been assessed.",
-        "player_task": "Identify the site investigations needed, then outline an adaptable drainage approach that can use infiltration where appropriate and convey water where necessary.",
+        "context": "A city is planning flood protection for a district expected to grow over the coming decades. Rainfall records are uneven, new development is proposed, and the condition of several drainage channels is not well documented.",
+        "planning_challenge": "The city needs to act on current risks while recognizing that future conditions and its evidence base may change.",
+        "player_task": "Recommend what the city should monitor, how often it should review its flood plan, and how to keep future choices open while addressing known problems now.",
         "constraints": [
-          "The redevelopment schedule is staged, so early decisions must allow later adjustments.",
-          "The site's history is incomplete and should not be treated as proof of contamination or of clean soil."
+          "Long-term rainfall and growth patterns are uncertain.",
+          "The city has incomplete information about some drainage assets.",
+          "Public investment and maintenance staff are limited."
         ],
-        "reflection_question": "How can the city avoid both unnecessary delay and premature commitment while uncertainty about site conditions remains?"
+        "reflection_question": "Which new evidence would prompt you to revisit the city's flood priorities, and how would you communicate that change?"
       },
       "questions": [
         {
-          "prompt": "Why should the city investigate soil conditions before relying on rain gardens at the former industrial site?",
-          "explanation": "Infiltration depends on site conditions, and a site's past use may make investigation important before soil is disturbed or water is encouraged to enter it.",
+          "prompt": "Why should a city review a flood plan over time?",
+          "explanation": "Conditions and evidence can change, so review helps the city check whether its assumptions and priorities still fit current risks.",
           "options": [
             {
-              "text": "Every former industrial site is automatically unsuitable for planting.",
+              "text": "Because review guarantees that future rainfall will be predictable.",
               "is_correct": false,
-              "feedback": "Past use calls for investigation; it does not by itself prove that planting is unsuitable."
+              "feedback": "Review cannot remove uncertainty, but it can help the city respond to new information."
             },
             {
-              "text": "Soil and site history can affect whether infiltration is appropriate.",
+              "text": "Because flood plans should never influence long-term decisions.",
+              "is_correct": false,
+              "feedback": "Long-term planning is important; periodic review helps keep it relevant as conditions change."
+            },
+            {
+              "text": "Because monitoring can reveal changes that make earlier assumptions or priorities need updating.",
               "is_correct": true,
-              "feedback": "Correct. Investigation helps determine whether infiltration measures can be safely and effectively used."
+              "feedback": "Correct. Regular review connects plans to evolving evidence and city conditions."
             },
             {
-              "text": "Rain gardens work only when a site has no drainage system.",
+              "text": "Because changing a plan is always preferable to maintaining existing infrastructure.",
               "is_correct": false,
-              "feedback": "Rain gardens can be part of a broader drainage approach."
-            },
-            {
-              "text": "Soil conditions determine how often rain falls.",
-              "is_correct": false,
-              "feedback": "Soil conditions do not determine rainfall frequency."
+              "feedback": "Review is not a substitute for maintenance; it helps determine what remains appropriate and what may need to change."
             }
           ]
         },
         {
-          "prompt": "If investigation shows that infiltration is unsuitable in part of the parcel, what is a reasonable planning response?",
-          "explanation": "A flexible plan can use infiltration where appropriate and rely on designed conveyance or other measures where it is not.",
+          "prompt": "Which monitoring approach best supports adaptive flood planning?",
+          "explanation": "Useful monitoring tracks relevant changes in flood experience, infrastructure condition, and land use so the city can reassess its priorities.",
           "options": [
             {
-              "text": "Require infiltration everywhere because the original proposal included it.",
-              "is_correct": false,
-              "feedback": "The design should respond to site evidence rather than retain an unsuitable measure everywhere."
-            },
-            {
-              "text": "Abandon all stormwater planning for the parcel.",
-              "is_correct": false,
-              "feedback": "Unsuitable infiltration in one area does not remove the need to manage stormwater."
-            },
-            {
-              "text": "Use infiltration only where appropriate and provide suitable drainage for other areas.",
+              "text": "Track flood reports, drainage conditions, and development patterns, then review them together.",
               "is_correct": true,
-              "feedback": "Correct. An adaptable design can combine measures according to local conditions."
+              "feedback": "Correct. These indicators connect observed problems and changing city conditions to planning decisions."
             },
             {
-              "text": "Assume that a conventional drain will remove all flood risk.",
+              "text": "Record only the date each new building opens.",
               "is_correct": false,
-              "feedback": "Drains manage water but do not eliminate all flood hazards."
+              "feedback": "Development dates alone do not reveal flood experience or the condition of drainage infrastructure."
+            },
+            {
+              "text": "Stop collecting information once a plan has been approved.",
+              "is_correct": false,
+              "feedback": "Without continued information, the city may miss changes that affect the plan's relevance."
+            },
+            {
+              "text": "Change priorities whenever a single unverified report appears.",
+              "is_correct": false,
+              "feedback": "Reports can be important signals, but they should be assessed alongside other evidence before major changes."
             }
           ]
         }
@@ -662,79 +671,80 @@
     },
     {
       "scenario_number": 19,
-      "title": "The Drainage Upgrade That Needs a Maintenance Plan",
-      "summary": "Balance capital improvements with the recurring work needed to keep drainage assets operating as intended.",
+      "title": "How Can Upstream and Downstream Areas Cooperate?",
+      "summary": "Water moves across administrative boundaries, so one community's flood-control decisions can affect another. Cities sharing a river or drainage basin may need to coordinate information and priorities, especially when considering barriers, retention ponds, or drainage channels. Players explore how cooperation can help avoid solving a local problem by shifting pressure elsewhere.",
       "learning_objectives": [
-        "Explain why drainage infrastructure creates long-term maintenance responsibilities.",
-        "Distinguish construction planning from asset management.",
-        "Compare proposed improvements with the resources needed to sustain them."
+        "Explain why flood planning may require coordination across boundaries.",
+        "Identify information neighboring jurisdictions should share.",
+        "Evaluate how local flood-control choices may affect downstream communities."
       ],
       "facts": [
-        "Drainage assets may need inspection, debris removal, repair, and other maintenance.",
-        "A project that lacks a maintenance plan can become less effective over time.",
-        "Capital investment and ongoing operating capacity are distinct planning considerations.",
-        "Prioritization can help cities direct limited resources to the most important needs."
+        "Water follows drainage pathways, not administrative boundaries, so upstream and downstream conditions are connected.",
+        "Changes that alter where or when water moves may affect neighboring areas, depending on the location and design of infrastructure.",
+        "Sharing flood observations, drainage information, and project plans can help neighboring jurisdictions understand cumulative risks.",
+        "Cooperation does not guarantee agreement, but it can reveal conflicts and opportunities before plans are finalized."
       ],
       "scenario": {
-        "context": "The city is considering a major drainage upgrade for the South Works district. The design team can identify construction needs, but the public works department is already responsible for a large network of existing drains.",
-        "planning_challenge": "Decide how to proceed without committing to infrastructure that the city cannot adequately inspect and maintain.",
-        "player_task": "Compare the proposed upgrade with a staged alternative, identify recurring maintenance responsibilities, and explain what capacity must be secured before construction.",
+        "context": "An upstream town is considering a stormwater retention pond and changes to a drainage channel. A downstream city has a low-lying neighborhood near the same river and is considering a flood barrier. Both jurisdictions have experienced flooding, but they currently plan separately.",
+        "planning_challenge": "The two governments need to understand whether their proposals are compatible and how their decisions relate to the shared river system.",
+        "player_task": "Propose what information the jurisdictions should exchange, how they can assess the combined effects of their plans, and how to resolve disagreements about priorities.",
         "constraints": [
-          "The construction budget is separate from the annual maintenance budget.",
-          "The existing drainage network must continue to receive routine service."
+          "Each jurisdiction has separate budgets and planning timelines.",
+          "The river and drainage pathways connect both communities.",
+          "Flood records and technical information are held by different agencies."
         ],
-        "reflection_question": "When might a smaller phased project be more responsible than building the full proposed system immediately?"
+        "reflection_question": "How should the towns respond if a locally appealing plan could increase uncertainty or concern for the downstream community?"
       },
       "questions": [
         {
-          "prompt": "Why should the city consider maintenance capacity before approving the full upgrade?",
-          "explanation": "A drainage system needs ongoing upkeep; without adequate capacity to inspect and maintain it, its intended function may not be sustained.",
+          "prompt": "Why should the upstream town and downstream city coordinate their flood plans?",
+          "explanation": "Shared drainage and river systems connect the jurisdictions. Coordination helps both understand how local decisions relate to conditions elsewhere.",
           "options": [
             {
-              "text": "Construction funding automatically covers all future maintenance.",
+              "text": "Because administrative boundaries stop water only when governments cooperate.",
               "is_correct": false,
-              "feedback": "Construction and ongoing maintenance are distinct resource needs in this scenario."
+              "feedback": "Water movement is not controlled by administrative boundaries; cooperation helps governments plan for connected conditions."
             },
             {
-              "text": "Maintenance can be ignored if the system is large enough.",
-              "is_correct": false,
-              "feedback": "Size does not remove the need for inspection and upkeep."
-            },
-            {
-              "text": "The city needs a realistic plan to keep the system functioning over time.",
+              "text": "Because local decisions may affect water movement or flood concerns beyond the jurisdiction where they are made.",
               "is_correct": true,
-              "feedback": "Correct. Long-term maintenance capacity should inform the investment decision."
+              "feedback": "Correct. Shared waterways mean that one area's planning can be relevant to another area's risks."
             },
             {
-              "text": "A maintenance plan is needed only after a system has failed.",
+              "text": "Because cooperation guarantees that both jurisdictions will choose identical infrastructure.",
               "is_correct": false,
-              "feedback": "Planning maintenance in advance helps support continuing operation."
+              "feedback": "Coordination can improve understanding but does not require identical plans or guarantee agreement."
+            },
+            {
+              "text": "Because a downstream barrier removes the need for upstream planning.",
+              "is_correct": false,
+              "feedback": "A barrier in one area does not make upstream decisions or shared drainage conditions irrelevant."
             }
           ]
         },
         {
-          "prompt": "What is one reason to consider a phased drainage project?",
-          "explanation": "Phasing can help match investment and ongoing service demands to the city's available resources while it addresses priorities over time.",
+          "prompt": "What should the jurisdictions share first to understand how their plans relate?",
+          "explanation": "Exchanging information about flood observations, drainage pathways, and proposed projects helps reveal how local plans connect within the shared system.",
           "options": [
             {
-              "text": "Phasing guarantees that later maintenance will never be needed.",
+              "text": "Only public statements describing which town has the greater need.",
               "is_correct": false,
-              "feedback": "Phased construction does not eliminate maintenance requirements."
+              "feedback": "Claims about need do not provide the system information required to assess connected plans."
             },
             {
-              "text": "It can align improvements with available capital and maintenance capacity.",
+              "text": "Lists of unrelated construction projects elsewhere in each jurisdiction.",
+              "is_correct": false,
+              "feedback": "Unrelated projects do not explain shared flood pathways or the proposals under consideration."
+            },
+            {
+              "text": "Their flood observations, drainage information, and proposed infrastructure plans.",
               "is_correct": true,
-              "feedback": "Correct. Staging can help the city balance construction with the ability to sustain assets."
+              "feedback": "Correct. This information gives both jurisdictions a basis for examining shared conditions and potential conflicts."
             },
             {
-              "text": "It proves that the remaining districts have no flood risk.",
+              "text": "A final decision from one jurisdiction, without providing supporting information.",
               "is_correct": false,
-              "feedback": "A phased approach does not establish that other places have no risk."
-            },
-            {
-              "text": "It allows the city to stop servicing existing drains.",
-              "is_correct": false,
-              "feedback": "The existing network still requires routine service."
+              "feedback": "Sharing a decision alone does not let neighbors assess the relevant evidence or implications."
             }
           ]
         }
@@ -742,84 +752,84 @@
     },
     {
       "scenario_number": 20,
-      "title": "Designing for a Changing Rainfall Pattern",
-      "summary": "Use flexible, long-term planning to manage uncertainty about future rainfall and evolving flood exposure.",
+      "title": "What Happens If the Main Drainage Route Fails?",
+      "summary": "Flood planning should consider how a city will respond when an important drainage route is obstructed or damaged. Identifying dependencies and preparing for interruptions can reveal where a community may be especially exposed. Players assess operational continuity and the limits of relying on a single channel or other key element.",
       "learning_objectives": [
-        "Explain why drainage plans should account for uncertainty over time.",
-        "Identify the value of monitoring and revisiting infrastructure decisions.",
-        "Balance near-term needs with the ability to adapt in the future."
+        "Identify risks created by dependence on a key drainage route.",
+        "Compare preparedness measures for drainage interruptions.",
+        "Evaluate how maintenance and contingency planning support flood resilience."
       ],
       "facts": [
-        "Cities plan infrastructure to serve communities over many years.",
-        "Future rainfall patterns and development conditions can be uncertain.",
-        "Monitoring flood events and system performance can inform later decisions.",
-        "Adaptable designs and staged investments can preserve options as evidence changes."
+        "A blockage or damage to a key drainage route can affect areas that depend on it, particularly when there are few alternatives.",
+        "Mapping infrastructure connections can help identify which neighborhoods, routes, or services rely on particular drainage pathways.",
+        "Inspection, maintenance, and response procedures address different parts of operational reliability and should be considered together.",
+        "Contingency planning can prepare a city for interruptions, but it does not replace investment in appropriate infrastructure or ongoing upkeep."
       ],
       "scenario": {
-        "context": "The East Ridge district is expected to grow over the coming decades. Planners are deciding whether to build one fixed drainage scheme now or create a staged plan that can be adjusted as rainfall and development patterns become clearer.",
-        "planning_challenge": "Address current drainage concerns while avoiding false certainty about future conditions and avoiding a design that is difficult to adapt.",
-        "player_task": "Propose an initial investment, identify what the city should monitor, and define how future evidence could trigger a review of the plan.",
+        "context": "A district relies heavily on one drainage channel that passes beside an older industrial area before reaching a river. During a recent storm, a temporary obstruction slowed water movement, and residents are concerned about what could happen if access to the channel is disrupted again.",
+        "planning_challenge": "The city needs to reduce vulnerability to interruptions without assuming that it can eliminate every blockage or damage event.",
+        "player_task": "Map which areas and services depend on the channel, identify inspection and response needs, and recommend contingency priorities for a future interruption.",
         "constraints": [
-          "The current budget cannot fund every possible future improvement.",
-          "New development decisions may change how much runoff reaches the drainage network."
+          "The channel is difficult to access at several points.",
+          "The city has limited maintenance staff and no complete map of dependent areas.",
+          "New infrastructure would require substantial investment and regular upkeep."
         ],
-        "reflection_question": "What indicators would justify revisiting the drainage plan, and how could the city preserve flexibility without postponing action indefinitely?"
+        "reflection_question": "How should the city balance improving the channel's reliability with preparing for the possibility that it may still be interrupted?"
       },
       "questions": [
         {
-          "prompt": "Why is it useful to monitor drainage performance after the initial East Ridge improvements?",
-          "explanation": "Monitoring provides evidence about how the system performs as conditions change and can inform future adjustments.",
+          "prompt": "Why should the city map which areas depend on the drainage channel?",
+          "explanation": "Knowing which places rely on a key route helps the city understand the consequences of an interruption and prioritize inspection and response planning.",
           "options": [
             {
-              "text": "Monitoring ensures that future rainfall will match past conditions.",
-              "is_correct": false,
-              "feedback": "Monitoring does not control or guarantee future rainfall."
-            },
-            {
-              "text": "It can show how the system performs and help guide later decisions.",
+              "text": "To identify where a channel interruption could have wider consequences.",
               "is_correct": true,
-              "feedback": "Correct. Observed performance helps planners decide whether adjustments are needed."
+              "feedback": "Correct. Mapping dependencies helps reveal which areas may need particular attention if the route is blocked or damaged."
             },
             {
-              "text": "It makes future development irrelevant to runoff.",
+              "text": "To prove that the channel can never be interrupted.",
               "is_correct": false,
-              "feedback": "Development can affect runoff and remains relevant to drainage planning."
+              "feedback": "A dependency map cannot prevent interruptions; it helps the city prepare for their possible consequences."
             },
             {
-              "text": "It replaces the need for maintenance.",
+              "text": "To make maintenance unnecessary for parts of the channel.",
               "is_correct": false,
-              "feedback": "Monitoring helps inform decisions but does not replace maintenance."
+              "feedback": "Mapping supports planning but does not replace the need to inspect and maintain infrastructure."
+            },
+            {
+              "text": "To guarantee that every neighborhood uses the same drainage route.",
+              "is_correct": false,
+              "feedback": "The purpose is to understand existing dependencies, not to direct every neighborhood to one route."
             }
           ]
         },
         {
-          "prompt": "Which approach best responds to uncertain future conditions while still addressing current problems?",
-          "explanation": "A staged plan can address present needs while preserving the ability to adapt as monitoring and development provide new information.",
+          "prompt": "Which plan best addresses both the possibility of an interruption and the need for reliable drainage?",
+          "explanation": "A resilient approach combines understanding dependencies and maintaining the channel with preparing a response if the route is obstructed or damaged.",
           "options": [
             {
-              "text": "Delay all action until the city can predict future rainfall precisely.",
+              "text": "Rely entirely on a new flood barrier and stop inspecting the channel.",
               "is_correct": false,
-              "feedback": "Precise prediction may not be possible, and delay leaves current concerns unaddressed."
+              "feedback": "A barrier may address a different flood concern, but it does not remove the need to understand and maintain the drainage route."
             },
             {
-              "text": "Build the largest possible system without reviewing its performance.",
+              "text": "Assume the recent obstruction was unusual and take no further action.",
               "is_correct": false,
-              "feedback": "This ignores resource limits and the value of evaluating changing conditions."
+              "feedback": "Ignoring a known interruption leaves the city without information or preparation for a repeat event."
             },
             {
-              "text": "Make an initial improvement, monitor results, and revisit the plan when evidence warrants.",
+              "text": "Focus only on building new infrastructure, without mapping current dependencies.",
+              "is_correct": false,
+              "feedback": "New construction does not by itself reveal which areas rely on the existing channel or what happens during an interruption."
+            },
+            {
+              "text": "Map dependent areas, inspect and maintain the route, and prepare a response for interruptions.",
               "is_correct": true,
-              "feedback": "Correct. This combines action with a way to adapt as conditions and evidence change."
-            },
-            {
-              "text": "Assume development will not change runoff.",
-              "is_correct": false,
-              "feedback": "Development can change runoff, so it should be considered in long-term planning."
+              "feedback": "Correct. This combines operational reliability with contingency planning rather than relying on a single measure."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "flood_protection"
+  ]
 }

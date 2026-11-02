@@ -311,6 +311,7 @@
         Object.entries(values).forEach(([id, value]) => $(`#${$.escapeSelector(id)}`).text(value));
         const state = data.game_state;
         $('#playerDetailGameState').val(state ? JSON.stringify(state, null, 2) : 'No game state available.');
+        $('#playerGameStateCopy').prop('disabled', !state);
         renderPerformanceReport(state);
     }
 
@@ -635,11 +636,75 @@
         $field.val(typeof value === 'object' && value !== null ? JSON.stringify(value, null, 2) : value ?? '');
     }
 
+    function setJsonFieldStatus(textarea, valid, message) {
+        const $textarea = $(textarea);
+        const $editor = $textarea.closest('[data-json-editor]');
+        const $status = $editor.find('[data-json-status]');
+        if (!$editor.length || !$status.length) {
+            throw new Error('JSON editor status is missing from the form.');
+        }
+        if (valid) $textarea.removeAttr('aria-invalid');
+        else $textarea.attr('aria-invalid', 'true');
+        $status.attr('data-valid', String(valid)).text(message);
+    }
+
+    function parseJsonField(textarea, showDetails = false) {
+        const source = textarea.value.trim();
+        if (!source) {
+            setJsonFieldStatus(textarea, false, 'JSON is required.');
+            return undefined;
+        }
+        try {
+            const value = JSON.parse(source);
+            setJsonFieldStatus(textarea, true, 'Valid JSON');
+            return value;
+        } catch (error) {
+            const detail = error instanceof Error ? error.message : 'Invalid JSON syntax.';
+            setJsonFieldStatus(
+                textarea,
+                false,
+                showDetails ? `Invalid JSON: ${detail}` : 'Invalid JSON',
+            );
+            return undefined;
+        }
+    }
+
+    function refreshJsonFields($form) {
+        $form.find('textarea[data-json-input]').each((_, textarea) => {
+            parseJsonField(textarea);
+        });
+    }
+
+    function formatJsonField(textarea) {
+        const value = parseJsonField(textarea, true);
+        if (value === undefined) {
+            textarea.focus();
+            return;
+        }
+        textarea.value = JSON.stringify(value, null, 2);
+        setJsonFieldStatus(textarea, true, 'Formatted JSON');
+        textarea.focus();
+    }
+
+    async function copyJsonField(textarea) {
+        try {
+            if (!navigator.clipboard?.writeText) {
+                throw new Error('Clipboard access is unavailable in this browser.');
+            }
+            await navigator.clipboard.writeText(textarea.value);
+            showToast(`${textarea.dataset.jsonLabel || 'JSON'} copied.`);
+        } catch (error) {
+            const detail = error instanceof Error ? error.message : 'Clipboard copy failed.';
+            showToast(`Unable to copy JSON: ${detail}`);
+        }
+    }
+
     function editRecord(type, id) {
         const item = (type === 'lesson' ? lessonsById : buildingsById).get(String(id));
         if (!item) return;
         const $form = $(`#${type}AdminForm`);
         Object.entries(item).forEach(([key, value]) => setFormValue($form, key, value));
+        refreshJsonFields($form);
         $(`#${type}ModalTitle`).text(`Edit ${type}`);
         openModal(`${type}Modal`);
     }
@@ -648,6 +713,7 @@
         const $form = $(`#${type}AdminForm`);
         $form[0].reset();
         setFormValue($form, 'id', '');
+        refreshJsonFields($form);
         pendingCopy = null;
         $(`#${type}ModalTitle`).text(type === 'lesson' ? 'Create lesson' : 'Add building');
         $(`#${type}SubmitLabel`).text(type === 'lesson' ? 'Save lesson' : 'Save building');
@@ -670,8 +736,14 @@
             ? ['impact_scores', 'content_json', 'answer_key_json', 'metadata_json']
             : ['impact_scores', 'metadata_json'];
         jsonFields.forEach(key => {
-            if (!payload[key]?.trim()) throw new Error(`${key} is required.`);
-            payload[key] = JSON.parse(payload[key]);
+            const field = $(form).find(`[name="${$.escapeSelector(key)}"]`).get(0);
+            if (!field) throw new Error(`The ${key} JSON editor is missing.`);
+            const value = parseJsonField(field, true);
+            if (value === undefined) {
+                field.focus();
+                throw new Error(`Fix the ${field.dataset.jsonLabel || key} JSON before saving.`);
+            }
+            payload[key] = value;
         });
         if (type === 'lesson') payload.unlock_category_id ||= null;
         payload.csrfToken = await refreshCsrf();
@@ -715,6 +787,7 @@
         }
         $(`#${type}ModalTitle`).text(type === 'lesson' ? 'Copy lesson' : 'Copy building');
         $(`#${type}SubmitLabel`).text(type === 'lesson' ? 'Copy lesson' : 'Copy building');
+        refreshJsonFields($form);
         openModal(`${type}Modal`);
     }
 
@@ -784,6 +857,20 @@
 
     $(document).on('click', function (event) {
         const $target = $(event.target);
+        const $jsonAction = $target.closest('[data-json-action]');
+        if ($jsonAction.length) {
+            const textarea = document.getElementById($jsonAction.attr('data-json-target'));
+            if (!(textarea instanceof HTMLTextAreaElement)) {
+                showToast('Unable to find the JSON field.');
+                return;
+            }
+            if ($jsonAction.attr('data-json-action') === 'format') {
+                formatJsonField(textarea);
+            } else {
+                void copyJsonField(textarea);
+            }
+            return;
+        }
         const $retryBuildings = $target.closest('[data-retry-buildings]');
         if ($retryBuildings.length) {
             void loadBuildings().catch(error => showToast(error.message));
@@ -943,6 +1030,9 @@
             .catch(error => showToast(`Unable to delete: ${error.message}`))
             .finally(() => $button.prop('disabled', false));
     });
+    $('textarea[data-json-input]')
+        .on('input', function () { parseJsonField(this); })
+        .on('blur', function () { parseJsonField(this, true); });
     $('form[data-admin-form]').on('submit', function (event) {
         event.preventDefault();
         void saveRecord($(this).attr('data-admin-form'), this)

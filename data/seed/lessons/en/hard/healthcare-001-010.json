@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "healthcare",
   "language_code": "en",
   "difficulty": "hard",
   "scenario_numbers": [
@@ -16,86 +17,86 @@
     10
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_0947c003779ffd16006ae5c3c7fd2087d2a3a932992920c0ef",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_035febddbec07ee0006ae86692153887d2899faa5f17f9d788",
   "lessons": [
     {
       "scenario_number": 1,
-      "title": "A Hospital for a Growing District",
-      "summary": "Plan hospital capacity for a fast-growing district while accounting for staffing, access, and the possibility that demand changes over time.",
+      "title": "How Can Care Reach Every Neighborhood?",
+      "summary": "Healthcare access depends on more than the number of facilities: where people live, how they travel, and what kinds of care they need all matter. A city deciding whether to add a Clinic or rely on a central Hospital should consider who may be left with long or difficult journeys.",
       "learning_objectives": [
-        "Distinguish healthcare capacity from the number of healthcare buildings.",
-        "Consider how population growth affects service demand.",
-        "Balance facility expansion with staffing and operating needs."
+        "Analyze how facility location and travel barriers shape access to care.",
+        "Compare a central Hospital with neighborhood Clinics for different health needs.",
+        "Evaluate how an apparently efficient service pattern could leave some residents underserved."
       ],
       "facts": [
-        "Healthcare capacity depends on usable space, equipment, staffing, and the services offered.",
-        "A facility that is difficult to reach may not serve residents effectively, even if it has spare capacity.",
-        "Population projections are uncertain, so plans should be reviewed as growth patterns become clearer.",
-        "Operating budgets and trained staff are necessary to keep healthcare facilities functioning."
+        "Travel time, mobility limitations, transit availability, and care needs can make the same distance manageable for one resident and a barrier for another.",
+        "A central Hospital can bring many services together, but concentrating care in one location may make routine visits difficult for people who live far away.",
+        "Neighborhood Clinics may make some routine care easier to reach, but they do not necessarily replace the broader services of a Hospital.",
+        "Access assessments are stronger when they consider groups with different needs, including older adults, people with disabilities, and residents without reliable transportation."
       ],
       "scenario": {
-        "context": "The Northbank district is adding homes quickly. Its existing hospital is busy, while a new residential area is planned beyond a river crossing. The city has not yet confirmed how quickly that area will fill.",
-        "planning_challenge": "Improve hospital access and prepare for rising demand without building more capacity than the city can staff or operate.",
-        "player_task": "Develop a phased healthcare plan that identifies what should be improved now, what should be monitored, and what conditions would justify further expansion.",
+        "context": "Northbank has a large Hospital near its downtown transit hub. Several outer neighborhoods have grown, and residents there report difficulty reaching routine appointments, especially when buses run infrequently. The city is considering where to focus its next healthcare planning effort.",
+        "planning_challenge": "The existing central facility offers a wide range of care, but its location and travel connections may not serve all neighborhoods equitably.",
+        "player_task": "Compare improving connections to the downtown Hospital with planning a neighborhood Clinic. Identify which residents and care needs each approach could serve, and recommend how the city should assess unmet access before deciding.",
         "constraints": [
-          "The city has limited operating funds and cannot assume that all proposed clinical positions can be filled.",
-          "The river crossing is a bottleneck for residents traveling from the new homes.",
-          "Population growth estimates are uncertain."
+          "Public investment is limited, so the city cannot address every access gap at once.",
+          "Outer neighborhoods have different transit service and mobility needs.",
+          "A Clinic should not be assumed to provide every service available at a Hospital."
         ],
-        "reflection_question": "What evidence would persuade you that a second major facility is preferable to improving access and capacity at the existing hospital?"
+        "reflection_question": "What evidence would help you decide whether a new Clinic or better access to the existing Hospital would reduce the most serious care barriers?"
       },
       "questions": [
         {
-          "prompt": "Why might a phased hospital expansion be more appropriate than committing immediately to a large new facility?",
-          "explanation": "Phasing lets the city respond to observed demand while considering whether it can recruit staff and support ongoing operations.",
+          "prompt": "Why might adding a Clinic in an outer neighborhood improve access even if the city already has a central Hospital?",
+          "explanation": "A nearby Clinic may reduce travel barriers for some routine needs. This can complement a central Hospital without implying that the Clinic can replace the Hospital's broader services.",
           "options": [
             {
-              "text": "It allows capacity decisions to respond to growth and staffing evidence over time.",
+              "text": "It may make some routine care easier to reach for residents facing long trips downtown.",
               "is_correct": true,
-              "feedback": "Correct. A phased approach can limit the risk of building capacity that the city cannot yet justify or operate."
+              "feedback": "Correct. The value depends on local travel barriers and the services the Clinic can provide."
             },
             {
-              "text": "It guarantees that demand will remain within the hospital's current capacity.",
+              "text": "It guarantees that every resident can receive every kind of care nearby.",
               "is_correct": false,
-              "feedback": "Phasing cannot guarantee demand will stay low; it helps the city adapt as demand becomes clearer."
+              "feedback": "A Clinic does not necessarily offer the full range of services available at a Hospital."
             },
             {
-              "text": "It makes travel access irrelevant once the first expansion is complete.",
+              "text": "It removes the need to consider transportation to any healthcare facility.",
               "is_correct": false,
-              "feedback": "Expansion does not remove the river crossing or other access barriers."
+              "feedback": "Residents may still need to travel for services not available at the Clinic."
             },
             {
-              "text": "It eliminates the need to plan for staff recruitment and operating budgets.",
+              "text": "It makes the central Hospital unnecessary for the whole city.",
               "is_correct": false,
-              "feedback": "Each phase still needs staff and sustainable operating support."
+              "feedback": "Neighborhood access and hospital-based services can play complementary roles."
             }
           ]
         },
         {
-          "prompt": "The hospital reports unused treatment space, but residents from across the river still face long journeys. Which response best addresses the distinction between capacity and access?",
-          "explanation": "Unused space does not solve a geographic barrier. The city should investigate travel options and service accessibility alongside facility capacity.",
+          "prompt": "Which method would best reveal whether healthcare access is uneven across Northbank?",
+          "explanation": "Comparing travel barriers and service needs across different neighborhoods and resident groups can reveal who faces the greatest difficulty. A citywide facility count alone can conceal those differences.",
           "options": [
             {
-              "text": "Assume residents have adequate care because the hospital has unused space.",
+              "text": "Count the city's healthcare facilities without considering where residents live.",
               "is_correct": false,
-              "feedback": "Available space does not show whether residents can reach care."
+              "feedback": "A facility count does not show whether people can reach those facilities."
             },
             {
-              "text": "Assess travel barriers and improve practical access before concluding that more hospital space is needed.",
+              "text": "Compare likely travel barriers and care needs across neighborhoods and resident groups.",
               "is_correct": true,
-              "feedback": "Correct. The problem may be reaching existing services rather than a lack of physical capacity."
+              "feedback": "Correct. This approach examines access in context rather than treating all residents as equally served."
             },
             {
-              "text": "Close the hospital and replace it with housing near the river.",
+              "text": "Assume every resident can use the downtown transit hub equally easily.",
               "is_correct": false,
-              "feedback": "This does not establish that residents would have reliable access to healthcare."
+              "feedback": "Transit access and mobility differ, so this assumption may hide important barriers."
             },
             {
-              "text": "Expand the hospital without examining where patients come from.",
+              "text": "Choose the neighborhood with the fewest buildings, regardless of health needs.",
               "is_correct": false,
-              "feedback": "Expansion alone may fail to address the geographic barrier."
+              "feedback": "The number of buildings alone does not establish healthcare need or access."
             }
           ]
         }
@@ -103,80 +104,80 @@
     },
     {
       "scenario_number": 2,
-      "title": "Care Across the Floodplain",
-      "summary": "Consider how flood exposure, emergency access, and continuity of operations shape healthcare facility planning.",
+      "title": "Can the Hospital Cope With a Sudden Surge?",
+      "summary": "A healthcare system needs to plan for unusually high demand as well as everyday care. A Hospital may be central to emergency response, but preparedness also depends on staffing, supplies, coordination, and the ability to maintain essential services during disruption.",
       "learning_objectives": [
-        "Explain why healthcare facilities need continuity plans for hazards.",
-        "Compare siting and preparedness approaches for a flood-prone area.",
-        "Account for patients who cannot easily evacuate or travel."
+        "Analyze how a sudden rise in care demand can affect everyday healthcare services.",
+        "Evaluate preparedness plans for staffing and continuity, not only facility space.",
+        "Compare ways to coordinate Hospitals, Clinics, and pharmacies during a disruption."
       ],
       "facts": [
-        "Healthcare facilities may need to operate during emergencies when other services are disrupted.",
-        "Flood risk can affect a building, its access routes, utilities, and nearby support services.",
-        "Emergency planning should consider patients with mobility, medical, or communication needs.",
-        "Preparedness measures are most effective when coordinated with transport, utilities, and emergency responders."
+        "A surge can strain staff, supplies, and service coordination even when a facility has physical space available.",
+        "Preparing for emergencies includes plans for maintaining essential care, not only treating new emergency cases.",
+        "Clinics and pharmacies may have useful roles in a broader response, depending on their services, staffing, and local arrangements.",
+        "A plan that depends on one facility or one supply route can be vulnerable if that point of service is disrupted."
       ],
       "scenario": {
-        "context": "A riverside clinic serves an older neighborhood and a nearby care home. Floods have occasionally closed the road leading to the clinic. A proposed redevelopment offers a higher site, but it is farther from some residents.",
-        "planning_challenge": "Protect dependable access to healthcare during floods while maintaining convenient routine care.",
-        "player_task": "Compare options for relocating, upgrading, or supplementing the clinic, and outline how care would continue if its usual route or site became unavailable.",
+        "context": "Eastport's Hospital serves the city and nearby settlements. A severe storm could interrupt roads and utilities while increasing injuries and worsening some residents' health conditions. Clinics and pharmacies operate in several neighborhoods, but their emergency roles have not been coordinated.",
+        "planning_challenge": "The city must prepare for a short period of unusually high demand without assuming that the Hospital can handle every need alone.",
+        "player_task": "Develop a preparedness approach that considers Hospital capacity, staffing, continuity of routine care, and coordination with neighborhood facilities. Identify which service dependencies need contingency plans.",
         "constraints": [
-          "The care home has residents who cannot be evacuated without assistance.",
-          "The higher redevelopment site has limited public transport today.",
-          "The city cannot assume that emergency vehicles will always have an unobstructed route."
+          "Storm damage could make some roads or utility services unreliable.",
+          "Healthcare staff and supplies are limited and may be difficult to redistribute quickly.",
+          "Routine care still matters during an emergency and cannot simply be ignored."
         ],
-        "reflection_question": "How would you weigh everyday convenience against the need for a facility and access routes that remain usable during floods?"
+        "reflection_question": "Which parts of your plan would still function if the Hospital or a major route became temporarily unavailable?"
       },
       "questions": [
         {
-          "prompt": "Which planning approach best supports continuity of care if flooding closes the clinic's usual road?",
-          "explanation": "Continuity depends on more than the clinic building: alternative access, coordinated response, and plans for patients with additional needs all matter.",
+          "prompt": "Why should Eastport's surge plan address staff and supplies as well as Hospital space?",
+          "explanation": "Physical space alone cannot deliver care. Staffing, supplies, and coordination affect whether a facility can respond and keep essential services operating.",
           "options": [
             {
-              "text": "Rely on the usual road because it is normally the fastest route.",
-              "is_correct": false,
-              "feedback": "A route that becomes unusable during floods cannot be the only continuity plan."
-            },
-            {
-              "text": "Develop alternate access and coordinated care arrangements, including support for patients who cannot travel independently.",
+              "text": "Because staff and supplies determine whether available space can support care.",
               "is_correct": true,
-              "feedback": "Correct. Multiple arrangements help preserve care when a route or facility is disrupted."
+              "feedback": "Correct. Capacity is practical only when people and necessary resources are available."
             },
             {
-              "text": "Assume every patient can safely reach the higher site without assistance.",
+              "text": "Because adding floor space automatically creates trained staff.",
               "is_correct": false,
-              "feedback": "That assumption ignores mobility needs and the site's current transport limitations."
+              "feedback": "More space does not itself provide trained personnel."
             },
             {
-              "text": "Focus exclusively on protecting the clinic's interior equipment.",
+              "text": "Because supplies matter only after the emergency has ended.",
               "is_correct": false,
-              "feedback": "Protecting equipment matters, but patients and access routes also need planning."
+              "feedback": "Supplies may be needed throughout the response and during recovery."
+            },
+            {
+              "text": "Because routine healthcare should stop during every emergency.",
+              "is_correct": false,
+              "feedback": "Disrupting all routine care can create additional health risks."
             }
           ]
         },
         {
-          "prompt": "What is the strongest reason to evaluate the clinic's access routes as well as the building's flood exposure?",
-          "explanation": "A facility that remains physically safe may still be unusable if patients, staff, or emergency supplies cannot reach it.",
+          "prompt": "Which choice would make Eastport's healthcare response less dependent on a single point of service?",
+          "explanation": "Coordinating neighborhood facilities and planning alternatives can help maintain some services if one facility or route is disrupted. The roles must be realistic and matched to available capabilities.",
           "options": [
             {
-              "text": "A safe building is sufficient even if every route to it is cut off.",
+              "text": "Direct every resident to the Hospital, regardless of road conditions.",
               "is_correct": false,
-              "feedback": "A safe but inaccessible facility may not provide care when it is needed."
+              "feedback": "This concentrates demand and may fail if routes to the Hospital are blocked."
             },
             {
-              "text": "Access routes affect whether patients, staff, and supplies can reach care during disruption.",
+              "text": "Assume every pharmacy can replace Hospital emergency care.",
+              "is_correct": false,
+              "feedback": "Different facilities have different capabilities; a pharmacy cannot be presumed to replace a Hospital."
+            },
+            {
+              "text": "Coordinate feasible roles for Clinics and pharmacies and identify alternative routes or arrangements.",
               "is_correct": true,
-              "feedback": "Correct. Route reliability is part of healthcare resilience."
+              "feedback": "Correct. Coordination and contingencies can reduce reliance on one facility, while respecting service limits."
             },
             {
-              "text": "Route planning matters only for facilities outside flood-prone areas.",
+              "text": "Plan only for new injuries and disregard ongoing treatment needs.",
               "is_correct": false,
-              "feedback": "Route vulnerabilities can affect facilities in any setting, and especially during hazards."
-            },
-            {
-              "text": "Access routes determine the clinic's clinical specialties.",
-              "is_correct": false,
-              "feedback": "Routes affect reachability, not which clinical services the facility offers."
+              "feedback": "People may still need ongoing care during a disruption, so continuity belongs in preparedness."
             }
           ]
         }
@@ -184,80 +185,80 @@
     },
     {
       "scenario_number": 3,
-      "title": "A Clinic at the Edge of Town",
-      "summary": "Plan primary care for a spread-out population while balancing geographic reach, service continuity, and workforce limits.",
+      "title": "Where Should Older Residents Find Long-Term Care?",
+      "summary": "As a population ages, the need for ongoing support may grow alongside demand for ordinary medical visits. Planning a Nursing home involves considering residents' daily access to care, social connections, and the relationship between long-term support and other healthcare services.",
       "learning_objectives": [
-        "Recognize how dispersed development can create healthcare access gaps.",
-        "Compare fixed facilities with complementary outreach approaches.",
-        "Identify the workforce implications of expanding service locations."
+        "Explain how population aging can change demand for healthcare and long-term support.",
+        "Evaluate a Nursing home's relationship to nearby healthcare services and community connections.",
+        "Analyze the trade-offs involved in placing long-term care near existing services."
       ],
       "facts": [
-        "A facility's location affects how easily different neighborhoods can reach it.",
-        "Dispersed settlement can make it harder to provide convenient services with a limited workforce.",
-        "Outreach can complement fixed facilities but requires dependable staffing and coordination.",
-        "Planning should consider travel barriers and service availability, not just the number of facilities."
+        "An aging population can increase demand for long-term support, but the needs of older adults are not all the same.",
+        "Location can affect residents' ability to maintain family and community connections as well as reach healthcare services.",
+        "A Nursing home provides a different kind of support from a Hospital or Clinic; one facility should not be treated as a substitute for another.",
+        "Planning for older residents benefits from considering transport, accessibility, continuity of care, and the wider support network."
       ],
       "scenario": {
-        "context": "A city has expanded along a highway into several low-density neighborhoods. The central health center remains busy, and residents on the fringe report difficulty attending routine appointments. A small clinic site is available, but staffing is already tight.",
-        "planning_challenge": "Improve routine care access for peripheral neighborhoods without weakening service at the central health center.",
-        "player_task": "Propose a service arrangement that compares a permanent clinic, scheduled outreach, and improved travel connections, then explain how staffing would be sustained.",
+        "context": "Willow Bay's older population is growing. A proposed Nursing home could be located near the Hospital at the edge of the city or closer to a central neighborhood where many residents' families and community services are located. The city has not yet evaluated the travel implications of either site.",
+        "planning_challenge": "The city must consider access to healthcare alongside residents' social connections and the practical needs of long-term care.",
+        "player_task": "Compare the two possible locations using access to healthcare, family visits, community connections, and transportation. Recommend what additional information planners should gather before choosing.",
         "constraints": [
-          "The available clinical workforce is limited and shared across facilities.",
-          "The fringe neighborhoods are far apart, with no single obvious central site.",
-          "The city must preserve essential services at its existing health center."
+          "Only two potential sites are under consideration, and each has different access advantages.",
+          "Some families rely on public transportation and cannot visit easily at distant locations.",
+          "Proximity to a Hospital does not by itself establish that all long-term care needs will be met."
         ],
-        "reflection_question": "What information would help determine whether a permanent clinic or a more flexible service model is better suited to the fringe neighborhoods?"
+        "reflection_question": "How might the location you choose affect residents' relationships and access to support over time?"
       },
       "questions": [
         {
-          "prompt": "Why might scheduled outreach be considered alongside a permanent clinic for widely dispersed neighborhoods?",
-          "explanation": "Outreach may extend reach without immediately committing to a separate permanent site, but its feasibility depends on staff, scheduling, and reliable delivery.",
+          "prompt": "Which consideration is most important when comparing the two Nursing home locations?",
+          "explanation": "A sound comparison considers both healthcare access and the social and transport needs of residents. Proximity to one facility alone does not capture the full experience of long-term care.",
           "options": [
             {
-              "text": "It can complement fixed services while the city assesses demand and workforce feasibility.",
+              "text": "Whether the site is closest to the Hospital, regardless of other access needs.",
+              "is_correct": false,
+              "feedback": "Hospital proximity matters, but it does not capture family access, community ties, or other needs."
+            },
+            {
+              "text": "How each site affects care access, transportation, and residents' social connections.",
               "is_correct": true,
-              "feedback": "Correct. Outreach is a possible complement, not an automatic substitute for permanent care."
+              "feedback": "Correct. This weighs several relevant dimensions of residents' day-to-day wellbeing."
             },
             {
-              "text": "It guarantees that every resident will receive the same services as at a full clinic.",
+              "text": "Whether the location has the largest distance from the city center.",
               "is_correct": false,
-              "feedback": "The range and reliability of outreach services depend on staffing and delivery arrangements."
+              "feedback": "Distance from the center alone does not indicate suitability or accessibility."
             },
             {
-              "text": "It removes the need for a functioning central health center.",
+              "text": "Whether the Nursing home can replace the city's Clinics.",
               "is_correct": false,
-              "feedback": "Outreach should not be assumed to replace the central facility's essential services."
-            },
-            {
-              "text": "It works without staff because services are delivered outside a building.",
-              "is_correct": false,
-              "feedback": "Outreach still requires trained personnel and coordination."
+              "feedback": "A Nursing home and a Clinic serve different purposes and should not be treated as interchangeable."
             }
           ]
         },
         {
-          "prompt": "Which comparison would best help the city decide whether to open the fringe clinic?",
-          "explanation": "A useful comparison considers who can reach each option, what services can reliably be staffed, and how each model affects existing provision.",
+          "prompt": "Why should Willow Bay assess family and community access as well as proximity to healthcare facilities?",
+          "explanation": "Long-term care involves daily life and relationships, not only clinical services. Difficult visits or isolation can be important consequences of a location decision.",
           "options": [
             {
-              "text": "Compare only which site has the newest building.",
-              "is_correct": false,
-              "feedback": "Building condition alone does not reveal access, staffing, or service suitability."
-            },
-            {
-              "text": "Compare expected access, service demand, staffing feasibility, and effects on the existing center.",
+              "text": "Because social connections and practical visiting access are part of residents' support needs.",
               "is_correct": true,
-              "feedback": "Correct. These factors expose the central trade-offs among service models."
+              "feedback": "Correct. The location can influence whether family and community support remains accessible."
             },
             {
-              "text": "Choose the site farthest from the central health center regardless of travel patterns.",
+              "text": "Because family visits eliminate the need for professional care.",
               "is_correct": false,
-              "feedback": "Distance from one facility does not establish that a site is convenient for residents."
+              "feedback": "Social support can complement but does not replace professional care."
             },
             {
-              "text": "Count the number of neighborhoods but ignore their population and travel barriers.",
+              "text": "Because a central location guarantees that all residents can travel independently.",
               "is_correct": false,
-              "feedback": "Neighborhood count alone does not indicate need or practical accessibility."
+              "feedback": "A central location does not remove differences in mobility or transportation access."
+            },
+            {
+              "text": "Because access to healthcare services is unimportant for long-term care.",
+              "is_correct": false,
+              "feedback": "Healthcare access remains relevant; it should be considered alongside other needs."
             }
           ]
         }
@@ -265,80 +266,80 @@
     },
     {
       "scenario_number": 4,
-      "title": "Protecting Emergency Care During a Heat Wave",
-      "summary": "Coordinate hospital resilience planning with energy reliability, cooling needs, and the protection of vulnerable patients.",
+      "title": "How Much Healthcare Can the City Sustain?",
+      "summary": "Healthcare facilities need ongoing operating support, not just a decision to establish or expand them. When planning a Hospital, Clinic, pharmacy, or Nursing home, a city must consider whether staffing and operating budgets can sustain services over time as needs change.",
       "learning_objectives": [
-        "Identify interdependencies between healthcare and utility infrastructure.",
-        "Plan for increased medical demand during extreme heat.",
-        "Distinguish facility preparedness from citywide emergency coordination."
+        "Analyze the difference between establishing a facility and sustaining its services.",
+        "Evaluate how staffing and operating limits affect healthcare planning choices.",
+        "Prioritize service continuity when a city faces long-term budget pressure."
       ],
       "facts": [
-        "Healthcare services can depend on reliable electricity, water, communications, and transport.",
-        "Extreme heat can increase health risks, particularly for people with existing vulnerabilities.",
-        "Emergency plans should account for both increased demand and possible service interruptions.",
-        "Coordination among hospitals, utilities, public health, and transport agencies can strengthen preparedness."
+        "Healthcare facilities require operating budgets and personnel to provide services over time.",
+        "A facility's presence does not by itself establish that it has sufficient staff or capacity for local needs.",
+        "Creating several new services without a credible way to operate them can place service continuity at risk.",
+        "Phased planning and regular review can help a city adjust to changing demand, but the right approach depends on local needs and available resources."
       ],
       "scenario": {
-        "context": "A prolonged heat wave is forecast for a dense urban area. The hospital has limited backup power, and nearby apartments include residents who rely on powered medical equipment. Public cooling spaces are planned, but their locations and opening arrangements are not finalized.",
-        "planning_challenge": "Maintain essential healthcare and protect vulnerable residents if heat increases demand or electricity service is disrupted.",
-        "player_task": "Create a coordinated response plan linking healthcare facilities, power continuity, resident outreach, transport, and public cooling arrangements.",
+        "context": "Rivermark's population is growing, and residents have asked for a new Clinic. At the same time, the city faces uncertainty about future operating funds and difficulty recruiting healthcare workers. The Hospital reports that continuity of its current services is also a concern.",
+        "planning_challenge": "The city must respond to a local access gap without making commitments that cannot be staffed or sustained.",
+        "player_task": "Compare immediate expansion with a phased approach that first assesses workforce and operating capacity. Recommend how Rivermark should balance the proposed Clinic with continuity of existing care.",
         "constraints": [
-          "Backup power is limited and cannot support every hospital function indefinitely.",
-          "Some residents may not be able to travel to a cooling site without assistance.",
-          "Heat-related demand may coincide with routine medical needs."
+          "Future operating funds are uncertain.",
+          "The city faces healthcare workforce recruitment challenges.",
+          "Residents have a genuine access concern that should not be dismissed."
         ],
-        "reflection_question": "Which services should be prioritized first if both demand rises and utility service becomes unreliable?"
+        "reflection_question": "What warning signs would tell you that a planned expansion is outpacing the city's ability to sustain care?"
       },
       "questions": [
         {
-          "prompt": "Why should the heat-wave plan involve utilities and transport agencies as well as healthcare providers?",
-          "explanation": "Healthcare continuity and patient safety can depend on reliable power, communications, and the ability to reach care or cooling.",
+          "prompt": "Why is it risky to treat the decision to establish a Clinic as separate from the question of how it will operate?",
+          "explanation": "A facility needs staff and continuing operating support to deliver services. Without those, the city may not achieve the intended access improvements and could strain other services.",
           "options": [
             {
-              "text": "Because healthcare operations and patient access can depend on utility and transport services.",
+              "text": "Because a facility requires ongoing staff and operating support to provide care.",
               "is_correct": true,
-              "feedback": "Correct. These infrastructure dependencies make coordination essential."
+              "feedback": "Correct. Sustained operations are essential to turning a facility into an available service."
             },
             {
-              "text": "Because hospitals can transfer all clinical decisions to utility operators.",
+              "text": "Because a Clinic never has any continuing operating needs.",
               "is_correct": false,
-              "feedback": "Utilities support infrastructure; they do not replace clinical decision-making."
+              "feedback": "Healthcare services require ongoing resources, including personnel and operating support."
             },
             {
-              "text": "Because transport planning removes the need for backup power.",
+              "text": "Because operating budgets matter only for Hospitals.",
               "is_correct": false,
-              "feedback": "Transport and backup power address different vulnerabilities."
+              "feedback": "Different facility types still require resources to operate, even if their needs differ."
             },
             {
-              "text": "Because heat affects only people who are already inside healthcare facilities.",
+              "text": "Because the city should ignore access concerns until every budget is certain.",
               "is_correct": false,
-              "feedback": "Residents throughout the city may face heat risks, including people unable to reach facilities."
+              "feedback": "Uncertainty calls for careful planning, not automatically dismissing residents' access needs."
             }
           ]
         },
         {
-          "prompt": "The city must decide where to focus limited backup power planning at the hospital. Which principle is most defensible?",
-          "explanation": "Prioritizing essential functions and planning for limited duration recognizes that backup capacity is finite and supports continuity of critical care.",
+          "prompt": "Given Rivermark's constraints, which planning approach best balances access and service continuity?",
+          "explanation": "A phased decision informed by staffing and operating capacity can address the access concern while reducing the risk of unsupported commitments. It should still take the current service gap seriously.",
           "options": [
             {
-              "text": "Plan to power every hospital function indefinitely.",
+              "text": "Commit to every requested facility immediately without checking staffing.",
               "is_correct": false,
-              "feedback": "Limited backup power cannot be assumed to sustain all functions indefinitely."
+              "feedback": "Expansion without workforce planning can leave services difficult to sustain."
             },
             {
-              "text": "Identify essential functions, dependencies, and procedures for prioritizing them during an outage.",
+              "text": "Reject all healthcare improvements because future funding is uncertain.",
+              "is_correct": false,
+              "feedback": "This overlooks the access problem and treats uncertainty as a reason for inaction."
+            },
+            {
+              "text": "Assess local need and workforce capacity, then consider a phased, sustainable response.",
               "is_correct": true,
-              "feedback": "Correct. Explicit priorities and dependency planning are appropriate when backup resources are finite."
+              "feedback": "Correct. This keeps access needs in view while testing whether services can be operated over time."
             },
             {
-              "text": "Use backup power only for administrative convenience.",
+              "text": "Move all Hospital services into the proposed Clinic.",
               "is_correct": false,
-              "feedback": "Planning should focus on continuity of essential services and patient safety."
-            },
-            {
-              "text": "Assume a cooling center can provide all hospital services.",
-              "is_correct": false,
-              "feedback": "A cooling site is not a replacement for hospital care."
+              "feedback": "This assumes facilities are interchangeable and could undermine continuity of existing services."
             }
           ]
         }
@@ -346,80 +347,80 @@
     },
     {
       "scenario_number": 5,
-      "title": "A Birth Center for a Changing Community",
-      "summary": "Assess whether a proposed maternity service can remain safe, accessible, and sustainable as population needs and staffing change.",
+      "title": "Should Care Be Centralized or Spread Across Town?",
+      "summary": "Centralizing services can make coordination easier, while distributing facilities can bring some care closer to residents. Neither approach is best in every city: planners need to consider local travel patterns, service needs, workforce availability, and the risks of relying heavily on one location.",
       "learning_objectives": [
-        "Connect specialized healthcare services to referral and emergency networks.",
-        "Consider workforce continuity when planning specialized facilities.",
-        "Use community needs and access evidence to guide service decisions."
+        "Compare centralized and distributed healthcare service patterns.",
+        "Evaluate how transportation and service coordination affect the choice of locations.",
+        "Analyze the resilience trade-offs of relying on a single healthcare center."
       ],
       "facts": [
-        "Specialized services may depend on referral pathways and access to other levels of care.",
-        "A service plan needs enough qualified staff to operate safely and reliably.",
-        "Travel time and transport availability can affect whether patients can use a service.",
-        "Community engagement can reveal access barriers that facility counts do not show."
+        "Concentrating services may support coordination, but can increase travel burdens for residents who live far away.",
+        "Distributing facilities may improve proximity for some needs, but can create challenges in staffing and service coordination.",
+        "Different healthcare needs may be appropriately served at different facility types and locations.",
+        "A system's resilience depends partly on whether people have workable alternatives when one facility or route is disrupted."
       ],
       "scenario": {
-        "context": "A growing suburban district is considering a standalone birth center. The nearest hospital has emergency and specialist services, but travel between the proposed site and hospital can be unpredictable. Local families also report difficulty attending prenatal appointments.",
-        "planning_challenge": "Improve maternal care access while ensuring that referrals, emergency response, staffing, and ongoing operations are realistic.",
-        "player_task": "Compare a standalone birth center with expanded maternity services at the hospital and a coordinated local prenatal-care model. Specify what evidence and partnerships are needed before choosing.",
+        "context": "Hillcross is divided by a river, and its Hospital sits on the older side of town. A new district has developed across the river, where transit links are limited. The city is debating whether to strengthen the central healthcare hub or develop more distributed access through a Clinic and other neighborhood services.",
+        "planning_challenge": "Hillcross must improve access across the river without creating a fragmented system that is difficult to staff or coordinate.",
+        "player_task": "Compare a hub-centered approach with a more distributed network. Consider routine access, service coordination, workforce limits, and what residents could do if a route or facility were disrupted.",
         "constraints": [
-          "The district has an uncertain supply of qualified maternity staff.",
-          "Travel between the district and hospital can be disrupted by traffic.",
-          "The city must preserve a reliable pathway for urgent specialist care."
+          "The river crossing is a significant travel barrier for some residents.",
+          "Healthcare workers are difficult to recruit across multiple locations.",
+          "The city's limited budget cannot support every proposed service in every neighborhood."
         ],
-        "reflection_question": "How could the city improve local access without weakening the referral path for patients who need higher levels of care?"
+        "reflection_question": "What mix of central and neighborhood services could best balance coordination, access, and resilience in Hillcross?"
       },
       "questions": [
         {
-          "prompt": "What is the key planning risk of considering a standalone birth center without assessing its referral arrangements?",
-          "explanation": "Some patients may need services beyond the center's scope, so timely and dependable referral and transfer arrangements matter.",
+          "prompt": "What is a potential trade-off of distributing healthcare facilities across Hillcross?",
+          "explanation": "Distribution can bring some services closer to residents, but operating and coordinating multiple locations may be harder, especially with a limited workforce.",
           "options": [
             {
-              "text": "A standalone center automatically provides every level of specialist care.",
-              "is_correct": false,
-              "feedback": "A center should not be assumed to provide services beyond its planned scope."
-            },
-            {
-              "text": "Patients who need higher-level care could face delays if transfer pathways are not dependable.",
+              "text": "It may improve proximity while making staffing and coordination more challenging.",
               "is_correct": true,
-              "feedback": "Correct. Referral and emergency transfer arrangements are essential to a service plan."
+              "feedback": "Correct. This captures a key trade-off rather than assuming distribution is always better."
             },
             {
-              "text": "Referral planning is needed only after a facility has closed.",
+              "text": "It always guarantees that every service is available in every neighborhood.",
               "is_correct": false,
-              "feedback": "Referral pathways should be planned before services begin."
+              "feedback": "Distributed locations do not automatically provide every kind of care."
             },
             {
-              "text": "Traffic conditions have no relevance to healthcare transfers.",
+              "text": "It eliminates the need for a central Hospital.",
               "is_correct": false,
-              "feedback": "Travel conditions can affect how reliably patients reach higher-level care."
+              "feedback": "A distributed network may complement a Hospital rather than replace it."
+            },
+            {
+              "text": "It makes workforce availability irrelevant.",
+              "is_correct": false,
+              "feedback": "Multiple locations may increase the importance of staffing and coordination."
             }
           ]
         },
         {
-          "prompt": "Which evidence would be most useful before deciding between a standalone center and expanded hospital-based services?",
-          "explanation": "The decision depends on local needs, access, the available workforce, and how reliably the service can connect to urgent specialist care.",
+          "prompt": "Why might a plan that relies entirely on the Hospital on one side of the river be less resilient?",
+          "explanation": "If access to the Hospital depends on a limited crossing or route, disruption could make care harder to reach. Considering feasible alternatives can reduce reliance on a single access point.",
           "options": [
             {
-              "text": "Only the visual appeal of the proposed building.",
+              "text": "Because a Hospital cannot provide any services when a route is disrupted.",
               "is_correct": false,
-              "feedback": "Appearance does not establish whether the service is needed, accessible, or sustainable."
+              "feedback": "The Hospital may continue operating; the concern is whether residents can reach it."
             },
             {
-              "text": "Local care needs, travel barriers, qualified staffing, and referral reliability.",
+              "text": "Because the river guarantees that every facility will close at the same time.",
+              "is_correct": false,
+              "feedback": "That conclusion is unsupported; the issue is the city's dependence on a limited route."
+            },
+            {
+              "text": "Because a single access route may create a vulnerability if it becomes unavailable.",
               "is_correct": true,
-              "feedback": "Correct. These factors address whether each option could provide appropriate, dependable care."
+              "feedback": "Correct. Route dependence can limit access even when the facility itself remains open."
             },
             {
-              "text": "Whether the proposed site is closer to the city boundary than the hospital.",
+              "text": "Because distributed services never need coordination.",
               "is_correct": false,
-              "feedback": "A boundary's location does not show how accessible or appropriate a service would be."
-            },
-            {
-              "text": "A promise that the population will never change.",
-              "is_correct": false,
-              "feedback": "Population change is uncertain and should be considered rather than assumed away."
+              "feedback": "Distributed services still require coordination and may have their own vulnerabilities."
             }
           ]
         }
@@ -427,80 +428,80 @@
     },
     {
       "scenario_number": 6,
-      "title": "Mental Health Care Close to Home",
-      "summary": "Plan community-based mental health services while coordinating with hospitals, protecting privacy, and addressing neighborhood access.",
+      "title": "How Can Residents Reach Essential Medicines?",
+      "summary": "A pharmacy's location can affect how easily residents obtain medicines, especially when travel options are limited. Planning should consider who may face barriers, how pharmacy access relates to other care, and whether a proposed location addresses the actual gap rather than simply adding another point on a map.",
       "learning_objectives": [
-        "Explain how community-based services can complement hospital care.",
-        "Consider privacy, stigma, and accessibility in facility siting.",
-        "Plan coordination across multiple healthcare providers."
+        "Analyze how pharmacy location and transportation affect access to medicines.",
+        "Identify residents who may face particular barriers to pharmacy access.",
+        "Evaluate a proposed pharmacy location in relation to existing healthcare services."
       ],
       "facts": [
-        "Community-based services can offer care closer to where people live, but they do not replace every hospital service.",
-        "Clear referral and coordination arrangements can help people navigate different levels of care.",
-        "Privacy and a welcoming setting can influence whether people feel able to seek help.",
-        "Transport, opening hours, and service continuity affect practical access."
+        "Access to a Pharmacy depends on more than geographic distance; transport, mobility, opening arrangements, and residents' circumstances also matter.",
+        "Residents who need medicines regularly may face repeated travel burdens when services are difficult to reach.",
+        "Pharmacies can be part of a wider healthcare network, but their role is not identical to that of a Clinic or Hospital.",
+        "Mapping existing services alongside population and travel barriers can help identify gaps that a new location might address."
       ],
       "scenario": {
-        "context": "A city has a central hospital mental health unit and a growing number of residents seeking outpatient support. A neighborhood site is available beside a busy civic building, while another site is quieter but poorly served by transit. Residents have raised concerns about privacy and stigma.",
-        "planning_challenge": "Locate and organize community-based care so it is approachable and connected to hospital services without overlooking privacy or transport.",
-        "player_task": "Compare the sites and propose a service model that includes referrals, privacy safeguards, transport considerations, and coordination with hospital-based care.",
+        "context": "South Quay has two pharmacies near its commercial center. A new residential area is developing beyond an industrial corridor, and many residents there have limited transport options. The city is considering whether to encourage another Pharmacy near the new homes or improve connections to existing services.",
+        "planning_challenge": "The city must determine whether the new area has a meaningful medicine-access gap and which response would address it most effectively.",
+        "player_task": "Assess the locations of current pharmacies, travel options, and the needs of residents in the new area. Compare a new Pharmacy location with improved access to existing services, including potential barriers for people with limited mobility.",
         "constraints": [
-          "The city cannot staff every proposed location at all times.",
-          "The quiet site has limited public transport.",
-          "The neighborhood site offers easier access but raises privacy concerns for some residents."
+          "A proposed location near the new housing is limited by the industrial corridor.",
+          "Residents have different transport and mobility options.",
+          "The city has not established that every resident needs the same type or frequency of pharmacy access."
         ],
-        "reflection_question": "How can a facility be visible and easy to reach without making service users feel exposed?"
+        "reflection_question": "How could the city tell whether a new Pharmacy would solve a real access problem rather than simply add another facility?"
       },
       "questions": [
         {
-          "prompt": "Which site-selection approach best balances access and privacy for a community mental health facility?",
-          "explanation": "The city should assess actual travel access and how the setting feels to service users, rather than treating visibility or seclusion alone as decisive.",
+          "prompt": "Which evidence would best help South Quay identify a pharmacy access gap?",
+          "explanation": "A useful assessment combines where pharmacies and residents are located with how people can travel and which groups face barriers. A facility count alone does not show practical access.",
           "options": [
             {
-              "text": "Choose the quietest site regardless of transport access.",
+              "text": "The total number of pharmacies in the entire city.",
               "is_correct": false,
-              "feedback": "A secluded location may make routine access difficult for people without reliable transport."
+              "feedback": "A citywide total can conceal whether particular neighborhoods have difficult journeys."
             },
             {
-              "text": "Choose the busiest site because visibility always eliminates stigma.",
-              "is_correct": false,
-              "feedback": "Visibility does not guarantee comfort or privacy for service users."
-            },
-            {
-              "text": "Evaluate transport, privacy, user experience, and service connections at both sites.",
+              "text": "The distance to existing pharmacies together with travel options and resident needs.",
               "is_correct": true,
-              "feedback": "Correct. A balanced assessment considers practical access and whether people can use the service comfortably."
+              "feedback": "Correct. These factors help show whether services are practically reachable."
             },
             {
-              "text": "Place the facility as far as possible from all other healthcare services.",
+              "text": "The number of buildings along the industrial corridor.",
               "is_correct": false,
-              "feedback": "Distance from other services may make referrals and coordinated care harder."
+              "feedback": "Building counts do not explain residents' access to medicines."
+            },
+            {
+              "text": "The assumption that everyone can travel to the commercial center.",
+              "is_correct": false,
+              "feedback": "Residents' transport and mobility options differ, so the assumption could hide barriers."
             }
           ]
         },
         {
-          "prompt": "How should a neighborhood mental health service relate to the hospital's mental health unit?",
-          "explanation": "Community services can support local access while referral and coordination arrangements connect people to hospital care when needed.",
+          "prompt": "Why should the city avoid treating a Pharmacy as a replacement for a Clinic or Hospital?",
+          "explanation": "Different healthcare facilities have different roles. Pharmacy access may support access to medicines, but it does not establish that clinical or hospital services are available.",
           "options": [
             {
-              "text": "Replace all hospital-based mental health care immediately.",
+              "text": "Because a Pharmacy cannot be part of a healthcare system.",
               "is_correct": false,
-              "feedback": "Community services do not necessarily provide every level of hospital care."
+              "feedback": "Pharmacies can be part of a wider healthcare network."
             },
             {
-              "text": "Operate as an isolated service with no referral arrangements.",
+              "text": "Because pharmacies always serve only residents of their own neighborhood.",
               "is_correct": false,
-              "feedback": "Without coordination, people may struggle to move between levels of care."
+              "feedback": "That claim is not established; residents may use services across neighborhood boundaries."
             },
             {
-              "text": "Complement hospital services through clear referral and coordination pathways.",
+              "text": "Because access to medicines and access to clinical or hospital care are distinct needs.",
               "is_correct": true,
-              "feedback": "Correct. Connected services can improve navigation while preserving appropriate hospital care."
+              "feedback": "Correct. A Pharmacy may address one kind of access without replacing other services."
             },
             {
-              "text": "Send every person seeking support directly to the hospital.",
+              "text": "Because a Clinic and a Hospital have no relationship to pharmacy access.",
               "is_correct": false,
-              "feedback": "That would ignore the role community-based care can play for people whose needs can be met locally."
+              "feedback": "These services can be related within a broader healthcare network, even though their roles differ."
             }
           ]
         }
@@ -508,80 +509,80 @@
     },
     {
       "scenario_number": 7,
-      "title": "Care for an Aging Harbor",
-      "summary": "Plan accessible healthcare for older residents while accounting for mobility, chronic care, transport, and future flexibility.",
+      "title": "Where Is a Hospital Safest During Flooding?",
+      "summary": "Healthcare facilities need to remain accessible and functional during hazards, particularly when residents may need care urgently. Choosing a Hospital location requires considering flood exposure, route reliability, and the possibility that nearby facilities could face the same disruption.",
       "learning_objectives": [
-        "Recognize how mobility barriers shape healthcare access.",
-        "Connect facility planning with transport and housing patterns.",
-        "Prepare service plans for changing population needs."
+        "Analyze how hazard exposure can threaten healthcare access and continuity.",
+        "Compare facility safety with route accessibility in a Hospital siting decision.",
+        "Evaluate whether a healthcare network depends on locations or routes exposed to the same hazard."
       ],
       "facts": [
-        "Older residents may have diverse healthcare needs and should not be treated as a single group.",
-        "Step-free access, safe routes, and transport options can affect whether people reach care.",
-        "Chronic care often involves regular visits and coordination among services.",
-        "Flexible plans can help cities adapt as the needs and location of residents change."
+        "A facility may be physically protected while its approach routes remain vulnerable to flooding.",
+        "If several healthcare services depend on the same exposed area or route, one hazard can disrupt multiple parts of the network.",
+        "Healthcare siting for resilience should consider both facility exposure and the ability of patients, staff, and supplies to reach it.",
+        "Hazard assessments are context-specific; planners need local information rather than assuming that every site faces equal risk."
       ],
       "scenario": {
-        "context": "The Harbor district has many older residents, some living alone in walk-up apartments. The only local clinic is up a steep hill, and the closest hospital is across a busy freight corridor. A redevelopment proposal may bring new housing but could also displace some long-term residents.",
-        "planning_challenge": "Make healthcare reachable for current residents while anticipating changes in where people live and what services they need.",
-        "player_task": "Map access barriers and propose a coordinated plan that considers clinic location or accessibility, transport, regular care, and continuity for residents affected by redevelopment.",
+        "context": "Lowmarsh's Hospital is on slightly elevated land, but its main access road crosses a flood-prone district. The city is reviewing a possible expansion and is also considering a Clinic in a neighborhood with a history of surface flooding. Residents need to reach healthcare during storms as well as in ordinary conditions.",
+        "planning_challenge": "The city must avoid increasing reliance on healthcare locations or routes that could be disrupted by the same flood event.",
+        "player_task": "Compare the proposed expansion and Clinic location using local flood exposure, alternate routes, and the needs of residents and staff. Identify what risk information is needed before a decision.",
         "constraints": [
-          "The freight corridor has few safe crossing points.",
-          "The city has limited ability to add clinical staff.",
-          "Redevelopment timing and its effect on residents are uncertain."
+          "The Hospital's main access road is exposed to flooding.",
+          "The proposed Clinic neighborhood also has a history of surface flooding.",
+          "The city has limited options for relocating or expanding services."
         ],
-        "reflection_question": "How would you ensure that plans for future residents do not overlook the needs of older people already living in the district?"
+        "reflection_question": "How might a flood affect the entire healthcare network even if the Hospital building itself remains dry?"
       },
       "questions": [
         {
-          "prompt": "Why is evaluating the route to the existing clinic important even if its clinical services are adequate?",
-          "explanation": "A clinic's service capability does not ensure that residents can reach it safely and consistently.",
+          "prompt": "Why is it not enough to check whether the Hospital building itself is above flood levels?",
+          "explanation": "Patients, staff, and supplies need ways to reach the facility. Vulnerable routes can interrupt care even if the building is not flooded.",
           "options": [
             {
-              "text": "Because steep routes and unsafe crossings can prevent residents from using otherwise adequate services.",
+              "text": "Because the Hospital's access routes may flood and prevent people or supplies from reaching it.",
               "is_correct": true,
-              "feedback": "Correct. Practical access is part of whether care is available to residents."
+              "feedback": "Correct. Route reliability is part of healthcare access and continuity."
             },
             {
-              "text": "Because improving a route changes which clinical services the clinic is qualified to provide.",
+              "text": "Because a dry building cannot provide any healthcare services.",
               "is_correct": false,
-              "feedback": "Route improvements affect access, not clinical qualifications."
+              "feedback": "A dry facility may function, but access can still be compromised."
             },
             {
-              "text": "Because every older resident needs exactly the same transport arrangement.",
+              "text": "Because every road in the city will necessarily flood at once.",
               "is_correct": false,
-              "feedback": "Residents have different abilities, circumstances, and travel needs."
+              "feedback": "That is an unsupported assumption; planners should assess specific routes and alternatives."
             },
             {
-              "text": "Because a hospital should never be used by people who live near a clinic.",
+              "text": "Because flood risk matters only to neighborhood Clinics.",
               "is_correct": false,
-              "feedback": "People may need hospital services regardless of their proximity to a clinic."
+              "feedback": "Hospitals and their access routes can also be exposed to hazard-related disruptions."
             }
           ]
         },
         {
-          "prompt": "How should the city account for uncertain redevelopment when planning healthcare access?",
-          "explanation": "Monitoring where residents live and keeping plans adaptable helps preserve continuity as development and displacement patterns become clearer.",
+          "prompt": "Which siting concern best addresses the risk that one flood could disrupt several healthcare services?",
+          "explanation": "Considering whether facilities and their routes share the same exposure helps identify common points of failure. A network with independent access options may be less vulnerable to one localized disruption.",
           "options": [
             {
-              "text": "Plan only for new residents and assume existing residents will move away.",
+              "text": "Place all proposed services beside the Hospital to simplify coordination.",
               "is_correct": false,
-              "feedback": "That risks overlooking residents who remain or who face barriers during redevelopment."
+              "feedback": "Co-location may also concentrate services in an area affected by a shared hazard or route failure."
             },
             {
-              "text": "Avoid collecting any information until redevelopment is complete.",
+              "text": "Assume the proposed Clinic is safe because it is a different type of facility.",
               "is_correct": false,
-              "feedback": "Waiting may delay recognition of access problems and continuity needs."
+              "feedback": "Facility type does not determine exposure; the specific site and routes matter."
             },
             {
-              "text": "Track changing resident needs and maintain adaptable access and service arrangements.",
+              "text": "Assess whether facilities and their access routes share flood exposure.",
               "is_correct": true,
-              "feedback": "Correct. Monitoring and flexibility help the city respond without assuming a single future."
+              "feedback": "Correct. This reveals whether one event could affect multiple parts of the network."
             },
             {
-              "text": "Assume the existing clinic will suit every future population pattern.",
+              "text": "Consider only the building's distance from the city center.",
               "is_correct": false,
-              "feedback": "The clinic's location and capacity may not remain suitable as the district changes."
+              "feedback": "Distance from the center does not establish flood safety or route reliability."
             }
           ]
         }
@@ -589,80 +590,80 @@
     },
     {
       "scenario_number": 8,
-      "title": "A Medical Campus Beside the Rail Yard",
-      "summary": "Assess the land-use and environmental risks of placing healthcare facilities near potentially disruptive or hazardous infrastructure.",
+      "title": "How Should Clinics and Hospitals Share Care?",
+      "summary": "A healthcare network can work better when residents and providers can navigate the relationship between local and hospital-based services. Planning should consider how people reach the right level of care and how information and referrals are coordinated, without assuming that simply adding facilities guarantees coordination.",
       "learning_objectives": [
-        "Assess how surrounding land uses can affect healthcare siting.",
-        "Consider environmental exposure and emergency access together.",
-        "Compare mitigation and alternative-site approaches."
+        "Explain why coordination matters across Clinics and Hospitals.",
+        "Analyze how unclear referral pathways can affect timely access to care.",
+        "Evaluate planning measures that support continuity across healthcare facilities."
       ],
       "facts": [
-        "Healthcare site selection should consider neighboring land uses and potential exposure pathways.",
-        "Noise, air quality, safety, and access can affect both patient experience and facility operations.",
-        "Mitigation measures need to be assessed for feasibility and ongoing maintenance.",
-        "A site assessment should consider routine conditions as well as emergency disruption."
+        "Facilities can provide different kinds of care, so residents may need a clear path between services.",
+        "Unclear referrals or limited communication can make it harder for people to navigate a healthcare system.",
+        "Adding a Clinic does not automatically create coordination with a Hospital; procedures and relationships also matter.",
+        "Planning for continuity can include reviewing how residents move between services and where information or access gaps occur."
       ],
       "scenario": {
-        "context": "A developer has offered land beside a rail freight yard for a new outpatient medical campus. The site is close to a large residential area, but nearby residents have concerns about noise, air quality, and disrupted roads during freight incidents. An alternative parcel is farther away and requires additional transport planning.",
-        "planning_challenge": "Decide whether the offered site can support healthcare safely and accessibly, or whether the alternative is more appropriate.",
-        "player_task": "Compare the sites using environmental review, emergency access, patient experience, transport, and the feasibility of long-term mitigation.",
+        "context": "Pinebridge has several Clinics and one Hospital. Residents say they sometimes do not know where to seek care first, and providers report that some referrals are delayed or difficult to follow. The city is discussing another Clinic, but the existing service relationships have not been reviewed.",
+        "planning_challenge": "The city needs to improve how residents navigate care and how services connect, not simply count facilities.",
+        "player_task": "Map the current pathways between Clinics and the Hospital. Identify points where residents or providers encounter confusion, then recommend coordination improvements and assess whether another facility addresses the main problem.",
         "constraints": [
-          "The city has no complete site-specific environmental assessment yet.",
-          "The alternative parcel is farther from many residents.",
-          "Road closures around the rail yard could affect routine and emergency access."
+          "The city has limited resources for both new services and coordination improvements.",
+          "Residents have different needs and may not follow a single care pathway.",
+          "The city cannot assume that all facilities provide the same services."
         ],
-        "reflection_question": "What types of evidence would be necessary before deciding that mitigation makes the rail-yard site suitable?"
+        "reflection_question": "What could happen to residents' care if the city adds another facility without clarifying how services connect?"
       },
       "questions": [
         {
-          "prompt": "What should the city do before accepting the rail-yard parcel for a medical campus?",
-          "explanation": "A site-specific assessment is needed to understand exposure, access, and whether proposed mitigation could be reliable over time.",
+          "prompt": "Which action most directly addresses Pinebridge's reported referral delays?",
+          "explanation": "Reviewing and improving the pathways between facilities addresses the coordination problem directly. Constructing another facility may not resolve unclear procedures or communication.",
           "options": [
             {
-              "text": "Accept it because proximity to housing proves it is suitable.",
+              "text": "Add another facility without examining current referral practices.",
               "is_correct": false,
-              "feedback": "Nearby housing does not establish that environmental or access risks are acceptable."
+              "feedback": "A new location may not fix the existing coordination problem."
             },
             {
-              "text": "Assess site-specific exposure, emergency access, patient experience, and mitigation feasibility before comparing options.",
+              "text": "Review how referrals move between Clinics and the Hospital and identify points of confusion.",
               "is_correct": true,
-              "feedback": "Correct. The city needs evidence about both the site and the proposed protections."
+              "feedback": "Correct. This targets the reported difficulty and can inform practical improvements."
             },
             {
-              "text": "Rely only on the developer's description of the site.",
+              "text": "Assume that every resident should begin care at the Hospital.",
               "is_correct": false,
-              "feedback": "An independent, site-specific assessment is important for an informed decision."
+              "feedback": "A single rule may not fit different needs and does not resolve referral coordination."
             },
             {
-              "text": "Ignore the alternative parcel because it is farther away.",
+              "text": "Treat the number of facilities as proof that referrals are effective.",
               "is_correct": false,
-              "feedback": "The alternative must be compared on access, risk, and transport rather than dismissed on distance alone."
+              "feedback": "Facility count does not reveal whether services communicate or referrals work."
             }
           ]
         },
         {
-          "prompt": "Why should the city include emergency road disruption in its comparison of the two sites?",
-          "explanation": "A healthcare campus needs dependable access for patients, staff, and emergency services, including during unusual events.",
+          "prompt": "What is a likely risk of adding a Clinic without improving how facilities coordinate?",
+          "explanation": "Residents may still face unclear pathways between services. More facilities alone do not establish effective communication or continuity.",
           "options": [
             {
-              "text": "Because nearby rail operations can never affect roads.",
+              "text": "Every resident will automatically use the new Clinic instead of the Hospital.",
               "is_correct": false,
-              "feedback": "The scenario identifies possible road closures, which could affect access."
+              "feedback": "Facility choices and care needs are not determined by the mere addition of a Clinic."
             },
             {
-              "text": "Because access during disruption may determine whether patients, staff, and responders can reach the campus.",
+              "text": "The new Clinic will necessarily provide every Hospital service.",
+              "is_correct": false,
+              "feedback": "The facilities should not be assumed to provide identical services."
+            },
+            {
+              "text": "Confusion and referral gaps may continue despite having another point of care.",
               "is_correct": true,
-              "feedback": "Correct. Resilience and access during incidents are relevant to healthcare siting."
+              "feedback": "Correct. The underlying coordination issue may remain unless service pathways are addressed."
             },
             {
-              "text": "Because road access matters only for outpatient facilities.",
+              "text": "Coordination will become unnecessary once more buildings exist.",
               "is_correct": false,
-              "feedback": "Access matters for healthcare facilities generally, including emergency response and staff travel."
-            },
-            {
-              "text": "Because emergency planning can replace all environmental review.",
-              "is_correct": false,
-              "feedback": "Emergency access planning does not substitute for environmental assessment."
+              "feedback": "A larger network can still require clear coordination and referral arrangements."
             }
           ]
         }
@@ -670,80 +671,80 @@
     },
     {
       "scenario_number": 9,
-      "title": "Keeping the Clinic Open After a Cyberattack",
-      "summary": "Plan healthcare continuity when digital systems fail, recognizing dependencies on communications, records, power, and coordinated operations.",
+      "title": "How Should Healthcare Plans Respond to Population Change?",
+      "summary": "Healthcare demand can change as neighborhoods grow, age, or attract different households. A city should use population trends and local service information to review its plans over time, rather than relying only on past demand or assuming that every new resident needs the same facilities.",
       "learning_objectives": [
-        "Identify non-building dependencies of healthcare services.",
-        "Plan continuity for a disruption to digital systems.",
-        "Coordinate healthcare providers and supporting infrastructure."
+        "Analyze how population growth and demographic change can affect healthcare demand.",
+        "Evaluate why past facility use may not represent future neighborhood needs.",
+        "Design a process for reviewing healthcare plans as local conditions change."
       ],
       "facts": [
-        "Healthcare operations may depend on digital records, communications, scheduling, and diagnostic systems.",
-        "Continuity planning should identify essential services and alternative procedures for disruption.",
-        "Cyber incidents can affect several connected organizations at once.",
-        "Plans require practice, clear responsibilities, and coordination with relevant partners."
+        "Population totals alone may not reveal changing needs; age patterns and the distribution of residents can also matter.",
+        "A facility's current service area may change as new neighborhoods develop or travel patterns shift.",
+        "Planning based only on historical use can overlook areas where residents face barriers that suppress observed service use.",
+        "Reviewing local information over time can help cities adjust plans, while forecasts should be treated as uncertain rather than exact outcomes."
       ],
       "scenario": {
-        "context": "A cyberattack disrupts appointment systems and access to electronic records at the city's hospital and several clinics. Buildings and roads remain open, but staff cannot confirm some patient histories, and referrals are delayed. The city is also preparing for future population growth.",
-        "planning_challenge": "Maintain safe, essential care during a digital outage while reducing the risk that interconnected facilities fail in the same way.",
-        "player_task": "Develop a continuity and recovery plan covering essential services, secure alternative procedures, communications, referral coordination, and testing across facilities.",
+        "context": "Meadowgate expects substantial housing growth in its eastern districts, while several older neighborhoods are seeing more residents reach advanced ages. The Hospital's current service patterns mostly reflect existing development, and the city is considering where to plan future Clinics and a Nursing home.",
+        "planning_challenge": "The city must anticipate different kinds of healthcare needs without treating a forecast as a guarantee or relying solely on current service use.",
+        "player_task": "Compare current population and service information with expected neighborhood changes. Recommend what information Meadowgate should monitor and how it could review healthcare plans as growth and age patterns evolve.",
         "constraints": [
-          "Some facilities share digital suppliers and may be affected simultaneously.",
-          "Staff cannot safely assume they can access complete records during the outage.",
-          "The city has limited capacity for service disruption and recovery work."
+          "Population forecasts are uncertain.",
+          "Growth is concentrated in areas where current service use provides limited evidence about future demand.",
+          "The city must consider both routine care access and changing long-term support needs."
         ],
-        "reflection_question": "How can the city keep care coordinated during an outage without creating new risks through rushed handling of patient information?"
+        "reflection_question": "How could Meadowgate avoid both overbuilding for an uncertain forecast and under-planning for changes that are already becoming visible?"
       },
       "questions": [
         {
-          "prompt": "Which continuity measure is most appropriate when electronic records are unavailable?",
-          "explanation": "Facilities need preplanned, secure fallback procedures that support essential care while protecting patient information and documenting work for recovery.",
+          "prompt": "Why might Meadowgate's current healthcare use fail to show future needs in its growing eastern districts?",
+          "explanation": "Those districts are changing, and current use largely reflects existing development. Low observed use may also reflect access barriers rather than low need.",
           "options": [
             {
-              "text": "Allow staff to invent separate record-keeping methods during the outage.",
+              "text": "Because current use always predicts future demand exactly.",
               "is_correct": false,
-              "feedback": "Ad hoc procedures can create safety, privacy, and reconciliation problems."
+              "feedback": "Past patterns can inform planning but cannot guarantee future demand."
             },
             {
-              "text": "Use tested, secure fallback procedures for essential care and later record reconciliation.",
+              "text": "Because eastern residents are certain to have no healthcare needs.",
+              "is_correct": false,
+              "feedback": "This conclusion is unsupported and ignores planned population growth."
+            },
+            {
+              "text": "Because current patterns may not represent future residents or reveal barriers that suppress service use.",
               "is_correct": true,
-              "feedback": "Correct. Planned alternatives can support continuity while limiting information risks."
+              "feedback": "Correct. Both changing population and barriers can make historical use an incomplete guide."
             },
             {
-              "text": "Stop all care until every digital system is fully restored.",
+              "text": "Because population age and location have no connection to healthcare planning.",
               "is_correct": false,
-              "feedback": "A continuity plan should identify how essential care can proceed safely when systems fail."
-            },
-            {
-              "text": "Share patient details through any available public messaging channel.",
-              "is_correct": false,
-              "feedback": "Public channels may expose sensitive information and are not a safe substitute for secure procedures."
+              "feedback": "Age and geographic distribution can influence the kinds of access and support to consider."
             }
           ]
         },
         {
-          "prompt": "Why should the city examine shared suppliers and dependencies across hospitals and clinics?",
-          "explanation": "Common dependencies can create a shared point of failure, so continuity planning should look beyond each facility in isolation.",
+          "prompt": "Which process would best help Meadowgate adapt its healthcare plan as conditions change?",
+          "explanation": "Monitoring population distribution, age patterns, access barriers, and service information allows plans to be revisited as evidence changes. This recognizes forecast uncertainty without ignoring emerging needs.",
           "options": [
             {
-              "text": "A shared supplier guarantees that a disruption will affect only one site.",
+              "text": "Make one final decision from today's service use and never review it.",
               "is_correct": false,
-              "feedback": "Shared dependencies can make several sites vulnerable to the same disruption."
+              "feedback": "A fixed plan may not respond to population growth or changing needs."
             },
             {
-              "text": "Understanding common dependencies helps identify correlated failures and plan alternatives.",
+              "text": "Treat the population forecast as certain and build only for its exact prediction.",
+              "is_correct": false,
+              "feedback": "Forecasts are uncertain and should not be treated as exact outcomes."
+            },
+            {
+              "text": "Monitor neighborhood and demographic changes and periodically reassess access and service needs.",
               "is_correct": true,
-              "feedback": "Correct. Network-wide planning can reveal risks that are not visible when each facility is considered alone."
+              "feedback": "Correct. A review process can respond to changing evidence while acknowledging uncertainty."
             },
             {
-              "text": "Supplier review replaces the need for staff continuity training.",
+              "text": "Use citywide population totals without checking where growth is occurring.",
               "is_correct": false,
-              "feedback": "Staff still need clear roles and practice using continuity procedures."
-            },
-            {
-              "text": "Digital disruptions cannot affect referrals between facilities.",
-              "is_correct": false,
-              "feedback": "The scenario describes delayed referrals, showing how digital failures can disrupt coordination."
+              "feedback": "Citywide totals can hide neighborhood-level differences and access gaps."
             }
           ]
         }
@@ -751,85 +752,84 @@
     },
     {
       "scenario_number": 10,
-      "title": "The City Health Network Under Strain",
-      "summary": "Coordinate hospitals, clinics, laboratories, and transport during a disease outbreak without neglecting routine care or long-term capacity.",
+      "title": "How Can Healthcare Stay Available During a Staff Shortage?",
+      "summary": "Healthcare capacity depends on the people available to provide services, not only on the number of facilities. When staff are scarce, a city must consider which services are most needed, how workers are distributed, and whether new facilities could draw attention away from keeping existing care available.",
       "learning_objectives": [
-        "Understand how multiple healthcare facilities form an interdependent network.",
-        "Balance outbreak response with continuity of routine care.",
-        "Use staged planning and monitoring under uncertainty."
+        "Explain why workforce availability is a central part of healthcare capacity.",
+        "Evaluate how staff shortages can affect service continuity across multiple facilities.",
+        "Compare expanding facilities with addressing workforce distribution and operational pressures."
       ],
       "facts": [
-        "Healthcare networks include different facility types with distinct roles and capacities.",
-        "A surge in one service can affect staffing and access elsewhere in the network.",
-        "Disease response requires coordination among healthcare, public health, laboratories, and transport.",
-        "Plans should be adaptable because the timing and scale of an outbreak are uncertain."
+        "A healthcare building does not ensure service availability if it lacks personnel to operate the service.",
+        "Recruitment and retention challenges can affect facilities differently and may create uneven access.",
+        "Adding a location can make sense for access, but workforce plans should be considered alongside it.",
+        "Decisions about staffing and services involve trade-offs, and the appropriate response depends on local demand and workforce conditions."
       ],
       "scenario": {
-        "context": "A respiratory outbreak is spreading across a city. The central hospital is receiving more urgent cases, while neighborhood clinics need to continue routine care. The diagnostic laboratory has limited throughput, and public transport routes connect several facilities but may be disrupted by staffing shortages.",
-        "planning_challenge": "Coordinate the health network so urgent cases are handled, testing and referrals remain organized, and people needing routine care are not abandoned.",
-        "player_task": "Design a staged network response that clarifies facility roles, referral and communication procedures, staffing priorities, and how the city will monitor demand before adjusting services.",
+        "context": "Stonehaven has a Hospital, several Clinics, and a Pharmacy network. Several services have difficulty filling staff positions, and the city is considering opening another Clinic in a fast-growing district. Residents in that district report long travel times, while existing facilities are concerned about maintaining current services.",
+        "planning_challenge": "Stonehaven must respond to the new district's access needs without assuming that a new building will solve a shortage of healthcare workers.",
+        "player_task": "Evaluate the access concern alongside staffing across the existing network. Compare immediate facility expansion with options for prioritizing, supporting, or phasing services, and identify what workforce information is needed before a decision.",
         "constraints": [
-          "The outbreak's duration and severity are uncertain.",
-          "Clinical staff and diagnostic capacity are limited.",
-          "Routine patients still need access to ongoing care."
+          "Healthcare workers are in short supply across more than one facility.",
+          "Residents in the growing district face a real travel barrier.",
+          "The city cannot assume that additional staff will be available simply because a new facility is planned."
         ],
-        "reflection_question": "What signs would indicate that the city should change its response while preserving essential routine services?"
+        "reflection_question": "How could Stonehaven improve access in the growing district without weakening essential services elsewhere?"
       },
       "questions": [
         {
-          "prompt": "Why is it important to define roles for hospitals, clinics, laboratories, and public health teams during the outbreak?",
-          "explanation": "Clear roles and communication help coordinate referrals and scarce capacity across services that perform different functions.",
+          "prompt": "Why should Stonehaven assess workforce availability before concluding that a new Clinic will improve access?",
+          "explanation": "A new facility can address location barriers only if it can provide services. If staffing is unavailable, it may not deliver the intended access and could complicate workforce distribution.",
           "options": [
             {
-              "text": "Because each facility can then operate independently without communicating.",
-              "is_correct": false,
-              "feedback": "Separate roles still require coordination, especially for referrals and shared capacity."
-            },
-            {
-              "text": "Because different services have distinct functions and need coordinated referrals and information.",
+              "text": "Because a building alone does not ensure that healthcare services can be staffed and delivered.",
               "is_correct": true,
-              "feedback": "Correct. Clear responsibilities help the network work together under pressure."
+              "feedback": "Correct. Workforce availability is part of practical service capacity."
             },
             {
-              "text": "Because laboratories should take over all treatment decisions.",
+              "text": "Because Clinics do not need healthcare workers.",
               "is_correct": false,
-              "feedback": "Laboratories provide diagnostic information; they do not replace clinical care."
+              "feedback": "Clinics require personnel to provide healthcare services."
             },
             {
-              "text": "Because routine care no longer matters during an outbreak.",
+              "text": "Because a new Clinic automatically creates more trained workers in the city.",
               "is_correct": false,
-              "feedback": "People still need ongoing care, and neglecting it can create additional health risks."
+              "feedback": "Planning a facility does not itself create a trained workforce."
+            },
+            {
+              "text": "Because residents' travel barriers do not matter when staff are scarce.",
+              "is_correct": false,
+              "feedback": "The access barrier remains important, even though the workforce constraint must also be addressed."
             }
           ]
         },
         {
-          "prompt": "Which approach best balances urgent outbreak response with routine care when staff and testing are limited?",
-          "explanation": "A staged response guided by demand monitoring can prioritize urgent needs while preserving essential ongoing services and adapting as conditions change.",
+          "prompt": "Which assessment would best support a balanced decision about the proposed Clinic?",
+          "explanation": "The city should consider both who faces the access gap and whether services across the network can be staffed. This helps distinguish a location problem from a workforce problem and reveals how they interact.",
           "options": [
             {
-              "text": "Suspend every routine service indefinitely before measuring the outbreak's effects.",
-              "is_correct": false,
-              "feedback": "An indefinite suspension can harm patients who depend on ongoing care and ignores uncertainty."
-            },
-            {
-              "text": "Keep all services unchanged regardless of demand or capacity.",
-              "is_correct": false,
-              "feedback": "A fixed plan may not respond adequately as needs and capacity change."
-            },
-            {
-              "text": "Use staged priorities, monitor demand and capacity, and protect essential routine services.",
+              "text": "Compare neighborhood travel barriers with staffing gaps and service needs across existing facilities.",
               "is_correct": true,
-              "feedback": "Correct. Monitoring and staged adjustments help respond to urgent demand while maintaining continuity."
+              "feedback": "Correct. This evaluates the access need and the capacity to provide care across the network."
             },
             {
-              "text": "Send all patients to the central hospital to simplify planning.",
+              "text": "Approve the new Clinic because the district is growing, without reviewing staffing.",
               "is_correct": false,
-              "feedback": "Concentrating every patient at one site could overload it and disregard other network roles."
+              "feedback": "Growth alone does not establish that the city can staff the facility or sustain services."
+            },
+            {
+              "text": "Close every existing facility before considering access in the new district.",
+              "is_correct": false,
+              "feedback": "This could undermine current services and does not make a balanced assessment."
+            },
+            {
+              "text": "Measure only the number of healthcare buildings in Stonehaven.",
+              "is_correct": false,
+              "feedback": "Facility counts do not show staffing, service availability, or residents' travel barriers."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "healthcare"
+  ]
 }

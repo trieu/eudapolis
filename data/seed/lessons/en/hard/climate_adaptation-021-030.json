@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "climate_adaptation",
   "language_code": "en",
   "difficulty": "hard",
   "scenario_numbers": [
@@ -16,87 +17,86 @@
     30
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_063346d4af050689006ae5c62b836087d2924ad8af94cef095",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_0ddf02b753dd802e006ae867e2f83c87d29a8d0435016b9ebd",
   "lessons": [
     {
       "scenario_number": 21,
-      "title": "Room for the River",
-      "summary": "Flood adaptation can protect urban areas while preserving natural space for water. This lesson explores how relocating vulnerable uses and restoring floodplains can reduce exposure without shifting risk downstream.",
+      "title": "Who Can Reach Relief During a Heat Wave?",
+      "summary": "Heat risk depends not only on high temperatures but also on who is exposed, who is most vulnerable, and whether help is reachable. Planning for heat relief means combining local risk information with access, mobility, and service needs rather than placing help wherever land is easiest to find.",
       "learning_objectives": [
-        "Distinguish flood exposure from flood risk.",
-        "Explain how floodplains can store or convey water.",
-        "Evaluate the trade-off between protecting existing development and making space for water."
+        "Analyze how heat exposure and social vulnerability can overlap across neighborhoods.",
+        "Compare potential locations for heat relief based on access and need.",
+        "Evaluate how transportation and opening hours can affect access to a heat relief center."
       ],
       "facts": [
-        "Floodplains are naturally likely to flood, even when they are dry for long periods.",
-        "Development in flood-prone areas can expose people and assets to damage.",
-        "Restoring wetlands and floodplains can provide water-storage and habitat benefits.",
-        "A flood intervention should be assessed for effects upstream and downstream.",
-        "Adaptation may require changing land use rather than relying only on barriers."
+        "Dense paved areas and limited shade can make some neighborhoods hotter than nearby areas, so citywide temperature averages may hide local risks.",
+        "Older adults, people with certain health conditions, outdoor workers, and residents without reliable cooling may face greater danger during extreme heat.",
+        "A heat relief center can only help people who can reach it and use it; walking distance, transit access, mobility needs, and opening hours matter.",
+        "Prioritizing high-risk neighborhoods can improve equity, but planners should also consider whether nearby services can accommodate people from surrounding areas."
       ],
       "scenario": {
-        "context": "After repeated river floods, the district of Alderbank is reviewing land along a bend in the river. Some homes and a small warehouse occupy low ground; a nearby neighborhood lies behind a levee. The city also wants to restore degraded river habitat.",
-        "planning_challenge": "Choose a long-term approach that reduces exposure without transferring flood danger to the neighborhood behind the levee or ignoring residents who may need to move.",
-        "player_task": "Plan a floodplain strategy that identifies which uses should remain, which should change, and how the river corridor can retain space for floodwater.",
+        "context": "A midsized city has experienced longer summer heat waves. Its hottest neighborhoods include several apartment districts with little tree cover, many older residents, and limited access to air-conditioned public spaces. A heat relief center is being considered, and a city map shows bus routes, clinics, and shaded public spaces.",
+        "planning_challenge": "The city must decide where and how to provide heat relief without overlooking residents who have difficulty traveling.",
+        "player_task": "Compare candidate locations for a heat relief center using heat exposure, resident vulnerability, transit and walking access, and the ability to serve people with mobility needs. Identify what additional information would help confirm the choice.",
         "constraints": [
-          "The levee cannot be assumed to prevent every future flood.",
-          "The warehouse employs local residents, and relocation needs a feasible transition plan.",
-          "The river corridor must retain connected habitat."
+          "Only one site can be prioritized in the current planning period.",
+          "The highest-heat neighborhood is not directly served by frequent transit.",
+          "Some residents have limited mobility or cannot safely walk far in extreme heat."
         ],
-        "reflection_question": "How would you explain the benefits and burdens of making room for the river to residents who face relocation?"
+        "reflection_question": "How might your choice change if the most heat-exposed neighborhood is not the one with the greatest number of residents?"
       },
       "questions": [
         {
-          "prompt": "Why can restoring part of a floodplain be an adaptation measure even if it does not keep all nearby land dry?",
-          "explanation": "A floodplain can provide space for water and reduce exposure in some places; adaptation manages risk rather than promising that flooding will never occur.",
+          "prompt": "Which approach best identifies where heat relief is most needed?",
+          "explanation": "Combining heat exposure with vulnerability and access identifies who is at risk and whether existing services can actually reach them. A single citywide measure or population count can conceal important differences.",
           "options": [
             {
-              "text": "It can give floodwater room to spread in a planned area, reducing pressure on more vulnerable places.",
+              "text": "Place the center in the neighborhood with the highest recorded temperature, regardless of who lives there.",
+              "is_correct": false,
+              "feedback": "Temperature is important, but it does not show how many people are vulnerable or whether they can reach the center."
+            },
+            {
+              "text": "Compare local heat exposure, resident vulnerability, and practical access to existing services.",
               "is_correct": true,
-              "feedback": "Correct. Deliberately accommodating water can reduce risk elsewhere, though outcomes depend on the whole river system."
+              "feedback": "This combines hazard, exposure, and ability to obtain help, giving a more complete basis for prioritizing relief."
             },
             {
-              "text": "It guarantees that no future flood will reach developed areas.",
+              "text": "Choose the neighborhood with the largest population because it will serve the most people.",
               "is_correct": false,
-              "feedback": "Floodplain restoration cannot guarantee complete protection from every flood."
+              "feedback": "A large population does not necessarily mean the greatest heat risk, and this approach can miss highly vulnerable smaller communities."
             },
             {
-              "text": "It makes river levels irrelevant to land-use decisions.",
+              "text": "Choose the site closest to the city center so that it is easy to locate.",
               "is_correct": false,
-              "feedback": "River levels remain central; land use should account for likely inundation."
-            },
-            {
-              "text": "It works only if every nearby resident leaves the city.",
-              "is_correct": false,
-              "feedback": "Adaptation can combine targeted relocation, safer land uses, and protection for remaining communities."
+              "feedback": "Centrality may help some users but does not establish that the most exposed or least mobile residents can reach the site."
             }
           ]
         },
         {
-          "prompt": "A proposed embankment would protect one district but could raise water levels or redirect flows toward another. What is the most responsible next planning step?",
-          "explanation": "Flood measures can redistribute risk. Assessing the broader river system and affected communities helps avoid protecting one area at another's expense.",
+          "prompt": "The preferred site is near a high-risk neighborhood but is difficult to reach on foot. What is the most useful next planning step?",
+          "explanation": "Access is part of adaptation, not an afterthought. The city should examine ways to make the service usable by people who cannot safely walk to it, while checking whether another location better serves the same residents.",
           "options": [
             {
-              "text": "Build it immediately because local protection is the only relevant objective.",
+              "text": "Keep the site unchanged because proximity on a map guarantees access.",
               "is_correct": false,
-              "feedback": "This ignores possible downstream or adjacent impacts."
+              "feedback": "Geographic proximity does not account for safe routes, mobility limitations, or extreme heat during travel."
             },
             {
-              "text": "Assess flood behavior and impacts across the river system, including the other district, before deciding.",
+              "text": "Move the center to the least populated district to avoid overcrowding.",
+              "is_correct": false,
+              "feedback": "This avoids considering who is at risk and could leave vulnerable residents with even less access."
+            },
+            {
+              "text": "Assess safe routes, transit or other access support, and whether a different site would better serve residents with mobility needs.",
               "is_correct": true,
-              "feedback": "Correct. A system-wide assessment can reveal transferred risks and inform alternatives."
+              "feedback": "This evaluates whether people can use the proposed service and keeps the decision focused on equitable risk reduction."
             },
             {
-              "text": "Assume the other district will be unaffected unless flooding occurs there first.",
+              "text": "Replace heat-risk information with property values when selecting a location.",
               "is_correct": false,
-              "feedback": "Waiting for harm is not a sound substitute for assessing foreseeable effects."
-            },
-            {
-              "text": "Replace all flood planning with habitat restoration, regardless of local conditions.",
-              "is_correct": false,
-              "feedback": "Habitat restoration may help, but planning should compare appropriate measures and their local effects."
+              "feedback": "Property values do not indicate heat exposure or residents' ability to obtain relief."
             }
           ]
         }
@@ -104,81 +104,80 @@
     },
     {
       "scenario_number": 22,
-      "title": "Cooling the School Route",
-      "summary": "Heat adaptation depends on how people experience the city, not only on citywide averages. This lesson considers shade, access, and the needs of people walking to essential services.",
+      "title": "Where Can Green Roofs Make the Most Difference?",
+      "summary": "Green roofs can contribute to climate adaptation by adding vegetation to otherwise hard urban surfaces, but their usefulness depends on building conditions, maintenance, and the wider neighborhood. A sound program considers where roofs are suitable and how roof-level measures complement, rather than replace, other environmental protections.",
       "learning_objectives": [
-        "Identify how urban form can intensify heat exposure.",
-        "Prioritize heat measures for vulnerable people and essential routes.",
-        "Compare shade interventions with their maintenance and access needs."
+        "Explain how green roofs may contribute to urban climate adaptation.",
+        "Evaluate building suitability and long-term maintenance when considering green roofs.",
+        "Compare a roof-focused approach with a broader neighborhood adaptation strategy."
       ],
       "facts": [
-        "Dark, hard surfaces can absorb and retain heat.",
-        "Shade can reduce direct sun exposure along walking routes.",
-        "Trees need suitable growing conditions and ongoing care.",
-        "Heat risk can be higher for people with limited mobility or few ways to cool indoors.",
-        "A useful heat plan considers where people travel and wait, not just where greenery exists."
+        "Vegetated roofs can provide shade and evapotranspiration, which may reduce heat stored at the roof surface; the scale of any neighborhood-wide effect depends on coverage and local conditions.",
+        "Green roofs may retain some rainfall, but they are not a substitute for drainage planning or protection from every flood event.",
+        "Roof structure, access, waterproofing, plant choice, and maintenance influence whether a green roof is suitable and performs as intended.",
+        "A program focused only on roofs may miss street-level heat exposure and the needs of residents who cannot directly access those roofs."
       ],
       "scenario": {
-        "context": "The district of Marlow has experienced dangerous summer heat. A school, a public clinic, and an apartment area are separated by wide streets with little shade. The schoolyard has some mature trees, but the walking route and bus stops are exposed.",
-        "planning_challenge": "Reduce heat exposure for children, older adults, and clinic visitors while keeping the route accessible and avoiding a plan that depends on unmaintained planting.",
-        "player_task": "Choose a connected set of heat measures for the route, waiting areas, and nearby public spaces, and identify how they will remain usable over time.",
+        "context": "A compact business district has many large roofs and high summer temperatures. Nearby residential blocks have little shade, and the city is considering green roofs as part of a climate adaptation program. Building surveys are incomplete, while maintenance responsibilities vary among property owners.",
+        "planning_challenge": "The city needs to decide how to focus a green-roof initiative without assuming every roof is suitable or that roofs alone will resolve neighborhood heat and rainfall concerns.",
+        "player_task": "Develop a priority approach that considers roof suitability, maintenance capacity, where residents experience heat, and how green roofs would fit into broader adaptation measures.",
         "constraints": [
-          "The route must remain accessible to wheelchairs and strollers.",
-          "Water for new planting is limited during dry periods.",
-          "The clinic and school must remain reachable during construction."
+          "The city has limited capacity to inspect and monitor participating roofs.",
+          "Some buildings may need structural or waterproofing assessment before work is considered.",
+          "The hottest residential streets are not all near the largest roofs."
         ],
-        "reflection_question": "Which residents might still be left out if the city improves parks but not the paths and waiting places people use to reach them?"
+        "reflection_question": "What could be missed if the city judged the success of its adaptation plan only by the number of green roofs?"
       },
       "questions": [
         {
-          "prompt": "Why is a continuous shaded route between housing and the clinic often more useful during heat than adding shade only inside a distant park?",
-          "explanation": "People need protection while making necessary journeys and waiting along the way; a nearby destination alone does not address route exposure.",
+          "prompt": "Which is the most defensible way to prioritize candidate buildings for a green-roof program?",
+          "explanation": "A useful priority process considers whether a roof is suitable and maintainable, while also checking how the investment relates to neighborhood climate needs. Roof area alone is an incomplete guide.",
           "options": [
             {
-              "text": "Because shade along necessary journeys protects people while they travel and wait, including those who cannot reach the park.",
+              "text": "Select the largest roofs first because roof area alone determines adaptation value.",
+              "is_correct": false,
+              "feedback": "Large area may be useful, but structural suitability, maintenance, and neighborhood needs also matter."
+            },
+            {
+              "text": "Prioritize buildings with the highest property values to ensure long-term upkeep.",
+              "is_correct": false,
+              "feedback": "Property value does not establish roof suitability or whether the program addresses areas with high climate risk."
+            },
+            {
+              "text": "Prioritize suitable, maintainable roofs in relation to local heat and environmental needs.",
               "is_correct": true,
-              "feedback": "Correct. Heat planning should consider everyday movement and access, not only destination amenities."
+              "feedback": "This weighs practical feasibility alongside the purpose of adaptation, rather than treating any one feature as decisive."
             },
             {
-              "text": "Because parks cannot provide any cooling or public benefit.",
+              "text": "Choose roofs without inspections so the program can cover more buildings quickly.",
               "is_correct": false,
-              "feedback": "Parks can provide valuable benefits; they simply may not protect people along exposed routes."
-            },
-            {
-              "text": "Because a shaded route eliminates the need for heat warnings or indoor cooling.",
-              "is_correct": false,
-              "feedback": "Shade is one measure and does not replace other heat-safety measures."
-            },
-            {
-              "text": "Because trees always grow successfully without maintenance in hot climates.",
-              "is_correct": false,
-              "feedback": "Trees require appropriate conditions and care, especially where water is limited."
+              "feedback": "Skipping assessment can overlook structural or waterproofing issues and undermine safe, durable implementation."
             }
           ]
         },
         {
-          "prompt": "The district can plant many trees in one location or provide a mix of shade structures and suitable planting along exposed stops and paths. Which approach best addresses the stated access challenge?",
-          "explanation": "A mix of measures along the places people actually use can provide shade while recognizing that planting takes time and may be constrained by water or site conditions.",
+          "prompt": "Why should the city avoid treating green roofs as its complete response to neighborhood heat?",
+          "explanation": "Green roofs act at building level and their wider effects depend on coverage and context. Residents may still face high temperatures at street level, so adaptation should consider other exposures and needs as well.",
           "options": [
             {
-              "text": "Put all new trees in the schoolyard because it is already green.",
+              "text": "Because green roofs can only be used on residential buildings.",
               "is_correct": false,
-              "feedback": "This leaves the exposed route and stops unaddressed."
+              "feedback": "The issue is not limited to building type; suitability varies, and roofs can be considered on different kinds of buildings."
             },
             {
-              "text": "Wait until the climate is cooler before making any changes.",
-              "is_correct": false,
-              "feedback": "This does not address current exposure or the need for adaptation."
-            },
-            {
-              "text": "Place appropriate shade along key paths and waiting areas, combining planting with other shade where needed.",
+              "text": "Because roof measures may not address street-level exposure or reach residents who need other forms of relief.",
               "is_correct": true,
-              "feedback": "Correct. This focuses protection where people are exposed and allows for site and maintenance constraints."
+              "feedback": "This recognizes the limits of a building-scale intervention and the need to match measures to where people experience risk."
             },
             {
-              "text": "Remove accessible paths so people spend less time outdoors.",
+              "text": "Because rainfall retention on roofs means drainage planning is no longer needed.",
               "is_correct": false,
-              "feedback": "This undermines access to essential services and is not an equitable heat response."
+              "feedback": "Green roofs may retain some rainfall, but they do not replace drainage planning or address every storm."
+            },
+            {
+              "text": "Because maintenance has no bearing on whether vegetation remains effective.",
+              "is_correct": false,
+              "feedback": "Maintenance affects the condition and performance of a green roof over time."
             }
           ]
         }
@@ -186,81 +185,80 @@
     },
     {
       "scenario_number": 23,
-      "title": "The Saltwater Edge",
-      "summary": "Coastal adaptation involves uncertainty, ecological limits, and choices about where development belongs. This lesson examines how to combine habitat protection with safer land-use decisions.",
+      "title": "How Can Warnings Reach Everyone in Time?",
+      "summary": "An early warning is useful only when people receive it, understand what it means, and have a realistic way to act. Climate adaptation planning therefore needs to consider communication channels, trusted messengers, language, disability access, and the time available before a hazard worsens.",
       "learning_objectives": [
-        "Explain why coastal risk can change over time.",
-        "Compare nature-based and structural coastal measures.",
-        "Recognize how land-use decisions affect long-term exposure."
+        "Analyze why a warning system can fail even when it detects a hazard.",
+        "Design a multi-channel warning approach for a diverse population.",
+        "Evaluate how warning lead time affects the actions people can take."
       ],
       "facts": [
-        "Coastal flooding can result from several interacting conditions, including storms and high water levels.",
-        "Salt marshes and other coastal habitats can buffer some wave energy and support ecosystems.",
-        "Nature-based measures have limits and may need space and suitable conditions.",
-        "Hard structures can protect particular locations while affecting coastal processes elsewhere.",
-        "Avoiding new development in highly exposed areas can prevent future risk from being locked in."
+        "A warning chain includes detecting a hazard, communicating a clear message, reaching people, and enabling an appropriate response.",
+        "Reliance on a single communication channel can leave out people with limited internet access, hearing or vision impairments, or different language needs.",
+        "Warnings are more actionable when they state the hazard, affected area, timing, and recommended steps in plain language.",
+        "People may respond differently depending on prior experience and trust, so communication should be tested with the communities it is intended to serve."
       ],
       "scenario": {
-        "context": "The town of Fenwick is planning a new waterfront district beside a salt marsh. Existing homes and a ferry landing are exposed to storm flooding, and the marsh is narrowing where roads and fill have constrained it.",
-        "planning_challenge": "Protect essential access and existing residents while avoiding new development that would eliminate the marsh's room to adapt or intensify future exposure.",
-        "player_task": "Draft a coastal land-use and adaptation plan that addresses the ferry landing, existing homes, the marsh edge, and proposed new construction.",
+        "context": "A river-adjacent city receives short-notice flood alerts. Many residents receive smartphone notifications, but an older neighborhood has unreliable mobile coverage, some residents speak languages not used in standard alerts, and several workplaces operate overnight. An early warning station is part of the city's proposed preparedness network.",
+        "planning_challenge": "The city must improve the path from hazard detection to useful action, especially for residents who may not receive a standard digital alert.",
+        "player_task": "Plan how warnings should be communicated and delivered across different groups, and identify how the city could check whether people received and understood the messages.",
         "constraints": [
-          "The ferry landing is an important route for residents and emergency access.",
-          "The marsh must remain ecologically connected to adjacent habitat.",
-          "Future coastal conditions are uncertain, so the plan cannot rely on one fixed forecast."
+          "Some flood events provide little time for response.",
+          "Mobile coverage and access to digital devices vary by neighborhood.",
+          "Messages must be understandable to residents with different language and accessibility needs."
         ],
-        "reflection_question": "How should uncertainty about future coastal conditions influence decisions about new development today?"
+        "reflection_question": "How should the city balance a fast, concise warning with the need to provide clear and accessible instructions?"
       },
       "questions": [
         {
-          "prompt": "Why is it risky to approve dense new housing on low coastal land on the assumption that a proposed wall will provide permanent protection?",
-          "explanation": "A wall has limits and may alter coastal processes, while approving development can create long-lived exposure that is difficult to reverse.",
+          "prompt": "Which plan most directly reduces the risk that an alert reaches only part of the population?",
+          "explanation": "Multiple accessible channels reduce dependence on any single technology and can be adapted to different languages and needs. Testing helps establish whether messages are understood, not merely transmitted.",
           "options": [
             {
-              "text": "Because walls never reduce any coastal hazard.",
+              "text": "Send alerts only through smartphone notifications because they are fast.",
               "is_correct": false,
-              "feedback": "Some structures can reduce certain hazards in particular places, but they do not eliminate all risk."
+              "feedback": "Speed does not help people who lack reliable devices, coverage, or access to that channel."
             },
             {
-              "text": "Because new development can lock in long-term exposure, and a wall cannot be assumed to provide permanent, complete protection.",
+              "text": "Use multiple accessible channels, clear instructions, and community testing of the messages.",
               "is_correct": true,
-              "feedback": "Correct. Land-use choices should account for uncertainty and the limits of protective structures."
+              "feedback": "This addresses reach, comprehension, and whether the warning can support an appropriate response."
             },
             {
-              "text": "Because coastal land is always unsuitable for any human use.",
+              "text": "Send one technical message to every resident and assume it will be understood.",
               "is_correct": false,
-              "feedback": "The issue is the level and type of exposure, not a blanket ban on all coastal uses."
+              "feedback": "A single technical message may be inaccessible or unclear to people with different language and communication needs."
             },
             {
-              "text": "Because uncertainty means planners should postpone every decision indefinitely.",
+              "text": "Wait until flooding is visible so the warning feels more credible.",
               "is_correct": false,
-              "feedback": "Uncertainty calls for flexible, precautionary decisions rather than inaction."
+              "feedback": "Waiting can remove the time people need to act, especially when a flood develops quickly."
             }
           ]
         },
         {
-          "prompt": "The marsh is being squeezed between a road and proposed construction. Which response best supports both environmental protection and long-term adaptation?",
-          "explanation": "Allowing connected habitat room can preserve ecological functions and give the marsh space to adjust, while development can be directed away from the most exposed edge.",
+          "prompt": "What is the strongest way to evaluate whether the warning system is useful?",
+          "explanation": "A functioning sensor or sent message is not enough. Evaluation should consider whether different residents receive and understand the alert and whether they can take the recommended action within the available time.",
           "options": [
             {
-              "text": "Fill the remaining marsh so the shoreline can be used more efficiently.",
+              "text": "Count only how many alerts the city sends each year.",
               "is_correct": false,
-              "feedback": "Filling the marsh removes habitat and further reduces space for coastal processes."
+              "feedback": "The number of messages does not show whether they reached people or helped them respond."
             },
             {
-              "text": "Keep the road and buildings fixed, then assume the marsh will move through them.",
+              "text": "Measure the system only by the technical accuracy of hazard detection.",
               "is_correct": false,
-              "feedback": "Fixed barriers may prevent habitat migration and do not address the squeeze."
+              "feedback": "Detection matters, but the warning chain can still fail during communication or response."
             },
             {
-              "text": "Protect connected space for the marsh and steer new construction away from the most exposed edge.",
+              "text": "Check delivery and comprehension across different groups and assess whether recommended actions are feasible in time.",
               "is_correct": true,
-              "feedback": "Correct. This approach protects habitat and avoids increasing exposure in a constrained area."
+              "feedback": "This evaluates the full path from warning to action, including unequal access and practical response limits."
             },
             {
-              "text": "Replace the marsh everywhere with one continuous hard barrier.",
+              "text": "Ask only residents who already use the city's digital alert service.",
               "is_correct": false,
-              "feedback": "A hard barrier does not preserve marsh habitat and may affect coastal processes."
+              "feedback": "That leaves out people most likely to be missed by a digital-only approach."
             }
           ]
         }
@@ -268,81 +266,80 @@
     },
     {
       "scenario_number": 24,
-      "title": "Water for the Dry Years",
-      "summary": "Drought adaptation requires planning for demand, supply, ecosystems, and fairness together. This lesson explores how a city can reduce vulnerability without treating natural systems as an unlimited backup.",
+      "title": "Where Should a Climate Shelter Be Located?",
+      "summary": "A climate resilience shelter can provide a place of safety during severe events, but its value depends on location, accessibility, capacity planning, and whether people can reach it under disrupted conditions. Selecting a site requires weighing hazard exposure against the needs of residents who may depend on shelter most.",
       "learning_objectives": [
-        "Explain how drought can affect both communities and ecosystems.",
-        "Compare demand management with supply expansion.",
-        "Design water decisions that account for uncertainty and competing needs."
+        "Compare shelter locations using hazard exposure and accessibility.",
+        "Analyze how transport disruption can affect evacuation and shelter access.",
+        "Evaluate the trade-offs between centrality, safety, and service to vulnerable residents."
       ],
       "facts": [
-        "Drought is a prolonged shortage of water relative to needs and local conditions.",
-        "Reducing avoidable demand can ease pressure on limited supplies.",
-        "Groundwater and rivers also support ecosystems and other communities.",
-        "A new supply source may be vulnerable to the same climate conditions as existing sources.",
-        "Water plans should consider who bears restrictions and how essential needs are protected."
+        "A shelter should be assessed for exposure to the hazards it is meant to help people withstand; a site in the same hazard zone may not be dependable.",
+        "Route access matters as much as straight-line distance, especially when floods, heat, or other disruptions affect transport.",
+        "People with disabilities, caregiving responsibilities, pets, or limited mobility may face additional barriers in reaching or using a shelter.",
+        "A shelter's usefulness depends on its intended role and operational planning, not simply on its name or proximity to a hazard."
       ],
       "scenario": {
-        "context": "The inland city of Dryford relies on a reservoir and a connected river. Several dry seasons have reduced available water, while a wetland downstream is losing seasonal flows. A proposed industrial expansion would increase demand, and some neighborhoods already face unreliable service.",
-        "planning_challenge": "Balance reliable essential water access, economic activity, and downstream ecological needs under uncertain future supply.",
-        "player_task": "Create a drought plan that combines demand decisions, supply review, and protections for residents and the wetland.",
+        "context": "A coastal district faces occasional storm surge and heavy rainfall. The city is considering a climate resilience shelter: one candidate site is central but close to low-lying waterfront streets, while another is on higher ground but requires a longer trip from dense residential blocks. Bus routes may be disrupted during severe weather.",
+        "planning_challenge": "The city must select a location that is comparatively safer while remaining reachable by people likely to need shelter.",
+        "player_task": "Compare the candidate sites using hazard exposure, route reliability, distance from residents, mobility access, and the practical needs of shelter users. Identify what contingency information should inform the choice.",
         "constraints": [
-          "The city cannot assume that rainfall will quickly refill the reservoir.",
-          "The river must retain flows needed by downstream users and habitat.",
-          "The plan must address unequal service reliability across neighborhoods."
+          "The most central candidate is close to areas exposed to storm surge.",
+          "The higher-ground candidate is farther from several dense neighborhoods.",
+          "Severe weather may disrupt normal transport routes."
         ],
-        "reflection_question": "How should a city decide whose water use is reduced first when drought makes current demand unsustainable?"
+        "reflection_question": "How could the city make a safer but less central shelter reachable to residents during a transport disruption?"
       },
       "questions": [
         {
-          "prompt": "Why should Dryford examine demand reduction before treating a proposed new supply as a complete drought solution?",
-          "explanation": "Demand reduction can lower pressure on scarce resources, while a new source may also be climate-sensitive or impose ecological costs.",
+          "prompt": "Which factor should carry the most weight when comparing the two shelter sites?",
+          "explanation": "A shelter must remain comparatively safe during the hazard it is intended to address, while routes and access must also be evaluated. A central location is not inherently suitable if it shares the hazard exposure.",
           "options": [
             {
-              "text": "Because every new supply source is guaranteed to fail during drought.",
+              "text": "Whether the site is closest to the largest shopping district.",
               "is_correct": false,
-              "feedback": "That is too absolute; sources differ, but their reliability should be evaluated."
+              "feedback": "Commercial proximity does not establish safety or access for residents seeking shelter."
             },
             {
-              "text": "Because reducing avoidable demand can ease pressure, and a new source may share climate risks or harm other users.",
+              "text": "Whether the site is comparatively safe and can be reached by intended users under disrupted conditions.",
               "is_correct": true,
-              "feedback": "Correct. A resilient plan evaluates both demand and the reliability and consequences of supply options."
+              "feedback": "This balances the basic requirement of safety with the practical need for people to reach the shelter."
             },
             {
-              "text": "Because cities should never develop or maintain water infrastructure.",
+              "text": "Whether the site is central, even if it may be exposed to the same storm surge.",
               "is_correct": false,
-              "feedback": "Infrastructure can be important; it should be assessed alongside conservation and ecological needs."
+              "feedback": "Centrality cannot compensate for a location that may be vulnerable to the hazard."
             },
             {
-              "text": "Because household water use is the only cause of drought.",
+              "text": "Whether the route is shortest during ordinary weather, without considering disruption.",
               "is_correct": false,
-              "feedback": "Drought reflects water availability and multiple uses, not household use alone."
+              "feedback": "Routes that work in normal conditions may become unusable during severe weather."
             }
           ]
         },
         {
-          "prompt": "A city proposes taking more river water during drought to maintain industrial production, despite reduced downstream wetland flows. What is the strongest planning response?",
-          "explanation": "Water decisions must account for ecological requirements and downstream users as well as local economic demands; the trade-off should be assessed rather than ignored.",
+          "prompt": "The higher-ground site is safer but farther away. What is the best planning response?",
+          "explanation": "The distance creates an access problem, not an automatic reason to select the more exposed site. Planners should assess accessible routes and transport contingencies while confirming that the shelter can serve the people expected to use it.",
           "options": [
             {
-              "text": "Approve the diversion because local jobs always outweigh downstream needs.",
+              "text": "Choose the waterfront site because a shorter trip is always more important than hazard exposure.",
               "is_correct": false,
-              "feedback": "This assumes one interest always prevails and disregards ecological and downstream impacts."
+              "feedback": "A short route is of little use if the destination is exposed to the hazard the shelter is meant to address."
             },
             {
-              "text": "Assess shared water needs, protect essential flows and services, and consider demand or operating changes before increasing withdrawals.",
+              "text": "Select the higher-ground site and assume everyone can travel there independently.",
+              "is_correct": false,
+              "feedback": "This overlooks residents with mobility or transport barriers and the likelihood of disruption."
+            },
+            {
+              "text": "Assess accessible routes and contingency transport while comparing the site's safety and intended users.",
               "is_correct": true,
-              "feedback": "Correct. Integrated drought planning considers the whole water system and explores alternatives."
+              "feedback": "This treats safety and access as linked planning requirements rather than assuming one can replace the other."
             },
             {
-              "text": "Ignore the wetland because it is outside the city boundary.",
+              "text": "Avoid evaluating routes because shelter users will find their own way.",
               "is_correct": false,
-              "feedback": "Water systems cross administrative boundaries, and downstream effects remain relevant."
-            },
-            {
-              "text": "Guarantee that rainfall will restore the wetland before changing any water use.",
-              "is_correct": false,
-              "feedback": "A plan cannot rely on an uncertain rainfall recovery as its only response."
+              "feedback": "Leaving access unplanned can exclude people who most need shelter during a crisis."
             }
           ]
         }
@@ -350,81 +347,80 @@
     },
     {
       "scenario_number": 25,
-      "title": "The Smoke-Ready Neighborhood",
-      "summary": "Environmental protection and climate adaptation include preparing for hazardous smoke. This lesson considers clean-air refuges, building access, and the need to protect people beyond a single facility.",
+      "title": "How Can Residents Stay Safe During a Heat and Power Emergency?",
+      "summary": "Extreme heat can become more dangerous when an electricity outage interrupts cooling, communication, or transport. Planning for this compound emergency means considering how one disruption can weaken several protective services at once and preparing a coordinated response that does not depend on a single facility or information channel.",
       "learning_objectives": [
-        "Describe how smoke events can create uneven health risks.",
-        "Plan accessible clean-air support during an emergency.",
-        "Distinguish preparedness measures from actions that reduce the source of smoke."
+        "Analyze how a heat wave and power outage can create interacting risks.",
+        "Identify dependencies that may affect heat relief and emergency communication.",
+        "Evaluate a response plan for redundancy and access."
       ],
       "facts": [
-        "Wildfire smoke can travel far from the fire itself.",
-        "People with respiratory conditions, older adults, and outdoor workers may face heightened smoke exposure.",
-        "A clean-air space needs appropriate filtration, operation, and public access.",
-        "Emergency communication should be understandable and reach people who may not use digital channels.",
-        "Local preparedness does not replace broader efforts to reduce wildfire risk and emissions."
+        "Compound hazards occur when multiple events or disruptions overlap, or when one event worsens the effects of another.",
+        "A power outage during extreme heat may affect household cooling, communications, and the operation of services, depending on local infrastructure.",
+        "Redundancy in communication and service planning can reduce reliance on a single facility or system, although backup arrangements also require maintenance and testing.",
+        "Residents who are socially isolated, medically vulnerable, or unable to travel may need proactive outreach rather than relying on them to request help."
       ],
       "scenario": {
-        "context": "The hillside city of Pinehaven has faced recurring smoke episodes from fires outside its boundaries. A library has reliable power and filtration, but it is distant from several apartment blocks and closes early. Outdoor workers and residents without cars have few alternatives.",
-        "planning_challenge": "Create a smoke-response network that works during long or repeated episodes and reaches people with limited mobility, transport, or information access.",
-        "player_task": "Plan how clean-air support, communication, and continuity of essential services should be organized across the affected neighborhoods.",
+        "context": "A city expects a severe heat wave during a period when its electricity provider has warned of possible outages. The city has a heat relief center and is considering a climate resilience shelter, but both are connected to ordinary power and communication systems. Some residents live alone and rely on powered medical equipment.",
+        "planning_challenge": "The city must prepare for heat relief services and communications to be disrupted at the same time residents need them most.",
+        "player_task": "Develop a preparedness approach that identifies service dependencies, alternative ways to communicate, and how to check on residents who may not be able to reach a facility. Consider the roles and limitations of existing facilities.",
         "constraints": [
-          "The library has limited space and cannot serve every resident at once.",
-          "Some residents do not have reliable internet access or private transportation.",
-          "Power interruptions are possible during severe events."
+          "The duration and location of outages are uncertain.",
+          "Some residents cannot travel independently or safely during extreme heat.",
+          "Public agencies have limited capacity for door-to-door outreach."
         ],
-        "reflection_question": "What kinds of residents might a plan centered on one well-equipped public building fail to serve?"
+        "reflection_question": "Which services should the city protect or make redundant first, and how could that priority change during a prolonged outage?"
       },
       "questions": [
         {
-          "prompt": "Why is one distant clean-air library an incomplete smoke adaptation plan, even if its filtration is effective?",
-          "explanation": "A single site may be inaccessible or too small for residents without transport, and it may not remain available under every operating condition.",
+          "prompt": "Why is it risky to plan for a heat wave and a power outage as unrelated events?",
+          "explanation": "An outage can remove or weaken services that people depend on to cope with heat, including cooling and communication. Considering the interaction reveals dependencies that separate plans may miss.",
           "options": [
             {
-              "text": "Because filtration is never useful during smoke events.",
+              "text": "Because a power outage always ends a heat wave sooner.",
               "is_correct": false,
-              "feedback": "Appropriate filtration can support cleaner indoor air; the problem is relying on one inaccessible location."
+              "feedback": "There is no basis for assuming that electricity disruption will reduce outdoor heat."
             },
             {
-              "text": "Because access, capacity, operating hours, and backup arrangements affect whether people can actually use it.",
+              "text": "Because an outage may interrupt cooling, communication, or services during the period of greatest heat danger.",
               "is_correct": true,
-              "feedback": "Correct. Preparedness must account for practical access and continuity, not only equipment."
+              "feedback": "This recognizes the way one disruption can increase exposure and undermine the response to another."
             },
             {
-              "text": "Because residents should all remain outdoors during smoke events.",
+              "text": "Because heat adaptation should focus only on buildings and never on service operations.",
               "is_correct": false,
-              "feedback": "This would increase exposure rather than provide protection."
+              "feedback": "Service continuity can be essential to whether people receive protection during extreme conditions."
             },
             {
-              "text": "Because public facilities cannot communicate with residents.",
+              "text": "Because the city can assume every household has an independent backup supply.",
               "is_correct": false,
-              "feedback": "Facilities can be part of communication and response, provided outreach is planned."
+              "feedback": "Households have different resources and needs; assuming universal backup can leave vulnerable residents unprotected."
             }
           ]
         },
         {
-          "prompt": "During an extended smoke event, the city expects some residents to lack internet access. What is the most inclusive communication approach?",
-          "explanation": "Using multiple channels, including offline methods and trusted local contacts, reduces dependence on one technology and can reach more residents.",
+          "prompt": "Which preparedness measure best addresses the risk that residents cannot reach a relief facility during an outage?",
+          "explanation": "A robust plan identifies people who may need assistance, uses alternative communication and outreach methods, and considers how access can be maintained. It does not assume that a facility alone is sufficient.",
           "options": [
             {
-              "text": "Post updates only on the city's website so information stays consistent.",
+              "text": "Depend exclusively on online notices about facility opening hours.",
               "is_correct": false,
-              "feedback": "A website-only approach excludes people without reliable internet access."
+              "feedback": "Online notices may be unavailable to residents without power, connectivity, or digital access."
             },
             {
-              "text": "Use multiple channels, including accessible offline alerts and neighborhood outreach, with consistent instructions.",
+              "text": "Plan alternative communications and targeted checks for people who cannot travel independently.",
               "is_correct": true,
-              "feedback": "Correct. Multiple accessible channels improve the chance that residents receive usable guidance."
+              "feedback": "This addresses both communication failure and the needs of residents who cannot rely on reaching a facility."
             },
             {
-              "text": "Wait until the event ends to avoid causing concern.",
+              "text": "Wait for residents to contact city staff after services fail.",
               "is_correct": false,
-              "feedback": "Delayed information prevents residents from taking timely protective steps."
+              "feedback": "People most at risk may lack the ability or means to request help."
             },
             {
-              "text": "Send technical air-quality terminology without explanation to every household.",
+              "text": "Assume the climate resilience shelter will remain available without checking its dependencies.",
               "is_correct": false,
-              "feedback": "Information should be understandable and actionable, not needlessly obscure."
+              "feedback": "A facility's name does not establish that it can operate during an outage; dependencies and arrangements need evaluation."
             }
           ]
         }
@@ -432,81 +428,80 @@
     },
     {
       "scenario_number": 26,
-      "title": "A Forest at the City's Edge",
-      "summary": "Wildfire adaptation is strongest when land management, development patterns, and community preparedness work together. This lesson weighs ecosystem health against the risks created by new settlement at the urban edge.",
+      "title": "How Should a Coastal City Plan for Rising Flood Risk?",
+      "summary": "Coastal adaptation must account for changing hazards, exposed people and infrastructure, and environmental systems that may help buffer impacts. Because no single intervention addresses every source of flood risk, city decisions should protect vulnerable areas, preserve ecological functions where feasible, and avoid creating new exposure.",
       "learning_objectives": [
-        "Explain how development patterns can increase wildfire exposure.",
-        "Compare landscape management with building and access planning.",
-        "Evaluate how a proposed intervention could affect habitat and future risk."
+        "Analyze how coastal flood exposure can change over time.",
+        "Compare structural and ecosystem-aware adaptation considerations.",
+        "Evaluate how development choices can increase or reduce long-term vulnerability."
       ],
       "facts": [
-        "Wildfire is a natural ecological process in some landscapes, but its consequences depend on exposure and local conditions.",
-        "New development near fire-prone areas can place more people and assets at risk.",
-        "Fuel management should be tailored to ecology and local fire behavior.",
-        "Evacuation routes and communication are important but cannot remove all fire risk.",
-        "A single landscape treatment should not be treated as a guarantee against wildfire."
+        "Coastal flood risk can be influenced by sea level, storms, local topography, drainage, and the condition of natural coastal systems.",
+        "Wetlands and other coastal ecosystems can provide habitat and may reduce some wave or flood impacts, but their protective role varies with location and event conditions.",
+        "A protective measure in one place can shift water or risk elsewhere, so planners should consider effects across connected coastlines and drainage areas.",
+        "Avoiding new development in highly exposed areas can reduce future risk, while already-developed neighborhoods may require additional protective and preparedness measures."
       ],
       "scenario": {
-        "context": "The city of Bracken is considering housing on a forested ridge above an older neighborhood. The area supports native habitat and has one narrow road. Recent fires have approached the ridge, while residents below are concerned that unmanaged vegetation is dangerous.",
-        "planning_challenge": "Reduce wildfire exposure without damaging habitat indiscriminately or creating a new settlement that depends on a single escape route.",
-        "player_task": "Recommend whether and how development should proceed, and outline landscape, access, and preparedness measures for the existing neighborhood.",
+        "context": "A coastal city has a low-lying residential district, a working waterfront, and a marsh along one section of shore. Flooding has become more disruptive during severe storms, and proposals include expanding development on vacant coastal land. An early warning station is being considered as part of the city's adaptation planning.",
+        "planning_challenge": "The city must address current exposure while avoiding decisions that increase long-term risk or damage ecological systems that may provide benefits.",
+        "player_task": "Compare options for the exposed district and vacant land. Consider land-use choices, the marsh's ecological role, warning and preparedness needs, and whether any proposed protection could shift risk to other areas.",
         "constraints": [
-          "The ridge has one narrow access road and limited options for a second route.",
-          "The forest includes sensitive habitat that cannot be cleared wholesale.",
-          "Residents below need a plan that remains useful if evacuation is delayed."
+          "The working waterfront supports local livelihoods and cannot be treated as empty land.",
+          "The marsh is environmentally valuable but does not eliminate flood risk.",
+          "The city has incomplete information about how future flood conditions may affect different sites."
         ],
-        "reflection_question": "How should the city weigh the immediate appeal of new housing against the long-term responsibility of maintaining safe access and reducing exposure?"
+        "reflection_question": "How should the city balance near-term protection for existing residents with avoiding new long-term exposure on vacant coastal land?"
       },
       "questions": [
         {
-          "prompt": "Why is clearing all vegetation from the ridge not a defensible wildfire strategy?",
-          "explanation": "Wholesale clearing can damage habitat and is not a guaranteed way to prevent fire; management should be targeted and informed by ecological and fire conditions.",
+          "prompt": "Which approach best accounts for the uncertainty and connected nature of coastal flood risk?",
+          "explanation": "Coastal risk depends on multiple interacting conditions, and interventions can affect neighboring areas. Comparing exposure, ecological functions, land-use choices, and possible risk transfer is more defensible than relying on one protective measure.",
           "options": [
             {
-              "text": "Because vegetation never affects fire behavior.",
+              "text": "Build on all vacant coastal land before flood conditions change.",
               "is_correct": false,
-              "feedback": "Vegetation can influence fire behavior, but that does not justify indiscriminate clearing."
+              "feedback": "This may place more people and assets in exposed areas and increase future adaptation challenges."
             },
             {
-              "text": "Because it can damage sensitive ecosystems and still cannot guarantee that fire will not threaten the area.",
+              "text": "Treat the marsh as a complete substitute for flood preparedness and protection.",
+              "is_correct": false,
+              "feedback": "Natural systems can offer benefits, but their protective role varies and they do not eliminate flood risk."
+            },
+            {
+              "text": "Compare current and future exposure, preserve ecological functions where feasible, and check whether interventions shift risk.",
               "is_correct": true,
-              "feedback": "Correct. Targeted, ecologically informed management is more responsible than assuming total clearance eliminates risk."
+              "feedback": "This considers multiple drivers and consequences, including environmental value and effects beyond the immediate project site."
             },
             {
-              "text": "Because any forest should be developed into housing.",
+              "text": "Evaluate each shoreline project only within its property boundary.",
               "is_correct": false,
-              "feedback": "This does not address wildfire risk or habitat protection."
-            },
-            {
-              "text": "Because wildfire risk can be solved entirely by warning residents.",
-              "is_correct": false,
-              "feedback": "Warnings help but do not replace land-use, landscape, and access planning."
+              "feedback": "Water and flood effects can cross property boundaries, so a narrow site-only review may miss transferred risk."
             }
           ]
         },
         {
-          "prompt": "The proposed ridge development would rely on one narrow road for evacuation. Which planning judgment best accounts for interacting risks?",
-          "explanation": "A single constrained route can fail or become unsafe during an emergency. Development decisions should consider access and exposure together, not assume warnings alone will solve the problem.",
+          "prompt": "What role can an early warning station play in this coastal adaptation plan?",
+          "explanation": "Warnings can help people prepare for a hazard, but they do not reduce exposure by themselves. They should complement decisions about land use, environmental protection, and measures for people already at risk.",
           "options": [
             {
-              "text": "Approve it without changes because evacuation is guaranteed whenever an alert is sent.",
-              "is_correct": false,
-              "feedback": "Alerts do not guarantee that a route remains safe or usable."
-            },
-            {
-              "text": "Consider limiting or relocating development unless safe access and credible emergency planning can be provided without unacceptable habitat loss.",
+              "text": "It can provide warning information as one part of a wider plan, but it cannot replace exposure reduction.",
               "is_correct": true,
-              "feedback": "Correct. The decision must weigh exposure, access, and ecological constraints together."
+              "feedback": "This recognizes the value of preparedness while avoiding the misconception that warning infrastructure removes the underlying hazard."
             },
             {
-              "text": "Build housing first and decide later whether the road can serve it.",
+              "text": "It makes development on any flood-exposed site safe.",
               "is_correct": false,
-              "feedback": "This locks in exposure before a critical safety constraint is resolved."
+              "feedback": "A warning cannot prevent flooding or guarantee that people can safely remain in an exposed location."
             },
             {
-              "text": "Remove the existing neighborhood so the new ridge housing has priority.",
+              "text": "It removes the need to consider the marsh or other ecological systems.",
               "is_correct": false,
-              "feedback": "This disregards existing residents and does not solve the ridge's access problem."
+              "feedback": "Warnings and ecological planning address different aspects of adaptation and should not be treated as substitutes."
+            },
+            {
+              "text": "It guarantees that every resident will receive and act on a warning.",
+              "is_correct": false,
+              "feedback": "Communication reach, understanding, and ability to respond all affect whether a warning is useful."
             }
           ]
         }
@@ -514,81 +509,80 @@
     },
     {
       "scenario_number": 27,
-      "title": "Keeping the Estuary Alive",
-      "summary": "Estuaries are valuable ecological systems but can be stressed by pollution, rising water, and surrounding development. This lesson examines how adaptation planning can protect habitat while maintaining essential infrastructure.",
+      "title": "How Can a City Protect People from Wildfire Smoke?",
+      "summary": "Wildfire smoke can affect cities far from the flames, and exposure may persist even when residents are indoors. Adaptation planning should connect clear risk communication with access to safer indoor places and targeted support for people whose health or housing makes smoke exposure especially dangerous.",
       "learning_objectives": [
-        "Identify interacting pressures on estuary ecosystems.",
-        "Explain the importance of connected habitat and water quality.",
-        "Plan infrastructure changes that avoid shifting environmental harm."
+        "Explain how wildfire smoke can create health risks beyond the fire perimeter.",
+        "Evaluate the role and limitations of a climate resilience shelter during smoke events.",
+        "Design an accessible communication and support approach for vulnerable residents."
       ],
       "facts": [
-        "Estuaries connect freshwater and marine environments and support diverse habitats.",
-        "Polluted runoff can degrade water quality after heavy rain.",
-        "Wetlands and tidal habitats need suitable space and connections to function.",
-        "Roads, barriers, and shoreline development can constrain habitat movement.",
-        "Environmental measures should consider cumulative effects across a watershed."
+        "Smoke can travel long distances, so a city may face unhealthy air even when a wildfire is not nearby.",
+        "Indoor air quality depends on building conditions and how air enters the building; not every home provides the same level of protection.",
+        "People with respiratory or cardiovascular conditions, older adults, children, and outdoor workers may need particular attention during smoke events.",
+        "A shelter can support residents only if its intended use, air conditions, access, and operating arrangements are suitable for the event."
       ],
       "scenario": {
-        "context": "The city of Larkport has an estuary beside a low-lying road and an industrial district. Heavy rain overwhelms drains, sending polluted runoff into tidal wetlands. The road also blocks a narrow corridor where habitat could move inland as water levels change.",
-        "planning_challenge": "Reduce pollution and infrastructure vulnerability while allowing the estuary's habitat to remain connected and avoiding transfer of flooding to nearby homes.",
-        "player_task": "Develop a coordinated plan for runoff, the road corridor, and the wetland edge, including how to evaluate effects beyond the project site.",
+        "context": "A city outside a forested region has experienced several days of smoke during distant wildfires. Many residents live in older rental buildings, some work outdoors, and health agencies have reported increased concern among people with respiratory conditions. The city is considering using a climate resilience shelter during future smoke episodes.",
+        "planning_challenge": "The city needs to help residents reduce exposure without assuming every home is protective or that a shelter is automatically suitable.",
+        "player_task": "Plan how the city would communicate smoke risk, identify residents needing additional support, and assess whether the proposed shelter can serve as an appropriate place during poor air quality.",
         "constraints": [
-          "The road serves emergency access to the industrial district.",
-          "Nearby homes must not receive redirected floodwater.",
-          "The wetlands must retain a connection to the estuary and potential inland habitat."
+          "Smoke episodes can begin or worsen with limited local warning.",
+          "Residents have unequal access to well-sealed indoor spaces.",
+          "People working outdoors may not be able to avoid exposure without coordination with employers."
         ],
-        "reflection_question": "How can the city tell whether a local infrastructure project is improving the estuary system rather than merely moving its problems elsewhere?"
+        "reflection_question": "How could the city support residents who cannot stop working outdoors or travel to a designated shelter?"
       },
       "questions": [
         {
-          "prompt": "Why should Larkport assess the whole drainage area when planning changes to the road and wetland?",
-          "explanation": "Runoff and floodwater move across boundaries, so a project can shift pollution or flooding to places outside its immediate footprint.",
+          "prompt": "Why should the city prepare for wildfire smoke even when fires are far away?",
+          "explanation": "Smoke can travel beyond the fire perimeter and affect air quality in distant communities. Local preparedness should therefore respond to exposure, not simply to the location of the flames.",
           "options": [
             {
-              "text": "Because impacts can move through connected water systems, so an isolated site review may miss transferred harm.",
+              "text": "Because smoke only affects cities that have active fires within their boundaries.",
+              "is_correct": false,
+              "feedback": "Smoke can travel long distances, so local fire presence is not the only indicator of exposure."
+            },
+            {
+              "text": "Because distant smoke can degrade local air quality and affect residents' health.",
               "is_correct": true,
-              "feedback": "Correct. Watershed-scale assessment helps reveal cumulative and displaced impacts."
+              "feedback": "This reflects the possibility of smoke transport and the need to plan around actual air conditions."
             },
             {
-              "text": "Because projects near roads never affect wetlands.",
+              "text": "Because wildfire smoke automatically makes every indoor space unsafe.",
               "is_correct": false,
-              "feedback": "Roads and drainage can influence nearby water quality and habitat."
+              "feedback": "Indoor conditions vary; the city should assess buildings and exposure rather than assume every space is identical."
             },
             {
-              "text": "Because the city should ignore local effects and consider only regional averages.",
+              "text": "Because a climate resilience shelter eliminates smoke exposure for the entire city.",
               "is_correct": false,
-              "feedback": "Both local effects and broader system impacts matter."
-            },
-            {
-              "text": "Because a wetland automatically filters every pollutant without limit.",
-              "is_correct": false,
-              "feedback": "Wetlands can support water quality, but they have limits and can be degraded."
+              "feedback": "A shelter may serve some residents if suitable, but it cannot protect everyone or replace broader communication and support."
             }
           ]
         },
         {
-          "prompt": "A road barrier blocks the estuary habitat's possible inland movement. Which action best addresses this long-term constraint while respecting the road's emergency role?",
-          "explanation": "Planning can investigate ways to maintain habitat connectivity and safe access together, rather than assuming either ecological function or emergency use must be ignored.",
+          "prompt": "Before designating the climate resilience shelter for smoke events, what should the city assess?",
+          "explanation": "A shelter's suitability depends on whether it can provide a safer indoor environment for this particular hazard and whether the people who need it can reach and use it. The label alone is not enough evidence.",
           "options": [
             {
-              "text": "Widen the barrier so habitat cannot cross it under any conditions.",
+              "text": "Only whether the shelter is located near the city center.",
               "is_correct": false,
-              "feedback": "This further restricts habitat movement and ignores the adaptation challenge."
+              "feedback": "Central location does not establish appropriate indoor air conditions or accessibility for vulnerable residents."
             },
             {
-              "text": "Assess design or alignment options that preserve a habitat connection while maintaining safe emergency access.",
+              "text": "Whether it is suitable for smoke conditions, accessible to intended users, and supported by operating plans.",
               "is_correct": true,
-              "feedback": "Correct. Coordinated design can address both connectivity and essential access."
+              "feedback": "This assesses the conditions needed for the shelter to serve its intended role during an air-quality emergency."
             },
             {
-              "text": "Remove all emergency access immediately without assessing consequences.",
+              "text": "Whether residents can be told to remain in their homes instead.",
               "is_correct": false,
-              "feedback": "Emergency access is a stated constraint and requires a considered alternative."
+              "feedback": "Some homes may not provide adequate protection, and this does not assess the shelter's suitability."
             },
             {
-              "text": "Build more development into the wetland so it cannot migrate inland.",
+              "text": "Whether the facility has been used for other emergencies, without further review.",
               "is_correct": false,
-              "feedback": "This increases habitat pressure and forecloses adaptation space."
+              "feedback": "A facility's usefulness for one hazard does not prove it is appropriate for smoke exposure."
             }
           ]
         }
@@ -596,81 +590,80 @@
     },
     {
       "scenario_number": 28,
-      "title": "A Cleaner Flood Response",
-      "summary": "Climate adaptation and environmental protection meet when stormwater systems are designed for both heavy rain and water quality. This lesson explores how cities can manage runoff without sending polluted water into streams or nearby homes.",
+      "title": "How Can a City Reduce Damage from Heavy Rain?",
+      "summary": "Heavy rainfall can overwhelm drainage systems, especially where streets and other surfaces shed water quickly. Adaptation requires understanding where water flows and who is exposed, while combining measures that slow or manage runoff with careful planning for places that remain vulnerable.",
       "learning_objectives": [
-        "Explain how impervious surfaces affect stormwater runoff.",
-        "Compare distributed and centralized stormwater approaches.",
-        "Evaluate maintenance, overflow, and equity in drainage planning."
+        "Analyze how land cover and drainage affect rainfall-related flooding.",
+        "Compare building-scale measures with neighborhood and watershed planning.",
+        "Evaluate how development decisions can alter downstream flood risk."
       ],
       "facts": [
-        "Impervious surfaces reduce the amount of rain that can soak into soil where it falls.",
-        "Runoff can carry pollutants from streets and developed land into waterways.",
-        "Green infrastructure can slow, store, or filter runoff when appropriately designed and maintained.",
-        "Stormwater measures have capacity limits and need safe overflow pathways.",
-        "Drainage plans should consider cumulative runoff and downstream impacts."
+        "Hard surfaces often send rainwater into drainage systems more quickly than vegetated or permeable areas, which can increase pressure during intense storms.",
+        "Green roofs may retain some rainfall, but their contribution depends on design, condition, rainfall, and how much of the area is covered.",
+        "Floodwater follows drainage networks and topography, so decisions in one neighborhood may affect places downstream.",
+        "Stormwater adaptation should consider both routine heavy rain and events that exceed the capacity of planned systems."
       ],
       "scenario": {
-        "context": "The neighborhood of Bellweather floods during intense rain, and storm drains carry oil, litter, and sediment into a stream. A new redevelopment project offers space for rain gardens, but older blocks upstream remain highly paved and downstream homes have experienced flooding.",
-        "planning_challenge": "Reduce runoff and pollution across the catchment without relying on one project to solve a system-wide problem or sending excess water toward downstream homes.",
-        "player_task": "Plan a layered stormwater strategy that includes source reduction, treatment, maintenance, and safe overflow planning across different blocks.",
+        "context": "A growing district has experienced street flooding during intense rain. It contains large commercial buildings with potential roof space, older homes on low-lying streets, and a creek receiving runoff from several neighborhoods. The city is considering green roofs and reviewing its wider stormwater approach.",
+        "planning_challenge": "The city must reduce runoff pressure while recognizing that roof measures alone will not eliminate flooding, especially for low-lying residents and downstream areas.",
+        "player_task": "Develop a planning approach that considers suitable roof opportunities, surface runoff pathways, downstream effects, and how to protect places that may remain exposed during severe rain.",
         "constraints": [
-          "The redevelopment site is only one part of the drainage catchment.",
-          "Some streets have little space for planting.",
-          "Downstream homes must not bear increased flood risk."
+          "The creek receives runoff from more than one neighborhood.",
+          "Some flood-prone homes are located where water naturally collects.",
+          "The city has incomplete information about how drainage performs during the most intense storms."
         ],
-        "reflection_question": "Why should the city evaluate stormwater projects by what happens across the catchment rather than only within the redesigned block?"
+        "reflection_question": "How should the city decide where to act first when runoff is generated across the district but flood damage is concentrated in a few streets?"
       },
       "questions": [
         {
-          "prompt": "Why might rain gardens on the redevelopment site fail to solve Bellweather's flooding and stream pollution by themselves?",
-          "explanation": "The site is only part of a larger catchment, and runoff from upstream paved areas can continue to contribute to flooding and pollution.",
+          "prompt": "Why is a green-roof program alone unlikely to resolve the district's rainfall flooding?",
+          "explanation": "Green roofs may retain some rainfall, but their effect is limited by coverage and conditions. Flooding also depends on surface runoff, drainage capacity, topography, and downstream flows.",
           "options": [
             {
-              "text": "Because green infrastructure cannot ever manage stormwater.",
+              "text": "Because green roofs have no relationship to rainfall or runoff.",
               "is_correct": false,
-              "feedback": "Appropriately designed green infrastructure can help manage runoff, though it has limits."
+              "feedback": "Green roofs may retain some rainfall, although their contribution depends on local and design conditions."
             },
             {
-              "text": "Because runoff from the rest of the catchment still contributes, so a broader and layered plan is needed.",
+              "text": "Because roof measures can contribute but do not address every runoff pathway, drainage limit, or exposed location.",
               "is_correct": true,
-              "feedback": "Correct. A single site cannot address all sources of runoff and pollutants across the drainage area."
+              "feedback": "This accurately recognizes both the potential value and the limits of a building-scale measure."
             },
             {
-              "text": "Because rain gardens work only when there is no rain.",
+              "text": "Because flood risk is determined only by the distance to the creek.",
               "is_correct": false,
-              "feedback": "Rain gardens are intended to manage rainwater, subject to design and capacity."
+              "feedback": "Topography, drainage routes, land cover, and other factors also influence where water accumulates."
             },
             {
-              "text": "Because the stream is downstream and therefore cannot be affected by runoff.",
+              "text": "Because large storms cannot be affected by any land-use decision.",
               "is_correct": false,
-              "feedback": "Runoff can carry pollutants into downstream waterways."
+              "feedback": "Planning cannot eliminate every extreme event, but land cover and runoff management can influence exposure and water flows."
             }
           ]
         },
         {
-          "prompt": "A stormwater measure can hold water during ordinary storms but may overflow during a more intense event. What should planners require in the wider design?",
-          "explanation": "Stormwater systems need planned, safe overflow paths because individual measures have capacity limits; otherwise excess water can create new hazards.",
+          "prompt": "Which analysis is most important before prioritizing measures in the district?",
+          "explanation": "Tracing where runoff comes from and where it travels helps the city avoid treating isolated sites while overlooking downstream effects or the causes of concentrated flooding.",
           "options": [
             {
-              "text": "Assume overflow will never occur if the project includes planting.",
-              "is_correct": false,
-              "feedback": "Planting does not remove capacity limits or eliminate all overflow."
-            },
-            {
-              "text": "Provide a safe overflow route and assess where excess water would go, including impacts on downstream homes.",
+              "text": "Map runoff pathways, drainage limits, low-lying exposures, and connections to downstream areas.",
               "is_correct": true,
-              "feedback": "Correct. Planning for exceedance helps prevent the intervention from transferring danger."
+              "feedback": "This gives a system-level view of how rainfall moves and where people or assets face consequences."
             },
             {
-              "text": "Direct overflow toward the lowest nearby homes because water will find its own path.",
+              "text": "Select only the buildings with the largest roofs.",
               "is_correct": false,
-              "feedback": "This knowingly exposes residents and fails to manage the hazard."
+              "feedback": "Roof area may be relevant, but it does not show overall runoff pathways or which people are exposed."
             },
             {
-              "text": "Close the system during heavy rain so no water enters it.",
+              "text": "Focus only on the streets with the most visible flooding and ignore upstream areas.",
               "is_correct": false,
-              "feedback": "This does not provide a safe response to rainfall or runoff."
+              "feedback": "Visible damage locations may depend on runoff generated elsewhere, so upstream conditions can matter."
+            },
+            {
+              "text": "Assume the creek can carry all additional runoff because it already receives water.",
+              "is_correct": false,
+              "feedback": "Existing waterways may have limits, and their capacity should not be assumed during intense rainfall."
             }
           ]
         }
@@ -678,81 +671,80 @@
     },
     {
       "scenario_number": 29,
-      "title": "Protecting the Urban Canopy",
-      "summary": "Trees can support heat adaptation and environmental quality, but canopy planning must account for distribution, water, infrastructure, and long-term care. This lesson considers how to avoid benefits being concentrated in already-green areas.",
+      "title": "How Can the City Prepare for Longer Droughts?",
+      "summary": "Drought adaptation is not only about responding when water is scarce; it also involves protecting the ecosystems and services that depend on water and reducing avoidable demand ahead of time. Cities need to understand where water is used, who may be affected by restrictions, and how their choices influence environmental conditions.",
       "learning_objectives": [
-        "Explain how tree canopy can contribute to climate adaptation.",
-        "Recognize how maintenance and water limits shape planting plans.",
-        "Assess the equity and environmental effects of canopy distribution."
+        "Analyze how drought can affect households, city services, and urban ecosystems.",
+        "Compare demand reduction and emergency response considerations.",
+        "Evaluate how drought measures can distribute burdens unevenly."
       ],
       "facts": [
-        "Trees can provide shade and contribute to urban ecological functions.",
-        "Tree survival depends on suitable species, soil, space, and care.",
-        "A citywide planting total does not reveal who receives shade or where it is needed.",
-        "Poorly placed planting can conflict with utilities or accessible routes.",
-        "Canopy planning should include maintenance responsibility and water availability."
+        "Drought can reduce water availability over time and can affect ecosystems, public services, and household needs in different ways.",
+        "Reducing avoidable water use can help manage demand, but essential uses and the needs of vulnerable residents should remain central to planning.",
+        "Water restrictions can have uneven effects across households, businesses, and landscapes, depending on their needs and ability to adapt.",
+        "Monitoring water conditions and communicating clearly can help a city adjust its response as drought conditions change."
       ],
       "scenario": {
-        "context": "The city of Norhaven has a large, mature canopy in wealthy central districts but very little shade in a hotter, lower-income industrial neighborhood. New planting is proposed, but underground utilities are dense and summer irrigation is restricted.",
-        "planning_challenge": "Expand useful canopy in heat-exposed areas while choosing locations and care practices compatible with limited water, utilities, and safe pedestrian access.",
-        "player_task": "Create a fair, maintainable planting strategy that prioritizes exposed routes and public spaces and identifies how survival and distribution will be reviewed.",
+        "context": "A city depends on a regional water supply that has become less reliable during prolonged dry periods. Public parks and urban streams show signs of stress, while some neighborhoods have limited ability to adapt to household water restrictions. The city is reviewing how to prepare before the next severe drought.",
+        "planning_challenge": "The city must reduce pressure on water supplies while protecting essential needs and avoiding disproportionate harm to residents or urban ecosystems.",
+        "player_task": "Create a drought planning approach that identifies essential uses, opportunities to reduce avoidable demand, how to monitor changing conditions, and how residents will be informed about decisions.",
         "constraints": [
-          "Water for irrigation is limited during dry summers.",
-          "Underground utilities restrict planting locations on some streets.",
-          "Pedestrian routes must remain accessible, including for people with mobility aids."
+          "The timing and severity of the next drought are uncertain.",
+          "Water uses differ among households, businesses, public services, and ecosystems.",
+          "Some residents have fewer resources or options for adapting to restrictions."
         ],
-        "reflection_question": "What evidence would help determine whether a tree-planting program is reducing unequal heat exposure rather than simply increasing the citywide tree count?"
+        "reflection_question": "How can the city reduce water use without placing the greatest burden on people with the fewest alternatives?"
       },
       "questions": [
         {
-          "prompt": "Why is counting trees planted across the whole city not enough to judge whether Norhaven's canopy plan is equitable?",
-          "explanation": "An overall count does not show where trees are located, whether they survive, or whether people with the greatest exposure receive shade.",
+          "prompt": "Which principle should guide the city's drought restrictions?",
+          "explanation": "Drought plans should reduce avoidable demand while accounting for essential needs and unequal capacity to adapt. Uniform rules may appear simple but can impose very different burdens.",
           "options": [
             {
-              "text": "Because only trees in wealthy districts can provide shade.",
+              "text": "Apply identical restrictions without considering essential needs or residents' ability to adapt.",
               "is_correct": false,
-              "feedback": "Trees can provide shade in many districts when appropriately sited and maintained."
+              "feedback": "Equal rules can create unequal impacts when needs and available alternatives differ."
             },
             {
-              "text": "Because location, survival, and access determine whether shade reaches the people and routes most exposed to heat.",
+              "text": "Protect essential needs, reduce avoidable demand, and assess how restrictions affect different groups.",
               "is_correct": true,
-              "feedback": "Correct. Distribution and lasting function matter, not only the planting total."
+              "feedback": "This balances water conservation with equity and the need to maintain essential services."
             },
             {
-              "text": "Because tree counts are never useful for any planning purpose.",
+              "text": "Exempt all businesses from restrictions so economic activity is unaffected.",
               "is_correct": false,
-              "feedback": "Counts can be useful, but they need to be interpreted alongside location and outcomes."
+              "feedback": "A blanket exemption may undermine conservation and does not evaluate which uses are essential or avoidable."
             },
             {
-              "text": "Because the city should plant only in places that already have mature canopy.",
+              "text": "Wait until water shortages are severe before planning any response.",
               "is_correct": false,
-              "feedback": "That would leave underserved, heat-exposed areas unaddressed."
+              "feedback": "Waiting can leave less time to communicate, adjust demand, and protect vulnerable needs."
             }
           ]
         },
         {
-          "prompt": "Given limited irrigation and dense utilities, what is the strongest way to select planting locations?",
-          "explanation": "Site selection should match suitable species and conditions to available space and care, while protecting accessibility and prioritizing heat exposure.",
+          "prompt": "Why should drought planning include urban streams and other ecosystems, not just household supply?",
+          "explanation": "Drought affects the wider water system, including ecological conditions and services that support city life. Considering those effects helps avoid a narrow response that protects immediate supply while overlooking environmental harm.",
           "options": [
             {
-              "text": "Plant the same tree in every available spot, regardless of soil, utilities, or water.",
+              "text": "Because ecosystem health is unrelated to water availability.",
               "is_correct": false,
-              "feedback": "Uniform placement ignores constraints that affect survival and safety."
+              "feedback": "Water availability directly affects streams and other ecosystems."
             },
             {
-              "text": "Identify feasible sites and suitable planting choices, prioritize exposed public routes, and plan realistic maintenance.",
+              "text": "Because drought can stress ecosystems as well as households and city services.",
               "is_correct": true,
-              "feedback": "Correct. This integrates need, site conditions, access, and long-term care."
+              "feedback": "This reflects the broad impacts of drought and supports planning across connected water needs."
             },
             {
-              "text": "Avoid all planting in the underserved neighborhood because utilities are present somewhere there.",
+              "text": "Because protecting streams guarantees there will be no household shortages.",
               "is_correct": false,
-              "feedback": "Constraints require careful siting, not abandoning the neighborhood entirely."
+              "feedback": "Ecosystem protection is important, but it does not guarantee an adequate supply for every use."
             },
             {
-              "text": "Remove accessible sidewalks to make room for trees.",
+              "text": "Because ecosystems should always receive every available drop of water regardless of essential human needs.",
               "is_correct": false,
-              "feedback": "This sacrifices essential access and contradicts the stated constraint."
+              "feedback": "Planning must consider both ecological needs and essential human uses rather than asserting an unconditional priority."
             }
           ]
         }
@@ -760,86 +752,84 @@
     },
     {
       "scenario_number": 30,
-      "title": "The Resilient Transit Corridor",
-      "summary": "Climate-resilient transport planning considers how heat, flooding, habitat, and daily access interact. This lesson examines how to protect a vital corridor without creating new environmental or mobility harms.",
+      "title": "How Can the City Adapt as Climate Risks Change?",
+      "summary": "Climate conditions and local vulnerability can change over time, so adaptation decisions should be revisited rather than treated as permanent answers. A flexible strategy sets priorities, tracks relevant conditions, and preserves options to adjust as new evidence or unexpected events reveal gaps.",
       "learning_objectives": [
-        "Identify climate hazards affecting transport corridors.",
-        "Explain why critical services need resilient access and alternatives.",
-        "Evaluate infrastructure adaptations for environmental and social trade-offs."
+        "Explain why climate adaptation plans need periodic review.",
+        "Compare flexible measures with decisions that may lock a city into future risk.",
+        "Design a monitoring approach that connects new information to planning changes."
       ],
       "facts": [
-        "Transport corridors can be disrupted by flooding, heat, or other climate hazards.",
-        "A single route can become a point of failure when people depend on it for essential services.",
-        "Shaded stops and accessible alternatives can support safer travel during heat or disruption.",
-        "Raised or hardened infrastructure can have ecological and drainage consequences.",
-        "Resilience planning should include maintenance, redundancy, and affected communities."
+        "Climate adaptation decisions are made under uncertainty because the timing, location, and severity of future impacts are not known precisely.",
+        "Monitoring changing hazards and vulnerabilities can help planners identify when assumptions or priorities need revision.",
+        "Some decisions create long-lasting patterns of development that are difficult to change, so planners should consider whether they increase future exposure.",
+        "A portfolio of complementary measures can address different risks, but each measure still requires attention to access, maintenance, and changing conditions."
       ],
       "scenario": {
-        "context": "The city of Eastmere depends on one bus corridor to connect a hospital, a flood-prone riverside district, and employment areas. Flooding has closed parts of the route, while exposed stops become uncomfortable during heat. A proposal would raise the entire corridor through a wetland edge.",
-        "planning_challenge": "Maintain reliable access during floods and heat while protecting wetland function and avoiding a transport design that shifts water toward nearby homes.",
-        "player_task": "Develop a corridor resilience plan that combines route continuity, passenger protection, and environmental safeguards, and explain how alternatives will work during disruption.",
+        "context": "A city is planning for more frequent heat waves and heavier rainfall, but neighborhood-level projections vary. Some areas are already exposed, while other districts may face growing risk as development changes. The city is considering heat relief centers, green roofs, early warning stations, and a climate resilience shelter as possible parts of a broader strategy.",
+        "planning_challenge": "The city must make useful decisions now while avoiding overconfidence in projections that may change and keeping the ability to revise its approach.",
+        "player_task": "Propose a staged adaptation strategy that identifies near-term priorities, what the city should monitor, how residents will be involved, and what evidence would prompt the city to adjust its plans.",
         "constraints": [
-          "The bus corridor is essential for residents without private vehicles.",
-          "The wetland provides connected habitat and must not be cut off.",
-          "Nearby homes must not receive additional floodwater from the intervention."
+          "The city cannot address every climate risk at once.",
+          "Neighborhood-level forecasts and vulnerability information are incomplete.",
+          "Some land-use and infrastructure decisions would be difficult to reverse later."
         ],
-        "reflection_question": "How can Eastmere improve transport reliability while avoiding a solution that protects vehicles but leaves passengers, habitat, or neighboring homes at greater risk?"
+        "reflection_question": "What evidence should cause the city to revise its priorities, even if doing so means changing a plan already underway?"
       },
       "questions": [
         {
-          "prompt": "Why is raising the entire bus corridor through the wetland edge not automatically the best resilience choice?",
-          "explanation": "A raised corridor may protect transport infrastructure in some conditions but could interrupt habitat or redirect water; its broader effects and alternatives need assessment.",
+          "prompt": "Which strategy best responds to uncertainty about how climate risks will change?",
+          "explanation": "A staged strategy can act on current needs while monitoring conditions and revisiting assumptions. It is more robust than treating an uncertain projection as an exact forecast or delaying all action.",
           "options": [
             {
-              "text": "Because transport infrastructure should never be adapted to flooding.",
+              "text": "Delay every adaptation decision until forecasts identify the exact future location of each hazard.",
               "is_correct": false,
-              "feedback": "Adaptation may be necessary; the question is how to address risks without creating additional harms."
+              "feedback": "Exact forecasts may not be available, and delay can leave current risks unaddressed."
             },
             {
-              "text": "Because it could alter habitat connectivity or redirect floodwater, so system-wide effects and alternatives must be assessed.",
+              "text": "Commit permanently to one forecast and avoid changing the plan.",
+              "is_correct": false,
+              "feedback": "A fixed plan can become poorly matched to changing conditions or new information."
+            },
+            {
+              "text": "Act on known needs, monitor changing risks, and set conditions for reviewing priorities.",
               "is_correct": true,
-              "feedback": "Correct. Resilience measures should be evaluated for environmental and neighboring impacts."
+              "feedback": "This allows action now while preserving the ability to respond to new evidence and emerging vulnerabilities."
             },
             {
-              "text": "Because buses cannot operate on raised roads.",
+              "text": "Choose measures based only on which are easiest to announce publicly.",
               "is_correct": false,
-              "feedback": "That is not the central planning concern; the environmental and flood impacts require review."
-            },
-            {
-              "text": "Because the wetland can be removed whenever transport is important.",
-              "is_correct": false,
-              "feedback": "The wetland is a stated ecological constraint, not an expendable space by default."
+              "feedback": "Visibility does not establish that a measure addresses risk or can be maintained over time."
             }
           ]
         },
         {
-          "prompt": "Flooding closes the main corridor during a heat episode. Which plan best protects people who depend on the bus?",
-          "explanation": "Passengers need continuity and usable alternatives during combined hazards, not merely a protected road asset. Planning should consider routes, communication, and safe waiting conditions.",
+          "prompt": "Why should the city scrutinize long-lasting development decisions in areas with uncertain future risk?",
+          "explanation": "Development patterns can be difficult to reverse. A decision that increases exposure today may create greater costs and constraints later, so uncertainty is a reason to consider flexibility and avoid unnecessary lock-in.",
           "options": [
             {
-              "text": "Protect the road only and assume all passengers can arrange private transport.",
-              "is_correct": false,
-              "feedback": "This excludes residents who depend on public transport and have no private vehicle."
-            },
-            {
-              "text": "Plan an accessible alternative service or route, communicate disruptions through multiple channels, and provide heat-safe waiting options.",
+              "text": "Because long-lasting decisions can create new exposure that is difficult to undo as risks change.",
               "is_correct": true,
-              "feedback": "Correct. This addresses passenger access during disruption as well as heat exposure."
+              "feedback": "This identifies the risk of locking future residents and infrastructure into vulnerable locations."
             },
             {
-              "text": "Stop all passenger communication until the corridor reopens.",
+              "text": "Because uncertainty means every proposed development must be rejected.",
               "is_correct": false,
-              "feedback": "Timely information is important for safe and practical travel decisions."
+              "feedback": "Uncertainty calls for careful evaluation, not an automatic rule that all development is unacceptable."
             },
             {
-              "text": "Move the hospital farther away without assessing service access.",
+              "text": "Because development decisions have no relationship to future climate vulnerability.",
               "is_correct": false,
-              "feedback": "Relocation alone could create new access problems and does not provide a disruption plan."
+              "feedback": "Where and how a city develops can affect the number of people and assets exposed to hazards."
+            },
+            {
+              "text": "Because new information should not change a plan once construction begins.",
+              "is_correct": false,
+              "feedback": "New evidence may reveal risks or alternatives that warrant review, even when a plan is underway."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "climate_adaptation"
+  ]
 }

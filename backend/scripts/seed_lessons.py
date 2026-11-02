@@ -48,6 +48,7 @@ from backend.models.base import Base
 from backend.models.lesson import Lesson
 from backend.scripts.seed import seed_database
 from backend.utils.catalog import lesson_sort_order, validate_catalog
+from backend.utils.logging_utils import get_logger
 
 
 # ============================================================
@@ -87,7 +88,7 @@ LANGUAGE_NAMES = {
 }
 
 
-logger = logging.getLogger("eudapolis.lesson_seeder")
+logger = get_logger("backend.scripts.seed_lessons")
 
 
 # ============================================================

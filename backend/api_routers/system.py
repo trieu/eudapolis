@@ -1,10 +1,10 @@
 """Role-protected APIs for the game administration workspace."""
 
 import json
-import logging
 from datetime import datetime, timezone
 from functools import lru_cache
 from math import ceil
+from collections.abc import Iterable
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -35,10 +35,11 @@ from backend.services.city_maps import CityMapGrid, city_map_data, create_city_m
 from backend.services.lesson_progression import lesson_category
 from backend.utils.accounts import check_password, hasher, normalize_email
 from backend.utils.database import get_db
+from backend.utils.logging_utils import get_logger
 
 
 router = APIRouter(prefix="/api/system")
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 MANAGER_ROLES = (PROFILE_ROLE_MODERATOR, PROFILE_ROLE_ADMIN)
 
 
@@ -96,6 +97,35 @@ def _commit_or_conflict(db: Session, detail: str) -> None:
     except IntegrityError as error:
         db.rollback()
         raise HTTPException(409, detail) from error
+
+
+def _log_manager_mutation(
+    actor: UserProfile,
+    action: Literal["created", "updated", "deleted"],
+    resource: Literal["city_map", "lesson", "building", "profile"],
+    resource_id: int | str,
+    fields: Iterable[str] = (),
+) -> None:
+    """Write a value-free audit event after a manager mutation succeeds."""
+    logger.info(
+        "manager_api_mutation %s",
+        json.dumps(
+            {
+                "actor_profile_id": actor.id,
+                "actor_role": (
+                    "administrator"
+                    if actor.profile_role == PROFILE_ROLE_ADMIN
+                    else "moderator"
+                ),
+                "action": action,
+                "resource": resource,
+                "resource_id": resource_id,
+                "fields": sorted(fields),
+                "occurred_at": datetime.now(timezone.utc).isoformat(),
+            },
+            sort_keys=True,
+        ),
+    )
 
 
 def _lesson_data(lesson: Lesson) -> dict[str, Any]:
@@ -269,12 +299,14 @@ class DeleteRequest(SystemModel):
 def create_map(
     body: CityMapPayload,
     request: Request,
-    _: UserProfile = Depends(require_manager),
+    current: UserProfile = Depends(require_manager),
     db: Session = Depends(get_db),
 ):
     """Create a map after validating the manager's CSRF token."""
     _consume_admin_csrf(request, db, body.csrfToken)
-    return city_map_data(create_city_map(db, body.name, body.grid))
+    city_map = create_city_map(db, body.name, body.grid)
+    _log_manager_mutation(current, "created", "city_map", city_map.id, ("name", "grid"))
+    return city_map_data(city_map)
 
 
 @router.get("/summary")
@@ -507,6 +539,10 @@ def create_lesson(
     lesson.creator_id = lesson.creator_id or current.id
     db.add(lesson)
     _commit_or_conflict(db, "A lesson with this key and language already exists")
+    fields = set(values)
+    if "unlock_category_id" in body.model_fields_set:
+        fields.add("unlock_category_id")
+    _log_manager_mutation(current, "created", "lesson", lesson.id, fields)
     redis_utils.invalidate_content_cache(["en", "vi"])
     return _lesson_data(lesson)
 
@@ -516,7 +552,7 @@ def update_lesson(
     lesson_id: int,
     body: LessonPayload,
     request: Request,
-    _: UserProfile = Depends(require_manager),
+    current: UserProfile = Depends(require_manager),
     db: Session = Depends(get_db),
 ):
     """Update an existing lesson."""
@@ -530,6 +566,10 @@ def update_lesson(
     for field, value in values.items():
         setattr(lesson, field, value)
     _commit_or_conflict(db, "A lesson with this key and language already exists")
+    fields = set(values)
+    if "unlock_category_id" in body.model_fields_set:
+        fields.add("unlock_category_id")
+    _log_manager_mutation(current, "updated", "lesson", lesson.id, fields)
     redis_utils.invalidate_content_cache(["en", "vi"])
     return _lesson_data(lesson)
 
@@ -539,7 +579,7 @@ def delete_lesson(
     lesson_id: int,
     body: DeleteRequest,
     request: Request,
-    _: UserProfile = Depends(require_manager),
+    current: UserProfile = Depends(require_manager),
     db: Session = Depends(get_db),
 ):
     """Delete a lesson."""
@@ -549,6 +589,7 @@ def delete_lesson(
         raise HTTPException(404, "Lesson not found")
     db.delete(lesson)
     db.commit()
+    _log_manager_mutation(current, "deleted", "lesson", lesson_id)
     redis_utils.invalidate_content_cache(["en", "vi"])
     return Response(status_code=204)
 
@@ -585,6 +626,17 @@ def copy_lesson(
     )
     db.add(lesson)
     _commit_or_conflict(db, "A lesson with this key and language already exists")
+    _log_manager_mutation(
+        current,
+        "created",
+        "lesson",
+        lesson.id,
+        (
+            "key", "language_code", "title", "difficulty", "creator_type",
+            "creator_id", "impact_scores", "content_json", "answer_key_json",
+            "metadata_json", "status", "sort_order",
+        ),
+    )
     redis_utils.invalidate_content_cache(["en", "vi"])
     return _lesson_data(lesson)
 
@@ -640,6 +692,13 @@ def create_building(
     building.creator_id = building.creator_id or current.id
     db.add(building)
     _commit_or_conflict(db, "A building with this key and language already exists")
+    _log_manager_mutation(
+        current,
+        "created",
+        "building",
+        building.id,
+        body.model_dump(exclude={"csrfToken"}).keys(),
+    )
     return _building_data(building)
 
 
@@ -648,7 +707,7 @@ def update_building(
     building_id: int,
     body: BuildingPayload,
     request: Request,
-    _: UserProfile = Depends(require_manager),
+    current: UserProfile = Depends(require_manager),
     db: Session = Depends(get_db),
 ):
     """Update a building catalog entry."""
@@ -656,9 +715,11 @@ def update_building(
     building = db.get(Building, building_id)
     if building is None:
         raise HTTPException(404, "Building not found")
-    for field, value in body.model_dump(exclude={"csrfToken"}).items():
+    values = body.model_dump(exclude={"csrfToken"})
+    for field, value in values.items():
         setattr(building, field, value)
     _commit_or_conflict(db, "A building with this key and language already exists")
+    _log_manager_mutation(current, "updated", "building", building.id, values.keys())
     return _building_data(building)
 
 
@@ -667,7 +728,7 @@ def delete_building(
     building_id: int,
     body: DeleteRequest,
     request: Request,
-    _: UserProfile = Depends(require_manager),
+    current: UserProfile = Depends(require_manager),
     db: Session = Depends(get_db),
 ):
     """Delete a building catalog entry."""
@@ -677,6 +738,7 @@ def delete_building(
         raise HTTPException(404, "Building not found")
     db.delete(building)
     db.commit()
+    _log_manager_mutation(current, "deleted", "building", building_id)
     return Response(status_code=204)
 
 
@@ -705,6 +767,16 @@ def copy_building(
     )
     db.add(building)
     _commit_or_conflict(db, "A building with this key and language already exists")
+    _log_manager_mutation(
+        current,
+        "created",
+        "building",
+        building.id,
+        (
+            "key", "language_code", "name", "purpose", "creator_type",
+            "creator_id", "impact_scores", "metadata_json",
+        ),
+    )
     return _building_data(building)
 
 
@@ -743,7 +815,7 @@ def list_profiles(
 def create_profile(
     body: ProfileCreate,
     request: Request,
-    _: UserProfile = Depends(require_admin),
+    current: UserProfile = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
     """Create a local profile from the administrator workspace."""
@@ -765,6 +837,16 @@ def create_profile(
         raise HTTPException(422, "Display name must not be empty")
     db.add(profile)
     _commit_or_conflict(db, "A profile with this login email already exists")
+    _log_manager_mutation(
+        current,
+        "created",
+        "profile",
+        profile.id,
+        (
+            "display_name", "email", "login_email", "profile_role",
+            "profile_status", "has_local_password",
+        ),
+    )
     return _profile_data(profile)
 
 
@@ -786,7 +868,7 @@ def update_profile(
     profile_id: str,
     body: ProfileUpdate,
     request: Request,
-    _: UserProfile = Depends(require_admin),
+    current: UserProfile = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
     """Update administrator-managed profile fields."""
@@ -802,6 +884,7 @@ def update_profile(
     for field, value in values.items():
         setattr(profile, field, value)
     _commit_or_conflict(db, "A profile with this login email already exists")
+    _log_manager_mutation(current, "updated", "profile", profile.id, values.keys())
     return _profile_data(profile)
 
 
@@ -852,5 +935,7 @@ def delete_profile(
         raise HTTPException(404, "Profile not found")
     if profile.id == current.id:
         raise HTTPException(409, "Administrators cannot delete their own profile")
-    ProfileDAO(db).delete_by_id(profile_id)
+    deleted = ProfileDAO(db).delete_by_id(profile_id)
+    if deleted:
+        _log_manager_mutation(current, "deleted", "profile", profile.id)
     return Response(status_code=204)

@@ -30,6 +30,24 @@ highest active ID by default; v2 is seeded inactive in an existing database
 so adoption is intentional. Results record the rule ID/version, model ID/hash,
 inputs, timeline and summary, but do not snapshot all mutable input records.
 
+`CitySimulation` handles rule selection, input validation and timeline
+orchestration. Its `CityMetricsCalculator` collaborator owns metric formulas
+and reuses values that depend only on the fixed city layout. Nearby-building
+checks use a bounded spatial lookup, and population-independent effects are
+calculated once per run; changing the population or forecast still recalculates
+the dynamic service coverage. These are implementation optimizations only and
+do not change the simulation formulas.
+
+Backend modules use the shared logger in
+[`backend/utils/logging_utils.py`](../backend/utils/logging_utils.py).
+The log directory is configured by `LOG_DIRECTORY` through `EudapolisConfig`;
+`.env.example` sets it to `./logs`. Simulation and forecast model-load events
+are written to `backend.log` inside that directory. The file rotates at 10 MiB
+and retains up to five backups. Log entries contain
+operational metadata, not submitted payload values. Successful administrator
+and moderator mutations record the actor, action, resource and field names.
+The existing `.gitignore` rule excludes the log directory.
+
 V2 trains on 1,200 synthetic scenarios and calibrates on 400 different
 scenarios. On 400 held-out v1-dataset rows its MAE is approximately
 0.2053 flood, 0.1951 recession, and 0.00007951 growth per decade, versus

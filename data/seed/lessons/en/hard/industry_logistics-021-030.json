@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "industry_logistics",
   "language_code": "en",
   "difficulty": "hard",
   "scenario_numbers": [
@@ -16,86 +17,87 @@
     30
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_0409e2e6d63a7b3b006ae5c304ec1487d2a757c9845c5f73bf",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_0c5b47ded578cee1006ae866270f7487d28a6cec821683a377",
   "lessons": [
     {
       "scenario_number": 21,
-      "title": "The Freight Corridor at the City’s Edge",
-      "summary": "Plan an industrial freight route that protects nearby neighborhoods while keeping goods moving reliably.",
+      "title": "Where Should a New Factory Go?",
+      "summary": "Factory locations shape nearby land use, freight movement, and exposure to pollution. A site that looks convenient for industry may create long-term conflicts if homes, schools, or sensitive natural areas are close by.",
       "learning_objectives": [
-        "Distinguish freight movement from local access needs.",
-        "Evaluate how route location affects exposure to noise and air pollution.",
-        "Compare immediate efficiency with long-term land-use impacts."
+        "Analyze how nearby land uses affect factory siting.",
+        "Compare industrial sites using access, compatibility, and environmental considerations.",
+        "Evaluate how a location decision can create long-term planning trade-offs."
       ],
       "facts": [
-        "Freight corridors connect production sites with customers, suppliers, ports, and rail terminals.",
-        "Heavy vehicle traffic can create noise, emissions, road wear, and safety concerns.",
-        "Separating through-freight from residential streets can reduce conflicts, but may lengthen some trips.",
-        "Land-use decisions made around a corridor can make future changes difficult."
+        "Factories can provide jobs and support economic activity, but their operations may also create noise, emissions, or heavy vehicle traffic.",
+        "Separating incompatible land uses can reduce conflicts, but excessive separation may make it harder for workers to reach jobs or for businesses to connect with services.",
+        "A site near existing freight routes may reduce the need for trucks to travel through residential streets, though the suitability of that access depends on the route and surrounding area.",
+        "Siting decisions can be difficult to reverse because nearby development and infrastructure may become organized around the industrial location."
       ],
       "scenario": {
-        "context": "A growing city has expanded toward an older industrial district. A new distribution center is proposed beside a residential neighborhood, and trucks currently use narrow local streets to reach the regional highway.",
-        "planning_challenge": "Choose a freight access strategy that serves the distribution center without transferring its main burdens to nearby residents or locking the city into a fragile route.",
-        "player_task": "Plan a connected freight route and identify complementary land-use or operating measures that address neighborhood impacts.",
+        "context": "The city of Northbank is considering a factory on one of two illustrative sites. Site A is near an established freight road but borders a stream and a growing residential district. Site B is farther from homes and the stream, but trucks would need to cross two busy neighborhood streets to reach the freight road.",
+        "planning_challenge": "Choose a location that supports industry while limiting environmental exposure and disruption to residents.",
+        "player_task": "Compare the two sites, identify which risks need further assessment, and recommend a location or explain what conditions would make either site more suitable.",
         "constraints": [
-          "A river and established housing limit the available road alignments.",
-          "The city must keep emergency access and local street connections usable during construction and disruptions.",
-          "The distribution center needs reliable links to both the highway and an existing rail terminal."
+          "The city has limited land already designated for industrial use.",
+          "The stream area is environmentally sensitive.",
+          "The existing freight road has limited room for additional traffic.",
+          "Residents are concerned about truck movements near homes."
         ],
-        "reflection_question": "Which affected group might bear the greatest cost of your route choice, and how could your plan address that burden?"
+        "reflection_question": "What additional information would most change your recommendation, and why?"
       },
       "questions": [
         {
-          "prompt": "A proposed truck route avoids the residential main street but concentrates traffic beside a school and a small clinic. What is the strongest planning response?",
-          "explanation": "A route that shifts exposure rather than reducing or managing it has not resolved the core conflict. Reassessing alignment and adding context-sensitive protections can address the newly affected sensitive uses.",
+          "prompt": "Which comparison best captures the central trade-off between Northbank's two factory sites?",
+          "explanation": "Site A offers more direct freight access but raises concerns about nearby homes and the stream. Site B is more separated from sensitive uses but routes trucks through neighborhood streets, so neither site is free of trade-offs.",
           "options": [
             {
-              "text": "Keep the route unchanged because the residential main street is no longer affected.",
-              "is_correct": false,
-              "feedback": "Avoiding one neighborhood does not make impacts beside a school and clinic acceptable or irrelevant."
-            },
-            {
-              "text": "Assess alternative alignments and pair the preferred route with measures that reduce exposure at sensitive sites.",
+              "text": "Site A has stronger freight access but greater nearby environmental and residential concerns; Site B reduces some proximity risks but may disrupt neighborhoods with truck traffic.",
               "is_correct": true,
-              "feedback": "This considers who is exposed and combines route selection with targeted impact management."
+              "feedback": "This recognizes that access, environmental sensitivity, and residential impacts must be weighed together."
             },
             {
-              "text": "Send all trucks through the narrow residential streets to distribute traffic evenly.",
+              "text": "Site A is automatically preferable because freight access matters more than nearby land uses.",
               "is_correct": false,
-              "feedback": "Distributing trucks across local streets can increase conflicts and expose more residents."
+              "feedback": "Good access does not remove the need to assess effects on residents and the stream."
             },
             {
-              "text": "Assume that adding a rail terminal will immediately eliminate truck traffic.",
+              "text": "Site B is automatically preferable because distance from homes eliminates all industrial impacts.",
               "is_correct": false,
-              "feedback": "Rail can shift some freight, but first- and last-mile truck movements may remain necessary."
+              "feedback": "Truck routes can still affect neighborhoods, and distance alone does not resolve every environmental or access issue."
+            },
+            {
+              "text": "The sites are equivalent because factory location has no meaningful effect once a freight road exists.",
+              "is_correct": false,
+              "feedback": "The sites differ in route, neighboring uses, and environmental context, all of which can shape impacts."
             }
           ]
         },
         {
-          "prompt": "Why is it important to protect future land-use options around a freight corridor?",
-          "explanation": "Industrial corridors and adjoining development patterns persist over time. Preserving options can help the city respond to changing freight needs and avoid creating new conflicts through incompatible development.",
+          "prompt": "Before approving either location, which planning step would best address uncertainty about the stream and neighborhood impacts?",
+          "explanation": "Assessing likely environmental and traffic effects helps decision-makers understand site-specific risks before committing to a location. The assessment should inform the choice and any needed safeguards rather than assume an outcome.",
           "options": [
             {
-              "text": "Because land near freight routes can never support any other use.",
+              "text": "Choose Site A immediately because the shortest truck route is always the least harmful.",
               "is_correct": false,
-              "feedback": "That is too absolute; suitability depends on the location, design, and future context."
+              "feedback": "A shorter route may still place activity beside sensitive areas or homes."
             },
             {
-              "text": "Because the city can assume freight demand will remain unchanged for a century.",
-              "is_correct": false,
-              "feedback": "Long-term planning should account for uncertainty rather than assume demand is fixed."
-            },
-            {
-              "text": "Because compatible buffers and safeguarded connections can reduce conflicts and leave room to adapt.",
+              "text": "Assess likely environmental effects and truck routes for both sites before selecting one.",
               "is_correct": true,
-              "feedback": "This recognizes both present impacts and the value of retaining future choices."
+              "feedback": "Comparative assessment makes the trade-offs clearer and helps identify avoidable risks."
             },
             {
-              "text": "Because future housing should be placed as close as possible to truck entrances.",
+              "text": "Select Site B without studying traffic because neighborhood streets are already in use.",
               "is_correct": false,
-              "feedback": "That could increase exposure to noise, emissions, and heavy-vehicle conflicts."
+              "feedback": "Existing use does not establish that streets can accommodate additional freight without disruption."
+            },
+            {
+              "text": "Assume the stream is unaffected unless visible damage appears after construction.",
+              "is_correct": false,
+              "feedback": "Waiting for visible harm is a weak approach when potential effects can be examined in advance."
             }
           ]
         }
@@ -103,80 +105,81 @@
     },
     {
       "scenario_number": 22,
-      "title": "A Port Facing Rising Water",
-      "summary": "Coordinate port logistics, flood exposure, and the city’s need for dependable goods movement.",
+      "title": "How Can Freight Avoid Neighborhood Streets?",
+      "summary": "Industrial activity depends on moving goods, but freight routes can impose noise, safety concerns, and congestion on nearby communities. Planning should consider the whole journey between a Warehouse, a Factory, and wider transport links rather than focusing only on the industrial site.",
       "learning_objectives": [
-        "Identify how flood risk can interrupt interconnected freight operations.",
-        "Compare protection, adaptation, and redundancy strategies.",
-        "Plan for critical logistics services under uncertain future conditions."
+        "Analyze how freight routes affect both industry and nearby residents.",
+        "Compare route options using access, safety, and community impacts.",
+        "Evaluate the risks of shifting traffic impacts from one neighborhood to another."
       ],
       "facts": [
-        "Ports rely on connected systems such as roads, rail, power, communications, and storage.",
-        "A flood affecting one critical link can disrupt operations beyond the flooded site.",
-        "Risk planning considers both the likelihood of a hazard and the consequences of exposure.",
-        "Redundant routes or facilities can improve continuity, though they require land and coordination."
+        "Freight traffic can support business operations while also increasing noise, road wear, or conflicts with other street users.",
+        "A route that avoids one residential area may shift impacts to another, so planners should consider distribution of burdens across the city.",
+        "Connecting industrial sites to suitable freight corridors can reduce reliance on local streets, but the available routes and surrounding land uses matter.",
+        "Route planning should consider the locations of homes, schools, crossings, and other sensitive destinations, not just distance."
       ],
       "scenario": {
-        "context": "The city’s port handles food, fuel, and manufactured goods. More frequent coastal flooding has periodically closed its access road and interrupted power to nearby warehouses.",
-        "planning_challenge": "Choose a resilience strategy that reduces disruption without assuming one protective measure can eliminate every risk.",
-        "player_task": "Develop a staged plan for protecting critical port connections and keeping essential goods moving during flood disruptions.",
+        "context": "In Eastmere, a Warehouse serves several factories. Trucks currently pass a school and a busy market street on their way to the regional freight road. A possible alternative follows a longer industrial road but passes a small residential area and a riverside path.",
+        "planning_challenge": "Reduce serious conflicts on the current route without simply transferring unreasonable burdens to another community.",
+        "player_task": "Compare the current route and the proposed alternative, identify who may be affected by each, and recommend a route-planning approach for further review.",
         "constraints": [
-          "The port must remain operational during phased improvements.",
-          "Nearby wetlands and working waterfront uses limit where new infrastructure can be placed.",
-          "The city has uncertainty about the timing and extent of future flooding."
+          "The industrial road is longer and has limited capacity at one junction.",
+          "The market street is important to local businesses and pedestrians.",
+          "The riverside path is a valued public space.",
+          "The city cannot assume that either route can be expanded."
         ],
-        "reflection_question": "Which parts of the logistics network should receive attention first, and what uncertainties could change that priority?"
+        "reflection_question": "How would you decide whether a reduction in impacts near the school is worth the new burdens on other parts of Eastmere?"
       },
       "questions": [
         {
-          "prompt": "The port access road is exposed to flooding, and the power substation serving several warehouses is also in the flood zone. Which approach best addresses the linked risk?",
-          "explanation": "Because both transport and power are critical dependencies, the city should assess the network as a whole and combine measures that reduce exposure with contingency arrangements.",
+          "prompt": "Why is it insufficient to choose the route that simply avoids the school?",
+          "explanation": "Avoiding the school may reduce one important conflict, but the alternative could shift impacts to the residential area or riverside path. A sound decision considers who bears the impacts across the full route.",
           "options": [
             {
-              "text": "Raise only the warehouse floors and assume road and power access will continue.",
+              "text": "Because freight routes should always be the shortest available route.",
               "is_correct": false,
-              "feedback": "Warehouse protection alone does not maintain the transport and energy links they depend on."
+              "feedback": "Shortest distance does not account for safety, community impacts, or sensitive places."
             },
             {
-              "text": "Map critical dependencies, reduce exposure where feasible, and arrange backup access and power for disruptions.",
+              "text": "Because the alternative route could move noise, traffic, or safety concerns to other residents and public spaces.",
               "is_correct": true,
-              "feedback": "This combines risk reduction with continuity planning for interconnected services."
+              "feedback": "This recognizes that route changes can redistribute, rather than eliminate, impacts."
             },
             {
-              "text": "Wait until a flood closes the port before deciding which connections matter.",
+              "text": "Because schools are not relevant to freight planning once trucks leave the industrial site.",
               "is_correct": false,
-              "feedback": "Postponing assessment leaves critical dependencies unidentified until disruption occurs."
+              "feedback": "Schools and their surrounding streets are important sensitive locations along freight routes."
             },
             {
-              "text": "Build a second access road through the wetlands without assessing environmental or flood conditions.",
+              "text": "Because a longer route always causes more harm than a route through a school district.",
               "is_correct": false,
-              "feedback": "A new route should be evaluated for environmental effects and whether it would actually remain usable."
+              "feedback": "Distance alone cannot determine overall harm; context and who is affected matter."
             }
           ]
         },
         {
-          "prompt": "Why might a city avoid relying exclusively on a single flood barrier for port resilience?",
-          "explanation": "A single intervention may fail, be overtopped, or leave other vulnerabilities—such as power, access, or communications—unaddressed. Layered measures and contingency plans reduce dependence on one point of protection.",
+          "prompt": "Which information would be most useful for comparing the two routes fairly?",
+          "explanation": "A fair comparison considers how each route functions and whom it affects, including sensitive destinations and constraints. Looking only at distance or truck volume would miss important aspects of the decision.",
           "options": [
             {
-              "text": "Because barriers always increase flood damage in every location.",
+              "text": "Only the number of buildings located inside the Warehouse.",
               "is_correct": false,
-              "feedback": "That claim is too categorical; effects depend on design and context."
+              "feedback": "This does not reveal route conditions or community exposure."
             },
             {
-              "text": "Because barriers make emergency planning unnecessary.",
+              "text": "Only which route appears more direct on a map.",
               "is_correct": false,
-              "feedback": "Even with protective infrastructure, residual risk and service disruptions remain possible."
+              "feedback": "Directness is one consideration, but it does not show safety or the distribution of impacts."
             },
             {
-              "text": "Because freight facilities do not need protection from coastal hazards.",
-              "is_correct": false,
-              "feedback": "Port operations and their connections may be highly exposed to coastal hazards."
-            },
-            {
-              "text": "Because layered protection and backup arrangements can address residual risk and other network failures.",
+              "text": "Truck movements, street conditions, crossing activity, and nearby homes and public spaces along each route.",
               "is_correct": true,
-              "feedback": "A layered approach recognizes that no single measure protects every asset or dependency."
+              "feedback": "These details support a comparison of access, safety, and effects on different communities."
+            },
+            {
+              "text": "Whether the city can promise that either route will have no impact.",
+              "is_correct": false,
+              "feedback": "No-impact assumptions are unrealistic; planning should identify and weigh likely effects."
             }
           ]
         }
@@ -184,80 +187,81 @@
     },
     {
       "scenario_number": 23,
-      "title": "The Industrial Water Squeeze",
-      "summary": "Balance industrial water demand with household needs, environmental requirements, and drought resilience.",
+      "title": "Can Old Industrial Land Be Used Again?",
+      "summary": "Previously industrial land can offer a chance to reuse existing urban space instead of expanding into undeveloped areas. However, past activities may have left contamination or uncertain site conditions, so reuse requires careful investigation and a plan suited to the findings.",
       "learning_objectives": [
-        "Analyze how water-intensive industry affects competing users.",
-        "Distinguish demand reduction from supply expansion.",
-        "Use contingency planning to manage uncertain drought conditions."
+        "Explain why former industrial sites require investigation before reuse.",
+        "Compare the potential benefits and uncertainties of reusing industrial land.",
+        "Design a staged decision process that accounts for environmental risk."
       ],
       "facts": [
-        "Industrial processes vary widely in how much water they use and how much can be reused.",
-        "Water planning must consider households, industry, ecosystems, and the reliability of supply.",
-        "Efficiency measures can reduce demand, but their effectiveness depends on process design and implementation.",
-        "A diversified water strategy can reduce dependence on a single source."
+        "Former industrial sites may have environmental conditions left by earlier uses, but the nature and extent of any contamination must be established through site-specific investigation.",
+        "Reusing developed land can reduce pressure to convert undeveloped land, although reuse is not automatically safer or simpler than choosing a new site.",
+        "The future use of a site should be considered alongside investigation findings because different uses may involve different exposure pathways and safeguards.",
+        "Uncertainty about site conditions can affect project timing and feasibility, making early investigation valuable for responsible planning."
       ],
       "scenario": {
-        "context": "A manufacturing cluster is seeking expansion beside a reservoir that also supplies households and supports a downstream river ecosystem. A prolonged dry period has lowered reservoir levels.",
-        "planning_challenge": "Decide whether and how to accommodate industrial growth while avoiding an unmanaged transfer of drought risk to households or the river.",
-        "player_task": "Create a water plan for the industrial cluster that includes demand management, supply priorities, and a drought response.",
+        "context": "A closed Factory occupies a large parcel near the city center. A developer proposes a Workshop and a small Warehouse, while residents want the parcel considered for other uses. Records of the Factory's past processes are incomplete, and the parcel has been unused for years.",
+        "planning_challenge": "Decide how to evaluate the site for possible industrial reuse without assuming it is either safe or unusable.",
+        "player_task": "Propose the first steps for investigating the parcel, explain how findings should influence the choice of future use, and identify how the city should communicate uncertainty.",
         "constraints": [
-          "The reservoir cannot meet all projected demands during severe dry periods.",
-          "The river requires adequate flows, and the city has limited space for new water infrastructure.",
-          "The proposed factories have different processes and therefore different opportunities to reduce or reuse water."
+          "Records of previous site activities are incomplete.",
+          "The parcel is near established neighborhoods.",
+          "The city wants to avoid unnecessary expansion onto undeveloped land.",
+          "The site investigation may reveal conditions that require additional planning."
         ],
-        "reflection_question": "How would you decide which uses should be curtailed first if a drought lasts longer than expected?"
+        "reflection_question": "How should the city balance the value of reusing developed land with uncertainty about the parcel's past?"
       },
       "questions": [
         {
-          "prompt": "Two factories seek permits during a drought-prone period. One can redesign its process to reuse water, while the other has not assessed its water needs. What is the most defensible next step?",
-          "explanation": "Assessing demand and feasible efficiency before allocating scarce supply improves the basis for decisions. Reuse may reduce freshwater demand, but should be evaluated rather than assumed to solve all shortages.",
+          "prompt": "What is the most responsible first step before deciding whether to reuse the former Factory site?",
+          "explanation": "Site-specific investigation can clarify past uses and current conditions. Planning a future use before understanding those conditions risks overlooking exposure or remediation needs.",
           "options": [
             {
-              "text": "Allocate the full requested supply to both factories because industrial growth should have priority.",
-              "is_correct": false,
-              "feedback": "This ignores household, ecological, and drought reliability constraints."
-            },
-            {
-              "text": "Reject every industrial use without examining demand or alternatives.",
-              "is_correct": false,
-              "feedback": "A blanket rejection does not assess feasible reductions or the relative consequences of different uses."
-            },
-            {
-              "text": "Require demand assessments, evaluate reuse and efficiency options, and plan allocations for drought conditions.",
+              "text": "Investigate the site's history and environmental conditions before making a final reuse decision.",
               "is_correct": true,
-              "feedback": "This supports evidence-based allocation and prepares for conditions when supply is constrained."
+              "feedback": "This addresses uncertainty with evidence and allows future plans to respond to actual findings."
             },
             {
-              "text": "Assume the factory proposing reuse will need no freshwater at all.",
+              "text": "Approve industrial reuse because the site was industrial before.",
               "is_correct": false,
-              "feedback": "Reuse can reduce demand, but it does not necessarily eliminate freshwater needs."
+              "feedback": "Past industrial use does not prove current conditions are suitable for a new use."
+            },
+            {
+              "text": "Reject every possible use because incomplete records prove the land is contaminated.",
+              "is_correct": false,
+              "feedback": "Incomplete records create uncertainty, not proof that the site cannot be used."
+            },
+            {
+              "text": "Begin construction and investigate only if residents report a problem.",
+              "is_correct": false,
+              "feedback": "Waiting for problems can expose people or the environment to avoidable risk."
             }
           ]
         },
         {
-          "prompt": "Why should the city include ecological river flows in its industrial water plan?",
-          "explanation": "The river is part of the water system, not an unused remainder. Protecting ecological needs helps avoid treating industrial withdrawals as cost-free and supports a more complete assessment of supply limits.",
+          "prompt": "How should the city's investigation findings influence the proposed uses?",
+          "explanation": "The choice of use should be informed by the nature of site conditions and any necessary safeguards. A site-specific decision avoids assuming that every use has the same exposure or suitability requirements.",
           "options": [
             {
-              "text": "Because water withdrawn from a river has no effect on people downstream.",
+              "text": "The same use should be approved regardless of what the investigation finds.",
               "is_correct": false,
-              "feedback": "Withdrawals can affect downstream users and river conditions."
+              "feedback": "Ignoring findings would make the investigation meaningless and could create avoidable risks."
             },
             {
-              "text": "Because ecological needs are one of the competing requirements that constrain sustainable withdrawals.",
+              "text": "The city should match any future use and safeguards to the conditions established by investigation.",
               "is_correct": true,
-              "feedback": "A complete allocation plan accounts for ecosystems as well as human uses."
+              "feedback": "This links evidence about the site to a proportionate and responsible reuse plan."
             },
             {
-              "text": "Because industrial water use must always be zero near a river.",
+              "text": "Any sign of a past industrial process means only a Warehouse can ever be considered.",
               "is_correct": false,
-              "feedback": "The issue is managing withdrawals and impacts, not applying an unsupported universal rule."
+              "feedback": "A single site clue does not establish an appropriate use; full findings and relevant safeguards matter."
             },
             {
-              "text": "Because river flows are relevant only after all factories have expanded.",
+              "text": "The city should rely only on the developer's preferred use to determine site suitability.",
               "is_correct": false,
-              "feedback": "Environmental limits should inform decisions before expansion, not only after impacts occur."
+              "feedback": "A proposal is not a substitute for independent understanding of site conditions and public concerns."
             }
           ]
         }
@@ -265,80 +269,81 @@
     },
     {
       "scenario_number": 24,
-      "title": "When the Warehouse District Goes Dark",
-      "summary": "Prepare an industrial district for power interruptions that could disrupt production, refrigeration, and freight operations.",
+      "title": "Should Warehouses Cluster Near the Freight Hub?",
+      "summary": "Clustering Warehouses near a freight hub can help coordinate goods movement and reduce some trips across the city. At the same time, concentrated truck activity can burden nearby neighborhoods and infrastructure, so the benefits and impacts need to be assessed together.",
       "learning_objectives": [
-        "Map dependencies between energy and logistics services.",
-        "Compare backup capacity with demand reduction and continuity planning.",
-        "Consider who is exposed to the consequences of industrial outages."
+        "Analyze potential benefits and costs of clustering logistics activity.",
+        "Compare concentrated and dispersed Warehouse locations.",
+        "Evaluate how freight access and community impacts interact."
       ],
       "facts": [
-        "Factories, cold storage, communications, and freight systems may depend on reliable electricity.",
-        "Backup systems can support critical functions but may have limits in duration and capacity.",
-        "Reducing energy demand can lessen pressure on constrained supply.",
-        "Continuity plans should identify priority services, communication needs, and safe operating procedures."
+        "Logistics facilities often depend on reliable connections to freight routes, so location can influence how goods move through a city.",
+        "Clustering related activity may make some freight journeys more direct, but it can also concentrate traffic and noise in the area around the hub.",
+        "Dispersed facilities may spread local impacts but can generate more trips across a wider area; the result depends on the network and the locations involved.",
+        "A cluster should be evaluated alongside nearby land uses, route capacity, and the ability to manage cumulative effects."
       ],
       "scenario": {
-        "context": "A heat wave has stressed the regional electricity network, and the industrial district has experienced rolling outages. Some warehouses store temperature-sensitive goods, while nearby homes also face outages.",
-        "planning_challenge": "Coordinate industrial continuity measures without ignoring community needs or increasing dependence on a single backup technology.",
-        "player_task": "Design a district-level outage plan that prioritizes critical loads, reduces demand, and coordinates with utilities and emergency services.",
+        "context": "The city of Bellhaven has a freight interchange beside a district with two Warehouses and an older residential neighborhood. A proposal would add another Warehouse nearby. An alternative site is farther away, near several smaller businesses and housing.",
+        "planning_challenge": "Determine whether concentrating logistics activity near the interchange is preferable to locating it farther away.",
+        "player_task": "Compare the proposed cluster with the alternative site, considering freight trips, concentrated local effects, and the surrounding mix of uses.",
         "constraints": [
-          "The grid operator cannot guarantee uninterrupted supply during extreme heat.",
-          "Some backup equipment may require fuel or maintenance that is difficult to secure during a regional emergency.",
-          "The district shares roads and emergency services with nearby residential areas."
+          "The neighborhood beside the interchange already experiences frequent truck activity.",
+          "The alternative site has more mixed land uses and limited room for freight access.",
+          "The city has no guarantee that truck trips would decline under either location.",
+          "Both sites would affect existing businesses and residents differently."
         ],
-        "reflection_question": "How should the city balance continuity for essential goods against safety and power needs in nearby homes?"
+        "reflection_question": "What evidence would help distinguish a useful logistics cluster from an unacceptable concentration of impacts?"
       },
       "questions": [
         {
-          "prompt": "Which plan best reduces the consequences of a prolonged grid outage in a district with cold storage and nearby homes?",
-          "explanation": "A robust plan identifies critical loads, reduces avoidable demand, and coordinates backup and emergency arrangements. It also considers residential safety rather than treating industrial continuity as the only priority.",
+          "prompt": "Which statement best describes a potential trade-off of clustering Warehouses near the interchange?",
+          "explanation": "A cluster may support more direct freight connections, while also concentrating truck activity and related impacts around one location. Whether that trade-off is acceptable depends on local conditions.",
           "options": [
             {
-              "text": "Install backup generators at every facility and make no other preparations.",
-              "is_correct": false,
-              "feedback": "Backup generators alone may face fuel, maintenance, capacity, and coordination limits."
-            },
-            {
-              "text": "Identify critical loads, coordinate backup and demand reduction, and establish communication and safety plans with the community.",
+              "text": "Clustering can improve freight coordination but may intensify local traffic and noise around the hub.",
               "is_correct": true,
-              "feedback": "This combines operational measures with coordination and attention to community impacts."
+              "feedback": "This captures both a potential logistics benefit and the risk of concentrating burdens."
             },
             {
-              "text": "Disconnect all industrial users permanently so homes never experience an outage.",
+              "text": "Clustering guarantees that total truck travel and local impacts will fall.",
               "is_correct": false,
-              "feedback": "This is not a realistic continuity plan and does not address grid-wide management or critical goods."
+              "feedback": "Clustering may affect routes, but it does not guarantee fewer trips or lower impacts."
             },
             {
-              "text": "Assume cold storage will stay safe because warehouses are designed for normal operations.",
+              "text": "Clustering removes the need to consider nearby residents because the site is industrial.",
               "is_correct": false,
-              "feedback": "Normal operating design does not guarantee resilience during an extended power interruption."
+              "feedback": "Industrial designation does not make effects on neighboring communities irrelevant."
+            },
+            {
+              "text": "Dispersing facilities always reduces total freight movement.",
+              "is_correct": false,
+              "feedback": "Dispersal may spread local effects but can also require more travel between locations."
             }
           ]
         },
         {
-          "prompt": "Why is identifying critical loads useful before an outage occurs?",
-          "explanation": "Prioritization helps operators direct limited backup capacity and recovery effort toward functions with the greatest safety or continuity consequences, rather than treating every use as equally urgent.",
+          "prompt": "What should Bellhaven examine before deciding whether to add the Warehouse beside the existing cluster?",
+          "explanation": "The city needs to examine freight movement and cumulative local effects, including the neighborhood's existing exposure and the capacity of connections. This makes it possible to compare the cluster with the alternative rather than assuming either is superior.",
           "options": [
             {
-              "text": "It guarantees that no facility will lose power.",
+              "text": "Only the distance from the proposed Warehouse to the interchange.",
               "is_correct": false,
-              "feedback": "Prioritization helps manage disruption; it cannot guarantee uninterrupted service."
+              "feedback": "Distance alone does not show route capacity, cumulative traffic, or community exposure."
             },
             {
-              "text": "It allows the city to ignore the needs of workers and nearby residents.",
+              "text": "Whether nearby buildings have industrial names on their signs.",
               "is_correct": false,
-              "feedback": "People affected by outages remain central to safe planning."
+              "feedback": "Business labels do not establish how the added activity would affect the area."
             },
             {
-              "text": "It clarifies which functions need continuity first and helps target limited resources.",
+              "text": "Existing and expected freight routes, local capacity, and cumulative effects on nearby uses.",
               "is_correct": true,
-              "feedback": "That is the purpose of critical-load planning under constrained supply."
+              "feedback": "This evaluates the cluster as part of the wider logistics and neighborhood system."
             },
             {
-              "text": "It makes maintenance of backup equipment unnecessary.",
+              "text": "Whether the alternative site is farther from the interchange, without comparing its surroundings.",
               "is_correct": false,
-              "feedback": "Backup systems still require appropriate maintenance and readiness."
+              "feedback": "A farther site must still be assessed for access and effects on its own surrounding uses."
             }
           ]
         }
@@ -346,80 +351,81 @@
     },
     {
       "scenario_number": 25,
-      "title": "A Second Life for the Foundry",
-      "summary": "Evaluate industrial reuse of a contaminated former factory site while managing uncertainty, cleanup, and community concerns.",
+      "title": "How Can Industry Grow Without Adding Pollution?",
+      "summary": "Industrial growth can support employment and economic activity, but additional operations may add to existing pollution and resource pressures. Planning should consider cumulative effects and feasible ways to prevent or reduce harm, rather than judging each proposal in isolation.",
       "learning_objectives": [
-        "Recognize why site investigation should precede redevelopment.",
-        "Compare reuse benefits with contamination and exposure risks.",
-        "Plan phased decisions that respond to new information."
+        "Explain why cumulative industrial impacts matter.",
+        "Analyze how economic benefits and environmental pressures can occur together.",
+        "Evaluate planning responses that address pollution risk without assuming a guaranteed outcome."
       ],
       "facts": [
-        "Former industrial sites may contain contamination that requires investigation before reuse.",
-        "Potential exposure depends on contaminants, pathways, and the people or environments affected.",
-        "Reusing previously developed land can avoid some pressure to develop undeveloped areas, but does not remove cleanup obligations.",
-        "Cleanup and redevelopment decisions should be informed by site-specific evidence and intended future uses."
+        "Several industrial activities can contribute to a shared environmental burden, even when each proposal is considered separately.",
+        "The scale and type of pollution depend on the activity, site conditions, and applicable controls; a building name alone does not establish its impacts.",
+        "Avoiding sensitive locations and examining cumulative effects can help identify risks before development decisions are made.",
+        "Environmental protections and monitoring can inform decisions, but their adequacy depends on the specific activity and the conditions of the area."
       ],
       "scenario": {
-        "context": "A closed foundry sits near a freight rail line and a neighborhood. A manufacturer wants to reuse the site, but historical records suggest possible soil contamination and no complete site assessment exists.",
-        "planning_challenge": "Advance the possibility of industrial reuse without exposing workers or neighbors to unassessed risks or making cleanup decisions that block future options.",
-        "player_task": "Propose a sequence for investigation, risk management, cleanup decisions, and redevelopment review.",
+        "context": "Southport's industrial district already includes a Factory and several Workshops. A new Factory is proposed near a canal used for recreation and near homes. The district provides important jobs, but residents have raised concerns about air quality and water conditions.",
+        "planning_challenge": "Consider whether and how additional industrial activity can be accommodated without overlooking existing environmental pressures.",
+        "player_task": "Identify the information needed to assess cumulative effects, compare possible ways to reduce exposure, and explain how economic and environmental considerations should shape a decision.",
         "constraints": [
-          "The extent and type of contamination are uncertain.",
-          "The neighborhood uses a nearby park and is concerned about dust and truck traffic.",
-          "The rail connection is valuable, but access improvements could affect local streets."
+          "The canal and nearby homes are sensitive neighboring uses.",
+          "Existing environmental conditions are not fully documented.",
+          "The industrial district supports local employment.",
+          "The city has limited capacity to investigate every concern at once."
         ],
-        "reflection_question": "How should the planned site use influence the level and type of cleanup considered?"
+        "reflection_question": "How should Southport respond if the proposed Factory may provide jobs but the cumulative environmental risk remains uncertain?"
       },
       "questions": [
         {
-          "prompt": "The developer argues that the rail connection makes immediate construction worthwhile before a full site assessment. What is the strongest response?",
-          "explanation": "An attractive transport advantage does not establish that a site is safe or define the appropriate cleanup. Investigation should inform decisions about exposure, remediation, and suitable future use.",
+          "prompt": "Why should Southport consider the existing Factory and Workshops when evaluating the new proposal?",
+          "explanation": "The effects of multiple activities can add to a shared environmental burden. Looking only at the new proposal in isolation may miss the district's cumulative pressures on homes and the canal.",
           "options": [
             {
-              "text": "Proceed immediately because industrial sites are automatically safe for new industry.",
+              "text": "Because each existing activity is proof that the new proposal will cause the same harm.",
               "is_correct": false,
-              "feedback": "Past industrial use does not establish that current conditions are safe."
+              "feedback": "Existing activity is relevant context, but it does not by itself prove the new proposal's effects."
             },
             {
-              "text": "Reject reuse permanently because any former factory site is unusable.",
-              "is_correct": false,
-              "feedback": "Site-specific assessment may identify feasible cleanup and reuse options."
-            },
-            {
-              "text": "Complete an appropriate site assessment and use its findings to guide cleanup and redevelopment decisions.",
+              "text": "Because combined industrial pressures may matter even when individual proposals are assessed separately.",
               "is_correct": true,
-              "feedback": "This connects evidence about site conditions with decisions about intended use and risk management."
+              "feedback": "This applies cumulative-impact reasoning to the district as a whole."
             },
             {
-              "text": "Cover the soil with pavement and assume all contamination pathways are eliminated.",
+              "text": "Because existing uses make the canal and nearby homes no longer sensitive.",
               "is_correct": false,
-              "feedback": "A cover may be one measure in some cases, but it cannot be assumed to address every contaminant or pathway."
+              "feedback": "Prior development does not erase the importance of nearby people and environmental features."
+            },
+            {
+              "text": "Because economic activity means environmental review is unnecessary.",
+              "is_correct": false,
+              "feedback": "Employment benefits do not remove the need to understand environmental risks."
             }
           ]
         },
         {
-          "prompt": "Why should cleanup planning consider the intended future use of the foundry site?",
-          "explanation": "Different uses involve different exposure scenarios. Understanding the intended use helps determine which risks and pathways need to be addressed, while still requiring site-specific assessment and protective measures.",
+          "prompt": "Which response is most appropriate while Southport's environmental information is incomplete?",
+          "explanation": "A targeted assessment can identify what is known, what remains uncertain, and which risks require attention. A decision should not assume either that harm is certain or that it can be ignored.",
           "options": [
             {
-              "text": "Because intended use can shape relevant exposure pathways and cleanup decisions, based on site evidence.",
+              "text": "Approve the proposal because uncertainty means there is no evidence of risk.",
+              "is_correct": false,
+              "feedback": "Missing information is not evidence that risks are absent."
+            },
+            {
+              "text": "Reject all industrial activity in Southport without considering the proposal or local needs.",
+              "is_correct": false,
+              "feedback": "A blanket conclusion does not assess the specific proposal, its alternatives, or possible safeguards."
+            },
+            {
+              "text": "Assess the proposal alongside existing pressures and identify what additional information or protections are needed.",
               "is_correct": true,
-              "feedback": "This appropriately links future use to risk assessment without assuming one solution fits all."
+              "feedback": "This treats uncertainty responsibly while considering both environmental conditions and economic context."
             },
             {
-              "text": "Because industrial reuse means cleanup is never necessary.",
+              "text": "Use the Factory's name to infer its pollution levels and decide immediately.",
               "is_correct": false,
-              "feedback": "Industrial uses can still require assessment and cleanup or other risk controls."
-            },
-            {
-              "text": "Because a residential use always requires no more protection than industry.",
-              "is_correct": false,
-              "feedback": "Protection needs depend on site conditions and exposure pathways, not a universal ranking."
-            },
-            {
-              "text": "Because planning the use allows the city to skip community consultation.",
-              "is_correct": false,
-              "feedback": "Consultation remains important, particularly when nearby residents may be affected."
+              "feedback": "A building label does not establish emissions, resource use, or environmental performance."
             }
           ]
         }
@@ -427,80 +433,81 @@
     },
     {
       "scenario_number": 26,
-      "title": "The Last Mile of Clean Freight",
-      "summary": "Coordinate delivery access and lower-emission logistics in a dense district with limited curb and street space.",
+      "title": "Can Industry Grow With Limited Water?",
+      "summary": "Industrial activity can place demands on water, while cities also need to protect supplies for residents, ecosystems, and other users. Before accommodating growth in a water-constrained area, planners need to understand the proposed activities' needs and the reliability of available supplies.",
       "learning_objectives": [
-        "Identify conflicts between freight operations and public-space uses.",
-        "Evaluate last-mile strategies as parts of a wider freight network.",
-        "Plan equitable access for businesses with different delivery needs."
+        "Analyze how industrial water demand can interact with other city needs.",
+        "Identify information needed to assess water-related constraints on industrial growth.",
+        "Evaluate how uncertainty about supply should influence planning."
       ],
       "facts": [
-        "Last-mile freight covers the final movement of goods to businesses and customers.",
-        "Delivery vehicles compete for curb space with transit, pedestrians, cyclists, and other users.",
-        "Consolidation can reduce duplicated trips in some contexts, but depends on business needs and operating arrangements.",
-        "Freight policies should consider access, safety, emissions, and practical delivery windows."
+        "Water needs vary among industrial activities, so planners should not assume that every Factory or Workshop uses the same amount.",
+        "Industrial demand may compete with household, ecological, and other economic needs, especially when supplies are limited or variable.",
+        "Water planning should consider both the amount available and the reliability of supply over time.",
+        "Reusing water or improving efficiency may be relevant options, but their feasibility depends on the activity, infrastructure, and local conditions."
       ],
       "scenario": {
-        "context": "The old market district has narrow streets, frequent deliveries, a busy bus corridor, and a growing number of residents. Businesses report that delivery access is unreliable, while curbside truck activity creates safety and noise concerns.",
-        "planning_challenge": "Improve goods access while protecting transit performance, pedestrian safety, and the district’s ability to serve small businesses.",
-        "player_task": "Design a last-mile freight plan using suitable access rules, space allocation, and coordination measures.",
+        "context": "Dryridge is considering a new Workshop and an expansion of an existing Factory. The city depends on a water source that varies with seasonal conditions, and nearby farms and households also rely on it. The businesses have not yet supplied detailed estimates of their water needs.",
+        "planning_challenge": "Assess whether industrial growth can be planned responsibly without assuming that the water supply will always be sufficient.",
+        "player_task": "Determine what information the city should request, how to compare industrial demand with other needs, and what planning alternatives could be examined if supply is constrained.",
         "constraints": [
-          "Street widening would remove trees and reduce pedestrian space.",
-          "Small businesses cannot all receive large deliveries at the same time or from the same location.",
-          "The bus corridor must remain reliable, and some goods require time-sensitive handling."
+          "The water source varies seasonally.",
+          "Households and farms also depend on the source.",
+          "The industrial proposals do not yet include detailed water-demand information.",
+          "The city wants to support economic activity without weakening long-term water reliability."
         ],
-        "reflection_question": "Which businesses or street users could be disadvantaged by your delivery rules, and how would you adjust the plan?"
+        "reflection_question": "How should Dryridge act if the industrial proposals are attractive but their water needs remain uncertain?"
       },
       "questions": [
         {
-          "prompt": "A city proposes banning all daytime deliveries, but some market businesses receive time-sensitive goods and have no storage space. What is a more balanced approach?",
-          "explanation": "A blanket restriction may solve one problem by creating another. Delivery rules should reflect curb and transit needs while allowing workable access for different business and goods requirements.",
+          "prompt": "What information is most important for Dryridge to request before evaluating the industrial proposals?",
+          "explanation": "Because water needs differ by activity and supply varies, the city needs specific estimates of demand and information about how that demand relates to seasonal availability and other users.",
           "options": [
             {
-              "text": "Keep the blanket ban because all businesses can adapt in the same way.",
-              "is_correct": false,
-              "feedback": "Businesses differ in storage, staffing, and delivery needs, so uniform rules may create inequitable burdens."
-            },
-            {
-              "text": "Allow unrestricted truck access at every hour and ignore curb conflicts.",
-              "is_correct": false,
-              "feedback": "Unrestricted access can worsen safety, congestion, and competition for street space."
-            },
-            {
-              "text": "Develop managed delivery windows or designated loading arrangements, with provisions for businesses whose needs differ.",
+              "text": "A detailed estimate of each proposal's water needs and when that demand would occur.",
               "is_correct": true,
-              "feedback": "This manages conflicts while allowing the plan to account for varying operational needs."
+              "feedback": "This gives the city a basis for comparing proposed demand with the timing and reliability of supply."
             },
             {
-              "text": "Move the bus corridor to local streets without studying passenger impacts.",
+              "text": "An assurance that all Workshops use less water than all Factories.",
               "is_correct": false,
-              "feedback": "That could transfer disruption to transit users and other neighborhoods without evidence."
+              "feedback": "A building type does not establish a universal water-use ranking."
+            },
+            {
+              "text": "Only the number of jobs the proposals may create.",
+              "is_correct": false,
+              "feedback": "Jobs matter to the decision, but they do not reveal whether water supply can support the activity."
+            },
+            {
+              "text": "A statement that the water source has never failed in the past.",
+              "is_correct": false,
+              "feedback": "Past reliability alone does not establish future availability under variable seasonal conditions."
             }
           ]
         },
         {
-          "prompt": "What is a key limitation of assuming a freight consolidation hub will reduce every delivery impact?",
-          "explanation": "Consolidation may change the pattern of trips, but goods still need to reach destinations and the hub itself needs suitable operations and access. Outcomes depend on how the system is designed and used.",
+          "prompt": "If the water assessment finds that supply could be constrained during dry periods, which planning response best follows from the lesson?",
+          "explanation": "The city should compare industrial needs with household, farm, and ecological needs, then examine feasible ways to reduce or manage demand. This avoids assuming that economic growth automatically takes priority or that a single solution will fit every activity.",
           "options": [
             {
-              "text": "A hub can eliminate all freight vehicles from the district by definition.",
+              "text": "Guarantee the proposed industry priority over households and farms because it creates jobs.",
               "is_correct": false,
-              "feedback": "Final deliveries generally still require some form of movement to destinations."
+              "feedback": "Employment is relevant, but it does not resolve competing needs or establish a responsible allocation."
             },
             {
-              "text": "Consolidation is only relevant to passenger transport.",
+              "text": "Ignore seasonal supply because average annual availability is the only relevant measure.",
               "is_correct": false,
-              "feedback": "It is also used as a freight strategy, though its effectiveness depends on context."
+              "feedback": "Seasonal variation can create shortages even when an annual average appears adequate."
             },
             {
-              "text": "A hub has no land-use or access implications.",
-              "is_correct": false,
-              "feedback": "Its location, operations, and connections can affect surrounding land and streets."
-            },
-            {
-              "text": "The hub may reorganize trips, but the city still needs to assess last-mile access and operational impacts.",
+              "text": "Compare demand across users and examine feasible efficiency or reuse options alongside supply reliability.",
               "is_correct": true,
-              "feedback": "This recognizes both the potential role and the limitations of consolidation."
+              "feedback": "This considers competing needs and potential ways to manage demand without assuming a guaranteed result."
+            },
+            {
+              "text": "Assume that water efficiency will fully eliminate every supply constraint.",
+              "is_correct": false,
+              "feedback": "Efficiency may help, but its potential depends on the activity and cannot be presumed to remove all constraints."
             }
           ]
         }
@@ -508,80 +515,81 @@
     },
     {
       "scenario_number": 27,
-      "title": "Protecting a Critical Supplier",
-      "summary": "Strengthen supply-chain resilience when a major factory depends on a single transport link and overseas inputs.",
+      "title": "How Can Workers Reach Industrial Jobs?",
+      "summary": "Industrial districts need access for both goods and workers. If jobs are difficult to reach, workers may face long or unreliable journeys, while freight routes and residential travel can compete for space and attention.",
       "learning_objectives": [
-        "Explain how concentrated dependencies can create supply-chain vulnerability.",
-        "Compare diversification, inventory, and contingency options.",
-        "Account for trade-offs between resilience, land use, and operating costs."
+        "Analyze how industrial location affects worker access.",
+        "Compare worker and freight access needs without treating them as identical.",
+        "Evaluate planning options for connecting employment areas with nearby communities."
       ],
       "facts": [
-        "Supply chains depend on networks of suppliers, transport links, labor, utilities, and storage.",
-        "Reliance on one supplier or route can leave a facility exposed to disruption.",
-        "Diversification can reduce dependence but may require additional coordination or capacity.",
-        "Resilience strategies should be proportionate to the importance and vulnerability of the goods involved."
+        "Freight access and worker access serve different users and may require different routes or connections.",
+        "An industrial area that is easy for trucks to reach may still be inconvenient for workers if it is poorly connected to where people live.",
+        "The location and quality of transport connections influence whether workers can realistically reach jobs, but the effect depends on local travel patterns.",
+        "Planning for employment access should consider safety, travel choices, and the distribution of jobs and homes across the city."
       ],
       "scenario": {
-        "context": "A factory produces components used by hospitals and local manufacturers. It depends on one bridge for inbound materials and a single overseas supplier for a critical input. A bridge inspection and international shipping delays have exposed both vulnerabilities.",
-        "planning_challenge": "Improve continuity without assuming the city can control global supply chains or duplicate every piece of infrastructure.",
-        "player_task": "Create a practical resilience plan that identifies priority dependencies and establishes alternatives for the most consequential disruptions.",
+        "context": "A Factory and several Workshops in Millford are expanding their workforces. The district connects directly to a freight road, but workers from the city's growing eastern neighborhoods must use a narrow road shared with trucks. A former rail corridor nearby may be considered for a different kind of public connection, though its feasibility is unknown.",
+        "planning_challenge": "Improve access to industrial jobs without overlooking freight needs or creating a new conflict for nearby communities.",
+        "player_task": "Map the main worker origins and freight movements, compare possible access improvements, and identify what evidence is needed before selecting a preferred approach.",
         "constraints": [
-          "A replacement bridge is not feasible in the near term.",
-          "The factory has limited on-site storage space.",
-          "Alternative suppliers would need qualification, and the city’s freight budget is constrained."
+          "The road used by workers is narrow and shared with trucks.",
+          "The former rail corridor's condition and feasibility are unknown.",
+          "Industrial jobs are important to the city.",
+          "Nearby residents are concerned about safety and additional traffic."
         ],
-        "reflection_question": "How should the city decide whether to prioritize transport redundancy, supplier diversification, or inventory?"
+        "reflection_question": "How might the city improve access to jobs while ensuring that the solution does not simply shift risks to workers or residents?"
       },
       "questions": [
         {
-          "prompt": "The factory proposes storing a large quantity of every input as its only resilience measure, despite limited space and uncertain disruption duration. What is the best planning response?",
-          "explanation": "Inventory can buffer some disruptions, but it is not a universal substitute for alternative supply and transport options. Prioritizing critical inputs and comparing strategies to specific risks is more robust.",
+          "prompt": "Why is direct truck access not enough to show that Millford's industrial district is well connected?",
+          "explanation": "A freight road serves goods movement, but workers need practical and safe ways to reach jobs from where they live. Assessing one type of access does not establish the quality of the other.",
           "options": [
             {
-              "text": "Support the proposal without analysis because more inventory always ensures continuity.",
-              "is_correct": false,
-              "feedback": "Storage has limits and cannot guarantee continuity for every input or disruption."
-            },
-            {
-              "text": "Identify critical inputs and compare targeted inventory with supplier and route alternatives for their specific risks.",
+              "text": "Because good freight access does not necessarily provide safe or convenient access for workers.",
               "is_correct": true,
-              "feedback": "This tailors resilience measures to the importance and vulnerability of each dependency."
+              "feedback": "This distinguishes goods movement from the daily access needs of employees."
             },
             {
-              "text": "Reject all inventory because it has no role in supply-chain resilience.",
+              "text": "Because workers should use the same routes as trucks in every industrial district.",
               "is_correct": false,
-              "feedback": "Inventory can provide a buffer when selected and managed appropriately."
+              "feedback": "Sharing routes may create conflicts, and different users can have different access needs."
             },
             {
-              "text": "Assume the bridge will never close because it has operated reliably in the past.",
+              "text": "Because jobs are accessible only when workers live beside the Factory.",
               "is_correct": false,
-              "feedback": "Past reliability does not eliminate future maintenance or disruption risks."
+              "feedback": "Workers may reach jobs from multiple neighborhoods if connections are suitable."
+            },
+            {
+              "text": "Because freight roads have no influence on any part of industrial planning.",
+              "is_correct": false,
+              "feedback": "Freight access matters; it simply does not answer every question about worker access."
             }
           ]
         },
         {
-          "prompt": "Why could qualifying a second supplier improve resilience even if the factory still uses the main supplier most of the time?",
-          "explanation": "A qualified alternative can provide a fallback when the primary supplier is disrupted. The benefit depends on the alternative being genuinely independent and able to meet requirements when needed.",
+          "prompt": "What should Millford examine before deciding whether to use the former rail corridor for worker access?",
+          "explanation": "The city should establish where workers travel from, whether the corridor is feasible, and how a proposed connection would interact with freight movements and nearby communities. This makes the decision responsive to actual travel patterns and constraints.",
           "options": [
             {
-              "text": "It guarantees that global shipping disruptions will not affect the factory.",
-              "is_correct": false,
-              "feedback": "A second supplier may face the same shipping or regional risks."
-            },
-            {
-              "text": "It means the factory no longer needs to assess transport links.",
-              "is_correct": false,
-              "feedback": "Supplier diversification does not remove route dependencies."
-            },
-            {
-              "text": "It can reduce dependence on one source, provided the alternative is usable and not exposed to the same failure.",
+              "text": "Whether the corridor can serve worker travel patterns safely and feasibly, alongside existing freight and neighborhood needs.",
               "is_correct": true,
-              "feedback": "This describes both the resilience value and the condition for a meaningful alternative."
+              "feedback": "This considers practical access, feasibility, and the interests of affected users."
             },
             {
-              "text": "It automatically lowers the factory’s operating costs.",
+              "text": "Whether a former rail corridor must be converted into a freight road.",
               "is_correct": false,
-              "feedback": "Resilience does not guarantee lower costs; qualification and coordination may require resources."
+              "feedback": "Its past use does not dictate its future use or establish the best option."
+            },
+            {
+              "text": "Whether the Factory prefers workers to travel by one mode, without studying their origins.",
+              "is_correct": false,
+              "feedback": "Employer preference alone does not reveal what is practical or safe for workers."
+            },
+            {
+              "text": "Whether the corridor is the shortest straight line between the district and downtown.",
+              "is_correct": false,
+              "feedback": "A straight-line distance does not establish feasibility, safety, or usefulness for actual journeys."
             }
           ]
         }
@@ -589,80 +597,81 @@
     },
     {
       "scenario_number": 28,
-      "title": "The Rail Yard and the New Neighborhood",
-      "summary": "Manage the tension between rail freight operations and housing proposed near an active industrial yard.",
+      "title": "How Can an Industrial District Handle Disruptions?",
+      "summary": "A disruption to a freight route can affect multiple businesses when they depend on the same connection. Resilience planning examines shared dependencies, alternative arrangements, and the consequences of interruption without assuming that any one backup will always work.",
       "learning_objectives": [
-        "Recognize land-use incompatibility risks around freight facilities.",
-        "Evaluate buffers, operational measures, and development location together.",
-        "Consider how new development can affect both residents and industrial operations."
+        "Analyze how shared freight dependencies can create citywide vulnerability.",
+        "Compare resilience options for an industrial district.",
+        "Evaluate why backup arrangements need to be tested against realistic disruptions."
       ],
       "facts": [
-        "Rail yards can generate noise, vibration, lighting, and truck activity beyond their property boundaries.",
-        "New housing near established freight operations may create exposure and future land-use conflict.",
-        "Buffers and design measures can help manage some impacts but cannot replace careful siting.",
-        "Planning should consider both existing uses and the cumulative effects of future development."
+        "When several businesses rely on one route or connection, disruption to that link can affect many operations at once.",
+        "Alternative routes, modes, or operating arrangements may improve resilience, but their usefulness depends on capacity, location, and the nature of the disruption.",
+        "A backup plan should consider what happens during the disruption, how long it may last, and which businesses or communities are affected.",
+        "Resilience planning aims to reduce vulnerability and support recovery; it cannot guarantee that disruption will have no consequences."
       ],
       "scenario": {
-        "context": "The city is considering housing on underused land beside an active rail yard. The yard supports regional industry and operates at night; a nearby road also carries trucks to factories.",
-        "planning_challenge": "Decide how to accommodate housing needs without exposing future residents to unmanaged impacts or undermining essential freight functions.",
-        "player_task": "Prepare a land-use and design recommendation that addresses siting, impact mitigation, and ongoing coordination with the rail operator and community.",
+        "context": "A flood-prone crossing is the main freight connection for Port Alder's industrial district, which contains a Factory, a Warehouse, and several Workshops. A second road exists but passes through a residential area and has not been assessed for heavy freight. The city is reviewing its preparedness before the next wet season.",
+        "planning_challenge": "Reduce the district's dependence on a single vulnerable crossing without creating an unmanaged burden on the backup route.",
+        "player_task": "Identify the district's key dependencies, assess the limits of the second road, and propose a resilience planning approach for freight continuity and community safety.",
         "constraints": [
-          "The housing proposal includes affordable homes, and alternative sites are limited.",
-          "The rail yard has limited room to relocate operations or create a wide buffer on its land.",
-          "Truck access and rail operations are important to employers across the district."
+          "The main crossing may be unavailable during floods.",
+          "The alternative road passes through a residential area.",
+          "The city's resources for infrastructure changes are limited.",
+          "The duration and severity of a future disruption are uncertain."
         ],
-        "reflection_question": "How should the city weigh the benefits of new housing against long-term exposure and freight-service needs?"
+        "reflection_question": "What should Port Alder prioritize if no single backup route can serve every business without creating new risks?"
       },
       "questions": [
         {
-          "prompt": "A design team proposes adding sound insulation to homes while placing their outdoor play area beside the rail yard. What is the most important concern?",
-          "explanation": "Indoor insulation may reduce some indoor noise exposure, but it does not address outdoor exposure or other effects such as vibration and truck activity. Siting and the full range of exposure pathways need consideration.",
+          "prompt": "What is the main resilience concern in Port Alder's current freight arrangement?",
+          "explanation": "Multiple businesses rely on a crossing that may be unavailable during floods. This shared dependency means one disruption could affect several operations at once.",
           "options": [
             {
-              "text": "Sound insulation makes all outdoor exposure irrelevant.",
-              "is_correct": false,
-              "feedback": "Indoor measures do not remove exposure in outdoor spaces."
-            },
-            {
-              "text": "The outdoor space and other exposure pathways still require assessment, alongside building design and site layout.",
+              "text": "The district's reliance on one vulnerable connection could interrupt freight for multiple businesses at once.",
               "is_correct": true,
-              "feedback": "This recognizes the limits of a single mitigation measure and encourages a broader review."
+              "feedback": "This identifies the shared dependency that creates a concentrated vulnerability."
             },
             {
-              "text": "The rail yard should be closed immediately because housing is proposed nearby.",
+              "text": "The alternative road exists, so no further planning is necessary.",
               "is_correct": false,
-              "feedback": "That ignores the freight function and does not assess feasible land-use solutions."
+              "feedback": "The road's suitability for heavy freight and its effects on residents remain unknown."
             },
             {
-              "text": "The homes should be placed closer to truck access to reduce walking distance.",
+              "text": "The Factory and Warehouse have different names, so they cannot depend on the same route.",
               "is_correct": false,
-              "feedback": "Closer placement could increase exposure and safety conflicts."
+              "feedback": "Business type or name does not remove a shared dependence on transport infrastructure."
+            },
+            {
+              "text": "Flooding matters only after a route has been permanently destroyed.",
+              "is_correct": false,
+              "feedback": "Temporary interruptions can also disrupt operations and affect communities."
             }
           ]
         },
         {
-          "prompt": "Why is it important to consider the existing rail yard when evaluating a housing proposal?",
-          "explanation": "The yard is an established industrial use with operational needs and off-site effects. Ignoring it can create predictable conflicts for residents and pressure to constrain freight activity later.",
+          "prompt": "Which approach is most suitable for evaluating the second road as a backup?",
+          "explanation": "A backup route must be assessed for its ability to serve freight under disruption conditions and for its impacts on people along the route. Its existence alone does not prove that it is a viable or acceptable alternative.",
           "options": [
             {
-              "text": "Because industrial operators always have priority over every other land use.",
+              "text": "Assume it is suitable because it is already a public road.",
               "is_correct": false,
-              "feedback": "Planning should weigh competing needs rather than assume one use always prevails."
+              "feedback": "Public-road status does not establish its capacity or suitability for heavy freight."
             },
             {
-              "text": "Because housing should never be located in a city with rail freight.",
-              "is_correct": false,
-              "feedback": "That is an unjustified universal rule; context and mitigation matter."
-            },
-            {
-              "text": "Because existing operations and their impacts affect site suitability, design, and the long-term coexistence of uses.",
+              "text": "Assess its freight suitability, likely limits during a disruption, and effects on the residential area.",
               "is_correct": true,
-              "feedback": "This accounts for both current conditions and the consequences of future development."
+              "feedback": "This checks both operational usefulness and the risks of shifting impacts to residents."
             },
             {
-              "text": "Because only the rail operator can decide how land outside the yard is used.",
+              "text": "Use it only for the largest business, without considering other users or residents.",
               "is_correct": false,
-              "feedback": "Land-use decisions involve the relevant public planning authorities and affected communities."
+              "feedback": "This overlooks the district's shared needs and the route's community impacts."
+            },
+            {
+              "text": "Treat the second road as a guaranteed replacement for the flood-prone crossing.",
+              "is_correct": false,
+              "feedback": "A backup's effectiveness depends on its capacity, condition, and the details of the disruption."
             }
           ]
         }
@@ -670,80 +679,81 @@
     },
     {
       "scenario_number": 29,
-      "title": "Recovering Materials Without Overloading the Block",
-      "summary": "Plan an industrial materials recovery facility that supports circular use of resources while addressing local impacts.",
+      "title": "Should Small Workshops Stay Near Homes?",
+      "summary": "Small Workshops can provide local employment and production, but their compatibility with nearby homes depends on the actual activities, operating conditions, and surrounding context. Planning should distinguish among different types of activity rather than assuming every Workshop has the same effects.",
       "learning_objectives": [
-        "Explain how materials recovery can reduce reliance on disposal and virgin inputs.",
-        "Assess neighborhood and freight effects of industrial facilities.",
-        "Use monitoring and operational conditions to respond to uncertain impacts."
+        "Analyze how the character of an industrial activity affects land-use compatibility.",
+        "Compare options for managing conflicts between Workshops and homes.",
+        "Evaluate the risks of broad rules that ignore differences among businesses."
       ],
       "facts": [
-        "Materials recovery facilities sort or process materials so some can be reused or recycled.",
-        "Recovery systems require reliable collection, processing, and markets for recovered materials.",
-        "Facilities can generate truck traffic, noise, dust, or other local impacts depending on design and operation.",
-        "Circular-resource planning should assess the whole chain rather than assume recovery alone prevents waste."
+        "The potential effects of a Workshop depend on its processes, hours, deliveries, and site conditions; its name alone does not establish its impacts.",
+        "Small-scale industry may coexist with other uses in some contexts, but compatibility should be assessed rather than presumed.",
+        "Buffers, operating conditions, access arrangements, or relocation may be considered depending on the specific conflict and local rules.",
+        "A broad separation policy can reduce some conflicts but may also limit access to employment or make productive use of existing urban land more difficult."
       ],
       "scenario": {
-        "context": "A company proposes a materials recovery facility on a former industrial parcel near a neighborhood and a canal. The site is well connected to factories but the access road passes a school, and the market for some recovered materials is uncertain.",
-        "planning_challenge": "Determine whether the facility can support resource recovery while managing exposure, transport, and the risk that processed materials have no reliable destination.",
-        "player_task": "Set out the information, site design considerations, and operating safeguards needed before making a redevelopment decision.",
+        "context": "In Linden Row, three Workshops operate near homes in a mixed-use neighborhood. One has frequent deliveries early in the morning, another is quiet during the day, and the third has received complaints about noise. The city is reviewing a proposal to add another Workshop on a nearby vacant parcel.",
+        "planning_challenge": "Decide how to assess the new proposal while responding fairly to differences among existing businesses and concerns from residents.",
+        "player_task": "Identify which details about the proposed Workshop and neighborhood matter, compare possible ways to address conflicts, and recommend a decision process.",
         "constraints": [
-          "The site has limited space for truck queuing and storage.",
-          "The canal is environmentally sensitive and the neighborhood is concerned about dust and noise.",
-          "Markets for some recovered materials can fluctuate."
+          "The parcel is close to existing homes.",
+          "The Workshops have different operating patterns and reported impacts.",
+          "Residents want predictable protections from disturbance.",
+          "The businesses provide local employment, and the city has limited suitable industrial land."
         ],
-        "reflection_question": "What should happen to a material stream if its expected reuse market disappears?"
+        "reflection_question": "How can Linden Row protect residents without treating every small industrial activity as identical?"
       },
       "questions": [
         {
-          "prompt": "The company says its facility will eliminate waste because it can sort nearly all incoming material. Which response best tests that claim?",
-          "explanation": "Sorting is only one stage. The city should ask whether recovered materials meet specifications, have reliable destinations, and how residual material will be handled during market changes.",
+          "prompt": "What is the strongest reason not to assume that the proposed Workshop will have the same effects as the existing ones?",
+          "explanation": "Workshops can differ in processes, delivery patterns, hours, and site conditions. Assessing the specific activity is more reliable than inferring its effects from its category name.",
           "options": [
             {
-              "text": "Accept the claim because sorting automatically turns every input into a useful product.",
-              "is_correct": false,
-              "feedback": "Sorting does not guarantee that every material is recoverable or has a market."
-            },
-            {
-              "text": "Ask for a materials-flow plan showing destinations for recovered products and residuals, including market-disruption contingencies.",
+              "text": "A Workshop's impacts depend on its actual activities and operating conditions, not only its label.",
               "is_correct": true,
-              "feedback": "This examines the whole chain and addresses uncertainty in downstream demand."
+              "feedback": "This supports a site- and activity-specific assessment rather than a blanket assumption."
             },
             {
-              "text": "Reject recovery facilities because all processing creates the same impacts.",
+              "text": "All Workshops are necessarily quiet because they are smaller than Factories.",
               "is_correct": false,
-              "feedback": "Impacts vary by facility design and operation, and recovery can have a useful role."
+              "feedback": "Size and building type do not establish the noise or delivery patterns of an activity."
             },
             {
-              "text": "Assume all materials can be stored indefinitely if a buyer is unavailable.",
+              "text": "Existing complaints prove that every future Workshop will be incompatible with homes.",
               "is_correct": false,
-              "feedback": "Storage is limited and can create safety, environmental, and land-use problems."
+              "feedback": "Complaints are important evidence about particular conditions, not proof about every proposal."
+            },
+            {
+              "text": "A new Workshop cannot affect residents if the parcel is vacant today.",
+              "is_correct": false,
+              "feedback": "A vacant parcel's current condition does not determine the effects of a future use."
             }
           ]
         },
         {
-          "prompt": "The proposed truck route passes a school, while the site has no room for vehicles to queue. What is the most useful next step?",
-          "explanation": "The access plan should be examined before approval because route choice and queuing can affect safety and neighborhood conditions. Operational rules and site layout may need revision, supported by assessment and community input.",
+          "prompt": "Which approach best addresses both resident concerns and differences among the proposed and existing Workshops?",
+          "explanation": "A case-specific review can identify the sources of conflict and consider proportionate responses, such as operating conditions or access arrangements where appropriate. This avoids both ignoring residents and imposing a one-size-fits-all rule.",
           "options": [
             {
-              "text": "Approve the route because the facility is industrial and therefore has no local access impacts.",
+              "text": "Approve the proposal without review because local jobs should always take priority.",
               "is_correct": false,
-              "feedback": "Industrial activity can still affect nearby streets and sensitive locations."
+              "feedback": "Employment matters, but it does not make potential impacts on residents irrelevant."
             },
             {
-              "text": "Require all trucks to queue on the school-side street to keep the site clear.",
+              "text": "Require every Workshop to relocate regardless of its operations or impacts.",
               "is_correct": false,
-              "feedback": "This transfers operational problems to a sensitive public street."
+              "feedback": "A blanket approach may be disproportionate and does not distinguish among actual conditions."
             },
             {
-              "text": "Assess alternative access and on-site operating arrangements, including safe queuing and impacts on the school route.",
+              "text": "Assess the proposed activity and consider targeted measures that respond to the specific sources of conflict.",
               "is_correct": true,
-              "feedback": "This addresses the conflict through network and site operations rather than ignoring it."
+              "feedback": "This allows the city to match its response to the activity and neighborhood context."
             },
             {
-              "text": "Assume recovered materials will reduce truck movements to zero.",
+              "text": "Treat the quietest existing Workshop as proof that no other activity can cause disturbance.",
               "is_correct": false,
-              "feedback": "Collection and shipment still require transport, and trip levels must be assessed."
+              "feedback": "One business's operating pattern cannot establish the impacts of another."
             }
           ]
         }
@@ -751,85 +761,85 @@
     },
     {
       "scenario_number": 30,
-      "title": "A Transition Plan for the Industrial Belt",
-      "summary": "Guide an industrial district through changing technologies and employment while maintaining resilience and reducing resource impacts.",
+      "title": "What Should a City Do With Empty Industrial Buildings?",
+      "summary": "Vacant industrial buildings can represent underused space, but their condition, location, and suitability for new activities vary. Reuse may help make use of existing urban land, while demolition or continued vacancy may also be reasonable depending on safety, environmental conditions, and future needs.",
       "learning_objectives": [
-        "Plan for uncertainty in industrial technology and market demand.",
-        "Balance economic continuity with environmental and community considerations.",
-        "Use phased decisions and adaptable infrastructure to preserve future options."
+        "Compare reuse, removal, and continued vacancy as responses to industrial building abandonment.",
+        "Identify information needed to evaluate an empty industrial site's future.",
+        "Analyze how uncertain demand and site conditions affect long-term planning."
       ],
       "facts": [
-        "Industrial districts can change as technologies, markets, and resource needs evolve.",
-        "Infrastructure built for one process may not suit future industries without adaptation.",
-        "Transition planning considers workers, suppliers, communities, and environmental effects together.",
-        "Flexible land-use and infrastructure decisions can help cities respond to uncertain long-term change."
+        "An empty industrial building may be structurally sound, unsafe, or unsuitable for a proposed use; its condition needs to be assessed.",
+        "Reusing existing buildings can reduce demand for new development land, but reuse depends on the building's condition and the needs of prospective users.",
+        "Demolition does not automatically make a site ready for another use because environmental or land constraints may remain.",
+        "Planning for vacant industrial property should consider long-term demand, nearby uses, safety, and the costs and consequences of different options."
       ],
       "scenario": {
-        "context": "The city’s industrial belt employs many residents but depends heavily on an energy-intensive process. A major buyer may shift to different materials within a decade, while a new group of firms is interested in lower-resource production.",
-        "planning_challenge": "Support a fair and resilient transition without assuming either that the existing industry will disappear or that new firms will arrive as promised.",
-        "player_task": "Create a phased strategy for infrastructure, workforce coordination, land use, and contingency planning across the industrial belt.",
+        "context": "A large Warehouse in Westhaven has been empty for several years. The building is near an active Factory and a residential district, but its condition is uncertain. Some local businesses favor reuse for storage or production, while residents are concerned about safety and the site's future.",
+        "planning_challenge": "Choose a responsible process for deciding whether the Warehouse should be reused, removed, or kept vacant while more information is gathered.",
+        "player_task": "Identify the building and site information needed, compare the consequences of the available options, and recommend how to involve neighboring businesses and residents.",
         "constraints": [
-          "The current employers provide important local livelihoods and need dependable transport and utilities.",
-          "The city cannot fund every proposed infrastructure upgrade at once.",
-          "Future demand and the timing of technological change are uncertain."
+          "The Warehouse's structural condition is unknown.",
+          "The site is close to homes and an active industrial use.",
+          "Demand for industrial space may change over time.",
+          "The city has limited resources for immediate site work."
         ],
-        "reflection_question": "What early warning signs would prompt you to change course, and who should help interpret them?"
+        "reflection_question": "How should Westhaven weigh the opportunity to reuse the Warehouse against uncertainty about its condition and future demand?"
       },
       "questions": [
         {
-          "prompt": "A developer asks the city to build infrastructure sized exclusively for one proposed technology before the firms commit to locating there. What is the strongest planning response?",
-          "explanation": "Major investment under uncertainty can create stranded capacity or crowd out other needs. A phased approach can identify shared infrastructure needs, establish decision points, and preserve options until evidence improves.",
+          "prompt": "Which information should Westhaven establish before deciding whether the Warehouse can be reused?",
+          "explanation": "The city needs to understand the building's condition and how well a proposed use fits the site and surrounding area. Assuming that an empty building is ready for reuse could overlook safety or suitability concerns.",
           "options": [
             {
-              "text": "Build immediately because any new industrial proposal is certain to succeed.",
-              "is_correct": false,
-              "feedback": "The firms’ arrival and future demand are uncertain, so certainty is not justified."
-            },
-            {
-              "text": "Reject all infrastructure investment because industrial change cannot be planned for.",
-              "is_correct": false,
-              "feedback": "The city can plan adaptively even when exact future conditions are unknown."
-            },
-            {
-              "text": "Invest only in infrastructure that can serve the proposed technology and no other use.",
-              "is_correct": false,
-              "feedback": "Exclusive investments can reduce flexibility and increase the risk of stranded assets."
-            },
-            {
-              "text": "Identify shared needs, stage commitments against evidence and milestones, and preserve options where feasible.",
+              "text": "The building's condition, site constraints, and suitability for the activities being considered.",
               "is_correct": true,
-              "feedback": "This balances preparedness with the need to manage uncertainty and limited resources."
+              "feedback": "This combines safety and site-specific suitability with the needs of potential users."
+            },
+            {
+              "text": "Only how many years the Warehouse has been empty.",
+              "is_correct": false,
+              "feedback": "Vacancy duration alone does not establish condition or future suitability."
+            },
+            {
+              "text": "Whether the active Factory nearby proves that every industrial use is appropriate.",
+              "is_correct": false,
+              "feedback": "A neighboring use does not establish that the Warehouse is safe or suitable for any proposed activity."
+            },
+            {
+              "text": "Whether demolition would guarantee a clean and unrestricted site.",
+              "is_correct": false,
+              "feedback": "Demolition does not necessarily resolve environmental or land-use constraints."
             }
           ]
         },
         {
-          "prompt": "Why should workforce planning be included in an industrial transition strategy?",
-          "explanation": "Changes in processes or firms can affect skills, job access, and household stability. Considering workers helps connect economic transition plans to the people who experience its consequences.",
+          "prompt": "Why might keeping the Warehouse vacant temporarily be a defensible option?",
+          "explanation": "If the building's condition and future demand are uncertain, a temporary pause while gathering information can avoid premature commitments. This is not automatically the best choice, but it may be justified when immediate action would create risks or waste resources.",
           "options": [
             {
-              "text": "Because infrastructure decisions alone guarantee that workers will move smoothly into new jobs.",
+              "text": "Because empty buildings never create safety or maintenance concerns.",
               "is_correct": false,
-              "feedback": "Infrastructure cannot guarantee suitable employment or a successful transition for workers."
+              "feedback": "Vacancy can still raise safety and maintenance issues that need attention."
             },
             {
-              "text": "Because workers may need support as employers, technologies, and skill requirements change.",
+              "text": "Because gathering information may prevent an unsafe or poorly matched decision before the city commits to a long-term use.",
               "is_correct": true,
-              "feedback": "This recognizes people and employment as central parts of an industrial transition."
+              "feedback": "This recognizes the value of informed sequencing when important facts are not yet known."
             },
             {
-              "text": "Because workforce needs matter only after every employer has left.",
+              "text": "Because the city should avoid industrial activity permanently whenever demand changes.",
               "is_correct": false,
-              "feedback": "Early coordination can help prepare for change before disruption occurs."
+              "feedback": "Changing demand calls for evaluation, not an automatic permanent ban."
             },
             {
-              "text": "Because workforce planning means the city must prevent all industrial firms from changing.",
+              "text": "Because a temporary vacancy guarantees the building will become more valuable.",
               "is_correct": false,
-              "feedback": "Planning supports adaptation; it does not require freezing the economy."
+              "feedback": "Waiting does not guarantee a financial outcome and may have its own costs."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "industry_logistics"
+  ]
 }

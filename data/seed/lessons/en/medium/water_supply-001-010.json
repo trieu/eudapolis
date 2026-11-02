@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "water_supply",
   "language_code": "en",
   "difficulty": "medium",
   "scenario_numbers": [
@@ -16,86 +17,87 @@
     10
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_0db354fa30d5f20e006ae5c0ce8ce487d28d9fd0d5ec95bbed",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_04f8e43a2391004e006ae8649c430087d28b6f606e3269c9a0",
   "lessons": [
     {
       "scenario_number": 1,
-      "title": "A Source for the Growing East Bank",
-      "summary": "Plan a reliable water supply for a neighborhood growing faster than the existing network can serve, while considering source limits and maintenance.",
+      "title": "How Can a City Rely on More Than One Water Source?",
+      "summary": "Cities can become vulnerable when most of their water comes from a single source that may be affected by drought, pollution, or disruption. A mix of carefully managed sources can reduce that dependence, although each source has different limits and infrastructure needs. Players weigh reliability against practical constraints when planning water supply.",
       "learning_objectives": [
-        "Explain why water planning must consider both supply sources and distribution infrastructure.",
-        "Compare expanding a network with improving its reliability.",
-        "Recognize the value of planning for future demand."
+        "Identify risks of relying heavily on one water source.",
+        "Compare how different water sources may complement one another.",
+        "Evaluate a water-supply plan under limited investment and changing conditions."
       ],
       "facts": [
-        "A water supply system includes a source, treatment where needed, storage, and pipes that deliver water.",
-        "A dependable source can still fail to serve residents if distribution pipes are undersized or damaged.",
-        "Demand can change as population and land use change.",
-        "Maintenance helps keep existing infrastructure functional and can reduce service interruptions."
+        "A city dependent on one river or reservoir can face a major supply problem if that source becomes polluted or its flow falls.",
+        "Using more than one source can reduce dependence on a single source, but does not remove the need to assess reliability and water quality.",
+        "Rainwater harvesting can supplement supply where rainfall, storage, and intended uses make it suitable; rainfall may be seasonal.",
+        "Desalination can provide a source where seawater is available, but its energy needs and management of concentrated brine are important considerations.",
+        "A water treatment plant is part of making suitable source water safe for its intended uses; treatment needs depend on the source and contaminants."
       ],
       "scenario": {
-        "context": "East Bank is adding homes and a clinic. Its current water network serves established streets, but residents at the edge report weak or intermittent service. The city draws water from a nearby source whose available supply varies seasonally.",
-        "planning_challenge": "Choose how to improve service without assuming the source can provide unlimited water.",
-        "player_task": "Develop a plan for extending reliable water service to the new neighborhood and explain how it accounts for both source availability and the existing network.",
+        "context": "A coastal city of about 180,000 people relies mainly on a river whose flow varies between seasons. A nearby district is expanding, and the city has a water treatment plant. These population figures are illustrative.",
+        "planning_challenge": "The city wants to reduce the risk that a disruption to its main river source will leave residents short of water.",
+        "player_task": "Compare a plan that continues to rely on the river with options that combine the river with rainwater harvesting or a desalination plant. Recommend a source mix and explain what conditions would affect your choice.",
         "constraints": [
-          "The nearby source has less available water during part of the year.",
-          "The city has limited staff and materials for construction and ongoing maintenance.",
-          "The clinic and existing households must continue receiving service during work."
+          "Public investment is limited, so the city cannot pursue every option at once.",
+          "Rainfall varies by season, and seawater treatment would require attention to energy use and brine management.",
+          "The existing river remains an important source and cannot be replaced immediately."
         ],
-        "reflection_question": "How would you decide whether the next priority should be additional source capacity or repairs and upgrades to the distribution network?"
+        "reflection_question": "How would your recommended source mix change if the river became less reliable over several years?"
       },
       "questions": [
         {
-          "prompt": "Why should the city assess both seasonal source availability and pipe capacity before extending service?",
-          "explanation": "A new connection is dependable only if enough water is available at the source and the network can carry it to users. Either limitation can leave residents without reliable service.",
+          "prompt": "Why might a city add a second water source instead of relying only on its main river?",
+          "explanation": "A second source can reduce dependence on a single supply that may be disrupted by drought or pollution. Its usefulness still depends on reliability, quality, and the infrastructure needed to use it.",
           "options": [
             {
-              "text": "Because source supply and distribution capacity are separate possible limits on reliable service.",
+              "text": "It can reduce the risk of a problem with the river disrupting the entire supply.",
               "is_correct": true,
-              "feedback": "Correct. A sound plan checks both where water comes from and how it reaches users."
+              "feedback": "Correct. Diversifying sources can reduce dependence on one vulnerable supply, though each source still needs assessment."
             },
             {
-              "text": "Because pipe capacity determines how much water exists at the source.",
+              "text": "It guarantees that the city will never face a water shortage.",
               "is_correct": false,
-              "feedback": "Pipe capacity affects delivery, not the amount available at the source."
+              "feedback": "A second source can reduce some risks, but drought, demand, or infrastructure problems can still affect supply."
             },
             {
-              "text": "Because seasonal changes affect only household plumbing, not the source.",
+              "text": "It means the city no longer needs to assess water quality.",
               "is_correct": false,
-              "feedback": "Seasonal variation can change the water available from a source."
+              "feedback": "Every source must be assessed for quality and suitability before it can serve its intended use."
             },
             {
-              "text": "Because a larger network guarantees that the source will remain dependable.",
+              "text": "It makes seasonal changes in every source irrelevant.",
               "is_correct": false,
-              "feedback": "Expanding pipes does not guarantee adequate or steady source water."
+              "feedback": "Sources can have different seasonal limits, so their availability still needs to be considered."
             }
           ]
         },
         {
-          "prompt": "During the lower-supply season, which planning response best addresses the risk of unreliable service?",
-          "explanation": "The city should understand the seasonal shortfall and consider practical demand, storage, source, or network measures rather than treating average availability as guaranteed year-round.",
+          "prompt": "A coastal city considers desalination while retaining its river supply. Which consideration is most important when comparing the options?",
+          "explanation": "Desalination may diversify supply, but it requires energy and produces concentrated brine that must be managed. Comparing sources means considering these trade-offs alongside reliability and water quality.",
           "options": [
             {
-              "text": "Plan around the highest observed supply and assume it is available every season.",
+              "text": "Whether desalination makes river water treatment unnecessary in every circumstance.",
               "is_correct": false,
-              "feedback": "This ignores the known seasonal reduction and can overstate dependable supply."
+              "feedback": "A new source does not automatically eliminate the need to manage or treat water from the existing river."
             },
             {
-              "text": "Assess the seasonal shortfall and compare feasible ways to maintain essential service.",
+              "text": "Whether the desalination plant has the same name as the city's water tower.",
+              "is_correct": false,
+              "feedback": "Names do not determine whether a source is appropriate; the city must assess practical needs and impacts."
+            },
+            {
+              "text": "Its energy needs and how concentrated brine would be managed.",
               "is_correct": true,
-              "feedback": "Correct. Planning for the constrained season helps avoid relying on water that may not be available."
+              "feedback": "Correct. These are key considerations when assessing desalination alongside source reliability and supply needs."
             },
             {
-              "text": "Extend pipes first because any new pipe creates additional water.",
+              "text": "Whether seawater is always available in unlimited usable quantities.",
               "is_correct": false,
-              "feedback": "Pipes deliver water but do not create source capacity."
-            },
-            {
-              "text": "Stop maintaining the existing network until the source improves.",
-              "is_correct": false,
-              "feedback": "Neglecting maintenance can worsen losses and interruptions regardless of source conditions."
+              "feedback": "Seawater availability does not remove energy, infrastructure, environmental, or management constraints."
             }
           ]
         }
@@ -103,80 +105,81 @@
     },
     {
       "scenario_number": 2,
-      "title": "Finding the Hidden Leak",
-      "summary": "Explore how maintenance and careful diagnosis can protect a water supply when reported use exceeds what reaches customers.",
+      "title": "Where Should a Water Treatment Plant Be Planned?",
+      "summary": "Water treatment must be matched to the source water and the people and places it serves. Planning a treatment plant involves more than choosing a site: planners need to consider source quality, distribution connections, nearby land uses, and future service needs. A poor fit can complicate reliable delivery or create avoidable conflicts.",
       "learning_objectives": [
-        "Distinguish water losses in a distribution system from increased customer demand.",
-        "Use monitoring and inspection to guide maintenance priorities.",
-        "Explain why repairing existing infrastructure can support dependable service."
+        "Explain why treatment needs depend on source-water quality.",
+        "Compare site considerations for a water treatment plant.",
+        "Evaluate how land use and distribution connections affect a facility's planning context."
       ],
       "facts": [
-        "Leaks can waste treated water before it reaches customers.",
-        "Changes in measured input and delivered use can help identify where investigation is needed.",
-        "Prioritizing repairs requires information about the location, severity, and consequences of faults.",
-        "Maintenance planning must consider the needs of both current users and future growth."
+        "Source water can contain different contaminants, so treatment needs depend on the source and intended use.",
+        "A treatment facility must be considered alongside the pipes and other infrastructure that bring water to it and carry treated water onward.",
+        "Nearby land uses matter: facilities need protection from hazards that could contaminate the source or disrupt operations.",
+        "Planning for a growing service area can help avoid a facility plan that only addresses today's needs.",
+        "A water treatment plant does not by itself ensure reliable supply if the source or distribution system is vulnerable."
       ],
       "scenario": {
-        "context": "In Mill Quarter, the water entering the distribution network has risen, but many households report no change in their use. Some streets experience pressure drops, and crews have limited time to inspect the system.",
-        "planning_challenge": "Determine how to investigate potential losses and choose repairs without disrupting service unnecessarily.",
-        "player_task": "Create a practical inspection and repair plan that uses available observations to identify priority areas and protects essential users during work.",
+        "context": "A growing inland town is considering a location for a water treatment plant. Its river intake is upstream of the main town, while a proposed industrial area is planned near one possible facility site. The town also expects housing to expand eastward. These conditions are illustrative.",
+        "planning_challenge": "The town must identify a suitable planning approach that considers source protection, connections, and future service needs.",
+        "player_task": "Compare a site near the river intake with a site closer to the expanding neighborhoods. Recommend what information and safeguards should guide the choice.",
         "constraints": [
-          "The network serves a hospital and several residential blocks.",
-          "The city cannot inspect every street at once.",
-          "Some pipes are old, but age alone does not confirm a leak."
+          "Available land near the river is limited.",
+          "The industrial area creates a potential land-use conflict near one candidate site.",
+          "The distribution system has existing connections concentrated in the town center."
         ],
-        "reflection_question": "What evidence would help you distinguish a likely leak from a genuine rise in water demand?"
+        "reflection_question": "What additional information would you seek before deciding whether a treatment plant should be closer to its source or to the people it serves?"
       },
       "questions": [
         {
-          "prompt": "Which observation most strongly supports investigating distribution losses rather than assuming households suddenly used more water?",
-          "explanation": "A mismatch between water entering the network and known or measured customer use, especially alongside localized pressure problems, is a reason to investigate losses. It does not prove a leak, but helps target inquiry.",
+          "prompt": "Why should planners assess the river and nearby land uses when considering a water treatment plant site?",
+          "explanation": "The plant's source and surroundings affect the risks it must manage. Nearby hazards could threaten source water or disrupt operations, while the facility also needs workable connections to the distribution system.",
           "options": [
             {
-              "text": "The network input rose while reported household use stayed similar and pressure fell on some streets.",
+              "text": "Because land uses determine the exact treatment process without any water testing.",
+              "is_correct": false,
+              "feedback": "Land-use context matters, but planners still need to assess source-water quality and treatment needs."
+            },
+            {
+              "text": "Because source protection and nearby hazards can affect the safety and reliability of the supply.",
               "is_correct": true,
-              "feedback": "Correct. The combined observations justify investigating losses in the affected network."
+              "feedback": "Correct. Site decisions should account for risks to the source and facility, as well as service connections."
             },
             {
-              "text": "Several pipes are old, regardless of their condition or service history.",
+              "text": "Because a plant should always be located inside the densest neighborhood.",
               "is_correct": false,
-              "feedback": "Age may inform inspection, but does not by itself establish that a pipe is leaking."
+              "feedback": "No single location rule fits every city; source conditions, land uses, and distribution needs all matter."
             },
             {
-              "text": "The city has a hospital connected to the network.",
+              "text": "Because nearby land uses have no relevance once water reaches a treatment plant.",
               "is_correct": false,
-              "feedback": "The hospital affects service priorities, not whether water is being lost."
-            },
-            {
-              "text": "A new park opened elsewhere in the city.",
-              "is_correct": false,
-              "feedback": "That fact alone does not explain the mismatch or localized pressure drops."
+              "feedback": "Nearby hazards may affect the source or facility, so the surrounding context remains relevant."
             }
           ]
         },
         {
-          "prompt": "With inspection crews in short supply, how should Mill Quarter select an initial repair area?",
-          "explanation": "Using several indicators, such as pressure problems, reported faults, and potential service consequences, is more defensible than choosing solely by pipe age or convenience.",
+          "prompt": "The town's housing is expected to grow eastward, but its existing distribution connections are concentrated downtown. What is the strongest planning response?",
+          "explanation": "The plant location should be evaluated together with distribution connections and future service needs. Considering both today’s network and likely growth avoids treating location as an isolated choice.",
           "options": [
             {
-              "text": "Choose the street that is easiest to reach, without reviewing service conditions.",
+              "text": "Choose the site closest to the new housing without considering pipes.",
               "is_correct": false,
-              "feedback": "Convenience alone can overlook more serious losses or vulnerable users."
+              "feedback": "Proximity to growth alone is not enough; the distribution system and source also matter."
             },
             {
-              "text": "Repair every oldest pipe first, since age proves it is leaking.",
+              "text": "Keep the plant downtown because existing connections can never be changed.",
               "is_correct": false,
-              "feedback": "Age is not proof of a fault; inspections and service evidence should inform priorities."
+              "feedback": "Existing infrastructure is a constraint to assess, not proof that future connections cannot be planned."
             },
             {
-              "text": "Combine network observations and reported problems to target investigation where the risk and consequences appear greatest.",
+              "text": "Choose the river site automatically, regardless of service-area needs.",
+              "is_correct": false,
+              "feedback": "The source matters, but so do land-use risks, connections, and future service needs."
+            },
+            {
+              "text": "Compare both sites with a plan for source protection, distribution connections, and expected growth.",
               "is_correct": true,
-              "feedback": "Correct. Evidence-based targeting makes limited inspection capacity more useful."
-            },
-            {
-              "text": "Delay all inspections until the city can inspect every pipe at once.",
-              "is_correct": false,
-              "feedback": "Waiting for a complete survey can leave known service problems unaddressed."
+              "feedback": "Correct. A coordinated comparison considers the source, network, surrounding land uses, and future demand."
             }
           ]
         }
@@ -184,80 +187,81 @@
     },
     {
       "scenario_number": 3,
-      "title": "Protecting the River Intake",
-      "summary": "Balance water access with source protection when development and runoff threaten the quality of a river used for supply.",
+      "title": "What Role Should a Water Tower Play?",
+      "summary": "Water towers are part of water storage and distribution planning, not a substitute for a reliable water source or treatment. Storage can help a city manage variation between supply and demand, while location and connections affect who can benefit. Players consider how storage fits into a wider system and where gaps remain.",
       "learning_objectives": [
-        "Explain how land use near a source can affect water quality.",
-        "Compare preventive source protection with downstream treatment responses.",
-        "Identify stakeholders whose activities can influence source conditions."
+        "Explain how storage can complement water supply and distribution.",
+        "Analyze the relationship between storage location and service coverage.",
+        "Identify limits of storage when the source or network is unreliable."
       ],
       "facts": [
-        "Water quality can be affected by activities within the area that drains toward a source.",
-        "Preventing contamination can reduce the burden on treatment systems, though it does not replace necessary treatment.",
-        "Source protection often requires coordination across land uses and agencies.",
-        "Water quantity and water quality are related planning concerns but are not interchangeable."
+        "Storage can help balance differences between the timing of supply and the timing of demand.",
+        "A water tower is one possible storage element in a water system, but its role depends on the network and local conditions.",
+        "Storage cannot create water or correct unsafe source water; source reliability and treatment remain necessary.",
+        "A tower's usefulness to different neighborhoods depends on how it connects to the distribution system.",
+        "Planning storage alongside expected growth can help identify where network service may need attention."
       ],
       "scenario": {
-        "context": "The city of Reedhaven draws raw water from a river intake. A proposed commercial district and expanded farming upstream could create jobs, while stormwater carries sediment and pollutants toward the river after heavy rain.",
-        "planning_challenge": "Protect a dependable source while accommodating development and avoiding reliance on a single measure.",
-        "player_task": "Propose a coordinated source-protection approach that identifies risks, involves upstream stakeholders, and keeps water treatment needs in view.",
+        "context": "A hillside town has a water treatment plant and a water tower serving its older central neighborhoods. New homes are spreading into a lower-lying district across town, where residents report that water service is less dependable during peak-use periods. The situation is illustrative.",
+        "planning_challenge": "The town needs to determine whether its current storage and distribution arrangement is adequate as growth shifts.",
+        "player_task": "Assess whether to prioritize a new storage location, improvements to network connections, or further investigation. Explain how each option could address or fail to address the reported problem.",
         "constraints": [
-          "The upstream area lies partly outside city jurisdiction.",
-          "The city has limited funds for monitoring and protective measures.",
-          "The river remains an important source for existing residents."
+          "The town has limited public investment for water-system improvements.",
+          "The existing tower already serves established neighborhoods.",
+          "The reported problem is based on peak-use periods, but the town has not yet diagnosed its cause."
         ],
-        "reflection_question": "How can the city support economic activity while reducing the chance that runoff will compromise its water source?"
+        "reflection_question": "How could the town avoid improving storage in a way that leaves the newer district's underlying service problem unresolved?"
       },
       "questions": [
         {
-          "prompt": "Why is coordinating with upstream land users relevant to protecting Reedhaven's river intake?",
-          "explanation": "Runoff can carry material from upstream activities into the river. Coordination can help manage risks where they originate, even when the intake is downstream.",
+          "prompt": "What is a key limit of adding water storage to a city's system?",
+          "explanation": "Storage can help manage the timing of supply and demand, but it cannot create water or make unsafe source water safe. It must work with reliable sources, treatment, and distribution.",
           "options": [
             {
-              "text": "Because upstream activities can affect water reaching the intake through runoff.",
+              "text": "Storage guarantees that every neighborhood receives equal service.",
+              "is_correct": false,
+              "feedback": "Service depends on network connections and local conditions; storage alone does not guarantee equal access."
+            },
+            {
+              "text": "Storage makes the city's water source and treatment needs irrelevant.",
+              "is_correct": false,
+              "feedback": "The city still needs adequate source water and appropriate treatment."
+            },
+            {
+              "text": "Storage can help balance timing, but cannot create water or fix unsafe source water.",
               "is_correct": true,
-              "feedback": "Correct. The source's contributing area matters, not just the land immediately around the intake."
+              "feedback": "Correct. Storage is one component of a system, not a replacement for supply and treatment."
             },
             {
-              "text": "Because upstream land use determines the capacity of city pipes.",
+              "text": "Storage can only be useful if demand is constant throughout the day.",
               "is_correct": false,
-              "feedback": "Land use can affect source conditions, but it does not determine pipe capacity."
-            },
-            {
-              "text": "Because coordination eliminates the need to treat drinking water.",
-              "is_correct": false,
-              "feedback": "Source protection can help, but it does not automatically replace appropriate treatment."
-            },
-            {
-              "text": "Because only upstream land users can repair the city's distribution network.",
-              "is_correct": false,
-              "feedback": "Distribution network repairs are a separate infrastructure responsibility."
+              "feedback": "Storage can help address differences in timing; constant demand is not a prerequisite."
             }
           ]
         },
         {
-          "prompt": "Which proposal best combines source protection with responsible water-supply planning?",
-          "explanation": "A balanced approach manages risks near their origin, monitors source conditions, and retains appropriate treatment planning rather than treating any one action as a complete guarantee.",
+          "prompt": "Residents in a new district report unreliable service during peak-use periods. What should planners do before concluding that a new water tower is the solution?",
+          "explanation": "The problem could relate to storage, network connections, or another system limitation. Diagnosing the cause helps ensure that a proposed improvement addresses the actual issue and serves the affected district.",
           "options": [
             {
-              "text": "Permit all upstream activity and rely exclusively on treatment, without monitoring source changes.",
-              "is_correct": false,
-              "feedback": "This overlooks prevention and leaves the city less informed about changing source conditions."
-            },
-            {
-              "text": "Ban every upstream use immediately, regardless of evidence or jurisdiction.",
-              "is_correct": false,
-              "feedback": "This ignores practical constraints and does not reflect a coordinated, evidence-informed approach."
-            },
-            {
-              "text": "Coordinate runoff controls and monitoring with upstream partners while reviewing treatment needs as conditions change.",
+              "text": "Investigate the cause and assess how storage and distribution connections serve the district.",
               "is_correct": true,
-              "feedback": "Correct. This combines prevention, information, and continued attention to treatment."
+              "feedback": "Correct. Diagnosis and network review help match the response to the actual service problem."
             },
             {
-              "text": "Build more city pipes, which will prevent pollutants from entering the river.",
+              "text": "Build a tower anywhere, since all storage benefits every neighborhood equally.",
               "is_correct": false,
-              "feedback": "Distribution pipes do not prevent contamination at the source."
+              "feedback": "Location and network connections affect which areas can benefit from storage."
+            },
+            {
+              "text": "Assume the treatment plant is failing because the district is new.",
+              "is_correct": false,
+              "feedback": "The available information does not establish that treatment is the cause; the issue needs investigation."
+            },
+            {
+              "text": "Ignore the reports until the district's population stops growing.",
+              "is_correct": false,
+              "feedback": "Delaying investigation could leave a service problem unaddressed and does not clarify its cause."
             }
           ]
         }
@@ -265,80 +269,81 @@
     },
     {
       "scenario_number": 4,
-      "title": "Keeping Water Moving During Roadworks",
-      "summary": "Coordinate utility and street projects to upgrade water infrastructure while protecting access and limiting avoidable disruption.",
+      "title": "How Can Rainwater Help Without Replacing the Main Supply?",
+      "summary": "Rainwater harvesting can supplement a city's water supply when local rainfall, storage, and intended uses are suitable. It is not a dependable substitute for all needs in every place or season. Planning should match the harvested water to appropriate uses and consider how it fits alongside established supplies.",
       "learning_objectives": [
-        "Describe why infrastructure projects should be coordinated across departments.",
-        "Recognize how construction sequencing affects continuity of water service.",
-        "Compare short-term disruption with long-term maintenance needs."
+        "Explain how rainwater harvesting can supplement other water sources.",
+        "Compare seasonal rainfall and intended uses when evaluating harvesting.",
+        "Identify why harvested water may not replace a city's main supply."
       ],
       "facts": [
-        "Water pipes are often located beneath streets and may be difficult to access after roads are rebuilt.",
-        "Coordinating planned works can reduce repeated excavation and disruption.",
-        "Construction plans should account for service continuity and affected users.",
-        "A coordinated schedule still needs inspections and contingency plans for unexpected problems."
+        "Rainwater harvesting collects rainfall for storage and later use; its practical contribution depends on local rainfall and storage arrangements.",
+        "Rainfall patterns can vary by season, making harvested supply less predictable than a year-round source in some settings.",
+        "The intended use matters because water quality requirements differ among uses.",
+        "Harvesting can complement an existing supply, but should not be assumed to meet all city needs.",
+        "A city should consider storage and maintenance when planning systems that capture rainwater."
       ],
       "scenario": {
-        "context": "Northgate plans to rebuild its central avenue, which contains aging water pipes. A transit project is scheduled on nearby streets during the same year. Businesses depend on street access, and the network serves homes and a care center.",
-        "planning_challenge": "Coordinate water and street work to improve infrastructure without creating avoidable repeated disruption or neglecting service continuity.",
-        "player_task": "Propose a sequence for assessing, coordinating, and carrying out the water-related work alongside road and transit projects.",
+        "context": "A semi-arid city has brief rainy periods followed by long dry seasons. Several public buildings have roof areas that could be considered for rainwater harvesting, while the city continues to rely on a treated municipal supply. The conditions are illustrative.",
+        "planning_challenge": "The city wants to make useful use of rainfall without treating it as a guaranteed year-round source.",
+        "player_task": "Recommend how the city should evaluate rainwater harvesting, including which kinds of uses to consider and what role it should play beside the municipal supply.",
         "constraints": [
-          "The avenue must remain accessible for emergency vehicles.",
-          "The care center needs a reliable water supply throughout the work.",
-          "The city's project teams have separate schedules and limited opportunities to close streets."
+          "Most rainfall arrives during a limited part of the year.",
+          "Storage capacity and ongoing maintenance require planning.",
+          "The city must continue serving needs during extended dry periods."
         ],
-        "reflection_question": "What information should departments share before setting construction dates?"
+        "reflection_question": "How should the city decide which uses are appropriate for harvested rainwater and which should remain dependent on the established supply?"
       },
       "questions": [
         {
-          "prompt": "What is the main planning benefit of reviewing the water-pipe work before rebuilding the avenue?",
-          "explanation": "If utility needs are identified before the road is rebuilt, departments can coordinate schedules and reduce the chance of reopening a recently completed street for planned pipe work.",
+          "prompt": "Why should a city with strongly seasonal rainfall treat rainwater harvesting as a supplement rather than assume it can replace its main supply?",
+          "explanation": "Harvested supply depends on rainfall timing and available storage. A long dry period may limit what was collected, so the established supply remains important for dependable service.",
           "options": [
             {
-              "text": "It can help coordinate excavation and avoid repeated disruption for separate planned projects.",
+              "text": "Because rainwater cannot ever be stored for later use.",
+              "is_correct": false,
+              "feedback": "Storage is part of harvesting; the concern is whether rainfall and storage can support needs over time."
+            },
+            {
+              "text": "Because seasonal rainfall and storage limits can make availability unreliable during dry periods.",
               "is_correct": true,
-              "feedback": "Correct. Early coordination can align utility and road work."
+              "feedback": "Correct. Seasonal supply means harvested water may not be available when needed throughout the year."
             },
             {
-              "text": "It guarantees that no emergency repair will ever be needed afterward.",
+              "text": "Because harvested water is automatically suitable for every use without consideration.",
               "is_correct": false,
-              "feedback": "Coordination cannot prevent every future fault or emergency."
+              "feedback": "Water quality needs depend on intended use, and should not be assumed."
             },
             {
-              "text": "It makes water pipes unnecessary once a road is rebuilt.",
+              "text": "Because a city must stop using its municipal supply once it harvests rainwater.",
               "is_correct": false,
-              "feedback": "Street improvements do not replace water infrastructure."
-            },
-            {
-              "text": "It ensures that the transit project will have no effect on local access.",
-              "is_correct": false,
-              "feedback": "Coordination can help manage disruption but cannot guarantee none."
+              "feedback": "Harvesting can complement an existing supply; it does not require abandoning it."
             }
           ]
         },
         {
-          "prompt": "Which sequence best protects service and supports coordinated construction?",
-          "explanation": "Assessing pipe condition and service needs first gives departments a basis for scheduling work, protecting essential users, and coordinating with other projects.",
+          "prompt": "What is the most useful first step when deciding how public buildings might use harvested rainwater?",
+          "explanation": "The intended use helps determine whether the collected water is suitable and what planning is required. The city should also consider local rainfall, storage, and maintenance rather than assume every use is appropriate.",
           "options": [
             {
-              "text": "Rebuild the road immediately, then inspect the pipes only if residents complain.",
+              "text": "Assume every collected drop can replace treated municipal water for every purpose.",
               "is_correct": false,
-              "feedback": "This risks missing known infrastructure needs before the street is rebuilt."
+              "feedback": "Suitability depends on water quality and use; a blanket assumption is unsafe and impractical."
             },
             {
-              "text": "Close the avenue and nearby streets at the same time without coordinating with transit teams.",
+              "text": "Plan only for the wettest period and ignore the dry season.",
               "is_correct": false,
-              "feedback": "Uncoordinated closures can worsen access problems and conflicts between projects."
+              "feedback": "Seasonal variation is central to judging whether harvested water will be available when needed."
             },
             {
-              "text": "Assess pipe condition and users' needs, coordinate schedules, and plan continuity measures before work begins.",
+              "text": "Decide the intended uses and assess them alongside rainfall, storage, and maintenance.",
               "is_correct": true,
-              "feedback": "Correct. This sequence connects infrastructure assessment with construction planning and service protection."
+              "feedback": "Correct. Matching use to supply conditions is central to a realistic harvesting plan."
             },
             {
-              "text": "Postpone all maintenance indefinitely because construction is inconvenient.",
+              "text": "Choose the largest possible storage without considering building needs or upkeep.",
               "is_correct": false,
-              "feedback": "Avoiding disruption entirely can allow infrastructure needs to worsen."
+              "feedback": "Storage should be planned in relation to intended uses, rainfall, and maintenance capacity."
             }
           ]
         }
@@ -346,80 +351,81 @@
     },
     {
       "scenario_number": 5,
-      "title": "A Backup for the Hilltop District",
-      "summary": "Consider how storage and network design can help a district cope with interruptions without treating backup capacity as unlimited supply.",
+      "title": "Is Desalination a Good Fit for This City?",
+      "summary": "A desalination plant can turn seawater into a source of freshwater for a coastal city, but it has important operational and environmental considerations. Energy use and brine management need to be weighed against source reliability and other available options. The right role for desalination depends on the city's circumstances rather than on coastal location alone.",
       "learning_objectives": [
-        "Explain how storage can support water service during short interruptions.",
-        "Distinguish a buffer from a permanent or unlimited source.",
-        "Consider access and maintenance when planning infrastructure for elevated areas."
+        "Explain the main planning considerations associated with desalination.",
+        "Compare desalination with existing sources without assuming it is universally suitable.",
+        "Evaluate energy and brine-management concerns in a water-supply decision."
       ],
       "facts": [
-        "Storage can provide a buffer between supply and demand for a limited period.",
-        "A storage facility must be replenished and maintained to support ongoing service.",
-        "Elevation and network layout can influence how water is delivered to different areas.",
-        "Backup arrangements should be planned around the duration and type of disruption they are meant to address."
+        "Desalination removes salts from seawater to produce freshwater.",
+        "A desalination plant can diversify supply for a coastal city, but its suitability depends on local needs and conditions.",
+        "Energy requirements are an important consideration when planning desalination.",
+        "The concentrated brine produced by desalination requires careful management.",
+        "A new source does not remove the need to plan for water quality, distribution, maintenance, and environmental impacts."
       ],
       "scenario": {
-        "context": "Hilltop District sits above the main service area. Residents have experienced brief interruptions during pump maintenance. The city is considering a storage facility, improvements to the network, or both; the source itself remains unchanged.",
-        "planning_challenge": "Choose a response to short service interruptions while acknowledging that storage cannot replace a dependable ongoing supply.",
-        "player_task": "Develop a plan that explains the role of storage, identifies network or operational needs, and sets out how the district would be served during planned maintenance.",
+        "context": "A coastal city faces periodic low flows in its freshwater river and is studying a desalination plant as one possible additional source. The city has not yet resolved how energy demand or concentrated brine would be managed. The situation is illustrative.",
+        "planning_challenge": "The city must decide whether desalination is a suitable part of a broader supply plan, rather than treating it as an automatic fix.",
+        "player_task": "Assess the potential role of desalination and list the conditions the city should examine before choosing it over other supply measures.",
         "constraints": [
-          "Available land near the district is limited.",
-          "The city has not yet established how long a typical interruption lasts.",
-          "Any storage facility would require inspection and upkeep."
+          "The river remains an existing source but can be less reliable in some periods.",
+          "Energy demand must be considered in the city's broader infrastructure planning.",
+          "Brine management and environmental concerns need a credible plan."
         ],
-        "reflection_question": "What information about interruptions would you gather before deciding how much backup storage is appropriate?"
+        "reflection_question": "What evidence would convince you that desalination is a suitable complement to the city's other water sources?"
       },
       "questions": [
         {
-          "prompt": "What role can a storage facility most appropriately play during pump maintenance?",
-          "explanation": "Storage can temporarily buffer the mismatch between supply and demand during an interruption, but it must be replenished and cannot be assumed to provide water indefinitely.",
+          "prompt": "Which pair of issues should the coastal city specifically assess when considering desalination?",
+          "explanation": "Desalination can add a source, but its energy requirements and the management of concentrated brine are important planning considerations.",
           "options": [
             {
-              "text": "Provide a temporary buffer while service is interrupted, with a plan for replenishment and upkeep.",
+              "text": "Whether the city can eliminate all distribution pipes and store seawater untreated.",
+              "is_correct": false,
+              "feedback": "Desalination does not eliminate the need for water infrastructure or appropriate treatment and distribution."
+            },
+            {
+              "text": "Energy demand and management of the concentrated brine it produces.",
               "is_correct": true,
-              "feedback": "Correct. This describes storage as a limited, maintained buffer."
+              "feedback": "Correct. Both issues are central to assessing the broader costs and environmental considerations."
             },
             {
-              "text": "Create an unlimited new water source that never needs replenishment.",
+              "text": "Whether coastal location guarantees unlimited freshwater at no environmental cost.",
               "is_correct": false,
-              "feedback": "Storage holds water; it does not create an unlimited source."
+              "feedback": "Coastal access alone does not resolve energy, brine, infrastructure, or environmental concerns."
             },
             {
-              "text": "Remove the need to understand how long interruptions last.",
+              "text": "Whether desalination makes every other water source unsafe.",
               "is_correct": false,
-              "feedback": "Interruption duration is essential to planning an appropriate response."
-            },
-            {
-              "text": "Guarantee that pumps will no longer need maintenance.",
-              "is_correct": false,
-              "feedback": "Storage does not eliminate the need to maintain pumps."
+              "feedback": "Adding desalination does not inherently make other sources unsafe; each source needs its own assessment."
             }
           ]
         },
         {
-          "prompt": "Which information is most useful before sizing or selecting a backup response for Hilltop?",
-          "explanation": "Understanding the frequency, duration, and service effects of interruptions helps determine whether storage, operational changes, network improvements, or a combination is appropriate.",
+          "prompt": "The city has not made a plan for brine management. What is the soundest planning conclusion?",
+          "explanation": "A city should assess the environmental and operational implications of desalination, including brine management, before deciding its role. Coastal location by itself is not enough to establish that the option is suitable.",
           "options": [
             {
-              "text": "The color of buildings in the district.",
+              "text": "Approve desalination immediately because any additional source is automatically beneficial.",
               "is_correct": false,
-              "feedback": "Building color does not indicate how long water interruptions last."
+              "feedback": "Additional supply can have trade-offs and should be evaluated rather than assumed to be beneficial in all circumstances."
             },
             {
-              "text": "How long interruptions typically last and which users are affected.",
+              "text": "Reject all future supply options and depend only on the river.",
+              "is_correct": false,
+              "feedback": "The river has known reliability concerns, and the city should compare multiple options."
+            },
+            {
+              "text": "Treat brine as harmless because it is a natural part of seawater.",
+              "is_correct": false,
+              "feedback": "Concentrated brine requires careful management; its presence should not be dismissed."
+            },
+            {
+              "text": "Defer a final choice until the city assesses brine management, energy needs, and alternatives.",
               "is_correct": true,
-              "feedback": "Correct. Duration and affected users help define the backup need."
-            },
-            {
-              "text": "The number of roads that lead out of the district, without considering water service.",
-              "is_correct": false,
-              "feedback": "Road access alone does not establish the scale or duration of water interruptions."
-            },
-            {
-              "text": "Whether the storage site is visually prominent.",
-              "is_correct": false,
-              "feedback": "Visibility is not a substitute for understanding service needs and operating requirements."
+              "feedback": "Correct. Evaluating these conditions helps determine whether desalination can responsibly complement the city's supply."
             }
           ]
         }
@@ -427,80 +433,81 @@
     },
     {
       "scenario_number": 6,
-      "title": "Water for the New Industrial Park",
-      "summary": "Plan for changing demand from a proposed industrial development while protecting existing users and checking whether the supply system can support growth.",
+      "title": "How Can Water Infrastructure Stay Reliable Over Time?",
+      "summary": "Water supply depends not only on building infrastructure but also on maintaining it over time. Neglect can leave a city more vulnerable to disruptions, even when a water treatment plant and storage are present. Planning for maintenance alongside expansion helps protect reliable service and makes investment decisions more realistic.",
       "learning_objectives": [
-        "Explain why proposed development should be assessed for water demand.",
-        "Identify how land-use decisions and water infrastructure planning affect one another.",
-        "Use phased planning to manage uncertainty about future demand."
+        "Explain why maintenance is essential to reliable water infrastructure.",
+        "Analyze how deferred maintenance can interact with population growth.",
+        "Evaluate expansion plans that include long-term upkeep."
       ],
       "facts": [
-        "Different land uses can have different patterns and timing of water demand.",
-        "A development proposal should be considered alongside source capacity and network capability.",
-        "Phasing can allow infrastructure decisions to respond to verified growth rather than uncertain projections alone.",
-        "Protecting existing essential service is part of responsible capacity planning."
+        "Water infrastructure needs ongoing inspection and maintenance to remain dependable.",
+        "A water treatment plant or water tower cannot guarantee reliable service if supporting infrastructure is poorly maintained.",
+        "Population growth may add pressure to systems that are already in need of upkeep.",
+        "Planning only for construction while ignoring long-term maintenance can create future reliability problems.",
+        "Maintenance priorities should reflect the condition and role of infrastructure as well as the needs of the service area."
       ],
       "scenario": {
-        "context": "Lakeside is considering an industrial park near a residential district. The developer expects several businesses to arrive over time, but their water needs have not yet been confirmed. Existing residents already experience occasional pressure problems.",
-        "planning_challenge": "Evaluate the proposed growth without committing the city to unsupported assumptions about future water use.",
-        "player_task": "Prepare a water-planning approach that requests relevant demand information, checks source and network capacity, and identifies how development could proceed in phases.",
+        "context": "A regional town has a water treatment plant and water tower that have served its established neighborhoods for many years. New housing is proposed, while staff report that some parts of the water system need closer inspection. The details are illustrative.",
+        "planning_challenge": "The town must decide how to balance serving growth with attention to the condition of existing water infrastructure.",
+        "player_task": "Develop a planning approach that considers inspection and maintenance, the needs of current residents, and the proposed expansion. Explain what information should guide priorities.",
         "constraints": [
-          "The water source has limited room for additional demand during dry periods.",
-          "The network pressure problems near existing homes are not yet fully diagnosed.",
-          "The businesses have different processes and may require different amounts or qualities of water."
+          "Public investment cannot address every need at once.",
+          "The proposed growth could increase demand on the existing system.",
+          "The condition of some infrastructure is not yet fully documented."
         ],
-        "reflection_question": "How should uncertainty about future industrial demand influence the timing of infrastructure commitments?"
+        "reflection_question": "How might prioritizing expansion before understanding infrastructure condition affect residents over the long term?"
       },
       "questions": [
         {
-          "prompt": "What should Lakeside request before concluding that the water system can serve the proposed industrial park?",
-          "explanation": "The city needs credible information about expected demand and timing, then must compare it with seasonal source availability and distribution capability. A broad development label alone is insufficient.",
+          "prompt": "Why should a town assess infrastructure condition before relying on existing facilities to serve substantial growth?",
+          "explanation": "Growth may add pressure to a system, and the condition of existing infrastructure affects its ability to provide reliable service. Assessment helps planners identify needs before committing to expansion alone.",
           "options": [
             {
-              "text": "A description of expected water demand and timing, to assess alongside source and network capacity.",
+              "text": "Because maintenance is unnecessary once a water treatment plant is built.",
+              "is_correct": false,
+              "feedback": "Facilities and supporting infrastructure require ongoing attention to remain dependable."
+            },
+            {
+              "text": "Because the age of a town determines water demand exactly.",
+              "is_correct": false,
+              "feedback": "Age alone does not establish demand or infrastructure condition; planners need relevant evidence."
+            },
+            {
+              "text": "Because existing infrastructure may need upkeep, and growth could add pressure to it.",
               "is_correct": true,
-              "feedback": "Correct. Demand information and system capacity must be considered together."
+              "feedback": "Correct. Understanding condition and future demand supports more realistic planning."
             },
             {
-              "text": "A guarantee that every business will use exactly the same amount of water.",
+              "text": "Because growth always makes water service more reliable.",
               "is_correct": false,
-              "feedback": "Different businesses may have different needs, so this assumption is not justified."
-            },
-            {
-              "text": "The number of buildings only, without information about their water use.",
-              "is_correct": false,
-              "feedback": "Building count alone may not reveal demand or its timing."
-            },
-            {
-              "text": "A decision to ignore pressure problems because the park is a separate land use.",
-              "is_correct": false,
-              "feedback": "Existing network problems remain relevant to capacity and service planning."
+              "feedback": "Growth can increase pressure and does not automatically improve infrastructure reliability."
             }
           ]
         },
         {
-          "prompt": "Why might a phased approach be useful when future business demand is uncertain?",
-          "explanation": "Phasing can link infrastructure commitments to more reliable information as businesses arrive, while allowing the city to check existing service and system capacity at each stage.",
+          "prompt": "The town has limited investment and incomplete condition information. What is a responsible next step?",
+          "explanation": "Inspection and better information help prioritize maintenance and expansion decisions. Committing to growth without understanding existing conditions risks overlooking reliability needs.",
           "options": [
             {
-              "text": "It lets the city respond to verified demand over time rather than treating uncertain projections as certain.",
+              "text": "Gather information on infrastructure condition and use it to prioritize upkeep alongside growth needs.",
               "is_correct": true,
-              "feedback": "Correct. Phasing can make decisions more responsive to evidence."
+              "feedback": "Correct. Evidence about condition helps the town weigh maintenance against expansion responsibly."
             },
             {
-              "text": "It ensures industrial demand will never affect residential service.",
+              "text": "Spend all available investment on expansion without assessing the current system.",
               "is_correct": false,
-              "feedback": "Phasing helps manage planning but cannot guarantee there will be no effects."
+              "feedback": "This could leave important maintenance needs unidentified and increase reliability risks."
             },
             {
-              "text": "It means the city no longer needs to assess source capacity.",
+              "text": "Assume the water tower needs replacement because residents have requested new housing.",
               "is_correct": false,
-              "feedback": "Capacity assessment remains necessary at every stage."
+              "feedback": "The scenario does not establish that the tower is deficient; condition should be assessed."
             },
             {
-              "text": "It allows development to proceed without communicating with water planners.",
+              "text": "Wait until a major service failure occurs before inspecting anything.",
               "is_correct": false,
-              "feedback": "Coordination is essential to connect land-use decisions with water needs."
+              "feedback": "Waiting for failure can expose residents to avoidable disruption and does not support preventive planning."
             }
           ]
         }
@@ -508,80 +515,81 @@
     },
     {
       "scenario_number": 7,
-      "title": "Safe Water After the Flood",
-      "summary": "Plan recovery after flooding has disrupted a water system, emphasizing assessment, protection of public health, and cautious restoration.",
+      "title": "How Should a City Plan Water for Drought?",
+      "summary": "Drought planning is stronger when a city considers source reliability and demand together. A mix of sources may help, but each has limits, and a plan should not assume that rainwater or a river will remain dependable in dry conditions. Players compare options while protecting the ability to serve residents over time.",
       "learning_objectives": [
-        "Explain why water quality must be checked after a flood-related disruption.",
-        "Distinguish restoring distribution from confirming water is safe to use.",
-        "Coordinate public communication with infrastructure assessment."
+        "Analyze how drought can affect different water sources.",
+        "Compare supply options under dry conditions.",
+        "Evaluate a plan that balances source diversity with long-term reliability."
       ],
       "facts": [
-        "Flooding can damage water infrastructure or introduce contamination risks.",
-        "Restoring pressure or flow alone does not establish that water is safe to drink.",
-        "Clear, timely public communication helps residents respond to changing conditions.",
-        "Recovery plans should identify vulnerable users and prioritize essential services."
+        "Drought can reduce the availability of some surface-water sources, such as rivers and reservoirs.",
+        "Rainwater harvesting is affected by rainfall patterns and may provide less water during dry periods.",
+        "A city that depends on one vulnerable source may face greater disruption when that source is affected.",
+        "Source diversity can reduce dependence on a single source but does not guarantee adequate supply during a prolonged drought.",
+        "Planning should consider the reliability and limitations of each source, as well as the needs of the service area."
       ],
       "scenario": {
-        "context": "A flood has inundated parts of Port Alder. A treatment facility is operating, but some neighborhood pipes and a low-lying storage site may have been affected. Residents need updates, and a shelter is serving people displaced from their homes.",
-        "planning_challenge": "Restore water service while avoiding premature assurances about safety and ensuring the shelter receives clear guidance.",
-        "player_task": "Set out immediate assessment, communication, and service-restoration priorities for the affected neighborhoods.",
+        "context": "An inland city is entering a prolonged dry period. Its main supply comes from a river, while rainwater harvesting is being considered for several public sites. A neighboring region has asked the city to discuss a shared supply contingency, but no agreement exists. The conditions are illustrative.",
+        "planning_challenge": "The city needs to prepare for reduced river flow without treating uncertain alternatives as guaranteed.",
+        "player_task": "Recommend a drought-planning approach that evaluates the main river, possible rainwater harvesting, and cooperation with the neighboring region. Identify what should be clarified before relying on any option.",
         "constraints": [
-          "The extent of damage is not yet known.",
-          "Some households lack access to bottled water or other alternatives.",
-          "The shelter needs dependable information to protect its residents."
+          "River flow is expected to be lower during the dry period.",
+          "Rainwater availability may also be limited during drought.",
+          "The neighboring region has not committed to a shared arrangement."
         ],
-        "reflection_question": "How should city officials communicate uncertainty while tests and inspections are underway?"
+        "reflection_question": "How can the city prepare for drought while avoiding dependence on an alternative that may be unavailable when it is needed most?"
       },
       "questions": [
         {
-          "prompt": "Why is restoring water flow by itself insufficient to declare the system safe after the flood?",
-          "explanation": "Floodwater may damage infrastructure or introduce contamination. Flow can resume before inspection and appropriate water-quality checks establish that use is safe.",
+          "prompt": "Why might rainwater harvesting be a weak substitute for a river supply during a prolonged drought?",
+          "explanation": "Drought can reduce rainfall as well as river flow, so harvested supply may also be limited when demand for alternatives is greatest. Its contribution should be evaluated rather than assumed.",
           "options": [
             {
-              "text": "Because flow does not show whether water quality or affected infrastructure is safe.",
+              "text": "Because rainwater harvesting always requires seawater.",
+              "is_correct": false,
+              "feedback": "Rainwater harvesting collects rainfall; seawater is not a requirement."
+            },
+            {
+              "text": "Because drought can limit rainfall, making harvested supply less dependable at that time.",
               "is_correct": true,
-              "feedback": "Correct. Service restoration and safety verification are related but distinct."
+              "feedback": "Correct. The same dry conditions that affect river flow may also reduce rainwater availability."
             },
             {
-              "text": "Because water can only be safe if every neighborhood has the same pipe layout.",
+              "text": "Because river water is never affected by drought.",
               "is_correct": false,
-              "feedback": "Pipe layout does not establish water quality after flooding."
+              "feedback": "River flow can be reduced during drought, which is part of the city's challenge."
             },
             {
-              "text": "Because a functioning treatment facility proves every flooded pipe is undamaged.",
+              "text": "Because rainwater can only be collected in cities without public buildings.",
               "is_correct": false,
-              "feedback": "Facility operation does not prove that all parts of the distribution system are intact."
-            },
-            {
-              "text": "Because the shelter's needs are unrelated to water safety.",
-              "is_correct": false,
-              "feedback": "The shelter's residents need accurate safety guidance and reliable service."
+              "feedback": "Public buildings may be places to consider harvesting; the key concern here is rainfall and availability."
             }
           ]
         },
         {
-          "prompt": "Which communication approach is most responsible while inspections and tests are incomplete?",
-          "explanation": "Officials should communicate what is known, what remains uncertain, what residents should do, and when updates are expected, while prioritizing clear guidance for vulnerable users.",
+          "prompt": "The neighboring region has not agreed to share water. How should the city treat that possibility in its drought plan?",
+          "explanation": "An unconfirmed arrangement should not be counted as dependable supply. The city can pursue discussions, but its planning should recognize the uncertainty and assess options it can verify.",
           "options": [
             {
-              "text": "Announce that all water is safe immediately to prevent concern.",
+              "text": "Count the shared supply as guaranteed because discussions have started.",
               "is_correct": false,
-              "feedback": "An unsupported assurance can expose residents to risk."
+              "feedback": "Discussion is not a commitment, so treating it as certain could leave the city unprepared."
             },
             {
-              "text": "Provide no information until every part of the system has been assessed.",
+              "text": "Stop planning because no source can ever be fully reliable.",
               "is_correct": false,
-              "feedback": "Residents need timely guidance while the assessment continues."
+              "feedback": "Uncertainty is a reason to compare and prepare options, not to abandon planning."
             },
             {
-              "text": "Share verified findings, state what remains uncertain, provide current guidance, and explain when updates will follow.",
+              "text": "Treat the possibility as uncertain while assessing the river and other feasible measures.",
               "is_correct": true,
-              "feedback": "Correct. Clear communication can be timely without claiming more than is known."
+              "feedback": "Correct. A contingency should not be treated as dependable until its terms and availability are clear."
             },
             {
-              "text": "Tell each household to determine safety based on water appearance alone.",
+              "text": "Assume rainwater harvesting will cover all needs during the drought.",
               "is_correct": false,
-              "feedback": "Appearance alone is not a dependable way for residents to establish water safety."
+              "feedback": "Rainfall may also be limited during drought, so harvesting should not be assumed to meet all needs."
             }
           ]
         }
@@ -589,80 +597,81 @@
     },
     {
       "scenario_number": 8,
-      "title": "Extending Service Beyond the Ridge",
-      "summary": "Address unequal access to reliable water by comparing network expansion with practical interim measures and transparent prioritization.",
+      "title": "What Should a City Do When Water May Be Contaminated?",
+      "summary": "A suspected contamination event calls for careful attention to the source, treatment, and people who depend on the supply. A water treatment plant is part of water-safety planning, but its presence alone does not establish that a particular contamination risk is controlled. Planners need to support investigation and protect service while avoiding unsupported assumptions.",
       "learning_objectives": [
-        "Recognize that proximity to a network does not guarantee equitable access to reliable service.",
-        "Compare long-term infrastructure options with interim service measures.",
-        "Use community needs and feasibility to inform infrastructure priorities."
+        "Identify planning priorities when a water source may be contaminated.",
+        "Explain why source assessment and treatment needs must be connected.",
+        "Evaluate how a city can respond without assuming an unverified fix."
       ],
       "facts": [
-        "Some communities may face barriers to reliable service even when they are near a city network.",
-        "Infrastructure planning should consider who is served, the quality and reliability of service, and the costs of maintaining it.",
-        "Interim measures can address urgent needs but may not replace durable infrastructure.",
-        "Engaging affected residents can reveal service problems that network maps alone do not show."
+        "Water quality concerns should be assessed in relation to the source and the contaminants involved.",
+        "Treatment needs depend on water quality and intended uses; a facility's existence alone does not prove a specific risk is controlled.",
+        "Protecting a source from contamination is an important part of water-supply planning.",
+        "A contamination concern can affect both public health and the reliability of the supply.",
+        "Clear information about what is known and unknown helps planners avoid making unsupported claims."
       ],
       "scenario": {
-        "context": "Several settlements beyond West Ridge rely on shared water points. A new road has made the area easier to reach, but a full network extension would be complex. Residents report long waits, and one settlement has a school with limited on-site water access.",
-        "planning_challenge": "Improve access fairly while weighing the feasibility and upkeep of long-term connections against immediate needs.",
-        "player_task": "Propose a staged service plan that involves residents, identifies priority needs, and compares durable network options with interim measures.",
+        "context": "A town draws water from a river near an area where a spill has been reported. The town has a water treatment plant, but officials have not yet confirmed whether the river intake or treated supply is affected. Residents are asking whether their water is safe. The situation is illustrative.",
+        "planning_challenge": "The town must address uncertainty and protect residents while the possible contamination is investigated.",
+        "player_task": "Outline a planning response focused on obtaining relevant information, assessing the source and treatment needs, and communicating what is known without claiming more than the evidence supports.",
         "constraints": [
-          "Settlements are spread across uneven terrain.",
-          "The city has limited capacity to operate and maintain new infrastructure in the area.",
-          "The school and households need service before a large construction project could be completed."
+          "The spill's location and substances have not been confirmed.",
+          "Residents need clear, timely information.",
+          "The town depends on the river and has limited alternative supply options."
         ],
-        "reflection_question": "What measures of service quality would you consider beyond simply counting new connections?"
+        "reflection_question": "How can officials communicate responsibly when the potential risk is serious but the available information is incomplete?"
       },
       "questions": [
         {
-          "prompt": "Why should the city consult residents before deciding where and how to improve service beyond West Ridge?",
-          "explanation": "Residents can describe waiting times, reliability, and access problems that a map of pipes or population counts may not capture. That information helps make priorities responsive to actual needs.",
+          "prompt": "Why is it not enough to know that the town has a water treatment plant when assessing the reported spill?",
+          "explanation": "Treatment needs depend on the contaminant and source conditions. The presence of a plant does not prove that the particular risk is understood or controlled.",
           "options": [
             {
-              "text": "Residents can identify lived service problems that infrastructure maps may miss.",
+              "text": "Because a treatment plant always causes river contamination.",
+              "is_correct": false,
+              "feedback": "The scenario does not suggest that the plant caused contamination; the reported spill needs assessment."
+            },
+            {
+              "text": "Because the plant's existence does not establish whether it can address the specific contaminant.",
               "is_correct": true,
-              "feedback": "Correct. Local experience helps reveal access and reliability barriers."
+              "feedback": "Correct. Planners need relevant information about the contaminant and treatment requirements."
             },
             {
-              "text": "Consultation automatically supplies the city with funds to build any proposed network.",
+              "text": "Because treatment plants are unrelated to water quality.",
               "is_correct": false,
-              "feedback": "Engagement informs planning but does not guarantee funding."
+              "feedback": "Treatment is relevant to water quality, but its needs depend on source conditions and contaminants."
             },
             {
-              "text": "Residents can determine the engineering capacity of every proposed pipe without assessment.",
+              "text": "Because all river water is unsafe regardless of conditions.",
               "is_correct": false,
-              "feedback": "Technical capacity still requires appropriate engineering evaluation."
-            },
-            {
-              "text": "Consultation makes maintenance unnecessary once connections are installed.",
-              "is_correct": false,
-              "feedback": "New infrastructure still needs ongoing operation and maintenance."
+              "feedback": "That claim is too broad; water quality must be assessed based on the actual conditions."
             }
           ]
         },
         {
-          "prompt": "Which plan best addresses urgent needs while acknowledging the limits of temporary measures?",
-          "explanation": "A staged approach can improve immediate access while assessing a maintainable long-term solution. Interim measures should not be mistaken for a permanent substitute where durable service is needed.",
+          "prompt": "What is the most responsible approach while the spill's effects remain unconfirmed?",
+          "explanation": "The town should gather relevant information and communicate what is known and uncertain. Claiming the supply is safe or unsafe without evidence can mislead residents and undermine an appropriate response.",
           "options": [
             {
-              "text": "Provide an interim response for urgent users while assessing a maintainable long-term service option with residents.",
+              "text": "Declare the water safe because the town has a treatment plant.",
+              "is_correct": false,
+              "feedback": "The plant alone does not establish whether this particular contaminant is controlled."
+            },
+            {
+              "text": "Tell residents the water is certainly contaminated before assessing the situation.",
+              "is_correct": false,
+              "feedback": "The spill's effects are unconfirmed, so a definite claim would go beyond the evidence."
+            },
+            {
+              "text": "Ignore the report until residents provide proof themselves.",
+              "is_correct": false,
+              "feedback": "A reported spill warrants assessment by the responsible authorities rather than dismissal."
+            },
+            {
+              "text": "Investigate the source and treatment implications, while clearly distinguishing known facts from uncertainty.",
               "is_correct": true,
-              "feedback": "Correct. This combines near-term response with durable planning."
-            },
-            {
-              "text": "Wait for a complete network extension before addressing the school's current access problem.",
-              "is_correct": false,
-              "feedback": "This leaves an urgent need unaddressed during a potentially lengthy process."
-            },
-            {
-              "text": "Use a temporary measure permanently without planning for its operation or upkeep.",
-              "is_correct": false,
-              "feedback": "Interim measures also require upkeep and may not provide a durable solution."
-            },
-            {
-              "text": "Extend a network without checking terrain, service needs, or maintenance capacity.",
-              "is_correct": false,
-              "feedback": "These factors affect whether an extension can provide reliable service."
+              "feedback": "Correct. This approach supports a responsible assessment and honest communication."
             }
           ]
         }
@@ -670,80 +679,81 @@
     },
     {
       "scenario_number": 9,
-      "title": "Choosing a Water Route Through the Wetland",
-      "summary": "Evaluate alternative routes for a water main by balancing service reliability, ecological protection, construction disruption, and future maintenance.",
+      "title": "How Can Water Planning Reach Outlying Neighborhoods?",
+      "summary": "Reliable water service depends on more than the total amount of water available; the way infrastructure connects places can influence who is served. As a city expands, planning should consider existing network connections and the needs of neighborhoods that may be distant from central facilities. This requires weighing service gaps alongside investment and growth priorities.",
       "learning_objectives": [
-        "Compare infrastructure routes using environmental and service considerations.",
-        "Explain why maintenance access matters when selecting a route.",
-        "Recognize that route decisions involve trade-offs among multiple public interests."
+        "Explain why water access depends on distribution connections as well as supply.",
+        "Analyze how growth patterns can create uneven service needs.",
+        "Compare planning priorities for established and outlying neighborhoods."
       ],
       "facts": [
-        "A water main's route can affect habitats, construction impacts, and the difficulty of future repairs.",
-        "An environmentally sensitive area may require additional assessment and coordination.",
-        "A shorter route is not automatically the most suitable route if it creates greater risks or maintenance challenges.",
-        "Comparing alternatives against consistent criteria can make planning decisions more transparent."
+        "A city may have adequate sources yet still face service gaps if infrastructure does not connect communities effectively.",
+        "The location of water storage and the layout of distribution connections can affect which areas they serve.",
+        "New growth can extend beyond established service areas, creating planning needs for connections and infrastructure.",
+        "Planning for access should consider existing residents as well as future development.",
+        "Improving one part of the system does not necessarily resolve a service gap elsewhere."
       ],
       "scenario": {
-        "context": "The city of Marshfield must connect a new treatment facility to its western district. One possible route crosses a wetland and is relatively direct. Another follows an existing road corridor, is longer, and would affect some businesses during construction.",
-        "planning_challenge": "Select a route through a transparent assessment that accounts for ecological sensitivity, service needs, construction effects, and future access for repairs.",
-        "player_task": "Compare the routes using consistent criteria, identify what further information is needed, and recommend a route or next planning step.",
+        "context": "A city has a water treatment plant near its established center and a water tower serving nearby neighborhoods. New homes and a small settlement are growing at the edge of the urban area, where residents report less dependable access. The details are illustrative.",
+        "planning_challenge": "The city must determine how to address the outlying area's service needs without overlooking existing neighborhoods or the wider network.",
+        "player_task": "Compare a plan focused on adding storage near the center with a plan that investigates and addresses connections to the outlying area. Recommend what service and network information should guide the decision.",
         "constraints": [
-          "The wetland supports wildlife and flood storage.",
-          "Businesses along the road corridor need continued access during construction.",
-          "The city needs a route that can be inspected and repaired over time."
+          "Public investment is limited.",
+          "The city's established neighborhoods already depend on the existing system.",
+          "The outlying area is growing, but the specific cause of its service problem is not yet known."
         ],
-        "reflection_question": "How would you explain your recommendation to residents who value different outcomes, such as habitat protection and shorter construction?"
+        "reflection_question": "How should the city balance the needs of current outlying residents with the demands of future development?"
       },
       "questions": [
         {
-          "prompt": "Why is the shortest route not automatically the best choice for the water main?",
-          "explanation": "Route length is only one consideration. Ecological impacts, construction disruption, reliability, and the ability to inspect and repair the main also matter.",
+          "prompt": "A city has a water source but an outlying neighborhood has unreliable access. Which principle best explains why the source alone may not solve the problem?",
+          "explanation": "Access depends on connections and how the distribution network serves different places, not only on the amount of water available at the source.",
           "options": [
             {
-              "text": "Because route suitability also depends on environmental impacts, construction effects, and future maintenance access.",
+              "text": "A reliable source guarantees equal service throughout a city.",
+              "is_correct": false,
+              "feedback": "A source alone does not ensure that infrastructure connects and serves all neighborhoods reliably."
+            },
+            {
+              "text": "Distribution connections can affect whether water reaches particular neighborhoods reliably.",
               "is_correct": true,
-              "feedback": "Correct. A route must be assessed against multiple planning criteria."
+              "feedback": "Correct. Network coverage and connections are essential parts of access."
             },
             {
-              "text": "Because the shortest route always has the highest water demand.",
+              "text": "Outlying neighborhoods never need public water infrastructure.",
               "is_correct": false,
-              "feedback": "Route length does not determine customer demand."
+              "feedback": "The scenario describes residents with service needs; distance does not make infrastructure unnecessary."
             },
             {
-              "text": "Because a longer route can never provide reliable water service.",
+              "text": "Water towers always serve only the central neighborhood.",
               "is_correct": false,
-              "feedback": "Reliability depends on design, operation, and maintenance, not length alone."
-            },
-            {
-              "text": "Because environmental considerations should never influence infrastructure routing.",
-              "is_correct": false,
-              "feedback": "Environmental impacts are a relevant part of responsible route assessment."
+              "feedback": "A tower's service depends on its connections and local system, not a universal rule about location."
             }
           ]
         },
         {
-          "prompt": "What is a defensible next step before choosing between the wetland and road-corridor routes?",
-          "explanation": "Applying consistent criteria and gathering information about habitat effects, construction access, and repair needs supports a reasoned comparison rather than relying on a single attribute.",
+          "prompt": "The cause of poor service in the outlying area is unclear. What is the strongest planning response?",
+          "explanation": "The city should investigate service and network conditions before deciding whether storage or connections are the right priority. This avoids investing in a measure that may not address the actual gap.",
           "options": [
             {
-              "text": "Choose the direct route immediately because it appears simpler on a map.",
+              "text": "Add central storage immediately because it must improve every area's access.",
               "is_correct": false,
-              "feedback": "A map alone does not reveal all ecological or maintenance consequences."
+              "feedback": "Central storage may not address a problem caused by limited connections or another local constraint."
             },
             {
-              "text": "Compare both routes using consistent criteria and gather information about impacts and long-term access.",
+              "text": "Stop serving the outlying area because it is outside the established center.",
+              "is_correct": false,
+              "feedback": "This ignores the needs of current residents and does not assess the service problem."
+            },
+            {
+              "text": "Investigate the service gap and network connections before choosing an infrastructure response.",
               "is_correct": true,
-              "feedback": "Correct. A transparent comparison needs relevant evidence for each alternative."
+              "feedback": "Correct. Diagnosis helps target investment to the cause and the communities affected."
             },
             {
-              "text": "Reject the road route because any construction near businesses is unacceptable.",
+              "text": "Assume the treatment plant is the cause without reviewing the distribution system.",
               "is_correct": false,
-              "feedback": "Business disruption matters, but it should be evaluated alongside other impacts and possible mitigation."
-            },
-            {
-              "text": "Ignore future repair access because a new main will never need inspection.",
-              "is_correct": false,
-              "feedback": "Infrastructure requires ongoing inspection and potential repair."
+              "feedback": "The scenario does not establish a treatment problem; the network and other factors also need review."
             }
           ]
         }
@@ -751,85 +761,85 @@
     },
     {
       "scenario_number": 10,
-      "title": "Planning for a Dry Decade",
-      "summary": "Prepare a long-term water strategy for a city facing uncertain drought conditions, population growth, and aging infrastructure.",
+      "title": "How Should Water Supply Keep Pace With City Growth?",
+      "summary": "Population growth can increase demand on water sources and infrastructure, so supply planning should look ahead rather than respond only after service is strained. Forecasts and growth plans are uncertain, which makes it important to compare options and understand their limitations. Players connect land development expectations with source reliability and the capacity of the wider water system.",
       "learning_objectives": [
-        "Explain why long-term water plans should consider multiple future conditions.",
-        "Compare demand management and infrastructure measures as complementary tools.",
-        "Recognize the value of revisiting plans as evidence changes."
+        "Explain how population growth can place pressure on water supply infrastructure.",
+        "Analyze how uncertain growth forecasts affect planning decisions.",
+        "Evaluate a phased approach that connects development and water-supply planning."
       ],
       "facts": [
-        "Long-term plans should consider uncertainty in source availability, population, and infrastructure condition.",
-        "Managing demand can complement supply and network improvements.",
-        "A plan that depends on a single forecast may be vulnerable when conditions differ from expectations.",
-        "Monitoring conditions and reviewing assumptions help cities adapt over time."
+        "Population growth can raise demand for water and add pressure to existing infrastructure.",
+        "A plan based only on current demand may not account for future changes in population or development.",
+        "Growth estimates involve uncertainty, so planning should consider more than one plausible future.",
+        "A new water source does not by itself ensure that treatment, storage, and distribution can serve a growing area.",
+        "Coordinating development expectations with water-supply planning can help identify gaps before they become urgent."
       ],
       "scenario": {
-        "context": "Over the coming decades, the city of Dry Creek expects gradual population growth. Climate projections indicate a possibility of longer dry periods, while some distribution pipes are nearing the end of their planned service life. The city cannot fund every possible project at once.",
-        "planning_challenge": "Set priorities that prepare for uncertainty without treating any single forecast as certain or neglecting current maintenance.",
-        "player_task": "Create a long-term water-planning sequence that combines demand information, infrastructure condition, source assessment, and future review points.",
+        "context": "A small city expects new housing and businesses near its northern edge over the coming years. Its main water source and existing treatment plant serve the current urban area, but the scale and timing of growth are uncertain. These are illustrative conditions.",
+        "planning_challenge": "The city must prepare its water system for possible growth without assuming that one forecast or supply option is certain.",
+        "player_task": "Recommend how the city should connect its growth planning to water-supply planning. Identify what demand assumptions, system components, and alternative futures it should consider before committing to a long-term approach.",
         "constraints": [
-          "The source may be less dependable during prolonged dry periods.",
-          "Population and water-use projections have uncertainty.",
-          "Current maintenance needs compete with preparations for possible future shortages."
+          "The timing and scale of development are uncertain.",
+          "Public investment is limited and must account for current as well as future needs.",
+          "The source, treatment, storage, and distribution system all need consideration."
         ],
-        "reflection_question": "What signs or new information would cause you to revise the city's water plan?"
+        "reflection_question": "How could the city avoid both overcommitting to an uncertain growth forecast and waiting too long to address emerging water needs?"
       },
       "questions": [
         {
-          "prompt": "Why is it risky for Dry Creek to plan around only one population and climate forecast?",
-          "explanation": "Future conditions are uncertain. A plan based on a single assumed future may fail if demand or source availability differs, so comparing plausible conditions improves preparedness.",
+          "prompt": "Why should a city consider more than one growth forecast when planning water supply?",
+          "explanation": "Growth estimates are uncertain, and different patterns of development can change future demand. Comparing plausible futures can help the city prepare without treating one projection as guaranteed.",
           "options": [
             {
-              "text": "Because actual demand and source conditions may differ from that single forecast.",
+              "text": "Because alternative forecasts guarantee that demand will not change.",
+              "is_correct": false,
+              "feedback": "Forecasts do not remove uncertainty; they help planners consider it."
+            },
+            {
+              "text": "Because a single forecast is always deliberately inaccurate.",
+              "is_correct": false,
+              "feedback": "The issue is uncertainty, not an assumption that forecasts are intentionally wrong."
+            },
+            {
+              "text": "Because comparing plausible futures helps planners assess options under uncertainty.",
               "is_correct": true,
-              "feedback": "Correct. Considering uncertainty makes a plan less dependent on one prediction."
+              "feedback": "Correct. This approach helps the city consider different needs without relying on one certain outcome."
             },
             {
-              "text": "Because forecasts always predict the exact opposite of what will happen.",
+              "text": "Because water planning should ignore population and development patterns.",
               "is_correct": false,
-              "feedback": "Forecasts are uncertain, but they do not always prove exactly wrong."
-            },
-            {
-              "text": "Because population has no relationship to water planning.",
-              "is_correct": false,
-              "feedback": "Population and land use can influence water demand and infrastructure needs."
-            },
-            {
-              "text": "Because a city must build every possible project before reviewing any forecast.",
-              "is_correct": false,
-              "feedback": "Planning should compare options and priorities rather than assume every project can or should proceed."
+              "feedback": "Population and development can affect demand and should be relevant to supply planning."
             }
           ]
         },
         {
-          "prompt": "Which planning approach best balances current needs with the possibility of prolonged drought?",
-          "explanation": "A robust strategy combines attention to current infrastructure condition with source and demand assessment, and includes review points so priorities can change as evidence develops.",
+          "prompt": "The city expects northern growth, but the size and timing are uncertain. What should its planning review include?",
+          "explanation": "Growth planning should be connected to the whole water system. Assessing source, treatment, storage, and distribution helps reveal whether a proposed source or existing infrastructure can serve future needs.",
           "options": [
             {
-              "text": "Use all available capacity for new projects and defer existing maintenance indefinitely.",
-              "is_correct": false,
-              "feedback": "Deferring maintenance can undermine current service and system reliability."
-            },
-            {
-              "text": "Assume drought will never occur because it has not yet been confirmed.",
-              "is_correct": false,
-              "feedback": "Ignoring a plausible risk leaves the city unprepared."
-            },
-            {
-              "text": "Assess maintenance and source risks, consider demand-management options, and set review points as conditions change.",
+              "text": "Assess plausible growth scenarios alongside source, treatment, storage, and distribution needs.",
               "is_correct": true,
-              "feedback": "Correct. This integrates present needs, possible future risks, and adaptive planning."
+              "feedback": "Correct. Coordinated review considers both uncertain demand and the components needed to serve it."
             },
             {
-              "text": "Build a plan that cannot be revised, so departments never need to respond to new information.",
+              "text": "Focus only on finding another source and assume the rest of the system will adapt automatically.",
               "is_correct": false,
-              "feedback": "Long-term planning should be able to adapt when evidence or conditions change."
+              "feedback": "A source alone does not ensure treatment, storage, and distribution can meet needs."
+            },
+            {
+              "text": "Wait until every new home is occupied before considering water needs.",
+              "is_correct": false,
+              "feedback": "Waiting may leave insufficient time to understand and plan for emerging service requirements."
+            },
+            {
+              "text": "Plan only for current residents because future development is uncertain.",
+              "is_correct": false,
+              "feedback": "Uncertainty calls for flexible assessment, not ignoring plausible future needs."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "water_supply"
+  ]
 }

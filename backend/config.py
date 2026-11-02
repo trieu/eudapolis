@@ -11,7 +11,7 @@ DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
 
 class EudapolisConfig(BaseModel):
-    """Configure the playable grid and default interface language."""
+    """Configure the playable grid, interface language, and backend services."""
 
     model_config = ConfigDict(frozen=True, extra="forbid", validate_default=True)
 
@@ -20,6 +20,7 @@ class EudapolisConfig(BaseModel):
     default_language: str = "vi"
     cache_static_assets: bool = False
     query_cache_ttl: int = Field(default=60, ge=1, le=86400)
+    log_directory: Path = Field(default=Path("./logs"))
 
     @field_validator("default_language")
     @classmethod
@@ -44,6 +45,7 @@ class EudapolisConfig(BaseModel):
                 ("DEFAULT_LANGUAGE", "default_language"),
                 ("CACHE_STATIC_ASSETS", "cache_static_assets"),
                 ("QUERY_CACHE_TTL", "query_cache_ttl"),
+                ("LOG_DIRECTORY", "log_directory"),
             )
             if name in os.environ
         }

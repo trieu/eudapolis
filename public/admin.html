@@ -331,10 +331,54 @@
                     <label><span class="field-label">Creator ID</span><input class="field" name="creator_id" maxlength="200" placeholder="Optional"></label>
                 </div></section>
                 <section><div class="mb-3 flex items-center gap-2"><span class="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-50 text-[11px] font-bold text-indigo-600">3</span><h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Structured data</h3></div><div class="grid gap-4 lg:grid-cols-2">
-                    <label><span class="field-label">Impact scores JSON <span class="text-rose-500">*</span></span><textarea class="field json-field" name="impact_scores" required spellcheck="false">{}</textarea><span class="mt-1 block text-[10px] text-slate-400">Authoritative values are defined by catalog.json.</span></label>
-                    <label><span class="field-label">Player-facing content JSON</span><textarea class="field json-field" name="content_json" spellcheck="false">{}</textarea><span class="mt-1 block text-[10px] text-slate-400">Stored in the database column <code>content</code>.</span></label>
-                    <label><span class="field-label">Answer key JSON <span class="ml-1 rounded bg-rose-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-rose-600">Private</span></span><textarea class="field json-field border-rose-100" name="answer_key_json" spellcheck="false">{}</textarea><span class="mt-1 block text-[10px] text-rose-500">Admin-only data. Never include this field in public lesson responses.</span></label>
-                    <label><span class="field-label">Generation metadata JSON</span><textarea class="field json-field" name="metadata_json" spellcheck="false">{}</textarea><span class="mt-1 block text-[10px] text-slate-400">Generation and provenance metadata, not player-facing content.</span></label>
+                    <div class="json-editor" data-json-editor>
+                        <div class="json-editor-header">
+                            <label class="field-label" for="lessonImpactScores">Impact scores JSON <span class="text-rose-500">*</span></label>
+                            <div class="json-editor-actions" role="group" aria-label="Impact scores JSON actions">
+                                <span id="lessonImpactScoresStatus" class="json-editor-status" data-json-status data-valid="true" role="status" aria-live="polite">Valid JSON</span>
+                                <button type="button" class="btn-secondary json-editor-button" data-json-action="format" data-json-target="lessonImpactScores"><i class="bi bi-braces-asterisk" aria-hidden="true"></i> Format</button>
+                                <button type="button" class="btn-secondary json-editor-button" data-json-action="copy" data-json-target="lessonImpactScores"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button>
+                            </div>
+                        </div>
+                        <textarea id="lessonImpactScores" class="field json-field" name="impact_scores" data-json-input data-json-label="Impact scores" aria-describedby="lessonImpactScoresHelp lessonImpactScoresStatus" required rows="8" spellcheck="false" autocapitalize="off">{}</textarea>
+                        <p id="lessonImpactScoresHelp" class="json-editor-help">Authoritative values are defined by <code>catalog.json</code>.</p>
+                    </div>
+                    <div class="json-editor" data-json-editor>
+                        <div class="json-editor-header">
+                            <label class="field-label" for="lessonContentJson">Player-facing content JSON</label>
+                            <div class="json-editor-actions" role="group" aria-label="Player-facing content JSON actions">
+                                <span id="lessonContentJsonStatus" class="json-editor-status" data-json-status data-valid="true" role="status" aria-live="polite">Valid JSON</span>
+                                <button type="button" class="btn-secondary json-editor-button" data-json-action="format" data-json-target="lessonContentJson"><i class="bi bi-braces-asterisk" aria-hidden="true"></i> Format</button>
+                                <button type="button" class="btn-secondary json-editor-button" data-json-action="copy" data-json-target="lessonContentJson"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button>
+                            </div>
+                        </div>
+                        <textarea id="lessonContentJson" class="field json-field" name="content_json" data-json-input data-json-label="Player-facing content" aria-describedby="lessonContentJsonHelp lessonContentJsonStatus" rows="8" spellcheck="false" autocapitalize="off">{}</textarea>
+                        <p id="lessonContentJsonHelp" class="json-editor-help">Stored in the database column <code>content</code>.</p>
+                    </div>
+                    <div class="json-editor" data-json-editor>
+                        <div class="json-editor-header">
+                            <label class="field-label" for="lessonAnswerKeyJson">Answer key JSON <span class="ml-1 rounded bg-rose-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-rose-600">Private</span></label>
+                            <div class="json-editor-actions" role="group" aria-label="Answer key JSON actions">
+                                <span id="lessonAnswerKeyJsonStatus" class="json-editor-status" data-json-status data-valid="true" role="status" aria-live="polite">Valid JSON</span>
+                                <button type="button" class="btn-secondary json-editor-button" data-json-action="format" data-json-target="lessonAnswerKeyJson"><i class="bi bi-braces-asterisk" aria-hidden="true"></i> Format</button>
+                                <button type="button" class="btn-secondary json-editor-button" data-json-action="copy" data-json-target="lessonAnswerKeyJson"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button>
+                            </div>
+                        </div>
+                        <textarea id="lessonAnswerKeyJson" class="field json-field border-rose-100" name="answer_key_json" data-json-input data-json-label="Answer key" aria-describedby="lessonAnswerKeyJsonHelp lessonAnswerKeyJsonStatus" rows="8" spellcheck="false" autocapitalize="off">{}</textarea>
+                        <p id="lessonAnswerKeyJsonHelp" class="json-editor-help json-editor-warning">Admin-only data. Never include this field in public lesson responses.</p>
+                    </div>
+                    <div class="json-editor" data-json-editor>
+                        <div class="json-editor-header">
+                            <label class="field-label" for="lessonMetadataJson">Generation metadata JSON</label>
+                            <div class="json-editor-actions" role="group" aria-label="Generation metadata JSON actions">
+                                <span id="lessonMetadataJsonStatus" class="json-editor-status" data-json-status data-valid="true" role="status" aria-live="polite">Valid JSON</span>
+                                <button type="button" class="btn-secondary json-editor-button" data-json-action="format" data-json-target="lessonMetadataJson"><i class="bi bi-braces-asterisk" aria-hidden="true"></i> Format</button>
+                                <button type="button" class="btn-secondary json-editor-button" data-json-action="copy" data-json-target="lessonMetadataJson"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button>
+                            </div>
+                        </div>
+                        <textarea id="lessonMetadataJson" class="field json-field" name="metadata_json" data-json-input data-json-label="Generation metadata" aria-describedby="lessonMetadataJsonHelp lessonMetadataJsonStatus" rows="8" spellcheck="false" autocapitalize="off">{}</textarea>
+                        <p id="lessonMetadataJsonHelp" class="json-editor-help">Generation and provenance metadata, not player-facing content.</p>
+                    </div>
                 </div></section>
                 <div class="flex flex-col-reverse justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center"><p class="text-[10px] leading-4 text-slate-400">The form is a UI contract; persistence and server validation must be implemented in admin.js and the API.</p><div class="flex justify-end gap-2"><button type="button" class="btn-secondary" data-close-modal><i class="bi bi-x-lg" aria-hidden="true"></i> Cancel</button><button type="submit" class="btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> <span id="lessonSubmitLabel">Save lesson</span></button></div></div>
             </form>
@@ -355,8 +399,30 @@
                     <label><span class="field-label">Creator type</span><input class="field" name="creator_type" maxlength="10" value="human" placeholder="e.g. human"></label>
                     <label><span class="field-label">Creator ID</span><input class="field" name="creator_id" maxlength="200" placeholder="Optional"></label>
                 </div>
-                <label class="block"><span class="field-label">Impact scores JSON <span class="text-rose-500">*</span></span><textarea class="field json-field" name="impact_scores" required spellcheck="false">{}</textarea></label>
-                <label class="block"><span class="field-label">Metadata JSON <span class="text-rose-500">*</span></span><textarea class="field json-field" name="metadata_json" required spellcheck="false">{}</textarea></label>
+                <div class="json-editor" data-json-editor>
+                    <div class="json-editor-header">
+                        <label class="field-label" for="buildingImpactScores">Impact scores JSON <span class="text-rose-500">*</span></label>
+                        <div class="json-editor-actions" role="group" aria-label="Impact scores JSON actions">
+                            <span id="buildingImpactScoresStatus" class="json-editor-status" data-json-status data-valid="true" role="status" aria-live="polite">Valid JSON</span>
+                            <button type="button" class="btn-secondary json-editor-button" data-json-action="format" data-json-target="buildingImpactScores"><i class="bi bi-braces-asterisk" aria-hidden="true"></i> Format</button>
+                            <button type="button" class="btn-secondary json-editor-button" data-json-action="copy" data-json-target="buildingImpactScores"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button>
+                        </div>
+                    </div>
+                    <textarea id="buildingImpactScores" class="field json-field" name="impact_scores" data-json-input data-json-label="Impact scores" aria-describedby="buildingImpactScoresHelp buildingImpactScoresStatus" required rows="8" spellcheck="false" autocapitalize="off">{}</textarea>
+                    <p id="buildingImpactScoresHelp" class="json-editor-help">Use a JSON object with metric names and numeric impact values.</p>
+                </div>
+                <div class="json-editor" data-json-editor>
+                    <div class="json-editor-header">
+                        <label class="field-label" for="buildingMetadataJson">Metadata JSON <span class="text-rose-500">*</span></label>
+                        <div class="json-editor-actions" role="group" aria-label="Metadata JSON actions">
+                            <span id="buildingMetadataJsonStatus" class="json-editor-status" data-json-status data-valid="true" role="status" aria-live="polite">Valid JSON</span>
+                            <button type="button" class="btn-secondary json-editor-button" data-json-action="format" data-json-target="buildingMetadataJson"><i class="bi bi-braces-asterisk" aria-hidden="true"></i> Format</button>
+                            <button type="button" class="btn-secondary json-editor-button" data-json-action="copy" data-json-target="buildingMetadataJson"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button>
+                        </div>
+                    </div>
+                    <textarea id="buildingMetadataJson" class="field json-field" name="metadata_json" data-json-input data-json-label="Metadata" aria-describedby="buildingMetadataJsonHelp buildingMetadataJsonStatus" required rows="8" spellcheck="false" autocapitalize="off">{}</textarea>
+                    <p id="buildingMetadataJsonHelp" class="json-editor-help">Optional building attributes and catalog metadata.</p>
+                </div>
                 <p class="text-[11px] text-slate-400">The combination of <code>key</code> and <code>language_code</code> must be unique. Status and sort order are not part of the current Building model.</p>
                 <div class="flex flex-col-reverse justify-end gap-2 border-t border-slate-100 pt-4 sm:flex-row"><button type="button" class="btn-secondary" data-close-modal><i class="bi bi-x-lg" aria-hidden="true"></i> Cancel</button><button type="submit" class="btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> <span id="buildingSubmitLabel">Save building</span></button></div>
             </form>
@@ -412,8 +478,9 @@
                     <ul id="playerPerformanceReport" class="mt-4 space-y-2 text-xs leading-5 text-indigo-950"></ul>
                 </section>
                 <section class="rounded-xl border border-slate-200 bg-slate-50 p-4" aria-labelledby="playerSnapshotTitle">
-                    <div class="flex items-center justify-between"><div><p id="playerSnapshotTitle" class="text-xs font-bold text-slate-900">Game state snapshot</p><p class="mt-1 text-[11px] text-slate-500">Read-only · Revision <span id="playerDetailRevision" class="font-bold">—</span></p></div><i class="bi bi-lock-fill text-slate-400" aria-hidden="true"></i></div>
-                    <textarea id="playerDetailGameState" class="json-field mt-3 max-h-80 w-full resize-y rounded-lg bg-slate-950 p-4 text-[11px] leading-5 text-emerald-200" readonly aria-readonly="true" rows="10">No game state available.</textarea>
+                    <div class="flex items-center justify-between gap-3"><div><p id="playerSnapshotTitle" class="text-xs font-bold text-slate-900">Game state snapshot</p><p class="mt-1 text-[11px] text-slate-500">Read-only · Revision <span id="playerDetailRevision" class="font-bold">—</span></p></div><button id="playerGameStateCopy" type="button" class="btn-secondary json-editor-button" data-json-action="copy" data-json-target="playerDetailGameState" disabled><i class="bi bi-clipboard" aria-hidden="true"></i> Copy JSON</button></div>
+                    <textarea id="playerDetailGameState" class="json-field mt-3 max-h-80 w-full resize-y rounded-lg bg-slate-950 p-4 text-[11px] leading-5 text-emerald-200" readonly aria-label="Saved game state JSON" aria-describedby="playerGameStateHelp" aria-readonly="true" data-json-label="Game state" rows="10">No game state available.</textarea>
+                    <p id="playerGameStateHelp" class="mt-2 text-[11px] text-slate-500">Formatted snapshot for diagnostics. This view cannot edit saved player data.</p>
                 </section>
                 <div class="flex items-start gap-2 rounded-lg border border-rose-100 bg-rose-50 p-3"><i class="bi bi-lock-fill mt-0.5 text-rose-500"></i><p class="text-[11px] leading-5 text-rose-800">Authentication secrets are intentionally excluded. This detail view must not receive <code>password_hash</code>.</p></div>
             </div>

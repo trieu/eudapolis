@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "green_space",
   "language_code": "en",
   "difficulty": "medium",
   "scenario_numbers": [
@@ -16,85 +17,86 @@
     20
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_05d43e87f7f3e958006ae5c033465487d2a198f637e28848b8",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_03379053ba81d32f006ae86403de7087d2bca7e017bb30ee15",
   "lessons": [
     {
       "scenario_number": 11,
-      "title": "A Park Within Reach",
-      "summary": "Explore how the location of a small park affects who can use it, while balancing access against competing land needs.",
+      "title": "Where Should New Parks Go?",
+      "summary": "A park is most useful when people can reach it safely and conveniently, not simply when it occupies available land. Planners can compare neighborhoods with limited green space and consider walking routes, barriers, and competing land needs before choosing a site.",
       "learning_objectives": [
-        "Explain why proximity affects access to parks.",
-        "Compare the benefits of park access with the opportunity cost of using urban land."
+        "Compare neighborhoods by their access to parks and other green spaces.",
+        "Evaluate how routes and physical barriers affect who can use a proposed park.",
+        "Explain the trade-off between park access and other demands for urban land."
       ],
       "facts": [
-        "Nearby parks can be easier to reach on foot than parks at the edge of a city.",
-        "A park's usefulness depends on access, safety, and facilities as well as its size.",
-        "Land reserved for green space cannot simultaneously be used for other purposes.",
-        "Ongoing care helps keep parks usable over time."
+        "A park's location affects whether nearby residents can use it regularly; distance alone may not show how easy the trip is.",
+        "Busy roads, rail lines, steep slopes, and unsafe crossings can make a nearby green space difficult to reach.",
+        "Putting a park in an underserved area can broaden access, but the site may also be sought for housing or other community needs.",
+        "A connected walking route can make existing green spaces more useful without creating a new park."
       ],
       "scenario": {
-        "context": "A growing neighborhood has one open parcel between homes, a school, and a busy road. Residents without cars say the existing city park is difficult to reach.",
-        "planning_challenge": "Decide whether and how to use the parcel for green space without overlooking other neighborhood needs.",
-        "player_task": "Plan a small neighborhood park and explain how people on foot can reach it safely.",
+        "context": "The Eastbank district has grown around a freight rail line. Most residents live east of the tracks, while its only large Park is west of them. A small number of safe crossings serve the district, and an open parcel near the eastern homes is being considered for several community uses.",
+        "planning_challenge": "Decide how to improve practical access to green space for residents who face a barrier between their homes and the existing Park.",
+        "player_task": "Compare the open parcel with possible improvements to walking routes and crossings. Recommend a priority and explain how it would help residents reach green space while considering the parcel's other potential uses.",
         "constraints": [
-          "The parcel is the only undeveloped site near the school.",
-          "The busy road creates a barrier that must be considered.",
-          "The city has limited capacity for ongoing park maintenance."
+          "The open parcel is limited and has competing community uses.",
+          "The rail line cannot be moved, and only a few existing crossings are available.",
+          "Public investment is limited, so the city cannot address every access gap at once."
         ],
-        "reflection_question": "Which residents might still have difficulty using the park, even if it is close to their homes?"
+        "reflection_question": "How might your decision affect residents on each side of the rail line over time?"
       },
       "questions": [
         {
-          "prompt": "Why might a small park near homes be more accessible to some residents than a larger park far away?",
-          "explanation": "For people traveling on foot, shorter and safer routes can make a nearby park easier to use, even when it is smaller.",
+          "prompt": "Why might a Park close to homes still be hard for residents to use?",
+          "explanation": "A short distance does not guarantee easy access. Barriers such as a rail line or unsafe crossings can make the actual route difficult, so planners should consider connectivity as well as location.",
           "options": [
             {
-              "text": "A shorter, safer walking route can make visits easier.",
+              "text": "Nearby homes always make a Park too crowded to use.",
+              "is_correct": false,
+              "feedback": "Crowding can matter, but nearby homes do not automatically prevent access; the route and the Park's capacity also matter."
+            },
+            {
+              "text": "A rail line or unsafe crossing may block a convenient route.",
               "is_correct": true,
-              "feedback": "Correct. Distance and route conditions influence practical access."
+              "feedback": "Correct. Physical barriers can make a nearby Park difficult or unsafe to reach."
             },
             {
-              "text": "A nearby park automatically serves every resident equally.",
+              "text": "Parks can only be reached by driving.",
               "is_correct": false,
-              "feedback": "Proximity helps, but barriers, safety, and accessibility can still exclude people."
+              "feedback": "This overlooks walking and other ways people may reach a Park; the issue here is whether routes are accessible."
             },
             {
-              "text": "Park size has no relationship to the activities it can support.",
+              "text": "A Park becomes inaccessible whenever nearby land has other uses.",
               "is_correct": false,
-              "feedback": "Size can affect the range of activities; it is not irrelevant."
-            },
-            {
-              "text": "Residents can reach a distant park only by car.",
-              "is_correct": false,
-              "feedback": "Some may walk, cycle, or use transit; the issue is that distance can make access harder."
+              "feedback": "Other land uses do not by themselves block access. The route between homes and the Park is the key concern."
             }
           ]
         },
         {
-          "prompt": "The parcel could become either a park or a needed community facility. What is the most useful first step before choosing?",
-          "explanation": "A sound decision compares local needs, access, and alternatives instead of assuming one land use is always best.",
+          "prompt": "The city can fund one first step in Eastbank. Which choice most directly addresses the rail barrier?",
+          "explanation": "Improving a safe crossing or its connecting walking route directly addresses the barrier that separates residents from the existing Park. The best location would depend on local routes and needs.",
           "options": [
             {
-              "text": "Reserve the parcel for a park because green space is always the highest priority.",
+              "text": "Add more planting inside the existing Park.",
               "is_correct": false,
-              "feedback": "This ignores the community facility need and other possible sites."
+              "feedback": "Planting may improve the Park, but it does not help residents cross the rail line."
             },
             {
-              "text": "Assess local demand and access, and check whether either use has a feasible alternative site.",
+              "text": "Choose a site for a new playground without checking who can reach it.",
+              "is_correct": false,
+              "feedback": "A new amenity may be useful, but its location should be assessed for access and it does not necessarily address the crossing problem."
+            },
+            {
+              "text": "Improve a safe crossing and connect it to nearby walking routes.",
               "is_correct": true,
-              "feedback": "Correct. Comparing needs and alternatives makes the land-use trade-off clearer."
+              "feedback": "Correct. This directly improves the route across the identified barrier."
             },
             {
-              "text": "Choose whichever use requires less discussion with residents.",
+              "text": "Use the parcel for a purpose unrelated to green space and leave routes unchanged.",
               "is_correct": false,
-              "feedback": "Ease of decision-making does not show which use best serves the neighborhood."
-            },
-            {
-              "text": "Delay the decision until the parcel is no longer available.",
-              "is_correct": false,
-              "feedback": "Waiting without assessing needs risks losing a useful planning opportunity."
+              "feedback": "This would leave the access problem unaddressed unless another route improvement were planned."
             }
           ]
         }
@@ -102,79 +104,80 @@
     },
     {
       "scenario_number": 12,
-      "title": "Keeping the Urban Forest Healthy",
-      "summary": "Consider how planting and maintenance decisions can protect a street-side urban forest as the city grows.",
+      "title": "How Can City Trees Handle Heavy Rain?",
+      "summary": "Trees and green spaces can help manage rain where it falls by allowing some water to soak into soil rather than run directly across hard surfaces. Their contribution depends on site conditions, soil, and how the space is designed and maintained. Planners should pair green-space choices with an understanding of where runoff comes from and where it goes.",
       "learning_objectives": [
-        "Describe why trees need space and ongoing care.",
-        "Recognize how maintenance capacity affects green-space planning."
+        "Explain how soil and vegetation can influence rainwater runoff.",
+        "Compare green-space options for a site with recurring surface water.",
+        "Evaluate how maintenance and site conditions affect stormwater planning."
       ],
       "facts": [
-        "Urban trees need suitable growing conditions, including adequate room for roots and crowns.",
-        "New plantings may require care while they become established.",
-        "A tree canopy can provide shade, but benefits depend on where trees grow and how they are maintained.",
-        "Planting more trees without planning for their care can create future maintenance demands."
+        "Rain falling on pavement tends to run off more quickly than rain that can soak into suitable soil.",
+        "Vegetation and healthy, permeable soil can help slow and absorb some stormwater, but performance varies by site and rainfall.",
+        "Compacted or contaminated soil may limit infiltration, so planners need to understand site conditions before choosing an approach.",
+        "Green spaces can complement, but should not automatically be assumed to replace, other stormwater measures."
       ],
       "scenario": {
-        "context": "A commercial street is being redesigned. Nearby residents request more trees for shade, while utility crews need reliable access to underground infrastructure.",
-        "planning_challenge": "Plan a greener street without placing trees where they conflict with utilities or cannot be maintained.",
-        "player_task": "Identify appropriate planting locations and outline a practical approach to caring for the trees.",
+        "context": "In Brookside, heavy rain often leaves water along a paved walkway beside a school. A nearby underused parcel has some mature trees but compacted soil, and residents have asked for a usable green space. The city is considering a Park or a Community garden for the parcel.",
+        "planning_challenge": "Choose a green-space plan that responds to surface water without assuming that planting alone will solve drainage problems.",
+        "player_task": "Recommend what site information to gather and compare how a Park or Community garden could be arranged to retain useful green space while addressing the runoff concern.",
         "constraints": [
-          "Underground utilities limit planting locations.",
-          "The maintenance crew has limited time.",
-          "Businesses need clear access for deliveries."
+          "The parcel's soil is compacted and its ability to absorb water is uncertain.",
+          "The city must preserve the mature trees where feasible.",
+          "Residents want the space to remain usable, and maintenance capacity is limited."
         ],
-        "reflection_question": "How should the city respond if the most requested planting locations are unsuitable for healthy trees?"
+        "reflection_question": "What signs would help the city decide whether its green-space plan is helping with runoff without creating new problems for users?"
       },
       "questions": [
         {
-          "prompt": "Why should planners check for underground utilities before choosing where to plant street trees?",
-          "explanation": "Utilities can conflict with root growth and maintenance work, so their locations affect where planting is feasible.",
+          "prompt": "Why should planners check the parcel's soil before relying on it to absorb rain?",
+          "explanation": "Infiltration depends on soil condition. Compaction can limit how much water enters the ground, so a plan should be based on site conditions rather than assuming that all green space absorbs rain equally.",
           "options": [
             {
-              "text": "Because tree roots and utility infrastructure may conflict, affecting both growth and access for repairs.",
+              "text": "Soil condition affects how readily water can soak in.",
               "is_correct": true,
-              "feedback": "Correct. Checking utilities helps avoid conflicts and supports future maintenance."
+              "feedback": "Correct. Compacted soil may absorb less water, making site assessment important."
             },
             {
-              "text": "Because trees cannot grow on any street that has underground utilities.",
+              "text": "Trees prevent all rain from reaching the ground.",
               "is_correct": false,
-              "feedback": "Utilities constrain some locations, but they do not necessarily rule out all street planting."
+              "feedback": "Trees can intercept some rain, but they do not prevent all rainfall from reaching the ground."
             },
             {
-              "text": "Because utilities determine which tree species residents prefer.",
+              "text": "Soil matters only when a space has no vegetation.",
               "is_correct": false,
-              "feedback": "Utility locations do not determine residents' preferences."
+              "feedback": "Soil condition matters in planted spaces too, because it influences water infiltration and plant health."
             },
             {
-              "text": "Because checking utilities removes the need to maintain trees later.",
+              "text": "A paved walkway always absorbs more water than a planted area.",
               "is_correct": false,
-              "feedback": "Trees still need care even when they are planted in suitable locations."
+              "feedback": "Hard paving generally encourages faster runoff; it is not a reliable substitute for suitable permeable soil."
             }
           ]
         },
         {
-          "prompt": "The city can plant many trees now but has little capacity to care for them. Which approach best addresses this constraint?",
-          "explanation": "A manageable planting plan paired with a realistic care plan is more responsible than planting beyond the city's ability to maintain the trees.",
+          "prompt": "Which planning approach is most responsible for the Brookside parcel?",
+          "explanation": "A responsible plan first investigates soil and drainage conditions, then considers how green space can contribute alongside any other needed measures. It avoids promising that a Park or garden alone will eliminate runoff.",
           "options": [
             {
-              "text": "Plant everywhere at once and assume rainfall will meet all care needs.",
+              "text": "Remove the mature trees because they guarantee poor drainage.",
               "is_correct": false,
-              "feedback": "This assumes conditions will be sufficient and ignores the stated maintenance limit."
+              "feedback": "The scenario does not establish that the trees cause the problem; preserving them where feasible is part of the stated constraint."
             },
             {
-              "text": "Plant in suitable priority locations at a pace the crew can support, with care planned from the outset.",
+              "text": "Build a Community garden and assume it will eliminate flooding.",
+              "is_correct": false,
+              "feedback": "A garden may support infiltration under suitable conditions, but its effect depends on soil, design, and rainfall."
+            },
+            {
+              "text": "Pave the parcel so rainwater can spread out across it.",
+              "is_correct": false,
+              "feedback": "More paving can increase runoff rather than allow water to soak into the ground."
+            },
+            {
+              "text": "Check soil and drainage, then design the green space to complement broader runoff measures.",
               "is_correct": true,
-              "feedback": "Correct. Phasing planting to match maintenance capacity supports long-term health."
-            },
-            {
-              "text": "Avoid all tree planting because maintenance is required.",
-              "is_correct": false,
-              "feedback": "Maintenance needs require planning, but do not by themselves mean planting is unsuitable."
-            },
-            {
-              "text": "Plant only where businesses request trees, regardless of site conditions.",
-              "is_correct": false,
-              "feedback": "Requests matter, but site suitability and maintenance also matter."
+              "feedback": "Correct. This links the plan to actual site conditions and avoids treating green space as a guaranteed standalone fix."
             }
           ]
         }
@@ -182,79 +185,80 @@
     },
     {
       "scenario_number": 13,
-      "title": "A Green Buffer by the River",
-      "summary": "Plan riverside green space that welcomes visitors while respecting the ecological and practical needs of a river corridor.",
+      "title": "Who Will Keep the Community Garden Going?",
+      "summary": "A Community garden can create a shared place for growing plants and meeting neighbors, but its long-term success depends on more than choosing a site. Clear stewardship, access to water, and a workable plan for upkeep help prevent a promising space from becoming neglected. Planners should involve likely users while being realistic about available support.",
       "learning_objectives": [
-        "Explain how green space can serve both public and ecological purposes.",
-        "Identify why access and protection may need to be balanced."
+        "Identify practical conditions that support the long-term use of a Community garden.",
+        "Evaluate how stewardship and maintenance responsibilities affect a green-space proposal.",
+        "Compare community input with the need for clear, feasible operating arrangements."
       ],
       "facts": [
-        "Riverside vegetation can help protect habitat and the edges of a waterway.",
-        "Public access can be designed to direct visitors toward appropriate areas.",
-        "The ecological needs of a river corridor may differ from the needs of a recreation area.",
-        "Plans should account for upkeep and changing conditions near water."
+        "Community participation can help a garden reflect local interests, but participation needs practical ways to continue after opening.",
+        "A garden needs recurring care, such as watering and tending beds; responsibility should be agreed rather than assumed.",
+        "Access to water and a suitable site can affect whether a garden is practical to maintain.",
+        "Transparent arrangements for access and shared tasks can reduce conflict among users."
       ],
       "scenario": {
-        "context": "A riverfront district wants a walking route and places to sit. A natural stretch of the riverbank also provides habitat, and residents are concerned about disturbance.",
-        "planning_challenge": "Improve public access while limiting pressure on sensitive parts of the riverbank.",
-        "player_task": "Plan a route and visitor areas that concentrate activity where the riverfront can accommodate it.",
+        "context": "The Mill Ward has a vacant paved lot where residents have requested a Community garden. A local group is enthusiastic, but its volunteers have limited time. The nearest water connection is across a busy street, and the city has not yet assigned staff to oversee the site.",
+        "planning_challenge": "Determine whether and how a Community garden can be organized so that it remains usable beyond its opening season.",
+        "player_task": "Propose a planning process that clarifies who will use the garden, who will manage recurring tasks, and how water access and safety will be addressed before the site is committed.",
         "constraints": [
-          "Some riverbank areas are ecologically sensitive.",
-          "The path must connect to existing streets.",
-          "The city must be able to maintain the route and visitor areas."
+          "Volunteer time is limited and cannot be treated as a guaranteed permanent resource.",
+          "Water access requires coordination across a busy street.",
+          "The city has limited staff capacity for ongoing oversight."
         ],
-        "reflection_question": "What evidence would help determine whether the route is causing too much disturbance?"
+        "reflection_question": "How could the city share responsibility without placing an unfair or unrealistic burden on a small group of volunteers?"
       },
       "questions": [
         {
-          "prompt": "Why might planners direct a riverside path away from a particularly sensitive stretch of habitat?",
-          "explanation": "Directing frequent visitor activity toward less sensitive locations can help reduce disturbance to habitat while still providing access elsewhere.",
+          "prompt": "Which issue should be resolved before the Mill Ward garden is treated as ready to operate?",
+          "explanation": "The proposal needs a realistic plan for recurring care and water access. Enthusiasm is valuable, but it does not by itself establish who can perform the work over time.",
           "options": [
             {
-              "text": "To concentrate visitors where access is less likely to disturb sensitive habitat.",
+              "text": "Whether the garden's name is popular with every resident.",
+              "is_correct": false,
+              "feedback": "Naming may support community identity, but it does not resolve the practical needs that determine whether the garden can be maintained."
+            },
+            {
+              "text": "Who will take responsibility for recurring care and how water will be accessed.",
               "is_correct": true,
-              "feedback": "Correct. A route can provide access while avoiding the most sensitive areas."
+              "feedback": "Correct. Clear stewardship and workable water access are essential practical questions."
             },
             {
-              "text": "To ensure that no one can ever visit the river.",
+              "text": "Whether the garden can be guaranteed to attract new residents.",
               "is_correct": false,
-              "feedback": "The goal is to manage access, not necessarily to prohibit it everywhere."
+              "feedback": "The scenario gives no basis for promising that outcome, and it is not necessary to plan the garden's upkeep."
             },
             {
-              "text": "Because paths cannot connect to streets near rivers.",
+              "text": "Whether every resident will volunteer for the same number of hours.",
               "is_correct": false,
-              "feedback": "Paths can connect to streets; their alignment should account for site conditions."
-            },
-            {
-              "text": "Because habitat and recreation can never exist in the same area.",
-              "is_correct": false,
-              "feedback": "Some areas may support both, but the level and location of activity matter."
+              "feedback": "Equal participation cannot be assumed or required; the plan should be fair and realistic about available support."
             }
           ]
         },
         {
-          "prompt": "Which observation would be most useful for checking whether visitors are disturbing the riverbank?",
-          "explanation": "Monitoring visitor use alongside signs of habitat or bank change can help planners identify problems and adjust access.",
+          "prompt": "What is the strongest way to reduce the risk that a small volunteer group is overwhelmed?",
+          "explanation": "A shared, explicit operating arrangement can identify tasks, limits, and support before the garden opens. It is more realistic than assuming enthusiasm will always translate into unlimited volunteer labor.",
           "options": [
             {
-              "text": "Whether the route is popular, without checking conditions along the bank.",
+              "text": "Assign every maintenance task to the original volunteer group indefinitely.",
               "is_correct": false,
-              "feedback": "Popularity alone does not show whether ecological disturbance is occurring."
+              "feedback": "This relies on a small group for ongoing work despite the stated limits on its time."
             },
             {
-              "text": "Changes in bank condition or habitat near visitor routes over time.",
+              "text": "Avoid discussing maintenance until the garden has been built.",
+              "is_correct": false,
+              "feedback": "Delaying the discussion risks opening a space without a feasible plan for caring for it."
+            },
+            {
+              "text": "Agree on roles and a manageable maintenance plan with users and the city.",
               "is_correct": true,
-              "feedback": "Correct. Observing conditions near routes can reveal whether access is associated with disturbance."
+              "feedback": "Correct. Clear roles and a realistic plan can share responsibility and surface limits early."
             },
             {
-              "text": "The color of benches installed near the path.",
+              "text": "Design the garden so it never needs water or care.",
               "is_correct": false,
-              "feedback": "Bench color does not indicate riverbank disturbance."
-            },
-            {
-              "text": "Whether residents agree that rivers are attractive.",
-              "is_correct": false,
-              "feedback": "Views about attractiveness do not measure impacts on habitat or the bank."
+              "feedback": "A garden cannot reasonably be assumed to need no upkeep; plants and shared spaces require ongoing attention."
             }
           ]
         }
@@ -262,79 +266,80 @@
     },
     {
       "scenario_number": 14,
-      "title": "Shade for a Hot School Route",
-      "summary": "Use green-space planning to improve a walking route to school while considering safety, access, and the limits of tree planting.",
+      "title": "How Can a Park Welcome Every Age?",
+      "summary": "A public green space serves more people when its design considers different ages, abilities, and daily routines. A Playground can support children's play, while paths, seating, shade, and quieter areas may matter to other visitors. Planners need to balance these uses so one group is not unintentionally excluded.",
       "learning_objectives": [
-        "Explain how shade along a route can support people walking.",
-        "Distinguish between planting aspirations and feasible planting locations."
+        "Identify how different groups may use the same green space in different ways.",
+        "Evaluate design choices that can improve inclusive access and comfort.",
+        "Explain how separating or connecting activities can reduce conflicts among users."
       ],
       "facts": [
-        "Trees can provide shade where their canopies grow over walking routes.",
-        "Continuous routes can be more useful than isolated shaded spots.",
-        "Planting locations must account for sidewalks, utilities, and sight lines.",
-        "Trees require care, especially while becoming established."
+        "People of different ages and abilities may have different needs for routes, seating, play, and rest.",
+        "Accessible, continuous paths can help more visitors reach and move through a green space.",
+        "A Playground can serve children's play, but should not be treated as the only use a public space needs to support.",
+        "Locating active and quiet activities thoughtfully can reduce conflicts while keeping the space welcoming."
       ],
       "scenario": {
-        "context": "Families walk along a sun-exposed road to reach a school. They request trees, but narrow sidewalks and intersections limit where planting is possible.",
-        "planning_challenge": "Make the route more comfortable without compromising pedestrian visibility or access.",
-        "player_task": "Select feasible segments for shade and identify complementary ways to improve the walk where trees cannot fit.",
+        "context": "A neighborhood is redesigning a small Park near an apartment district. Families have asked for a Playground, while older residents have requested shaded places to sit and a smooth route through the space. The only entrance currently has a broken, uneven path.",
+        "planning_challenge": "Plan a Park that supports children's play without making access and comfort difficult for other visitors.",
+        "player_task": "Prioritize improvements to the route, seating, and play area. Explain how the layout could accommodate active play and quieter use, given the small site.",
         "constraints": [
-          "Some sidewalks are too narrow for planting space.",
-          "Drivers and pedestrians need clear sight lines at intersections.",
-          "The school route must remain accessible during construction and maintenance."
+          "The Park is small, so activities must share limited space.",
+          "The entrance path is uneven and needs attention.",
+          "The city can make only a few improvements in the first phase."
         ],
-        "reflection_question": "How could the city ensure that improvements help people who travel the route at different times of day?"
+        "reflection_question": "How would you learn whether the redesigned Park works for people who do not regularly attend planning meetings?"
       },
       "questions": [
         {
-          "prompt": "Why is it useful to consider the whole school route rather than planting trees only near the school entrance?",
-          "explanation": "A connected route can provide shade and comfort along more of the walk, while isolated planting near the destination leaves other exposed segments unchanged.",
+          "prompt": "Which first-phase choice most directly addresses the access problem described in the scenario?",
+          "explanation": "A continuous, smoother route from the entrance into the Park addresses the broken, uneven path and helps a wider range of visitors move through the space.",
           "options": [
             {
-              "text": "Because conditions along the route affect the walk, not just conditions at the destination.",
+              "text": "Install a larger Playground before repairing the entrance.",
+              "is_correct": false,
+              "feedback": "A Playground may meet a need, but it does not address the stated barrier at the entrance."
+            },
+            {
+              "text": "Create a smooth, continuous route from the entrance through the Park.",
               "is_correct": true,
-              "feedback": "Correct. Planning across the route addresses where people actually travel."
+              "feedback": "Correct. Improving the route directly addresses the access barrier and supports more visitors."
             },
             {
-              "text": "Because trees near schools cannot provide shade.",
+              "text": "Add signs that tell visitors the path is uneven.",
               "is_correct": false,
-              "feedback": "Trees near schools can provide shade; the issue is that they do not address the entire route."
+              "feedback": "Signs may provide information, but they do not make the route easier to use."
             },
             {
-              "text": "Because every street segment must have the same number of trees.",
+              "text": "Remove all seating to create more open play space.",
               "is_correct": false,
-              "feedback": "Planting should respond to site conditions, not an identical count everywhere."
-            },
-            {
-              "text": "Because a route is safe only if it is fully shaded.",
-              "is_correct": false,
-              "feedback": "Shade can improve comfort, but it does not by itself guarantee safety."
+              "feedback": "This would reduce options for visitors who need or prefer a place to rest."
             }
           ]
         },
         {
-          "prompt": "An intersection has no room for trees without blocking sight lines. What is the best planning response?",
-          "explanation": "Planners should protect visibility and seek feasible shade opportunities nearby or consider other route improvements at the constrained location.",
+          "prompt": "How can the small Park best accommodate active play and quieter visits?",
+          "explanation": "Thoughtful placement can allow active play and quiet seating to coexist, while keeping routes connected. The goal is to manage potential conflicts rather than assume that one use must exclude the other.",
           "options": [
             {
-              "text": "Plant trees at the corner anyway because shade is more important than visibility.",
+              "text": "Place every activity in the same small area so all visitors interact.",
               "is_correct": false,
-              "feedback": "Blocking sight lines can create safety problems; planting must respect this constraint."
+              "feedback": "Concentrating all activities together may create conflicts between active play and quieter use."
             },
             {
-              "text": "Keep the sight lines clear and look for suitable planting locations nearby or other improvements there.",
+              "text": "Reserve the entire Park for quiet use because it is small.",
+              "is_correct": false,
+              "feedback": "This excludes the families who requested play space rather than balancing different needs."
+            },
+            {
+              "text": "Keep the whole Park for play and provide no quieter places.",
+              "is_correct": false,
+              "feedback": "This overlooks residents who need seating or a calmer place to visit."
+            },
+            {
+              "text": "Arrange play and seating thoughtfully, with connected routes between them.",
               "is_correct": true,
-              "feedback": "Correct. This respects safety while continuing to address comfort along the route."
-            },
-            {
-              "text": "Remove the sidewalk so trees can use its space.",
-              "is_correct": false,
-              "feedback": "Removing pedestrian access undermines the purpose of improving the school route."
-            },
-            {
-              "text": "Assume the entire route cannot be improved because one corner is constrained.",
-              "is_correct": false,
-              "feedback": "A constraint at one location does not prevent improvements elsewhere."
+              "feedback": "Correct. A considered layout can support different activities while maintaining access across the Park."
             }
           ]
         }
@@ -342,79 +347,80 @@
     },
     {
       "scenario_number": 15,
-      "title": "Making Room for a Community Garden",
-      "summary": "Evaluate a community garden as one form of neighborhood green space and plan for shared access and long-term stewardship.",
+      "title": "Can Green Space Help a Hot Neighborhood?",
+      "summary": "Shade from trees and other vegetation can make outdoor places more comfortable during hot weather, though the benefit depends on where shade is provided and how people use the area. Planners can identify exposed walking routes and gathering places, then consider green-space improvements alongside maintenance and water needs. A plan should respond to local heat exposure rather than add greenery without a clear purpose.",
       "learning_objectives": [
-        "Describe how community gardens can combine green space and local participation.",
-        "Identify governance and maintenance needs for shared green spaces."
+        "Explain how shade in green spaces can contribute to outdoor comfort.",
+        "Identify locations where green-space improvements may help people during hot weather.",
+        "Evaluate the trade-offs between shade, land availability, and ongoing care."
       ],
       "facts": [
-        "Community gardens can provide growing space and opportunities for neighbors to participate.",
-        "Shared sites need clear expectations about access and responsibilities.",
-        "Garden layouts should consider paths and the needs of different users.",
-        "A garden still requires ongoing care and coordination."
+        "Shade can reduce direct sun exposure for people using outdoor paths and gathering places.",
+        "Where shade is located matters: vegetation may be more useful along routes and at places where people wait or rest.",
+        "Planting choices need to fit local conditions, including available water and maintenance capacity.",
+        "Green space may contribute to heat adaptation, but it does not remove the need to consider wider heat risks and vulnerable residents."
       ],
       "scenario": {
-        "context": "Residents propose a community garden on a vacant lot near apartments. Some households want growing plots, while others want an open place to sit and gather.",
-        "planning_challenge": "Design a shared green space that accommodates different uses and has a workable stewardship plan.",
-        "player_task": "Propose a layout and a process for sharing access and responsibilities among residents.",
+        "context": "In South Market, residents cross a broad paved plaza to reach a bus stop. The area has little shade, and people often wait there during hot afternoons. A narrow strip beside the plaza could be planted, but it also serves as a route for deliveries and emergency access.",
+        "planning_challenge": "Identify a way to improve shade and comfort without obstructing essential movement or assuming that planting alone solves heat risk.",
+        "player_task": "Map the most exposed walking and waiting areas, then recommend where green-space elements could be considered and what access and maintenance issues must be checked.",
         "constraints": [
-          "The lot is too small to provide every requested feature at full scale.",
-          "Residents have different schedules and gardening experience.",
-          "The owner requires the site to remain accessible and orderly."
+          "The planting strip must remain compatible with deliveries and emergency access.",
+          "The plaza has little room for new features.",
+          "Water availability and long-term plant care need to be considered."
         ],
-        "reflection_question": "How might the garden's rules be revised if some residents feel that access is unfair?"
+        "reflection_question": "Which people or times of day might your plan fail to serve, and how would you find out?"
       },
       "questions": [
         {
-          "prompt": "What is a useful way to address competing requests for growing plots and open gathering space on a small lot?",
-          "explanation": "A shared layout developed with residents can make trade-offs explicit and distribute the available space according to local needs.",
+          "prompt": "Where is shade most directly relevant to the problem at South Market?",
+          "explanation": "The scenario identifies a highly exposed route and waiting area. Considering shade there connects the intervention to where people experience direct sun, while retaining access requirements.",
           "options": [
             {
-              "text": "Discuss needs with users and design a shared layout that makes the space trade-offs clear.",
+              "text": "Only in an unused corner far from the plaza and bus stop.",
+              "is_correct": false,
+              "feedback": "Shade there may benefit some visitors, but it does not address the exposed route and waiting area identified in the scenario."
+            },
+            {
+              "text": "Along the exposed route and near places where people wait, if access can be maintained.",
               "is_correct": true,
-              "feedback": "Correct. Participation can help reconcile competing uses within a limited site."
+              "feedback": "Correct. This targets the locations where people are exposed while recognizing the need to preserve movement."
             },
             {
-              "text": "Give the entire lot to the first group that asked for it.",
+              "text": "Across the delivery and emergency route, regardless of clearance needs.",
               "is_correct": false,
-              "feedback": "This excludes other users without assessing their needs."
+              "feedback": "Green-space improvements should not obstruct essential access."
             },
             {
-              "text": "Promise every group as much space as it requests, even if the lot cannot fit it.",
+              "text": "Only beside buildings, without checking how people move through the plaza.",
               "is_correct": false,
-              "feedback": "The site is limited, so the plan must acknowledge trade-offs."
-            },
-            {
-              "text": "Ban gathering so the garden has no competing uses.",
-              "is_correct": false,
-              "feedback": "This dismisses a stated community need rather than evaluating a shared approach."
+              "feedback": "This ignores where people walk and wait, which are central to the stated heat concern."
             }
           ]
         },
         {
-          "prompt": "Why should a community garden have clear agreements about shared responsibilities?",
-          "explanation": "Clear agreements help users understand expectations for care and access, reducing confusion in a space used by different people.",
+          "prompt": "What should planners consider before selecting vegetation for the plaza?",
+          "explanation": "Planting must suit local water availability and maintenance capacity, as well as fit around delivery and emergency access. Otherwise, a shade plan may be difficult to sustain or may obstruct essential movement.",
           "options": [
             {
-              "text": "They guarantee that no disagreement will ever occur.",
+              "text": "Whether the plants will need no care once planted.",
               "is_correct": false,
-              "feedback": "Agreements can help manage disputes but cannot guarantee they will never arise."
+              "feedback": "The scenario specifically calls for considering long-term plant care; assuming no upkeep is unrealistic."
             },
             {
-              "text": "They clarify who helps care for the site and how people can use it.",
+              "text": "Whether shade can be placed anywhere, even if routes are blocked.",
+              "is_correct": false,
+              "feedback": "Essential movement and emergency access must be preserved in the design."
+            },
+            {
+              "text": "Whether water and maintenance needs are manageable and access remains clear.",
               "is_correct": true,
-              "feedback": "Correct. Shared expectations support coordination and fair access."
+              "feedback": "Correct. These considerations help make a shade plan practical and compatible with the plaza's functions."
             },
             {
-              "text": "They remove the need for maintenance.",
+              "text": "Whether planting will eliminate hot weather across the district.",
               "is_correct": false,
-              "feedback": "Agreements organize care; they do not eliminate the work."
-            },
-            {
-              "text": "They ensure that only experienced gardeners may enter.",
-              "is_correct": false,
-              "feedback": "Rules need not exclude people without gardening experience."
+              "feedback": "Green space may improve comfort in particular places but cannot eliminate hot weather across a district."
             }
           ]
         }
@@ -422,79 +428,80 @@
     },
     {
       "scenario_number": 16,
-      "title": "Connecting Neighborhood Greenways",
-      "summary": "Plan links among existing green spaces so residents can move between them while navigating road crossings and land constraints.",
+      "title": "Should a Small Park Connect to a Larger One?",
+      "summary": "A network of green spaces can offer different benefits from isolated sites. Connections such as planted paths may make it easier for people to move between places and can support continuity for plants and wildlife, depending on design and local conditions. Planners must weigh the value of connections against land needs, upkeep, and the possibility that a route may not serve all users equally.",
       "learning_objectives": [
-        "Explain how connections can make separate green spaces more usable.",
-        "Evaluate route continuity alongside safety and feasibility."
+        "Explain how connected green spaces differ from isolated sites.",
+        "Compare a direct connection with improvements to individual green spaces.",
+        "Evaluate access, ecological, and maintenance considerations in a green-space network."
       ],
       "facts": [
-        "A network of green routes can link destinations and parks.",
-        "An attractive route is less useful if people cannot cross major barriers safely.",
-        "Connections should consider access for different users.",
-        "Maintaining links is part of long-term greenway planning."
+        "Connected green spaces may support movement between recreation areas and provide continuity for some plants and wildlife.",
+        "A corridor's usefulness depends on its design, surroundings, and whether it is safe and accessible to people.",
+        "A small green space can still serve local needs even if it is not connected to a larger park.",
+        "Green corridors require land and maintenance, so connections should be weighed against other local priorities."
       ],
       "scenario": {
-        "context": "Two neighborhoods each have a small park, but a major road and a fenced rail corridor separate them. Residents want a greenway connecting both parks.",
-        "planning_challenge": "Identify a feasible connection that improves access without assuming difficult crossings are simple to solve.",
-        "player_task": "Choose a route concept and identify the crossing or access improvements that need further study.",
+        "context": "The North Ridge district has a small Park beside a wooded hillside. A proposed green route could connect it to a larger public green space several blocks away, but the route crosses a busy street and passes behind a row of shops. Residents also say the small Park needs seating and better paths.",
+        "planning_challenge": "Choose whether to prioritize connecting the two spaces or improving the small Park first, while accounting for both access and continuity.",
+        "player_task": "Compare the likely users and functions of the connection with the local improvements. Recommend a phased or prioritized approach and identify what information would help assess the crossing and route.",
         "constraints": [
-          "The major road has few crossing points.",
-          "The rail corridor cannot be crossed informally.",
-          "The city must coordinate with transport and rail authorities."
+          "The proposed route crosses a busy street.",
+          "Land along the possible route has other uses.",
+          "The small Park already has path and seating needs, and maintenance resources are limited."
         ],
-        "reflection_question": "If a direct route cannot be built soon, what interim steps could still improve access?"
+        "reflection_question": "How could the city tell whether a green connection serves both nearby residents and the wider network?"
       },
       "questions": [
         {
-          "prompt": "Why can a direct line on a map be a poor greenway route choice?",
-          "explanation": "A direct route may cross barriers where safe, lawful, or feasible passage is not available.",
+          "prompt": "What is a sound reason to consider connecting the small Park to the larger green space?",
+          "explanation": "A connection may make it easier to travel between green spaces and can provide continuity for some wildlife and plants, though the outcome depends on the route and its surroundings.",
           "options": [
             {
-              "text": "Because distance is the only factor that matters in route planning.",
+              "text": "A connection guarantees that every species will move between the sites.",
               "is_correct": false,
-              "feedback": "Distance matters, but barriers, safety, access, and feasibility also matter."
+              "feedback": "Connectivity may support movement for some wildlife, but it cannot guarantee movement for every species."
             },
             {
-              "text": "Because a route must account for safe crossings and places where passage is allowed.",
+              "text": "A connection may improve movement between green spaces and support continuity for some wildlife.",
               "is_correct": true,
-              "feedback": "Correct. A practical connection must address barriers, not just map distance."
+              "feedback": "Correct. These are potential benefits, subject to the route's design and local conditions."
             },
             {
-              "text": "Because parks should never be connected to one another.",
+              "text": "A connection makes the small Park unnecessary for nearby residents.",
               "is_correct": false,
-              "feedback": "Connections can help people reach green spaces; their design must be feasible."
+              "feedback": "A local Park can serve nearby needs even if a larger green space is accessible."
             },
             {
-              "text": "Because greenways work only when they follow a river.",
+              "text": "A connected route requires no maintenance because it is outdoors.",
               "is_correct": false,
-              "feedback": "Greenways can follow many types of corridors, depending on local conditions."
+              "feedback": "Green routes require ongoing care, which is one of the planning trade-offs."
             }
           ]
         },
         {
-          "prompt": "The rail authority cannot approve a crossing in the near term. What is the most constructive next step?",
-          "explanation": "A route that uses existing safe crossings can improve access while coordination continues on longer-term options.",
+          "prompt": "What should the city examine before deciding that the proposed route will be accessible?",
+          "explanation": "The busy street is a potential barrier, and the route's safety and accessibility depend on its crossings and connections. A line on a map does not establish that people can use it comfortably.",
           "options": [
             {
-              "text": "Direct people over the fence to keep the route short.",
-              "is_correct": false,
-              "feedback": "Informal rail crossings are unsafe and not an acceptable solution."
-            },
-            {
-              "text": "Explore a route using existing safe crossings and continue coordination about future connections.",
+              "text": "Whether the route has a safe, accessible crossing and usable connections along its length.",
               "is_correct": true,
-              "feedback": "Correct. This offers a feasible near-term approach without abandoning longer-term planning."
+              "feedback": "Correct. The crossing and the full route determine whether people can practically use the connection."
             },
             {
-              "text": "End all greenway planning because the shortest crossing is unavailable.",
+              "text": "Only whether the two green spaces appear close on a map.",
               "is_correct": false,
-              "feedback": "A constraint on one crossing does not rule out alternative routes or future work."
+              "feedback": "Map distance does not show whether barriers make the route difficult to use."
             },
             {
-              "text": "Build the path to the fence and leave users to choose how to continue.",
+              "text": "Whether the shops can be removed without consulting anyone.",
               "is_correct": false,
-              "feedback": "A route that ends at a barrier does not provide a complete, safe connection."
+              "feedback": "The scenario does not justify removing other uses, and a connection should account for existing land uses."
+            },
+            {
+              "text": "Whether the route is long enough to replace all improvements to the small Park.",
+              "is_correct": false,
+              "feedback": "A connection and local Park improvements serve different functions; route length alone cannot answer the prioritization question."
             }
           ]
         }
@@ -502,79 +509,80 @@
     },
     {
       "scenario_number": 17,
-      "title": "A Park That Welcomes Everyone",
-      "summary": "Consider how park design and upkeep influence whether people with different needs can comfortably use public green space.",
+      "title": "How Can a Park Protect a Local Wetland?",
+      "summary": "Green space near a wetland must be planned with care because public use can affect sensitive habitats. A Park may provide recreation, but the location and intensity of paths and activities can influence disturbance, litter, and the condition of nearby vegetation. Planners should learn what the site needs and balance access with habitat protection rather than assume that every green area should be developed in the same way.",
       "learning_objectives": [
-        "Identify design features that support inclusive park access.",
-        "Explain how maintenance affects the usability of park facilities."
+        "Identify ways public use can place pressure on a sensitive habitat.",
+        "Compare recreation access with measures that protect a wetland edge.",
+        "Evaluate how site information should guide green-space planning."
       ],
       "facts": [
-        "Accessible routes can help more people reach park areas and facilities.",
-        "Entrances, paths, seating, and shade influence how people experience a park.",
-        "A design feature is less useful if it is poorly maintained or obstructed.",
-        "Users have different mobility, sensory, and activity needs."
+        "Wetlands and their edges can support habitat and water-related functions, but their sensitivity varies by site.",
+        "Paths and gathering areas placed too close to sensitive areas can increase disturbance and litter.",
+        "A green space can provide public access while directing more intensive activity away from vulnerable habitat.",
+        "Site assessment and ongoing observation can help planners adjust access when conditions change."
       ],
       "scenario": {
-        "context": "A city plans to renew a park used by children, older adults, wheelchair users, and people seeking a quiet place to rest. The budget cannot address every desired feature at once.",
-        "planning_challenge": "Prioritize improvements that broaden access while keeping maintenance needs in view.",
-        "player_task": "Choose a set of priority improvements and explain how different users would benefit.",
+        "context": "A growing neighborhood borders a small wetland used by birds and other wildlife. Residents want a Park with a clear walking route, while local observers report that informal footpaths are widening through wet vegetation. The city has a limited area of already disturbed ground where a route could potentially be placed.",
+        "planning_challenge": "Provide a useful public green space while reducing pressure on the wetland's sensitive edge.",
+        "player_task": "Recommend how to direct visitors and where to focus park activity. Identify what information should be gathered about the habitat and how the city could monitor whether the plan is working.",
         "constraints": [
-          "The park must remain partly open during work.",
-          "The available budget is limited.",
-          "The maintenance team cannot support many specialized features without a clear plan."
+          "The wetland edge is sensitive and its ecological conditions are not fully documented.",
+          "Residents want a usable route, not a complete loss of access.",
+          "The area of already disturbed ground is limited."
         ],
-        "reflection_question": "Whose needs might be missed if planners rely only on feedback from the most frequent park users?"
+        "reflection_question": "How should the city respond if monitoring shows that visitor activity is still disturbing wildlife?"
       },
       "questions": [
         {
-          "prompt": "Which proposed improvement most directly helps wheelchair users reach a park's gathering area?",
-          "explanation": "A continuous accessible route to the destination addresses the ability to reach it; decorative changes alone do not remove a route barrier.",
+          "prompt": "Why might directing a walking route onto already disturbed ground be preferable to expanding informal paths through wet vegetation?",
+          "explanation": "Concentrating access on a less sensitive area may reduce new disturbance to the wetland edge, while still offering a route for visitors. The site should be assessed to confirm that the route is suitable.",
           "options": [
             {
-              "text": "A continuous accessible path connecting the entrance to the gathering area.",
+              "text": "It can focus visitor movement away from sensitive habitat, subject to site assessment.",
               "is_correct": true,
-              "feedback": "Correct. The route provides a usable connection to the destination."
+              "feedback": "Correct. Directing use to a less sensitive area may reduce pressure on wetland vegetation."
             },
             {
-              "text": "A new sign placed where the path is blocked by steps.",
+              "text": "It guarantees that wildlife will never be disturbed again.",
               "is_correct": false,
-              "feedback": "A sign does not remove the physical barrier on the route."
+              "feedback": "A route may reduce pressure, but it cannot guarantee the absence of disturbance."
             },
             {
-              "text": "More decorative planting beside an inaccessible entrance.",
+              "text": "It means no monitoring or maintenance will be needed.",
               "is_correct": false,
-              "feedback": "Planting may improve the setting but does not provide access through the entrance."
+              "feedback": "The city should continue to monitor effects and maintain public routes."
             },
             {
-              "text": "A seating area that can be reached only by crossing uneven ground.",
+              "text": "It allows the city to remove all wetland vegetation.",
               "is_correct": false,
-              "feedback": "That approach leaves a barrier between some users and the seating area."
+              "feedback": "The purpose is to protect the habitat, not remove it."
             }
           ]
         },
         {
-          "prompt": "Why should maintenance capacity be considered when selecting park features?",
-          "explanation": "A feature that cannot be kept safe and usable may fail to serve visitors over time, so its care needs belong in the planning decision.",
+          "prompt": "If monitoring finds continued disturbance near the wetland, what is the most appropriate response?",
+          "explanation": "Adaptive planning uses observations to adjust access or management when the initial approach is not protecting the habitat adequately. Changes should be informed by the site's conditions and the needs of visitors.",
           "options": [
             {
-              "text": "Because maintenance determines whether every visitor will like the feature.",
+              "text": "Ignore the observations because a Park is already open.",
               "is_correct": false,
-              "feedback": "Maintenance does not determine personal preference."
+              "feedback": "Ignoring evidence would prevent the city from addressing the identified habitat pressure."
             },
             {
-              "text": "Because a feature must be kept usable and safe after it is installed.",
+              "text": "Assume that all visitor access must be permanently removed without further review.",
+              "is_correct": false,
+              "feedback": "That may be disproportionate; the city should assess what adjustments could reduce harm while considering access needs."
+            },
+            {
+              "text": "Review the evidence and adjust routes or management to reduce pressure.",
               "is_correct": true,
-              "feedback": "Correct. Long-term care is part of whether a park feature remains useful."
+              "feedback": "Correct. Monitoring is useful when it informs practical changes to protect the site."
             },
             {
-              "text": "Because maintained parks never need design changes.",
+              "text": "Expand paths through the wettest area to disperse visitors everywhere.",
               "is_correct": false,
-              "feedback": "Maintenance does not replace adapting a park when needs change."
-            },
-            {
-              "text": "Because maintenance is needed only for parks with playgrounds.",
-              "is_correct": false,
-              "feedback": "Paths, planting, seating, and other park elements may also require care."
+              "feedback": "Creating more routes through sensitive areas could increase disturbance rather than manage it."
             }
           ]
         }
@@ -582,79 +590,80 @@
     },
     {
       "scenario_number": 18,
-      "title": "Green Space on a Redevelopment Site",
-      "summary": "Balance the need for housing with the value of usable green space when redeveloping a limited urban site.",
+      "title": "How Much Land Should a Community Garden Use?",
+      "summary": "A Community garden can support local participation and provide a shared growing space, but it competes with other possible uses of limited land. Planners should consider who can reach it, whether the site can be maintained, and whether its scale fits local interest and capacity. A smaller, workable proposal may be more useful than a larger one without a clear plan for care.",
       "learning_objectives": [
-        "Explain the opportunity cost of reserving land for green space.",
-        "Compare different ways to provide usable green space in a dense area."
+        "Evaluate the trade-offs involved in allocating scarce land to a Community garden.",
+        "Identify how access and stewardship should inform a garden's scale and location.",
+        "Compare a phased garden proposal with other potential uses of a site."
       ],
       "facts": [
-        "Redevelopment decisions often involve competing uses for limited land.",
-        "A green-space plan should consider who can reach and use the space.",
-        "Small green areas can serve different purposes, but no single design meets every need.",
-        "Long-term stewardship should be considered alongside the initial land-use decision."
+        "Urban land often has competing needs, so a garden proposal should be compared with other community priorities.",
+        "A garden's appropriate scale depends on local demand, usable site conditions, and capacity to maintain it.",
+        "Access matters: a site that is difficult for intended users to reach may not serve the community well.",
+        "Starting with a manageable area and reviewing its use can help inform whether future expansion is appropriate."
       ],
       "scenario": {
-        "context": "A former warehouse site is being redeveloped for housing and local services. Residents request green space, while housing demand and the need for a community service are also pressing.",
-        "planning_challenge": "Reserve usable green space without treating the site as if it can accommodate every proposed use at full scale.",
-        "player_task": "Compare a ground-level park, a smaller shared courtyard, or another feasible green-space arrangement with the site's other needs.",
+        "context": "The Harbor Ward has a single vacant lot between homes and a local service center. Residents have proposed a Community garden, while nearby families have asked for a Playground and others want a small open Park. A neighborhood group is interested in gardening but has not yet estimated how many volunteers can commit regularly.",
+        "planning_challenge": "Decide whether to allocate the lot to a garden, another green-space use, or a phased approach that reflects differing needs and capacity.",
+        "player_task": "Assess who would use each option, how accessible the lot is, and what ongoing care would require. Recommend a land-use approach and describe what evidence could justify later changes.",
         "constraints": [
-          "The site has limited area.",
-          "The housing plan must retain room for safe circulation.",
-          "Any chosen green space needs a credible maintenance arrangement."
+          "The lot cannot accommodate every proposed use at full scale.",
+          "The level of sustained gardening interest is uncertain.",
+          "Residents have different priorities, and ongoing maintenance capacity is limited."
         ],
-        "reflection_question": "How would your choice change if nearby residents already had easy access to a large public park?"
+        "reflection_question": "What would count as evidence that the chosen use should be changed or expanded in the future?"
       },
       "questions": [
         {
-          "prompt": "Why should planners compare a proposed site park with access to existing parks nearby?",
-          "explanation": "Nearby provision affects how a new green space may serve local needs, helping planners assess the trade-off among uses of limited land.",
+          "prompt": "Why might a smaller, phased Community garden be worth considering for Harbor Ward?",
+          "explanation": "A manageable first phase can match the uncertain level of sustained volunteer interest and allow the city and community to learn from actual use before considering expansion.",
           "options": [
             {
-              "text": "Because nearby access can change which green-space needs are most urgent at this site.",
+              "text": "A small garden is always better than a Playground or Park.",
+              "is_correct": false,
+              "feedback": "The best use depends on community needs and site conditions; the scenario does not establish that a garden is always preferable."
+            },
+            {
+              "text": "It can test demand and stewardship capacity before more land is committed.",
               "is_correct": true,
-              "feedback": "Correct. Existing access helps planners judge local gaps and competing needs."
+              "feedback": "Correct. A phased approach can provide evidence about use and maintenance before expansion."
             },
             {
-              "text": "Because an existing park means no other green space can be useful.",
+              "text": "It guarantees that residents will agree on the site's purpose.",
               "is_correct": false,
-              "feedback": "A nearby park may not meet every need or be accessible to everyone."
+              "feedback": "A phased garden does not remove differing priorities; the city still needs inclusive decision-making."
             },
             {
-              "text": "Because housing demand is irrelevant once any park exists nearby.",
+              "text": "It avoids the need to consider access or upkeep.",
               "is_correct": false,
-              "feedback": "Housing demand remains part of the land-use decision."
-            },
-            {
-              "text": "Because parks should be placed only at the edge of redeveloped sites.",
-              "is_correct": false,
-              "feedback": "The suitable location depends on access, design, and site constraints."
+              "feedback": "Even a small garden needs an accessible location and a realistic maintenance plan."
             }
           ]
         },
         {
-          "prompt": "The site cannot fit a large park and all planned housing. What is the most defensible planning approach?",
-          "explanation": "Comparing alternatives against community needs and feasibility acknowledges land limits without assuming either housing or green space must always take precedence.",
+          "prompt": "Which information is most useful when comparing the garden, Playground, and Park proposals?",
+          "explanation": "Comparing users, access, and care needs helps determine whether a proposal fits the site and can be sustained. The level of volunteer commitment is especially relevant to the garden option but should be considered alongside other community needs.",
           "options": [
             {
-              "text": "Ignore the land limit and draw both uses at full size.",
+              "text": "Which proposal sounds most attractive to the planning team.",
               "is_correct": false,
-              "feedback": "A plan that does not fit the site is not feasible."
+              "feedback": "Personal preference is not a sufficient basis for allocating scarce public land."
             },
             {
-              "text": "Compare realistic layouts and their effects on access, housing needs, and maintenance before selecting an option.",
+              "text": "Whether one option can be promised to raise a specific citywide metric.",
+              "is_correct": false,
+              "feedback": "The scenario provides no basis for exact outcome claims; the city should compare practical needs and trade-offs."
+            },
+            {
+              "text": "Who would use each option, how they could reach it, and what care it requires.",
               "is_correct": true,
-              "feedback": "Correct. A transparent comparison supports a reasoned trade-off."
+              "feedback": "Correct. These factors help compare community benefit, access, and feasibility."
             },
             {
-              "text": "Remove all green space because housing is always the only valid use.",
+              "text": "Whether the garden group can take over the entire lot without discussion.",
               "is_correct": false,
-              "feedback": "This assumes a fixed priority and does not assess the role of green space."
-            },
-            {
-              "text": "Choose the option with the most elaborate landscaping regardless of care needs.",
-              "is_correct": false,
-              "feedback": "Design ambition should be weighed against feasibility and ongoing maintenance."
+              "feedback": "That would ignore competing needs and the need for a fair community planning process."
             }
           ]
         }
@@ -662,79 +671,80 @@
     },
     {
       "scenario_number": 19,
-      "title": "Protecting a Woodland Edge",
-      "summary": "Plan recreation near an urban woodland while responding to habitat sensitivity, visitor access, and uncertainty about future use.",
+      "title": "How Should a Park Change as the Neighborhood Ages?",
+      "summary": "Neighborhood needs change over time as residents age, move, and raise families. A Park planned for one group or moment may become less useful if paths, seating, and activities do not adapt. Planners can use ongoing feedback and observe patterns of use to make improvements while considering the space's limited area and maintenance needs.",
       "learning_objectives": [
-        "Describe how visitor management can help protect sensitive green space.",
-        "Explain why monitoring can inform changes to recreation plans."
+        "Explain why green-space planning should account for demographic change over time.",
+        "Identify ways to make a Park useful to residents with changing needs.",
+        "Evaluate how feedback and observation can guide phased park improvements."
       ],
       "facts": [
-        "Woodland areas can support habitat as well as recreation.",
-        "Paths and signs can help guide where visitors travel.",
-        "Visitor pressure may vary by place and time.",
-        "Monitoring conditions can help planners adjust management when problems emerge."
+        "Different life stages can bring different needs for play, rest, social activity, and accessible routes.",
+        "A Park's users may change over time, so planning should not assume that today's needs will remain fixed.",
+        "Observing who uses a space, when they visit, and which areas they avoid can reveal gaps that consultation alone may miss.",
+        "Flexible, well-maintained paths and shared spaces can help a Park remain useful to a wider range of residents."
       ],
       "scenario": {
-        "context": "A woodland on the edge of a growing district is popular with walkers. A proposed new entrance would make it easier to visit, but the surrounding habitat is sensitive and the current paths show signs of wear.",
-        "planning_challenge": "Improve access without increasing unmanaged pressure on vulnerable woodland areas.",
-        "player_task": "Propose an access and monitoring plan that guides visitors while protecting sensitive parts of the woodland.",
+        "context": "Maple Court's neighborhood has many young families today, and residents have requested a Playground in its small Park. Over the next several years, new apartment buildings may attract people with a wider range of ages and mobility needs. The Park also has an uneven path and very little seating.",
+        "planning_challenge": "Respond to the current demand for play while avoiding a layout that may exclude residents as neighborhood needs change.",
+        "player_task": "Recommend a set of priorities for the Park that addresses the path and seating as well as play. Explain how future user feedback and observations could guide later improvements.",
         "constraints": [
-          "Some habitat areas should have limited disturbance.",
-          "The existing paths need attention.",
-          "The city has limited staff for regular site supervision."
+          "The Park is small and cannot fit every desired feature.",
+          "Current demand for a Playground is strong, but future population needs are uncertain.",
+          "The uneven path and limited seating already restrict some visits."
         ],
-        "reflection_question": "What signs would suggest that the access plan needs to be changed?"
+        "reflection_question": "What should the city observe over time to decide whether the Park is serving a changing neighborhood?"
       },
       "questions": [
         {
-          "prompt": "How can a clearly routed path help manage recreation in a sensitive woodland?",
-          "explanation": "A well-placed route can give visitors a defined way through the area and reduce the temptation to enter more sensitive locations, though its effects still need checking.",
+          "prompt": "Why should Maple Court avoid planning only for the families who use the Park today?",
+          "explanation": "The neighborhood's population and needs may change. A plan focused entirely on current users could leave future residents without suitable access, seating, or activities.",
           "options": [
             {
-              "text": "It can guide visitors toward suitable areas and away from more sensitive locations.",
+              "text": "Because a Playground will stop being useful as soon as children grow older.",
+              "is_correct": false,
+              "feedback": "A Playground may remain useful to some families, but the issue is that it cannot represent every need in a changing neighborhood."
+            },
+            {
+              "text": "Because future residents may have different ages, abilities, and ways of using the Park.",
               "is_correct": true,
-              "feedback": "Correct. Route design can help channel activity, though it does not eliminate the need for monitoring."
+              "feedback": "Correct. Planning should account for the possibility that users and needs change over time."
             },
             {
-              "text": "It guarantees that wildlife will never be disturbed.",
+              "text": "Because planners should avoid asking current residents what they need.",
               "is_correct": false,
-              "feedback": "A path can help manage use, but it cannot guarantee zero disturbance."
+              "feedback": "Current residents' views matter, but they should be considered alongside future needs and other evidence."
             },
             {
-              "text": "It makes woodland maintenance unnecessary.",
+              "text": "Because demographic change makes paths and seating unnecessary.",
               "is_correct": false,
-              "feedback": "Paths and surrounding areas still need care."
-            },
-            {
-              "text": "It ensures that all visitors will follow every instruction.",
-              "is_correct": false,
-              "feedback": "Design can guide behavior, but it cannot ensure universal compliance."
+              "feedback": "Paths and seating may remain important; changing demographics can make accessible routes and places to rest even more relevant."
             }
           ]
         },
         {
-          "prompt": "Which is the strongest reason to monitor woodland conditions after opening a new entrance?",
-          "explanation": "Monitoring helps determine whether increased access is associated with path wear or other changes and whether management should be adjusted.",
+          "prompt": "Which approach gives the city useful evidence for future Park improvements?",
+          "explanation": "Combining feedback with observation can show who uses the Park, when they visit, and which features may be missing. This can help the city make later decisions based on how the space is actually working.",
           "options": [
             {
-              "text": "To prove that every visitor supports the entrance.",
+              "text": "Make no changes unless every resident submits a formal request.",
               "is_correct": false,
-              "feedback": "Monitoring site conditions does not establish everyone's opinion."
+              "feedback": "This could miss the needs of people who do not participate in formal requests."
             },
             {
-              "text": "To check for changes such as worsening path wear or disturbance and adapt management if needed.",
+              "text": "Choose future features based only on the most recent suggestion.",
+              "is_correct": false,
+              "feedback": "A single suggestion may not reflect the needs or use patterns of the wider community."
+            },
+            {
+              "text": "Assume the Park's current users will always represent future users.",
+              "is_correct": false,
+              "feedback": "The scenario specifically anticipates possible changes in the population and its needs."
+            },
+            {
+              "text": "Gather feedback and observe who uses the Park, when, and which areas they avoid.",
               "is_correct": true,
-              "feedback": "Correct. Observations can show whether the plan needs changes."
-            },
-            {
-              "text": "To avoid speaking with visitors about their experience.",
-              "is_correct": false,
-              "feedback": "Monitoring site conditions does not replace understanding visitor experience."
-            },
-            {
-              "text": "To ensure the entrance can never be closed or modified.",
-              "is_correct": false,
-              "feedback": "The purpose of monitoring is to inform decisions, including possible changes."
+              "feedback": "Correct. These sources of evidence can help reveal how use and needs change over time."
             }
           ]
         }
@@ -742,84 +752,84 @@
     },
     {
       "scenario_number": 20,
-      "title": "Green Space for a Growing District",
-      "summary": "Plan green-space provision as a district grows, considering changing demand, limited land, and the need to maintain spaces over time.",
+      "title": "Who Maintains the City's New Tree Grove?",
+      "summary": "A grove of trees can offer shade and habitat, but its benefits depend on trees surviving and the site receiving appropriate care. Planning should account for maintenance responsibilities, local growing conditions, and how the grove fits with nearby uses. A credible proposal treats long-term stewardship as part of the decision, not as an afterthought.",
       "learning_objectives": [
-        "Explain why green-space planning should anticipate population change.",
-        "Compare distributed neighborhood spaces with a single larger destination."
+        "Explain why ongoing care is important to the success of a tree grove.",
+        "Evaluate how local site conditions affect green-space planting plans.",
+        "Compare planting proposals based on stewardship and compatibility with surrounding uses."
       ],
       "facts": [
-        "Growth can change who uses green spaces and how often they are used.",
-        "Distributed parks and one large park can serve different access and recreation needs.",
-        "Land availability and maintenance capacity affect long-term provision.",
-        "Reviewing plans as a district changes can reveal new gaps."
+        "Trees need care during establishment and may need continuing attention, with specific needs depending on species and local conditions.",
+        "A planting plan should consider soil, water availability, exposure, and nearby activities before selecting a site and approach.",
+        "If responsibility for upkeep is unclear, a green-space proposal may be difficult to sustain.",
+        "Planting should be compatible with other uses of the land and should not be assumed to provide a guaranteed environmental outcome."
       ],
       "scenario": {
-        "context": "A district expects new housing over the coming years. It has one large park at its edge, while new homes are planned in several areas farther away.",
-        "planning_challenge": "Decide whether to rely on the existing park, add smaller local spaces, or combine approaches as growth proceeds.",
-        "player_task": "Create a phased green-space plan that considers access for existing and future residents and can be maintained.",
+        "context": "The Riverside district has an open strip along a pedestrian route that residents hope to turn into a tree grove. The strip is windy, the soil condition is unknown, and a nearby maintenance team already has a full schedule. An informal proposal suggests planting many trees quickly, but no group has agreed to care for them.",
+        "planning_challenge": "Decide how to plan a tree grove that fits the site and can receive realistic ongoing care.",
+        "player_task": "Recommend what to assess before planting and how responsibility for establishment and ongoing maintenance should be arranged. Consider whether a phased approach is preferable to planting the entire strip at once.",
         "constraints": [
-          "The edge park is not equally convenient for every neighborhood.",
-          "Open land in the growth areas is limited and also sought for other uses.",
-          "Maintenance resources may not grow at the same pace as the population."
+          "Soil and wind conditions have not been assessed.",
+          "Maintenance staff have limited capacity.",
+          "The pedestrian route must remain usable during and after planting."
         ],
-        "reflection_question": "What information should planners review as the district grows to decide whether the plan remains adequate?"
+        "reflection_question": "How could the city tell whether its stewardship plan is adequate after the trees are planted?"
       },
       "questions": [
         {
-          "prompt": "Why might a district combine a large park with smaller neighborhood green spaces?",
-          "explanation": "A large park can support broad recreation, while smaller local spaces may provide more convenient access for nearby residents; the right mix depends on local needs and constraints.",
+          "prompt": "What is the most important reason to clarify maintenance responsibility before planting the grove?",
+          "explanation": "Trees need appropriate care, especially as they become established. If no one has responsibility or capacity for that work, the proposal may not be sustainable.",
           "options": [
             {
-              "text": "Because small spaces always provide the same activities as a large park.",
+              "text": "Planting automatically removes the need for future site management.",
               "is_correct": false,
-              "feedback": "Smaller spaces may offer different experiences and may not substitute for all large-park activities."
+              "feedback": "Planting does not eliminate ongoing care; the plan needs to account for maintenance."
             },
             {
-              "text": "Because the combination can balance broader recreation with closer-to-home access.",
+              "text": "Clear responsibility helps ensure that necessary care is planned and feasible.",
               "is_correct": true,
-              "feedback": "Correct. Different scales of green space can serve complementary purposes."
+              "feedback": "Correct. Assigning realistic responsibility helps address whether the grove can be maintained over time."
             },
             {
-              "text": "Because a large park cannot serve anyone who lives nearby.",
+              "text": "Only residents should be allowed to care for public trees.",
               "is_correct": false,
-              "feedback": "A large park can serve nearby residents, though it may be inconvenient for others."
+              "feedback": "The scenario does not establish that only residents can maintain the site; responsibilities should be agreed realistically."
             },
             {
-              "text": "Because several parks need less maintenance than one park in every situation.",
+              "text": "Maintenance matters only if the grove is used for recreation.",
               "is_correct": false,
-              "feedback": "Maintenance needs depend on the sites and their features; multiple spaces do not automatically require less care."
+              "feedback": "Trees need appropriate care regardless of whether recreation is the main purpose of the site."
             }
           ]
         },
         {
-          "prompt": "Which information is most useful when reviewing green-space provision as new housing is occupied?",
-          "explanation": "Reviewing where residents live, how they can reach green space, and whether spaces are being maintained helps identify changing gaps and needs.",
+          "prompt": "What is the best response to the proposal to plant many trees quickly on the unassessed strip?",
+          "explanation": "The site conditions and maintenance capacity are uncertain. Assessing the site and considering a phased plan can reduce the risk of choosing unsuitable planting or promising care that cannot be provided.",
           "options": [
             {
-              "text": "Only the number of parks, without considering location or access.",
+              "text": "Proceed immediately because more trees always create a better grove.",
               "is_correct": false,
-              "feedback": "A count alone does not show whether residents can reach or use those parks."
+              "feedback": "The number of trees alone does not ensure a successful plan; site conditions and care matter."
             },
             {
-              "text": "Resident locations, practical routes to green spaces, patterns of use, and maintenance needs.",
+              "text": "Reject every planting proposal because the maintenance team is busy.",
+              "is_correct": false,
+              "feedback": "Limited staff capacity is a constraint to plan around, not proof that no workable approach exists."
+            },
+            {
+              "text": "Assess the site and care capacity, then consider a feasible phased plan.",
               "is_correct": true,
-              "feedback": "Correct. Together, these factors help show whether provision remains suitable as the district changes."
+              "feedback": "Correct. This addresses uncertainties and can align planting with realistic stewardship."
             },
             {
-              "text": "The age of the district's oldest building.",
+              "text": "Plant directly across the pedestrian route so the trees receive attention.",
               "is_correct": false,
-              "feedback": "Building age alone does not reveal residents' access to green space."
-            },
-            {
-              "text": "Whether the edge park looks attractive from the main road.",
-              "is_correct": false,
-              "feedback": "Appearance from one viewpoint does not establish access or adequacy for new neighborhoods."
+              "feedback": "The route must remain usable, and planting should be designed to fit around it."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "green_space"
+  ]
 }

@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "housing",
   "language_code": "en",
   "difficulty": "hard",
   "scenario_numbers": [
@@ -16,87 +17,86 @@
     30
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_08c7ae59b3ddfc6d006ae5c2a0daf487d2ba4bb371de5906f9",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_0bbf10ea54863173006ae865f5ca0087d2aa6ac3f9ec77f5ea",
   "lessons": [
     {
       "scenario_number": 21,
-      "title": "Homes Above the Flood Line",
-      "summary": "Plan housing growth in a flood-prone district by combining risk-aware siting, resilient design, and access to daily needs.",
+      "title": "Can the City Add Homes Without Spreading Out?",
+      "summary": "When housing demand rises, building outward can use less crowded land but may extend the area that infrastructure must serve. Adding homes within existing neighbourhoods can limit outward growth, yet requires attention to local capacity and resident needs. Players compare these pressures when planning new housing.",
       "learning_objectives": [
-        "Distinguish between reducing exposure to hazards and adapting buildings to hazards.",
-        "Evaluate how housing locations affect infrastructure demand.",
-        "Balance near-term housing needs with long-term flood risk."
+        "Compare housing growth within existing neighbourhoods with outward expansion.",
+        "Analyze how housing location can affect infrastructure demand and urban sprawl.",
+        "Evaluate trade-offs between accommodating growth and protecting neighbourhood conditions."
       ],
       "facts": [
-        "Flood risk can change over time as rainfall patterns, drainage conditions, and development change.",
-        "Avoiding the most exposed locations can reduce the number of homes that depend on protective measures.",
-        "Elevating or flood-adapting buildings may reduce damage but does not remove every risk.",
-        "Dispersed development can require longer roads and utility networks.",
-        "Residents need safe routes to services and evacuation destinations, not just resilient homes."
+        "Outward housing growth can increase the distance and area that roads, utilities, and public services need to cover.",
+        "Adding homes within built-up areas may make use of existing infrastructure, but available capacity and local conditions still matter.",
+        "Infill development can change neighbourhood scale and place pressure on existing streets and services if growth is not coordinated.",
+        "The suitability of either approach depends on land availability, infrastructure capacity, environmental conditions, and access to daily needs."
       ],
       "scenario": {
-        "context": "A riverside district needs additional homes. Some vacant parcels lie on higher ground near an existing transit corridor; others are low-lying and close to the river. A flood review warns that the low parcels face recurring inundation, while the higher parcels are limited and already sought by other uses.",
-        "planning_challenge": "Accommodate new residents without locking the city into extensive development in areas increasingly exposed to flooding.",
-        "player_task": "Choose where and how to guide housing growth, and identify how residents will reach services and safe areas during a flood.",
+        "context": "A growing city has two potential areas for new homes. The central district has vacant or underused parcels near existing homes, while the edge district has open land beyond the current urban area. For planning purposes, the city estimates that either area could accommodate about 1,200 homes; this is an illustrative estimate, not a real-world statistic. Some central streets and utility systems already experience peak-time pressure.",
+        "planning_challenge": "The city must accommodate housing growth without creating avoidable sprawl or placing unmanaged demands on existing neighbourhood infrastructure.",
+        "player_task": "Compare the central and edge options. Decide what information about infrastructure capacity, local impacts, and land conditions is needed, then propose a housing approach that addresses the trade-offs.",
         "constraints": [
-          "The existing riverfront neighbourhood must remain connected to the rest of the city.",
-          "Higher-ground parcels are limited, so using them for housing competes with other possible community needs.",
-          "Any development pattern must account for safe access during flood disruption."
+          "Central parcels are limited and development could add pressure to streets and services already near capacity.",
+          "The edge site would extend the developed area and require infrastructure to reach a more distant location.",
+          "Residents in both areas want new homes to fit local needs and avoid unnecessary disruption."
         ],
-        "reflection_question": "How would your plan change if flood risk increased faster than expected?"
+        "reflection_question": "How would your recommendation change if the central area's infrastructure could not be expanded for several years?"
       },
       "questions": [
         {
-          "prompt": "Which approach best reduces long-term housing exposure while still planning for access and infrastructure?",
-          "explanation": "Directing most new housing toward suitable higher ground near existing services avoids concentrating new homes in the most exposed area and can make use of existing networks. Adaptation and emergency access remain important, but they do not make a high-risk location risk-free.",
+          "prompt": "Why is building all new homes at the city edge not automatically the simplest long-term choice?",
+          "explanation": "Edge development can extend the area that infrastructure must serve. Its suitability depends on the full costs and consequences of connecting and maintaining services, as well as on land and environmental conditions.",
           "options": [
             {
-              "text": "Concentrate most new homes on the low river parcels and rely on building adaptations alone.",
+              "text": "Because edge housing always causes existing homes to lose value.",
               "is_correct": false,
-              "feedback": "Adaptations can reduce some damage, but this approach adds many homes to the area identified as most exposed."
+              "feedback": "That outcome is not inevitable. The relevant planning concern here is whether outward growth extends infrastructure demands and creates other local impacts."
             },
             {
-              "text": "Direct most new housing to suitable higher parcels near existing services, while planning safe routes and limited, risk-aware use of the riverfront.",
+              "text": "Because it can extend the area that infrastructure and services must cover.",
               "is_correct": true,
-              "feedback": "This limits added exposure, uses existing access where possible, and still considers the needs of the established riverfront."
+              "feedback": "Correct. A distant housing area may require infrastructure and services to reach a larger urban footprint, so the city should consider long-term implications rather than land availability alone."
             },
             {
-              "text": "Spread homes evenly across every available parcel, regardless of flood exposure or service access.",
+              "text": "Because homes at the edge cannot be served by public infrastructure.",
               "is_correct": false,
-              "feedback": "An even distribution ignores differences in hazard and may extend infrastructure to poorly served locations."
+              "feedback": "Edge locations can be served. The issue is whether extending or maintaining infrastructure there is suitable and sustainable in the city's circumstances."
             },
             {
-              "text": "Stop all housing in the district and leave existing residents without a flood-access plan.",
+              "text": "Because adding homes within existing neighbourhoods never affects infrastructure.",
               "is_correct": false,
-              "feedback": "Avoiding new exposure alone does not address the safety and access needs of people already living there."
+              "feedback": "Infill can also strain streets, utilities, and services if existing capacity is limited. Both locations require capacity assessment."
             }
           ]
         },
         {
-          "prompt": "A proposed access road to the higher-ground housing crosses a low area that floods. What is the strongest planning response?",
-          "explanation": "Housing resilience depends partly on whether residents can reach services and safe destinations. The route should be assessed for hazard exposure, and alternatives or appropriate protection should be considered rather than assuming resilient homes are sufficient.",
+          "prompt": "What is the most useful first comparison when deciding between the central parcels and the edge site?",
+          "explanation": "Comparing infrastructure capacity and extension needs alongside land and neighbourhood conditions helps reveal trade-offs instead of assuming that either infill or edge development is always preferable.",
           "options": [
             {
-              "text": "Approve the route without review because the homes themselves are on higher ground.",
+              "text": "Which site has the fewest current residents.",
               "is_correct": false,
-              "feedback": "Residents may still be isolated if the only access route floods."
+              "feedback": "Current population alone does not show whether the site can accommodate homes or what infrastructure and neighbourhood impacts may follow."
             },
             {
-              "text": "Assume residents can always evacuate by private vehicle, so no route assessment is needed.",
+              "text": "Which site will make every nearby resident support the plan.",
               "is_correct": false,
-              "feedback": "This overlooks households without vehicles and the possibility that roads become impassable."
+              "feedback": "Planning cannot assume unanimous support. It should assess impacts, capacity, and ways to address concerns."
             },
             {
-              "text": "Assess flood exposure along the route and compare safer alternatives or suitable measures that preserve access.",
+              "text": "Which site can be developed without considering future services.",
+              "is_correct": false,
+              "feedback": "Housing planning should account for services and infrastructure over time, not treat them as separate or unnecessary."
+            },
+            {
+              "text": "How each site's infrastructure needs, land conditions, and neighbourhood impacts compare.",
               "is_correct": true,
-              "feedback": "This treats access as part of resilience and enables the city to address the hazard before relying on the route."
-            },
-            {
-              "text": "Move the homes to the low river parcels so residents are closer to the existing road.",
-              "is_correct": false,
-              "feedback": "This trades an access concern for greater direct housing exposure rather than evaluating safer access options."
+              "feedback": "Correct. This comparison brings together the central trade-offs: using existing urban areas, extending infrastructure, and responding to local conditions."
             }
           ]
         }
@@ -104,81 +104,80 @@
     },
     {
       "scenario_number": 22,
-      "title": "The Infill That Must Stay Livable",
-      "summary": "Explore how adding homes within an established neighbourhood can limit outward expansion while protecting light, open space, and local services.",
+      "title": "How Can Affordable Homes Stay Affordable?",
+      "summary": "Housing affordability depends not only on adding homes but also on whether households with different incomes can access and remain in suitable housing. Neighbourhood change can create new opportunities while also putting pressure on existing residents. Players assess how affordable housing can be planned with protections against displacement and with attention to long-term access.",
       "learning_objectives": [
-        "Explain how infill can use existing urban land and networks.",
-        "Identify neighbourhood qualities that may be strained by poorly designed infill.",
-        "Compare housing capacity with access to shared amenities."
+        "Analyze how neighbourhood change can affect housing affordability and displacement risk.",
+        "Evaluate ways to include affordable housing in areas experiencing investment or change.",
+        "Compare immediate housing access with longer-term housing stability."
       ],
       "facts": [
-        "Infill adds development within already urbanized areas rather than extending the city outward.",
-        "Existing infrastructure may make infill more efficient to serve, but capacity still needs assessment.",
-        "Building height, spacing, and orientation affect daylight and privacy.",
-        "Shared open spaces can serve residents, but their usefulness depends on access and design.",
-        "Incremental development can still create cumulative pressure on schools, parks, and streets."
+        "When demand rises faster than the supply of homes that households can afford, lower-income residents may face increased difficulty finding or keeping housing.",
+        "New investment can improve a neighbourhood while also contributing to pressure on rents or property costs; effects depend on local conditions and policy choices.",
+        "Affordable housing can support access to opportunity when it is included in a range of neighbourhoods rather than isolated from daily needs.",
+        "Planning for affordability should consider both new homes and the stability of residents already living in the area."
       ],
       "scenario": {
-        "context": "A walkable neighbourhood has several underused parcels and small parking lots near shops and a bus route. The city needs more homes, but residents are concerned about loss of sunlight, crowding at a nearby school, and the disappearance of informal gathering spaces.",
-        "planning_challenge": "Add meaningful housing capacity through infill without treating existing neighbourhood functions as expendable.",
-        "player_task": "Plan a pattern of infill and identify which shared spaces and service capacities should be protected or improved as the neighbourhood grows.",
+        "context": "A district near a planned public square is attracting interest from developers and new residents. The city expects housing demand to grow, but existing residents report that rents are already difficult to manage. An illustrative planning proposal includes 600 new homes, with some intended to be affordable housing; the figure is hypothetical and does not establish how many homes the district needs.",
+        "planning_challenge": "The city wants to add housing while reducing the risk that current lower-income residents are pushed out as the district changes.",
+        "player_task": "Assess how the housing proposal could address affordability and resident stability. Recommend what information and safeguards the city should consider before deciding how and where to add homes.",
         "constraints": [
-          "The neighbourhood's existing bus service and shops should remain accessible.",
-          "Some parcels currently provide informal recreation or community gathering space.",
-          "School and public-space capacity must be considered alongside the number of homes."
+          "Land in the district is limited, and different groups seek access to the same locations.",
+          "The current housing supply includes few options residents describe as affordable.",
+          "Residents need access to housing during any construction or neighbourhood transition."
         ],
-        "reflection_question": "Which neighbourhood qualities would you monitor after infill begins, and why?"
+        "reflection_question": "How could the city tell whether its affordability approach is helping existing residents as well as future residents?"
       },
       "questions": [
         {
-          "prompt": "Which proposal best uses infill while addressing the neighbourhood's competing needs?",
-          "explanation": "A coordinated infill plan can add homes near existing services while retaining usable shared space and checking whether local facilities can serve more residents. Maximizing unit count on every parcel disregards the effects of design and cumulative demand.",
+          "prompt": "Which planning approach most directly addresses both access to affordable homes and the risk of existing residents being displaced?",
+          "explanation": "Affordable housing can expand access, while monitoring resident stability and considering protections helps address the separate risk that neighbourhood change may push current residents out.",
           "options": [
             {
-              "text": "Build to the maximum possible scale on every parcel and address school and open-space needs only after complaints arise.",
-              "is_correct": false,
-              "feedback": "This postpones predictable service and public-space concerns until after development decisions are difficult to change."
-            },
-            {
-              "text": "Prevent all new homes, including on underused sites, to preserve the neighbourhood exactly as it is.",
-              "is_correct": false,
-              "feedback": "This avoids the challenge rather than considering how the neighbourhood can accommodate housing responsibly."
-            },
-            {
-              "text": "Place infill near existing shops and transit, shape buildings to respect light and privacy, and retain or improve useful shared space while assessing service capacity.",
+              "text": "Add homes at a range of affordability levels and assess how current residents can remain in the neighbourhood.",
               "is_correct": true,
-              "feedback": "This combines housing growth with design, public-space, and service considerations."
+              "feedback": "Correct. This addresses both the availability of affordable options and the stability of people already living in the area."
             },
             {
-              "text": "Move all new housing to the city edge so that the existing neighbourhood experiences no change.",
+              "text": "Rely on new investment to make housing affordable for every household.",
               "is_correct": false,
-              "feedback": "This can increase outward expansion and infrastructure demand instead of making use of suitable urban sites."
+              "feedback": "Investment may bring benefits, but it does not guarantee that housing will be affordable to all income groups or prevent displacement."
+            },
+            {
+              "text": "Delay all new housing until demand in the district disappears.",
+              "is_correct": false,
+              "feedback": "Delaying housing does not address current affordability pressures and may leave demand unmet. The city still needs to assess suitable ways to add homes."
+            },
+            {
+              "text": "Place all affordable homes far from the changing district.",
+              "is_correct": false,
+              "feedback": "Locating affordable housing only elsewhere can limit access to neighbourhood opportunities and does not help current residents remain in this district."
             }
           ]
         },
         {
-          "prompt": "Why is it insufficient to judge an infill plan only by the number of homes it creates?",
-          "explanation": "Housing capacity matters, but residents also need usable outdoor space, access to services, and acceptable building conditions. A plan that adds homes while making the neighbourhood's shared environment or essential facilities inadequate may not be sustainable.",
+          "prompt": "Why should a city track what happens to current residents after introducing an affordability plan?",
+          "explanation": "A plan's success cannot be assessed only by counting proposed homes. Tracking whether current residents can remain helps reveal whether the approach is responding to displacement pressure as well as future housing need.",
           "options": [
             {
-              "text": "Because adding homes in an established area can never use existing infrastructure.",
+              "text": "Because housing affordability is determined only by residents' opinions.",
               "is_correct": false,
-              "feedback": "Infill can use existing networks, although their capacity should be checked."
+              "feedback": "Resident experience is important, but planning should also examine housing availability, costs, and other relevant local conditions."
             },
             {
-              "text": "Because unit count says little about whether design, services, and shared spaces can support the added residents.",
+              "text": "Because tracking residents can replace the need to plan new housing.",
+              "is_correct": false,
+              "feedback": "Monitoring does not substitute for meeting housing needs. It helps assess how housing decisions affect people over time."
+            },
+            {
+              "text": "Because new housing always displaces every current resident.",
+              "is_correct": false,
+              "feedback": "Displacement is a risk that depends on circumstances, not an inevitable result of new housing."
+            },
+            {
+              "text": "Because a plan should be judged by whether it supports existing residents as well as future access.",
               "is_correct": true,
-              "feedback": "A complete assessment considers how people will live in the neighbourhood, not just how many homes are built."
-            },
-            {
-              "text": "Because public spaces matter only in neighbourhoods without shops or transit.",
-              "is_correct": false,
-              "feedback": "Access to shops and transit does not remove the value of usable shared space."
-            },
-            {
-              "text": "Because infill always causes more infrastructure demand than development at the edge.",
-              "is_correct": false,
-              "feedback": "Infrastructure effects depend on the location and capacity of networks; infill may use existing systems but can still add demand."
+              "feedback": "Correct. Assessing outcomes for current residents helps the city see whether its approach is supporting housing stability alongside new supply."
             }
           ]
         }
@@ -186,81 +185,80 @@
     },
     {
       "scenario_number": 23,
-      "title": "Keeping Residents Through Renewal",
-      "summary": "Plan neighbourhood renewal so that physical improvements do not displace the people they are intended to benefit.",
+      "title": "How Much Density Can a Neighbourhood Support?",
+      "summary": "Adding apartments can accommodate more households on limited land, but density needs to be considered alongside the capacity and character of the surrounding neighbourhood. The question is not simply how many homes fit, but whether housing growth can be coordinated with services and local conditions. Players evaluate how to plan for more residents without overlooking neighbourhood pressures.",
       "learning_objectives": [
-        "Distinguish neighbourhood improvement from resident displacement.",
-        "Identify how housing affordability and tenure affect who benefits from renewal.",
-        "Develop planning safeguards for residents during redevelopment."
+        "Explain how apartment buildings can accommodate more homes on limited land.",
+        "Analyze the relationship between housing density and neighbourhood infrastructure capacity.",
+        "Evaluate information needed before concentrating additional homes in one area."
       ],
       "facts": [
-        "Investment and new amenities can change housing costs and put pressure on existing residents.",
-        "Displacement can break social networks and make it harder for residents to reach familiar services.",
-        "Affordable housing preservation and replacement can be part of a renewal strategy.",
-        "Meaningful engagement helps planners understand how residents use a neighbourhood.",
-        "A successful physical upgrade does not guarantee that current residents can remain."
+        "Higher housing density can accommodate more households on a given area of land than low-density development, although exact outcomes depend on design and context.",
+        "More residents may increase demand for local services, streets, utilities, and shared spaces.",
+        "Existing infrastructure capacity varies by place; nearby services or available land do not by themselves prove that an area can support growth.",
+        "The form and location of housing can influence how residents experience a neighbourhood, so density decisions benefit from considering local conditions and community needs."
       ],
       "scenario": {
-        "context": "A district with aging apartment buildings is scheduled for major repairs and street improvements. Many long-term tenants have limited incomes, and some buildings may be redeveloped. Nearby businesses and residents welcome safer streets but fear that rising costs could push current households out.",
-        "planning_challenge": "Improve housing conditions and public space while reducing the risk that benefits accrue mainly to newcomers.",
-        "player_task": "Prepare a renewal approach that addresses building condition, affordability, resident participation, and continuity of community life.",
+        "context": "A transit-adjacent neighbourhood has several underused parcels and a mix of homes, including detached homes and a small number of apartment buildings. The city is considering an illustrative plan for 900 additional homes, mainly in apartment buildings. Nearby residents welcome new housing but worry that local streets and shared spaces are already busy at certain times.",
+        "planning_challenge": "The city must decide how to accommodate substantial housing growth while taking the neighbourhood's existing capacity and residents' concerns seriously.",
+        "player_task": "Evaluate whether and how to concentrate new apartments in the neighbourhood. Identify the capacity, design, and local-impact questions that should guide the decision.",
         "constraints": [
-          "Some existing homes have serious repair needs and cannot simply be left unchanged.",
-          "Current residents must have a meaningful opportunity to shape decisions affecting their homes.",
-          "The plan must consider how households can remain in or return to the neighbourhood."
+          "Available land near the transit stop is limited.",
+          "The neighbourhood already experiences busy periods on some streets and in shared spaces.",
+          "Residents have differing views about the scale and form of change."
         ],
-        "reflection_question": "How would you tell whether renewal has improved conditions for existing residents rather than merely changed who lives there?"
+        "reflection_question": "Which local conditions would make you favour distributing new homes across more than one neighbourhood?"
       },
       "questions": [
         {
-          "prompt": "Which renewal strategy most directly addresses both housing quality and displacement risk?",
-          "explanation": "A strategy that pairs needed repairs with resident participation and credible affordability or return protections addresses both the condition of homes and whether current households can benefit from the changes.",
+          "prompt": "What is the strongest reason to assess local infrastructure before concentrating many apartments in one neighbourhood?",
+          "explanation": "Apartments can accommodate more households on limited land, but additional residents may also raise demand for services and infrastructure. Assessing capacity helps the city avoid treating density as automatically supported by existing systems.",
           "options": [
             {
-              "text": "Replace every older building with higher-cost housing and assume new amenities will compensate displaced tenants.",
+              "text": "Apartments cannot be placed in neighbourhoods with detached homes.",
               "is_correct": false,
-              "feedback": "This may improve the physical environment while directly excluding some current residents."
+              "feedback": "Different housing types can coexist. Their compatibility and local effects should be assessed rather than assumed to be impossible."
             },
             {
-              "text": "Delay all repairs indefinitely to prevent any change in housing costs.",
+              "text": "Higher density guarantees that local infrastructure will become less crowded.",
               "is_correct": false,
-              "feedback": "Leaving unsafe or deteriorating homes unaddressed does not protect residents' well-being."
+              "feedback": "More households can increase demand on local systems. Density does not automatically relieve existing pressure."
             },
             {
-              "text": "Repair or replace homes as needed while engaging residents and planning affordability and return measures for affected households.",
+              "text": "More residents may increase demand on services and infrastructure that already have limited capacity.",
               "is_correct": true,
-              "feedback": "This recognizes both the need for better housing and the importance of enabling current residents to benefit."
+              "feedback": "Correct. The city should examine whether local systems can serve additional residents and what changes may be needed."
             },
             {
-              "text": "Focus only on streetscape improvements because housing decisions are unrelated to displacement.",
+              "text": "Infrastructure capacity matters only when homes are built far from the city centre.",
               "is_correct": false,
-              "feedback": "Redevelopment, repair, and housing costs are directly relevant to whether residents can remain."
+              "feedback": "Capacity matters in central and outer neighbourhoods alike. Existing systems can face pressure wherever housing growth occurs."
             }
           ]
         },
         {
-          "prompt": "A redevelopment plan offers current tenants temporary relocation but gives no clear path to return. What is the central planning gap?",
-          "explanation": "Temporary relocation is not equivalent to preventing displacement. Without a clear, feasible return pathway and attention to affordability, residents may not be able to live in the renewed neighbourhood.",
+          "prompt": "Which information would best help the city decide how to distribute the proposed apartments?",
+          "explanation": "A sound decision uses evidence about current and future service capacity, local conditions, and how the housing could fit within the neighbourhood, rather than relying on a single indicator such as proximity to transit.",
           "options": [
             {
-              "text": "The plan does not guarantee that residents can return to the neighbourhood under terms they can manage.",
+              "text": "The colour residents prefer for apartment exteriors.",
+              "is_correct": false,
+              "feedback": "Appearance may matter to residents, but it does not answer whether the neighbourhood can support the proposed growth."
+            },
+            {
+              "text": "Whether the area's local services and infrastructure can accommodate additional households, alongside site and neighbourhood conditions.",
               "is_correct": true,
-              "feedback": "A return pathway and affordability considerations are essential to judging whether relocation is temporary in practice."
+              "feedback": "Correct. This information addresses capacity and context, which are central to deciding where and how to add homes."
             },
             {
-              "text": "The plan should prohibit all repairs so residents never have to move temporarily.",
+              "text": "Whether the city can avoid discussing the proposal with residents.",
               "is_correct": false,
-              "feedback": "Some repairs may be necessary; the issue is how residents are protected through the process."
+              "feedback": "Avoiding discussion does not resolve local concerns or reveal important neighbourhood conditions."
             },
             {
-              "text": "The only gap is that the plan includes too much resident participation.",
+              "text": "Whether apartments are always more suitable than other housing forms.",
               "is_correct": false,
-              "feedback": "Resident participation helps planners understand impacts and is not the underlying problem."
-            },
-            {
-              "text": "The plan should prioritize newcomers because they are not affected by temporary relocation.",
-              "is_correct": false,
-              "feedback": "This does not address the rights or needs of the current tenants affected by redevelopment."
+              "feedback": "No single housing form is always best. Suitability depends on local needs, land, infrastructure, and design."
             }
           ]
         }
@@ -268,81 +266,80 @@
     },
     {
       "scenario_number": 24,
-      "title": "Homes for More Than One Household Type",
-      "summary": "Plan a housing mix that responds to changing household sizes, incomes, and accessibility needs over time.",
+      "title": "Where Should Emergency Shelter Be Located?",
+      "summary": "Emergency shelters provide short-term refuge, but their location can affect whether people can reach them and access support. A single central site may simplify coordination, while a distributed approach may be more accessible to people in different parts of a city. Players weigh reach, safety, and connections to longer-term housing support.",
       "learning_objectives": [
-        "Explain why varied housing types support a wider range of households.",
-        "Connect accessibility and adaptable design to long-term housing needs.",
-        "Assess housing proposals across different life stages and incomes."
+        "Compare centralized and distributed approaches to emergency shelter access.",
+        "Analyze how shelter location can affect access to services and safety.",
+        "Evaluate the role of emergency shelter within a broader housing response."
       ],
       "facts": [
-        "Households differ in size, income, mobility, and support needs.",
-        "A neighbourhood dominated by one home type may not serve residents as their circumstances change.",
-        "Accessible design can support people with disabilities and residents whose mobility changes with age.",
-        "Smaller homes can suit some households, while larger homes remain important for others.",
-        "A housing mix must consider affordability as well as physical form."
+        "An emergency shelter addresses an immediate need for safe accommodation, but it is not a substitute for stable, longer-term housing.",
+        "A shelter's usefulness depends partly on whether people who need it can reach it and access relevant support.",
+        "A single site may allow services to be coordinated in one place, while multiple sites may bring shelter closer to different communities.",
+        "Location decisions should consider safety, accessibility, community needs, and how residents can connect with longer-term housing options."
       ],
       "scenario": {
-        "context": "A growing district is planned near a hospital, a college, and a frequent bus route. Current proposals focus on large detached homes, while local assessments identify demand from students, older adults, families, and people seeking lower-cost options.",
-        "planning_challenge": "Shape a housing portfolio that can serve different households without assuming one building type or household profile will remain dominant for decades.",
-        "player_task": "Revise the proposal to include a considered range of home sizes, forms, affordability approaches, and accessibility features.",
+        "context": "After several days of severe winter weather, people without safe housing are seeking refuge across a city. The city has one emergency shelter in the central district. An illustrative review finds that some residents from the outer districts face long journeys to reach it; this describes the hypothetical scenario, not a general statistic. Community groups have proposed either expanding the central site or arranging smaller shelter locations in more than one district.",
+        "planning_challenge": "The city needs to improve access to emergency shelter without losing the benefits of coordinated support or treating short-term refuge as a permanent housing solution.",
+        "player_task": "Compare the central-site and distributed-site approaches. Recommend what the city should assess to balance accessibility, safety, service coordination, and links to longer-term housing.",
         "constraints": [
-          "The district must include homes suited to varied household sizes and incomes.",
-          "Some residents need step-free access or layouts that can adapt to changing mobility.",
-          "The proposal must still fit the district's transit access and neighbourhood context."
+          "The city has limited suitable indoor space during the cold-weather response.",
+          "Some people seeking refuge live far from the current central shelter.",
+          "Support services need to coordinate with shelter operations and longer-term housing pathways."
         ],
-        "reflection_question": "How might the housing mix need to change if the district's age profile and household sizes shift?"
+        "reflection_question": "How might the city make sure an emergency shelter plan supports people after the immediate weather emergency ends?"
       },
       "questions": [
         {
-          "prompt": "Which housing plan is most responsive to the district's varied and changing population?",
-          "explanation": "A mix of sizes and forms, with accessible options and attention to affordability, can serve more household types and remain useful as needs change. A single home type is unlikely to meet the needs described.",
+          "prompt": "What is an important trade-off between one central emergency shelter and several smaller locations?",
+          "explanation": "A central site can make service coordination more concentrated, while multiple locations may improve access for people spread across the city. The best approach depends on local accessibility and service conditions.",
           "options": [
             {
-              "text": "Build only large detached homes because families are the district's most visible current group.",
+              "text": "A central site guarantees that every resident can reach shelter quickly.",
               "is_correct": false,
-              "feedback": "This overlooks students, older adults, lower-income households, and future changes in household size."
+              "feedback": "A central location can still be difficult to reach for residents who live far away or face other access barriers."
             },
             {
-              "text": "Provide a range of home sizes and forms, include accessible and adaptable options, and consider affordability for different households.",
+              "text": "Several sites always provide better coordinated support than one site.",
+              "is_correct": false,
+              "feedback": "Multiple sites may improve geographic access, but coordination can require careful planning; it is not automatic."
+            },
+            {
+              "text": "Shelter location has no bearing on whether people can use it.",
+              "is_correct": false,
+              "feedback": "Distance and accessibility can affect whether people are able to reach and use shelter."
+            },
+            {
+              "text": "One site may concentrate services, while several sites may bring shelter closer to more communities.",
               "is_correct": true,
-              "feedback": "This responds to multiple needs and recognizes that residents' circumstances can change over time."
-            },
-            {
-              "text": "Build only small apartments and assume no household will need more space.",
-              "is_correct": false,
-              "feedback": "Small apartments may serve some residents but do not meet every household's space needs."
-            },
-            {
-              "text": "Set the housing mix solely by current demand and exclude accessibility from the plan.",
-              "is_correct": false,
-              "feedback": "Current demand can change, and accessibility is relevant to residents throughout life."
+              "feedback": "Correct. This captures the key trade-off between concentrated service coordination and broader geographic access."
             }
           ]
         },
         {
-          "prompt": "Why should accessibility be considered before residents move into the new district?",
-          "explanation": "Incorporating accessible and adaptable features during planning helps avoid creating barriers that are difficult to correct later. It also broadens the range of people who can live independently in the district.",
+          "prompt": "Why should the city connect emergency shelter planning to longer-term housing options?",
+          "explanation": "Emergency shelter meets an immediate need for safe refuge. Connecting shelter residents with longer-term options recognizes that short-term accommodation alone does not resolve the need for stable housing.",
           "options": [
             {
-              "text": "Because accessibility is useful only for visitors, not for residents.",
+              "text": "Because emergency shelter should replace all other forms of housing.",
               "is_correct": false,
-              "feedback": "Residents themselves may have disabilities, changing mobility, or temporary access needs."
+              "feedback": "Shelter is intended to meet an immediate need and is not a substitute for stable, longer-term housing."
             },
             {
-              "text": "Because accessible design can support independence for a wider range of residents and can be harder to retrofit later.",
+              "text": "Because temporary refuge alone does not provide stable, long-term housing.",
               "is_correct": true,
-              "feedback": "Planning for access early supports inclusion and avoids treating accessibility as an afterthought."
+              "feedback": "Correct. Planning links to longer-term options because emergency shelter addresses an urgent but limited-duration need."
             },
             {
-              "text": "Because accessibility guarantees that every household will choose the same home type.",
+              "text": "Because longer-term housing is relevant only after the shelter closes.",
               "is_correct": false,
-              "feedback": "Accessibility expands usability; it does not make household needs identical."
+              "feedback": "Considering pathways early can help ensure the response supports people beyond immediate refuge."
             },
             {
-              "text": "Because accessible housing removes the need to consider affordability.",
+              "text": "Because every person using shelter has identical long-term housing needs.",
               "is_correct": false,
-              "feedback": "Physical access and affordability are separate needs, and both require attention."
+              "feedback": "People's circumstances and needs differ, so longer-term options should be considered in context."
             }
           ]
         }
@@ -350,81 +347,80 @@
     },
     {
       "scenario_number": 25,
-      "title": "Rebuilding Without Repeating the Sprawl",
-      "summary": "Consider how post-disaster housing decisions can meet urgent needs without creating long-term dependence on distant infrastructure.",
+      "title": "Should New Homes Be Built in the Floodplain?",
+      "summary": "Housing decisions in areas exposed to flooding can put residents and property at risk, especially as future conditions change. Avoiding the most exposed land may reduce risk but can intensify pressure on scarce housing sites elsewhere. Players consider how safety, housing needs, and uncertainty should shape location decisions.",
       "learning_objectives": [
-        "Compare short-term shelter decisions with long-term housing patterns.",
-        "Explain how dispersed rebuilding can increase infrastructure demands.",
-        "Integrate hazard assessment, services, and resident choice into recovery planning."
+        "Analyze how flood exposure should influence housing location decisions.",
+        "Compare avoiding hazard-prone land with measures that may reduce, but not remove, risk.",
+        "Evaluate how uncertainty and housing demand affect long-term development choices."
       ],
       "facts": [
-        "Disaster recovery decisions can shape settlement patterns for many years.",
-        "Rebuilding far from existing services can require extended roads, utilities, and travel.",
-        "Returning to a hazardous location without risk assessment can recreate exposure.",
-        "Temporary accommodation and permanent housing serve different recovery needs.",
-        "Residents' livelihoods, community ties, and preferences are important in relocation decisions."
+        "Flood exposure can vary across a neighbourhood, so site-specific information is important when assessing housing proposals.",
+        "Measures intended to reduce flood impacts do not necessarily remove risk, particularly when conditions change over time.",
+        "Building homes in exposed locations can create long-term safety and recovery challenges for residents and communities.",
+        "Housing needs and hazard concerns should be considered together, including whether safer sites or other housing approaches are available."
       ],
       "scenario": {
-        "context": "A severe storm has damaged homes in a coastal town. Some households need temporary accommodation, while a low-lying residential area may face greater future risk. A developer proposes a large new housing area beyond the town, away from existing shops, schools, and utilities.",
-        "planning_challenge": "Provide a fair recovery pathway while avoiding both unsafe reconstruction and an infrastructure-intensive leap outward.",
-        "player_task": "Plan immediate housing support and evaluate longer-term locations for rebuilding, repair, or voluntary relocation.",
+        "context": "A riverside district has limited vacant land, and demand for homes is rising. One proposed site lies in an area that has experienced flooding; another site is safer from river flooding but is smaller and already surrounded by homes. The city's illustrative planning maps indicate that flood exposure may change over the coming decades, but do not provide a precise prediction for individual properties.",
+        "planning_challenge": "The city must respond to housing demand without locking future residents into a location where flood risk could create serious safety and recovery concerns.",
+        "player_task": "Assess whether either site should be used for housing and what additional information or alternatives should shape the decision. Explain how uncertainty should affect the city's long-term approach.",
         "constraints": [
-          "Displaced households need safe accommodation before permanent redevelopment decisions are complete.",
-          "Some residents rely on nearby employment and community networks.",
-          "The proposed edge site is not currently served by the town's full range of infrastructure."
+          "The safer site has limited space and may not accommodate all of the proposed homes.",
+          "The riverside site has a documented history of flooding and uncertain future exposure.",
+          "The city must respond to housing demand while considering residents' long-term safety."
         ],
-        "reflection_question": "How can the town protect residents from future hazards without treating relocation as a decision made for them?"
+        "reflection_question": "How should uncertainty about future flood exposure influence the city's willingness to build homes in the riverside district?"
       },
       "questions": [
         {
-          "prompt": "Which recovery sequence best balances urgent shelter, future risk, and infrastructure demand?",
-          "explanation": "Temporary accommodation can address immediate needs while the town assesses risk and compares repair, rebuilding, and relocation options. This avoids rushed permanent construction in hazardous areas or an unexamined expansion that requires extensive new networks.",
+          "prompt": "Why should the city avoid treating a flood-risk measure as proof that a housing site is safe for the long term?",
+          "explanation": "Measures may reduce some impacts, but they do not necessarily eliminate flood risk. Conditions can change, so location decisions should account for uncertainty and potential long-term consequences.",
           "options": [
             {
-              "text": "Immediately build the entire permanent housing program at the edge site without checking infrastructure or household needs.",
-              "is_correct": false,
-              "feedback": "This may create long-term service and travel burdens and bypasses assessment of where households can live well."
-            },
-            {
-              "text": "Provide suitable temporary accommodation, assess hazards and infrastructure, and develop permanent options with affected residents.",
+              "text": "Because flood-risk measures can reduce some impacts without removing risk or uncertainty.",
               "is_correct": true,
-              "feedback": "This responds to immediate displacement while allowing informed, inclusive long-term choices."
+              "feedback": "Correct. Risk reduction is not the same as guaranteed safety, especially when future exposure may change."
             },
             {
-              "text": "Require every household to rebuild on its original parcel, regardless of future risk.",
+              "text": "Because any site that has flooded once can never be used for any purpose.",
               "is_correct": false,
-              "feedback": "This can recreate exposure to the hazard that damaged homes in the first place."
+              "feedback": "Past flooding is important evidence, but decisions should assess specific risks and suitable uses rather than apply an unsupported absolute rule."
             },
             {
-              "text": "Provide no temporary accommodation until a final citywide housing plan is complete.",
+              "text": "Because housing demand always makes flood exposure irrelevant.",
               "is_correct": false,
-              "feedback": "People displaced by the storm need safe housing during the planning process."
+              "feedback": "Demand does not remove safety concerns. Housing needs and exposure must be considered together."
+            },
+            {
+              "text": "Because safer sites are always large enough to replace every exposed site.",
+              "is_correct": false,
+              "feedback": "The scenario specifically notes that safer land may be limited. The city must evaluate alternatives without assuming unlimited capacity."
             }
           ]
         },
         {
-          "prompt": "What is the key concern with the proposed edge-site housing if it is built before services are planned?",
-          "explanation": "Housing far from established services may require new roads and utility extensions and can make daily access more difficult. A location should be assessed as part of a complete settlement and infrastructure plan, not only as available land.",
+          "prompt": "Which is the most prudent next step before approving homes on the riverside site?",
+          "explanation": "Site-specific exposure information and an assessment of safer alternatives help the city make an informed decision while accounting for uncertainty and long-term resident safety.",
           "options": [
             {
-              "text": "The site is automatically unsuitable because all housing must be built in the town centre.",
+              "text": "Approve the site immediately because housing demand is rising.",
               "is_correct": false,
-              "feedback": "The concern is not a blanket prohibition; the location needs assessment of risk, services, and access."
+              "feedback": "Demand is important, but it does not justify skipping an assessment of documented flood exposure and long-term safety."
             },
             {
-              "text": "The homes may be isolated from services and require substantial new infrastructure and travel.",
+              "text": "Assume the flood maps are exact predictions for every future year.",
+              "is_correct": false,
+              "feedback": "The scenario says the maps do not provide precise property-level predictions. The city should respect uncertainty rather than overstate certainty."
+            },
+            {
+              "text": "Examine site-specific flood information and compare the risks with safer housing alternatives.",
               "is_correct": true,
-              "feedback": "This identifies the potential costs and access challenges of dispersed growth."
+              "feedback": "Correct. This approach recognizes both housing needs and the need to make decisions informed by local hazard evidence and alternatives."
             },
             {
-              "text": "New homes never require water, transport, or other infrastructure if they are built after a disaster.",
+              "text": "Move all housing demand to the smaller site without checking its suitability.",
               "is_correct": false,
-              "feedback": "Recovery housing still needs the services and connections that make it functional."
-            },
-            {
-              "text": "The only concern is that edge housing cannot provide community ties.",
-              "is_correct": false,
-              "feedback": "Community ties matter, but infrastructure and service access are also central concerns."
+              "feedback": "The safer site is limited and still needs assessment. A careful decision considers its capacity and conditions too."
             }
           ]
         }
@@ -432,81 +428,80 @@
     },
     {
       "scenario_number": 26,
-      "title": "A Station District for Residents, Not Just Commuters",
-      "summary": "Plan housing near a new rail station while managing displacement pressure, service demand, and equitable access to the benefits of transit.",
+      "title": "How Can Renovation Avoid Displacing Residents?",
+      "summary": "Improving older homes can support housing quality, but renovation may disrupt residents or make homes unaffordable if their needs are overlooked. Replacing homes may address some problems while creating a different risk: loss of existing housing and community ties. Players compare improvement approaches with attention to tenant stability and long-term housing conditions.",
       "learning_objectives": [
-        "Explain how transit access can influence housing demand and location.",
-        "Identify how transit-oriented growth can affect existing residents.",
-        "Plan for housing and everyday services together around a station."
+        "Compare renovation and replacement as approaches to improving existing housing.",
+        "Analyze how construction or rent pressures may affect current residents.",
+        "Evaluate ways to include resident stability in housing improvement decisions."
       ],
       "facts": [
-        "Housing near frequent transit can make it easier for residents to reach jobs and services without relying on a car.",
-        "Improved access can increase development interest and pressure on existing housing costs.",
-        "Station-area plans need safe walking and cycling connections as well as transit service.",
-        "A mix of homes and local services can support a district throughout the day.",
-        "Protecting existing affordable homes can help current residents share in transit investment."
+        "Improving existing homes can address housing conditions, but work may disrupt residents depending on its scope and timing.",
+        "Replacing older homes can remove existing housing and may affect community ties, so the potential benefits and displacement risks both need consideration.",
+        "Housing quality and affordability are related but distinct: a better-maintained home may still be unaffordable to a household.",
+        "Early engagement with residents can help planners understand housing needs, disruption risks, and suitable ways to phase improvements."
       ],
       "scenario": {
-        "context": "A new rail station is planned beside an established neighbourhood of modest rental homes and small shops. Landowners are proposing large projects, while residents worry that construction and changing land values could push them out. The station area also lacks safe crossings and some daily services.",
-        "planning_challenge": "Use transit access to support housing and reduce car dependence without excluding current residents or neglecting local needs.",
-        "player_task": "Prepare a station-area housing plan that considers development intensity, affordable homes, safe connections, and nearby services.",
+        "context": "A district contains older homes with maintenance problems, alongside households that have lived there for many years. The city is considering an illustrative programme to improve or replace about 300 homes; this number is hypothetical. Some residents say they want safer, better-maintained housing but fear temporary relocation or being unable to return after work is completed.",
+        "planning_challenge": "The city must improve housing conditions without treating the removal or displacement of existing residents as an acceptable side effect.",
+        "player_task": "Compare improvement and replacement options. Propose what the city should learn from residents and consider when planning construction, affordability, and the possibility of returning home.",
         "constraints": [
-          "Existing residents need safe access to the station during and after construction.",
-          "The plan must retain opportunities for lower-cost housing.",
-          "New development must account for the scale and capacity of local streets and services."
+          "Some homes need significant work, but the scope of needed improvements varies.",
+          "Residents may have limited alternatives if they must leave during construction.",
+          "The city has limited ability to carry out all improvements at the same time."
         ],
-        "reflection_question": "Which groups might gain or lose from rising transit access, and how could planning respond?"
+        "reflection_question": "What would convince you that a housing improvement programme had improved homes without sacrificing resident stability?"
       },
       "questions": [
         {
-          "prompt": "Which policy direction best helps current residents benefit from the new station while supporting housing near transit?",
-          "explanation": "Pairing transit-oriented housing with protection or provision of affordable homes, safe access, and local services can broaden who benefits. Transit access alone does not guarantee that lower-income residents can remain.",
+          "prompt": "Why is it important to consider affordability separately from housing quality in a renovation plan?",
+          "explanation": "Renovation may improve the condition of a home, but a resident may still be unable to afford to stay. Planning should assess physical improvements and resident stability as related but distinct concerns.",
           "options": [
             {
-              "text": "Allow unrestricted high-end redevelopment and assume the station will benefit every household equally.",
+              "text": "Because housing quality and affordability are unrelated and should never be planned together.",
               "is_correct": false,
-              "feedback": "Transit access does not prevent housing-cost pressure or ensure that current residents can stay."
+              "feedback": "They are distinct but connected planning concerns. A sound plan can assess both without treating one as a substitute for the other."
             },
             {
-              "text": "Prohibit all housing near the station to prevent any change in the neighbourhood.",
+              "text": "Because better-maintained housing is automatically affordable to every current resident.",
               "is_correct": false,
-              "feedback": "This gives up the opportunity to provide homes near transit and does not itself protect existing residents."
+              "feedback": "Improved condition does not guarantee affordability. Residents may still face financial or displacement pressures."
             },
             {
-              "text": "Support housing near transit alongside affordable housing protections, safe station connections, and services for the wider neighbourhood.",
+              "text": "Because affordability matters only for newly built homes.",
+              "is_correct": false,
+              "feedback": "Affordability can affect residents in existing homes too, especially during neighbourhood change or renovation."
+            },
+            {
+              "text": "Because improved conditions do not guarantee that current residents can afford to remain.",
               "is_correct": true,
-              "feedback": "This combines the accessibility benefits of transit-oriented growth with measures that address inclusion and everyday needs."
-            },
-            {
-              "text": "Build housing near the station but remove walking routes so residents use cars instead.",
-              "is_correct": false,
-              "feedback": "This undermines safe, convenient access to the transit investment."
+              "feedback": "Correct. Housing quality and affordability are different dimensions, and a renovation plan should consider whether residents can stay."
             }
           ]
         },
         {
-          "prompt": "Why should a station-area plan include measures for existing renters as well as new housing supply?",
-          "explanation": "A station can increase the attractiveness of nearby land and contribute to pressure on housing costs. More housing near transit is valuable, but without attention to affordability and existing residents, those residents may be displaced from the access they have long relied on.",
+          "prompt": "Which planning choice best addresses the risk that residents cannot return after construction?",
+          "explanation": "A plan that considers relocation, affordability, and a realistic path for residents to return directly addresses the disruption and displacement risks associated with housing improvements.",
           "options": [
             {
-              "text": "Because transit improvements can increase housing pressure, so existing renters may not be able to remain and benefit.",
+              "text": "Begin construction without asking residents about their needs.",
+              "is_correct": false,
+              "feedback": "This may overlook household circumstances and practical barriers to relocation or return."
+            },
+            {
+              "text": "Plan construction with residents and assess how temporary moves, affordability, and return can be addressed.",
               "is_correct": true,
-              "feedback": "This recognizes that access improvements can have uneven effects unless inclusion is considered."
+              "feedback": "Correct. This approach includes residents' needs and treats return and affordability as part of the improvement plan."
             },
             {
-              "text": "Because existing renters are the only people who should ever use the station.",
+              "text": "Replace every older home without assessing its condition or residents' circumstances.",
               "is_correct": false,
-              "feedback": "The station can serve many people; the goal is to ensure existing residents are not unfairly excluded."
+              "feedback": "Replacement is not automatically appropriate. It may remove homes and disrupt community ties without addressing the specific conditions of each site."
             },
             {
-              "text": "Because new housing near transit always reduces the number of homes available.",
+              "text": "Focus only on the speed of construction.",
               "is_correct": false,
-              "feedback": "That is not generally true; the issue is how development affects affordability and who can access it."
-            },
-            {
-              "text": "Because renter protections make safe walking connections unnecessary.",
-              "is_correct": false,
-              "feedback": "Housing protections and safe access address different parts of the planning challenge."
+              "feedback": "Speed alone does not address resident disruption, affordability, or whether people can return."
             }
           ]
         }
@@ -514,81 +509,80 @@
     },
     {
       "scenario_number": 27,
-      "title": "The Neighbourhood After the Factory",
-      "summary": "Plan housing on a former industrial site by addressing contamination, uncertainty, and connections to surrounding neighbourhoods.",
+      "title": "What Homes Will Different Households Need?",
+      "summary": "A citywide housing plan must account for households that differ in size, age, income, and circumstances. A narrow focus on one type of household can leave others with few suitable options, even when the total number of homes grows. Players examine how a varied housing mix can respond to changing needs over time.",
       "learning_objectives": [
-        "Explain why site investigation is necessary before residential reuse.",
-        "Distinguish between land-use opportunity and land suitability.",
-        "Integrate remediation, housing access, and neighbourhood connections."
+        "Identify ways household needs can differ across a city.",
+        "Evaluate how a housing mix can respond to demographic change and varied household circumstances.",
+        "Analyze the risks of planning housing around a single assumed household type."
       ],
       "facts": [
-        "Former industrial land may have contamination that requires investigation.",
-        "Residential use can involve different exposure pathways from some previous uses.",
-        "Remediation choices depend on the type and extent of contamination and the intended land use.",
-        "Connecting a redeveloped site to existing streets and services can support neighbourhood integration.",
-        "Uncertainty should be addressed before committing to a detailed residential layout."
+        "Households vary in size, income, age, and other circumstances, so a single housing form may not suit everyone.",
+        "Changes in household composition can alter demand for different types of homes over time.",
+        "A varied supply of homes can give residents more options as their needs change, although the suitable mix depends on local evidence.",
+        "Planning should use information about local households and housing access rather than assume that future residents will resemble current residents in every way."
       ],
       "scenario": {
-        "context": "A closed factory occupies a large site between two established residential areas. The land is close to a bus route and shops, but records of past chemical storage are incomplete. The city hopes to add housing and reconnect streets that currently end at the fenced property.",
-        "planning_challenge": "Turn a well-located but uncertain former industrial site into a suitable residential area without treating redevelopment potential as proof of safety.",
-        "player_task": "Set out the sequence of investigation, cleanup decisions, housing planning, and street connections needed before residents move in.",
+        "context": "A university town is changing: some residents are older adults who want to remain near familiar services, some are families seeking more space, and others are single adults or small households. The city has been discussing new homes but its current proposal concentrates on one housing type. The city's illustrative household review suggests that needs are varied, but provides no forecast precise enough to determine an exact housing mix.",
+        "planning_challenge": "The city must plan housing that can serve different household needs now and remain adaptable as the population changes.",
+        "player_task": "Assess what local information should guide the housing mix. Recommend how the city can avoid relying on a single assumption about who will live in the new homes.",
         "constraints": [
-          "The site's past uses are not fully documented.",
-          "Residential exposure and safe public access must be considered.",
-          "The new neighbourhood should connect to, rather than wall off, surrounding communities."
+          "The city has limited land available for additional homes.",
+          "Household needs differ, and the city cannot predict every future change precisely.",
+          "Residents want to remain connected to established neighbourhoods and services."
         ],
-        "reflection_question": "How should the city communicate uncertainty while site investigations are still underway?"
+        "reflection_question": "How could a housing plan remain responsive if the town's household composition changes in ways planners did not predict?"
       },
       "questions": [
         {
-          "prompt": "What should happen before the city finalizes residential building locations on the former factory site?",
-          "explanation": "The city needs to investigate the site's conditions and use that evidence to determine suitable cleanup and land uses. Assuming the land is safe because it is close to transit would confuse location advantages with environmental suitability.",
+          "prompt": "Why can a proposal focused on one housing type fail to meet a city's housing needs even if it adds many homes?",
+          "explanation": "The number of homes alone does not show whether those homes suit different household sizes, circumstances, and changing needs. A narrow mix can leave some residents without appropriate options.",
           "options": [
             {
-              "text": "Finalize the housing layout first and investigate contamination only after homes are occupied.",
+              "text": "Because every city has the same ideal housing mix.",
               "is_correct": false,
-              "feedback": "This could expose residents and make later remediation or redesign more difficult."
+              "feedback": "Housing needs vary by place. A city should use local evidence rather than apply one universal mix."
             },
             {
-              "text": "Investigate the site, assess contamination and exposure pathways, and use the findings to guide remediation and housing layout.",
+              "text": "Because different household needs may not be served by one housing form.",
               "is_correct": true,
-              "feedback": "This makes residential planning responsive to the actual conditions of the site."
+              "feedback": "Correct. A city may have many homes yet still lack suitable options for households with different needs."
             },
             {
-              "text": "Assume the site is safe because the factory has closed and the area is near shops.",
+              "text": "Because household composition never changes over time.",
               "is_correct": false,
-              "feedback": "A site's current surroundings and former operations do not establish that its soil or other conditions are safe."
+              "feedback": "Households and populations can change, which is one reason planning should consider future adaptability."
             },
             {
-              "text": "Reject every possible future use without investigating what conditions exist.",
+              "text": "Because adding homes always reduces the number of choices residents have.",
               "is_correct": false,
-              "feedback": "Investigation is needed to understand risks and determine whether suitable reuse is possible."
+              "feedback": "Additional homes can expand choice, but a limited housing mix may not serve the full range of needs."
             }
           ]
         },
         {
-          "prompt": "The city finds contamination in one portion of the site. Which response is most defensible?",
-          "explanation": "Planning should be based on the type and extent of contamination and the proposed uses. Appropriate investigation and remediation can inform where housing, open space, or other uses may be suitable; a uniform assumption about the entire site is not evidence-based.",
+          "prompt": "What should guide the city's decision about the mix of new homes?",
+          "explanation": "Local information about household circumstances and changing needs can help the city choose a suitable mix while acknowledging that exact future conditions cannot be known with certainty.",
           "options": [
             {
-              "text": "Apply the same residential layout everywhere because the site is a single parcel.",
+              "text": "A fixed mix used by every other city, regardless of local conditions.",
               "is_correct": false,
-              "feedback": "Conditions can vary within a site, so a uniform layout may ignore areas needing different treatment."
+              "feedback": "A standard mix may not reflect this town's household needs, land, or context."
             },
             {
-              "text": "Determine the extent and nature of contamination, select appropriate remediation, and locate uses based on verified conditions.",
+              "text": "The assumption that future residents will have the same needs as current residents.",
+              "is_correct": false,
+              "feedback": "That assumption overlooks demographic and household change, which the scenario asks the city to consider."
+            },
+            {
+              "text": "Local evidence about household needs, combined with a plan that can adapt to change.",
               "is_correct": true,
-              "feedback": "This uses evidence to match cleanup and land use to actual site conditions."
+              "feedback": "Correct. Local evidence provides a grounded starting point, while adaptability helps respond to uncertainty."
             },
             {
-              "text": "Place homes over the contaminated area because new buildings permanently eliminate all exposure pathways.",
+              "text": "The preference of whichever household group is easiest to count.",
               "is_correct": false,
-              "feedback": "Buildings do not automatically remove contamination or eliminate every exposure pathway."
-            },
-            {
-              "text": "Move all housing to the city edge, since contaminated land can never be reused for any purpose.",
-              "is_correct": false,
-              "feedback": "The appropriate response depends on the findings and remediation; blanket rejection may unnecessarily drive outward growth."
+              "feedback": "Planning should not ignore groups simply because their needs are less visible or harder to measure."
             }
           ]
         }
@@ -596,81 +590,80 @@
     },
     {
       "scenario_number": 28,
-      "title": "Homes That Can Adapt to Heat",
-      "summary": "Shape housing growth in a heat-exposed district by considering building design, shade, open space, and unequal vulnerability.",
+      "title": "How Can New Housing Support a Stable Neighbourhood?",
+      "summary": "Where affordable housing is located can influence whether residents have access to a broad range of neighbourhood opportunities. Concentrating all lower-cost homes in one area may limit choices, while spreading homes across a city requires attention to local capacity and resident concerns. Players consider how housing location can support inclusion without ignoring practical constraints.",
       "learning_objectives": [
-        "Identify how housing design and neighbourhood form affect heat exposure.",
-        "Explain why heat risk is not experienced equally by all residents.",
-        "Coordinate building-level adaptation with neighbourhood-scale measures."
+        "Analyze how the location of affordable housing can affect neighbourhood access and inclusion.",
+        "Compare concentrated and distributed approaches to affordable housing.",
+        "Evaluate how local capacity and resident participation should inform housing location."
       ],
       "facts": [
-        "Heat exposure can vary between buildings and between parts of the same neighbourhood.",
-        "Shade, ventilation, building materials, and access to cooler public places can influence heat conditions.",
-        "People with health concerns, limited mobility, or inadequate cooling may face greater risk.",
-        "Hard surfaces and limited vegetation can contribute to uncomfortable local conditions.",
-        "Building measures and public-space planning work best when considered together."
+        "Housing location can influence residents' access to services, social networks, and other neighbourhood opportunities.",
+        "Concentrating affordable housing in a small number of areas may limit choice and can reinforce separation between income groups.",
+        "Distributing affordable housing across neighbourhoods can broaden location choices, but should account for local conditions and housing need.",
+        "Inclusive planning considers both where homes are located and whether residents can access the opportunities around them."
       ],
       "scenario": {
-        "context": "A dense district is adding apartments on vacant lots. Recent heat emergencies exposed gaps in access to cool public places, especially for older residents and tenants in poorly ventilated buildings. The district has little room for large new parks, and some streets have no shade.",
-        "planning_challenge": "Add homes while reducing heat exposure for residents with different levels of mobility and access to private cooling.",
-        "player_task": "Plan housing design and neighbourhood improvements that provide both cooler homes and reachable public relief during extreme heat.",
+        "context": "A city has affordable housing in a few districts, while other neighbourhoods have few homes available to lower-income households. A review finds that the districts with the largest concentration have limited remaining land, while several other neighbourhoods have potential sites near existing homes. Residents have raised questions about local services, fair access, and who will be consulted.",
+        "planning_challenge": "The city must decide how to expand affordable housing opportunities without overburdening any one district or excluding residents from other neighbourhoods.",
+        "player_task": "Compare keeping most new affordable homes in existing districts with distributing some across additional neighbourhoods. Identify the local conditions and participation needed to make a fair, workable decision.",
         "constraints": [
-          "Large parks are not feasible on every block because land is limited.",
-          "Some residents cannot easily travel far during hot weather.",
-          "New housing must not rely solely on private air conditioning as its heat strategy."
+          "Land in the districts with existing affordable housing is limited.",
+          "Neighbourhoods differ in their available services, infrastructure, and housing needs.",
+          "Residents in all affected areas expect to be heard about changes."
         ],
-        "reflection_question": "How would you prioritize heat protections if the most exposed homes are occupied by residents with limited mobility?"
+        "reflection_question": "How would you assess whether distributing affordable homes has expanded residents' choices rather than simply shifting pressure to new places?"
       },
       "questions": [
         {
-          "prompt": "Which plan most comprehensively addresses heat risk in the district?",
-          "explanation": "Heat resilience requires attention to both indoor conditions and the routes and public places residents can reach. Combining passive building measures, shade, and nearby cooling options avoids relying on a single response.",
+          "prompt": "What is a potential risk of placing nearly all affordable housing in only a few districts?",
+          "explanation": "Concentration can limit where lower-income households can choose to live and may reinforce separation between income groups. The city should assess whether residents have access to a wider range of neighbourhood opportunities.",
           "options": [
             {
-              "text": "Require only private air conditioning and make no changes to public routes or spaces.",
+              "text": "It guarantees that every affordable home will be close to every service.",
               "is_correct": false,
-              "feedback": "This leaves residents without adequate equipment or the ability to pay for cooling with fewer options."
+              "feedback": "Concentration does not guarantee access to services. The location and conditions of each district still matter."
             },
             {
-              "text": "Combine appropriate building measures such as shade and ventilation with shaded routes and reachable cool public places.",
+              "text": "It can limit housing choice and reinforce separation between income groups.",
               "is_correct": true,
-              "feedback": "This addresses indoor exposure and residents' ability to find relief beyond their homes."
+              "feedback": "Correct. A concentrated pattern may restrict location choices and reduce inclusion across neighbourhoods."
             },
             {
-              "text": "Build homes without shade because residents can avoid going outdoors during every hot period.",
+              "text": "It means the city no longer needs to assess local infrastructure.",
               "is_correct": false,
-              "feedback": "Residents still need to travel and access services, and indoor conditions also matter."
+              "feedback": "Infrastructure and services remain relevant wherever housing is located."
             },
             {
-              "text": "Create one distant cooling centre and assume all residents can reach it unaided.",
+              "text": "It ensures that residents can move easily between neighbourhoods.",
               "is_correct": false,
-              "feedback": "A single distant destination may be inaccessible, especially for residents with limited mobility."
+              "feedback": "Concentration alone does not establish that residents can access or move to other areas."
             }
           ]
         },
         {
-          "prompt": "Why should the city map heat exposure and resident vulnerability together when deciding where to act first?",
-          "explanation": "The hottest locations do not automatically identify every group at greatest risk. Combining exposure with information about residents' ability to access cooling and their health or mobility needs helps target measures where they can provide the greatest protection.",
+          "prompt": "Why should a city assess local conditions before distributing affordable homes to additional neighbourhoods?",
+          "explanation": "Distribution can broaden location choices, but neighbourhoods differ in service availability, infrastructure, and housing needs. Assessing these differences helps avoid transferring pressure without planning for it.",
           "options": [
             {
-              "text": "Because a place's heat exposure alone fully describes every resident's ability to cope.",
+              "text": "Because affordable housing should be excluded from neighbourhoods with existing homes.",
               "is_correct": false,
-              "feedback": "Residents have different resources and capacities, so exposure alone does not show who may be least able to cope."
+              "feedback": "The presence of existing homes is not, by itself, a reason to exclude affordable housing. The city should assess suitability and local needs."
             },
             {
-              "text": "Because the least exposed area should always receive the first heat investment.",
+              "text": "Because distributing homes always creates identical outcomes in every area.",
               "is_correct": false,
-              "feedback": "This does not direct attention to the combination of high exposure and limited ability to adapt."
+              "feedback": "Neighbourhood conditions differ, so impacts and opportunities may differ as well."
             },
             {
-              "text": "Because combining exposure and vulnerability helps identify residents who may face both high heat and fewer ways to find relief.",
+              "text": "Because local conditions do not affect whether residents can benefit from a location.",
+              "is_correct": false,
+              "feedback": "Services, infrastructure, and other local conditions can affect how a location serves residents."
+            },
+            {
+              "text": "Because each neighbourhood has different capacity and opportunities that affect whether the plan is workable and inclusive.",
               "is_correct": true,
-              "feedback": "This supports a more equitable and risk-informed order for planning interventions."
-            },
-            {
-              "text": "Because only residents with private cooling should be included in heat planning.",
-              "is_correct": false,
-              "feedback": "Residents without private cooling may be especially important to include in heat planning."
+              "feedback": "Correct. Evaluating local conditions supports a plan that broadens choice while accounting for capacity and access."
             }
           ]
         }
@@ -678,81 +671,80 @@
     },
     {
       "scenario_number": 29,
-      "title": "Room for Homes and Water",
-      "summary": "Plan housing in a district with limited drainage capacity by coordinating development with water management and safe public space.",
+      "title": "Why Are Homes Empty While People Need Housing?",
+      "summary": "A city can have vacant homes in some locations while households struggle to find suitable housing elsewhere. This mismatch may reflect differences in location, condition, affordability, or the type of homes available. Players investigate why a citywide count of homes may not reveal whether people can access the housing they need.",
       "learning_objectives": [
-        "Explain how added hard surfaces can affect stormwater runoff.",
-        "Evaluate housing layouts alongside drainage and open-space needs.",
-        "Distinguish between managing runoff and eliminating flood risk."
+        "Explain why overall housing supply may not match household needs in every location.",
+        "Analyze how vacancy, housing condition, affordability, and location can interact.",
+        "Evaluate what information is needed before responding to empty homes and unmet housing demand."
       ],
       "facts": [
-        "Rainfall on hard surfaces generally runs off more quickly than rainfall on absorbent ground.",
-        "Adding housing can increase runoff if permeable surfaces and drainage are not considered.",
-        "Green spaces and water-management features can serve multiple neighbourhood functions when safely designed.",
-        "A drainage measure may reduce pressure on a system but cannot guarantee that flooding will never occur.",
-        "The location and design of housing should be considered together with surrounding land and water systems."
+        "A citywide number of vacant homes does not show whether those homes are habitable, affordable, or located where households need housing.",
+        "Vacancy can have different causes, so planners should investigate local circumstances rather than assume a single explanation.",
+        "Housing demand can be spatially uneven, leaving vacancies in one area while other areas face pressure.",
+        "Responses to vacancy should consider housing condition, ownership or availability circumstances, and the needs of people seeking homes."
       ],
       "scenario": {
-        "context": "A low-rise neighbourhood has recurring street ponding after heavy rain. A proposal would replace a large vacant lot with housing, parking, and a small courtyard. The drainage network is already constrained, and residents use the lot's open area informally, though it is not maintained as a public park.",
-        "planning_challenge": "Accommodate additional homes without worsening runoff or leaving residents with unsafe, poorly designed open space.",
-        "player_task": "Revise the site plan to account for housing, permeable areas, drainage pathways, and accessible outdoor space.",
+        "context": "A city has a growing waiting list for affordable homes in its central districts, yet a survey identifies a number of empty homes in a distant neighbourhood. The survey is illustrative and does not establish why those homes are vacant or whether they are suitable to live in. Residents seeking housing say that distance, condition, and affordability all affect their choices.",
+        "planning_challenge": "The city must determine whether and how the vacant homes could help address housing need without assuming that every empty home is immediately suitable or accessible.",
+        "player_task": "Identify the information the city should gather about the vacant homes and the households seeking housing. Recommend how planners can distinguish a genuine opportunity from a mismatch of location, condition, or affordability.",
         "constraints": [
-          "The existing drainage network has limited capacity.",
-          "The plan must still provide additional housing on the site.",
-          "Outdoor space and water-management features must be safely accessible and maintained."
+          "The reported vacancies are far from the areas where many households seek housing.",
+          "The survey does not establish the homes' condition or availability.",
+          "Households seeking affordable homes have differing needs and constraints."
         ],
-        "reflection_question": "What evidence would you monitor after development to learn whether the drainage strategy is working?"
+        "reflection_question": "What might make an empty home a poor match for someone seeking housing, even if it is physically available?"
       },
       "questions": [
         {
-          "prompt": "Which site-plan principle best responds to both housing demand and the neighbourhood's runoff concern?",
-          "explanation": "A plan that retains or creates permeable areas and integrates water management can limit the added runoff associated with development while still providing homes. Simply paving the entire site or assuming the network will absorb more water ignores the stated capacity constraint.",
+          "prompt": "Why does a count of vacant homes alone not show whether a city has enough suitable housing?",
+          "explanation": "Vacant homes may be in poor condition, unaffordable, unavailable, or far from where households need to live. A count must be interpreted alongside suitability and access.",
           "options": [
             {
-              "text": "Pave the entire lot for buildings and parking, then rely on the existing drainage network.",
+              "text": "Because every vacant home is already occupied by someone.",
               "is_correct": false,
-              "feedback": "This adds hard surface despite the known drainage constraint."
+              "feedback": "A vacant home is not necessarily occupied. The issue is that vacancy alone does not establish suitability or access."
             },
             {
-              "text": "Cancel all housing and provide no plan for managing water on the vacant site.",
+              "text": "Because the number of homes is the only factor that determines housing access.",
               "is_correct": false,
-              "feedback": "This does not explore how housing and water management could be planned together."
+              "feedback": "Location, condition, affordability, and availability can all affect whether a home meets a household's needs."
             },
             {
-              "text": "Include housing while retaining permeable areas and integrating suitable water-management space with safe, usable outdoor areas.",
+              "text": "Because vacant homes may not be habitable, affordable, available, or well located for the households seeking housing.",
               "is_correct": true,
-              "feedback": "This recognizes runoff, housing, and public-space needs as linked site-planning questions."
+              "feedback": "Correct. These factors explain why a vacancy count cannot by itself measure suitable housing access."
             },
             {
-              "text": "Direct all runoff onto neighbouring properties so the site remains dry.",
+              "text": "Because empty homes always need to be demolished before anyone can use them.",
               "is_correct": false,
-              "feedback": "This shifts risk to neighbours rather than managing water responsibly."
+              "feedback": "Some vacant homes may be suitable, while others may need work. The city needs evidence about their actual condition."
             }
           ]
         },
         {
-          "prompt": "What is the most accurate way to describe a site-level water-management feature?",
-          "explanation": "Water-management features can help slow, store, or direct runoff, depending on their design, but they do not make a neighbourhood immune to extreme rainfall or drainage failures. Planning must account for residual risk and maintenance.",
+          "prompt": "What should planners investigate first to determine whether the distant vacant homes can help meet central-district housing need?",
+          "explanation": "Understanding condition, availability, affordability, and location helps planners assess whether the homes are a practical match for households seeking housing, rather than treating vacancies as interchangeable.",
           "options": [
             {
-              "text": "It guarantees that the neighbourhood will never flood again.",
-              "is_correct": false,
-              "feedback": "No single site feature can guarantee the elimination of all flood risk."
-            },
-            {
-              "text": "It can help manage runoff, but the plan must still consider larger storms, system limits, and maintenance.",
+              "text": "Whether the homes are suitable and available, and how their location and affordability relate to household needs.",
               "is_correct": true,
-              "feedback": "This describes the potential contribution without overstating certainty."
+              "feedback": "Correct. This checks the key factors that determine whether a vacant home can address the particular unmet need."
             },
             {
-              "text": "It makes permeable ground unnecessary everywhere else in the district.",
+              "text": "Whether the homes are empty, without asking anything else.",
               "is_correct": false,
-              "feedback": "One feature does not remove the value of managing runoff across the wider area."
+              "feedback": "The survey already identifies vacancies. Further information is needed to assess suitability and whether households can access them."
             },
             {
-              "text": "It is useful only if it is hidden from residents and inaccessible for maintenance.",
+              "text": "Whether every household on the waiting list would accept any location or housing condition.",
               "is_correct": false,
-              "feedback": "Maintenance is important, and safe design can allow features to contribute to public space."
+              "feedback": "Households have different needs and constraints. Assuming universal flexibility can obscure real barriers."
+            },
+            {
+              "text": "Whether the city can ignore the waiting list once any vacancies are identified.",
+              "is_correct": false,
+              "feedback": "Vacancies do not automatically resolve unmet need. The city should assess whether they offer suitable options."
             }
           ]
         }
@@ -760,86 +752,84 @@
     },
     {
       "scenario_number": 30,
-      "title": "A Housing Plan Across a Century",
-      "summary": "Stress-test housing and neighbourhood decisions against demographic change, economic shocks, and changing infrastructure needs.",
+      "title": "What Comes After Emergency Shelter?",
+      "summary": "After a disaster, emergency shelter can protect people from immediate danger, but recovery planning must also address where displaced households can live next. Temporary accommodation may become crowded or inadequate if it is treated as a long-term answer. Players plan a transition that considers safety, household needs, and the return or relocation of affected residents.",
       "learning_objectives": [
-        "Assess how a housing plan can remain useful under uncertain population change.",
-        "Explain the value and limitations of adaptable buildings and phased development.",
-        "Connect housing flexibility with long-term infrastructure and land-use choices."
+        "Distinguish immediate emergency shelter from longer-term housing recovery.",
+        "Analyze how temporary accommodation can become inadequate if recovery is delayed.",
+        "Evaluate housing transition options for displaced households after a disaster."
       ],
       "facts": [
-        "Population growth and household composition can change in ways that are difficult to predict precisely.",
-        "A plan that depends on one growth forecast may become mismatched to future needs.",
-        "Adaptable buildings and phased decisions can preserve options when uncertainty is high.",
-        "Infrastructure commitments can be difficult to reverse once development spreads.",
-        "Monitoring housing need over time can inform adjustments to later phases."
+        "Emergency shelter provides short-term refuge and does not by itself resolve the need for stable housing.",
+        "After a disaster, some homes may be safe to return to while others may require repair or may remain unsafe; assessment should guide decisions.",
+        "Different displaced households may need different housing pathways, including return, temporary accommodation during repair, or another stable option.",
+        "Recovery planning should consider residents' safety, housing needs, and community connections rather than assume a single solution fits everyone."
       ],
       "scenario": {
-        "context": "A new neighbourhood is planned on the edge of a mid-sized city, with a projected population increase over several decades. A major employer may expand, relocate, or automate, and household sizes are expected to change. The proposed layout would extend roads and utilities well beyond the current built-up area.",
-        "planning_challenge": "Prepare for housing need without locking the city into a sprawling layout or a single assumption about long-term growth and employment.",
-        "player_task": "Create a phased housing and neighbourhood strategy that can adjust as demand changes while making infrastructure decisions cautiously.",
+        "context": "An earthquake has damaged homes across a coastal city. An emergency shelter is serving displaced residents, while inspections are underway to determine which homes are safe to occupy. Some households hope to return quickly; others have been told that repairs may take a long time. The city has limited temporary accommodation and needs to plan for the period after the immediate response.",
+        "planning_challenge": "The city must move beyond emergency shelter in a way that protects residents and provides appropriate housing pathways while homes are assessed and repaired.",
+        "player_task": "Develop a decision framework for helping displaced households transition from emergency shelter. Explain how safety assessments, household circumstances, temporary accommodation, and longer-term housing options should inform decisions.",
         "constraints": [
-          "The city must identify where near-term housing can be accommodated.",
-          "The long-term size and composition of the population are uncertain.",
-          "Infrastructure extensions should be considered in relation to the pattern and timing of housing growth."
+          "The city's temporary accommodation options are limited.",
+          "The safety and repair needs of homes vary across affected areas.",
+          "Households differ in their ability to return, wait for repairs, or relocate elsewhere."
         ],
-        "reflection_question": "What signals would tell the city to accelerate, pause, or change a later housing phase?"
+        "reflection_question": "How can the city avoid turning temporary shelter into an indefinite arrangement while still protecting residents who cannot safely return home?"
       },
       "questions": [
         {
-          "prompt": "Which planning approach best preserves flexibility while responding to near-term housing need?",
-          "explanation": "Phasing growth, monitoring conditions, and designing homes or sites with some adaptability allows later decisions to respond to evidence. Committing at once to the full outward layout risks building infrastructure and land patterns for a forecast that may not occur.",
+          "prompt": "What is the central reason a city needs a plan beyond emergency shelter after a disaster?",
+          "explanation": "Emergency shelter provides immediate refuge, but it does not meet the continuing need for stable housing. A transition plan should respond to safety assessments and different household circumstances.",
           "options": [
             {
-              "text": "Extend all roads and utilities immediately to the full planned boundary, regardless of actual housing demand.",
+              "text": "Because emergency shelters are designed to become permanent homes for everyone.",
               "is_correct": false,
-              "feedback": "This commits to a wide infrastructure footprint before the city's longer-term needs are known."
+              "feedback": "Emergency shelters provide short-term refuge and are not a universal permanent housing solution."
             },
             {
-              "text": "Stop all housing planning until the city can predict population and employment perfectly.",
+              "text": "Because every damaged home can be occupied as soon as the immediate danger passes.",
               "is_correct": false,
-              "feedback": "Perfect prediction is unrealistic, and delaying all planning ignores near-term housing needs."
+              "feedback": "Homes must be assessed; some may remain unsafe or require repair."
             },
             {
-              "text": "Phase housing, monitor demographic and employment changes, and coordinate each phase with infrastructure needs while preserving options for later decisions.",
+              "text": "Because all displaced households should be relocated to one new neighbourhood.",
+              "is_correct": false,
+              "feedback": "Households have different needs, and a single relocation approach may ignore safety, choice, and community connections."
+            },
+            {
+              "text": "Because immediate refuge does not provide stable housing for people whose homes remain unsafe or need repair.",
               "is_correct": true,
-              "feedback": "This meets immediate needs while allowing the city to adjust its longer-term course as evidence changes."
-            },
-            {
-              "text": "Build one fixed home type everywhere because household needs will remain constant over a century.",
-              "is_correct": false,
-              "feedback": "A century-long plan should not assume that household sizes and needs will remain unchanged."
+              "feedback": "Correct. Longer-term planning is necessary for residents who cannot yet return safely or whose homes need repair."
             }
           ]
         },
         {
-          "prompt": "A large employer announces that it may reduce its workforce, but the decision is not final. What is the strongest response for the next housing phase?",
-          "explanation": "An uncertain economic change is a reason to review assumptions and use monitoring or phased commitments, not to assume either that growth will continue unchanged or that all housing need disappears. The city can preserve options while responding to current evidence.",
+          "prompt": "Which principle should guide decisions about whether displaced residents can return home?",
+          "explanation": "A home should not be treated as suitable for return without considering its safety. Assessments, combined with each household's circumstances, help guide a responsible transition from shelter.",
           "options": [
             {
-              "text": "Continue the entire expansion unchanged because employment announcements cannot affect housing demand.",
-              "is_correct": false,
-              "feedback": "Employment conditions can influence household growth and housing demand, so ignoring the announcement is not robust planning."
-            },
-            {
-              "text": "Cancel every current and future housing project immediately, without checking current need.",
-              "is_correct": false,
-              "feedback": "An uncertain announcement does not establish that all housing demand has disappeared."
-            },
-            {
-              "text": "Review the assumptions, track employment and housing indicators, and adjust the timing or scale of later phases while addressing established near-term needs.",
+              "text": "Base return decisions on home safety assessments and household circumstances.",
               "is_correct": true,
-              "feedback": "This makes a proportionate response to uncertainty and keeps decisions open to new information."
+              "feedback": "Correct. Safety evidence and residents' differing circumstances should inform the housing pathway."
             },
             {
-              "text": "Convert all planned homes to industrial sites before the employer makes a decision.",
+              "text": "Return everyone immediately to avoid using temporary accommodation.",
               "is_correct": false,
-              "feedback": "This overreacts to an unresolved change and may create a new mismatch in land use."
+              "feedback": "Some homes may remain unsafe or need repair. Avoiding temporary accommodation cannot take priority over resident safety."
+            },
+            {
+              "text": "Keep everyone in emergency shelter until every damaged home is repaired.",
+              "is_correct": false,
+              "feedback": "The city's temporary accommodation is limited, and households may have different safe options. A single blanket approach may be unsuitable."
+            },
+            {
+              "text": "Choose return or relocation based only on which option is easiest to administer.",
+              "is_correct": false,
+              "feedback": "Administrative convenience does not replace assessment of safety and household needs."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "housing"
+  ]
 }

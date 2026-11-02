@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "food_systems",
   "language_code": "en",
   "difficulty": "medium",
   "scenario_numbers": [
@@ -16,83 +17,87 @@
     10
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_08bc66dfe943427b006ae5c18e74c487d2936d418d7167d3f1",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_0761a69ac6d57f1a006ae8652e38ac87d2b5eaf73bad135895",
   "lessons": [
     {
       "scenario_number": 1,
-      "title": "A Market Within Reach",
-      "summary": "Food security depends not only on how much food a city produces, but also on whether residents can reach places that sell it. Plan a neighborhood market network that improves access without overlooking delivery needs.",
+      "title": "Where Should an Urban Farm Go?",
+      "summary": "Urban farms can bring some food production closer to residents, but they compete with other uses for land and depend on suitable growing conditions. Choosing a site means weighing access to water, nearby needs, land availability and possible effects on surrounding uses.",
       "learning_objectives": [
-        "Explain how the location of food retailers affects access.",
-        "Identify trade-offs between convenient local markets and delivery logistics."
+        "Compare potential urban farm sites using land, water and access considerations.",
+        "Explain how food production can compete with other urban land uses.",
+        "Evaluate trade-offs when locating local food production."
       ],
       "facts": [
-        "Physical distance, travel time, mobility, and opening hours can all affect access to food.",
-        "Small shops and markets can bring food retail closer to residents, though their supply depends on reliable deliveries.",
-        "A food access plan should consider different neighborhoods and residents’ travel options."
+        "Urban farms can produce food near consumers, but their contribution depends on what is grown and how the farm is operated.",
+        "Land suitable for farming may also be needed for housing, public services or other community uses.",
+        "Access to water matters for growing food; in water-stressed areas, planners should consider demand alongside other local needs.",
+        "A site near residents may make produce easier to reach, though proximity alone does not guarantee that it is affordable or useful to them.",
+        "Planning for a farm should consider how it fits with nearby activities and the city's long-term land-use needs."
       ],
       "scenario": {
-        "context": "The growing Eastbank district has new housing, but its only full-service food market is across a busy arterial road. Independent shops nearby mostly sell packaged goods. A cooperative of local vendors is interested in serving the district.",
-        "planning_challenge": "Improve access to fresh food while making sure vendors can receive regular supplies.",
-        "player_task": "Choose suitable places for neighborhood food retail and plan how deliveries could reach them.",
+        "context": "A neighborhood has several vacant parcels and residents have asked for more locally grown produce. One parcel is close to homes and a food market, while another is larger but farther from residents. The district has limited water during dry periods.",
+        "planning_challenge": "The city must decide whether and where an urban farm could fit without overlooking competing land needs or local water limits.",
+        "player_task": "Compare the parcels and recommend which site, if either, should be considered for an urban farm. Explain how access, water demand and alternative land uses shape your choice.",
         "constraints": [
-          "A school and a busy pedestrian route limit suitable locations in the district center.",
-          "The cooperative has limited staff and cannot operate many scattered outlets."
+          "Available land is limited and some parcels are being considered for other community needs.",
+          "Water availability can become constrained during dry periods.",
+          "The more distant parcel may be less convenient for nearby residents."
         ],
-        "reflection_question": "How might the plan serve residents who have limited mobility or cannot shop during standard business hours?"
+        "reflection_question": "What additional local information would most change your recommendation about the farm's location?"
       },
       "questions": [
         {
-          "prompt": "Why might adding a nearby food shop improve food access even if the city’s total food supply stays the same?",
-          "explanation": "Access depends partly on whether people can reach food retailers. A closer shop can reduce travel burdens without changing how much food the city produces.",
+          "prompt": "Which comparison is most useful when choosing between the two possible farm sites?",
+          "explanation": "A sound site comparison considers whether residents can reach the food, whether water is available, and what other needs the land could serve. No single feature settles the decision by itself.",
           "options": [
             {
-              "text": "It can reduce the distance or effort residents need to reach food.",
+              "text": "Choose the larger parcel because more land always makes a farm more useful.",
+              "is_correct": false,
+              "feedback": "A larger parcel may offer room to grow, but it could be far from residents or compete with other important uses."
+            },
+            {
+              "text": "Compare access, water availability and competing uses at both parcels.",
               "is_correct": true,
-              "feedback": "Correct. Proximity can make food easier to reach, especially for people without a car."
+              "feedback": "This considers the main trade-offs involved in fitting food production into a city."
             },
             {
-              "text": "It guarantees that every resident will be able to afford every product.",
+              "text": "Choose the parcel closest to homes without considering water.",
               "is_correct": false,
-              "feedback": "A nearby shop does not guarantee affordability; prices and household resources still matter."
+              "feedback": "Convenient access matters, but ignoring water constraints could make the site unsuitable."
             },
             {
-              "text": "It eliminates the need to bring food into the district.",
+              "text": "Use whichever parcel is vacant, since vacant land has no other value.",
               "is_correct": false,
-              "feedback": "Retailers still need supplies, usually delivered from farms, wholesalers, or other suppliers."
-            },
-            {
-              "text": "It ensures that all residents will prefer the same foods.",
-              "is_correct": false,
-              "feedback": "Residents have different preferences, dietary needs, and cultural food traditions."
+              "feedback": "Vacant land may still be needed for future housing, services or other community priorities."
             }
           ]
         },
         {
-          "prompt": "The cooperative can operate only one new outlet. Which location choice best supports residents who currently face the greatest access barrier?",
-          "explanation": "Locating the outlet near residents who have the longest or most difficult trip to existing food retail directly addresses the identified access problem.",
+          "prompt": "Why should planners consider other possible uses of a farm site?",
+          "explanation": "Urban land is limited. A farm may provide local food, but its location can displace or delay other uses that also address community needs.",
           "options": [
             {
-              "text": "Beside the district’s existing full-service market.",
+              "text": "Because vacant land cannot be planned for future uses.",
               "is_correct": false,
-              "feedback": "This may add competition but is unlikely to help residents who live far from that market."
+              "feedback": "Vacant land can have important future uses, so it should not be treated as available without consideration."
             },
             {
-              "text": "At the district edge with the easiest vehicle access, regardless of who lives nearby.",
+              "text": "Because farms always prevent nearby housing from being built.",
               "is_correct": false,
-              "feedback": "Easy vehicle access alone may not serve residents who lack cars or face long walks."
+              "feedback": "The effects depend on the site and surrounding plans; farms do not automatically prevent housing."
             },
             {
-              "text": "Near the homes of residents with the longest difficult trips to current food retailers.",
+              "text": "Because choosing a farm site is mainly a question of appearance.",
+              "is_correct": false,
+              "feedback": "Appearance may matter, but land-use priorities and practical conditions are more central."
+            },
+            {
+              "text": "Because food production must be weighed against other community needs for scarce land.",
               "is_correct": true,
-              "feedback": "Correct. This targets the access gap the plan is intended to address."
-            },
-            {
-              "text": "At a location selected only because it has the largest vacant lot.",
-              "is_correct": false,
-              "feedback": "A large site may be convenient operationally, but location should also respond to residents’ access needs."
+              "feedback": "This recognizes the opportunity cost of using limited urban land for one purpose."
             }
           ]
         }
@@ -100,77 +105,81 @@
     },
     {
       "scenario_number": 2,
-      "title": "Keep the Fields at the Edge",
-      "summary": "Peri-urban farmland can support food production and local livelihoods, but expanding development can place pressure on productive land. Consider how a city can accommodate growth while keeping farming viable.",
+      "title": "How Can a Food Market Reach More Residents?",
+      "summary": "A food market can connect sellers and residents, but its usefulness depends partly on how people can reach it and whether its location serves the surrounding area. Planners need to consider travel routes, nearby destinations and the needs of people who may have limited transport options.",
       "learning_objectives": [
-        "Describe how urban expansion can compete with food-producing land.",
-        "Compare development patterns that preserve farmland with patterns that fragment it."
+        "Analyze how location and travel access affect the usefulness of a food market.",
+        "Compare market sites in relation to nearby residents and transport routes.",
+        "Explain why physical proximity does not by itself ensure access to food."
       ],
       "facts": [
-        "Peri-urban farmland is agricultural land near the edge of a city.",
-        "Scattered development can fragment farmland and make farm operations more difficult.",
-        "Compact development can reduce pressure to convert surrounding land, although it still requires careful planning for housing and services."
+        "A market may be more convenient when residents can reach it using practical walking, cycling or transit routes.",
+        "A location near major travel routes can serve a wider area, but it may be less convenient for people living nearby if safe local access is poor.",
+        "Food access also depends on factors beyond distance, such as affordability, opening times and the kinds of food available.",
+        "Planners can assess who is served and who may face barriers before choosing a market location.",
+        "The best location depends on the pattern of residents, travel options and other local destinations."
       ],
       "scenario": {
-        "context": "The town of Merefield is growing along two roads toward a belt of vegetable farms. A new housing proposal would extend in several separate clusters, while farmers say that scattered development could disrupt access to their fields.",
-        "planning_challenge": "Plan for new residents while limiting unnecessary conversion and fragmentation of productive land.",
-        "player_task": "Select a growth pattern and identify how the city can maintain connections between farms, local markets, and residents.",
+        "context": "A growing district has residents spread across several neighborhoods. The city is considering a food market at either a transit interchange or a site near a cluster of homes. The interchange has frequent service, while some nearby residential streets have poor walking connections.",
+        "planning_challenge": "The city needs a location that can serve residents without assuming that a prominent or central site is accessible to everyone.",
+        "player_task": "Compare the two candidate locations and recommend what access information the city should review before selecting a site for a food market.",
         "constraints": [
-          "The town must accommodate additional housing near existing services.",
-          "Some farmland is already divided by roads and development, and farmers need practical access to their fields."
+          "Walking connections to the residential cluster are incomplete.",
+          "The transit interchange is easy to reach for some travelers but requires a trip for many residents.",
+          "The market must serve more than one neighborhood."
         ],
-        "reflection_question": "What should the city consider before deciding that a particular parcel is suitable for development rather than continued farming?"
+        "reflection_question": "How could the city find out whether the selected location is genuinely convenient for residents with different travel options?"
       },
       "questions": [
         {
-          "prompt": "Why can scattered development be especially challenging for farms near a growing city?",
-          "explanation": "Scattered development can divide agricultural land and complicate field access and farm operations, even when it does not convert all farmland.",
+          "prompt": "What is the strongest reason not to judge market access by distance alone?",
+          "explanation": "A short straight-line distance does not show whether people have a practical route, suitable transport or other means of reaching the market.",
           "options": [
             {
-              "text": "It can fragment fields and make access or farm operations more difficult.",
+              "text": "Travel routes and available transport can make a nearby market difficult to reach.",
               "is_correct": true,
-              "feedback": "Correct. Fragmentation can disrupt the continuity and practical use of farmland."
+              "feedback": "This captures why practical connectivity matters alongside geographic distance."
             },
             {
-              "text": "It automatically improves soil quality on all nearby farms.",
+              "text": "Markets are useful only when located at transit interchanges.",
               "is_correct": false,
-              "feedback": "Development patterns do not automatically improve farm soil."
+              "feedback": "A transit hub can help some users, but it is not the only potentially accessible location."
             },
             {
-              "text": "It removes the need for roads and other infrastructure.",
+              "text": "A market's location determines the prices of every item it sells.",
               "is_correct": false,
-              "feedback": "Scattered development usually still needs infrastructure and may require it in more places."
+              "feedback": "Location can affect access, but it does not alone determine prices."
             },
             {
-              "text": "It guarantees that farms will receive more local customers.",
+              "text": "Residents generally prefer to travel farther for food.",
               "is_correct": false,
-              "feedback": "Nearby residents may create potential demand, but scattered growth does not guarantee that farms gain customers."
+              "feedback": "This is an unsupported assumption and does not assess actual travel barriers."
             }
           ]
         },
         {
-          "prompt": "Which growth approach is most consistent with accommodating housing while reducing pressure on the surrounding farm belt?",
-          "explanation": "Directing more growth near existing services can limit outward expansion and the fragmentation of farmland, while still requiring attention to housing needs.",
+          "prompt": "What would be the most useful next step before choosing the market site?",
+          "explanation": "Reviewing how different residents can travel to each site helps reveal access gaps that a map or central location may conceal.",
           "options": [
             {
-              "text": "Build separate housing clusters across multiple farm parcels.",
+              "text": "Select the transit interchange because it is the most prominent site.",
               "is_correct": false,
-              "feedback": "This approach can spread development into farmland and divide agricultural areas."
+              "feedback": "Prominence does not establish that the site works for residents in each neighborhood."
             },
             {
-              "text": "Prohibit all new housing, including near existing services.",
+              "text": "Assume both sites serve residents equally because they are within the district.",
               "is_correct": false,
-              "feedback": "This avoids conversion but does not address the stated need to accommodate new residents."
+              "feedback": "District-wide location does not show whether practical routes are available."
             },
             {
-              "text": "Focus new housing near existing services and assess farmland impacts before extending outward.",
+              "text": "Examine walking and transit routes from the neighborhoods and identify who may face barriers.",
               "is_correct": true,
-              "feedback": "Correct. This can accommodate growth while limiting avoidable pressure on the farm belt."
+              "feedback": "This checks real connections and the needs of different groups before committing to a location."
             },
             {
-              "text": "Allow development wherever a land parcel is easiest to acquire.",
+              "text": "Choose the site with the fewest nearby homes to avoid attracting visitors.",
               "is_correct": false,
-              "feedback": "Ease of acquisition alone does not account for farm value, land-use patterns, or infrastructure."
+              "feedback": "Fewer nearby homes may reduce convenience and does not address the goal of serving residents."
             }
           ]
         }
@@ -178,77 +187,81 @@
     },
     {
       "scenario_number": 3,
-      "title": "Harvesting Through a Dry Season",
-      "summary": "Water availability shapes what and how cities can grow. A drought plan for food production should balance crop needs, water limits, and the livelihoods that depend on farming.",
+      "title": "How Much Grain Should the City Store?",
+      "summary": "Grain storage can help a food system manage timing differences between harvests and demand. A grain silo may support continuity, but storage decisions must consider handling, inventory management and the risk of relying too heavily on a single stored supply.",
       "learning_objectives": [
-        "Explain why agricultural production can compete with other water needs.",
-        "Identify planning choices that can reduce exposure to water shortages."
+        "Explain how grain storage can help manage supply over time.",
+        "Identify planning considerations for a grain silo beyond its location.",
+        "Evaluate the trade-off between keeping reserves and managing storage risks."
       ],
       "facts": [
-        "Farms need water, but the amount and timing depend on crops, soils, climate, and growing practices.",
-        "During drought, agricultural water needs may compete with household and ecological needs.",
-        "Crop selection, soil management, and irrigation practices can influence how farms cope with limited water."
+        "Storage can help bridge a gap between when grain is harvested or delivered and when it is needed.",
+        "A silo is useful only as part of a working supply chain that can receive, manage and distribute stored grain.",
+        "Stored food requires appropriate handling and inventory practices to limit losses and maintain its usefulness.",
+        "Keeping reserves may support continuity during disruptions, but storage does not replace diverse supply sources or reliable distribution.",
+        "The appropriate role of storage depends on the city's demand patterns, supply arrangements and capacity to manage inventory."
       ],
       "scenario": {
-        "context": "A dry summer has reduced water available to farms in the Lark Valley. The city relies on the valley for part of its fresh produce, while residents and local habitats also depend on the same watershed.",
-        "planning_challenge": "Help farms adapt without treating food production as the watershed’s only priority.",
-        "player_task": "Develop a plan with farmers and water managers that reduces vulnerability to drought and identifies which food supplies need contingency planning.",
+        "context": "A city receives grain from regional suppliers at different times of year. A proposed grain silo could store deliveries for later use by local food businesses and community services. The city has limited industrial land and staff responsible for managing food inventories.",
+        "planning_challenge": "The city must decide whether a silo would help smooth supply timing and what supporting arrangements are needed to make storage useful.",
+        "player_task": "Assess the proposed silo as part of the city's food supply chain. Identify the information and management arrangements needed before deciding how much storage to plan for.",
         "constraints": [
-          "The watershed has limited water during the dry season.",
-          "Farmers have different crops, equipment, and ability to change practices quickly."
+          "Suitable industrial land is limited.",
+          "The city's inventory-management capacity is limited.",
+          "Some suppliers deliver at irregular times."
         ],
-        "reflection_question": "How should the city balance immediate food supply concerns with the need to protect water for residents and ecosystems?"
+        "reflection_question": "How might the city avoid becoming overly dependent on stored grain as its main response to supply disruptions?"
       },
       "questions": [
         {
-          "prompt": "Why is it risky to plan agricultural production as if water availability will remain constant?",
-          "explanation": "Water supplies can vary with weather and watershed conditions. A plan that assumes constant availability can leave farms and other water users vulnerable during dry periods.",
+          "prompt": "What is the main food-system role a grain silo could play in this scenario?",
+          "explanation": "Storage can help bridge timing gaps between deliveries and later demand, provided the grain can be managed and distributed appropriately.",
           "options": [
             {
-              "text": "Because water availability can change, creating competition among farms, residents, and ecosystems.",
+              "text": "Guarantee that grain will always be available regardless of disruption.",
+              "is_correct": false,
+              "feedback": "Storage can provide a buffer, but it cannot guarantee supply under every circumstance."
+            },
+            {
+              "text": "Replace the need for suppliers and food distribution.",
+              "is_correct": false,
+              "feedback": "A silo depends on deliveries and distribution; it does not replace those parts of the system."
+            },
+            {
+              "text": "Help hold grain between delivery periods and later use.",
               "is_correct": true,
-              "feedback": "Correct. Variable supplies can make water allocation a difficult planning trade-off."
+              "feedback": "This describes storage's role in managing differences in supply timing."
             },
             {
-              "text": "Because crops do not need water once they have been planted.",
+              "text": "Ensure that all residents can afford grain products.",
               "is_correct": false,
-              "feedback": "Many crops need water through multiple stages of growth."
-            },
-            {
-              "text": "Because drought affects only farms and never other parts of the watershed.",
-              "is_correct": false,
-              "feedback": "Drought can affect household supplies, habitats, and other water users as well."
-            },
-            {
-              "text": "Because every crop requires exactly the same amount of water at the same time.",
-              "is_correct": false,
-              "feedback": "Water needs vary by crop, growing conditions, and timing."
+              "feedback": "Storage alone does not determine affordability or access."
             }
           ]
         },
         {
-          "prompt": "Which response is most likely to strengthen the food system’s ability to cope with repeated dry seasons?",
-          "explanation": "A combination of water-aware farm practices and contingency planning can reduce reliance on a single supply or assumption, while recognizing that outcomes depend on local conditions.",
+          "prompt": "Which issue should the city address to make stored grain useful over time?",
+          "explanation": "Inventory and handling arrangements matter because storage only supports supply when the stored grain can be tracked, maintained and moved to users.",
           "options": [
             {
-              "text": "Expand water-intensive production without consulting watershed managers.",
-              "is_correct": false,
-              "feedback": "Expansion without considering water limits can increase pressure on a constrained watershed."
-            },
-            {
-              "text": "Coordinate with farmers on suitable crop and water practices, and plan alternative supply routes for shortages.",
+              "text": "How to manage and track inventory and arrange its distribution.",
               "is_correct": true,
-              "feedback": "Correct. Coordinated adaptation and contingency planning address both production and supply risks."
+              "feedback": "Good inventory and distribution planning connects stored supply to actual needs."
             },
             {
-              "text": "Assume that rainfall will always restore supplies before crops are affected.",
+              "text": "How to prevent suppliers from delivering grain at different times.",
               "is_correct": false,
-              "feedback": "Planning around an uncertain assumption leaves the system exposed to drought."
+              "feedback": "Irregular timing may be part of the reason for storage; eliminating it may not be practical."
             },
             {
-              "text": "Reserve all available water for food production regardless of other needs.",
+              "text": "How to use all available industrial land for storage.",
               "is_correct": false,
-              "feedback": "Food production matters, but the watershed also supports residents and ecosystems."
+              "feedback": "Land is limited, and storage must be weighed against other uses."
+            },
+            {
+              "text": "How to make the silo operate without staff or supply arrangements.",
+              "is_correct": false,
+              "feedback": "A silo cannot function as a food system solution without management and incoming supply."
             }
           ]
         }
@@ -256,77 +269,81 @@
     },
     {
       "scenario_number": 4,
-      "title": "Keeping the Harvest Fresh",
-      "summary": "Food must often be stored and transported after harvest. Cold storage can reduce spoilage for perishable goods, but it needs reliable facilities, energy, and suitable distribution arrangements.",
+      "title": "What Can a Community Kitchen Do During a Supply Disruption?",
+      "summary": "A community kitchen can prepare food for people using ingredients that are available, making it one possible part of local food support. Its usefulness depends on reliable supplies, suitable operations and coordination with the people and organizations it serves.",
       "learning_objectives": [
-        "Explain how storage and distribution affect food loss.",
-        "Identify trade-offs involved in locating cold-storage facilities."
+        "Explain the role of a community kitchen within a local food system.",
+        "Identify supplies and coordination needed for community food preparation.",
+        "Compare immediate food support with longer-term supply planning."
       ],
       "facts": [
-        "Perishable foods can lose quality or become unsafe if they are not handled and stored appropriately.",
-        "Cold storage can help preserve some foods between harvest and sale.",
-        "Storage facilities work as part of a wider system that includes handling, transport, maintenance, and dependable power."
+        "A community kitchen can turn available ingredients into prepared meals, but it does not produce ingredients by itself.",
+        "Reliable operations depend on suitable supplies, staff or volunteers, food-safety practices and coordination with users.",
+        "A kitchen can complement markets and other sources of food rather than replacing them.",
+        "During a disruption, knowing what ingredients are available helps planners match meal plans to supply.",
+        "Community input can help determine when and how food support is useful to residents."
       ],
       "scenario": {
-        "context": "The coastal city of Brindle receives fresh fish and produce from several surrounding communities. Vendors report that deliveries sometimes wait for hours before reaching suitable storage. A proposal would create a shared cold-storage hub near the harbor.",
-        "planning_challenge": "Reduce avoidable spoilage while ensuring that the facility is accessible to suppliers and does not create new delivery bottlenecks.",
-        "player_task": "Assess a location for shared storage and outline how deliveries and maintenance should be coordinated.",
+        "context": "A severe storm has interrupted deliveries to a district for several days. A community kitchen is available, and a nearby food market still has some produce and shelf-stable supplies. The city is coordinating support for older residents and households with limited ability to travel.",
+        "planning_challenge": "The city must decide how to use the kitchen to provide practical support without assuming it can solve every shortage.",
+        "player_task": "Plan how the community kitchen could support residents during the disruption. Identify which supply, coordination and access questions should be addressed first.",
         "constraints": [
-          "The harbor is exposed to coastal storm disruptions.",
-          "Suppliers include small operators who may not be able to make frequent long trips to a storage site."
+          "Deliveries are uncertain and available ingredients may change.",
+          "Some residents cannot easily travel to the kitchen.",
+          "The kitchen has limited capacity and requires safe food handling."
         ],
-        "reflection_question": "What backup arrangements would help keep the food supply moving if the main storage hub becomes unavailable?"
+        "reflection_question": "How should the city decide which residents to prioritize if available ingredients and kitchen capacity are limited?"
       },
       "questions": [
         {
-          "prompt": "What is the main role of cold storage in a food distribution system?",
-          "explanation": "Appropriate cold storage can help preserve the quality and safety of perishable foods while they move from suppliers to buyers.",
+          "prompt": "Which statement best describes the community kitchen's role in this disruption?",
+          "explanation": "A community kitchen can prepare meals from ingredients on hand, but it relies on supplies and cannot independently replace the broader food system.",
           "options": [
             {
-              "text": "To preserve suitable perishable foods while they wait for transport or sale.",
+              "text": "It can replace disrupted food deliveries by producing all needed ingredients.",
+              "is_correct": false,
+              "feedback": "A kitchen prepares food; it does not grow or supply all its ingredients."
+            },
+            {
+              "text": "It can prepare meals from available supplies as one part of local food support.",
               "is_correct": true,
-              "feedback": "Correct. Cold storage can help protect perishable food during parts of the distribution process."
+              "feedback": "This recognizes both the kitchen's practical role and its dependence on ingredients."
             },
             {
-              "text": "To make all foods last indefinitely without handling or maintenance.",
+              "text": "It guarantees equal access to meals without planning for residents' travel needs.",
               "is_correct": false,
-              "feedback": "Storage does not make food last forever, and facilities require proper operation and maintenance."
+              "feedback": "Access still depends on how meals reach residents and whether the service meets their needs."
             },
             {
-              "text": "To remove the need for roads, vehicles, or delivery planning.",
+              "text": "It makes coordination with markets and suppliers unnecessary.",
               "is_correct": false,
-              "feedback": "Storage supports distribution but cannot replace transport and coordination."
-            },
-            {
-              "text": "To increase the amount of food grown at the farm.",
-              "is_correct": false,
-              "feedback": "Storage can reduce losses after harvest but does not itself grow more food."
+              "feedback": "Coordination can help match changing supplies with meal needs."
             }
           ]
         },
         {
-          "prompt": "Which site assessment best addresses the harbor hub’s risks and intended users?",
-          "explanation": "A useful assessment considers both the facility’s exposure to disruption and whether suppliers can realistically reach and use it.",
+          "prompt": "Why should planners ask about ingredients before setting a meal plan?",
+          "explanation": "A plan based on supplies that are actually available is more workable when deliveries are uncertain and ingredients may change.",
           "options": [
             {
-              "text": "Choose the cheapest site without checking storm exposure or supplier access.",
+              "text": "Because meal plans should never change once they are announced.",
               "is_correct": false,
-              "feedback": "Low initial cost alone does not address resilience or usability."
+              "feedback": "An inflexible plan may not fit changing supplies during a disruption."
             },
             {
-              "text": "Place it where only the largest suppliers can reach it quickly.",
+              "text": "Because ingredient availability is unrelated to what a kitchen can serve.",
               "is_correct": false,
-              "feedback": "This could exclude the smaller operators the shared facility is meant to serve."
+              "feedback": "Ingredients directly shape which meals can be prepared."
             },
             {
-              "text": "Compare storm exposure, transport connections, and access for small suppliers before selecting a site.",
+              "text": "Because the kitchen can operate safely without handling procedures during emergencies.",
+              "is_correct": false,
+              "feedback": "Safe food handling remains important, including during disruptions."
+            },
+            {
+              "text": "Because available ingredients determine what meals can be prepared and served safely.",
               "is_correct": true,
-              "feedback": "Correct. These factors help determine whether the hub is both resilient and practical to use."
-            },
-            {
-              "text": "Locate it as far as possible from all food transport routes.",
-              "is_correct": false,
-              "feedback": "Poor connections can add delays and make the facility harder to use."
+              "feedback": "Checking supplies makes the plan responsive to what the kitchen can actually provide."
             }
           ]
         }
@@ -334,77 +351,81 @@
     },
     {
       "scenario_number": 5,
-      "title": "A Local Lunch Supply",
-      "summary": "Public institutions can connect local producers with dependable food buyers. Coordinating procurement, menus, delivery schedules, and food safety can make local purchasing more practical without assuming that every product can be sourced nearby year-round.",
+      "title": "How Can Food Production Fit a Water Shortage?",
+      "summary": "Food production uses water, so planning an urban farm in a water-stressed area requires attention to both local food goals and competing water needs. The city should assess the site's conditions and consider ways to use water responsibly rather than assuming that local production is automatically sustainable.",
       "learning_objectives": [
-        "Describe how institutional purchasing can support local food suppliers.",
-        "Recognize the logistical limits of relying only on local products."
+        "Explain why water availability is a planning consideration for urban food production.",
+        "Evaluate food-production proposals alongside other local water demands.",
+        "Identify information needed to plan for water-conscious farm operations."
       ],
       "facts": [
-        "Schools and other institutions can create regular demand through their food purchasing.",
-        "Local suppliers may have seasonal harvests and limited capacity, so coordination matters.",
-        "Menu planning, delivery arrangements, and food-safety requirements affect whether local procurement is workable."
+        "The water needs of food production depend on what is grown, local conditions and how the site is managed.",
+        "In a water-stressed area, additional demand for irrigation may compete with other important uses.",
+        "Locally produced food may support local supply, but its environmental value depends partly on inputs and operating practices.",
+        "Planners can ask about water sources, seasonal availability and conservation approaches before supporting a proposal.",
+        "A proposal should be assessed in its local context rather than assumed beneficial or harmful in every city."
       ],
       "scenario": {
-        "context": "The city’s school kitchens want to buy more food from nearby farms. Several farms are interested, but harvest seasons differ and the kitchens need reliable deliveries for large numbers of meals.",
-        "planning_challenge": "Build a local procurement approach that gives nearby farms a fair opportunity while maintaining dependable meals throughout the year.",
-        "player_task": "Propose a purchasing and menu-coordination plan between school kitchens and local suppliers.",
+        "context": "A dry inland city is considering a small urban farm on publicly managed land. Residents support local produce, but water managers expect tight supplies during hot months. Nearby food markets currently rely on deliveries from outside the city.",
+        "planning_challenge": "The city must consider whether and how food production could fit within limited water availability.",
+        "player_task": "Review what information is needed to assess the farm proposal and recommend conditions or alternatives that could balance food goals with water stewardship.",
         "constraints": [
-          "Farm production varies by season and supplier.",
-          "Schools need consistent delivery schedules and must follow food-safety requirements."
+          "Water supplies are tight during the hot season.",
+          "The farm proposal shares a limited site with other potential community uses.",
+          "The city's food markets currently depend on outside deliveries."
         ],
-        "reflection_question": "How can school menus reflect local seasonal supply without making meal provision unreliable?"
+        "reflection_question": "What evidence would help the city decide whether the proposed farm's water use is acceptable in this location?"
       },
       "questions": [
         {
-          "prompt": "Why can advance coordination between farms and school kitchens make local purchasing more practical?",
-          "explanation": "Coordination helps align seasonal supply, quantities, delivery timing, and kitchen needs, reducing the risk that orders and available harvests do not match.",
+          "prompt": "Which first step best supports a responsible decision about the proposed farm?",
+          "explanation": "Planners need to understand local water availability and the farm's likely needs before judging whether food production fits the constraints.",
           "options": [
             {
-              "text": "It can align harvest availability and delivery schedules with kitchen needs.",
+              "text": "Approve the farm because local food always uses less water.",
+              "is_correct": false,
+              "feedback": "Local production does not automatically use less water; growing practices and local conditions matter."
+            },
+            {
+              "text": "Reject all food production because farming always conflicts with other water needs.",
+              "is_correct": false,
+              "feedback": "Water demand is a real concern, but its scale and management vary by proposal."
+            },
+            {
+              "text": "Assess seasonal water availability, proposed water sources and expected growing needs.",
               "is_correct": true,
-              "feedback": "Correct. Planning together helps suppliers and kitchens match what is available with what is needed."
+              "feedback": "This gathers the context needed to compare the proposal with other water demands."
             },
             {
-              "text": "It guarantees that nearby farms can supply every food item in every season.",
+              "text": "Assume the farm will have no water needs if it is small.",
               "is_correct": false,
-              "feedback": "Local production is seasonal and may not cover every item or quantity year-round."
-            },
-            {
-              "text": "It removes the need for food-safety procedures.",
-              "is_correct": false,
-              "feedback": "Food-safety requirements remain important regardless of where food is produced."
-            },
-            {
-              "text": "It ensures that all farms have identical harvests and delivery capacity.",
-              "is_correct": false,
-              "feedback": "Farms differ in production, timing, and capacity."
+              "feedback": "A small operation still needs an appropriate water plan."
             }
           ]
         },
         {
-          "prompt": "A local farm can supply one vegetable only during part of the year. What is the most reliable procurement response?",
-          "explanation": "A seasonal menu can use the local harvest when available while maintaining other suppliers or menu options outside that period.",
+          "prompt": "Why is it misleading to say that local food production is automatically sustainable?",
+          "explanation": "Local production can support nearby supply, but its wider effects depend on resources such as water and on how the farm is operated.",
           "options": [
             {
-              "text": "Require the farm to deliver the vegetable in the same quantity all year.",
+              "text": "Because local food can never benefit a city's food system.",
               "is_correct": false,
-              "feedback": "This ignores the farm’s stated seasonal production limits."
+              "feedback": "Local production may contribute to supply; the point is that its benefits depend on context."
             },
             {
-              "text": "Plan menus around the local harvest period and arrange other suitable supply when it is unavailable.",
+              "text": "Because its benefits and pressures depend on local resources and operating practices.",
               "is_correct": true,
-              "feedback": "Correct. This uses local supply where feasible without making meals depend on unavailable produce."
+              "feedback": "This accounts for both potential value and resource demands."
             },
             {
-              "text": "Stop buying vegetables from every other supplier immediately.",
+              "text": "Because water availability matters only to distant farms.",
               "is_correct": false,
-              "feedback": "Removing other suppliers could leave kitchens without dependable supply outside the harvest season."
+              "feedback": "Urban farms also depend on water and must be considered in local water planning."
             },
             {
-              "text": "Ignore the harvest calendar and place orders only when kitchens run out.",
+              "text": "Because food markets do not distribute locally produced goods.",
               "is_correct": false,
-              "feedback": "Waiting until shortages occur makes coordination and dependable delivery harder."
+              "feedback": "Markets can be part of distribution for local food, depending on supply arrangements."
             }
           ]
         }
@@ -412,77 +433,81 @@
     },
     {
       "scenario_number": 6,
-      "title": "Rescuing Surplus Food",
-      "summary": "Food waste can occur at farms, markets, institutions, and homes. Redistribution can connect edible surplus with people who can use it, but collection, safe handling, timing, and recipient needs must be planned.",
+      "title": "How Can the City Keep Food Moving During a Disruption?",
+      "summary": "A dependable food system relies on connected stages, from production and storage to markets and meal preparation. Local sources and facilities may provide options during disruptions, but resilience comes from understanding dependencies and planning for different kinds of interruption.",
       "learning_objectives": [
-        "Distinguish food redistribution from food production.",
-        "Identify practical considerations in organizing safe surplus-food recovery."
+        "Map key connections among local food production, storage and distribution.",
+        "Analyze how a disruption to one supply-chain stage can affect others.",
+        "Compare resilience measures without assuming any single facility prevents shortages."
       ],
       "facts": [
-        "Edible surplus can be redistributed when collection and handling arrangements are suitable.",
-        "Timing matters because some surplus food is perishable and may need prompt collection.",
-        "Redistribution can reduce avoidable waste, but it does not replace the need to improve access, affordability, and supply planning."
+        "Food reaches residents through connected activities such as production, storage, transport, markets and meal preparation.",
+        "A disruption at one point can affect other stages when the system depends heavily on that connection.",
+        "Multiple supply routes or sources may reduce dependence on a single pathway, though they do not eliminate risk.",
+        "A grain silo can help manage stored supply, while a food market can provide a point of distribution; their roles are different.",
+        "Planning should identify which supplies and services are most important and how they could continue during a disruption."
       ],
       "scenario": {
-        "context": "At the end of market days, several vendors have unsold edible food. Community organizations say they could distribute some of it, but they have limited refrigerated space and volunteers.",
-        "planning_challenge": "Organize a safe and manageable surplus-recovery route that connects willing vendors with community organizations.",
-        "player_task": "Design a collection and handoff plan that considers timing, food handling, and the capacity of receiving groups.",
+        "context": "A river crossing used by several food suppliers is expected to close for repairs after storm damage. The city has a grain silo, a food market and an urban farm, but each serves a different part of the food system. Community organizations are asking how supplies will reach neighborhoods if deliveries are delayed.",
+        "planning_challenge": "The city needs to identify vulnerabilities in its supply chain and coordinate a response that does not depend on one facility alone.",
+        "player_task": "Map how food currently moves from suppliers to residents, identify where the crossing closure could interrupt the chain, and propose practical contingencies using available local roles.",
         "constraints": [
-          "Some surplus is perishable and must be handled promptly.",
-          "Community organizations have limited storage, vehicles, and volunteer availability."
+          "The river crossing may be unavailable for an extended period.",
+          "The listed facilities have different functions and cannot substitute fully for one another.",
+          "The city has limited time to coordinate suppliers and community organizations."
         ],
-        "reflection_question": "How can the city ensure that redistribution supports recipients’ needs and dignity rather than simply transferring unwanted food?"
+        "reflection_question": "Which dependency in the food chain would you investigate first, and why?"
       },
       "questions": [
         {
-          "prompt": "What is a key reason to coordinate the timing of surplus-food collection?",
-          "explanation": "Prompt, organized collection helps prevent edible surplus from becoming unusable and allows receiving groups to prepare suitable storage and distribution.",
+          "prompt": "Why should the city avoid treating the silo, market and farm as interchangeable solutions?",
+          "explanation": "Each facility has a distinct role: storage, distribution or production. Resilience planning depends on understanding how those roles connect rather than assuming one can replace another.",
           "options": [
             {
-              "text": "Perishable food may need prompt handling, and receiving groups need to be ready for it.",
+              "text": "Because each serves a different stage of the food system and has different limits.",
               "is_correct": true,
-              "feedback": "Correct. Timing connects the food’s condition with the recipient’s ability to handle it."
+              "feedback": "This distinction helps planners identify which disruption each facility can and cannot address."
             },
             {
-              "text": "All surplus food becomes safer if it is left uncollected for several days.",
+              "text": "Because none of them has any role during supply interruptions.",
               "is_correct": false,
-              "feedback": "Delays can reduce quality or safety for perishable items."
+              "feedback": "They may contribute to a response, although none is a complete solution by itself."
             },
             {
-              "text": "Collection schedules eliminate the need to assess food condition.",
+              "text": "Because a market always stores more food than a silo.",
               "is_correct": false,
-              "feedback": "Food still needs appropriate assessment and handling."
+              "feedback": "The scenario provides no basis for that comparison, and the facilities have different purposes."
             },
             {
-              "text": "The main purpose is to ensure every organization receives the same amount of food.",
+              "text": "Because the urban farm can replace all outside suppliers immediately.",
               "is_correct": false,
-              "feedback": "Equal amounts may not suit differences in storage capacity, demand, or recipient needs."
+              "feedback": "A farm may contribute food, but it cannot be assumed to replace all supply sources."
             }
           ]
         },
         {
-          "prompt": "Which plan best fits the community organizations’ limited capacity?",
-          "explanation": "A coordinated pilot with realistic volumes and handling arrangements can match available surplus to what organizations can safely receive and distribute.",
+          "prompt": "Which approach is most likely to improve the city's preparedness for the crossing closure?",
+          "explanation": "Mapping dependencies reveals where interruptions could occur and helps the city plan coordinated alternatives across suppliers and distribution points.",
           "options": [
             {
-              "text": "Send every vendor’s entire surplus to one organization without checking its capacity.",
+              "text": "Wait until the crossing closes before asking how food reaches neighborhoods.",
               "is_correct": false,
-              "feedback": "This may overwhelm storage and volunteer capacity and lead to further waste."
+              "feedback": "Waiting leaves little time to identify dependencies or coordinate alternatives."
             },
             {
-              "text": "Collect food without telling receiving groups when it will arrive.",
+              "text": "Assume that stored grain can meet every food need during the closure.",
               "is_correct": false,
-              "feedback": "Unannounced deliveries make it difficult to arrange safe storage and distribution."
+              "feedback": "Stored grain may help with some needs but cannot cover every type of food or distribution problem."
             },
             {
-              "text": "Agree on collection times and suitable food types, starting with amounts recipients can handle.",
+              "text": "Focus only on increasing farm production and ignore transport routes.",
+              "is_correct": false,
+              "feedback": "Production alone does not ensure that food can reach residents."
+            },
+            {
+              "text": "Trace supply routes and identify alternate sources, routes and distribution arrangements.",
               "is_correct": true,
-              "feedback": "Correct. Matching supply to recipients’ capacity makes recovery safer and more workable."
-            },
-            {
-              "text": "Require organizations to accept all food regardless of condition or type.",
-              "is_correct": false,
-              "feedback": "Recipients should not be pressured to take food they cannot safely handle or use."
+              "feedback": "This addresses the connected nature of the food chain and prepares for more than one possible disruption."
             }
           ]
         }
@@ -490,77 +515,81 @@
     },
     {
       "scenario_number": 7,
-      "title": "Growing Together on a Shared Lot",
-      "summary": "Community gardens can provide places for local food growing and neighborhood participation. Their contribution depends on suitable sites, access to water, soil conditions, and clear long-term arrangements.",
+      "title": "How Can Food Waste Become Useful Supply?",
+      "summary": "Food waste can occur at different points, including production, storage, retail and meal preparation. Better coordination may prevent some waste or redirect usable food, but it requires matching food quality, timing and handling with real needs.",
       "learning_objectives": [
-        "Identify planning needs for community food-growing spaces.",
-        "Explain why gardens complement rather than replace broader food supply systems."
+        "Identify points in a food system where avoidable waste may occur.",
+        "Compare prevention and redistribution as responses to food waste.",
+        "Explain why safe handling and coordination matter when redirecting food."
       ],
       "facts": [
-        "Community gardens can offer residents opportunities to grow some food locally.",
-        "Site suitability includes soil conditions, water access, sunlight, and convenient access for participants.",
-        "Gardens usually provide a limited share of a city’s total food, so they work alongside other production and distribution sources."
+        "Food waste can arise at several stages, so the source of waste matters when choosing a response.",
+        "Preventing excess or mismatched supply can address waste before food becomes difficult to use.",
+        "Redistribution can connect usable surplus with people who need food, but timing and handling arrangements are important.",
+        "Not all discarded material is suitable for people to eat; food safety and quality must guide any recovery effort.",
+        "A food market or community kitchen may take part in local coordination, but neither automatically resolves every source of waste."
       ],
       "scenario": {
-        "context": "A vacant city-owned lot sits between apartment buildings in the South Ward. Residents have requested a community garden, but the site has not been assessed for soil condition and the city may need the lot for public uses in the future.",
-        "planning_challenge": "Decide whether and how the site can support community growing while addressing safety, access, and uncertainty about its future.",
-        "player_task": "Prepare a site assessment and a proposed garden arrangement with residents and city staff.",
+        "context": "A busy district has a food market, several growers and a community kitchen. The market reports unsold produce at the end of some trading days, while the kitchen plans meals in advance and has limited storage. Residents' organizations have asked whether surplus could be redirected.",
+        "planning_challenge": "The city must reduce avoidable food waste while ensuring that any recovered food is suitable, timely and practical to use.",
+        "player_task": "Design a coordination approach for the market, growers and kitchen. Decide what information and safeguards are needed before surplus food is redirected.",
         "constraints": [
-          "Soil suitability has not been established.",
-          "The city has not committed the lot to permanent garden use."
+          "Surplus amounts and types vary from day to day.",
+          "The kitchen has limited storage and plans meals ahead.",
+          "Food quality and safe handling must be checked."
         ],
-        "reflection_question": "What would make a community garden accessible and useful to people with different schedules, abilities, and growing experience?"
+        "reflection_question": "How could the city determine whether its approach prevents waste rather than simply moving it elsewhere?"
       },
       "questions": [
         {
-          "prompt": "Why should the city assess the lot’s soil before encouraging food growing there?",
-          "explanation": "Soil condition can affect whether a site is suitable for growing food and what precautions or improvements may be needed.",
+          "prompt": "What should planners establish before arranging for surplus market food to go to the community kitchen?",
+          "explanation": "Coordination must match food that is suitable to eat with the kitchen's timing, capacity and safe handling practices.",
           "options": [
             {
-              "text": "To determine whether the site is suitable for food growing and whether precautions are needed.",
+              "text": "A rule that every unsold item must be accepted regardless of condition.",
+              "is_correct": false,
+              "feedback": "Food that is unsuitable or unsafe should not be redirected for meals."
+            },
+            {
+              "text": "A process to check quality, timing, quantities and the kitchen's capacity.",
               "is_correct": true,
-              "feedback": "Correct. A soil assessment helps guide safe and appropriate site use."
+              "feedback": "These checks make redistribution safer and more likely to meet actual needs."
             },
             {
-              "text": "Because every vacant lot is automatically safe for growing food.",
+              "text": "A plan to increase the kitchen's meal schedule without checking supplies.",
               "is_correct": false,
-              "feedback": "Vacant land may have conditions that require assessment before food production."
+              "feedback": "Changing meal plans without knowing available food can create new mismatches."
             },
             {
-              "text": "To prove that gardens can supply all food for nearby households.",
+              "text": "An assumption that all surplus can be stored indefinitely.",
               "is_correct": false,
-              "feedback": "A soil assessment does not establish that a garden can supply all household food."
-            },
-            {
-              "text": "Because soil quality is the only factor that affects whether a garden can succeed.",
-              "is_correct": false,
-              "feedback": "Water, sunlight, access, participation, and long-term arrangements also matter."
+              "feedback": "The kitchen has limited storage, and food cannot be assumed to remain usable indefinitely."
             }
           ]
         },
         {
-          "prompt": "Given that the city may need the lot for another public use, which approach best manages that uncertainty?",
-          "explanation": "A clear, transparent temporary-use agreement can support gardening while explaining its limits and planning how participants would be notified if future use changes.",
+          "prompt": "Which response addresses food waste before surplus becomes difficult to use?",
+          "explanation": "Preventing mismatches between supply and demand can reduce waste at its source, while redistribution is useful for surplus that already exists.",
           "options": [
             {
-              "text": "Promise permanent use without consulting the city or residents.",
+              "text": "Collect all discarded food without identifying why it was discarded.",
               "is_correct": false,
-              "feedback": "That promise ignores the uncertainty and could create conflicting expectations."
+              "feedback": "This does not distinguish preventable waste from food that is unsuitable to recover."
             },
             {
-              "text": "Create a clear temporary-use agreement, including notice and transition arrangements.",
+              "text": "Rely only on the kitchen to use whatever arrives at closing time.",
+              "is_correct": false,
+              "feedback": "This may exceed the kitchen's capacity and does not prevent the surplus from arising."
+            },
+            {
+              "text": "Coordinate ordering and supply information to reduce avoidable excess or mismatch.",
               "is_correct": true,
-              "feedback": "Correct. This makes the terms transparent while allowing the site to be used responsibly."
+              "feedback": "Addressing the causes of surplus can prevent some waste before it occurs."
             },
             {
-              "text": "Avoid discussing the lot’s future until construction begins.",
+              "text": "Expand food production so there is more produce available to redistribute.",
               "is_correct": false,
-              "feedback": "Waiting can leave gardeners unprepared and undermine trust."
-            },
-            {
-              "text": "Exclude residents from decisions because the land is city-owned.",
-              "is_correct": false,
-              "feedback": "Resident participation can help make the garden useful and clarify community needs."
+              "feedback": "More production could increase surplus unless it is matched to demand."
             }
           ]
         }
@@ -568,77 +597,81 @@
     },
     {
       "scenario_number": 8,
-      "title": "Food Routes After the Flood",
-      "summary": "Floods can disrupt farms, storage, roads, and markets at the same time. Resilient food planning identifies vulnerable links and prepares alternative ways to move and access food during disruptions.",
+      "title": "Where Should a Food Market Serve a New District?",
+      "summary": "As a district grows, a food market's location can shape who benefits from the new service. Planners should consider existing food options, neighborhood connections and other community needs rather than choosing a site based only on available land.",
       "learning_objectives": [
-        "Describe how a hazard can affect multiple links in a food supply chain.",
-        "Identify ways to reduce dependence on a single vulnerable route or facility."
+        "Compare possible food market locations using neighborhood needs and connections.",
+        "Analyze how site choices may distribute access unevenly.",
+        "Identify local information needed to select a market location."
       ],
       "facts": [
-        "Food supply chains include production, processing, storage, transport, and retail.",
-        "A flood can interrupt several of these activities at once, especially when they share exposed locations or routes.",
-        "Alternative routes, backup facilities, communication, and coordination can help a food system respond to disruption."
+        "A market's location can influence which residents find it convenient to use.",
+        "Mapping existing food options can help identify areas that may have fewer ways to obtain food.",
+        "Land availability is only one consideration; routes, nearby residents and competing uses also matter.",
+        "A market can support food distribution, but its presence alone does not guarantee affordability or a suitable range of products.",
+        "Community input can reveal practical barriers that may not be obvious from a map."
       ],
       "scenario": {
-        "context": "After a severe flood, the low-lying road used by farm trucks to reach the central market is closed. A riverside storage building is also inaccessible, and smaller neighborhood shops have begun to run short of fresh goods.",
-        "planning_challenge": "Restore food distribution while reducing the chance that one flooded corridor can disrupt the entire supply system again.",
-        "player_task": "Map the affected supply links, identify temporary distribution options, and propose longer-term improvements with suppliers and neighborhoods.",
+        "context": "A new housing district is being planned at the edge of a city. A food market is proposed for either a central site near a future transit route or a vacant parcel near an established neighborhood. The new district currently has few nearby food options, while the established neighborhood has several.",
+        "planning_challenge": "The city must choose a market location that responds to changing needs while considering connections and the distribution of service across neighborhoods.",
+        "player_task": "Compare the two sites and recommend how the city should assess who would benefit from each. Include what residents should be asked before finalizing the location.",
         "constraints": [
-          "The main road and one storage site are unavailable during the disruption.",
-          "Alternative routes are longer and may not be suitable for every vehicle or type of food."
+          "The new district has few nearby food options.",
+          "The transit route is planned but not yet operating.",
+          "The vacant parcel near the established neighborhood is available sooner but may serve areas already better supplied."
         ],
-        "reflection_question": "Which food-system links should be prioritized for backup, and who should help decide?"
+        "reflection_question": "How could the city ensure that a market's location remains useful as the new district grows?"
       },
       "questions": [
         {
-          "prompt": "Why can a flood along a single corridor cause shortages in several neighborhoods?",
-          "explanation": "If farms, storage, transport, or retailers depend on the same exposed corridor, its closure can interrupt multiple stages of distribution.",
+          "prompt": "What is the most important reason to map existing food options before selecting a site?",
+          "explanation": "A map of current options can show which areas are less served, helping the city evaluate whether a proposed market would address an access gap.",
           "options": [
             {
-              "text": "Several food-system stages may depend on the same route or nearby facilities.",
+              "text": "To identify which neighborhoods may have fewer existing ways to obtain food.",
               "is_correct": true,
-              "feedback": "Correct. Shared dependencies can allow one disruption to affect many destinations."
+              "feedback": "This helps the city assess how the market could address uneven access."
             },
             {
-              "text": "Floods increase the number of delivery routes available.",
+              "text": "To prove that the site with the most vacant land is best.",
               "is_correct": false,
-              "feedback": "Flooding can close or limit routes rather than automatically creating alternatives."
+              "feedback": "Vacant land is only one factor and does not show who needs or can reach a market."
             },
             {
-              "text": "Food distribution ends once food leaves a farm.",
+              "text": "To avoid asking residents about their travel needs.",
               "is_correct": false,
-              "feedback": "Food often still needs transport, storage, and retail or other forms of distribution."
+              "feedback": "Mapping is useful, but it does not replace community input about practical access."
             },
             {
-              "text": "Neighborhood shops never depend on deliveries from outside their own blocks.",
+              "text": "To ensure that the market will make all food affordable.",
               "is_correct": false,
-              "feedback": "Many shops depend on deliveries from farms, wholesalers, or distribution facilities."
+              "feedback": "Location planning alone cannot guarantee prices or affordability."
             }
           ]
         },
         {
-          "prompt": "Which longer-term response would best reduce the risk of a single flooded corridor interrupting food deliveries?",
-          "explanation": "Identifying viable alternative routes and distribution arrangements reduces dependence on one corridor, while planning must account for vehicle and food-handling needs.",
+          "prompt": "Why does the planned transit route require careful treatment in the site comparison?",
+          "explanation": "A route that is not operating yet may not provide current access. Planners should consider both present conditions and how the site may function as the district develops.",
           "options": [
             {
-              "text": "Move every supplier and retailer onto the same low-lying road.",
+              "text": "Because planned transit can never affect a market's accessibility.",
               "is_correct": false,
-              "feedback": "Concentrating on one exposed route would preserve the same shared vulnerability."
+              "feedback": "Future transit may matter, but the city should not treat an unbuilt service as current access."
             },
             {
-              "text": "Develop and coordinate usable alternative routes and distribution options for different suppliers.",
+              "text": "Because only established neighborhoods can support a food market.",
+              "is_correct": false,
+              "feedback": "The scenario does not support that assumption; the new district's needs also matter."
+            },
+            {
+              "text": "Because the city should ignore all future changes and consider only today's land use.",
+              "is_correct": false,
+              "feedback": "Long-term growth matters, even though future service should be assessed realistically."
+            },
+            {
+              "text": "Because future access may improve, but the city must also address current connections and needs.",
               "is_correct": true,
-              "feedback": "Correct. Alternatives can reduce dependence on one disrupted corridor."
-            },
-            {
-              "text": "Assume that the main road will never flood again.",
-              "is_correct": false,
-              "feedback": "Assuming the hazard will not recur leaves the system unprepared."
-            },
-            {
-              "text": "Plan only for farms and ignore storage and neighborhood retail.",
-              "is_correct": false,
-              "feedback": "Resilient planning needs to consider the connected stages that move food to residents."
+              "feedback": "This balances present conditions with the possible future role of transit."
             }
           ]
         }
@@ -646,77 +679,81 @@
     },
     {
       "scenario_number": 9,
-      "title": "A Hub That Serves More Than Trucks",
-      "summary": "Food distribution facilities need connections to suppliers and customers, but their location can also affect nearby streets and neighborhoods. A good site decision considers logistics alongside community access and potential impacts.",
+      "title": "How Should Food Supply Change With the Seasons?",
+      "summary": "Food supply and demand can vary across the year, so cities need to consider timing as well as total availability. Storage, markets and community food services can play different roles in handling seasonal changes, depending on local crops and supply arrangements.",
       "learning_objectives": [
-        "Explain why distribution hubs need effective connections to multiple parts of the food system.",
-        "Assess how a facility’s location can create both benefits and burdens."
+        "Explain how seasonal changes can affect food supply and distribution.",
+        "Compare storage and market coordination as responses to shifting availability.",
+        "Identify information needed to plan for seasonal food needs."
       ],
       "facts": [
-        "Distribution hubs can bring together food from multiple suppliers before it moves to shops or institutions.",
-        "Access to transport routes can support efficient deliveries, while truck activity can affect nearby streets and residents.",
-        "Location decisions should consider workers, nearby communities, suppliers, customers, and the transport network."
+        "Seasonal production patterns can change which foods are available and when they reach a market.",
+        "Storage can shift some supply across time, but not every food is suitable for the same storage approach.",
+        "Markets can connect changing supplies with residents, while clear information may help buyers and sellers plan.",
+        "Community kitchens can adapt meal planning to available ingredients when supplies vary.",
+        "Seasonal planning should use local information about crops, deliveries and demand rather than assume the same pattern everywhere."
       ],
       "scenario": {
-        "context": "The city of Northgate is considering a food distribution hub. One candidate site is close to a major road but next to homes; another is farther from homes but difficult for smaller suppliers to reach. Neighborhood residents and food businesses have raised different concerns.",
-        "planning_challenge": "Choose a site and operating approach that support reliable deliveries while addressing community impacts and access for smaller suppliers.",
-        "player_task": "Compare the candidate sites and prepare a recommendation that includes delivery access and ways to consult affected communities.",
+        "context": "A coastal city receives fresh produce from nearby farms during a main growing season, while deliveries become less predictable during the colder months. The city has a food market, a grain silo and a community kitchen. Residents have asked how food services can remain useful throughout the year.",
+        "planning_challenge": "The city must plan for seasonal variation without treating every type of food as if it can be stored or supplied in the same way.",
+        "player_task": "Recommend how the market, silo and kitchen might each contribute to seasonal planning, and identify what local supply information the city should gather.",
         "constraints": [
-          "The city has funding and land capacity for only one hub site.",
-          "Heavy vehicle activity near homes is a concern, while a remote site could be difficult for small suppliers to use."
+          "Produce availability changes across the year.",
+          "The silo is suited to grain storage, not every type of food.",
+          "The kitchen needs ingredients that match its meal plans and safe handling capacity."
         ],
-        "reflection_question": "How should the city weigh regional delivery efficiency against the everyday impacts experienced by neighbors?"
+        "reflection_question": "How could the city adapt its seasonal plan if local growing patterns or delivery schedules change?"
       },
       "questions": [
         {
-          "prompt": "Why is proximity to a major road alone not enough to determine whether a hub location is suitable?",
-          "explanation": "A hub also needs to serve its suppliers and customers while accounting for the effects of truck activity and other operations on nearby communities.",
+          "prompt": "Which statement best reflects the different roles of the market and grain silo in seasonal planning?",
+          "explanation": "A market connects supply with buyers, while a grain silo stores grain. Storage cannot be assumed to work equally well for all foods.",
           "options": [
             {
-              "text": "The location also affects supplier access, customer connections, and nearby residents.",
+              "text": "The market can distribute changing supplies, while the silo can store grain for later use.",
               "is_correct": true,
-              "feedback": "Correct. A site should be judged by its wider effects and connections, not just one transport feature."
+              "feedback": "This distinguishes distribution from storage and recognizes the silo's specific role."
             },
             {
-              "text": "Major roads cannot be used by food delivery vehicles.",
+              "text": "Both facilities can store every kind of produce for any length of time.",
               "is_correct": false,
-              "feedback": "Major roads can support deliveries, although access and impacts still need assessment."
+              "feedback": "The scenario does not support that claim; storage suitability depends on the food and conditions."
             },
             {
-              "text": "A hub’s only purpose is to provide housing.",
+              "text": "The silo should replace the market during every colder month.",
               "is_correct": false,
-              "feedback": "A food distribution hub supports the movement of food, not housing."
+              "feedback": "A silo and a market perform different functions and are not interchangeable."
             },
             {
-              "text": "Nearby residents are never affected by distribution facilities.",
+              "text": "The market can remove seasonal changes in production.",
               "is_correct": false,
-              "feedback": "Vehicle movements and facility operations can affect nearby residents."
+              "feedback": "A market can help connect supply and demand but cannot eliminate seasonal patterns."
             }
           ]
         },
         {
-          "prompt": "What would be the most useful next step before choosing between the two candidate sites?",
-          "explanation": "Comparing likely delivery patterns, supplier access, and community concerns gives decision-makers a fuller basis for choosing and mitigating impacts.",
+          "prompt": "What information would best support a useful seasonal food plan?",
+          "explanation": "Local information about changing supply, deliveries and demand helps planners tailor responses to the city's actual seasonal conditions.",
           "options": [
             {
-              "text": "Select the road-adjacent site immediately because travel time is the only relevant issue.",
+              "text": "A fixed assumption that deliveries remain the same all year.",
               "is_correct": false,
-              "feedback": "Travel time matters, but it does not capture community effects or supplier access."
+              "feedback": "The scenario describes changing deliveries, so a fixed assumption would overlook a key risk."
             },
             {
-              "text": "Choose the remote site without asking whether smaller suppliers can reach it.",
+              "text": "Only the amount of grain the city can store.",
               "is_correct": false,
-              "feedback": "A site that is impractical for suppliers may undermine the hub’s purpose."
+              "feedback": "Grain storage is relevant but does not describe produce availability or overall demand."
             },
             {
-              "text": "Compare delivery needs and access while consulting affected neighbors and suppliers about likely impacts.",
+              "text": "Local patterns of crops, delivery timing and residents' needs across the year.",
               "is_correct": true,
-              "feedback": "Correct. This brings logistics and community concerns into the decision."
+              "feedback": "This provides a broader basis for coordinating different parts of the food system."
             },
             {
-              "text": "Ignore both sites’ constraints and wait until the hub is operating to evaluate them.",
+              "text": "The number of facilities, without information about what they handle.",
               "is_correct": false,
-              "feedback": "Addressing likely issues before selection can help avoid preventable conflicts and access problems."
+              "feedback": "Facility counts do not show whether their functions match seasonal needs."
             }
           ]
         }
@@ -724,82 +761,85 @@
     },
     {
       "scenario_number": 10,
-      "title": "Making Room for Farms in a Growing City",
-      "summary": "Food production can be part of a city’s land-use planning, but it competes with housing, services, and other activities for space. Consider how zoning and land-use choices can support food growing without treating every site as interchangeable.",
+      "title": "How Can Food Services Include Residents With Different Needs?",
+      "summary": "Food distribution works best when services reflect how residents obtain and use food. A food market and community kitchen can serve different purposes, so planners should listen to residents and consider access, food preferences and practical barriers when coordinating them.",
       "learning_objectives": [
-        "Explain how land-use decisions influence opportunities for food production.",
-        "Balance food-growing space with housing and other urban needs."
+        "Compare the roles of a food market and community kitchen in serving residents.",
+        "Analyze how practical barriers can limit use of food services.",
+        "Design a community-informed approach to coordinating food distribution."
       ],
       "facts": [
-        "Urban and peri-urban food production can take different forms and requires different site conditions.",
-        "Land use decisions involve competing needs, including food production, housing, infrastructure, and open space.",
-        "A suitable food-growing site depends on factors such as access, sunlight, water, soil, and the needs of the proposed activity."
+        "Different residents may rely on different ways to obtain or prepare food, so a single service may not meet every need.",
+        "A food market offers a place to obtain food, while a community kitchen can prepare meals using available ingredients.",
+        "Access can be affected by travel, operating times, food preferences and the ability to prepare meals at home.",
+        "Consulting residents can help planners identify barriers and avoid assumptions about what people need.",
+        "Coordinating several types of food service may offer more options, but requires attention to supply and operational limits."
       ],
       "scenario": {
-        "context": "The district of South Quay is updating its land-use plan. Residents have proposed rooftop growing, a small greenhouse cooperative, and shared plots. At the same time, the district needs space for housing and a public clinic.",
-        "planning_challenge": "Identify realistic places for food growing while protecting space for essential services and considering which sites fit which forms of production.",
-        "player_task": "Map potential food-growing locations, compare them with other land needs, and recommend a plan with clear site criteria.",
+        "context": "A mixed-income district includes older residents, families with young children and people who work late shifts. The city has a food market and a community kitchen, but residents report that some services are difficult to use because of travel distance, timing or limited meal-preparation options.",
+        "planning_challenge": "The city needs to coordinate food services so that different residents can use them, while recognizing that the market and kitchen have distinct roles.",
+        "player_task": "Propose how the city should gather resident input and coordinate the market and kitchen. Identify access barriers and supply questions to address before changing services.",
         "constraints": [
-          "The district has limited available land and must reserve a site for a public clinic.",
-          "Different proposed growing activities have different requirements for space, access, and growing conditions."
+          "Residents have different schedules and ways of preparing food.",
+          "Travel to existing services is difficult for some households.",
+          "The kitchen and market depend on supplies and have their own operating limits."
         ],
-        "reflection_question": "Which criteria should carry the most weight when food production competes with housing or essential public services?"
+        "reflection_question": "Whose experience might be missed if planners rely only on overall attendance at the market and kitchen?"
       },
       "questions": [
         {
-          "prompt": "Why should the district assess site conditions before assigning a parcel for a particular type of food production?",
-          "explanation": "Different growing activities have different needs. A site’s light, soil, water, access, and available space affect whether a proposed use is practical.",
+          "prompt": "Why might the city coordinate a food market with a community kitchen rather than relying on only one?",
+          "explanation": "The services have different functions: one helps people obtain food, while the other can prepare meals. Together, they may offer options for residents with different circumstances, subject to supply and operating limits.",
           "options": [
             {
-              "text": "Because all growing methods can succeed on any site without adaptation.",
+              "text": "Because a market can prepare every meal and a kitchen can sell every ingredient.",
               "is_correct": false,
-              "feedback": "Growing methods differ in their space and site requirements."
+              "feedback": "This confuses the facilities' roles; the market and kitchen serve different purposes."
             },
             {
-              "text": "Because site conditions and access should match the needs of the proposed growing activity.",
+              "text": "Because the two services can address different needs, though coordination and supplies still matter.",
               "is_correct": true,
-              "feedback": "Correct. Matching sites to uses helps avoid assigning a growing activity to an unsuitable location."
+              "feedback": "This recognizes complementary roles without assuming either facility can meet every need."
             },
             {
-              "text": "Because land-use planning should consider food production and nothing else.",
+              "text": "Because operating both guarantees that every resident will use a service.",
               "is_correct": false,
-              "feedback": "The district must also consider housing, the clinic, and other land needs."
+              "feedback": "Residents may still face barriers, and service availability does not guarantee use."
             },
             {
-              "text": "Because a parcel’s current use determines that it can never change.",
+              "text": "Because a community kitchen makes access to food markets unnecessary.",
               "is_correct": false,
-              "feedback": "Current use does not by itself determine future land-use decisions."
+              "feedback": "A kitchen may complement a market, but it does not replace all ways residents obtain food."
             }
           ]
         },
         {
-          "prompt": "The clinic needs an accessible site, while residents propose growing food on land with limited space. Which planning approach best addresses both needs?",
-          "explanation": "A balanced plan reserves an appropriate site for the clinic and examines whether a different suitable space or growing form can support food production.",
+          "prompt": "Which approach is most likely to reveal barriers that attendance counts alone might miss?",
+          "explanation": "Listening directly to residents can uncover issues such as inconvenient hours, travel difficulty or limited ability to prepare ingredients at home.",
           "options": [
             {
-              "text": "Place the clinic wherever there is leftover space, without considering access.",
+              "text": "Assume low attendance means residents do not need food services.",
               "is_correct": false,
-              "feedback": "Accessibility is important for a public clinic and should be considered in site selection."
+              "feedback": "Low attendance may reflect access barriers rather than lack of need."
             },
             {
-              "text": "Reject all food-growing proposals because the district also needs a clinic.",
+              "text": "Ask only current service users whether the services work for everyone.",
               "is_correct": false,
-              "feedback": "The need for a clinic does not automatically make every food-growing option infeasible."
+              "feedback": "People who cannot access a service may be absent from that group."
             },
             {
-              "text": "Reserve a suitable, accessible clinic site and assess other locations or growing formats for food production.",
+              "text": "Extend service hours without asking residents about schedules or other barriers.",
+              "is_correct": false,
+              "feedback": "Changing hours may help, but planners should first understand which barriers matter."
+            },
+            {
+              "text": "Seek input from current users and residents who face travel, schedule or preparation barriers.",
               "is_correct": true,
-              "feedback": "Correct. This respects the essential service need while still evaluating feasible food-growing opportunities."
-            },
-            {
-              "text": "Assign the same parcel to both uses without checking whether they are compatible.",
-              "is_correct": false,
-              "feedback": "Overlapping uses should be assessed for compatibility, space, and access rather than assumed to work."
+              "feedback": "Including people who may be excluded from current services gives a fuller picture of local needs."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "food_systems"
+  ]
 }

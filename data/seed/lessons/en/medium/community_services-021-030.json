@@ -1,6 +1,7 @@
 {
   "cache_version": 1,
-  "catalog_hash": "5f2404ccf71a387e2671b661ab0f28370d4dc6000e4bcf922f295bd76a33d3e0",
+  "catalog_hash": "02cf1eae7143a38a4c683721060fb5af4e664fbdd68497ad1da19dec0287a559",
+  "category_id": "community_services",
   "language_code": "en",
   "difficulty": "medium",
   "scenario_numbers": [
@@ -16,86 +17,85 @@
     30
   ],
   "model_name": "gpt-6-luna",
-  "reasoning_effort": "low",
-  "prompt_version": "1.0.0",
-  "response_id": "resp_006c8587e1bc9c27006ae5c0ade36087d2a2442c77ef06a0f5",
+  "reasoning_effort": "medium",
+  "prompt_version": "1.1.0",
+  "response_id": "resp_0d301171876d9511006ae86483d2f887d2b61879fe52fbe1e0",
   "lessons": [
     {
       "scenario_number": 21,
-      "title": "A Clinic Within Reach",
-      "summary": "Explore how access to basic health services depends on location, transport, and reliable long-term support.",
+      "title": "How Can Every Neighborhood Reach Community Support?",
+      "summary": "Community services are most useful when people can reach them without unreasonable effort. When choosing how to serve a growing city, planners need to consider where people live, how they travel, and which groups may face barriers.",
       "learning_objectives": [
-        "Explain how service location affects residents’ ability to use it.",
-        "Compare access needs across different neighborhoods.",
-        "Recognize the importance of ongoing funding for community services."
+        "Identify access barriers that can make community services difficult to use.",
+        "Compare service locations in relation to neighborhood needs and travel options."
       ],
       "facts": [
-        "A nearby clinic can be difficult to reach if walking routes or public transport are poor.",
-        "Service planning should consider residents with limited mobility and those without cars.",
-        "A facility’s usefulness depends on staffing and operating support as well as its physical location.",
-        "Population growth can increase demand for health services over time."
+        "A service may be nearby in a straight line yet difficult to reach if streets, crossings, or transit connections create obstacles.",
+        "Locating services with population patterns in mind can help more residents reach them, though no single location will suit everyone.",
+        "Older residents, people with disabilities, caregivers, and people without cars may experience access barriers differently.",
+        "Community halls, places of worship, and youth centers can be considered as community-service destinations, but their suitability depends on local needs and circumstances."
       ],
       "scenario": {
-        "context": "Harborview has one community clinic on the main commercial street. New housing has appeared on the eastern edge, where many residents rely on buses or walking.",
-        "planning_challenge": "The city must improve access to basic health services without committing to a facility it cannot reliably operate.",
-        "player_task": "Choose a plan that improves practical access for eastern residents while accounting for ongoing staffing and operating needs.",
+        "context": "A growing district has housing on both sides of a busy arterial road. Residents in the newer eastern blocks say they have difficulty reaching existing community activities, while the older western blocks already have established gathering places.",
+        "planning_challenge": "The city needs to decide how to improve access to community services without assuming that one location works equally well for both sides of the district.",
+        "player_task": "Compare the needs and travel options of residents on each side of the road, then recommend whether to focus on a service location, safer connections, or a combination of approaches. Consider a community hall, youth center, or other suitable community-service setting.",
         "constraints": [
-          "The city has limited funding for new services.",
-          "The eastern neighborhood has infrequent bus service.",
-          "The existing clinic is already busy during peak hours."
+          "Public investment is limited, so the city cannot address every access issue at once.",
+          "The arterial road is a significant barrier, and changes to it involve agencies beyond the community-services team.",
+          "The eastern blocks are still gaining residents, so demand may change."
         ],
-        "reflection_question": "How would you check whether residents can reach and use the service, rather than merely noting that a clinic exists?"
+        "reflection_question": "Which residents might remain underserved even after your preferred access improvement, and how could the city find out?"
       },
       "questions": [
         {
-          "prompt": "Which planning approach best addresses the eastern neighborhood’s clinic access problem?",
-          "explanation": "Access depends on the journey residents must make, so reviewing routes and transport alongside service location can reveal practical barriers.",
+          "prompt": "What should the city examine first when deciding whether a community service is accessible to both sides of the district?",
+          "explanation": "Access depends on actual travel routes and barriers, not only on distance on a map. Comparing routes helps reveal whether a location or a safer connection is the more important issue.",
           "options": [
             {
-              "text": "Assess travel routes and resident needs, then compare service-location and transport improvements.",
+              "text": "The straight-line distance from the district's center",
+              "is_correct": false,
+              "feedback": "A central point can hide barriers such as the arterial road and may not represent residents' real journeys."
+            },
+            {
+              "text": "The number of buildings already on the western side",
+              "is_correct": false,
+              "feedback": "Existing buildings matter, but counting them does not show how residents travel or whether the eastern blocks can reach services."
+            },
+            {
+              "text": "Residents' routes, travel options, and barriers on both sides",
               "is_correct": true,
-              "feedback": "Correct. This evaluates access as a combination of location, mobility, and residents’ circumstances."
+              "feedback": "This checks practical access for different neighborhoods and can help distinguish a location problem from a connection problem."
             },
             {
-              "text": "Keep the clinic where it is and assume residents will find a way to reach it.",
+              "text": "Whether one location is equally convenient for every resident",
               "is_correct": false,
-              "feedback": "This overlooks barriers such as infrequent buses and limited mobility."
-            },
-            {
-              "text": "Build a larger clinic immediately without examining where demand is coming from.",
-              "is_correct": false,
-              "feedback": "A larger facility may not solve the travel barrier faced by eastern residents."
-            },
-            {
-              "text": "Close the existing clinic so that demand is spread across fewer locations.",
-              "is_correct": false,
-              "feedback": "Closing the service would reduce access rather than address the stated problem."
+              "feedback": "No single location is likely to be equally convenient for everyone; planning should identify who benefits and who may still face barriers."
             }
           ]
         },
         {
-          "prompt": "Why should Harborview account for operating support when planning clinic access?",
-          "explanation": "A service needs staff and resources to remain available; planning only for a facility’s opening can leave residents without dependable care later.",
+          "prompt": "If a service location is close to eastern residents but separated from them by a difficult road crossing, what is the most relevant planning insight?",
+          "explanation": "Physical proximity does not guarantee practical access. Safer or more convenient connections may be needed, although their feasibility can depend on other agencies and available resources.",
           "options": [
             {
-              "text": "Operating support matters only during the first month after opening.",
-              "is_correct": false,
-              "feedback": "Health services need continued support beyond their opening period."
-            },
-            {
-              "text": "A clinic building provides care even when it has no staff or operating resources.",
-              "is_correct": false,
-              "feedback": "A building alone cannot provide a functioning service."
-            },
-            {
-              "text": "Sustained support helps keep the service available as demand changes.",
+              "text": "The road barrier may make a nearby service difficult to reach, so connections should be considered alongside location.",
               "is_correct": true,
-              "feedback": "Correct. Ongoing staffing and operations are essential to dependable service."
+              "feedback": "This recognizes that route conditions can matter as much as distance when residents try to reach a service."
             },
             {
-              "text": "Operating support is unrelated to population growth.",
+              "text": "The service will be accessible as long as it is within the district.",
               "is_correct": false,
-              "feedback": "Population growth can affect service demand and the resources needed to meet it."
+              "feedback": "District boundaries do not show whether people can safely or conveniently travel to the service."
+            },
+            {
+              "text": "The city should ignore the crossing because it is outside the service building.",
+              "is_correct": false,
+              "feedback": "Access involves the journey to a service, not only what happens inside the building."
+            },
+            {
+              "text": "The city should move all services to the road itself.",
+              "is_correct": false,
+              "feedback": "This assumes location alone solves access and overlooks safety, suitability, and the needs of residents elsewhere."
             }
           ]
         }
@@ -103,80 +103,79 @@
     },
     {
       "scenario_number": 22,
-      "title": "More Than a School Building",
-      "summary": "Consider how community learning services can respond to population growth while remaining inclusive and sustainable.",
+      "title": "What Community Spaces Do Young People Need?",
+      "summary": "Young people are not a single group: their ages, interests, schedules, and circumstances can differ. Planning youth services is stronger when young people help identify what would be useful and when the city considers how needs may change over time.",
       "learning_objectives": [
-        "Distinguish between providing a facility and providing a usable service.",
-        "Use changing population needs to guide service planning.",
-        "Identify the value of accessible community learning spaces."
+        "Explain why youth services should reflect the needs of different young people.",
+        "Design a consultation approach that can inform a youth-service decision."
       ],
       "facts": [
-        "Learning services can support residents of different ages and backgrounds.",
-        "A service’s schedule and accessibility affect who can participate.",
-        "Population changes can alter demand for community facilities.",
-        "Operating staff and programs require sustained support."
+        "Young people can have different needs by age, interests, access to transportation, and daily schedule.",
+        "A youth center is one possible community-service setting, but its value depends on whether local young people can use it and find its activities relevant.",
+        "Consulting a range of young people can reveal needs that adults may overlook.",
+        "Demand for youth services can change as a neighborhood's population and age profile change."
       ],
       "scenario": {
-        "context": "Maple Junction’s population is growing. Its small learning center serves children after school, but adults have asked for evening literacy and language classes.",
-        "planning_challenge": "The city must respond to broader learning needs without overextending the center’s staff or budget.",
-        "player_task": "Plan a way to assess and expand learning opportunities that reflects community demand and operating capacity.",
+        "context": "A neighborhood has many families with children, but most recent feedback about community services came from adults who attended daytime meetings. Some teenagers say they do not know what activities are available or how to influence decisions.",
+        "planning_challenge": "The city must decide what kind of youth-service provision to explore while avoiding a plan based only on the views of adults or the most visible young people.",
+        "player_task": "Plan a consultation and use its findings to recommend priorities for a youth center or other appropriate community-service approach. Include ways for young people with different schedules and interests to take part.",
         "constraints": [
-          "The center has limited staff availability.",
-          "The city cannot fund every proposed class at once.",
-          "Residents have different work schedules and access needs."
+          "The city has limited staff time for consultation and follow-up.",
+          "Some young people have limited access to transport or online communication.",
+          "The neighborhood's age profile may change over the next several years."
         ],
-        "reflection_question": "What information would help you decide which learning opportunities to support first?"
+        "reflection_question": "How would you tell whether the chosen approach continues to meet young people's needs after it begins?"
       },
       "questions": [
         {
-          "prompt": "Which next step best helps Maple Junction choose learning programs responsibly?",
-          "explanation": "Gathering information about resident demand, schedules, and staff capacity makes it possible to prioritize programs that are useful and feasible.",
+          "prompt": "Which consultation approach is most likely to hear from a broad range of young people?",
+          "explanation": "Using more than one way and time to participate reduces reliance on young people who can attend a single meeting or use a particular communication channel.",
           "options": [
             {
-              "text": "Open every requested class immediately, regardless of staffing.",
+              "text": "Ask only the adults who attend a daytime public meeting",
               "is_correct": false,
-              "feedback": "This ignores the center’s limited staff and may make programs unreliable."
+              "feedback": "Adult views can be useful, but they cannot substitute for hearing directly from young people with different schedules and experiences."
             },
             {
-              "text": "Ask residents about needs and schedules, then compare the findings with staff capacity.",
+              "text": "Use several ways to participate and invite young people with varied schedules and circumstances",
               "is_correct": true,
-              "feedback": "Correct. This balances community demand with the ability to operate programs."
+              "feedback": "Multiple participation routes can reduce barriers and make it more likely that different young people's perspectives are heard."
             },
             {
-              "text": "Offer only the existing after-school service because it is already familiar.",
+              "text": "Ask the first group of teenagers who volunteer to decide for everyone",
               "is_correct": false,
-              "feedback": "This dismisses the newly identified needs of adult learners."
+              "feedback": "Volunteers offer valuable input, but one group may not represent the range of ages, interests, and access needs."
             },
             {
-              "text": "Choose classes based only on the number of rooms in the building.",
+              "text": "Choose activities before asking young people what they need",
               "is_correct": false,
-              "feedback": "Room availability alone does not show whether programs are wanted or can be staffed."
+              "feedback": "This risks committing to an approach that young people do not find relevant or accessible."
             }
           ]
         },
         {
-          "prompt": "Why might evening scheduling improve access to adult learning services?",
-          "explanation": "Some adults cannot attend during the day because of work or caregiving responsibilities, so schedule is part of practical access.",
+          "prompt": "Why should the city revisit youth-service priorities as the neighborhood changes?",
+          "explanation": "The number and circumstances of young residents can change, so a plan based on today's needs may not remain suitable. Reviewing feedback helps the city adjust its approach.",
           "options": [
             {
-              "text": "Evening classes guarantee that every resident will attend.",
+              "text": "Because youth services should be replaced whenever a new building is constructed",
               "is_correct": false,
-              "feedback": "No schedule guarantees participation by everyone."
+              "feedback": "A new building does not by itself show that service priorities should change."
             },
             {
-              "text": "Evening scheduling removes the need for qualified instructors.",
+              "text": "Because consultation is useful only before a service begins",
               "is_correct": false,
-              "feedback": "Classes still require appropriate staff and support."
+              "feedback": "Ongoing feedback can reveal changing needs and help improve a service after it begins."
             },
             {
-              "text": "Evening classes automatically cost less to operate.",
+              "text": "Because a youth center guarantees that all young residents will participate",
               "is_correct": false,
-              "feedback": "The cost depends on local staffing and operating arrangements."
+              "feedback": "A venue alone cannot ensure participation; relevance, access, and changing needs also matter."
             },
             {
-              "text": "It may fit the schedules of residents who cannot attend during the day.",
+              "text": "Because the age profile and interests of young residents may change over time",
               "is_correct": true,
-              "feedback": "Correct. Flexible timing can reduce a participation barrier for some residents."
+              "feedback": "Changing population and preferences can make it necessary to review whether the service remains relevant."
             }
           ]
         }
@@ -184,80 +183,79 @@
     },
     {
       "scenario_number": 23,
-      "title": "A Safe Place After School",
-      "summary": "Plan youth services that offer a welcoming, dependable place to gather while respecting neighborhood concerns and service capacity.",
+      "title": "How Can Community Services Welcome Different Faiths?",
+      "summary": "A place of worship can be an important community setting, but a city serves people with varied beliefs and those with no religious affiliation. Fair planning considers local needs and access without treating one faith community as representative of everyone.",
       "learning_objectives": [
-        "Describe how youth services can meet social and recreational needs.",
-        "Balance convenient access with suitable location and operations.",
-        "Recognize the role of youth and neighbors in service planning."
+        "Explain how inclusive planning can account for different beliefs and affiliations.",
+        "Evaluate community-service proposals for fairness and access."
       ],
       "facts": [
-        "Youth programs can provide supervised activities and opportunities for social connection.",
-        "The location and hours of a service influence who can use it.",
-        "Community input can identify needs and potential concerns early.",
-        "Reliable staffing is necessary for a dependable supervised program."
+        "Residents may belong to different faiths or none, so public planning should avoid assuming that one group represents the whole community.",
+        "Places of worship can contribute to community life, but their role and accessibility depend on local circumstances.",
+        "Fair service planning considers who can use a proposed service and who may feel excluded or face barriers.",
+        "Meaningful engagement should include affected groups while respecting privacy and freedom of belief."
       ],
       "scenario": {
-        "context": "In Cedar Ward, teenagers have asked for a supervised after-school gathering space. The closest community hall is available on some afternoons but sits beside homes.",
-        "planning_challenge": "The city must identify a workable youth service that is accessible, appropriately supervised, and considerate of nearby residents.",
-        "player_task": "Develop a planning approach that includes young people, nearby residents, and the staff needed to run the service.",
+        "context": "A district's residents include several faith communities and many people who are not religious. One organization has offered to host community activities at its place of worship, while residents have asked the city to ensure that activities are open and welcoming to all.",
+        "planning_challenge": "The city must consider the offer without favoring one belief group or assuming that a single venue will meet everyone's needs.",
+        "player_task": "Evaluate how the city could work with the organization while considering access, inclusion, and alternatives such as a community hall. Recommend fair steps for deciding which activities and settings are appropriate.",
         "constraints": [
-          "The community hall has limited available hours.",
-          "Staffing for supervision is not yet secured.",
-          "Nearby residents are concerned about noise and evening activity."
+          "There is limited funding to support additional community-service arrangements.",
+          "Residents have different beliefs, schedules, and comfort levels with religious settings.",
+          "The host organization's offer is voluntary and may not meet every community need."
         ],
-        "reflection_question": "How could the city involve young people and neighbors without assuming that either group has identical needs?"
+        "reflection_question": "What evidence would help the city distinguish a genuinely inclusive arrangement from one that only appears accessible on paper?"
       },
       "questions": [
         {
-          "prompt": "Which approach best supports a workable youth gathering service in Cedar Ward?",
-          "explanation": "Consulting both users and neighbors, then matching hours and supervision to available capacity, addresses the main planning constraints.",
+          "prompt": "Which planning approach best avoids assuming that one faith community represents the entire district?",
+          "explanation": "The city should hear from different residents and assess whether proposed settings are accessible and appropriate to them, rather than treating one organization's perspective as universal.",
           "options": [
             {
-              "text": "Open the hall every evening before confirming supervision or speaking with neighbors.",
+              "text": "Use the organization that made the offer as the sole source of community feedback",
               "is_correct": false,
-              "feedback": "This skips essential operating and community considerations."
+              "feedback": "That organization can provide useful information, but it cannot be assumed to represent residents with other beliefs or none."
             },
             {
-              "text": "Reject the request because some residents are concerned about noise.",
+              "text": "Reject every possible partnership with a place of worship",
               "is_correct": false,
-              "feedback": "Concerns should be considered, but they do not by themselves establish that no service is possible."
+              "feedback": "A blanket rejection overlooks local circumstances and potential community contributions; the proposal should be evaluated fairly."
             },
             {
-              "text": "Consult young people and neighbors, then test hours that can be staffed and managed.",
+              "text": "Consult a range of residents and assess the proposal's access and inclusion",
               "is_correct": true,
-              "feedback": "Correct. This combines user input, neighbor concerns, and operational feasibility."
+              "feedback": "This respects the offer while checking whether different residents can use the arrangement and feel included."
             },
             {
-              "text": "Choose the service hours only by looking at when the hall is empty.",
+              "text": "Assume a place of worship is suitable because it is already part of the district",
               "is_correct": false,
-              "feedback": "Room availability is relevant but does not account for youth schedules or supervision."
+              "feedback": "Being present in the district does not establish that a venue or arrangement meets the needs of all residents."
             }
           ]
         },
         {
-          "prompt": "Why is supervision an important part of the proposed after-school service?",
-          "explanation": "The proposed service is explicitly intended to be supervised; staffing is therefore part of delivering the service, not an optional detail.",
+          "prompt": "A resident is uncomfortable attending an activity in a religious setting. What should the city consider?",
+          "explanation": "A service can be formally open yet still feel inaccessible to some residents. Considering an alternative setting, such as a community hall where suitable, can help assess whether participation is genuinely inclusive.",
           "options": [
             {
-              "text": "A room automatically supervises the people using it.",
-              "is_correct": false,
-              "feedback": "A physical space does not provide human supervision."
-            },
-            {
-              "text": "Supervision makes it unnecessary to consider program hours.",
-              "is_correct": false,
-              "feedback": "Hours still need to suit users and the service’s operating capacity."
-            },
-            {
-              "text": "Supervision is relevant only if the service charges a fee.",
-              "is_correct": false,
-              "feedback": "The need for supervision is not determined by whether users pay."
-            },
-            {
-              "text": "Staff are needed to provide the dependable supervised activity the plan promises.",
+              "text": "Whether a suitable alternative setting could reduce a participation barrier",
               "is_correct": true,
-              "feedback": "Correct. Staffing is essential to delivering a supervised program."
+              "feedback": "Considering alternatives recognizes that different residents may feel comfortable in different settings."
+            },
+            {
+              "text": "Whether the resident should change their beliefs before attending",
+              "is_correct": false,
+              "feedback": "Public service access should not depend on changing one's beliefs."
+            },
+            {
+              "text": "Whether the city can require the resident to attend anyway",
+              "is_correct": false,
+              "feedback": "Compelling participation would not address the access concern and would be inappropriate."
+            },
+            {
+              "text": "Whether the city should stop consulting residents about the activity",
+              "is_correct": false,
+              "feedback": "The concern is useful evidence for planning and should inform an inclusive decision."
             }
           ]
         }
@@ -265,80 +263,79 @@
     },
     {
       "scenario_number": 24,
-      "title": "Support Close to Home",
-      "summary": "Examine how social support services can be made easier to reach and more responsive to residents’ varied circumstances.",
+      "title": "Can Community Services Keep Up With Growth?",
+      "summary": "As a city grows, demand for community services may rise, and the people who need them may change. Planning must consider not only an immediate response but also whether the city can sustain support and review it as population patterns shift.",
       "learning_objectives": [
-        "Explain how service location and outreach affect access.",
-        "Consider privacy and dignity when planning support.",
-        "Identify ways to coordinate services for residents facing multiple barriers."
+        "Analyze how population growth can affect community-service demand.",
+        "Compare short-term service responses with long-term funding and review needs."
       ],
       "facts": [
-        "Residents may avoid a service if reaching it is difficult or if they fear losing privacy.",
-        "Outreach can help connect people with services, but it requires staff and coordination.",
-        "A centralized location can simplify administration while creating travel barriers for some users.",
-        "Service design should respond to local needs rather than assume all residents need the same support."
+        "Population growth can increase demand for community activities and support, but the amount and type of demand depend on who moves into an area.",
+        "Community services require ongoing attention and funding; opening a service is not the same as ensuring that it can be sustained.",
+        "A community hall or youth center may be considered as part of a response, but its suitability depends on local needs and available support.",
+        "Reviewing population and resident feedback helps planners adapt services as circumstances change."
       ],
       "scenario": {
-        "context": "Riverside’s family support office is located in the civic center. Residents in the outer districts say travel costs and concerns about being recognized make visits difficult.",
-        "planning_challenge": "The city wants to improve access while protecting privacy and keeping service delivery manageable.",
-        "player_task": "Compare practical ways to make support more accessible, including how the city could learn from residents affected by the current arrangement.",
+        "context": "A town expects new housing in two neighborhoods over the next several years. Its existing community activities rely on a limited annual budget, and residents have asked for more opportunities to gather and for activities for young people.",
+        "planning_challenge": "The town needs to respond to emerging demand without committing to a service approach it cannot maintain as the population grows.",
+        "player_task": "Compare a phased approach to community-service provision with a broader initial commitment. Recommend what needs to be funded, monitored, and reviewed, using a community hall or youth center as an example where appropriate.",
         "constraints": [
-          "The city has a small outreach team.",
-          "The outer districts are spread across a wide area.",
-          "Residents have expressed concerns about confidentiality."
+          "The town's annual budget is limited and must cover ongoing as well as new commitments.",
+          "The timing and composition of population growth are uncertain.",
+          "Both neighborhoods want attention, but their needs may differ."
         ],
-        "reflection_question": "How can service planners learn about barriers while respecting residents’ privacy and choice?"
+        "reflection_question": "What signs would tell you that the town should expand, adapt, or reconsider its community-service approach?"
       },
       "questions": [
         {
-          "prompt": "Which option best responds to both travel barriers and the limited outreach team?",
-          "explanation": "A targeted, carefully planned approach can test ways to reach residents without assuming a small team can provide comprehensive outreach everywhere.",
+          "prompt": "Why should the town consider ongoing support when planning a new community service?",
+          "explanation": "A service may be difficult to sustain if planning considers only its initial provision. Ongoing funding and support matter because residents may continue to rely on the service as demand changes.",
           "options": [
             {
-              "text": "Require all residents to visit the civic center and treat travel as a personal matter.",
+              "text": "Because an initial commitment guarantees that demand will stay fixed",
               "is_correct": false,
-              "feedback": "This ignores the travel barriers residents have reported."
+              "feedback": "Demand can change as population and local circumstances change, so it should not be assumed to remain fixed."
             },
             {
-              "text": "Plan targeted outreach or private appointment options with input from affected residents.",
+              "text": "Because only the first year of a service affects whether residents can use it",
+              "is_correct": false,
+              "feedback": "Residents may depend on continuing activities and support, so longer-term provision matters too."
+            },
+            {
+              "text": "Because the city should avoid reviewing services once it has selected them",
+              "is_correct": false,
+              "feedback": "Review can help the city adapt provision as needs and resources change."
+            },
+            {
+              "text": "Because continuing support may be needed to keep provision viable as demand changes",
               "is_correct": true,
-              "feedback": "Correct. This explores access improvements while recognizing limited capacity and privacy concerns."
-            },
-            {
-              "text": "Send the outreach team to every outer district every day, regardless of staffing.",
-              "is_correct": false,
-              "feedback": "This does not account for the team’s limited capacity."
-            },
-            {
-              "text": "Publish the names of service users so neighbors can direct them to the office.",
-              "is_correct": false,
-              "feedback": "This would violate confidentiality rather than address residents’ privacy concerns."
+              "feedback": "Considering ongoing support helps the town avoid planning a service that cannot be sustained when residents need it."
             }
           ]
         },
         {
-          "prompt": "Why should privacy be considered when planning access to family support?",
-          "explanation": "If residents fear that others will learn about their personal circumstances, they may be reluctant to seek help even when a service is nearby.",
+          "prompt": "Given uncertainty about how many people will move into each neighborhood, what is a prudent planning response?",
+          "explanation": "A phased approach with clear review points can respond to current needs while allowing the town to adapt as growth and demand become clearer. It avoids treating uncertain forecasts as guarantees.",
           "options": [
             {
-              "text": "Privacy matters only for online services.",
+              "text": "Commit to the same service arrangement for both neighborhoods without review",
               "is_correct": false,
-              "feedback": "Privacy concerns can arise in person as well as online."
+              "feedback": "The neighborhoods may have different needs, and a fixed arrangement may not remain appropriate."
             },
             {
-              "text": "A private service must be located outside the city.",
-              "is_correct": false,
-              "feedback": "Privacy can be considered in different service settings and does not require a remote location."
-            },
-            {
-              "text": "Concerns about confidentiality can discourage people from using a service.",
+              "text": "Plan an initial response and set points to review demand and funding",
               "is_correct": true,
-              "feedback": "Correct. A service should account for whether residents feel safe seeking support."
+              "feedback": "This balances timely provision with the ability to adjust as population growth and service needs become clearer."
             },
             {
-              "text": "Privacy is unrelated to whether a service is accessible.",
+              "text": "Wait until all growth has occurred before considering any service",
               "is_correct": false,
-              "feedback": "Practical access includes whether residents feel able to use the service."
+              "feedback": "Delaying all planning could leave current or new residents without a timely response."
+            },
+            {
+              "text": "Assume that population growth will eliminate the need for public support",
+              "is_correct": false,
+              "feedback": "Growth may increase demand; it does not establish that community services can sustain themselves without support."
             }
           ]
         }
@@ -346,80 +343,79 @@
     },
     {
       "scenario_number": 25,
-      "title": "Meals and Connection",
-      "summary": "Plan a community meal service that addresses food access while considering dignity, participation, and dependable operations.",
+      "title": "How Should a Community Hall Serve Different Groups?",
+      "summary": "A community hall can be considered for activities used by different people, but competing schedules and priorities can limit access. Clear, fair decisions about who uses a shared space help prevent one group from dominating it.",
       "learning_objectives": [
-        "Recognize that community food services can address social as well as practical needs.",
-        "Plan service delivery around residents’ schedules and access needs.",
-        "Understand why operating capacity matters for recurring programs."
+        "Explain how shared access can create scheduling trade-offs.",
+        "Design a fair process for allocating community-service space."
       ],
       "facts": [
-        "A shared meal program may provide opportunities for social connection as well as food.",
-        "Opening hours, transport, and accessibility can affect who can participate.",
-        "Consistent service depends on reliable staff, volunteers, supplies, or other operating arrangements.",
-        "Residents should be able to access support without unnecessary stigma."
+        "Shared community spaces can serve different groups at different times, but one group's use may limit another group's access.",
+        "Transparent scheduling criteria can help residents understand how decisions are made.",
+        "Fair allocation considers need and barriers to participation rather than relying only on who asks first or has the strongest voice.",
+        "The suitability of a community hall for particular activities depends on local requirements and available arrangements."
       ],
       "scenario": {
-        "context": "East Market’s community kitchen hosts a weekly shared meal. Attendance is growing, and some older residents have difficulty reaching it, while volunteers report that the current schedule is demanding.",
-        "planning_challenge": "The city must decide how to respond to growing interest without promising a program that cannot be sustained.",
-        "player_task": "Choose a planning process that considers accessibility, dignity, and the kitchen’s ability to continue operating.",
+        "context": "A community hall is being considered for neighborhood activities. A caregivers' group requests regular daytime use, a cultural association wants evening gatherings, and residents have asked for occasional open events. The requests overlap with limited available time.",
+        "planning_challenge": "The city must develop a fair approach to sharing the hall without allowing the most organized group to secure all preferred times.",
+        "player_task": "Recommend a transparent way to allocate time, hear requests, and revisit the schedule. Identify how the process could account for different groups' needs and opportunities to participate.",
         "constraints": [
-          "The kitchen has limited capacity at each meal.",
-          "Volunteer availability varies from week to week.",
-          "Some residents have difficulty traveling to the market area."
+          "The hall has limited usable time, and requests overlap.",
+          "Some groups have more capacity than others to attend planning meetings or submit formal requests.",
+          "No schedule can satisfy every preferred time."
         ],
-        "reflection_question": "What would a dignified and dependable meal service look like for residents who cannot easily attend in person?"
+        "reflection_question": "How could the city check whether its schedule is fair to people who have less time or influence to advocate for themselves?"
       },
       "questions": [
         {
-          "prompt": "What is the most responsible response to growing attendance and strained volunteer capacity?",
-          "explanation": "Understanding demand and operating capacity before making commitments helps the city consider options it can sustain.",
+          "prompt": "Which process is most likely to make shared use of the hall fair and understandable?",
+          "explanation": "Published criteria and a chance for different groups to explain their needs make allocation more transparent than informal decisions or first-come, first-served access alone.",
           "options": [
             {
-              "text": "Expand immediately and rely on volunteers to keep contributing the same amount of time.",
+              "text": "Give all preferred times to the group that requests them first",
               "is_correct": false,
-              "feedback": "This assumes volunteer availability will remain unchanged despite reported strain."
+              "feedback": "This rewards speed rather than comparing needs and may disadvantage groups with fewer resources to make early requests."
             },
             {
-              "text": "End the meal program because attendance has increased.",
+              "text": "Let the most organized group choose the whole schedule",
               "is_correct": false,
-              "feedback": "Growing attendance signals demand, not by itself a reason to end the service."
+              "feedback": "Organization can help a group participate, but it does not justify excluding other residents from shared provision."
             },
             {
-              "text": "Limit participation to residents who live closest to the kitchen.",
-              "is_correct": false,
-              "feedback": "This would exclude residents with travel difficulties rather than address access."
-            },
-            {
-              "text": "Review demand and operating capacity, then explore feasible ways to serve participants.",
+              "text": "Set clear criteria, hear different groups, and review the schedule",
               "is_correct": true,
-              "feedback": "Correct. A review can guide changes that respond to need without ignoring sustainability."
+              "feedback": "A transparent process helps compare needs, explain decisions, and adapt if some groups remain underserved."
+            },
+            {
+              "text": "Keep the schedule private so no group can challenge it",
+              "is_correct": false,
+              "feedback": "Without transparency, residents cannot understand or meaningfully question how access is allocated."
             }
           ]
         },
         {
-          "prompt": "Why should planners consider stigma when designing a community meal service?",
-          "explanation": "A service intended to meet needs may go unused if its design makes participants feel singled out or embarrassed.",
+          "prompt": "Two groups need the same evening time, and the hall cannot serve both then. What is the best next step?",
+          "explanation": "A real trade-off remains when time is limited. The city should compare needs using clear criteria and explore workable alternatives, rather than assuming one group automatically has priority.",
           "options": [
             {
-              "text": "Because a welcoming, respectful service can make it easier for residents to participate.",
+              "text": "Ask both groups about their needs and assess alternatives under the published criteria",
               "is_correct": true,
-              "feedback": "Correct. Dignity and welcome can influence whether people feel comfortable using support."
+              "feedback": "This acknowledges the conflict and gives the city a reasoned, transparent basis for a decision."
             },
             {
-              "text": "Because avoiding stigma means the city should never ask residents what they need.",
+              "text": "Automatically give the time to the group with more members",
               "is_correct": false,
-              "feedback": "Thoughtful consultation can be conducted respectfully and can improve service design."
+              "feedback": "Group size alone may not reflect barriers, urgency, or the availability of other suitable times."
             },
             {
-              "text": "Because stigma can be solved only by moving the kitchen far from homes.",
+              "text": "Cancel all activities so nobody receives an advantage",
               "is_correct": false,
-              "feedback": "Distance may create additional access barriers and does not necessarily address stigma."
+              "feedback": "This avoids making a decision but also prevents residents from benefiting from the space."
             },
             {
-              "text": "Because a meal service should be available only to people who can pay.",
+              "text": "Give the time to whichever group has used the hall longer",
               "is_correct": false,
-              "feedback": "That conclusion does not follow from the need to design a respectful service."
+              "feedback": "Past use may be relevant context, but it does not automatically outweigh current needs or fair access."
             }
           ]
         }
@@ -427,80 +423,79 @@
     },
     {
       "scenario_number": 26,
-      "title": "A Service for an Aging Neighborhood",
-      "summary": "Consider how community support can help older residents remain connected and access services as neighborhood needs change.",
+      "title": "How Can Residents Reach Youth Activities?",
+      "summary": "A youth service can be relevant and welcoming yet still be difficult to use if young people cannot get there. Planning for access means considering routes, schedules, and the circumstances of young people who have limited transport options.",
       "learning_objectives": [
-        "Identify how demographic change can affect demand for support services.",
-        "Recognize mobility and social connection as planning considerations.",
-        "Balance service expansion with long-term operating capacity."
+        "Identify transport-related barriers to youth-service participation.",
+        "Compare ways to make youth activities more reachable without assuming one solution fits all."
       ],
       "facts": [
-        "An aging population may change the types of support residents request.",
-        "Mobility limitations can make distance and accessible routes especially important.",
-        "Social connection is one consideration in community service planning.",
-        "Planners should review changing needs over time rather than rely on a single snapshot."
+        "The location of a service and the routes to it both influence whether people can reach it.",
+        "Young people may depend on adults, walking, cycling, or public transport, and those options vary by place and time.",
+        "A youth center's location alone does not establish that its activities are accessible.",
+        "Transport constraints should be considered alongside the schedules and needs of intended users."
       ],
       "scenario": {
-        "context": "The residents of Hillcrest are getting older, and more have requested help finding accessible activities and local support. The nearest community center is uphill from several housing blocks.",
-        "planning_challenge": "The city must improve opportunities for participation while determining what ongoing services it can maintain.",
-        "player_task": "Plan how to assess residents’ needs and consider a service arrangement that accounts for mobility and long-term support.",
+        "context": "A youth center is being considered for a district where homes are spread across several neighborhoods. Public transport is less frequent in the evening, and some families do not have a car. Young residents have asked for activities after school.",
+        "planning_challenge": "The city must choose an approach that young people across the district can reasonably reach, while accounting for limited evening travel options.",
+        "player_task": "Compare potential service locations and activity schedules, then recommend what access information the city should gather before deciding how to proceed with youth-center provision.",
         "constraints": [
-          "Many residents have limited mobility.",
-          "The existing center has no step-free route from one nearby block.",
-          "The city has limited capacity to add new recurring programs."
+          "Evening public transport is limited in some neighborhoods.",
+          "The city has limited flexibility to change existing transport services.",
+          "Young people's travel independence differs by age and household circumstances."
         ],
-        "reflection_question": "How might Hillcrest keep its understanding of older residents’ needs current as the neighborhood changes?"
+        "reflection_question": "Whose travel needs might your preferred location or schedule overlook, and what could the city do to learn more?"
       },
       "questions": [
         {
-          "prompt": "Which planning response most directly addresses the access barrier at the community center?",
-          "explanation": "The stated problem concerns a route residents can use; reviewing accessible paths and service options directly responds to that barrier.",
+          "prompt": "What information would best help compare potential youth-service locations?",
+          "explanation": "Comparing actual routes and travel options at the times activities would occur reveals barriers that a map of locations alone may miss.",
           "options": [
             {
-              "text": "Add more activities at the center without considering how residents reach it.",
+              "text": "Only the distance from each location to the district boundary",
               "is_correct": false,
-              "feedback": "Additional activities may not help residents who cannot access the center."
+              "feedback": "A boundary does not show where young people live or how they can travel to activities."
             },
             {
-              "text": "Assess accessible routes and consider service arrangements that residents with limited mobility can use.",
+              "text": "The number of nearby buildings, without considering routes",
+              "is_correct": false,
+              "feedback": "Nearby buildings do not show whether young people can reach the site safely or at the relevant time."
+            },
+            {
+              "text": "The preferences of adults who own cars",
+              "is_correct": false,
+              "feedback": "Car owners' experiences may not reflect young people who depend on other travel options."
+            },
+            {
+              "text": "Young people's routes and transport options at activity times",
               "is_correct": true,
-              "feedback": "Correct. This addresses the physical access barrier and can inform suitable service delivery."
-            },
-            {
-              "text": "Assume that all older residents have the same mobility needs.",
-              "is_correct": false,
-              "feedback": "Older residents are not a uniform group, and their needs should be assessed."
-            },
-            {
-              "text": "Move every service away from the neighborhood without asking residents.",
-              "is_correct": false,
-              "feedback": "This could increase travel burdens and ignores residents’ stated local needs."
+              "feedback": "This directly assesses whether intended users can get to and from the service when it operates."
             }
           ]
         },
         {
-          "prompt": "Why should Hillcrest revisit residents’ service needs over time?",
-          "explanation": "Population and circumstances change, so periodic review helps ensure services remain relevant and feasible.",
+          "prompt": "If a location is convenient after school but difficult to leave after evening activities, what should the city do?",
+          "explanation": "Access includes the return trip as well as arrival. The city should consider schedules and travel options together and assess which groups may be unable to participate.",
           "options": [
             {
-              "text": "Because a one-time survey can predict every future need exactly.",
+              "text": "Assume families will arrange transport for everyone",
               "is_correct": false,
-              "feedback": "A one-time survey cannot capture all future changes."
+              "feedback": "This assumes all families have the time and resources to provide transport."
             },
             {
-              "text": "Because reviewing needs means the city must expand every service each year.",
-              "is_correct": false,
-              "feedback": "Review informs planning; it does not require automatic expansion."
-            },
-            {
-              "text": "Because changing circumstances can alter demand and access barriers.",
+              "text": "Consider activity timing and the return-trip options of different young people",
               "is_correct": true,
-              "feedback": "Correct. Ongoing review helps services respond to changing needs."
+              "feedback": "This treats the full journey as part of access and can reveal whether a schedule or location creates barriers."
             },
             {
-              "text": "Because service operations do not require long-term consideration.",
+              "text": "Ignore the issue because activities are optional",
               "is_correct": false,
-              "feedback": "Recurring services require attention to ongoing operating capacity."
+              "feedback": "Optional services still need practical access if the city intends young people to be able to participate."
+            },
+            {
+              "text": "Choose the site with the largest nearby parking area",
+              "is_correct": false,
+              "feedback": "Parking may help some households but does not address access for young people without a car."
             }
           ]
         }
@@ -508,80 +503,79 @@
     },
     {
       "scenario_number": 27,
-      "title": "Welcoming New Neighbors",
-      "summary": "Explore how community services can help newcomers find information and participate without isolating them from established residents.",
+      "title": "How Can Community Services Reach Scattered Homes?",
+      "summary": "In a low-density area, residents may live far from shared community-service settings, making a single central location less convenient for some. Planners can compare central provision with approaches that account for travel distance and varied local needs.",
       "learning_objectives": [
-        "Explain how information and welcome services can support community participation.",
-        "Plan communication for residents with different language needs.",
-        "Recognize the value of co-designing services with the people who will use them."
+        "Compare access challenges in low-density and compact neighborhoods.",
+        "Evaluate how a community-service plan could respond to dispersed residents."
       ],
       "facts": [
-        "New residents may need help finding local services and understanding how to access them.",
-        "Information is more useful when it is understandable and available through suitable channels.",
-        "Community participation can help services reflect different experiences.",
-        "A welcoming service should connect residents with the wider community rather than separate them unnecessarily."
+        "In low-density areas, longer distances can make a central service harder to reach for residents who live far away.",
+        "A central location may be convenient for some residents but not for all, especially when transport options vary.",
+        "Community-service planning should consider travel burden as well as the suitability of a venue.",
+        "Resident input can reveal whether distance, schedules, or other barriers most affect participation."
       ],
       "scenario": {
-        "context": "Brookfield has welcomed many new families, including residents who speak different languages. The city’s service directory is available only in a technical English-language format.",
-        "planning_challenge": "The city must improve how newcomers find services while making sure the approach is useful to both new and established residents.",
-        "player_task": "Develop a plan to learn what information residents need and make service guidance easier to understand and access.",
+        "context": "A small town's homes are spread across several villages connected by roads. The town is considering whether a community hall in the central settlement could serve residents across the wider area. Some residents have cars; others rely on lifts or limited public transport.",
+        "planning_challenge": "The town needs to decide how to provide community opportunities without assuming that everyone can regularly travel to the center.",
+        "player_task": "Compare a central community hall approach with other ways to organize community activities or access. Recommend what local information should guide the decision.",
         "constraints": [
-          "The city has limited capacity to translate every document at once.",
-          "Residents use different communication channels.",
-          "Some newcomers are unfamiliar with local service organizations."
+          "The settlements are spread over a wide area.",
+          "Public transport between villages is limited.",
+          "Funding and staff time do not allow the town to provide every activity in every settlement."
         ],
-        "reflection_question": "How could Brookfield make newcomers feel welcome while also strengthening connections across the whole community?"
+        "reflection_question": "How would you balance the benefits of a shared central venue with the travel burden for residents farther away?"
       },
       "questions": [
         {
-          "prompt": "Which step is most useful before deciding how to redesign Brookfield’s service information?",
-          "explanation": "Learning which information residents need and how they prefer to receive it supports a focused, usable redesign within limited capacity.",
+          "prompt": "What is the main access risk of relying only on a central community hall in this town?",
+          "explanation": "A central venue may be practical for some, but dispersed settlement patterns and limited transport can make it difficult for distant residents to participate.",
           "options": [
             {
-              "text": "Ask residents about information needs and preferred channels, then prioritize essential guidance.",
+              "text": "Residents in distant villages may face a greater travel burden",
               "is_correct": true,
-              "feedback": "Correct. This uses community input and helps the city make choices within its translation capacity."
+              "feedback": "This connects the settlement pattern and transport limits to unequal practical access."
             },
             {
-              "text": "Translate every existing document immediately without checking whether it is useful.",
+              "text": "A central venue necessarily prevents residents from meeting one another",
               "is_correct": false,
-              "feedback": "This could use limited capacity on material that residents may not need."
+              "feedback": "A shared venue may support gatherings; the concern is whether all residents can reach it."
             },
             {
-              "text": "Keep the technical directory unchanged because it contains the information somewhere.",
+              "text": "A central location guarantees equal access because it is in the town center",
               "is_correct": false,
-              "feedback": "Information that residents cannot understand or find is not practically accessible."
+              "feedback": "Centrality does not guarantee equal travel time or transport availability across dispersed villages."
             },
             {
-              "text": "Provide information only through one channel chosen by city staff.",
+              "text": "The town will have no reason to ask residents about service needs",
               "is_correct": false,
-              "feedback": "Residents use different channels, so a single assumed channel may miss people."
+              "feedback": "Resident input remains useful for understanding barriers and choosing an appropriate approach."
             }
           ]
         },
         {
-          "prompt": "Why can understandable service information be considered part of community service access?",
-          "explanation": "Residents need to know what services exist and how to reach them; unclear information can prevent them from using available support.",
+          "prompt": "Which approach best reflects the trade-off between shared provision and distance?",
+          "explanation": "The town can retain the advantages of shared provision while exploring ways to address distance, guided by resident needs and available resources. No single arrangement should be assumed to work equally well everywhere.",
           "options": [
             {
-              "text": "Because information makes operating staff unnecessary.",
+              "text": "Require every village to travel to the center regardless of transport",
               "is_correct": false,
-              "feedback": "Clear information does not replace the staff needed to provide services."
+              "feedback": "This ignores the known differences in transport access and may leave some residents unable to participate."
             },
             {
-              "text": "Because every resident prefers the same language and format.",
+              "text": "Build a separate full-service venue in every village without assessing demand",
               "is_correct": false,
-              "feedback": "Residents can have different language and communication needs."
+              "feedback": "This may exceed available resources and assumes identical needs across settlements."
             },
             {
-              "text": "Because a directory guarantees that every service is adequately funded.",
-              "is_correct": false,
-              "feedback": "Information does not guarantee service funding or capacity."
-            },
-            {
-              "text": "Because residents need to understand how to find and use services.",
+              "text": "Compare travel barriers and local demand before deciding how to combine central and more distributed access",
               "is_correct": true,
-              "feedback": "Correct. Clear guidance is one part of making services practically accessible."
+              "feedback": "This evaluates the real trade-off and allows the response to match local circumstances."
+            },
+            {
+              "text": "Cancel all community activities until every resident has identical travel time",
+              "is_correct": false,
+              "feedback": "Perfectly equal travel time is unlikely to be achievable, and delaying all provision does not address current needs."
             }
           ]
         }
@@ -589,80 +583,79 @@
     },
     {
       "scenario_number": 28,
-      "title": "Care That Fits Workdays",
-      "summary": "Assess how childcare access depends on location, hours, and dependable service capacity.",
+      "title": "How Can Community Services Bring Generations Together?",
+      "summary": "Community services can offer opportunities for people of different ages to take part in neighborhood life, but shared activities need to reflect participants' interests and access needs. Planning should make room for interaction without assuming that everyone wants the same activities.",
       "learning_objectives": [
-        "Identify how schedules can create barriers to using community services.",
-        "Compare service needs with available operating capacity.",
-        "Explain why families’ varied routines matter in service planning."
+        "Explain how age groups can have both shared and distinct community-service needs.",
+        "Design an inclusive approach to planning intergenerational activities."
       ],
       "facts": [
-        "Childcare access can be affected by travel distance and operating hours.",
-        "Families may have different work and caregiving schedules.",
-        "A service’s advertised availability must be supported by staff and ongoing operations.",
-        "Planning should distinguish unmet need from assumptions about what all families prefer."
+        "Residents of different ages may share interests but can also have distinct schedules, access requirements, and preferences.",
+        "A community hall may be considered for shared activities, while a youth center may suit some youth-focused provision; suitability depends on the activity and users.",
+        "Inviting people from different age groups to help shape activities can reduce assumptions about what they want.",
+        "Intergenerational participation should be an opportunity, not a requirement imposed on every group."
       ],
       "scenario": {
-        "context": "Northgate has a childcare program near its central offices. Parents working early shifts say its opening time does not fit their schedules, while the program is already near its operating capacity.",
-        "planning_challenge": "The city must determine whether and how to respond to the scheduling gap without promising unsupported hours.",
-        "player_task": "Use a needs-based planning approach to consider possible schedule changes or other ways to address the reported barrier.",
+        "context": "A neighborhood has many older residents and a growing number of families with teenagers. Some residents have suggested shared community activities, while others worry that a single program may not suit everyone's interests or schedules.",
+        "planning_challenge": "The city must explore opportunities for residents of different ages to meet while preserving access to activities that are designed for particular groups.",
+        "player_task": "Recommend a planning and consultation approach for community activities that balances shared opportunities with age-specific needs. Consider whether a community hall or youth center could be appropriate, depending on the activity.",
         "constraints": [
-          "The program has limited staff capacity.",
-          "Families have varied work schedules.",
-          "The city cannot assume that every family needs the same hours."
+          "The available schedule for community activities is limited.",
+          "Residents have different mobility, timing, and participation needs.",
+          "There is no evidence yet that all age groups want the same activities."
         ],
-        "reflection_question": "What would help you distinguish a widespread scheduling barrier from a need affecting only some families?"
+        "reflection_question": "How would you know whether a shared activity is genuinely welcoming rather than simply bringing different age groups into the same room?"
       },
       "questions": [
         {
-          "prompt": "What should Northgate do before committing to earlier childcare hours?",
-          "explanation": "A review of family schedules and staffing capacity can show whether earlier hours are needed and whether they can be operated reliably.",
+          "prompt": "What is the strongest reason to consult different age groups before designing a shared activity?",
+          "explanation": "Consultation can identify common interests and practical differences before the city commits to a format, helping avoid assumptions about what residents want.",
           "options": [
             {
-              "text": "Announce earlier hours immediately and find staff afterward.",
+              "text": "To prove that every age group prefers the same activity",
               "is_correct": false,
-              "feedback": "This risks promising a service before confirming it can be operated."
+              "feedback": "Consultation should discover similarities and differences, not seek to prove a predetermined conclusion."
             },
             {
-              "text": "Assess family schedules and likely demand alongside staffing capacity.",
+              "text": "To identify shared interests as well as different needs and preferences",
               "is_correct": true,
-              "feedback": "Correct. Both community need and operational feasibility matter."
+              "feedback": "This gives planners a basis for designing shared opportunities without overlooking age-specific needs."
             },
             {
-              "text": "Assume no families need earlier care because the current program is busy.",
+              "text": "To avoid offering any activities aimed at a particular age group",
               "is_correct": false,
-              "feedback": "Current attendance does not establish that the schedule meets all families’ needs."
+              "feedback": "Shared activities do not eliminate the value of relevant provision for specific groups."
             },
             {
-              "text": "Change the hours without asking families or reviewing staff availability.",
+              "text": "To decide that older residents should choose for younger residents",
               "is_correct": false,
-              "feedback": "This ignores both user needs and the capacity required to run the service."
+              "feedback": "One age group should not be presumed to speak for another; both should have a chance to contribute."
             }
           ]
         },
         {
-          "prompt": "How can a service schedule affect childcare access?",
-          "explanation": "Even when a program is nearby, families may not be able to use it if its opening hours do not align with their routines.",
+          "prompt": "A shared activity is proposed, but some teenagers prefer separate youth-focused activities. What is a balanced response?",
+          "explanation": "Intergenerational opportunities can coexist with activities tailored to particular groups. Treating shared participation as optional respects different interests and needs.",
           "options": [
             {
-              "text": "A schedule matters only to the staff, not to families.",
+              "text": "Require teenagers to attend the shared activity instead of youth-focused provision",
               "is_correct": false,
-              "feedback": "Families’ routines determine whether the hours are usable for them."
+              "feedback": "Compulsory participation ignores young people's preferences and can reduce meaningful access."
             },
             {
-              "text": "A suitable schedule automatically removes every travel barrier.",
+              "text": "Cancel all shared activities because some people prefer separate ones",
               "is_correct": false,
-              "feedback": "Hours and travel are separate factors that may both affect access."
+              "feedback": "Different preferences do not mean shared opportunities have no value for those who want them."
             },
             {
-              "text": "Hours that do not fit family routines can make a nearby service hard to use.",
+              "text": "Ask older residents to decide whether teenagers need separate activities",
+              "is_correct": false,
+              "feedback": "Older residents' views can inform planning, but teenagers should also be heard directly."
+            },
+            {
+              "text": "Offer shared opportunities where useful while preserving consideration of age-specific needs",
               "is_correct": true,
-              "feedback": "Correct. Practical access depends partly on when a service is available."
-            },
-            {
-              "text": "All families have identical schedules, so hours do not need review.",
-              "is_correct": false,
-              "feedback": "Families’ work and caregiving schedules can differ."
+              "feedback": "This balances the potential benefits of interaction with the fact that groups may need or prefer different activities."
             }
           ]
         }
@@ -670,80 +663,79 @@
     },
     {
       "scenario_number": 29,
-      "title": "Help During a Heat Emergency",
-      "summary": "Plan community support for a heat emergency with attention to residents who may face greater barriers and to the service’s ongoing role.",
+      "title": "How Can Community Services Support Disaster Recovery?",
+      "summary": "After a shock, residents may need places and opportunities to reconnect, share information, and identify emerging needs. Planning for recovery should consider which community-service settings could be appropriate while avoiding assumptions about what a venue can provide or which residents need help.",
       "learning_objectives": [
-        "Identify how emergencies can affect residents’ ability to access support.",
-        "Coordinate community services with clear roles and communication.",
-        "Consider both immediate response and ongoing service capacity."
+        "Explain how community-service planning can contribute to recovery after a disruption.",
+        "Evaluate how to identify changing needs before selecting a recovery approach."
       ],
       "facts": [
-        "Extreme conditions can make travel and daily routines more difficult for some residents.",
-        "Community organizations may help identify needs and communicate local information.",
-        "Emergency support should account for people who are isolated or have limited mobility.",
-        "A temporary response and a long-term community service are related but distinct planning needs."
+        "After a disruption, residents' needs and ability to access services can change, so current information matters.",
+        "Community spaces such as a hall may be considered for gathering or coordination, but suitability depends on safety, availability, and local circumstances.",
+        "People affected by a disruption may face different barriers; a single approach may not reach everyone.",
+        "Coordination with relevant organizations and listening to residents can help avoid gaps and duplicated efforts."
       ],
       "scenario": {
-        "context": "During a prolonged heat wave, residents in Southbank report that older adults living alone are struggling to find cool places and check on essential needs. The neighborhood association has offered volunteers.",
-        "planning_challenge": "The city must coordinate a timely response while avoiding unclear responsibilities or assuming volunteers can provide every service.",
-        "player_task": "Plan how city services and community partners can identify needs, communicate available help, and consider continuity if the heat persists.",
+        "context": "A severe storm has disrupted daily life in a town. Some neighborhoods are returning to normal, while others report damage and difficulty accessing regular community activities. The town is considering whether its community hall can support recovery-related gatherings.",
+        "planning_challenge": "The town needs to identify where community-service support is most needed and whether a hall or other approach is suitable, without assuming that all neighborhoods have recovered equally.",
+        "player_task": "Recommend how the town should gather information, coordinate with local organizations, and decide whether a community hall or other community-service setting could support recovery activities.",
         "constraints": [
-          "The heat event may continue for several days.",
-          "Some residents have limited mobility or no regular contact with neighbors.",
-          "Volunteer availability and training are limited."
+          "Conditions differ between neighborhoods and may continue to change.",
+          "The community hall's availability and suitability need to be checked.",
+          "Staff time and public funding are limited during recovery."
         ],
-        "reflection_question": "How could the city check whether isolated residents are being reached without exposing their personal information?"
+        "reflection_question": "How could the town avoid overlooking residents who are less able to attend a public gathering or ask for help?"
       },
       "questions": [
         {
-          "prompt": "Which response best fits the combination of isolation, limited mobility, and uncertain volunteer capacity?",
-          "explanation": "A coordinated plan should identify who is responsible, use appropriate channels to reach residents, and match tasks to trained and available people.",
+          "prompt": "Before relying on the community hall for recovery activities, what should the town establish?",
+          "explanation": "A venue should not be assumed suitable just because it exists. The town should check its availability and safety and understand whether it is reachable and useful for residents who need support.",
           "options": [
             {
-              "text": "Ask volunteers to handle every health and support need without coordination.",
-              "is_correct": false,
-              "feedback": "This exceeds an undefined volunteer role and risks leaving needs unmanaged."
-            },
-            {
-              "text": "Wait until the heat ends before contacting residents.",
-              "is_correct": false,
-              "feedback": "Delayed contact would not address immediate risks during the event."
-            },
-            {
-              "text": "Share a public list of residents living alone so neighbors can locate them.",
-              "is_correct": false,
-              "feedback": "Publicly sharing personal details would compromise privacy."
-            },
-            {
-              "text": "Coordinate defined check-in and information roles, using appropriate channels and available staff.",
+              "text": "Whether the hall is available, suitable, and accessible for the intended use",
               "is_correct": true,
-              "feedback": "Correct. Coordination clarifies responsibilities while respecting capacity and privacy."
+              "feedback": "These checks connect the proposed setting to actual conditions and residents' ability to use it."
+            },
+            {
+              "text": "Whether the hall is the largest community building in town",
+              "is_correct": false,
+              "feedback": "Size alone does not establish safety, availability, accessibility, or suitability for recovery needs."
+            },
+            {
+              "text": "Whether every neighborhood has already returned to normal",
+              "is_correct": false,
+              "feedback": "The scenario indicates that conditions differ; waiting for universal recovery could delay a useful response."
+            },
+            {
+              "text": "Whether residents can be required to attend there",
+              "is_correct": false,
+              "feedback": "Requiring attendance does not resolve access barriers or establish that the venue meets people's needs."
             }
           ]
         },
         {
-          "prompt": "Why should the city distinguish emergency actions from longer-term community services?",
-          "explanation": "A short-term emergency response may not be designed or resourced to meet recurring needs after the immediate event ends.",
+          "prompt": "Why should the town collect information from more than the residents who attend a gathering?",
+          "explanation": "Residents who cannot attend may have different needs or greater access barriers. Using additional ways to hear from them can make the recovery approach more responsive.",
           "options": [
             {
-              "text": "Because a temporary response may need different responsibilities and support from a recurring service.",
+              "text": "Because public gatherings should never be used after a disruption",
+              "is_correct": false,
+              "feedback": "A gathering may be useful, but it should not be the only way the town learns about residents' needs."
+            },
+            {
+              "text": "Because everyone who needs support will automatically attend",
+              "is_correct": false,
+              "feedback": "Some residents may be unable or unwilling to attend, so attendance cannot represent every need."
+            },
+            {
+              "text": "Because people who cannot attend may also face unmet needs or access barriers",
               "is_correct": true,
-              "feedback": "Correct. Separating the two helps clarify what should continue and what capacity it requires."
+              "feedback": "Seeking input beyond attendees helps reduce the risk of overlooking residents with the greatest barriers."
             },
             {
-              "text": "Because an emergency makes long-term planning unnecessary.",
+              "text": "Because residents' needs cannot change after a disruption",
               "is_correct": false,
-              "feedback": "Continuing or recurring needs may remain after an emergency."
-            },
-            {
-              "text": "Because every volunteer response must become a permanent city program.",
-              "is_correct": false,
-              "feedback": "A temporary response does not automatically need to become a permanent program."
-            },
-            {
-              "text": "Because long-term services never support residents during emergencies.",
-              "is_correct": false,
-              "feedback": "Existing community services may be relevant during emergencies, though their roles should be clear."
+              "feedback": "Needs can change as conditions evolve, which is why continued listening can matter."
             }
           ]
         }
@@ -751,85 +743,83 @@
     },
     {
       "scenario_number": 30,
-      "title": "A Neighborhood Hub That Lasts",
-      "summary": "Bring together service access, shared spaces, and sustainable operations when planning a neighborhood hub.",
+      "title": "How Can the City Tell if Services Are Working?",
+      "summary": "Providing a community service does not by itself show whether residents can use it or find it relevant. Ongoing evaluation can combine participation, resident feedback, and information about access to guide practical adjustments.",
       "learning_objectives": [
-        "Explain how a shared community hub can connect residents with multiple services.",
-        "Evaluate coordination and access needs across different service providers.",
-        "Consider long-term operating support when planning a new community facility."
+        "Identify useful questions for evaluating community-service access and relevance.",
+        "Explain why service evaluation should inform ongoing planning rather than rely on a single measure."
       ],
       "facts": [
-        "A shared location can make it easier for residents to find multiple services, but does not guarantee that each service is available when needed.",
-        "Different providers may have distinct staffing, privacy, and scheduling requirements.",
-        "A facility needs ongoing care and operating arrangements to remain useful.",
-        "Service coordination can reduce confusion when residents need support from more than one organization."
+        "A count of activities or attendees can describe use, but it cannot by itself explain who is missing or why.",
+        "Resident feedback and access information can help identify barriers and whether a service is relevant to different groups.",
+        "Evaluation is more useful when it informs adjustments and is repeated as population and needs change.",
+        "A community hall, place of worship, or youth center should be evaluated in relation to its intended users and local circumstances, not assumed to work because it exists."
       ],
       "scenario": {
-        "context": "Stonebridge is considering a neighborhood hub with space for a family advice desk, community groups, and visiting health services. Several organizations are interested, but none has yet committed to regular hours.",
-        "planning_challenge": "The city must decide how to plan the hub so that it offers coordinated, dependable services rather than an underused building.",
-        "player_task": "Set out a planning approach that confirms resident needs, provider roles, access arrangements, and long-term operating responsibilities.",
+        "context": "A district has offered activities through a community hall and youth center for some time. Attendance records are available, but residents have raised concerns that some groups do not know about the activities or cannot attend at the times offered.",
+        "planning_challenge": "The city needs to decide whether its current approach is reaching the intended residents and what evidence would support a change.",
+        "player_task": "Create a simple evaluation plan that looks beyond attendance totals. Identify whose feedback to gather, what access questions to ask, and how the findings could inform adjustments.",
         "constraints": [
-          "The organizations have different schedules and staffing capacity.",
-          "The city has limited funding for ongoing operations.",
-          "Residents need confidential access to some services."
+          "Staff have limited time to collect and review information.",
+          "Some residents may be harder to reach through existing communication channels.",
+          "The city cannot assume that low attendance has only one cause."
         ],
-        "reflection_question": "What agreements or information would you want in place before presenting the hub as a dependable source of support?"
+        "reflection_question": "What additional information would you seek before deciding that an activity with low attendance should be changed or stopped?"
       },
       "questions": [
         {
-          "prompt": "Which planning step best reduces the risk of Stonebridge creating a building without dependable services?",
-          "explanation": "Confirming provider commitments, resident needs, and operating responsibilities helps determine whether the hub can deliver the services people expect.",
+          "prompt": "Why are attendance totals alone insufficient to judge whether a community service is working well?",
+          "explanation": "Attendance shows how many people took part, but does not reveal who could not attend, whether the service was relevant, or what barriers residents faced.",
           "options": [
             {
-              "text": "Construct the hub first and assume organizations will establish regular hours later.",
+              "text": "Because attendance totals never contain useful information",
               "is_correct": false,
-              "feedback": "This assumes service commitments and operating arrangements that have not been secured."
+              "feedback": "Attendance can be useful, but it is only one kind of evidence and needs context."
             },
             {
-              "text": "Confirm resident needs, provider roles and schedules, and ongoing operating responsibilities before finalizing the plan.",
+              "text": "Because attendance cannot show who is missing or why participation is limited",
               "is_correct": true,
-              "feedback": "Correct. This connects the proposed space to the services and support needed to make it useful."
+              "feedback": "Combining attendance with feedback and access information helps explain who is and is not being reached."
             },
             {
-              "text": "Invite organizations to use the same room at the same time to maximize activity.",
+              "text": "Because a service is successful only if every resident attends",
               "is_correct": false,
-              "feedback": "This ignores scheduling conflicts and the privacy needs of some services."
+              "feedback": "Universal attendance is not a realistic or appropriate measure of service quality."
             },
             {
-              "text": "Describe the hub as a full-service center even if providers have not committed.",
+              "text": "Because only the building's name determines whether a service is effective",
               "is_correct": false,
-              "feedback": "The city should not promise availability that has not been arranged."
+              "feedback": "A building name says nothing about whether the service is relevant, accessible, or reaching residents."
             }
           ]
         },
         {
-          "prompt": "Why might a shared hub still need separate access arrangements for some services?",
-          "explanation": "Co-location can help residents find services, but privacy-sensitive support may require suitable scheduling or spaces to protect confidentiality.",
+          "prompt": "An activity has low attendance. What should the city do before deciding to stop it?",
+          "explanation": "Low attendance can have several causes, including communication, timing, access, or limited relevance. Gathering further evidence helps the city choose a suitable response rather than assume the cause.",
           "options": [
             {
-              "text": "Because a shared building means every service must be open at identical hours.",
+              "text": "Stop it immediately because low attendance proves residents do not need it",
               "is_correct": false,
-              "feedback": "Different providers may need different schedules."
+              "feedback": "Low attendance alone does not establish why people are not participating or whether they need the service."
             },
             {
-              "text": "Because privacy concerns disappear when several organizations share a building.",
+              "text": "Increase the number of activities without asking residents anything",
               "is_correct": false,
-              "feedback": "Co-location does not eliminate the need to protect confidentiality."
+              "feedback": "More provision may not solve barriers or relevance problems if the cause is unknown."
             },
             {
-              "text": "Because some services need ways to protect confidentiality and fit provider schedules.",
+              "text": "Ask about barriers and relevance, including from people who did not attend",
               "is_correct": true,
-              "feedback": "Correct. Shared space can aid coordination while still requiring appropriate arrangements."
+              "feedback": "This investigates possible causes and avoids treating attendance as the whole story."
             },
             {
-              "text": "Because services in a hub should never coordinate with one another.",
+              "text": "Assume residents know about the activity because it was announced once",
               "is_correct": false,
-              "feedback": "Coordination can be helpful, provided it respects each service’s needs and privacy."
+              "feedback": "One announcement may not reach everyone, and awareness is only one possible factor to investigate."
             }
           ]
         }
       ]
     }
-  ],
-  "category_id": "community_services"
+  ]
 }

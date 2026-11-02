@@ -20,11 +20,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_default_config_and_supported_languages(monkeypatch):
-    for key in ("GRID_WIDTH", "GRID_HEIGHT", "DEFAULT_LANGUAGE", "CACHE_STATIC_ASSETS"):
+    for key in (
+        "GRID_WIDTH", "GRID_HEIGHT", "DEFAULT_LANGUAGE", "CACHE_STATIC_ASSETS",
+        "QUERY_CACHE_TTL", "LOG_DIRECTORY",
+    ):
         monkeypatch.delenv(key, raising=False)
     assert EudapolisConfig.from_environment().model_dump() == {
-        "grid_width": 15, "grid_height": 12, "default_language": "vi", "cache_static_assets": False,
+        "grid_width": 15,
+        "grid_height": 12,
+        "default_language": "vi",
+        "cache_static_assets": False,
+        "query_cache_ttl": 60,
+        "log_directory": Path("./logs"),
     }
+    monkeypatch.setenv("LOG_DIRECTORY", str(Path("/var/tmp/eudapolis-logs")))
+    assert EudapolisConfig.from_environment().log_directory == Path("/var/tmp/eudapolis-logs")
     monkeypatch.setenv("DEFAULT_LANGUAGE", "vi")
     assert EudapolisConfig.from_environment().default_language == "vi"
     monkeypatch.setenv("DEFAULT_LANGUAGE", "en")
@@ -37,6 +47,27 @@ def test_default_config_and_supported_languages(monkeypatch):
     assert EudapolisConfig.from_environment().cache_static_assets is True
     monkeypatch.setenv("CACHE_STATIC_ASSETS", "false")
     assert EudapolisConfig.from_environment().cache_static_assets is False
+
+
+def test_logger_uses_configured_log_directory(tmp_path):
+    code = """
+from backend.utils.logging_utils import LOG_FILE, get_logger
+get_logger('backend.tests').info('configured log directory')
+print(LOG_FILE)
+"""
+    environment = {**os.environ, "LOG_DIRECTORY": str(tmp_path)}
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=ROOT,
+        env=environment,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    log_file = Path(result.stdout.strip())
+    assert log_file == tmp_path / "backend.log"
+    assert log_file.is_file()
+    assert log_file.stat().st_size > 0
 
 
 @pytest.mark.parametrize("name,value", [
