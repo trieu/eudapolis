@@ -12,7 +12,13 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
 from backend.models.city_map import CityMap
-from backend.services.city_maps import CityMapGrid, NaturalArea, NaturalAreaType
+from backend.services.city_maps import (
+    CITY_MAP_NAMES_KEY,
+    CityMapGrid,
+    NaturalArea,
+    NaturalAreaType,
+    validate_city_map_names,
+)
 
 
 SAMPLE_MAPS = (
@@ -22,6 +28,14 @@ SAMPLE_MAPS = (
     ("central-crossing", "Central Crossing Nature", [7, 7, 7, 6, 6, 7, 7, 8, 8, 7, 7, 7]),
     ("meandering-river", "Meandering River Nature", [4, 4, 5, 5, 6, 6, 7, 7, 6, 6, 5, 5]),
 )
+
+SAMPLE_MAP_VI_NAMES = {
+    "riverbend": "Thiên nhiên Khúc Sông",
+    "west-bank": "Thiên nhiên Bờ Tây",
+    "east-bank": "Thiên nhiên Bờ Đông",
+    "central-crossing": "Thiên nhiên Giao Lộ Trung Tâm",
+    "meandering-river": "Thiên nhiên Sông Uốn Khúc",
+}
 
 NATURAL_PATCHES: tuple[tuple[NaturalAreaType, int, int], ...] = (
     ("forest", 0, 0), ("mountain", 11, 0), ("water", 11, 3),
@@ -53,7 +67,38 @@ WORLD_MAPS: tuple[tuple[str, str, NaturalAreaType], ...] = (
     ("windflower-plains", "Windflower Plains", "grassland"),
     ("green-horizon", "Green Horizon", "grassland"),
     ("dawnfield-prairie", "Dawnfield Prairie", "grassland"),
+    ("grand-city", "Grand City", "grassland"),
 )
+
+WORLD_MAP_SIZE_OVERRIDES: dict[str, tuple[int, int]] = {"grand-city": (30, 30)}
+
+WORLD_MAP_VI_NAMES = {
+    "emerald-canopy": "Tán Ngọc Lục Bảo",
+    "whispering-grove": "Lùm Cây Thì Thầm",
+    "jadewood-basin": "Lòng Chảo Rừng Ngọc",
+    "ancient-greenwild": "Miền Xanh Cổ Đại",
+    "skyspire-highlands": "Cao Nguyên Đỉnh Trời",
+    "silver-peak-valley": "Thung Lũng Đỉnh Bạc",
+    "cloudcrest-reaches": "Miền Mây Đỉnh Núi",
+    "stonecrown-basin": "Lòng Chảo Vương Miện Đá",
+    "sapphire-lake": "Hồ Lam Ngọc",
+    "azure-mere": "Hồ Xanh Biếc",
+    "moonwater-basin": "Lòng Chảo Nước Trăng",
+    "blue-horizon": "Chân Trời Xanh",
+    "mistmarsh": "Đầm Sương",
+    "reedwater-haven": "Đầm Lau Sậy",
+    "twilight-marsh": "Đầm Hoàng Hôn",
+    "heron-wetlands": "Vùng Đất Ngập Nước Cò",
+    "golden-dunes": "Đồi Cát Vàng",
+    "sunstone-expanse": "Miền Đá Mặt Trời",
+    "amber-dune-valley": "Thung Lũng Cồn Cát Hổ Phách",
+    "sunrise-sands": "Bãi Cát Bình Minh",
+    "verdant-meadow": "Đồng Cỏ Xanh Tươi",
+    "windflower-plains": "Đồng Bằng Hoa Gió",
+    "green-horizon": "Chân Trời Xanh Lục",
+    "dawnfield-prairie": "Thảo Nguyên Cánh Đồng Bình Minh",
+    "grand-city": "Thành Phố Lớn",
+}
 TERRAIN_TYPES: tuple[NaturalAreaType, ...] = (
     "forest", "mountain", "water", "wetland", "desert", "grassland"
 )
@@ -65,7 +110,8 @@ def create_world_grid(key: str, dominant: NaturalAreaType) -> CityMapGrid:
         raise ValueError("A world key and supported dominant terrain are required")
     seed = hashlib.sha256(f"eudapolis:world-grid:v1:{key}".encode("utf-8")).digest()
     rng = random.Random(int.from_bytes(seed, "big"))
-    width, height = rng.randint(15, 30), rng.randint(12, 30)
+    size = WORLD_MAP_SIZE_OVERRIDES.get(key)
+    width, height = size if size is not None else (rng.randint(15, 30), rng.randint(12, 30))
     column = rng.randint(4, width - 5)
     river = []
     for row in range(height):
@@ -122,18 +168,35 @@ def upsert_sample_city_maps(db: Session) -> None:
         records.append({
             "id": str(uuid5(NAMESPACE_URL, f"eudapolis:sample-city-map:nature-v1:{key}")),
             "name": name,
-            "metadata_json": {"grid": grid.model_dump()},
+            "metadata_json": {
+                "grid": grid.model_dump(),
+                CITY_MAP_NAMES_KEY: validate_city_map_names({"vi": SAMPLE_MAP_VI_NAMES[key]}),
+            },
         })
     for key, name, dominant in WORLD_MAPS:
         grid = create_world_grid(key, dominant)
         records.append({
             "id": str(uuid5(NAMESPACE_URL, f"eudapolis:sample-city-map:world-v1:{key}")),
             "name": name,
-            "metadata_json": {"grid": grid.model_dump()},
+            "metadata_json": {
+                "grid": grid.model_dump(),
+                CITY_MAP_NAMES_KEY: validate_city_map_names({"vi": WORLD_MAP_VI_NAMES[key]}),
+            },
         })
 
     statement = insert(CityMap).values(records)
     db.execute(statement.on_conflict_do_nothing(index_elements=[CityMap.id]))
+    for record in records:
+        existing = db.get(CityMap, record["id"])
+        if existing is None or not isinstance(existing.metadata_json, dict):
+            continue
+        existing_names = existing.metadata_json.get(CITY_MAP_NAMES_KEY)
+        if isinstance(existing_names, dict) and "vi" in existing_names:
+            continue
+        existing.metadata_json = {
+            **existing.metadata_json,
+            CITY_MAP_NAMES_KEY: record["metadata_json"][CITY_MAP_NAMES_KEY],
+        }
 
 
 def main() -> None:

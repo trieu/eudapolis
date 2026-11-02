@@ -9,11 +9,12 @@
     const analytics = createAnalytics({ storageKey: 'eudapolis.anonymous_user_id' });
     let W, H, CELL, RX, NATURAL_AREAS = new Map();
     let selectedMapId = new URL(window.location.href).searchParams.get("map");
-    let selectedMap = null, defaultGrid = null, cityMapPage = 1, cityMapRequest = 0, cityMapHasNext = false, cityMapSwitching = false;
+    let selectedMap = null, defaultGrid = null, cityMapPage = 1, cityMapRequest = 0, cityMapPageCount = 1, cityMapSwitching = false;
     const mapHeaders = () => selectedMapId ? { "X-City-Map": selectedMapId } : {};
     let BUILDING_DEFINITIONS = {};
     let LESSONS = [];
     const CATALOG_VERSION = "scenarios-v1", LESSON_PAGE_SIZE = 6;
+    const CITY_MAP_PAGE_SIZE = 6;
     let lessonLevel = "easy", lessonPage = 0;
     let lessonPath = [];
     let buildingCategory = "housing";
@@ -274,6 +275,10 @@
     const translate = (...args) => localeService.translate(...args);
     const currentLocale = () => localeService.content;
     const currentLanguage = () => localeService.languageCode;
+    const cityMapDisplayName = cityMap => {
+      const localizedName = cityMap?.metadata?.names?.[currentLanguage()];
+      return typeof localizedName === "string" && localizedName.trim() ? localizedName : cityMap?.name;
+    };
 
     function configureGrid(grid) {
       if (!grid || !Number.isInteger(grid.width) || grid.width < 1 ||
@@ -310,7 +315,7 @@
 
     async function loadLanguage(languageCode) {
       const content = await localeService.load(languageCode);
-      if (selectedMap) $("#city-map-name").text(selectedMap.name);
+      if (selectedMap) $("#city-map-name").text(cityMapDisplayName(selectedMap));
       configureBuildingCategories(content.buildingCategories);
       BUILDING_DEFINITIONS = content.buildings;
       if (LESSONS.length && lessonPath.length) {
@@ -1922,25 +1927,36 @@
         $("#city-map-status").text(translate("mapSwitchError", { error: error.message }));
         $("#city-map-list button, #city-map-close").prop("disabled", false);
         $("#city-map-prev").prop("disabled", cityMapPage <= 1);
-        $("#city-map-next").prop("disabled", !cityMapHasNext);
+        $("#city-map-next").prop("disabled", cityMapPage >= cityMapPageCount);
       }
     }
 
     async function loadCityMaps(page) {
       const dialog = $("#city-map-dialog")[0], requestId = ++cityMapRequest;
+      const pageButtonHadFocus = ["city-map-prev", "city-map-next"].includes(document.activeElement?.id);
       cityMapPage = page;
       $("#city-map-status").text(translate("mapLoading"));
       $("#city-map-list")[0].replaceChildren();
       $("#city-map-prev, #city-map-next").prop("disabled", true);
+      $("#city-map-pagination").prop("hidden", true);
+      $("#city-map-page").text("");
       $("#city-map-retry").prop("hidden", true);
       try {
-        const response = await fetch(`/api/city-maps?page=${page}&page_size=12`, { cache: "no-store" });
+        const language = currentLanguage() || "en";
+        const pageSize = page === 1 ? CITY_MAP_PAGE_SIZE - 1 : CITY_MAP_PAGE_SIZE;
+        const offset = page === 1 ? 0 : CITY_MAP_PAGE_SIZE - 1 + (page - 2) * CITY_MAP_PAGE_SIZE;
+        const response = await fetch(
+          `/api/city-maps?page=${page}&page_size=${pageSize}&offset=${offset}&language=${encodeURIComponent(language)}`,
+          { cache: "no-store" },
+        );
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const result = await response.json();
         if (!dialog.open || requestId !== cityMapRequest) return;
-        if (!Array.isArray(result.items)) throw new Error("Invalid map list");
+        if (!Array.isArray(result.items) || !Number.isInteger(result.total) || result.total < 0) {
+          throw new Error("Invalid map list");
+        }
         const list = $("#city-map-list")[0];
-        cityMapHasNext = result.items.length === 12;
+        cityMapPageCount = Math.max(1, Math.ceil((result.total + 1) / CITY_MAP_PAGE_SIZE));
         const maps = page === 1
           ? [{ id: null, name: translate("mapDefault"), metadata: { grid: defaultGrid } }, ...result.items]
           : result.items;
@@ -1951,25 +1967,32 @@
           cityMapPreview(canvas, grid);
           button.type = "button";
           button.className = "city-map-card";
+          button.setAttribute("aria-label", item.id === selectedMapId
+            ? `${cityMapDisplayName(item)} · ${translate("mapCurrent")}`
+            : cityMapDisplayName(item));
           button.setAttribute("aria-pressed", String(item.id === selectedMapId));
           canvas.setAttribute("aria-hidden", "true");
-          name.textContent = item.name;
+          name.textContent = cityMapDisplayName(item);
           details.textContent = `${grid.width} × ${grid.height}${item.id === selectedMapId ? ` · ${translate("mapCurrent")}` : ""}`;
           button.append(canvas, name, details);
           button.addEventListener("click", () => { void selectCityMap(item.id); });
           list.append(button);
         });
-        $("#city-map-status").text(result.items.length ? "" : translate("mapEmpty"));
-        $("#city-map-page").text(String(page));
+        $("#city-map-status").text(result.total ? "" : translate("mapEmpty"));
+        $("#city-map-page").text(translate("mapPage", { page, pages: cityMapPageCount }));
+        $("#city-map-pagination").prop("hidden", cityMapPageCount <= 1);
         $("#city-map-prev").prop("disabled", page <= 1);
-        $("#city-map-next").prop("disabled", !cityMapHasNext);
+        $("#city-map-next").prop("disabled", page >= cityMapPageCount);
+        if (pageButtonHadFocus) list.querySelector(".city-map-card")?.focus();
       } catch (error) {
         if (!dialog.open || requestId !== cityMapRequest) return;
         console.error("Map loading failed:", error);
         $("#city-map-list")[0].replaceChildren();
         $("#city-map-status").text(translate("mapLoadError", { error: error.message }));
-        $("#city-map-retry").prop("hidden", false);
+        $("#city-map-pagination").prop("hidden", cityMapPageCount <= 1);
         $("#city-map-prev").prop("disabled", page <= 1);
+        $("#city-map-next").prop("disabled", page >= cityMapPageCount);
+        $("#city-map-retry").prop("hidden", false);
       }
     }
 
@@ -2683,7 +2706,9 @@
         $("#city-map-dialog").on("close", () => { cityMapRequest += 1; });
         $("#city-map-retry").on("click", () => { void loadCityMaps(cityMapPage); });
         $("#city-map-prev").on("click", () => { void loadCityMaps(Math.max(1, cityMapPage - 1)); });
-        $("#city-map-next").on("click", () => { void loadCityMaps(cityMapPage + 1); });
+        $("#city-map-next").on("click", () => {
+          if (cityMapPage < cityMapPageCount) void loadCityMaps(cityMapPage + 1);
+        });
         $("#game-rules-open").on("click", () => {
           $("#game-rules-dialog")[0].showModal();
           void loadGameRules();
@@ -2821,7 +2846,7 @@
           const applicationConfig = await configResponse.json();
           defaultGrid = applicationConfig.grid;
           if (selectedMapId) {
-            const mapResponse = await fetch(`/api/city-maps/${encodeURIComponent(selectedMapId)}`, { cache: "no-store" });
+            const mapResponse = await fetch(`/api/city-maps/${encodeURIComponent(selectedMapId)}?language=en`, { cache: "no-store" });
             if (!mapResponse.ok) throw new Error(`Map could not be loaded (HTTP ${mapResponse.status}).`);
             selectedMap = await mapResponse.json();
             selectedMapId = selectedMap.id;

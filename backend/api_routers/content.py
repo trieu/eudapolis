@@ -5,7 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.api_routers.common import LOCALES, ROOT
@@ -35,23 +35,38 @@ GAME_RULES = ROOT / "data" / "game_rules"
 def city_maps(
     response: Response,
     page: int = Query(default=1, ge=1, le=1000000),
-    page_size: int = Query(default=100, ge=1, le=100),
+    page_size: int = Query(default=6, ge=1, le=100),
+    offset: int | None = Query(default=None, ge=0),
+    language: str = Query(default="en", pattern=r"^[a-z]{2}(?:-[A-Z]{2})?$"),
     db: Session = Depends(get_db),
 ):
     """List map metadata available to players."""
-    maps = list_city_maps(db, offset=(page - 1) * page_size, limit=page_size)
+    map_offset = (page - 1) * page_size if offset is None else offset
+    maps = list_city_maps(db, offset=map_offset, limit=page_size)
+    total = db.scalar(select(func.count()).select_from(CityMap)) or 0
     response.headers["Cache-Control"] = "no-store"
-    return {"items": [city_map_data(item) for item in maps], "page": page, "page_size": page_size}
+    return {
+        "items": [city_map_data(item, language=language) for item in maps],
+        "page": page,
+        "page_size": page_size,
+        "offset": map_offset,
+        "total": total,
+    }
 
 
 @router.get("/api/city-maps/{map_id}")
-def city_map_detail(map_id: UUID, response: Response, db: Session = Depends(get_db)):
+def city_map_detail(
+    map_id: UUID,
+    response: Response,
+    language: str = Query(default="en", pattern=r"^[a-z]{2}(?:-[A-Z]{2})?$"),
+    db: Session = Depends(get_db),
+):
     """Return one city map's rendering metadata."""
     city_map = db.get(CityMap, str(map_id))
     if city_map is None:
         raise HTTPException(404, "City map not found")
     response.headers["Cache-Control"] = "no-store"
-    return city_map_data(city_map)
+    return city_map_data(city_map, language=language)
 
 
 @router.get("/api/config")

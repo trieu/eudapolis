@@ -302,7 +302,12 @@ cells. Legacy maps without `natural_areas` have no protected land cells.
 The map seeder includes five original nature samples and 24 themed worlds.
 World dimensions, river paths, and protected terrain patches are generated
 deterministically from each stable world key. Seeding inserts missing IDs only,
-so existing map metadata and saved progress are not overwritten.
+so existing map names, grids, and saved progress are not overwritten. Seeded
+maps also contain `names: {"vi": "..."}` for their Vietnamese display name;
+`name` remains the canonical English display name. The public
+`/api/city-maps` list and detail endpoints accept an optional `language` query
+parameter and fall back to `name` when a translation is unavailable. Legacy
+maps without `names.vi` continue to use their English name.
 
 `edp_city_map_progress` has a composite primary key `(profile_id, city_map_id)`,
 foreign keys to the profile and map with `ON DELETE CASCADE`, a nullable JSON

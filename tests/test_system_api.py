@@ -150,13 +150,21 @@ def test_managers_can_create_city_map_metadata(system_api, token):
     grid = {"width": 15, "height": 12, "cell_size": 1.18, "river": [5] * 12}
     response = session_request(
         client, "POST", "/api/system/city-maps", token,
-        json={"name": "  Test city  ", "grid": grid, "csrfToken": "csrf"},
+        json={
+            "name": "  Test city  ",
+            "names": {"vi": "  Thành phố thử nghiệm  "},
+            "grid": grid,
+            "csrfToken": "csrf",
+        },
     )
     assert response.status_code == 201
     created = response.json()
     assert created["name"] == "Test city"
-    assert created["metadata"] == {"grid": grid}
+    assert created["metadata"] == {"grid": grid, "names": {"vi": "Thành phố thử nghiệm"}}
     assert client.get("/api/city-maps").json()["items"] == [created]
+    assert client.get("/api/city-maps", params={"language": "vi"}).json()["items"][0]["name"] == (
+        "Thành phố thử nghiệm"
+    )
 
 
 def test_city_map_creation_requires_manager_and_csrf(system_api):

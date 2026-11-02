@@ -102,11 +102,16 @@ Training is offline; inference does not retrain. The JSON artifact is checked ag
 
 - **City maps:** Moderators and administrators can create map
   metadata with `POST /api/system/city-maps`, supplying `name`, `csrfToken`,
-  and a `grid` object with `width`, `height`, `cell_size`, and one `river`
-  column per row. Players can list it with `GET /api/city-maps` using `page`
-  and `page_size` query parameters. Players select maps from the City View;
-  progress, simulation history, and leaderboard scores are kept separate per
-  map. The original configured grid remains available as the default map.
+  an optional `names: {"vi": "..."}` translation, and a `grid` object with
+  `width`, `height`, `cell_size`, and one `river` column per row. The `name`
+  field is the English default; seeded maps store their Vietnamese name in
+  `metadata.names.vi`. Players can list or retrieve maps with
+  `GET /api/city-maps` and `GET /api/city-maps/{id}`, using the optional
+  `language` query parameter alongside `page`, `page_size` (6 by default), and
+  `offset`. The list response includes the total number of maps. The City View
+  selection modal shows six choices per page, including the default map on its
+  first page. Progress, simulation history, and leaderboard scores are kept
+  separate per map.
 - **Backend:** FastAPI application assembled in `backend/main.py`; endpoint handlers are grouped in `backend/api_routers/` by content, simulation, game state, authentication, and frontend serving.
 - **Frontend:** Browser-based PlayCanvas game. Tailwind, Bootstrap Icons, and Google Identity Services are loaded from CDNs, so browsers need network access.
 - **Database:** PostgreSQL stores profiles, sessions, buildings, lessons, simulation rules/data, and run history.

@@ -1121,9 +1121,10 @@ def test_selected_maps_have_independent_progress_and_geometry(api):
     client, factory = api
     with factory() as db:
         maps = [
-            CityMap(name="West", metadata_json={"grid": {
-                "width": 15, "height": 12, "cell_size": 1.18, "river": [3] * 12,
-            }}),
+            CityMap(name="West", metadata_json={
+                "grid": {"width": 15, "height": 12, "cell_size": 1.18, "river": [3] * 12},
+                "names": {"vi": "Phía Tây"},
+            }),
             CityMap(name="East", metadata_json={"grid": {
                 "width": 18, "height": 16, "cell_size": 1.18, "river": [10] * 16,
             }}),
@@ -1138,6 +1139,7 @@ def test_selected_maps_have_independent_progress_and_geometry(api):
     east_state = {**sample_game_state(), "cityMapId": east, "energy": 20,
                   "placements": [{"x": 17, "y": 15, "type": "home"}]}
     assert client.get(f"/api/city-maps/{west}").json()["name"] == "West"
+    assert client.get(f"/api/city-maps/{west}", params={"language": "vi"}).json()["name"] == "Phía Tây"
     assert client.get("/api/game-state", headers=west_headers).json()["state"] is None
     assert client.put("/api/game-state", headers=west_headers,
                       json={"revision": 0, "state": west_state}).status_code == 200
@@ -1166,6 +1168,39 @@ def test_selected_maps_have_independent_progress_and_geometry(api):
     client.get("/api/profile")
     assert client.get("/api/game-state", headers=east_headers).json()["state"] is None
     assert client.get(f"/api/simulation/runs/{run_id}", headers=east_headers).status_code == 404
+
+
+def test_city_map_list_supports_offsets_and_reports_total(api):
+    from backend.models.city_map import CityMap
+
+    client, factory = api
+    with factory() as db:
+        db.add_all([
+            CityMap(name=f"Map {index}", metadata_json={"grid": {
+                "width": 15, "height": 12, "cell_size": 1.18, "river": [5] * 12,
+            }})
+            for index in range(8)
+        ])
+        db.commit()
+        expected_ids = [
+            item.id for item in db.scalars(
+                select(CityMap).order_by(CityMap.created_at, CityMap.id)
+            )
+        ]
+
+    default_page = client.get("/api/city-maps").json()
+    assert default_page["page_size"] == 6
+    assert len(default_page["items"]) == 6
+    assert default_page["total"] == 8
+    first = client.get("/api/city-maps", params={"page_size": 5, "offset": 0}).json()
+    second = client.get(
+        "/api/city-maps",
+        params={"page": 2, "page_size": 6, "offset": 5},
+    ).json()
+    assert first["total"] == second["total"] == 8
+    assert first["items"] and len(first["items"]) == 5
+    assert [item["id"] for item in first["items"]] == expected_ids[:5]
+    assert [item["id"] for item in second["items"]] == expected_ids[5:]
 
 
 def test_guest_map_progress_transfers_without_overwriting_account(api):

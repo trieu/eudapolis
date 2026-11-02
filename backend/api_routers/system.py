@@ -31,7 +31,12 @@ from backend.models.user_profile import (
 from backend.utils.catalog import load_catalog
 from backend.utils import redis_utils
 from backend.models.user_session import UserSession
-from backend.services.city_maps import CityMapGrid, city_map_data, create_city_map
+from backend.services.city_maps import (
+    CityMapGrid,
+    city_map_data,
+    create_city_map,
+    validate_city_map_names,
+)
 from backend.services.lesson_progression import lesson_category
 from backend.utils.accounts import check_password, hasher, normalize_email
 from backend.utils.database import get_db
@@ -188,6 +193,7 @@ class SystemModel(BaseModel):
 class CityMapPayload(SystemModel):
     name: str = Field(min_length=1, max_length=200)
     grid: CityMapGrid
+    names: dict[str, str] = Field(default_factory=dict)
     csrfToken: str = Field(min_length=1, max_length=256)
 
     @model_validator(mode="after")
@@ -196,6 +202,15 @@ class CityMapPayload(SystemModel):
         self.name = self.name.strip()
         if not self.name:
             raise ValueError("Map name must not be blank")
+        return self
+
+    @model_validator(mode="after")
+    def validate_names(self):
+        """Validate translated map names before persistence."""
+        try:
+            self.names = validate_city_map_names(self.names)
+        except (TypeError, ValueError) as error:
+            raise ValueError(str(error)) from error
         return self
 
 
@@ -304,7 +319,7 @@ def create_map(
 ):
     """Create a map after validating the manager's CSRF token."""
     _consume_admin_csrf(request, db, body.csrfToken)
-    city_map = create_city_map(db, body.name, body.grid)
+    city_map = create_city_map(db, body.name, body.grid, body.names)
     _log_manager_mutation(current, "created", "city_map", city_map.id, ("name", "grid"))
     return city_map_data(city_map)
 

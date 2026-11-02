@@ -1,5 +1,7 @@
 """Validation and persistence for city map metadata."""
 
+import re
+from collections.abc import Mapping
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -11,6 +13,9 @@ from sqlalchemy.orm import Session
 from backend.models.city_map import CityMap
 
 NaturalAreaType = Literal["forest", "mountain", "water", "wetland", "desert", "grassland"]
+CITY_MAP_NAMES_KEY = "names"
+CITY_MAP_TRANSLATION_LANGUAGES = frozenset({"vi"})
+LANGUAGE_CODE_PATTERN = re.compile(r"[a-z]{2}(?:-[A-Z]{2})?")
 
 
 class NaturalArea(BaseModel):
@@ -56,13 +61,39 @@ def valid_placement_terrain(x: int, y: int, building_type: str, river: list[int]
     return (x, y) not in protected and ((x == river[y]) == (building_type == "bridge"))
 
 
-def create_city_map(db: Session, name: str, grid: CityMapGrid) -> CityMap:
-    """Persist a named map with validated rendering geometry."""
+def validate_city_map_names(names: Mapping[str, str] | None) -> dict[str, str]:
+    """Validate the supported translated city map names."""
+    if names is None:
+        return {}
+    if not isinstance(names, Mapping):
+        raise TypeError("names must be a mapping of language codes to names")
+    unsupported = set(names) - CITY_MAP_TRANSLATION_LANGUAGES
+    if unsupported:
+        raise ValueError(f"Unsupported city map languages: {sorted(unsupported)}")
+    normalized = {}
+    for language, translated_name in names.items():
+        if not isinstance(translated_name, str) or not 1 <= len(translated_name.strip()) <= 200:
+            raise ValueError(f"City map name for {language} must contain 1 to 200 non-whitespace characters")
+        normalized[language] = translated_name.strip()
+    return normalized
+
+
+def create_city_map(
+    db: Session,
+    name: str,
+    grid: CityMapGrid,
+    names: Mapping[str, str] | None = None,
+) -> CityMap:
+    """Persist a named map with validated rendering geometry and translations."""
     if not isinstance(name, str) or not 1 <= len(name.strip()) <= 200:
         raise ValueError("Map name must contain 1 to 200 non-whitespace characters")
     if not isinstance(grid, CityMapGrid):
         raise TypeError("grid must be validated city map geometry")
-    city_map = CityMap(name=name.strip(), metadata_json={"grid": grid.model_dump(exclude_defaults=True)})
+    metadata = {"grid": grid.model_dump(exclude_defaults=True)}
+    translated_names = validate_city_map_names(names)
+    if translated_names:
+        metadata[CITY_MAP_NAMES_KEY] = translated_names
+    city_map = CityMap(name=name.strip(), metadata_json=metadata)
     db.add(city_map)
     db.commit()
     db.refresh(city_map)
@@ -78,9 +109,18 @@ def list_city_maps(db: Session, *, offset: int, limit: int) -> list[CityMap]:
     ))
 
 
-def city_map_data(city_map: CityMap) -> dict[str, Any]:
-    """Return the public metadata of a city map."""
-    return {"id": city_map.id, "name": city_map.name, "metadata": city_map.metadata_json}
+def city_map_data(city_map: CityMap, *, language: str = "en") -> dict[str, Any]:
+    """Return the public metadata of a city map with a localized display name."""
+    if not LANGUAGE_CODE_PATTERN.fullmatch(language):
+        raise ValueError("Invalid language code")
+    metadata = city_map.metadata_json if isinstance(city_map.metadata_json, dict) else {}
+    names = metadata.get(CITY_MAP_NAMES_KEY, {})
+    localized_name = names.get(language) if isinstance(names, dict) else None
+    return {
+        "id": city_map.id,
+        "name": localized_name if isinstance(localized_name, str) else city_map.name,
+        "metadata": city_map.metadata_json,
+    }
 
 
 def selected_city_map(request: Request, db: Session) -> tuple[CityMap | None, CityMapGrid | None]:

@@ -12,7 +12,8 @@ function harness() {
   const dialog = { closed: false, close() { this.closed = true; } };
   const context = {
     URL, console: { error() {} },
-    selectedMapId: "first", cityMapPage: 1, cityMapHasNext: false,
+    selectedMapId: "first", cityMapPage: 1, cityMapRequest: 0, cityMapPageCount: 1,
+    CITY_MAP_PAGE_SIZE: 6,
     progressReady: true, run: false,
     translate: (key, values) => `${key}:${values?.error || ""}`,
     window: { location: { href: "https://example.test/?map=first&language=en", assign(url) { this.destination = url; } } },
@@ -76,4 +77,97 @@ test("selecting the current map only closes the dialog", async () => {
   await context.selectCityMap("first");
   assert.equal(dialog.closed, true);
   assert.equal(context.window.location.destination, undefined);
+});
+
+test("map selection shows six choices and paginates without gaps", async () => {
+  const { context } = harness();
+  const grid = { width: 15, height: 12, cell_size: 1.18, river: Array(12).fill(5) };
+  const list = {
+    children: [],
+    replaceChildren() { this.children = []; },
+    append(button) { this.children.push(button); },
+    querySelector() { return this.children[0]; },
+  };
+  const values = {};
+  const elements = {
+    "#city-map-dialog": { open: true },
+    "#city-map-list": list,
+    "#city-map-status": {},
+    "#city-map-page": {},
+    "#city-map-pagination": {},
+    "#city-map-prev": {},
+    "#city-map-next": {},
+    "#city-map-retry": {},
+  };
+  const makeElement = type => ({
+    type,
+    children: [],
+    attributes: {},
+    setAttribute(name, value) { this.attributes[name] = value; },
+    append(...children) { this.children.push(...children); },
+    addEventListener() {},
+    focus() { this.focused = true; },
+    getContext() { return { fillRect() {} }; },
+  });
+  const requests = [];
+  context.document = {
+    activeElement: { id: "city-map-next" },
+    createElement: makeElement,
+  };
+  context.defaultGrid = grid;
+  context.currentLanguage = () => "vi";
+  context.cityMapDisplayName = item => item.name;
+  context.translate = (key, data = {}) => key === "mapPage"
+    ? `Page ${data.page} of ${data.pages}`
+    : key === "mapDefault" ? "Default map" : key;
+  context.$ = selector => {
+    if (selector === "#city-map-list button, #city-map-prev, #city-map-next, #city-map-close") {
+      return { prop() { return this; } };
+    }
+    if (selector === "#city-map-prev, #city-map-next") {
+      return {
+        prop(name, value) {
+          elements["#city-map-prev"][name] = value;
+          elements["#city-map-next"][name] = value;
+          return this;
+        },
+      };
+    }
+    const element = elements[selector];
+    return {
+      0: element,
+      prop(name, value) { element[name] = value; return this; },
+      text(value) { element.textContent = value; values[selector] = value; return this; },
+    };
+  };
+  context.fetch = async url => {
+    requests.push(new URL(url, "https://example.test"));
+    const page = requests.length;
+    const items = page === 1
+      ? Array.from({ length: 5 }, (_, index) => ({ id: `map-${index}`, name: `Map ${index}`, metadata: { grid } }))
+      : page === 2
+        ? Array.from({ length: 6 }, (_, index) => ({ id: `map-${index + 5}`, name: `Map ${index + 5}`, metadata: { grid } }))
+        : [{ id: "map-11", name: "Map 11", metadata: { grid } }];
+    return { ok: true, json: async () => ({ items, total: 12 }) };
+  };
+
+  await context.loadCityMaps(1);
+  assert.equal(requests[0].searchParams.get("page_size"), "5");
+  assert.equal(requests[0].searchParams.get("offset"), "0");
+  assert.equal(list.children.length, 6);
+  assert.equal(values["#city-map-page"], "Page 1 of 3");
+  assert.equal(elements["#city-map-next"].disabled, false);
+  assert.equal(list.children[0].children[1].textContent, "Default map");
+  assert.equal(list.children[0].focused, true);
+
+  await context.loadCityMaps(2);
+  assert.equal(requests[1].searchParams.get("page_size"), "6");
+  assert.equal(requests[1].searchParams.get("offset"), "5");
+  assert.equal(list.children.length, 6);
+  assert.equal(values["#city-map-page"], "Page 2 of 3");
+
+  await context.loadCityMaps(3);
+  assert.equal(requests[2].searchParams.get("offset"), "11");
+  assert.equal(list.children.length, 1);
+  assert.equal(elements["#city-map-next"].disabled, true);
 });

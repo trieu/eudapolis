@@ -31,10 +31,18 @@ def test_seed_inserts_nature_maps_without_changing_existing_maps():
             upsert_sample_city_maps(db)
             db.commit()
             maps = list(db.scalars(select(CityMap).where(CityMap.id != legacy_id).order_by(CityMap.name)))
-            assert len(maps) == 29
-            assert len({tuple(item.metadata_json["grid"]["river"]) for item in maps}) == 29
+            assert len(maps) == 30
+            assert len({tuple(item.metadata_json["grid"]["river"]) for item in maps}) == 30
+            large_maps = [
+                item for item in maps
+                if item.metadata_json["grid"]["width"] == 30
+                and item.metadata_json["grid"]["height"] == 30
+            ]
+            assert len(large_maps) == 1
             for item in maps:
                 grid = CityMapGrid.model_validate(item.metadata_json["grid"])
+                assert set(item.metadata_json["names"]) == {"vi"}
+                assert item.metadata_json["names"]["vi"].strip()
                 assert {area.type for area in grid.natural_areas} == {
                     "forest", "mountain", "water", "wetland", "desert", "grassland"
                 }
@@ -54,7 +62,7 @@ def test_seed_inserts_nature_maps_without_changing_existing_maps():
             db.commit()
             db.expire_all()
             all_maps = list(db.scalars(select(CityMap)))
-            assert len(all_maps) == 31
+            assert len(all_maps) == 32
             assert {
                 item.id: (item.name, item.metadata_json)
                 for item in all_maps if item.id not in (custom_id, legacy_id, edited_id)
@@ -87,12 +95,12 @@ def test_city_map_command_seeds_a_fresh_database_twice(tmp_path):
             cwd=ROOT, env=environment, capture_output=True, text=True, check=False,
         )
         assert result.returncode == 0, result.stderr
-        assert "Seeded 29 sample city maps; existing maps were preserved." in result.stdout
+        assert "Seeded 30 sample city maps; existing maps were preserved." in result.stdout
 
     engine = create_engine(f"sqlite:///{database_path}")
     try:
         with Session(engine) as db:
-            assert len(list(db.scalars(select(CityMap)))) == 29
+            assert len(list(db.scalars(select(CityMap)))) == 30
     finally:
         engine.dispose()
 
@@ -134,7 +142,7 @@ def test_new_sample_map_ids_do_not_replace_legacy_map_progress():
             legacy = db.get(CityMap, legacy_id)
             assert legacy is not None
             assert legacy.metadata_json == {"legacy": True}
-            assert len(list(db.scalars(select(CityMap)))) == 30
+            assert len(list(db.scalars(select(CityMap)))) == 31
     finally:
         engine.dispose()
 
@@ -180,16 +188,21 @@ def test_reseeding_preserves_generated_world_and_its_progress():
 
 def test_generated_worlds_are_diverse_reproducible_and_playable():
     assert len(SAMPLE_MAPS) == 5
-    assert len(WORLD_MAPS) == 24
+    assert len(WORLD_MAPS) == 25
     assert len({key for key, _, _ in WORLD_MAPS}) == len(WORLD_MAPS)
     assert len({name for _, name, _ in WORLD_MAPS}) == len(WORLD_MAPS)
-    assert Counter(kind for _, _, kind in WORLD_MAPS) == dict.fromkeys(TERRAIN_TYPES, 4)
+    assert Counter(kind for _, _, kind in WORLD_MAPS) == {
+        "forest": 4, "mountain": 4, "water": 4, "wetland": 4, "desert": 4, "grassland": 5,
+    }
     sizes = set()
     rivers = set()
+    large_worlds = []
     for key, _, dominant in WORLD_MAPS:
         grid = create_world_grid(key, dominant)
         assert grid == create_world_grid(key, dominant)
         assert 15 <= grid.width <= 30 and 12 <= grid.height <= 30
+        if (grid.width, grid.height) == (30, 30):
+            large_worlds.append(key)
         sizes.add((grid.width, grid.height))
         rivers.add(tuple(grid.river))
         assert len(grid.river) == grid.height
@@ -214,7 +227,8 @@ def test_generated_worlds_are_diverse_reproducible_and_playable():
     assert len(sizes) >= 20
     assert len({width for width, _ in sizes}) >= 8
     assert len({height for _, height in sizes}) >= 8
-    assert len(rivers) == 24
+    assert len(rivers) == 25
+    assert large_worlds == ["grand-city"]
 
 
 @pytest.mark.parametrize(("key", "kind"), [("", "forest"), ("invalid", "volcano")])
