@@ -8,6 +8,9 @@
 
     const analytics = createAnalytics({ storageKey: 'eudapolis.anonymous_user_id' });
     let W, H, CELL, RX;
+    let selectedMapId = new URL(window.location.href).searchParams.get("map");
+    let selectedMap = null, defaultGrid = null, cityMapPage = 1, cityMapRequest = 0, cityMapHasNext = false, cityMapSwitching = false;
+    const mapHeaders = () => selectedMapId ? { "X-City-Map": selectedMapId } : {};
     let BUILDING_DEFINITIONS = {};
     let LESSONS = [];
     const CATALOG_VERSION = "scenarios-v1", LESSON_PAGE_SIZE = 6;
@@ -23,7 +26,7 @@
       energy_utilities: "bi-lightning-charge", emergency_response: "bi-life-preserver",
       public_safety: "bi-shield-check", food_systems: "bi-basket",
       flood_protection: "bi-water", climate_adaptation: "bi-tree-fill",
-      digital_connectivity: "bi-wifi", civic_governance: "bi-building",
+      digital_connectivity: "bi-wifi", civic_governance: "bi-building", religion: "bi-buildings",
       other: "bi-grid"
     };
     const categoryForBuilding = building =>
@@ -264,6 +267,7 @@
 
     async function loadLanguage(languageCode) {
       const content = await localeService.load(languageCode);
+      if (selectedMap) $("#city-map-name").text(selectedMap.name);
       configureBuildingCategories(content.buildingCategories);
       BUILDING_DEFINITIONS = content.buildings;
       LESSONS = content.lessons;
@@ -465,6 +469,7 @@
     // ── City model ────────────────────────────────────────────────────────────
     function cityInput() {
       return {
+        ...(selectedMapId ? { city_map_id: selectedMapId } : {}),
         placements: Object.entries(map).map(([key, type]) => {
           const [x, y] = key.split(",").map(Number);
           return { x, y, type };
@@ -477,6 +482,7 @@
       const input = cityInput();
       return {
         schemaVersion: 1, catalogVersion: CATALOG_VERSION,
+        ...(selectedMapId ? { cityMapId: selectedMapId } : {}),
         placements: input.placements, mastery: input.mastery, energy,
         notes: notes.map(note => ({ lessonId: note.lessonId, x: note.x })),
         drafts: { ...noteDrafts }, selectedBuilding: sel,
@@ -499,7 +505,8 @@
     }
 
     function progressKey() {
-      return progressTabId && progressOwner ? `eudapolis.progress.${progressOwner}.${progressTabId}` : null;
+      return progressTabId && progressOwner
+        ? `eudapolis.progress.${progressOwner}.${selectedMapId ? `${selectedMapId}.` : ""}${progressTabId}` : null;
     }
 
     function progressStatus(key, values = {}, options = {}) {
@@ -632,7 +639,7 @@
     }
 
     async function readServerProgress() {
-      const response = await fetch("/api/game-state", { cache: "no-store" });
+      const response = await fetch("/api/game-state", { cache: "no-store", headers: mapHeaders() });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.json();
     }
@@ -721,7 +728,7 @@
       const body = JSON.stringify({ revision, state: snapshot });
       progressPromise = (async () => {
         const response = await fetch("/api/game-state", {
-          method: "PUT", headers: { "Content-Type": "application/json" }, body,
+          method: "PUT", headers: { "Content-Type": "application/json", ...mapHeaders() }, body,
           keepalive: new TextEncoder().encode(body).length < 60000
         });
         if (response.status === 409) {
@@ -829,7 +836,7 @@
     async function postCity(endpoint, input = cityInput()) {
       const response = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...mapHeaders() },
         body: JSON.stringify(input)
       });
       if (!response.ok) {
@@ -1641,8 +1648,101 @@
       $("#final-metrics").html(metricMarkup(last));
     }
 
+    function cityMapPreview(canvas, grid) {
+      if (!grid || !Number.isInteger(grid.width) || grid.width < 1 ||
+          !Number.isInteger(grid.height) || grid.height < 1 ||
+          !Number.isFinite(grid.cell_size) || grid.cell_size <= 0 ||
+          !Array.isArray(grid.river) || grid.river.length !== grid.height ||
+          grid.river.some(x => !Number.isInteger(x) || x < 0 || x >= grid.width)) {
+        throw new Error("Invalid map configuration");
+      }
+      canvas.width = grid.width;
+      canvas.height = grid.height;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Map preview is unavailable");
+      for (let y = 0; y < grid.height; y++) {
+        for (let x = 0; x < grid.width; x++) {
+          context.fillStyle = x === grid.river[y] ? "#55b7ca" : (x + y) % 2 ? "#9dc88f" : "#acd39c";
+          context.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+
+    async function selectCityMap(id) {
+      if (id === selectedMapId) {
+        $("#city-map-dialog")[0].close();
+        return;
+      }
+      if (run || !progressReady) return;
+      cityMapSwitching = true;
+      $("#city-map-list button, #city-map-prev, #city-map-next, #city-map-close").prop("disabled", true);
+      $("#city-map-status").text(translate("mapSaving"));
+      try {
+        await flushGameProgress();
+        progressReady = false;
+        const url = new URL(window.location.href);
+        if (id) url.searchParams.set("map", id);
+        else url.searchParams.delete("map");
+        window.location.assign(url.toString());
+      } catch (error) {
+        cityMapSwitching = false;
+        console.error("Map selection failed:", error);
+        $("#city-map-status").text(translate("mapSwitchError", { error: error.message }));
+        $("#city-map-list button, #city-map-close").prop("disabled", false);
+        $("#city-map-prev").prop("disabled", cityMapPage <= 1);
+        $("#city-map-next").prop("disabled", !cityMapHasNext);
+      }
+    }
+
+    async function loadCityMaps(page) {
+      const dialog = $("#city-map-dialog")[0], requestId = ++cityMapRequest;
+      cityMapPage = page;
+      $("#city-map-status").text(translate("mapLoading"));
+      $("#city-map-list")[0].replaceChildren();
+      $("#city-map-prev, #city-map-next").prop("disabled", true);
+      $("#city-map-retry").prop("hidden", true);
+      try {
+        const response = await fetch(`/api/city-maps?page=${page}&page_size=12`, { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const result = await response.json();
+        if (!dialog.open || requestId !== cityMapRequest) return;
+        if (!Array.isArray(result.items)) throw new Error("Invalid map list");
+        const list = $("#city-map-list")[0];
+        cityMapHasNext = result.items.length === 12;
+        const maps = page === 1
+          ? [{ id: null, name: translate("mapDefault"), metadata: { grid: defaultGrid } }, ...result.items]
+          : result.items;
+        maps.forEach(item => {
+          const button = document.createElement("button"), canvas = document.createElement("canvas");
+          const name = document.createElement("strong"), details = document.createElement("span");
+          const grid = item.metadata?.grid;
+          cityMapPreview(canvas, grid);
+          button.type = "button";
+          button.className = "city-map-card";
+          button.setAttribute("aria-pressed", String(item.id === selectedMapId));
+          canvas.setAttribute("aria-hidden", "true");
+          name.textContent = item.name;
+          details.textContent = `${grid.width} × ${grid.height}${item.id === selectedMapId ? ` · ${translate("mapCurrent")}` : ""}`;
+          button.append(canvas, name, details);
+          button.addEventListener("click", () => { void selectCityMap(item.id); });
+          list.append(button);
+        });
+        $("#city-map-status").text(result.items.length ? "" : translate("mapEmpty"));
+        $("#city-map-page").text(String(page));
+        $("#city-map-prev").prop("disabled", page <= 1);
+        $("#city-map-next").prop("disabled", !cityMapHasNext);
+      } catch (error) {
+        if (!dialog.open || requestId !== cityMapRequest) return;
+        console.error("Map loading failed:", error);
+        $("#city-map-list")[0].replaceChildren();
+        $("#city-map-status").text(translate("mapLoadError", { error: error.message }));
+        $("#city-map-retry").prop("hidden", false);
+        $("#city-map-prev").prop("disabled", page <= 1);
+      }
+    }
+
     async function historyJSON(url) {
-      const response = await fetch(url, { cache: "no-store" });
+      const response = await fetch(url, { cache: "no-store", headers: mapHeaders() });
       if (!response.ok) {
         const body = await response.json();
         throw new Error(typeof body.detail === "string" ? body.detail : `HTTP ${response.status}`);
@@ -1728,7 +1828,7 @@
       }
       run = true;
       lockAccountActions(true);
-      $("#language-select, #building-category, #history-open, #fin").prop("disabled", true);
+      $("#language-select, #building-category, #history-open, #city-map-open, #fin").prop("disabled", true);
       setSimulationStatus(translate("simulationRunning"));
       $("#sm").prop("hidden", true);
       openSimulationResults();
@@ -1754,7 +1854,7 @@
         $("#sm").prop("hidden", !hasCompletedSimulation);
         run = false;
         lockAccountActions(false);
-        $("#language-select, #building-category, #history-open, #fin").prop("disabled", false);
+        $("#language-select, #building-category, #history-open, #city-map-open, #fin").prop("disabled", false);
         return;
       }
       document.body.classList.add("run");
@@ -1791,7 +1891,7 @@
       run = false;
       lockAccountActions(false);
       document.body.classList.remove("run");
-      $("#language-select, #building-category, #history-open, #fin").prop("disabled", false);
+      $("#language-select, #building-category, #history-open, #city-map-open, #fin").prop("disabled", false);
       setSimulationStatus(translate("simulationSaved"));
       renderSimulationLog();
       renderSimulationSummary();
@@ -1823,7 +1923,8 @@
     function persistPlayerProgress() {
       if (!cons || !DB || !UID) return;
       clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => DB.doc(`data/users/${UID}/save`).set({
+      const hostSavePath = `data/users/${UID}/${selectedMapId ? `map-${selectedMapId}` : "save"}`;
+      saveTimer = setTimeout(() => DB.doc(hostSavePath).set({
         catalogVersion: CATALOG_VERSION,
         consent: true,
         done,
@@ -1867,7 +1968,8 @@
         if (!USR || !DB) return;
         UID = await USR.id();
         if (!UID) return;
-        const savedProgress = await DB.doc(`data/users/${UID}/save`).get();
+        const hostSavePath = `data/users/${UID}/${selectedMapId ? `map-${selectedMapId}` : "save"}`;
+        const savedProgress = await DB.doc(hostSavePath).get();
         if (savedProgress.exists) {
           const state = savedProgress.data();
           if (state.catalogVersion === CATALOG_VERSION) {
@@ -1897,7 +1999,8 @@
     }
 
     async function accountRequest(url, options = {}) {
-      const response = await fetch(url, { cache: "no-store", ...options });
+      const response = await fetch(url, { cache: "no-store", ...options,
+        headers: { ...mapHeaders(), ...options.headers } });
       const payload = await response.json();
       if (!response.ok) {
         const error = new Error(typeof payload.detail === "string" ? payload.detail : `HTTP ${response.status}`);
@@ -2323,6 +2426,17 @@
         $("#history-dialog").on("close", () => { historyRequest += 1; });
         $("#history-prev").on("click", () => loadHistory(Math.max(1, historyPage - 1)));
         $("#history-next").on("click", () => loadHistory(Math.min(historyPages, historyPage + 1)));
+        $("#city-map-open").on("click", () => {
+          if (run || !progressReady) return;
+          $("#city-map-dialog")[0].showModal();
+          void loadCityMaps(1);
+        });
+        $("#city-map-close").on("click", () => $("#city-map-dialog")[0].close());
+        $("#city-map-dialog").on("cancel", event => { if (cityMapSwitching) event.preventDefault(); });
+        $("#city-map-dialog").on("close", () => { cityMapRequest += 1; });
+        $("#city-map-retry").on("click", () => { void loadCityMaps(cityMapPage); });
+        $("#city-map-prev").on("click", () => { void loadCityMaps(Math.max(1, cityMapPage - 1)); });
+        $("#city-map-next").on("click", () => { void loadCityMaps(cityMapPage + 1); });
         $("#game-rules-open").on("click", () => {
           $("#game-rules-dialog")[0].showModal();
           void loadGameRules();
@@ -2458,13 +2572,20 @@
           const configResponse = await fetch("/api/config", { cache: "no-store" });
           if (!configResponse.ok) throw new Error("Game configuration could not be loaded.");
           const applicationConfig = await configResponse.json();
-          configureGrid(applicationConfig.grid);
+          defaultGrid = applicationConfig.grid;
+          if (selectedMapId) {
+            const mapResponse = await fetch(`/api/city-maps/${encodeURIComponent(selectedMapId)}`, { cache: "no-store" });
+            if (!mapResponse.ok) throw new Error(`Map could not be loaded (HTTP ${mapResponse.status}).`);
+            selectedMap = await mapResponse.json();
+            selectedMapId = selectedMap.id;
+          }
+          configureGrid(selectedMap ? selectedMap.metadata.grid : applicationConfig.grid);
           if (!window.EUDAPOLIS_AUTH_CONFIG) {
             const authResponse = await fetch("/api/auth/config");
             if (!authResponse.ok) throw new Error("Authentication configuration could not be loaded.");
             GOOGLE_CONFIG = await authResponse.json();
           }
-          const profileResponse = await fetch("/api/profile");
+          const profileResponse = await fetch("/api/profile", { headers: mapHeaders() });
           if (!profileResponse.ok) throw new Error("User profile could not be loaded.");
           profileState = await profileResponse.json();
           const languages = await localeService.loadAvailableLanguages();
@@ -2508,6 +2629,7 @@
           return;
         }
         progressReady = true;
+        $("#city-map-open").prop("disabled", false);
         renderInterface();
         appInitialized = true;
         await initializeHostAccount();

@@ -278,6 +278,30 @@ def test_seeder_reuses_cache_with_different_generation_settings(tmp_path):
     assert records[0].metadata_json["generator"]["response_id"] == "cached-response"
 
 
+def test_religion_batch_appends_to_legacy_lesson_orders(tmp_path):
+    category = {"id": "religion", "en": "Faith and places of worship", "impacts": [1, 0, 3]}
+    batch = LessonBatch(
+        category=category, category_index=20, language_code="en", difficulty="easy",
+        difficulty_index=0, scenario_numbers=[1],
+    )
+    seeder = LessonSeeder(
+        generator=FakeLessonGenerator(), repository=LessonRepository(None),
+        mapper=LessonMapper(), cache=LessonGenerationCache(tmp_path / "lessons"),
+        model_name="test-model", reasoning_effort="low",
+    )
+    records = seeder._prepare_batch(
+        batch, catalog_hash="catalog-hash", scenarios_per_category=30,
+        category_count=21, publish=True, refresh_cache=False, religion_index=20,
+    )
+    assert records[0].key == "religion-easy-001"
+    assert records[0].sort_order == 1800
+    partial_records = seeder._prepare_batch(
+        batch, catalog_hash="catalog-hash", scenarios_per_category=1,
+        category_count=21, publish=True, refresh_cache=False, religion_index=20,
+    )
+    assert partial_records[0].sort_order == 1800
+
+
 def test_update_option_regenerates_only_the_requested_cache_file(tmp_path):
     cache = LessonGenerationCache(tmp_path / "lessons")
     category = {

@@ -3,11 +3,11 @@
 **Technical specification**  
 **Catalog schema:** `3.0.0`
 **Source:** `data/seed/catalog.json`
-**Catalog size:** 20 categories and 72 buildings
+**Catalog size:** 21 categories and 86 buildings
 
 ## 1. Purpose and scope
 
-This document describes the Eudapolis building catalog, its 20 city-development categories, the 72 buildings currently defined, and the relationship between category investment, building construction, lesson unlocks, and city outcomes.
+This document describes the Eudapolis building catalog, its 21 city-development categories, the 86 buildings currently defined, and the relationship between category investment, building construction, lesson unlocks, and city outcomes.
 
 The catalog is data for a city-building simulation. It defines classifications and numerical parameters; it does not, by itself, define every formula used by the simulation engine. In particular, the catalog does not specify how building effects are aggregated over time, how capacity is consumed, or how distance and events modify effects.
 
@@ -41,8 +41,8 @@ The JSON root contains five keys:
 | `schemaVersion` | Version identifier for the catalog structure. Current value: `3.0.0`. |
 | `impactModel` | Defines outcome dimension order and the distinction between category weights and building modifiers. |
 | `costModel` | Documents the difference between category investment cost and individual building construction cost. |
-| `categories` | The 20 category definitions used for investment and lesson-based unlock mapping. |
-| `buildings` | The 72 placeable building definitions. |
+| `categories` | The 21 category definitions used for investment and lesson-based unlock mapping. |
+| `buildings` | The 86 placeable building definitions. |
 
 ### 3.1 Category record
 
@@ -75,9 +75,9 @@ Each building contains the following fields:
 | `residents` | integer | Residential population contribution parameter. Its precise use must be consistent with the engine. |
 | `impacts` | integer[3] | Signed building modifiers in Health, Wealth, Happiness order. |
 
-The catalog includes all these fields on all 72 building records. A value of `0` is a valid catalog value; the engine must define whether it means “none”, “not applicable”, or another explicit behavior for `capacity` and `residents`.
+The catalog includes all these fields on all 86 building records. A value of `0` is a valid catalog value; the engine must define whether it means “none”, “not applicable”, or another explicit behavior for `capacity` and `residents`.
 
-## 4. The 20 building categories
+## 4. The 21 building categories
 
 `energyCost` is the suggested energy cost for an optional investment in the category. It is separate from the construction cost of any individual building in that category.
 
@@ -91,18 +91,19 @@ The catalog includes all these fields on all 72 building records. A value of `0`
 | 5 | `green_space` | Parks, forests and green spaces | Công viên, rừng và không gian xanh | 2 | `H 2 / W 0 / Hap 2` | 3 |
 | 6 | `healthcare` | Healthcare and medical facilities | Y tế và cơ sở chăm sóc sức khỏe | 4 | `H 3 / W 0 / Hap 1` | 4 |
 | 7 | `education` | Education and skills development | Giáo dục và phát triển kỹ năng | 3 | `H 2 / W 2 / Hap 1` | 4 |
-| 8 | `community_services` | Community and social services | Dịch vụ cộng đồng và an sinh xã hội | 2 | `H 1 / W 0 / Hap 3` | 2 |
+| 8 | `community_services` | Community and social services | Dịch vụ cộng đồng và an sinh xã hội | 2 | `H 1 / W 0 / Hap 3` | 3 |
 | 9 | `culture_recreation` | Culture, sports and recreation | Văn hóa, thể thao và giải trí | 2 | `H 0 / W 1 / Hap 3` | 3 |
-| 10 | `water_supply` | Clean water and water infrastructure | Nước sạch và hạ tầng cấp nước | 4 | `H 3 / W 0 / Hap 1` | 1 |
+| 10 | `water_supply` | Clean water and water infrastructure | Nước sạch và hạ tầng cấp nước | 4 | `H 3 / W 0 / Hap 1` | 4 |
 | 11 | `sanitation_waste` | Sanitation, sewage and waste management | Vệ sinh môi trường, thoát nước và xử lý rác thải | 3 | `H 3 / W 0 / Hap 0` | 3 |
 | 12 | `energy_utilities` | Energy and utility infrastructure | Năng lượng và hạ tầng tiện ích | 5 | `H 1 / W 3 / Hap 0` | 3 |
-| 13 | `emergency_response` | Emergency and disaster response | Ứng phó khẩn cấp và thiên tai | 4 | `H 2 / W 0 / Hap 2` | 2 |
-| 14 | `public_safety` | Public safety and security | An ninh và an toàn công cộng | 3 | `H 1 / W 0 / Hap 2` | 1 |
-| 15 | `food_systems` | Food production and distribution | Sản xuất và phân phối thực phẩm | 3 | `H 2 / W 2 / Hap 1` | 1 |
-| 16 | `flood_protection` | Flood control and drainage infrastructure | Chống ngập và hạ tầng thoát nước | 5 | `H 3 / W 1 / Hap 1` | 2 |
-| 17 | `climate_adaptation` | Climate adaptation and environmental protection | Thích ứng khí hậu và bảo vệ môi trường | 4 | `H 2 / W 1 / Hap 2` | 1 |
-| 18 | `digital_connectivity` | Digital infrastructure and connectivity | Hạ tầng số và kết nối Internet | 3 | `H 1 / W 2 / Hap 1` | 2 |
+| 13 | `emergency_response` | Emergency and disaster response | Ứng phó khẩn cấp và thiên tai | 4 | `H 2 / W 0 / Hap 2` | 3 |
+| 14 | `public_safety` | Public safety and security | An ninh và an toàn công cộng | 3 | `H 1 / W 0 / Hap 2` | 4 |
+| 15 | `food_systems` | Food production and distribution | Sản xuất và phân phối thực phẩm | 3 | `H 2 / W 2 / Hap 1` | 4 |
+| 16 | `flood_protection` | Flood control and drainage infrastructure | Chống ngập và hạ tầng thoát nước | 5 | `H 3 / W 1 / Hap 1` | 3 |
+| 17 | `climate_adaptation` | Climate adaptation and environmental protection | Thích ứng khí hậu và bảo vệ môi trường | 4 | `H 2 / W 1 / Hap 2` | 4 |
+| 18 | `digital_connectivity` | Digital infrastructure and connectivity | Hạ tầng số và kết nối Internet | 3 | `H 1 / W 2 / Hap 1` | 3 |
 | 19 | `civic_governance` | Public administration and civic infrastructure | Quản trị công và hạ tầng hành chính | 3 | `H 1 / W 2 / Hap 2` | 3 |
+| 20 | `religion` | Faith and places of worship | Tín ngưỡng và nơi thờ tự | 2 | `H 1 / W 0 / Hap 3` | 14 |
 
 ### 4.1 Category descriptions and trade-offs
 
@@ -246,9 +247,16 @@ The catalog includes all these fields on all 72 building records. A value of `0`
 - **Trade-off:** Improves coordination and public services but depends on institutional capacity and public trust.
 - **Đánh đổi:** Cải thiện điều phối và dịch vụ công nhưng phụ thuộc vào năng lực thể chế và niềm tin của người dân.
 
+#### 20. Faith and places of worship (`religion`)
+- **Vietnamese:** Tín ngưỡng và nơi thờ tự
+- **Investment energy:** 2
+- **Category impacts (H/W/Hap):** `H 1 / W 0 / Hap 3`
+- **Trade-off:** Places of worship provide space for community and devotion but require land and ongoing maintenance.
+- **Đánh đổi:** Nơi thờ tự tạo không gian cho cộng đồng và sinh hoạt tín ngưỡng nhưng cần đất và chi phí duy trì.
+
 ## 5. Building inventory and category mapping
 
-All buildings are grouped below by their `category` value. The category ID must match one of the 20 category IDs exactly.
+All buildings are grouped below by their `category` value. The category ID must match one of the 21 category IDs exactly.
 
 ### Housing and neighbourhoods (`housing`) — 4 building(s)
 
@@ -422,6 +430,13 @@ All buildings are grouped below by their `category` value. The category ID must 
 | `post_office` | Post office / Bưu điện 📮 | 3 | `19` / `civic_governance` | 0 | 0 | `H 0 / W 2 / Hap 1` |
 | `courthouse` | Courthouse / Tòa án ⚖️ | 5 | `19` / `civic_governance` | 0 | 0 | `H 0 / W 1 / Hap 2` |
 
+### Faith and places of worship (`religion`) — 14 buildings
+
+The church, cathedral, basilica, chapel, parish church, pilgrimage church, mosque,
+temple, Hindu temple, Buddhist temple, Jain temple, synagogue, gurdwara and Baháʼí
+House of Worship share the community hall's cost (5), capacity (30), residents
+(0), and impacts (`H 0 / W 0 / Hap 25`). All use catalog unlock index 20.
+
 ## 6. Energy and investment model
 
 The catalog defines two separate energy costs. They represent different player actions and should not be conflated:
@@ -474,6 +489,12 @@ The updated catalog retains the numeric `unlock` field and adds the stable `unlo
 | 17 | `climate_adaptation` |
 | 18 | `digital_connectivity` |
 | 19 | `civic_governance` |
+| 20 | `religion` |
+
+The seeded database uses lesson sort order 1800 for the first religion lesson,
+appended after the existing 1,800 lessons. This preserves existing lesson orders
+and differs from the category's catalog unlock index. Seed and publish the new
+lessons before these buildings can be unlocked.
 
 **Compatibility rule:** Keep `unlock` while existing game code depends on numeric indices. For new application code, prefer `unlockCategoryId` and `category` as stable references. If category order changes, regenerate numeric `unlock` values from `unlockCategoryId` rather than editing the numbers manually.
 
@@ -510,13 +531,14 @@ The following rules should be enforced in CI or catalog-loading validation:
 
 ## 9. Current coverage and balance observations
 
-The current catalog contains **20 categories** and **72 buildings**. Every category has at least three mapped buildings.
+The current catalog contains **21 categories** and **86 buildings**. Every category has at least three mapped buildings.
 
 | Coverage | Categories |
 |---|---|
 | 3 building(s) | `industry_logistics`, `transport_networks`, `green_space`, `community_services`, `culture_recreation`, `sanitation_waste`, `energy_utilities`, `emergency_response`, `flood_protection`, `digital_connectivity`, `civic_governance` |
 | 4 building(s) | `housing`, `public_transit`, `healthcare`, `education`, `water_supply`, `public_safety`, `food_systems`, `climate_adaptation` |
 | 7 building(s) | `local_business` |
+| 14 building(s) | `religion` |
 
 All categories now meet the minimum three-building variety target. The added records provide alternative costs, capacities, spatial roles, and trade-offs without changing the category unlock indices.
 

@@ -34,16 +34,16 @@ Players can choose any difficulty and browse the lesson library. Each lesson has
 
 ## 2. Building and lesson content
 
-The catalog at `data/seed/catalog.json` defines **72 building types** and **20 bilingual building categories**. `data/locales/*.json` contains UI translations; it does not define building or lesson simulation parameters.
+The catalog at `data/seed/catalog.json` defines **86 building types** and **21 bilingual building categories**. `data/locales/*.json` contains UI translations; it does not define building or lesson simulation parameters.
 
-The lesson generator creates **1,800 distinct logical category exercises**: 600 each for easy, medium, and hard. Each exercise is available in English and Vietnamese and has two scored questions, feedback, and a stable ID. These are template-generated capacity-planning exercises, not 1,800 independently authored or real-world-validated curricula.
+The lesson generator creates **1,890 distinct logical category exercises**: 630 each for easy, medium, and hard. Each exercise is available in English and Vietnamese and has two scored questions, feedback, and a stable ID. These are template-generated capacity-planning exercises, not independently authored or real-world-validated curricula.
 
 Key content rules:
 
 - English rows are the canonical simulation parameters; translated rows provide display content.
 - Seeding inserts missing rows but does **not** update existing rows. Keep IDs, lesson order, and unlock indices aligned across languages.
-- Initial building unlocks correspond to the first 12 easy lessons. The build menu groups buildings by category.
-- The original eight building models are retained. Other building types use category-colored generic 3D models and apply their configured impacts.
+- Building unlocks correspond to their category's first easy lesson. New religion lessons are appended after existing lessons to preserve their sort orders; publish the new lessons and seed buildings before using them.
+- The original eight building models are retained. Faith-based buildings have stylized models; other building types use category-colored models and apply their configured impacts.
 - Homes, apartments, affordable housing, and shelters provide population capacity. Their `residentMultiplier` scales the demographic people-per-home value; proximity effects are weighted by the same multiplier.
 - The in-game **Game rules** guide is sourced from `data/game_rules/en.md` and `data/game_rules/vi.md`. Keep both guides aligned with implemented behavior.
 
@@ -94,6 +94,13 @@ Training is offline; inference does not retrain. The JSON artifact is checked ag
 
 ## 4. Architecture and key components
 
+- **City maps:** Moderators and administrators can create map
+  metadata with `POST /api/system/city-maps`, supplying `name`, `csrfToken`,
+  and a `grid` object with `width`, `height`, `cell_size`, and one `river`
+  column per row. Players can list it with `GET /api/city-maps` using `page`
+  and `page_size` query parameters. Players select maps from the City View;
+  progress, simulation history, and leaderboard scores are kept separate per
+  map. The original configured grid remains available as the default map.
 - **Backend:** FastAPI application assembled in `backend/main.py`; endpoint handlers are grouped in `backend/api_routers/` by content, simulation, game state, authentication, and frontend serving.
 - **Frontend:** Browser-based PlayCanvas game. Tailwind, Bootstrap Icons, and Google Identity Services are loaded from CDNs, so browsers need network access.
 - **Database:** PostgreSQL stores profiles, sessions, buildings, lessons, simulation rules/data, and run history.
@@ -229,6 +236,22 @@ Create or update the configured administrator account separately:
 ```
 
 This uses `ADMIN_ACCOUNT_EMAIL`, `ADMIN_ACCOUNT_PASSWORD`, and `ADMIN_ACCOUNT_NAME`; normal lesson seeding does not create the administrator profile.
+
+Seed or refresh five sample city map metadata records:
+
+```sh
+./seed_data.sh city-map
+```
+
+This command requires `DATABASE_URL` in the environment or `.env`, but does not
+use an AI provider. It upserts the five samples by stable IDs and leaves other
+maps unchanged; edits to sample names or geometry are overwritten. These records
+are selectable after seeding. Changing a map's geometry can make existing
+saved placements incompatible with that map.
+
+Map selection adds columns to existing run and archive tables. Recreate the
+development database as described above before using it with an older schema;
+application startup does not migrate existing tables.
 
 **Legacy progress warning:** Old lesson progress uses positional lesson references and cannot be mapped safely to the new catalog. Optional host-bridge saves from the old catalog are not loaded automatically. Back up old progress separately before accepting a new save, which may replace the old host save.
 

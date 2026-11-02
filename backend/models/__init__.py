@@ -3,6 +3,8 @@
 from . import (
     base,
     building,
+    city_map,
+    city_map_progress,
     demographics_data,
     economics_data,
     game_state_archive,
@@ -17,6 +19,8 @@ from . import (
 __all__ = [
     "base",
     "building",
+    "city_map",
+    "city_map_progress",
     "demographics_data",
     "economics_data",
     "game_state_archive",

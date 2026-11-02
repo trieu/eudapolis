@@ -7,7 +7,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.utils.catalog import impact_scores, load_catalog
+from backend.utils.catalog import SCENARIOS_PER_CATEGORY, impact_scores, lesson_sort_order, load_catalog
 from backend.models.building import Building
 from backend.models.demographics_data import DemographicsData
 from backend.models.economics_data import EconomicsData
@@ -69,16 +69,22 @@ def seed_database(db: Session):
                            "outputs": ["climate", "economics", "demographics"], "enabled": True}]},
         ))
     catalog = load_catalog()
+    religion_index = next((i for i, category in enumerate(catalog["categories"])
+                           if category["id"] == "religion"), None)
     existing_buildings = set(db.execute(select(Building.key, Building.language_code)).all())
     for language in ("en", "vi"):
         for item in catalog["buildings"]:
             key = item["id"]
             if (key, language) not in existing_buildings:
+                unlock = item["unlock"]
+                if unlock >= 0:
+                    unlock = lesson_sort_order(unlock, len(catalog["categories"]), 0, 0,
+                                               SCENARIOS_PER_CATEGORY, religion_index)
                 db.add(Building(key=key, language_code=language, name=item[language],
                                 purpose=item["category"], creator_type="human",
                                 impact_scores=impact_scores(item["impacts"]),
                                 metadata_json={"icon": item["icon"], "cost": item["cost"],
-                                               "unlockLesson": item["unlock"],
+                                               "unlockLesson": unlock,
                                                "capacity": item.get("capacity", 0),
                                                "residentMultiplier": item.get("residents", 0),
                                                "category": item["category"]}))

@@ -20,6 +20,7 @@ from backend.api_routers.dependencies import (
 )
 from backend.utils.database import get_db
 from backend.models.game_state_archive import GameStateArchive
+from backend.models.city_map_progress import CityMapProgress
 from backend.models.simulation_run import SimulationRun
 from backend.models.user_profile import (
     PROFILE_STATUS_ACTIVE,
@@ -30,6 +31,7 @@ from backend.models.user_profile import (
 from backend.models.user_session import UserSession
 from backend.utils import redis_utils
 from backend.utils.redis_utils import RedisError
+from backend.services.city_maps import selected_city_map
 
 
 router = APIRouter()
@@ -86,6 +88,14 @@ def rotate_session(db: Session, response: Response, session: UserSession, user: 
         state["simulationAttemptCount"] = 0
         target.game_state = state
         target.game_state_revision = (target.game_state_revision or 0) + 1
+    if source.id != target.id and not is_registered(source):
+        source_progress = db.scalars(select(CityMapProgress).where(CityMapProgress.profile_id == source.id)).all()
+        for item in source_progress:
+            if db.get(CityMapProgress, (target.id, item.city_map_id)) is None and item.state:
+                state = dict(item.state)
+                state.update(lastRunId=None, previousSimulationScore=None, simulationAttemptCount=0)
+                db.add(CityMapProgress(profile_id=target.id, city_map_id=item.city_map_id,
+                                       state=state, revision=1))
     db.delete(session)
     db.flush()
     create_session(response, db, target)
@@ -159,6 +169,18 @@ def merge_google_profile(db: Session, local: UserProfile, google: UserProfile):
             local.game_state_revision = (local.game_state_revision or 0) + 1
         elif google.game_state and google.game_state != local.game_state:
             db.add(GameStateArchive(profile_id=local.id, source="google-link", state=google.game_state))
+        for item in db.scalars(select(CityMapProgress).where(CityMapProgress.profile_id == google.id)).all():
+            target = db.get(CityMapProgress, (local.id, item.city_map_id))
+            if target is None:
+                db.add(CityMapProgress(profile_id=local.id, city_map_id=item.city_map_id,
+                                       state=item.state, revision=item.revision))
+            elif target.state is None and item.state:
+                target.state = item.state
+                target.revision += 1
+            elif item.state and item.state != target.state:
+                db.add(GameStateArchive(profile_id=local.id, city_map_id=item.city_map_id,
+                                        source="google-link", state=item.state))
+        db.execute(delete(CityMapProgress).where(CityMapProgress.profile_id == google.id))
         db.execute(update(GameStateArchive).where(GameStateArchive.profile_id == google.id).values(profile_id=local.id))
         google.google_sub = None
         db.flush()
@@ -182,10 +204,12 @@ def profile(request: Request, response: Response, db: Session = Depends(get_db))
     user = db.get(UserProfile, session.profile_id)
     if user is None:
         raise HTTPException(500, "Session profile is missing")
+    city_map, _ = selected_city_map(request, db)
     run_count, best = db.execute(select(
         func.count(SimulationRun.id),
         func.max(cast(SimulationRun.result["summary"]["score"].as_integer(), Integer))
-    ).where(SimulationRun.profile_id == user.id)).one()
+    ).where(SimulationRun.profile_id == user.id,
+            SimulationRun.city_map_id == (city_map.id if city_map else None))).one()
     db.commit()
     response.headers["Cache-Control"] = "no-store"
     return {**profile_data(user), "run_count": run_count, "best_score": best}
@@ -259,10 +283,13 @@ def leaderboard(request: Request, response: Response, page: int = Query(default=
     user = db.get(UserProfile, session.profile_id)
     if user is None or not is_registered(user):
         raise HTTPException(403, "Sign in to view the leaderboard")
+    city_map, _ = selected_city_map(request, db)
+    map_id = city_map.id if city_map else None
     score = cast(SimulationRun.result["summary"]["score"].as_integer(), Integer)
     rows = db.execute(select(UserProfile.id, UserProfile.display_name, func.max(score).label("best_score"))
                       .join(SimulationRun, SimulationRun.profile_id == UserProfile.id)
-                      .where(or_(UserProfile.google_sub.is_not(None), UserProfile.login_email.is_not(None)))
+                      .where(or_(UserProfile.google_sub.is_not(None), UserProfile.login_email.is_not(None)),
+                             SimulationRun.city_map_id == map_id)
                       .group_by(UserProfile.id, UserProfile.display_name)
                       .order_by(func.max(score).desc(), UserProfile.id)
                       .offset((page - 1) * 10).limit(10)).all()
@@ -270,7 +297,8 @@ def leaderboard(request: Request, response: Response, page: int = Query(default=
         or_(UserProfile.google_sub.is_not(None), UserProfile.login_email.is_not(None))))
     ranked = db.scalar(select(func.count(func.distinct(SimulationRun.profile_id))).select_from(SimulationRun)
                        .join(UserProfile, SimulationRun.profile_id == UserProfile.id)
-                       .where(or_(UserProfile.google_sub.is_not(None), UserProfile.login_email.is_not(None))))
+                       .where(or_(UserProfile.google_sub.is_not(None), UserProfile.login_email.is_not(None)),
+                              SimulationRun.city_map_id == map_id))
     response.headers["Cache-Control"] = "no-store"
     return {"total_profiles": total, "total_ranked": ranked, "page": page, "page_size": 10,
             "players": [{"name": name or "Player", "score": best, "is_you": profile_id == user.id}

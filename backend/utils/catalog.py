@@ -197,11 +197,30 @@ def make_lesson(category: Mapping[str, Any], language: str, difficulty: str,
     }
 
 
+def lesson_sort_order(category_index: int, category_count: int, difficulty_index: int,
+                      number: int, scenarios_per_category: int, religion_index: int | None) -> int:
+    """Keep legacy lesson orders stable while appending religion lessons."""
+    if religion_index is None:
+        return (difficulty_index * scenarios_per_category + number) * category_count + category_index
+    legacy_count = category_count - 1
+    if category_index == religion_index:
+        return (legacy_count * len(DIFFICULTIES) * scenarios_per_category
+                + difficulty_index * scenarios_per_category + number)
+    legacy_index = category_index if category_index < religion_index else category_index - 1
+    return (difficulty_index * scenarios_per_category + number) * legacy_count + legacy_index
+
+
 def generate_lessons(catalog: Mapping[str, Any], language: str) -> Iterator[dict[str, Any]]:
     """Yield every difficulty/category lesson in stable catalog order."""
-    sort_order = 0
-    for difficulty in DIFFICULTIES:
-        for number in range(SCENARIOS_PER_CATEGORY):
-            for category in catalog["categories"]:
-                yield make_lesson(category, language, difficulty, number, sort_order)
-                sort_order += 1
+    categories = catalog["categories"]
+    religion_index = next((i for i, category in enumerate(categories) if category["id"] == "religion"), None)
+    indexed = list(enumerate(categories))
+    groups = ([item for item in indexed if item[0] != religion_index],
+              [item for item in indexed if item[0] == religion_index])
+    for group in groups:
+        for difficulty_index, difficulty in enumerate(DIFFICULTIES):
+            for number in range(SCENARIOS_PER_CATEGORY):
+                for category_index, category in group:
+                    sort_order = lesson_sort_order(category_index, len(categories), difficulty_index,
+                                                   number, SCENARIOS_PER_CATEGORY, religion_index)
+                    yield make_lesson(category, language, difficulty, number, sort_order)

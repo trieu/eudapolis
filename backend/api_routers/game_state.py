@@ -9,9 +9,11 @@ from backend.game_agents.simulation import RIVER
 from backend.utils.database import get_db
 from backend.models.building import Building
 from backend.models.game_state_archive import GameStateArchive
+from backend.models.city_map_progress import CityMapProgress
 from backend.models.lesson import Lesson
 from backend.models.simulation_run import SimulationRun
 from backend.models.user_profile import UserProfile
+from backend.services.city_maps import selected_city_map
 
 
 router = APIRouter()
@@ -24,6 +26,12 @@ def read_game_state(request: Request, response: Response, db: Session = Depends(
     user = db.get(UserProfile, session.profile_id)
     if user is None:
         raise HTTPException(500, "Session profile is missing")
+    city_map, _ = selected_city_map(request, db)
+    if city_map is not None:
+        progress = db.get(CityMapProgress, (user.id, city_map.id))
+        response.headers["Cache-Control"] = "no-store"
+        return {"profile_id": user.id, "revision": progress.revision if progress else 0,
+                "state": progress.state if progress else None}
     response.headers["Cache-Control"] = "no-store"
     return {"profile_id": user.id, "revision": user.game_state_revision, "state": user.game_state}
 
@@ -37,9 +45,24 @@ def save_game_state(body: GameStateUpdate, request: Request, response: Response,
     user = db.get(UserProfile, session.profile_id, with_for_update=True)
     if user is None:
         raise HTTPException(500, "Session profile is missing")
-    if user.game_state_revision != body.revision:
+    city_map, grid = selected_city_map(request, db)
+    if body.state.cityMapId != (city_map.id if city_map else None):
+        raise HTTPException(422, "Game state does not match the selected city map")
+    progress = db.get(CityMapProgress, (user.id, city_map.id)) if city_map else None
+    revision = (progress.revision if progress else 0) if city_map else user.game_state_revision
+    if revision != body.revision:
         raise HTTPException(409, "Game progress changed in another session")
     data = body.state.model_dump()
+    if not city_map:
+        data.pop("cityMapId")
+    width = grid.width if grid else None
+    height = grid.height if grid else len(RIVER)
+    river = grid.river if grid else RIVER
+    if grid and (len(data["placements"]) > grid.width * grid.height
+                 or (data["camera"] and (
+                     abs(data["camera"]["targetX"]) > grid.width * grid.cell_size / 2
+                     or abs(data["camera"]["targetZ"]) > grid.height * grid.cell_size / 2))):
+        raise HTTPException(422, "Game state is outside the selected map")
     buildings = {item.key: item for item in db.scalars(select(Building).where(Building.language_code == "en"))}
     lesson_ids = set(data["mastery"]) | set(data["drafts"]) | {note["lessonId"] for note in data["notes"]}
     if data["currentLesson"]:
@@ -78,8 +101,9 @@ def save_game_state(body: GameStateUpdate, request: Request, response: Response,
     occupied = set()
     for item in data["placements"]:
         point = (item["x"], item["y"])
-        if (point in occupied or item["type"] not in buildings or
-                ((item["x"] == RIVER[item["y"]]) != (item["type"] == "bridge"))):
+        if (point in occupied or item["type"] not in buildings
+                or item["y"] >= height or (width is not None and item["x"] >= width)
+                or ((item["x"] == river[item["y"]]) != (item["type"] == "bridge"))):
             raise HTTPException(422, "Invalid building placement in game state")
         if not building_unlocked(item["type"]):
             raise HTTPException(422, "Game state contains a locked building")
@@ -94,23 +118,36 @@ def save_game_state(body: GameStateUpdate, request: Request, response: Response,
     if data["quizResult"] and any(key not in buildings for key in data["quizResult"]["unlockedBuildings"]):
         raise HTTPException(422, "Invalid unlocked building")
     if data["lastRunId"] and not db.scalar(select(SimulationRun.id).where(
-        SimulationRun.id == data["lastRunId"], SimulationRun.profile_id == user.id
+        SimulationRun.id == data["lastRunId"], SimulationRun.profile_id == user.id,
+        SimulationRun.city_map_id == (city_map.id if city_map else None)
     )):
         raise HTTPException(422, "Simulation run does not belong to this profile")
-    user.game_state = data
-    user.game_state_revision += 1
-    session.game_state = data
-    session.game_state_revision = user.game_state_revision
+    if city_map:
+        if progress is None:
+            progress = CityMapProgress(profile_id=user.id, city_map_id=city_map.id, revision=0)
+            db.add(progress)
+        progress.state = data
+        progress.revision += 1
+        revision = progress.revision
+    else:
+        user.game_state = data
+        user.game_state_revision += 1
+        session.game_state = data
+        session.game_state_revision = user.game_state_revision
+        revision = user.game_state_revision
     db.commit()
     response.headers["Cache-Control"] = "no-store"
-    return {"profile_id": user.id, "revision": user.game_state_revision}
+    return {"profile_id": user.id, "revision": revision}
 
 
 @router.get("/api/game-state/archives")
 def game_state_archives(request: Request, response: Response, db: Session = Depends(get_db)):
     """Return archived game states for the current profile."""
     session = require_session(request, db)
-    archives = db.scalars(select(GameStateArchive).where(GameStateArchive.profile_id == session.profile_id)
+    city_map, _ = selected_city_map(request, db)
+    archives = db.scalars(select(GameStateArchive).where(
+        GameStateArchive.profile_id == session.profile_id,
+        GameStateArchive.city_map_id == (city_map.id if city_map else None))
                           .order_by(GameStateArchive.created_at.desc(), GameStateArchive.id.desc()).limit(100)).all()
     response.headers["Cache-Control"] = "no-store"
     return {"items": [{"id": item.id, "source": item.source, "state": item.state,

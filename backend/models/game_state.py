@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from backend.game_agents.simulation import GRID_CAPACITY, GRID_CELL_SIZE, GRID_HEIGHT, GRID_WIDTH, Placement
 
@@ -50,8 +50,8 @@ class CameraState(StrictStateModel):
     zoom: float = Field(ge=6.4, le=21, allow_inf_nan=False)
     yaw: float = Field(ge=-1000000, le=1000000, allow_inf_nan=False)
     pitch: float = Field(ge=0.28, le=1.34, allow_inf_nan=False)
-    targetX: float = Field(ge=-GRID_WIDTH * GRID_CELL_SIZE / 2, le=GRID_WIDTH * GRID_CELL_SIZE / 2, allow_inf_nan=False)
-    targetZ: float = Field(ge=-GRID_HEIGHT * GRID_CELL_SIZE / 2, le=GRID_HEIGHT * GRID_CELL_SIZE / 2, allow_inf_nan=False)
+    targetX: float = Field(allow_inf_nan=False)
+    targetZ: float = Field(allow_inf_nan=False)
     mode: Literal["pan", "rotate"]
 
 
@@ -60,7 +60,8 @@ class GameState(StrictStateModel):
 
     schemaVersion: Literal[1] = 1
     catalogVersion: str = Field(min_length=1, max_length=80)
-    placements: list[StatePlacement] = Field(max_length=GRID_CAPACITY)
+    placements: list[StatePlacement] = Field(max_length=900)
+    cityMapId: str | None = Field(default=None, max_length=36)
     mastery: dict[str, int] = Field(default_factory=dict)
     energy: int = Field(ge=0, le=2147483647)
     notes: list[Note] = Field(default_factory=list, max_length=2000)
@@ -77,6 +78,21 @@ class GameState(StrictStateModel):
     previousSimulationScore: int | None = Field(default=None, ge=0, le=100)
     cityChangesSinceRun: int = Field(default=0, ge=0, le=2147483647)
     simulationAttemptCount: int = Field(default=0, ge=0, le=2147483647)
+
+    @model_validator(mode="after")
+    def validate_default_grid(self):
+        """Validate legacy states against the configured grid."""
+        if self.cityMapId is None:
+            if len(self.placements) > GRID_CAPACITY or any(
+                item.x >= GRID_WIDTH or item.y >= GRID_HEIGHT for item in self.placements
+            ):
+                raise ValueError("Placement is outside the configured grid")
+            if self.camera and (
+                abs(self.camera.targetX) > GRID_WIDTH * GRID_CELL_SIZE / 2
+                or abs(self.camera.targetZ) > GRID_HEIGHT * GRID_CELL_SIZE / 2
+            ):
+                raise ValueError("Camera is outside the configured grid")
+        return self
 
     @field_validator("mastery")
     @classmethod

@@ -816,6 +816,16 @@ select:focus-visible,
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
 }
 .game-rules-dialog { width: min(94vw, 760px); }
+.city-map-dialog { width: min(94vw, 820px); }
+.city-map-description, .city-map-status { margin: 1rem 0; color: #475569; font-size: .9rem; }
+.city-map-status:empty { display: none; }
+.city-map-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: .85rem; }
+.city-map-card { display: grid; gap: .45rem; padding: .65rem; border: 1px solid #cbd5e1; border-radius: .8rem; background: #fff; text-align: left; color: #172334; cursor: pointer; }
+.city-map-card:hover, .city-map-card:focus-visible { border-color: #2563eb; box-shadow: 0 0 0 3px #dbeafe; outline: none; }
+.city-map-card[aria-pressed="true"] { border-color: #059669; background: #ecfdf5; }
+.city-map-card canvas { width: 100%; aspect-ratio: 15 / 8; border-radius: .5rem; background: #b7d4be; image-rendering: pixelated; }
+.city-map-card span { font-size: .8rem; color: #475569; }
+.city-map-pagination { display: flex; align-items: center; justify-content: center; gap: .75rem; margin-top: 1rem; }
 .game-rules-status { margin-top: 1rem; color: #475569; font-size: 0.875rem; }
 .game-rules-status:empty { display: none; }
 .game-rules-content { display: grid; gap: 0.75rem; padding-top: 1rem; color: #475569; font-size: 0.875rem; }

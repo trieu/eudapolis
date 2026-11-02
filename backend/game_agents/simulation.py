@@ -4,7 +4,7 @@ import math
 from collections import Counter
 
 from fastapi import HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -16,6 +16,7 @@ from backend.models.economics_data import EconomicsData
 from backend.models.lesson import Lesson
 from backend.models.simulation_rule import SimulationRule
 from backend.models.weather_data import WeatherData
+from backend.services.city_maps import CityMapGrid
 
 GRID_WIDTH = config.grid_width
 GRID_HEIGHT = config.grid_height
@@ -29,17 +30,28 @@ CONTENT_UNAVAILABLE_DETAIL = "Game content is not available for this language"
 class Placement(BaseModel):
     """A building placement on the city grid."""
 
-    x: int = Field(ge=0, lt=GRID_WIDTH)
-    y: int = Field(ge=0, lt=GRID_HEIGHT)
+    x: int = Field(ge=0, lt=30)
+    y: int = Field(ge=0, lt=30)
     type: str = Field(min_length=1, max_length=80)
 
 
 class CityInput(BaseModel):
     """Validated input for a city simulation."""
 
-    placements: list[Placement] = Field(max_length=GRID_CAPACITY)
+    placements: list[Placement] = Field(max_length=900)
     mastery: dict[str, int] = Field(default_factory=dict)
     rule_id: int | None = None
+    city_map_id: str | None = Field(default=None, max_length=36)
+
+    @model_validator(mode="after")
+    def validate_default_grid(self):
+        """Retain the configured bounds for requests without a map."""
+        if self.city_map_id is None and (
+            len(self.placements) > GRID_CAPACITY
+            or any(item.x >= GRID_WIDTH or item.y >= GRID_HEIGHT for item in self.placements)
+        ):
+            raise ValueError("Placement is outside the configured grid")
+        return self
 
 
 def rounded(value):
@@ -50,7 +62,7 @@ def rounded(value):
 class CitySimulation:
     """Run deterministic or hybrid city simulations."""
 
-    def __init__(self, db: Session, city: CityInput):
+    def __init__(self, db: Session, city: CityInput, grid: CityMapGrid | None = None):
         """Load and validate simulation inputs for a city."""
         query = select(SimulationRule)
         if city.rule_id is None:
@@ -86,11 +98,16 @@ class CitySimulation:
             Lesson.status == "published",
         ))}
         self.city = city
+        self.river = grid.river if grid else RIVER
+        width, height = (grid.width, grid.height) if grid else (GRID_WIDTH, GRID_HEIGHT)
+        if len(city.placements) > width * height:
+            raise HTTPException(422, "Too many placements for this map")
         occupied = set()
         for item in city.placements:
             if item.type not in self.buildings:
                 raise HTTPException(422, f"Unknown building: {item.type}")
-            if (item.x, item.y) in occupied or ((item.x == RIVER[item.y]) != (item.type == "bridge")):
+            if (item.x >= width or item.y >= height or (item.x, item.y) in occupied
+                    or ((item.x == self.river[item.y]) != (item.type == "bridge"))):
                 raise HTTPException(422, "Duplicate placement or invalid terrain")
             occupied.add((item.x, item.y))
         if any(key not in self.lessons or score < 0 or score > 6 for key, score in city.mastery.items()):
@@ -152,8 +169,8 @@ class CitySimulation:
         green_ratio = green / housing_units
         employment = min(1, sum(self.counts[k] * self.buildings[k].metadata_json["capacity"] * self.mastery(k)
                                 for k in ("factory", "market") if self.counts[k]) / pop)
-        left = any(item.type != "bridge" and item.x < RIVER[item.y] for item in self.city.placements)
-        right = any(item.type != "bridge" and item.x > RIVER[item.y] for item in self.city.placements)
+        left = any(item.type != "bridge" and item.x < self.river[item.y] for item in self.city.placements)
+        right = any(item.type != "bridge" and item.x > self.river[item.y] for item in self.city.placements)
         isolation = self.impact("bridge", "happiness") if left and right and not self.counts["bridge"] else 0
         market_coverage = coverage("market", self.p["market_service_capacity"])
         values = {

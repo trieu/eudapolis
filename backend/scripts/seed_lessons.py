@@ -47,7 +47,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from backend.models.base import Base
 from backend.models.lesson import Lesson
 from backend.scripts.seed import seed_database
-from backend.utils.catalog import validate_catalog
+from backend.utils.catalog import lesson_sort_order, validate_catalog
 
 
 # ============================================================
@@ -1444,6 +1444,10 @@ class LessonSeeder:
                     raise ValueError(f"Missing translation: {category['id']} / {language}")
 
         category_count = len(categories)
+        religion_index = next((i for i, category in enumerate(categories)
+                               if category["id"] == "religion"), None)
+        if religion_index is not None and scenarios_per_category > SCENARIOS_PER_CATEGORY:
+            raise ValueError(f"Scenario count cannot exceed {SCENARIOS_PER_CATEGORY} with religion lessons")
         total_batches = (
             len(languages)
             * len(DIFFICULTIES)
@@ -1478,7 +1482,7 @@ class LessonSeeder:
                     return False
                 future = executor.submit(
                     self._prepare_batch, batch, catalog_hash, scenarios_per_category,
-                    category_count, publish, refresh_cache,
+                    category_count, publish, refresh_cache, religion_index,
                 )
                 pending[future] = batch
                 return True
@@ -1532,6 +1536,7 @@ class LessonSeeder:
         category_count: int,
         publish: bool,
         refresh_cache: bool,
+        religion_index: int | None = None,
     ) -> list[Lesson]:
         """Load or generate, validate and cache a single batch."""
         cache_args = {
@@ -1568,10 +1573,11 @@ class LessonSeeder:
         for scenario_number in batch.scenario_numbers:
             draft = drafts[scenario_number]
             self.validator.validate(draft, scenario_number)
-            sort_order = (
-                batch.difficulty_index * scenarios_per_category * category_count
-                + (scenario_number - 1) * category_count
-                + batch.category_index
+            sort_order = lesson_sort_order(
+                batch.category_index, category_count, batch.difficulty_index,
+                scenario_number - 1,
+                SCENARIOS_PER_CATEGORY if religion_index is not None else scenarios_per_category,
+                religion_index,
             )
             records.append(self.mapper.to_entity(
                 draft=draft,

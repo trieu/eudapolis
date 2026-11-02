@@ -150,19 +150,61 @@ def city():
 
 def test_seed_content_and_languages(api):
     client, factory = api
+    catalog = load_catalog()
+    building_count = len(catalog["buildings"])
+    per_difficulty = len(catalog["categories"]) * SCENARIOS_PER_CATEGORY
+    lesson_count = per_difficulty * len(DIFFICULTIES)
     assert {item["code"] for item in client.get("/api/languages").json()} == {"en", "vi"}
     for language in ("en", "vi"):
         response = client.get("/api/content", params={"language": language})
         assert response.status_code == 200
-        assert len(response.json()["buildings"]) == 72
-        assert len(response.json()["lessons"]) == 1800
+        assert len(response.json()["buildings"]) == building_count
+        assert len(response.json()["lessons"]) == lesson_count
         assert Counter(lesson["difficulty"] for lesson in response.json()["lessons"]) == {
-            "easy": 600, "medium": 600, "hard": 600
+            "easy": per_difficulty, "medium": per_difficulty, "hard": per_difficulty
         }
     assert client.get("/api/content", params={"language": "../en"}).status_code == 400
     with factory() as db:
-        assert len(db.scalars(select(Building)).all()) == 144
-        assert len(db.scalars(select(Lesson)).all()) == 3600
+        assert len(db.scalars(select(Building)).all()) == 2 * building_count
+        assert len(db.scalars(select(Lesson)).all()) == 2 * lesson_count
+
+
+def test_religion_content_unlock_and_legacy_lesson_orders(api):
+    client, factory = api
+    catalog = load_catalog()
+    religion = next(category for category in catalog["categories"] if category["id"] == "religion")
+    community = next(category for category in catalog["categories"] if category["id"] == "community_services")
+    hall = next(building for building in catalog["buildings"] if building["id"] == "hall")
+    assert (religion["energyCost"], religion["impacts"]) == (community["energyCost"], community["impacts"])
+    old_catalog = {**catalog, "categories": [c for c in catalog["categories"] if c["id"] != "religion"]}
+    old_orders = {lesson["id"]: lesson["sort_order"] for lesson in generate_lessons(old_catalog, "en")}
+    new_lessons = list(generate_lessons(catalog, "en"))
+    assert all(lesson["sort_order"] == old_orders[lesson["id"]]
+               for lesson in new_lessons if lesson["id"] in old_orders)
+    assert len({lesson["sort_order"] for lesson in new_lessons}) == len(new_lessons)
+    assert [lesson["sort_order"] for lesson in new_lessons] == list(range(len(new_lessons)))
+    for language in ("en", "vi"):
+        content = client.get("/api/content", params={"language": language}).json()
+        assert {"id": "religion", "label": religion[language]} in content["buildingCategories"]
+        for building in (b for b in catalog["buildings"] if b["category"] == "religion"):
+            assert (building["cost"], building["capacity"], building["impacts"]) == (
+                hall["cost"], hall["capacity"], hall["impacts"]
+            )
+            definition = content["buildings"][building["id"]]
+            assert definition["name"] == building[language]
+            assert content["lessons"][definition["unlockLesson"]]["id"] == "religion-easy-001"
+    with factory() as db:
+        orders = {lesson.key: lesson.sort_order for lesson in db.scalars(
+            select(Lesson).where(Lesson.language_code == "en")
+        )}
+        assert orders["religion-easy-001"] not in old_orders.values()
+    placements = [{"x": 1, "y": 0, "type": "home"}, {"x": 2, "y": 0, "type": "mosque"}]
+    for mastery, expected in [
+        ({"housing-easy-002": 3}, 422),
+        ({"religion-easy-001": 3}, 200),
+    ]:
+        response = client.post("/api/simulation/metrics", json={"placements": placements, "mastery": mastery})
+        assert response.status_code == expected
 
 
 def test_content_building_categories_follow_catalog(api):
@@ -364,7 +406,9 @@ def test_generated_lessons_have_correct_bilingual_answers():
     assert [item["id"] for item in lessons_en] == [item["id"] for item in lessons_vi]
     assert len({item["id"] for item in lessons_en}) == len(lessons_en)
     assert len({q["id"] for item in lessons_en for q in item["questions"]}) == len(lessons_en) * 2
-    assert Counter(item["difficulty"] for item in lessons_en) == dict.fromkeys(DIFFICULTIES, 600)
+    assert Counter(item["difficulty"] for item in lessons_en) == dict.fromkeys(
+        DIFFICULTIES, len(catalog["categories"]) * SCENARIOS_PER_CATEGORY
+    )
     for english, vietnamese in zip(lessons_en, lessons_vi):
         assert english["difficulty"] == vietnamese["difficulty"]
         assert [[option["score"] for option in question["options"]] for question in english["questions"]] == [
@@ -731,6 +775,121 @@ def sample_game_state():
         "camera": None,
         "previousSimulationScore": None, "cityChangesSinceRun": 0, "simulationAttemptCount": 0,
     }
+
+
+def test_selected_maps_have_independent_progress_and_geometry(api):
+    from backend.models.city_map import CityMap
+
+    client, factory = api
+    with factory() as db:
+        maps = [
+            CityMap(name="West", metadata_json={"grid": {
+                "width": 15, "height": 12, "cell_size": 1.18, "river": [3] * 12,
+            }}),
+            CityMap(name="East", metadata_json={"grid": {
+                "width": 18, "height": 16, "cell_size": 1.18, "river": [10] * 16,
+            }}),
+        ]
+        db.add_all(maps)
+        db.commit()
+        west, east = [item.id for item in maps]
+
+    client.get("/api/profile")
+    west_headers, east_headers = {"X-City-Map": west}, {"X-City-Map": east}
+    west_state = {**sample_game_state(), "cityMapId": west, "energy": 10}
+    east_state = {**sample_game_state(), "cityMapId": east, "energy": 20,
+                  "placements": [{"x": 17, "y": 15, "type": "home"}]}
+    assert client.get(f"/api/city-maps/{west}").json()["name"] == "West"
+    assert client.get("/api/game-state", headers=west_headers).json()["state"] is None
+    assert client.put("/api/game-state", headers=west_headers,
+                      json={"revision": 0, "state": west_state}).status_code == 200
+    assert client.put("/api/game-state", headers=east_headers,
+                      json={"revision": 0, "state": east_state}).status_code == 200
+    assert client.get("/api/game-state", headers=west_headers).json()["state"] == west_state
+    assert client.get("/api/game-state", headers=east_headers).json()["state"] == east_state
+    assert client.get("/api/game-state").json()["state"] is None
+    assert client.put("/api/game-state", headers=west_headers,
+                      json={"revision": 0, "state": west_state}).status_code == 409
+    assert client.put("/api/game-state", headers=east_headers,
+                      json={"revision": 1, "state": west_state}).status_code == 422
+    water = {**west_state, "placements": [{"x": 3, "y": 0, "type": "home"}]}
+    assert client.put("/api/game-state", headers=west_headers,
+                      json={"revision": 1, "state": water}).status_code == 422
+
+    input_city = {"city_map_id": east, "placements": east_state["placements"], "mastery": {}}
+    run = client.post("/api/simulation/run", headers=east_headers, json=input_city)
+    assert run.status_code == 200
+    run_id = run.json()["run_id"]
+    assert client.get(f"/api/simulation/runs/{run_id}", headers=east_headers).status_code == 200
+    assert client.get(f"/api/simulation/runs/{run_id}", headers=west_headers).status_code == 404
+    assert client.post("/api/simulation/metrics", headers=west_headers, json=input_city).status_code == 422
+    assert client.get("/api/game-state", headers={"X-City-Map": "invalid"}).status_code == 400
+    client.cookies.clear()
+    client.get("/api/profile")
+    assert client.get("/api/game-state", headers=east_headers).json()["state"] is None
+    assert client.get(f"/api/simulation/runs/{run_id}", headers=east_headers).status_code == 404
+
+
+def test_guest_map_progress_transfers_without_overwriting_account(api):
+    from backend.models.city_map import CityMap
+
+    client, factory = api
+    with factory() as db:
+        maps = [CityMap(name=name, metadata_json={"grid": {
+            "width": 15, "height": 12, "cell_size": 1.18, "river": [5] * 12,
+        }}) for name in ("First", "Second")]
+        db.add_all(maps)
+        db.commit()
+        first, second = [item.id for item in maps]
+
+    assert account_post(client, "/api/auth/register", name="Alice", email="alice@example.com",
+                        password="password-for-alice").status_code == 200
+    account_state = {**sample_game_state(), "cityMapId": first, "energy": 10}
+    assert client.put("/api/game-state", headers={"X-City-Map": first},
+                      json={"revision": 0, "state": account_state}).status_code == 200
+    assert account_post(client, "/api/auth/logout").status_code == 200
+    client.get("/api/profile")
+    guest_first = {**account_state, "energy": 20}
+    guest_second = {**account_state, "cityMapId": second, "energy": 30}
+    for map_id, state in ((first, guest_first), (second, guest_second)):
+        assert client.put("/api/game-state", headers={"X-City-Map": map_id},
+                          json={"revision": 0, "state": state}).status_code == 200
+    assert account_post(client, "/api/auth/login", email="alice@example.com",
+                        password="password-for-alice").status_code == 200
+    assert client.get("/api/game-state", headers={"X-City-Map": first}).json()["state"] == account_state
+    assert client.get("/api/game-state", headers={"X-City-Map": second}).json()["state"] == guest_second
+
+
+def test_linked_accounts_archive_conflicting_map_progress(api, monkeypatch):
+    from backend.models.city_map import CityMap
+
+    client, factory = api
+    with factory() as db:
+        city_map = CityMap(name="Map", metadata_json={"grid": {
+            "width": 15, "height": 12, "cell_size": 1.18, "river": [5] * 12,
+        }})
+        db.add(city_map)
+        db.commit()
+        map_id = city_map.id
+    headers = {"X-City-Map": map_id}
+    monkeypatch.setattr("backend.main.GOOGLE_CLIENT_ID", "test-client")
+    monkeypatch.setattr("backend.main.id_token.verify_oauth2_token", lambda *args: {
+        "sub": "google-user", "iss": "https://accounts.google.com", "name": "Google Name",
+    })
+    assert account_post(client, "/api/auth/google", credential="valid").status_code == 200
+    google_state = {**sample_game_state(), "cityMapId": map_id}
+    assert client.put("/api/game-state", headers=headers,
+                      json={"revision": 0, "state": google_state}).status_code == 200
+    assert account_post(client, "/api/auth/logout").status_code == 200
+    assert account_post(client, "/api/auth/register", name="Local", email="alice@example.com",
+                        password="password-for-alice").status_code == 200
+    local_state = {**google_state, "energy": 33}
+    assert client.put("/api/game-state", headers=headers,
+                      json={"revision": 0, "state": local_state}).status_code == 200
+    assert account_post(client, "/api/auth/link/google", credential="valid", confirmMerge=True).status_code == 200
+    assert client.get("/api/game-state", headers=headers).json()["state"] == local_state
+    assert client.get("/api/game-state/archives").json()["items"] == []
+    assert client.get("/api/game-state/archives", headers=headers).json()["items"][0]["state"] == google_state
 
 
 def test_expanded_grid_save_simulation_and_bounds(api):

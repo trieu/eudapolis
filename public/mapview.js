@@ -372,6 +372,76 @@ export class CityMapView {
       this.addScenePrimitive(this.effectsRoot, `${type} influence`, "box", [(left + right) / 2, .1, (top + bottom) / 2], [right - left, .025, bottom - top], mat);
     }
 
+  /** Add a stylized model for a faith-based building. */
+  addWorshipModel(group, type, materials) {
+      const { stone, dark, roof, wood, glass, white, gold, blue } = materials;
+      const add = (name, shape, position, size, material, rotation) =>
+        this.addScenePrimitive(group, name, shape, position, size, material, rotation);
+      const base = (width = .82) => {
+        add("Worship foundation", "box", [0, .06, 0], [.98, .1, .92], dark);
+        add("Worship hall", "box", [0, .39, 0], [width, .6, .76], stone);
+        add("Worship entrance", "box", [0, .25, .39], [.18, .32, .035], wood);
+      };
+      if (["church", "cathedral", "basilica", "chapel", "parish_church", "pilgrimage_church"].includes(type)) {
+        base(type === "chapel" ? .65 : .82);
+        add("Church roof", "cone", [0, .82, 0], [.98, .34, .9], roof, [0, 45, 0]);
+        const towers = type === "cathedral" ? [-.3, .3] : [0];
+        for (const x of towers) {
+          add("Church tower", "box", [x, .88, -.2], [.18, .4, .18], stone);
+          add("Church steeple", "cone", [x, 1.17, -.2], [.24, .24, .24], roof);
+        }
+        add("Church cross upright", "box", [0, 1.19, .12], [.045, .28, .045], gold);
+        add("Church cross bar", "box", [0, 1.22, .12], [.16, .045, .045], gold);
+        if (type === "basilica" || type === "pilgrimage_church") {
+          add("Church dome", "sphere", [0, .91, .08], [.34, .28, .34], gold);
+        }
+      } else if (type === "mosque") {
+        base();
+        add("Mosque roof", "box", [0, .73, 0], [.88, .08, .82], blue);
+        add("Mosque dome", "sphere", [0, .84, 0], [.58, .38, .58], gold);
+        add("Mosque minaret", "cylinder", [.39, .66, -.3], [.12, 1.18, .12], white);
+        add("Minaret roof", "cone", [.39, 1.3, -.3], [.19, .16, .19], gold);
+      } else if (["temple", "hindu_temple", "buddhist_temple", "jain_temple"].includes(type)) {
+        base();
+        if (type === "buddhist_temple") {
+          for (let i = 0; i < 3; i++) {
+            add("Temple roof tier", "box", [0, .73 + i * .16, 0], [.95 - i * .2, .1, .9 - i * .2], roof);
+          }
+          add("Temple finial", "cone", [0, 1.18, 0], [.16, .2, .16], gold);
+        } else {
+          add("Temple roof", "box", [0, .73, 0], [.92, .1, .86], roof);
+          add("Temple sanctuary tower", "cone", [0, .99, 0], [.55, .48, .55], type === "hindu_temple" ? gold : stone);
+          if (type === "jain_temple") add("Temple dome", "sphere", [0, .95, .22], [.26, .2, .26], white);
+          add("Temple finial", "sphere", [0, 1.25, 0], [.1, .1, .1], gold);
+        }
+      } else if (type === "synagogue") {
+        base();
+        add("Synagogue roof", "box", [0, .73, 0], [.92, .1, .86], blue);
+        add("Synagogue tablets", "box", [0, .92, .39], [.34, .27, .05], white);
+        add("Tablet divider", "box", [0, .92, .42], [.025, .24, .02], dark);
+        for (const x of [-.28, .28]) add("Synagogue window", "box", [x, .45, .39], [.12, .22, .03], glass);
+      } else if (type === "gurdwara") {
+        base();
+        add("Gurdwara roof", "box", [0, .73, 0], [.92, .1, .86], white);
+        add("Gurdwara dome", "sphere", [0, .88, 0], [.48, .4, .48], gold);
+        add("Gurdwara flagpole", "cylinder", [.38, .68, .25], [.035, 1.22, .035], dark);
+        add("Gurdwara flag", "box", [.46, 1.2, .25], [.18, .12, .025], gold);
+      } else if (type === "bahai_house_of_worship") {
+        add("Bahai foundation", "cylinder", [0, .07, 0], [.95, .12, .95], dark);
+        add("Bahai hall", "cylinder", [0, .39, 0], [.72, .6, .72], stone);
+        for (let i = 0; i < 9; i++) {
+          const angle = i * 2 * Math.PI / 9;
+          add("Bahai column", "cylinder", [Math.sin(angle) * .38, .42, Math.cos(angle) * .38],
+            [.08, .7, .08], white);
+        }
+        add("Bahai dome", "sphere", [0, .83, 0], [.76, .48, .76], white);
+        add("Bahai finial", "sphere", [0, 1.1, 0], [.1, .1, .1], gold);
+      } else {
+        base();
+        add("Worship roof", "box", [0, .73, 0], [.92, .1, .86], roof);
+      }
+    }
+
   createBuildingModel(x, y, type) {
       const group = new pc.Entity(`${type} ${x}-${y}`);
       this.buildingsRoot.addChild(group);
@@ -436,7 +506,7 @@ export class CityMapView {
           culture_recreation: "#8b5cf6", water_supply: "#0284c7", sanitation_waste: "#65a30d",
           energy_utilities: "#ca8a04", emergency_response: "#ea580c", public_safety: "#dc2626",
           food_systems: "#65a30d", flood_protection: "#0e7490", climate_adaptation: "#059669",
-          digital_connectivity: "#4f46e5", civic_governance: "#475569"
+          digital_connectivity: "#4f46e5", civic_governance: "#475569", religion: "#a16207"
         };
         const category = this.getBuildingDefinitions()[type]?.category;
         const accent = this.createMaterial(`catalog-${category}`, colors[category] || "#64748b");
@@ -446,7 +516,9 @@ export class CityMapView {
           add("Tree trunk", "cylinder", [tx, .23, tz], [.07, .4, .07], trunk);
           add("Tree crown", "sphere", [tx, .54, tz], [.32, .36, .32], leaf);
         };
-        if (type === "wind_turbine") {
+        if (category === "religion") {
+          this.addWorshipModel(group, type, { stone, dark, roof, wood, glass, white, gold, blue });
+        } else if (type === "wind_turbine") {
           add("Turbine base", "cylinder", [0, .08, 0], [.38, .12, .38], stone);
           add("Turbine tower", "cylinder", [0, .65, 0], [.09, 1.2, .09], white);
           add("Turbine hub", "sphere", [0, 1.27, .04], [.14, .14, .14], accent);

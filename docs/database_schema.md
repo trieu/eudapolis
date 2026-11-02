@@ -11,7 +11,8 @@ implementation.
 
 - Unless noted nullable, every column is `NOT NULL`. `id` columns on data,
   rules, building and lesson tables are PostgreSQL `integer` primary keys
-  backed by sequences. JSON columns use PostgreSQL **`json`**, not `jsonb`.
+  backed by sequences. JSON columns use PostgreSQL **`json`**, except city map
+  metadata, which uses **`jsonb`**.
 - Defaults below are Python/SQLAlchemy insert defaults unless explicitly marked
   as PostgreSQL server defaults. Raw SQL inserts must supply required values
   unless a server default is listed.
@@ -38,6 +39,10 @@ edp_demographics_data  1 <-- * edp_simulation_rules
 edp_user_profiles      1 <-- * edp_user_sessions
 edp_user_profiles      1 <-- * edp_simulation_runs
 edp_user_profiles      1 <-- * edp_game_state_archives
+edp_user_profiles      1 <-- * edp_city_map_progress
+edp_city_maps          1 <-- * edp_city_map_progress
+edp_city_maps          1 <-- * edp_simulation_runs
+edp_city_maps          1 <-- * edp_game_state_archives
 edp_simulation_rules   1 <-- * edp_simulation_runs
 
 edp_buildings and edp_lessons have language-specific rows identified by
@@ -188,8 +193,8 @@ English row's impact is multiplied by submitted mastery divided by 6 and by
 The API combines `content` with the authoritative `key`, `title`, and
 `difficulty` columns. The answer endpoint grades one submitted option without
 returning the answer key in the content response. Lessons with status `draft`
-or `archived` are excluded from the game API. The AI seeder can generate 1,800
-logical lessons per language (600 per difficulty) from twenty categories and 30
+or `archived` are excluded from the game API. The AI seeder can generate 1,890
+logical lessons per language (630 per difficulty) from 21 categories and 30
 scenarios per category and difficulty; generated lessons remain drafts unless
 `--publish` is supplied.
 
@@ -272,6 +277,19 @@ registered profiles retain their snapshot after logout. Signing into an
 account with an existing snapshot selects the account snapshot. If it has
 none, a guest city is copied without merging guest history.
 
+## `edp_city_maps` and `edp_city_map_progress`
+
+`edp_city_maps` stores a UUID primary key, name, JSONB rendering metadata, and
+creation/update timestamps. The metadata includes the grid dimensions, cell
+size, and river column for each row.
+
+`edp_city_map_progress` has a composite primary key `(profile_id, city_map_id)`,
+foreign keys to the profile and map with `ON DELETE CASCADE`, a nullable JSON
+`state`, and a non-null integer `revision` defaulting to zero. Game-state,
+simulation, and history requests use `X-City-Map` to select the map; requests
+without it use the original profile-level default city. The header selects a
+map, not an authorization credential. Profile ownership still controls access.
+
 ## `edp_game_state_archives`
 
 Private backups of saved cities from explicitly linked Google profiles when
@@ -282,6 +300,7 @@ remains active; the other snapshot is preserved rather than silently discarded.
 |---|---|---|---|
 | `id` | `varchar(36)` | PK, Python-generated UUID string | Archive ID |
 | `profile_id` | `varchar(36)` | FK → `edp_user_profiles.id`, `ON DELETE CASCADE`, indexed | Owner |
+| `city_map_id` | `uuid` | nullable FK → `edp_city_maps.id`, `ON DELETE RESTRICT`, indexed | Map, or null for the default city |
 | `source` | `varchar(30)` | required | Origin, currently `google-link` |
 | `state` | `json` | required | Archived game snapshot |
 | `created_at` | `timestamp with time zone` | Python default current UTC time | Archive time |
@@ -300,6 +319,7 @@ successful run. A run is inserted and committed before the API responds.
 |---|---|---|---|
 | `id` | `varchar(36)` | PK, Python-generated UUID string | Run ID |
 | `profile_id` | `varchar(36)` | FK → `edp_user_profiles.id`, `ON DELETE CASCADE` | Run owner |
+| `city_map_id` | `uuid` | nullable FK → `edp_city_maps.id`, `ON DELETE RESTRICT`, indexed | Map, or null for the default city |
 | `rule_id` | `integer` | FK → `edp_simulation_rules.id` | Rule used; default `NO ACTION` on delete |
 | `rule_version` | `integer` | required | Version at execution time |
 | `city_input` | `json` | required | Submitted placements, mastery and optional rule ID |
@@ -307,7 +327,7 @@ successful run. A run is inserted and committed before the API responds.
 | `created_at` | `timestamp with time zone` | Python default current UTC time | Completion/save timestamp |
 
 `(profile_id, created_at, id)` is indexed for newest-first history. Listing and
-detail APIs filter by the current session's profile; no session returns 401,
+detail APIs filter by the current session's profile and selected map; no session returns 401,
 and inaccessible run IDs return 404. The table stores completed outputs rather
 than a full rule/data snapshot or agent trace, so it is not sufficient for
 deterministic replay after database configuration changes. There is no

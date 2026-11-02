@@ -121,9 +121,10 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="city-map-open" class="secondary-btn icon-button" disabled><i class="bi bi-map" aria-hidden="true"></i><span data-i18n="selectMap">Select map</span></button>
             <button type="button" id="game-rules-open" class="secondary-btn icon-button" disabled><i class="bi bi-question-circle" aria-hidden="true"></i><span data-i18n="gameRules">Game rules</span></button>
             <div class="city-badges flex flex-wrap items-center gap-2"><span
-              data-i18n="grid" class="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700"></span><span data-i18n="region" class="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600">RIVER
+              data-i18n="grid" class="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700"></span><span id="city-map-name" data-i18n="region" class="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600">RIVER
               VALLEY</span></div>
           </div>
         </div>
@@ -306,6 +307,22 @@
         </section>
       </aside>
     </div>
+
+    <dialog id="city-map-dialog" class="history-dialog city-map-dialog" aria-labelledby="city-map-title" aria-describedby="city-map-description">
+      <div class="history-header">
+        <div class="heading-with-icon"><i class="bi bi-map heading-icon" aria-hidden="true"></i><h2 id="city-map-title" data-i18n="selectMap">Select map</h2></div>
+        <button type="button" id="city-map-close" class="secondary-btn icon-button"><i class="bi bi-x-lg" aria-hidden="true"></i><span data-i18n="closeHistory">Close</span></button>
+      </div>
+      <p id="city-map-description" class="city-map-description" data-i18n="selectMapDescription">Choose a map. Your progress is saved separately for each city.</p>
+      <p id="city-map-status" class="city-map-status" role="status" aria-live="polite"></p>
+      <div id="city-map-list" class="city-map-list"></div>
+      <div class="city-map-pagination">
+        <button type="button" id="city-map-prev" class="secondary-btn" data-i18n="mapPrevious">Previous</button>
+        <span id="city-map-page"></span>
+        <button type="button" id="city-map-next" class="secondary-btn" data-i18n="mapNext">Next</button>
+      </div>
+      <button type="button" id="city-map-retry" class="secondary-btn" data-i18n="rulesRetry" hidden>Retry</button>
+    </dialog>
 
     <!-- Modal: Game rules -->
     <dialog id="game-rules-dialog" class="history-dialog game-rules-dialog" aria-labelledby="game-rules-title">

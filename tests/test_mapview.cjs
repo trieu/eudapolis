@@ -71,6 +71,33 @@ test("every catalog building renders and category models have distinct features"
   }
 });
 
+test("faith buildings use their own architectural features", () => {
+  const { view } = harness();
+  const features = {
+    church: "Church cross upright", cathedral: "Church steeple",
+    basilica: "Church dome", chapel: "Church cross upright",
+    parish_church: "Church cross upright", pilgrimage_church: "Church dome",
+    mosque: "Mosque minaret", temple: "Temple sanctuary tower",
+    hindu_temple: "Temple sanctuary tower", buddhist_temple: "Temple roof tier",
+    jain_temple: "Temple dome", synagogue: "Synagogue tablets",
+    gurdwara: "Gurdwara flagpole", bahai_house_of_worship: "Bahai dome"
+  };
+  const buildings = catalog.buildings.filter(building => building.category === "religion");
+  assert.deepEqual(buildings.map(building => building.id).sort(), Object.keys(features).sort());
+  for (const building of buildings) {
+    view.primitives = [];
+    view.createBuildingModel(0, 0, building.id);
+    assert.ok(view.primitives.some(item => item.name === features[building.id]), building.id);
+    assert.ok(!view.primitives.some(item => item.name === "Building body"), building.id);
+  }
+  view.primitives = [];
+  view.createBuildingModel(0, 0, "bahai_house_of_worship");
+  assert.equal(view.primitives.filter(item => item.name === "Bahai column").length, 9);
+  view.primitives = [];
+  view.createBuildingModel(0, 0, "cathedral");
+  assert.equal(view.primitives.filter(item => item.name === "Church tower").length, 2);
+});
+
 test("marker clicks target the building rather than the ground underneath", () => {
   const { view, selected } = harness();
   view.buildingMarkers = [{ x: 3, y: 4, screenX: 100, screenY: 100 }];

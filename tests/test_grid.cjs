@@ -26,6 +26,7 @@ const context = {
   LESSONS: [], BUILDING_DEFINITIONS: { home: {}, bridge: {} }, CATALOG_VERSION: "scenarios-v1",
   map: { "1,0": "home" },
   mapView: null,
+  selectedMapId: null,
 };
 vm.createContext(context);
 vm.runInContext(`let W, H, CELL, RX;\n${configuration}\n${picking}\n${snapshots}\n${hostPersistence}

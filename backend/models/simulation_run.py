@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import uuid4
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, JSON, String
+from sqlalchemy import DateTime, ForeignKey, Index, Integer, JSON, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.models.base import Base, now
@@ -14,6 +14,9 @@ class SimulationRun(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     profile_id: Mapped[str] = mapped_column(
         ForeignKey("edp_user_profiles.id", ondelete="CASCADE")
+    )
+    city_map_id: Mapped[str | None] = mapped_column(
+        Uuid(as_uuid=False), ForeignKey("edp_city_maps.id", ondelete="RESTRICT"), nullable=True, index=True
     )
     rule_id: Mapped[int] = mapped_column(ForeignKey("edp_simulation_rules.id"))
     rule_version: Mapped[int] = mapped_column(Integer)

@@ -30,6 +30,7 @@ from backend.models.user_profile import (
 )
 from backend.utils.catalog import load_catalog
 from backend.models.user_session import UserSession
+from backend.services.city_maps import CityMapGrid, city_map_data, create_city_map
 from backend.utils.accounts import check_password, hasher, normalize_email
 from backend.utils.database import get_db
 
@@ -151,6 +152,20 @@ class SystemModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class CityMapPayload(SystemModel):
+    name: str = Field(min_length=1, max_length=200)
+    grid: CityMapGrid
+    csrfToken: str = Field(min_length=1, max_length=256)
+
+    @model_validator(mode="after")
+    def validate_name(self):
+        """Reject blank map names and remove surrounding whitespace."""
+        self.name = self.name.strip()
+        if not self.name:
+            raise ValueError("Map name must not be blank")
+        return self
+
+
 class LessonPayload(SystemModel):
     key: str = Field(min_length=1, max_length=80)
     language_code: str = Field(min_length=2, max_length=16, pattern=r"^[a-z]{2}(?:-[A-Z]{2})?$")
@@ -226,6 +241,18 @@ class BuildingCopyPayload(SystemModel):
 
 class DeleteRequest(SystemModel):
     csrfToken: str = Field(min_length=1, max_length=256)
+
+
+@router.post("/city-maps", status_code=201)
+def create_map(
+    body: CityMapPayload,
+    request: Request,
+    _: UserProfile = Depends(require_manager),
+    db: Session = Depends(get_db),
+):
+    """Create a map after validating the manager's CSRF token."""
+    _consume_admin_csrf(request, db, body.csrfToken)
+    return city_map_data(create_city_map(db, body.name, body.grid))
 
 
 @router.get("/summary")

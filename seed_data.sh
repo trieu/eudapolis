@@ -10,9 +10,21 @@ if [[ ! -x .venv/bin/python ]]; then
   exit 1
 fi
 
-if [[ ! -f .env ]]; then
+if [[ ! -f .env && !( "${1:-}" == "city-map" && -n "${DATABASE_URL:-}" ) ]]; then
   echo "Missing .env. Set OPENAI_API_KEY and DATABASE_URL in .env before seeding." >&2
   exit 1
+fi
+
+if [[ "${1:-}" == "city-map" ]]; then
+  if [[ "$#" -ne 1 ]]; then
+    echo "Usage: ./seed_data.sh city-map" >&2
+    exit 1
+  fi
+  if ! .venv/bin/python -c 'import dotenv, sqlalchemy' 2>/dev/null; then
+    echo "Python dependencies are missing. Run: .venv/bin/python -m pip install -r requirements.txt" >&2
+    exit 1
+  fi
+  exec .venv/bin/python -m backend.scripts.seed_city_maps
 fi
 
 if ! .venv/bin/python -c 'import dotenv, openai, sqlalchemy' 2>/dev/null; then

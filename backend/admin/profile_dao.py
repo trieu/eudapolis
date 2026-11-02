@@ -6,6 +6,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from backend.models.game_state_archive import GameStateArchive
+from backend.models.city_map_progress import CityMapProgress
 from backend.models.simulation_run import SimulationRun
 from backend.models.user_profile import PROFILE_ROLE_NORMAL, PROFILE_STATUS_ACTIVE, UserProfile
 from backend.models.user_session import UserSession
@@ -73,6 +74,9 @@ class ProfileDAO:
             delete(GameStateArchive).where(
                 GameStateArchive.profile_id == normalized_profile_id
             )
+        )
+        self._db.execute(
+            delete(CityMapProgress).where(CityMapProgress.profile_id == normalized_profile_id)
         )
         self._db.execute(
             delete(SimulationRun).where(

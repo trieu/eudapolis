@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import uuid4
 
-from sqlalchemy import DateTime, ForeignKey, JSON, String
+from sqlalchemy import DateTime, ForeignKey, JSON, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.models.base import Base, now
@@ -14,6 +14,9 @@ class GameStateArchive(Base):
     profile_id: Mapped[str] = mapped_column(
         ForeignKey("edp_user_profiles.id", ondelete="CASCADE"),
         index=True,
+    )
+    city_map_id: Mapped[str | None] = mapped_column(
+        Uuid(as_uuid=False), ForeignKey("edp_city_maps.id", ondelete="RESTRICT"), nullable=True, index=True
     )
     source: Mapped[str] = mapped_column(String(30))
     state: Mapped[dict] = mapped_column(JSON)

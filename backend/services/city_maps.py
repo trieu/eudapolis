@@ -1,0 +1,75 @@
+"""Validation and persistence for city map metadata."""
+
+from typing import Annotated, Any
+from uuid import UUID
+
+from fastapi import HTTPException, Request
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from backend.models.city_map import CityMap
+
+
+class CityMapGrid(BaseModel):
+    """Grid geometry consumed by the city renderer."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    width: int = Field(ge=15, le=30, strict=True)
+    height: int = Field(ge=12, le=30, strict=True)
+    cell_size: float = Field(gt=0, allow_inf_nan=False, strict=True)
+    river: list[Annotated[int, Field(strict=True)]] = Field(max_length=30)
+
+    @model_validator(mode="after")
+    def validate_river(self):
+        """Require one in-bounds river cell for each grid row."""
+        if len(self.river) != self.height or any(x < 0 or x >= self.width for x in self.river):
+            raise ValueError("River must contain one in-bounds column per row")
+        return self
+
+
+def create_city_map(db: Session, name: str, grid: CityMapGrid) -> CityMap:
+    """Persist a named map with validated rendering geometry."""
+    if not isinstance(name, str) or not 1 <= len(name.strip()) <= 200:
+        raise ValueError("Map name must contain 1 to 200 non-whitespace characters")
+    if not isinstance(grid, CityMapGrid):
+        raise TypeError("grid must be validated city map geometry")
+    city_map = CityMap(name=name.strip(), metadata_json={"grid": grid.model_dump()})
+    db.add(city_map)
+    db.commit()
+    db.refresh(city_map)
+    return city_map
+
+
+def list_city_maps(db: Session, *, offset: int, limit: int) -> list[CityMap]:
+    """Return a stable page of city maps."""
+    if offset < 0 or not 1 <= limit <= 100:
+        raise ValueError("Invalid map pagination")
+    return list(db.scalars(
+        select(CityMap).order_by(CityMap.created_at, CityMap.id).offset(offset).limit(limit)
+    ))
+
+
+def city_map_data(city_map: CityMap) -> dict[str, Any]:
+    """Return the public metadata of a city map."""
+    return {"id": city_map.id, "name": city_map.name, "metadata": city_map.metadata_json}
+
+
+def selected_city_map(request: Request, db: Session) -> tuple[CityMap | None, CityMapGrid | None]:
+    """Resolve and validate the map identified by the request header."""
+    identifier = request.headers.get("X-City-Map")
+    if identifier is None:
+        return None, None
+    try:
+        map_id = str(UUID(identifier))
+    except ValueError as error:
+        raise HTTPException(400, "Invalid city map ID") from error
+    city_map = db.get(CityMap, map_id)
+    if city_map is None:
+        raise HTTPException(404, "City map not found")
+    try:
+        grid = CityMapGrid.model_validate(city_map.metadata_json["grid"])
+    except (KeyError, TypeError, ValidationError) as error:
+        raise HTTPException(500, "City map configuration is invalid") from error
+    return city_map, grid

@@ -144,6 +144,52 @@ def test_system_roles_are_enforced(system_api):
     assert session_request(client, "GET", "/api/system/profiles", "admin-token").status_code == 200
 
 
+@pytest.mark.parametrize("token", ["moderator-token", "admin-token"])
+def test_managers_can_create_city_map_metadata(system_api, token):
+    client, _ = system_api
+    grid = {"width": 15, "height": 12, "cell_size": 1.18, "river": [5] * 12}
+    response = session_request(
+        client, "POST", "/api/system/city-maps", token,
+        json={"name": "  Test city  ", "grid": grid, "csrfToken": "csrf"},
+    )
+    assert response.status_code == 201
+    created = response.json()
+    assert created["name"] == "Test city"
+    assert created["metadata"] == {"grid": grid}
+    assert client.get("/api/city-maps").json()["items"] == [created]
+
+
+def test_city_map_creation_requires_manager_and_csrf(system_api):
+    client, _ = system_api
+    body = {
+        "name": "Test city",
+        "grid": {"width": 15, "height": 12, "cell_size": 1.18, "river": [5] * 12},
+        "csrfToken": "csrf",
+    }
+    assert client.post("/api/system/city-maps", json=body).status_code == 401
+    assert session_request(client, "POST", "/api/system/city-maps", "normal-token", json=body).status_code == 403
+    body["csrfToken"] = "invalid"
+    assert session_request(client, "POST", "/api/system/city-maps", "admin-token", json=body).status_code == 403
+    assert client.get("/api/city-maps").json()["items"] == []
+
+
+@pytest.mark.parametrize("grid", [
+    {"width": 15, "height": 12, "cell_size": 1.18, "river": [5] * 11},
+    {"width": 15, "height": 12, "cell_size": 1.18, "river": [15] * 12},
+    {"width": 15, "height": 12, "cell_size": 1.18, "river": [True] * 12},
+    {"width": 14, "height": 12, "cell_size": 1.18, "river": [5] * 12},
+    {"width": 15, "height": 12, "cell_size": 0, "river": [5] * 12},
+])
+def test_city_map_rejects_invalid_grid(system_api, grid):
+    client, _ = system_api
+    response = session_request(
+        client, "POST", "/api/system/city-maps", "admin-token",
+        json={"name": "Test city", "grid": grid, "csrfToken": "csrf"},
+    )
+    assert response.status_code == 422
+    assert client.get("/api/city-maps").json()["items"] == []
+
+
 def test_lesson_catalog_sorts_by_order_then_language_across_pages(system_api):
     client, fixture_data = system_api
     lessons = [

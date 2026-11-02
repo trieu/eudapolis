@@ -7,6 +7,8 @@ from sqlalchemy.orm import Session
 
 from backend.admin.profile_dao import ProfileDAO
 from backend.models import base
+from backend.models.city_map import CityMap
+from backend.models.city_map_progress import CityMapProgress
 from backend.models.game_state_archive import GameStateArchive
 from backend.models.simulation_run import SimulationRun
 from backend.models.user_profile import PROFILE_ROLE_ADMIN, UserProfile
@@ -25,6 +27,10 @@ def db():
 def test_delete_by_id_removes_profile_and_related_data(db):
     profile_id = str(uuid4())
     db.add(UserProfile(id=profile_id))
+    city_map = CityMap(name="Test", metadata_json={})
+    db.add(city_map)
+    db.flush()
+    db.add(CityMapProgress(profile_id=profile_id, city_map_id=city_map.id, state={}, revision=1))
     db.add(UserSession(
         token_hash="a" * 64,
         profile_id=profile_id,
@@ -52,6 +58,8 @@ def test_delete_by_id_removes_profile_and_related_data(db):
     assert db.scalar(
         select(GameStateArchive).where(GameStateArchive.profile_id == profile_id)
     ) is None
+    assert db.scalar(select(CityMapProgress).where(CityMapProgress.profile_id == profile_id)) is None
+    assert db.get(CityMap, city_map.id) is not None
     assert db.scalar(
         select(SimulationRun).where(SimulationRun.profile_id == profile_id)
     ) is None
