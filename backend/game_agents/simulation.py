@@ -17,6 +17,7 @@ from backend.models.lesson import Lesson
 from backend.models.simulation_rule import SimulationRule
 from backend.models.weather_data import WeatherData
 from backend.services.city_maps import CityMapGrid
+from backend.services.lesson_progression import category_scores
 
 GRID_WIDTH = config.grid_width
 GRID_HEIGHT = config.grid_height
@@ -40,6 +41,7 @@ class CityInput(BaseModel):
 
     placements: list[Placement] = Field(max_length=900)
     mastery: dict[str, int] = Field(default_factory=dict)
+    lesson_path: list[str] = Field(default_factory=list, max_length=21)
     rule_id: int | None = None
     city_map_id: str | None = Field(default=None, max_length=36)
 
@@ -114,9 +116,14 @@ class CitySimulation:
             raise HTTPException(422, "Invalid lesson mastery")
         self.counts = Counter(item.type for item in city.placements)
         self.lesson_by_order = {lesson.sort_order: lesson.key for lesson in self.lessons.values()}
+        self.unlocked_categories = category_scores(city.lesson_path, city.mastery, self.lessons) if city.lesson_path else None
         for item in city.placements:
             unlock = self.buildings[item.type].metadata_json["unlockLesson"]
             if unlock >= 0:
+                if self.unlocked_categories is not None:
+                    if self.buildings[item.type].metadata_json.get("category") not in self.unlocked_categories:
+                        raise HTTPException(422, f"Building is locked: {item.type}")
+                    continue
                 lesson_key = self.lesson_by_order.get(unlock)
                 if lesson_key is None:
                     raise HTTPException(422, f"Building is locked: {item.type}")
@@ -128,6 +135,9 @@ class CitySimulation:
         unlock = self.buildings[building].metadata_json["unlockLesson"]
         if unlock < 0:
             return 1
+        if self.unlocked_categories is not None:
+            category = self.buildings[building].metadata_json.get("category")
+            return 0.5 + self.unlocked_categories[category] / 6
         lesson_key = self.lesson_by_order.get(unlock)
         if lesson_key is None:
             raise HTTPException(503, CONTENT_UNAVAILABLE_DETAIL)

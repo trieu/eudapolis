@@ -22,7 +22,7 @@ Eudapolis is an educational city-planning game. Players study lessons, build a c
 4. **Simulate:** Run the city through ten decades and review events, metrics, resilience, score, and outcome.
 5. **Improve:** Use the timeline and weakest metric to adjust the layout and run another simulation.
 
-Players can choose any difficulty and browse the lesson library. Each lesson has one completed quiz attempt; notes are optional. Lesson cards show their associated building unlocks and the 3/6 threshold.
+New games assign 21 lessons in a randomized category order, progressing through seven easy, seven medium, and seven hard lessons. Passing a quiz unlocks its category and the next lesson; failed quizzes can be retried. Notes are optional.
 
 ### City metrics and outcome
 
@@ -41,8 +41,10 @@ The lesson generator creates **1,890 distinct logical category exercises**: 630 
 Key content rules:
 
 - English rows are the canonical simulation parameters; translated rows provide display content.
+- Lesson generation receives the IDs and bilingual names of the buildings in each category, so its examples can reflect the catalog without inventing gameplay effects.
 - Seeding inserts missing rows but does **not** update existing rows. Keep IDs, lesson order, and unlock indices aligned across languages.
-- Building unlocks correspond to their category's first easy lesson. New religion lessons are appended after existing lessons to preserve their sort orders; publish the new lessons and seed buildings before using them.
+- New games receive a randomized path of 21 bilingual lessons: seven easy, seven medium, then seven hard. Each passed lesson unlocks its assigned category; all 21 categories appear once. Failed quizzes can be retried, with energy awarded only for the improvement over the previous best score. Existing saved games without a path retain their original unlock rules.
+- The lesson editor selects the category unlocked by a lesson. Seeded lessons default to the catalog category used to generate them. Publish matching English and Vietnamese lessons for each category and difficulty before starting a new game; path creation fails explicitly if the published pool cannot cover all categories. Changing a published lesson's category, difficulty, or status can invalidate existing paths that contain it.
 - The original eight building models are retained. Faith-based buildings have stylized models; other building types use category-colored models and apply their configured impacts.
 - Homes, apartments, affordable housing, and shelters provide population capacity. Their `residentMultiplier` scales the demographic people-per-home value; proximity effects are weighted by the same multiplier.
 - The in-game **Game rules** guide is sourced from `data/game_rules/en.md` and `data/game_rules/vi.md`. Keep both guides aligned with implemented behavior.
@@ -199,6 +201,8 @@ The lesson schema has changed and cannot be upgraded by `create_all()`. To rebui
 ```
 
 This generates bilingual lessons and writes each validated batch to local JSON under `data/seed/lessons/`, then commits it to PostgreSQL in its own transaction. It processes up to 10 lessons per batch, runs up to three requests concurrently by default, and supports up to 16 workers.
+
+The lesson prompt is versioned. Caches generated with an older prompt are rejected; use `--refresh-cache` only when intentionally regenerating those batches. This makes new AI requests and does not replace existing database lessons unless `--force` is also supplied.
 
 Useful options:
 

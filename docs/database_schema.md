@@ -183,10 +183,14 @@ One localized lesson per key and language.
 | `impact_scores` | `json` | required | Numeric `wellbeing`, `wealth`, `happiness` effects |
 | `content` | `json` | required | Public lesson content; returned by the content API |
 | `answer_key` | `json` | required | Correct options and grading feedback; never included in public content |
-| `metadata` | `json` | required | Lesson generation and review metadata |
-| `sort_order` | `integer` | required | Display order and building unlock reference |
+| `metadata` | `json` | required | Generation, review, and `unlock_category_id` metadata |
+| `sort_order` | `integer` | required | Display order and legacy building unlock reference |
 
-`sort_order` is not unique or enforced consistent between translations. The
+`sort_order` is not unique or enforced consistent between translations. New
+games use a saved, randomized sequence of lesson keys and the lesson's
+`unlock_category_id`; older games continue to use `sort_order`. Published
+English and Vietnamese versions must agree on category and difficulty to be
+eligible for a new path. The
 English row's impact is multiplied by submitted mastery divided by 6 and by
 `lesson_impact_scale`, with the combined lesson effect clamped to -10 through
 10 per metric. The client submits mastery and it is not independently verified.

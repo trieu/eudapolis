@@ -19,13 +19,13 @@ Your results depend on your planning decisions, building placement, simulation r
 Energy is the resource you need to construct buildings and develop your city.
 
 - Every new city starts with **6 points building energy**. The energy indicator shows how much you have left.
-- Open the **Learning Library** and choose a difficulty level and lesson. Read the lesson, then complete its quiz. Taking notes is optional.
-- Each lesson has **one quiz attempt**. Your score, from 0 to 6, is added directly to your available energy.
-- Scoring **at least 3 points** unlocks buildings associated with that lesson, if any. Higher mastery scores may also improve the effectiveness of related buildings.
+- New games receive a random path of **21 lessons**, one per building category: seven easy, seven medium, then seven hard. Complete them in order in the **Learning Library**. Taking notes is optional.
+- Scoring **at least 3 points** unlocks the lesson's building category and the next lesson. Higher mastery scores may also improve the effectiveness of related buildings.
+- If you score below 3, you may retry that lesson. Energy earned on a retry is only the increase over your previous best score.
 
-**Example:** A score of 4 earns you 4 energy. Any buildings linked to that lesson will also become available, provided the unlock conditions are met.
+**Example:** A first-attempt score of 3 earns 3 energy and unlocks the lesson's building category.
 
-Read each question carefully before answering. Once you complete a lesson quiz, you cannot retake it.
+Read each question carefully before answering. A passed lesson cannot be retaken. Older saved games retain their original unlock and attempt rules.
 
 ## 2. Build Your City
 

@@ -1,6 +1,7 @@
 """Generate playable, localized exercises from the curated development catalog."""
 
 import json
+import math
 from collections import Counter
 from pathlib import Path
 from typing import Any, Iterator, Mapping
@@ -31,16 +32,32 @@ def validate_catalog(catalog: Mapping[str, Any]) -> None:
         raise ValueError("Catalog must contain a non-empty buildings array")
 
     category_ids = []
-    for category in categories:
+    for index, category in enumerate(categories):
         if not isinstance(category, Mapping):
             raise ValueError("Invalid category entry")
         category_id = category.get("id")
         if not isinstance(category_id, str) or not category_id:
             raise ValueError("Category ID is required")
-        if not category.get("en") or not category.get("vi"):
+        if any(not isinstance(category.get(language), str) or not category[language].strip()
+               for language in ("en", "vi")):
             raise ValueError(f"Missing category translation: {category_id}")
-        if "impacts" not in category:
-            raise ValueError(f"Missing impacts for category {category_id}")
+        if (not isinstance(category.get("index"), int) or isinstance(category["index"], bool)
+                or category["index"] != index):
+            raise ValueError(f"Invalid category index: {category_id}")
+        energy_cost = category.get("energyCost")
+        if not isinstance(energy_cost, int) or isinstance(energy_cost, bool) or energy_cost < 0:
+            raise ValueError(f"Invalid category energy cost: {category_id}")
+        impacts = category.get("impacts")
+        if (not isinstance(impacts, list) or len(impacts) != len(METRICS)
+                or any(not isinstance(value, int) or isinstance(value, bool) or not 0 <= value <= 3
+                       for value in impacts)):
+            raise ValueError(f"Invalid category impacts: {category_id}")
+        tradeoffs = category.get("tradeoffs")
+        if not isinstance(tradeoffs, Mapping) or any(
+            not isinstance(tradeoffs.get(language), str) or not tradeoffs[language].strip()
+            for language in ("en", "vi")
+        ):
+            raise ValueError(f"Missing category tradeoffs: {category_id}")
         category_ids.append(category_id)
     if len(category_ids) != len(set(category_ids)):
         raise ValueError("Duplicate category IDs in catalog")
@@ -56,6 +73,18 @@ def validate_catalog(catalog: Mapping[str, Any]) -> None:
             raise ValueError("Building ID is required")
         if not isinstance(category_id, str) or category_id not in category_set:
             raise ValueError(f"Invalid building category: {building_id}")
+        if any(not isinstance(building.get(field), str) or not building[field].strip()
+               for field in ("en", "vi", "icon")):
+            raise ValueError(f"Missing building name or icon: {building_id}")
+        for field in ("cost", "capacity", "residents"):
+            value = building.get(field)
+            if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value) or value < 0:
+                raise ValueError(f"Invalid building {field}: {building_id}")
+        impacts = building.get("impacts")
+        if (not isinstance(impacts, list) or len(impacts) != len(METRICS)
+                or any(not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value)
+                       for value in impacts)):
+            raise ValueError(f"Invalid building impacts: {building_id}")
         unlock = building.get("unlock")
         unlock_category_id = building.get("unlockCategoryId")
         expected_unlock = category_ids.index(category_id)

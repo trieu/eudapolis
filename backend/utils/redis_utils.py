@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 REDIS_URL = os.getenv("REDIS_URL")
 REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", "")
 redis_client = Redis.from_url(REDIS_URL, socket_connect_timeout=1, socket_timeout=1) if REDIS_URL else None
-CONTENT_CACHE_PREFIX = "eudapolis:content:"
+CONTENT_CACHE_PREFIX = "eudapolis:content:v2:"
 AUTH_RATE_LIMIT = 20
 AUTH_RATE_WINDOW_SECONDS = 300
 AUTH_RATE_SCRIPT = """
@@ -61,6 +61,16 @@ def set_json(key: str, value, ttl: int) -> None:
         )
     except (RedisError, TypeError, ValueError) as error:
         logger.warning("Redis cache write failed for %s: %s", key, error)
+
+
+def invalidate_content_cache(languages: list[str]) -> None:
+    """Invalidate localized content after an administrator changes lessons."""
+    if redis_client is None or not languages:
+        return
+    try:
+        redis_client.delete(*(f"{CONTENT_CACHE_PREFIX}{language}" for language in languages))
+    except RedisError as error:
+        logger.warning("Redis content cache invalidation failed: %s", error)
 
 
 def increment_auth_attempt(key: str) -> int:

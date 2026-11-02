@@ -24,6 +24,7 @@ from backend.models.building import Building
 from backend.models.city_map import CityMap
 from backend.models.lesson import Lesson
 from backend.services.city_maps import city_map_data, list_city_maps
+from backend.services.lesson_progression import create_lesson_path, lesson_category
 
 
 router = APIRouter()
@@ -132,9 +133,17 @@ def content(language: str, db: Session = Depends(get_db)):
                                          if b.metadata_json["unlockLesson"] >= 0 else -1)}
                 for b in buildings},
             "lessons": [{**lesson.content_json, "id": lesson.key, "title": lesson.title,
-                         "difficulty": lesson.difficulty} for lesson in lessons]}
+                         "difficulty": lesson.difficulty,
+                         "unlockCategoryId": lesson_category(lesson, catalog_category_ids)} for lesson in lessons]}
     redis_utils.set_json(cache_key, response, config.query_cache_ttl)
     return response
+
+
+@router.get("/api/lesson-path")
+def lesson_path(response: Response, db: Session = Depends(get_db)):
+    """Generate a randomized bilingual category-unlock path."""
+    response.headers["Cache-Control"] = "no-store"
+    return {"lessons": create_lesson_path(db)}
 
 
 @router.get("/api/game-rules", response_class=FileResponse)

@@ -353,7 +353,7 @@
 
     async function loadWorkspace() {
         try {
-            await Promise.all([loadSummary(), loadInsights()]);
+            await Promise.all([loadSummary(), loadInsights(), loadLessonCategories()]);
             await Promise.all([loadLessons(), loadBuildings()]);
             if (adminProfile.profile_role >= 2) await loadProfiles();
         } catch (error) {
@@ -364,6 +364,13 @@
                 showToast(`Unable to load administration data: ${error.message}`);
             }
         }
+    }
+
+    async function loadLessonCategories() {
+        const categories = await apiRequest('/api/system/building-categories');
+        const select = $('#lessonUnlockCategory')[0];
+        select.replaceChildren(new Option('No category', ''));
+        categories.forEach(category => select.add(new Option(category.name, category.id)));
     }
 
     async function loadSummary() {
@@ -666,6 +673,7 @@
             if (!payload[key]?.trim()) throw new Error(`${key} is required.`);
             payload[key] = JSON.parse(payload[key]);
         });
+        if (type === 'lesson') payload.unlock_category_id ||= null;
         payload.csrfToken = await refreshCsrf();
         const id = payload.id;
         delete payload.id;
@@ -673,7 +681,7 @@
         if (wasCopy) {
             const copy = pendingCopy;
             const copyPayload = type === 'lesson'
-                ? { key: payload.key, language_code: payload.language_code, title: payload.title, csrfToken: payload.csrfToken }
+                ? { key: payload.key, language_code: payload.language_code, title: payload.title, unlock_category_id: payload.unlock_category_id, csrfToken: payload.csrfToken }
                 : { key: payload.key, language_code: payload.language_code, name: payload.name, purpose: payload.purpose, csrfToken: payload.csrfToken };
             await apiRequest(`/api/system/${type}s/${copy.id}/copy`, {
                 method: 'POST',

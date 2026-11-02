@@ -252,10 +252,10 @@ def test_vietnamese_content_uses_redis_query_cache(api, monkeypatch):
     assert first.status_code == second.status_code == 200
     assert first.json() == second.json()
     assert redis.get_calls == [
-        "eudapolis:content:vi",
-        "eudapolis:content:vi",
+        "eudapolis:content:v2:vi",
+        "eudapolis:content:v2:vi",
     ]
-    assert redis.set_calls == [("eudapolis:content:vi", config.query_cache_ttl)]
+    assert redis.set_calls == [("eudapolis:content:v2:vi", config.query_cache_ttl)]
 
 
 def test_catalog_requires_minimum_building_coverage():
@@ -267,6 +267,24 @@ def test_catalog_requires_minimum_building_coverage():
     ]
 
     with pytest.raises(ValueError, match="at least 3 buildings"):
+        validate_catalog(catalog)
+
+
+@pytest.mark.parametrize(("section", "field", "value", "message"), [
+    ("categories", "index", True, "category index"),
+    ("categories", "energyCost", -1, "energy cost"),
+    ("categories", "impacts", [1, 0], "category impacts"),
+    ("categories", "impacts", [True, 0, 0], "category impacts"),
+    ("categories", "tradeoffs", {"en": "Only English"}, "tradeoffs"),
+    ("buildings", "cost", -1, "building cost"),
+    ("buildings", "capacity", float("inf"), "building capacity"),
+    ("buildings", "impacts", [0, 0, float("nan")], "building impacts"),
+    ("buildings", "vi", "", "building name"),
+])
+def test_catalog_rejects_invalid_fields(section, field, value, message):
+    catalog = load_catalog()
+    catalog[section][0][field] = value
+    with pytest.raises(ValueError, match=message):
         validate_catalog(catalog)
 
 
@@ -775,6 +793,66 @@ def sample_game_state():
         "camera": None,
         "previousSimulationScore": None, "cityChangesSinceRun": 0, "simulationAttemptCount": 0,
     }
+
+
+def test_random_lesson_path_unlocks_categories_in_order(api):
+    client, _factory = api
+    content = client.get("/api/content", params={"language": "en"}).json()
+    lessons = {lesson["id"]: lesson for lesson in content["lessons"]}
+    path = client.get("/api/lesson-path").json()["lessons"]
+    assert len(path) == len(set(path)) == 21
+    assert [lessons[key]["difficulty"] for key in path] == ["easy"] * 7 + ["medium"] * 7 + ["hard"] * 7
+    assert len({lessons[key]["unlockCategoryId"] for key in path}) == 21
+    catalog = load_catalog()
+    category = lessons[path[0]]["unlockCategoryId"]
+    building = next(item["id"] for item in catalog["buildings"]
+                    if item["category"] == category and item["id"] not in ("home", "bridge"))
+    placements = [{"x": 1, "y": 0, "type": "home"}, {"x": 2, "y": 0, "type": building}]
+    base = {"placements": placements, "lesson_path": path}
+    assert client.post("/api/simulation/metrics", json={**base, "mastery": {path[1]: 6}}).status_code == 422
+    assert client.post("/api/simulation/metrics", json={**base, "mastery": {path[0]: 3}}).status_code == 200
+    client.get("/api/profile")
+    state = {**sample_game_state(), "placements": placements, "mastery": {path[0]: 3},
+             "lessonPath": path, "notes": [], "drafts": {}, "currentLesson": None, "quiz": None}
+    assert client.put("/api/game-state", json={"revision": 0, "state": state}).status_code == 200
+    assert client.get("/api/game-state").json()["state"]["lessonPath"] == path
+    assert client.put("/api/game-state", json={"revision": 1, "state": {
+        **state, "mastery": {path[1]: 6},
+    }}).status_code == 422
+    assert client.post("/api/simulation/metrics", json={
+        **base, "lesson_path": path[:7] + [path[0]] + path[8:], "mastery": {path[0]: 3},
+    }).status_code == 422
+
+
+def test_lesson_path_requires_complete_bilingual_coverage(api):
+    client, factory = api
+    with factory() as db:
+        rows = db.scalars(select(Lesson).where(
+            Lesson.key.like("religion-%"), Lesson.language_code == "vi"
+        )).all()
+        for lesson in rows:
+            lesson.status = "draft"
+        db.commit()
+    response = client.get("/api/lesson-path")
+    assert response.status_code == 503
+    assert "cannot cover" in response.json()["detail"]
+
+
+def test_lesson_path_randomizes_categories_and_selects_valid_lessons(api, monkeypatch):
+    import random
+    from backend.services import lesson_progression
+
+    client, _factory = api
+    monkeypatch.setattr(lesson_progression.random, "SystemRandom", lambda: random.Random(17))
+    first = client.get("/api/lesson-path").json()["lessons"]
+    assert client.get("/api/lesson-path").json()["lessons"] == first
+    monkeypatch.setattr(lesson_progression.random, "SystemRandom", lambda: random.Random(42))
+    second = client.get("/api/lesson-path").json()["lessons"]
+    assert second != first
+    content = client.get("/api/content", params={"language": "en"}).json()
+    lessons = {item["id"]: item for item in content["lessons"]}
+    assert [lessons[key]["difficulty"] for key in second] == ["easy"] * 7 + ["medium"] * 7 + ["hard"] * 7
+    assert len({lessons[key]["unlockCategoryId"] for key in second}) == 21
 
 
 def test_selected_maps_have_independent_progress_and_geometry(api):

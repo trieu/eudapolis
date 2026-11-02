@@ -23,11 +23,11 @@ Kết quả của bạn phụ thuộc vào các quyết định quy hoạch, v�
 Năng lượng là tài nguyên bạn cần để xây dựng thành phố.
 
 - Khi bắt đầu, bạn có sẵn **6 điểm năng lượng xây dựng**. Thanh năng lượng trên màn hình cho biết bạn còn lại bao nhiêu.
-- Mở **Thư viện học tập**, chọn độ khó và bài học bạn muốn tìm hiểu. Đọc nội dung bài học rồi hoàn thành bài kiểm tra. Bạn có thể ghi chú nếu cần, nhưng đây là phần không bắt buộc.
-- Mỗi bài học chỉ có **một lượt kiểm tra**. Điểm số từ 0 đến 6 sẽ được cộng trực tiếp vào năng lượng của bạn.
-- Đạt **ít nhất 3 điểm** sẽ mở khóa những công trình được liên kết với bài học đó, nếu có. Điểm thành thạo càng cao cũng có thể giúp các công trình liên quan hoạt động hiệu quả hơn.
+- Trò chơi mới có một lộ trình ngẫu nhiên gồm **21 bài học**, mỗi nhóm công trình một bài: bảy bài dễ, bảy bài trung bình rồi bảy bài khó. Hoàn thành lần lượt trong **Thư viện học tập**. Ghi chú là tùy chọn.
+- Đạt **ít nhất 3 điểm** sẽ mở khóa nhóm công trình của bài học và bài tiếp theo. Điểm thành thạo càng cao cũng có thể giúp các công trình liên quan hoạt động hiệu quả hơn.
+- Nếu chưa đạt 3 điểm, bạn có thể làm lại. Năng lượng nhận thêm chỉ bằng phần điểm cao hơn kết quả tốt nhất trước đó.
 
-**Ví dụ:** Nếu đạt 4 điểm, bạn nhận được 4 năng lượng. Những công trình gắn với bài học cũng sẽ được mở khóa nếu đáp ứng điều kiện. Vì mỗi bài học chỉ có một lượt kiểm tra, hãy đọc kỹ câu hỏi trước khi trả lời.
+**Ví dụ:** Nếu đạt 3 điểm trong lần đầu, bạn nhận được 3 năng lượng và mở khóa nhóm công trình của bài học. Bài đã vượt qua không thể làm lại. Các trò chơi lưu từ trước vẫn giữ quy tắc mở khóa và lượt kiểm tra cũ.
 
 ## 2. Xây dựng thành phố
 

@@ -314,6 +314,35 @@ def test_manager_can_copy_lesson_and_building(system_api):
     assert copied_building.json()["name"] == "Copied library"
 
 
+def test_manager_sets_and_copies_lesson_unlock_category(system_api):
+    client, _ = system_api
+    categories = session_request(client, "GET", "/api/system/building-categories", "moderator-token").json()
+    assert {item["id"] for item in categories} == {item["id"] for item in load_catalog()["categories"]}
+    payload = {
+        "key": "custom-lesson", "language_code": "en", "title": "Custom lesson",
+        "difficulty": "medium", "impact_scores": {}, "content_json": {}, "answer_key_json": {},
+        "metadata_json": {"source": "manual"}, "unlock_category_id": "education", "csrfToken": "csrf",
+    }
+    created = session_request(client, "POST", "/api/system/lessons", "moderator-token", json=payload)
+    assert created.status_code == 200
+    assert created.json()["unlock_category_id"] == "education"
+    assert created.json()["metadata_json"]["source"] == "manual"
+    csrf = session_request(client, "GET", "/api/auth/csrf", "moderator-token").json()["csrfToken"]
+    updated = session_request(client, "PUT", f"/api/system/lessons/{created.json()['id']}",
+                              "moderator-token", json={**payload, "unlock_category_id": "healthcare", "csrfToken": csrf})
+    assert updated.status_code == 200
+    assert updated.json()["metadata_json"]["unlock_category_id"] == "healthcare"
+    csrf = session_request(client, "GET", "/api/auth/csrf", "moderator-token").json()["csrfToken"]
+    copied = session_request(client, "POST", f"/api/system/lessons/{created.json()['id']}/copy",
+                            "moderator-token", json={"key": "custom-copy", "language_code": "en",
+                                                      "unlock_category_id": "religion", "csrfToken": csrf})
+    assert copied.status_code == 200
+    assert copied.json()["unlock_category_id"] == "religion"
+    invalid = session_request(client, "POST", "/api/system/lessons", "moderator-token",
+                              json={**payload, "unlock_category_id": "not-a-category"})
+    assert invalid.status_code == 422
+
+
 def test_profile_list_defaults_to_ten_and_pages_stably(system_api):
     client, fixture_data = system_api
     with fixture_data["factory"]() as db:

@@ -29,8 +29,10 @@ from backend.models.user_profile import (
     UserProfile,
 )
 from backend.utils.catalog import load_catalog
+from backend.utils import redis_utils
 from backend.models.user_session import UserSession
 from backend.services.city_maps import CityMapGrid, city_map_data, create_city_map
+from backend.services.lesson_progression import lesson_category
 from backend.utils.accounts import check_password, hasher, normalize_email
 from backend.utils.database import get_db
 
@@ -109,6 +111,7 @@ def _lesson_data(lesson: Lesson) -> dict[str, Any]:
         "content_json": lesson.content_json,
         "answer_key_json": lesson.answer_key_json,
         "metadata_json": lesson.metadata_json,
+        "unlock_category_id": lesson_category(lesson, {item["id"] for item in load_catalog()["categories"]}),
         "status": lesson.status,
         "sort_order": lesson.sort_order,
     }
@@ -177,9 +180,19 @@ class LessonPayload(SystemModel):
     content_json: dict[str, Any] = Field(default_factory=dict)
     answer_key_json: dict[str, Any] = Field(default_factory=dict)
     metadata_json: dict[str, Any] = Field(default_factory=dict)
+    unlock_category_id: str | None = Field(default=None, max_length=80)
     status: Literal["draft", "published", "archived"] = "draft"
     sort_order: int = Field(default=0, ge=0)
     csrfToken: str = Field(min_length=1, max_length=256)
+
+    @model_validator(mode="after")
+    def validate_unlock_category(self):
+        """Validate any explicitly selected category against the catalog."""
+        if self.unlock_category_id is not None and self.unlock_category_id not in {
+            category["id"] for category in load_catalog()["categories"]
+        }:
+            raise ValueError("Unknown building category")
+        return self
 
 
 class BuildingPayload(SystemModel):
@@ -228,7 +241,16 @@ class LessonCopyPayload(SystemModel):
     key: str = Field(min_length=1, max_length=80)
     language_code: str = Field(min_length=2, max_length=16, pattern=r"^[a-z]{2}(?:-[A-Z]{2})?$")
     title: str | None = Field(default=None, max_length=200)
+    unlock_category_id: str | None = Field(default=None, max_length=80)
     csrfToken: str = Field(min_length=1, max_length=256)
+
+    @model_validator(mode="after")
+    def validate_unlock_category(self):
+        if self.unlock_category_id is not None and self.unlock_category_id not in {
+            category["id"] for category in load_catalog()["categories"]
+        }:
+            raise ValueError("Unknown building category")
+        return self
 
 
 class BuildingCopyPayload(SystemModel):
@@ -429,6 +451,12 @@ def insights(_: UserProfile = Depends(require_manager), db: Session = Depends(ge
     }
 
 
+@router.get("/building-categories")
+def building_categories(_: UserProfile = Depends(require_manager)):
+    """Return catalog building categories for the lesson editor."""
+    return [{"id": item["id"], "name": item["en"]} for item in load_catalog()["categories"]]
+
+
 @router.get("/lessons")
 def list_lessons(
     status: Literal["draft", "published", "archived"] | None = None,
@@ -472,10 +500,14 @@ def create_lesson(
 ):
     """Create a lesson after validating the manager's CSRF token."""
     _consume_admin_csrf(request, db, body.csrfToken)
-    lesson = Lesson(**body.model_dump(exclude={"csrfToken"}))
+    values = body.model_dump(exclude={"csrfToken", "unlock_category_id"})
+    if "unlock_category_id" in body.model_fields_set:
+        values["metadata_json"]["unlock_category_id"] = body.unlock_category_id
+    lesson = Lesson(**values)
     lesson.creator_id = lesson.creator_id or current.id
     db.add(lesson)
     _commit_or_conflict(db, "A lesson with this key and language already exists")
+    redis_utils.invalidate_content_cache(["en", "vi"])
     return _lesson_data(lesson)
 
 
@@ -492,9 +524,13 @@ def update_lesson(
     lesson = db.get(Lesson, lesson_id)
     if lesson is None:
         raise HTTPException(404, "Lesson not found")
-    for field, value in body.model_dump(exclude={"csrfToken"}).items():
+    values = body.model_dump(exclude={"csrfToken", "unlock_category_id"})
+    if "unlock_category_id" in body.model_fields_set:
+        values["metadata_json"]["unlock_category_id"] = body.unlock_category_id
+    for field, value in values.items():
         setattr(lesson, field, value)
     _commit_or_conflict(db, "A lesson with this key and language already exists")
+    redis_utils.invalidate_content_cache(["en", "vi"])
     return _lesson_data(lesson)
 
 
@@ -513,6 +549,7 @@ def delete_lesson(
         raise HTTPException(404, "Lesson not found")
     db.delete(lesson)
     db.commit()
+    redis_utils.invalidate_content_cache(["en", "vi"])
     return Response(status_code=204)
 
 
@@ -539,12 +576,16 @@ def copy_lesson(
         impact_scores=source.impact_scores,
         content_json=source.content_json,
         answer_key_json=source.answer_key_json,
-        metadata_json=source.metadata_json,
+        metadata_json={**source.metadata_json, **(
+            {"unlock_category_id": body.unlock_category_id}
+            if "unlock_category_id" in body.model_fields_set else {}
+        )},
         status="draft",
         sort_order=source.sort_order,
     )
     db.add(lesson)
     _commit_or_conflict(db, "A lesson with this key and language already exists")
+    redis_utils.invalidate_content_cache(["en", "vi"])
     return _lesson_data(lesson)
 
 

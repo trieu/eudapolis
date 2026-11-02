@@ -41,6 +41,7 @@ class QuizResult(StrictStateModel):
 
     lessonId: str = Field(min_length=1, max_length=80)
     score: int = Field(ge=0, le=600)
+    energyEarned: int | None = Field(default=None, ge=0, le=600)
     unlockedBuildings: list[str] = Field(max_length=108)
 
 
@@ -63,6 +64,7 @@ class GameState(StrictStateModel):
     placements: list[StatePlacement] = Field(max_length=900)
     cityMapId: str | None = Field(default=None, max_length=36)
     mastery: dict[str, int] = Field(default_factory=dict)
+    lessonPath: list[str] = Field(default_factory=list, max_length=21)
     energy: int = Field(ge=0, le=2147483647)
     notes: list[Note] = Field(default_factory=list, max_length=2000)
     drafts: dict[str, str] = Field(default_factory=dict)
@@ -100,6 +102,14 @@ class GameState(StrictStateModel):
         """Validate lesson mastery keys and scores."""
         if len(value) > 2000 or any(not key or len(key) > 80 or score < 0 or score > 6 for key, score in value.items()):
             raise ValueError("Invalid lesson mastery")
+        return value
+
+    @field_validator("lessonPath")
+    @classmethod
+    def validate_lesson_path(cls, value):
+        """Validate saved lesson path identifiers."""
+        if any(not key or len(key) > 80 for key in value):
+            raise ValueError("Invalid lesson path")
         return value
 
     @field_validator("drafts")

@@ -15,6 +15,7 @@
     let LESSONS = [];
     const CATALOG_VERSION = "scenarios-v1", LESSON_PAGE_SIZE = 6;
     let lessonLevel = "easy", lessonPage = 0;
+    let lessonPath = [];
     let buildingCategory = "housing";
     const BUILDING_CATEGORIES = { other: "Other" };
     const BUILDING_CATEGORY_ICONS = {
@@ -128,8 +129,26 @@
       if (!dialog.open) dialog.showModal();
     }
     const escapeHTML = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const isBuildingUnlocked = type => BUILDING_DEFINITIONS[type].unlockLesson === -1 || (BUILDING_DEFINITIONS[type].unlockLesson >= 0 && (done[BUILDING_DEFINITIONS[type].unlockLesson] ?? -1) >= 3);
-    const getBuildingMasteryMultiplier = type => BUILDING_DEFINITIONS[type].unlockLesson === -1 ? 1 : .5 + (done[BUILDING_DEFINITIONS[type].unlockLesson] || 0) / 6;
+    const categoryLesson = category => {
+      for (const id of lessonPath) {
+        const index = LESSONS.findIndex(lesson => lesson.id === id);
+        if (index < 0 || (done[index] ?? -1) < 3) break;
+        if (LESSONS[index].unlockCategoryId === category) return index;
+      }
+      return -1;
+    };
+    const isBuildingUnlocked = type => {
+      const building = BUILDING_DEFINITIONS[type];
+      return building.unlockLesson === -1 || (lessonPath.length
+        ? categoryLesson(building.category) >= 0
+        : building.unlockLesson >= 0 && (done[building.unlockLesson] ?? -1) >= 3);
+    };
+    const getBuildingMasteryMultiplier = type => {
+      const building = BUILDING_DEFINITIONS[type];
+      if (building.unlockLesson === -1) return 1;
+      const index = lessonPath.length ? categoryLesson(building.category) : building.unlockLesson;
+      return .5 + (done[index] || 0) / 6;
+    };
 
     class LocaleService {
       constructor($languageSelect) {
@@ -222,7 +241,15 @@
           this.validateContent(content, languageCode);
           if (this.content && (content.lessons.length !== this.content.lessons.length ||
               content.lessons.some((lesson, index) => lesson.id !== this.content.lessons[index].id))) {
-            throw new Error(this.translate("languageContentMismatch"));
+            const available = new Set(content.lessons.map(lesson => lesson.id));
+            const referenced = [...lessonPath, ...Object.keys(done).map(index => LESSONS[index]?.id),
+              ...[...visitedBooks].map(index => LESSONS[index]?.id),
+              ...(cur >= 0 ? [LESSONS[cur]?.id] : []),
+              ...(tq ? [LESSONS[tq.b]?.id] : []),
+              ...(quizResult ? [LESSONS[quizResult.bookId]?.id] : [])];
+            if (!lessonPath.length || referenced.some(id => !available.has(id))) {
+              throw new Error(this.translate("languageContentMismatch"));
+            }
           }
           this.content = content;
           this.languageCode = languageCode;
@@ -270,6 +297,19 @@
       if (selectedMap) $("#city-map-name").text(selectedMap.name);
       configureBuildingCategories(content.buildingCategories);
       BUILDING_DEFINITIONS = content.buildings;
+      if (LESSONS.length && lessonPath.length) {
+        const indexById = new Map(content.lessons.map((lesson, index) => [lesson.id, index]));
+        const remap = index => indexById.get(LESSONS[index].id);
+        done = Object.fromEntries(Object.entries(done).map(([index, score]) => [remap(Number(index)), score]));
+        const visited = [...visitedBooks].map(remap);
+        visitedBooks.clear(); visited.forEach(index => visitedBooks.add(index));
+        if (cur >= 0) cur = remap(cur);
+        if (tq) tq.b = remap(tq.b);
+        if (quizResult) quizResult.bookId = remap(quizResult.bookId);
+        const attempts = Object.entries(quizAttemptCounts).map(([index, count]) => [remap(Number(index)), count]);
+        Object.keys(quizAttemptCounts).forEach(index => delete quizAttemptCounts[index]);
+        attempts.forEach(([index, count]) => { quizAttemptCounts[index] = count; });
+      }
       LESSONS = content.lessons;
 
       renderAccount();
@@ -474,7 +514,8 @@
           const [x, y] = key.split(",").map(Number);
           return { x, y, type };
         }),
-        mastery: Object.fromEntries(Object.entries(done).map(([index, score]) => [LESSONS[index].id, score]))
+        mastery: Object.fromEntries(Object.entries(done).map(([index, score]) => [LESSONS[index].id, score])),
+        ...(lessonPath.length ? { lesson_path: lessonPath } : {})
       };
     }
 
@@ -483,14 +524,15 @@
       return {
         schemaVersion: 1, catalogVersion: CATALOG_VERSION,
         ...(selectedMapId ? { cityMapId: selectedMapId } : {}),
-        placements: input.placements, mastery: input.mastery, energy,
+        placements: input.placements, mastery: input.mastery, lessonPath: [...lessonPath], energy,
         notes: notes.map(note => ({ lessonId: note.lessonId, x: note.x })),
         drafts: { ...noteDrafts }, selectedBuilding: sel,
         currentLesson: cur < 0 ? null : LESSONS[cur].id,
         quiz: tq ? { lessonId: LESSONS[tq.b].id, question: tq.i, points: tq.pts,
           locked: !!tq.lock, selectedOption: tq.selectedOptionIndex ?? null } : null,
         quizResult: quizResult ? { lessonId: LESSONS[quizResult.bookId].id,
-          score: quizResult.score, unlockedBuildings: quizResult.unlockedBuildings } : null,
+          score: quizResult.score, energyEarned: quizResult.energyEarned ?? quizResult.score,
+          unlockedBuildings: quizResult.unlockedBuildings } : null,
         lessonLevel, lessonPage, buildingCategory, lastRunId,
         camera: mapView?.getCameraState() ?? null,
         previousSimulationScore, cityChangesSinceRun, simulationAttemptCount
@@ -579,6 +621,11 @@
       }
       const nextDone = {};
       Object.entries(state.mastery).forEach(([id, score]) => { nextDone[indexOf(id)] = score; });
+      const nextPath = state.lessonPath || [];
+      if (!Array.isArray(nextPath) || (nextPath.length && (nextPath.length !== 21 || new Set(nextPath).size !== 21))) {
+        throw new Error("Invalid saved lesson path");
+      }
+      nextPath.forEach(indexOf);
       const nextMap = {};
       state.placements.forEach(item => {
         if (!BUILDING_DEFINITIONS[item.type]) throw new Error(`Unknown building: ${item.type}`);
@@ -608,12 +655,13 @@
       }
       const nextResult = state.quizResult ? {
         bookId: indexOf(state.quizResult.lessonId), score: state.quizResult.score,
+        energyEarned: state.quizResult.energyEarned ?? state.quizResult.score,
         unlockedBuildings: state.quizResult.unlockedBuildings
       } : null;
       if (nextResult && nextResult.unlockedBuildings.some(type => !BUILDING_DEFINITIONS[type])) {
         throw new Error("Invalid saved quiz result");
       }
-      map = nextMap; energy = state.energy; done = nextDone; notes = state.notes;
+      map = nextMap; energy = state.energy; done = nextDone; notes = state.notes; lessonPath = nextPath.slice();
       noteDrafts = state.drafts; sel = state.selectedBuilding; cur = nextCur; tq = nextQuiz; quizResult = nextResult;
       previousBuilding = sel === "erase" ? "home" : sel;
       visitedBooks.clear();
@@ -687,14 +735,17 @@
       }
       if (state) applyGameSnapshot(state);
       else {
+        const pathResponse = await fetch("/api/lesson-path", { cache: "no-store" });
+        const path = await pathResponse.json();
+        if (!pathResponse.ok) throw new Error(path.detail || `Could not create lesson path: HTTP ${pathResponse.status}`);
         applyGameSnapshot({
-          schemaVersion: 1, catalogVersion: CATALOG_VERSION, placements: [], mastery: {}, energy: 6,
+          schemaVersion: 1, catalogVersion: CATALOG_VERSION, placements: [], mastery: {}, lessonPath: path.lessons, energy: 6,
           notes: [], drafts: {}, selectedBuilding: "home", currentLesson: null, quiz: null, quizResult: null,
           lessonLevel: "easy", lessonPage: 0, buildingCategory: "housing", lastRunId: null,
           camera: null,
           previousSimulationScore: null, cityChangesSinceRun: 0, simulationAttemptCount: 0
         });
-        progressSaved = stateFingerprint(gameSnapshot());
+        progressSaved = "";
       }
       if (appInitialized) {
         renderCityScene();
@@ -704,7 +755,10 @@
       progressReady = true;
       if (progressConflict) progressStatus("progressConflict", {}, { conflict: true });
       else if (shadow && stateFingerprint(gameSnapshot()) !== progressSaved) scheduleProgressSave();
-      else if (!hadSavedProgress) progressStatus(progressStorageAvailable ? "progressFresh" : "progressLocalUnavailable");
+      else if (!hadSavedProgress) {
+        progressStatus(progressStorageAvailable ? "progressFresh" : "progressLocalUnavailable");
+        scheduleProgressSave();
+      }
       else progressStatus(progressStorageAvailable ? "progressSaved" : "progressSavedNoRecovery");
     }
 
@@ -957,7 +1011,9 @@
 
     function lessonUnlockMarkup(lessonIndex) {
       const unlocks = Object.values(BUILDING_DEFINITIONS)
-        .filter(building => building.unlockLesson === lessonIndex);
+        .filter(building => lessonPath.length
+          ? building.category === LESSONS[lessonIndex].unlockCategoryId && building.unlockLesson !== -1
+          : building.unlockLesson === lessonIndex);
       if (!unlocks.length) {
         return `<span class="lesson-unlock lesson-unlock-none"><i class="bi bi-lightning-charge" aria-hidden="true"></i>${escapeHTML(translate("lessonEnergyOnly"))}</span>`;
       }
@@ -974,6 +1030,7 @@
     function renderInterface() {
       renderCityStats();
       refreshCityMetrics();
+      $("[data-i18n='learningDescription']").text(translate(lessonPath.length ? "learningDescription" : "learningDescriptionLegacy"));
       $("#en").text(energy);
       $("#energy-card").toggleClass("energy-card-low", energy < 2);
       const homes = countResidences();
@@ -983,13 +1040,19 @@
           : energy < 2 ? translate("lowEnergy")
             : translate("keepBuilding"));
       renderBuildingMenu();
+      const pathPosition = lessonPath.findIndex(id => {
+        const index = LESSONS.findIndex(lesson => lesson.id === id);
+        return index < 0 || (done[index] ?? -1) < 3;
+      });
       const visibleLessons = LESSONS.map((lesson, index) => ({ lesson, index }))
+        .filter(({ lesson }) => !lessonPath.length || lessonPath.includes(lesson.id))
         .filter(({ lesson }) => lesson.difficulty === lessonLevel);
+      if (lessonPath.length) visibleLessons.sort((a, b) => lessonPath.indexOf(a.lesson.id) - lessonPath.indexOf(b.lesson.id));
       const pageCount = Math.max(1, Math.ceil(visibleLessons.length / LESSON_PAGE_SIZE));
       lessonPage = Math.min(lessonPage, pageCount - 1);
       $("#bk").html(
         visibleLessons.slice(lessonPage * LESSON_PAGE_SIZE, (lessonPage + 1) * LESSON_PAGE_SIZE).map(({ lesson, index }) =>
-          `<button class="ui-btn lesson-card w-full${done[index] != null ? " lesson-completed" : ""}" data-b="${index}"><span class="lesson-card-icon text-base">${done[index] != null ? "✅" : "📖"}</span><span class="min-w-0 flex-1"><span class="block text-xs font-bold">${index + 1}. ${escapeHTML(lesson.title)}</span><span class="block text-[10px] text-slate-400">${escapeHTML(lesson.subject)}${done[index] != null ? ` · ${escapeHTML(translate("score", { score: done[index] }))}` : ""}</span>${lessonUnlockMarkup(index)}</span><i class="bi bi-chevron-right lesson-card-arrow text-xs" aria-hidden="true"></i></button>`
+          `<button class="ui-btn lesson-card w-full${done[index] != null && (!lessonPath.length || done[index] >= 3) ? " lesson-completed" : ""}" data-b="${index}" ${lessonPath.length && pathPosition >= 0 && lessonPath.indexOf(lesson.id) > pathPosition ? "disabled" : ""}><span class="lesson-card-icon text-base">${done[index] != null && (!lessonPath.length || done[index] >= 3) ? "✅" : "📖"}</span><span class="min-w-0 flex-1"><span class="block text-xs font-bold">${lessonPath.length ? lessonPath.indexOf(lesson.id) + 1 : index + 1}. ${escapeHTML(lesson.title)}</span><span class="block text-[10px] text-slate-400">${escapeHTML(lesson.subject)}${done[index] != null ? ` · ${escapeHTML(translate("score", { score: done[index] }))}` : ""}</span>${lessonUnlockMarkup(index)}</span><i class="bi bi-chevron-right lesson-card-arrow text-xs" aria-hidden="true"></i></button>`
         ).join("")
       );
       $("#lesson-page").text(translate("lessonPage", { page: lessonPage + 1, total: pageCount }));
@@ -1082,9 +1145,13 @@
           detail.className = unlocked
             ? "ml-auto rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500"
             : "text-[10px] text-slate-400";
+          const pathIndex = lessonPath.findIndex(id =>
+            LESSONS.find(lesson => lesson.id === id)?.unlockCategoryId === building.category);
           detail.textContent = unlocked ? `⚡ ${building.cost}`
-            : building.unlockLesson === -2 ? translate("unlockLessonUnavailable")
-              : translate("lessonNumber", { number: building.unlockLesson + 1 });
+            : lessonPath.length ? (pathIndex < 0 ? translate("unlockLessonUnavailable")
+              : translate("lessonNumber", { number: pathIndex + 1 }))
+              : building.unlockLesson === -2 ? translate("unlockLessonUnavailable")
+                : translate("lessonNumber", { number: building.unlockLesson + 1 });
           button.append(icon, name, detail);
           return button;
         });
@@ -1134,7 +1201,8 @@
       $("#rd-empty").prop("hidden", true);
       const lessonPanel = $("#rd")[0];
       lessonPanel.hidden = false;
-      lessonPanel.innerHTML = `<div class="mb-2 flex flex-wrap items-center gap-2"><b class="text-sm text-slate-900">${escapeHTML(translate("lessonTitle", { number: bookIndex + 1, title: lesson.title }))}</b><span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">${escapeHTML(lesson.subject)}</span></div><ul class="lesson-list text-xs">${lesson.facts.map(fact => `<li>${escapeHTML(fact)}</li>`).join("")}</ul><textarea id="ta" class="note-area mt-3" maxlength="5000" placeholder="${escapeHTML(translate("notePlaceholder"))}"></textarea><div class="mt-2 flex flex-wrap gap-2"><button id="sv" class="secondary-btn">${escapeHTML(translate("saveNote"))}</button><button id="tt" class="primary-btn !px-3 !py-2 !text-xs" ${done[bookIndex] == null ? "" : "disabled"}>${escapeHTML(translate(done[bookIndex] != null ? "testCompleted" : "takeTest"))}</button></div><p class="mt-2 text-[11px] text-slate-400" id="hint">${escapeHTML(translate(done[bookIndex] != null ? "alreadyCompleted" : "noteOptional"))}</p>`;
+      const passed = done[bookIndex] != null && (!lessonPath.length || done[bookIndex] >= 3);
+      lessonPanel.innerHTML = `<div class="mb-2 flex flex-wrap items-center gap-2"><b class="text-sm text-slate-900">${escapeHTML(translate("lessonTitle", { number: lessonPath.length ? lessonPath.indexOf(lesson.id) + 1 : bookIndex + 1, title: lesson.title }))}</b><span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">${escapeHTML(lesson.subject)}</span></div><ul class="lesson-list text-xs">${lesson.facts.map(fact => `<li>${escapeHTML(fact)}</li>`).join("")}</ul><textarea id="ta" class="note-area mt-3" maxlength="5000" placeholder="${escapeHTML(translate("notePlaceholder"))}"></textarea><div class="mt-2 flex flex-wrap gap-2"><button id="sv" class="secondary-btn">${escapeHTML(translate("saveNote"))}</button><button id="tt" class="primary-btn !px-3 !py-2 !text-xs" ${passed ? "disabled" : ""}>${escapeHTML(translate(passed ? "testCompleted" : "takeTest"))}</button></div><p class="mt-2 text-[11px] text-slate-400" id="hint">${escapeHTML(translate(passed ? "alreadyCompleted" : lessonPath.length ? "retryNoteOptional" : "noteOptional"))}</p>`;
       $("#ta").val(noteDrafts[lesson.id] || "");
       if (scroll) lessonPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
@@ -1252,13 +1320,16 @@
       const bookId = tq.b;
       const score = tq.pts;
       const durationSeconds = Math.max(0, (Date.now() - currentQuizStartedAt) / 1000);
-      done[bookId] = score;
-      energy += score;
+      const energyEarned = Math.max(0, score - (done[bookId] || 0));
+      done[bookId] = Math.max(score, done[bookId] || 0);
+      energy += energyEarned;
       const mastery = score / 6;
       const unlockedBuildings = score >= 3
-        ? Object.keys(BUILDING_DEFINITIONS).filter(type => BUILDING_DEFINITIONS[type].unlockLesson === bookId)
+        ? Object.keys(BUILDING_DEFINITIONS).filter(type => lessonPath.length
+          ? BUILDING_DEFINITIONS[type].category === LESSONS[bookId].unlockCategoryId && BUILDING_DEFINITIONS[type].unlockLesson !== -1
+          : BUILDING_DEFINITIONS[type].unlockLesson === bookId)
         : [];
-      trackEvent("energy_earned", { amount: score, source_book: bookId });
+      trackEvent("energy_earned", { amount: energyEarned, source_book: bookId });
       trackEvent("test_completed", {
         book_id: bookId,
         score,
@@ -1273,19 +1344,30 @@
 
       tq = null;
       $("#language-select").prop("disabled", run);
-      quizResult = { bookId, score, unlockedBuildings };
+      quizResult = { bookId, score, energyEarned, unlockedBuildings };
+      if (lessonPath.length && score >= 3) {
+        const nextId = lessonPath.find(id => {
+          const index = LESSONS.findIndex(lesson => lesson.id === id);
+          return index < 0 || (done[index] ?? -1) < 3;
+        });
+        const nextLesson = LESSONS.find(lesson => lesson.id === nextId);
+        if (nextLesson && nextLesson.difficulty !== lessonLevel) {
+          lessonLevel = nextLesson.difficulty; lessonPage = 0;
+          $("#lesson-level").val(lessonLevel);
+        }
+      }
       renderQuizResult();
       renderInterface();
     }
 
     function renderQuizResult() {
       if (!quizResult) return;
-      const { score, unlockedBuildings } = quizResult;
+      const { score, energyEarned, unlockedBuildings } = quizResult;
       const unlockedText = unlockedBuildings.length
         ? translate("unlockedBuildings", { buildings: unlockedBuildings.map(type => `${BUILDING_DEFINITIONS[type].icon} ${BUILDING_DEFINITIONS[type].name}`).join(", ") })
         : translate(score < 3 ? "needThreePoints" : "noBuildingsUnlocked");
       $("#rd").html(
-        `<div class="rounded-xl bg-emerald-50 p-4"><b class="text-base text-emerald-900">${escapeHTML(translate("result", { score }))}</b><p class="mt-1 text-xs text-emerald-800">${escapeHTML(translate("energyEarned", { score }))}</p><p class="mt-2 text-xs text-slate-600">${escapeHTML(unlockedText)}</p></div>`
+        `<div class="rounded-xl bg-emerald-50 p-4"><b class="text-base text-emerald-900">${escapeHTML(translate("result", { score }))}</b><p class="mt-1 text-xs text-emerald-800">${escapeHTML(translate("energyEarned", { score: energyEarned ?? score }))}</p><p class="mt-2 text-xs text-slate-600">${escapeHTML(unlockedText)}</p></div>`
       );
     }
 
@@ -1318,7 +1400,7 @@
         trackEvent("note_saved", { book_id: cur, char_count: value.length, note_count: notes.length });
         renderInterface();
       } else if (button.id === "tt") {
-        if (cur < 0 || done[cur] != null) return;
+        if (cur < 0 || (done[cur] != null && (!lessonPath.length || done[cur] >= 3))) return;
         quizAttemptCounts[cur] = (quizAttemptCounts[cur] || 0) + 1;
         analytics.setAttemptNo(quizAttemptCounts[cur]);
         currentQuizStartedAt = Date.now();
@@ -1928,6 +2010,7 @@
         catalogVersion: CATALOG_VERSION,
         consent: true,
         done,
+        lessonPath,
         energy,
         map: Object.keys(map).map(key => [...key.split(",").map(Number), map[key]]),
         notes
@@ -1949,7 +2032,12 @@
         if (index < 0) throw new Error("A host note references an unknown lesson");
         return { lessonId: LESSONS[index].id, x: note.x };
       });
-      done = nextDone; energy = typeof state.energy === "number" ? state.energy : 6;
+      const nextPath = state.lessonPath || [];
+      if (!Array.isArray(nextPath) || (nextPath.length && (nextPath.length !== 21 ||
+          new Set(nextPath).size !== 21 || nextPath.some(id => !LESSONS.some(lesson => lesson.id === id))))) {
+        throw new Error("A host lesson path is invalid");
+      }
+      done = nextDone; lessonPath = nextPath.slice(); energy = typeof state.energy === "number" ? state.energy : 6;
       map = nextMap; notes = nextNotes;
       notes.forEach(note => {
         const index = LESSONS.findIndex(lesson => lesson.id === note.lessonId);

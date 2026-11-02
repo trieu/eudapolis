@@ -460,6 +460,13 @@ This is a recommended interpretation of the catalog fields, not proof that every
 
 The updated catalog retains the numeric `unlock` field and adds the stable `unlockCategoryId` field.
 
+New games use a saved random path of 21 lessons, one for each category, in
+seven easy, seven medium and seven hard lessons. A lesson's
+`metadata.unlock_category_id` selects the category it unlocks; seeded lessons
+default to the category used to generate them. The administrator can change this
+in the lesson editor. Both published translations must agree for a lesson to be
+eligible. Legacy games without a path retain the numeric lesson-order mapping.
+
 - `unlock: -1` means the building is available from the start. The `home` building uses this setting and has `unlockCategoryId: null`.
 - For a locked building, `unlock` is the zero-based index of its category in the `categories` array.
 - `unlockCategoryId` stores the ID of that same category, avoiding ambiguity when reading or debugging the catalog.
@@ -492,9 +499,10 @@ The updated catalog retains the numeric `unlock` field and adds the stable `unlo
 | 20 | `religion` |
 
 The seeded database uses lesson sort order 1800 for the first religion lesson,
-appended after the existing 1,800 lessons. This preserves existing lesson orders
-and differs from the category's catalog unlock index. Seed and publish the new
-lessons before these buildings can be unlocked.
+appended after the existing 1,800 lessons. This preserves legacy lesson orders
+and differs from the category's catalog unlock index. New paths use category
+IDs rather than this lesson order. Seed and publish eligible bilingual lessons
+before starting a new game.
 
 **Compatibility rule:** Keep `unlock` while existing game code depends on numeric indices. For new application code, prefer `unlockCategoryId` and `category` as stable references. If category order changes, regenerate numeric `unlock` values from `unlockCategoryId` rather than editing the numbers manually.
 

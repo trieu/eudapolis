@@ -74,7 +74,7 @@ OPTIONS_PER_QUESTION = 4
 
 CORRECT_ANSWER_SCORE = 3
 
-PROMPT_VERSION = "1.0.0"
+PROMPT_VERSION = "1.1.0"
 
 SUPPORTED_REASONING_EFFORTS: dict[str, ReasoningEffort] = {
     effort: effort
@@ -350,6 +350,17 @@ def _catalog_hash(catalog: dict[str, Any]) -> str:
         separators=(",", ":"),
     )
     return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+
+
+def _category_context(category: dict[str, Any], catalog: dict[str, Any]) -> dict[str, Any]:
+    return {
+        **category,
+        "buildings": [
+            {"id": building["id"], "en": building["en"], "vi": building["vi"]}
+            for building in catalog.get("buildings", [])
+            if building["category"] == category["id"]
+        ],
+    }
 
 
 class LessonGenerationCache:
@@ -776,6 +787,11 @@ CURRICULUM SCOPE
 
 - Treat the supplied category as the authoritative curriculum
   boundary.
+- Use the supplied catalog building names to ground examples in
+  actual buildings available in the category. Distribute examples
+  across the category rather than repeating one building.
+- Building names are examples, not evidence that a specific
+  building has a particular cost, effect, capacity or unlock rule.
 - Keep all learning objectives, facts, scenarios and questions
   relevant to that category.
 - Do not drift into unrelated urban planning topics.
@@ -1237,6 +1253,7 @@ class LessonMapper:
         metadata = {
             "source": "ai_generation",
             "category_id": category_id,
+            "unlock_category_id": category_id,
             "scenario_number": draft.scenario_number,
             "generator": {
                 "provider": "openai",
@@ -1434,7 +1451,7 @@ class LessonSeeder:
         if not 1 <= workers <= MAX_WORKERS:
             raise ValueError(f"Workers must be between 1 and {MAX_WORKERS}")
 
-        categories = catalog["categories"]
+        categories = [_category_context(category, catalog) for category in catalog["categories"]]
         category_ids = [category["id"] for category in categories]
         if not categories or len(category_ids) != len(set(category_ids)):
             raise ValueError("Catalog categories must be non-empty and unique")
@@ -1653,7 +1670,7 @@ def update_lesson_cache_file(
         raise ValueError(f"Missing translation: {category_id} / {language_code}")
 
     generation = generator.generate_batch(
-        category=category,
+        category=_category_context(category, catalog),
         language_code=language_code,
         difficulty=difficulty,
         scenario_numbers=scenario_numbers,

@@ -14,6 +14,7 @@ from backend.models.lesson import Lesson
 from backend.models.simulation_run import SimulationRun
 from backend.models.user_profile import UserProfile
 from backend.services.city_maps import selected_city_map
+from backend.services.lesson_progression import category_scores
 
 
 router = APIRouter()
@@ -53,6 +54,10 @@ def save_game_state(body: GameStateUpdate, request: Request, response: Response,
     if revision != body.revision:
         raise HTTPException(409, "Game progress changed in another session")
     data = body.state.model_dump()
+    if "lessonPath" not in body.state.model_fields_set:
+        data.pop("lessonPath")
+    if body.state.quizResult and "energyEarned" not in body.state.quizResult.model_fields_set:
+        data["quizResult"].pop("energyEarned")
     if not city_map:
         data.pop("cityMapId")
     width = grid.width if grid else None
@@ -64,7 +69,7 @@ def save_game_state(body: GameStateUpdate, request: Request, response: Response,
                      or abs(data["camera"]["targetZ"]) > grid.height * grid.cell_size / 2))):
         raise HTTPException(422, "Game state is outside the selected map")
     buildings = {item.key: item for item in db.scalars(select(Building).where(Building.language_code == "en"))}
-    lesson_ids = set(data["mastery"]) | set(data["drafts"]) | {note["lessonId"] for note in data["notes"]}
+    lesson_ids = set(data["mastery"]) | set(data["drafts"]) | set(data.get("lessonPath", [])) | {note["lessonId"] for note in data["notes"]}
     if data["currentLesson"]:
         lesson_ids.add(data["currentLesson"])
     if data["quiz"]:
@@ -87,12 +92,15 @@ def save_game_state(body: GameStateUpdate, request: Request, response: Response,
     if data["selectedBuilding"] != "erase" and data["selectedBuilding"] not in buildings:
         raise HTTPException(422, "Game state references an unknown building")
     lessons_by_order = {item.sort_order: item.key for item in lessons.values()}
+    unlocked_categories = category_scores(data["lessonPath"], data["mastery"], lessons) if data.get("lessonPath") else None
 
     def building_unlocked(key):
         """Check whether a building is unlocked by completed lessons."""
         lesson_order = buildings[key].metadata_json["unlockLesson"]
         if lesson_order < 0:
             return True
+        if unlocked_categories is not None:
+            return buildings[key].metadata_json.get("category") in unlocked_categories
         lesson_key = lessons_by_order.get(lesson_order)
         return lesson_key is not None and data["mastery"].get(lesson_key, -1) >= 3
 
@@ -110,6 +118,10 @@ def save_game_state(body: GameStateUpdate, request: Request, response: Response,
         occupied.add(point)
     if data["quiz"]:
         quiz = data["quiz"]
+        if unlocked_categories is not None:
+            current_index = len(unlocked_categories)
+            if current_index >= len(data["lessonPath"]) or quiz["lessonId"] != data["lessonPath"][current_index]:
+                raise HTTPException(422, "Quiz is not the next lesson in the path")
         questions = lessons[quiz["lessonId"]].content_json["questions"]
         if quiz["question"] >= len(questions) or (quiz["locked"] and (
             quiz["selectedOption"] is None or quiz["selectedOption"] >= len(questions[quiz["question"]]["options"])

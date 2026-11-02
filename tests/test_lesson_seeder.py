@@ -23,7 +23,9 @@ from backend.scripts.seed_lessons import (
     LessonSeeder,
     build_argument_parser,
     update_lesson_cache_file,
+    _category_context,
 )
+from backend.utils.catalog import load_catalog
 
 
 def make_lesson(title="Community planning"):
@@ -80,6 +82,18 @@ def make_record(title="Community planning"):
         response_id="response-test",
         publish=False,
     )
+
+
+def test_category_context_matches_catalog_without_exposing_gameplay_values():
+    catalog = load_catalog()
+    for category in catalog["categories"]:
+        context = _category_context(category, catalog)
+        expected = [building for building in catalog["buildings"] if building["category"] == category["id"]]
+        assert context["buildings"] == [
+            {"id": building["id"], "en": building["en"], "vi": building["vi"]}
+            for building in expected
+        ]
+        assert "buildings" not in category
 
 
 def test_mapper_keeps_answer_key_out_of_public_content():
@@ -157,9 +171,11 @@ class FakeLessonGenerator:
     def __init__(self, fail_on_call=None):
         self.calls = 0
         self.fail_on_call = fail_on_call
+        self.categories = []
 
     def generate_batch(self, category, language_code, difficulty, scenario_numbers):
         self.calls += 1
+        self.categories.append(category)
         if self.calls == self.fail_on_call:
             raise RuntimeError("simulated interruption")
         lessons = []
@@ -175,6 +191,20 @@ class FakeLessonGenerator:
             model_name="test-model",
             reasoning_effort="low",
         )
+
+
+def test_generation_receives_the_matching_catalog_buildings(tmp_path):
+    catalog = load_catalog()
+    generator = FakeLessonGenerator()
+    seeder = LessonSeeder(
+        generator=generator, repository=LessonRepository(None), mapper=LessonMapper(),
+        cache=LessonGenerationCache(tmp_path / "lessons"), model_name="test-model",
+        reasoning_effort="low",
+    )
+    seeder.run(catalog, ["en"], scenarios_per_category=1, batch_size=1,
+               max_batches=1, dry_run=True, workers=1)
+    category = catalog["categories"][0]
+    assert generator.categories == [_category_context(category, catalog)]
 
 
 def test_force_publish_updates_existing_published_lesson_from_cache(tmp_path):
