@@ -47,6 +47,8 @@ Key content rules:
 - The lesson editor selects the category unlocked by a lesson. Seeded lessons default to the catalog category used to generate them. Publish matching English and Vietnamese lessons for each category and difficulty before starting a new game; path creation fails explicitly if the published pool cannot cover all categories. Changing a published lesson's category, difficulty, or status can invalidate existing paths that contain it.
 - The original eight building models are retained. Faith-based buildings have stylized models; other building types use category-colored models and apply their configured impacts.
 - Homes, apartments, affordable housing, and shelters provide population capacity. Their `residentMultiplier` scales the demographic people-per-home value; proximity effects are weighted by the same multiplier.
+- Building `cost` is charged on placement; category `energyCost` and the category trade-off text are planning references, not additional game charges or simulated effects. Category impacts seed lesson effects, which are scaled by mastery and capped per metric.
+- The engine uses building `capacity` for factory and market employment and clinic, hall, and school coverage. Other capacity values are retained metadata, not real-world estimates, and do not currently change simulation results.
 - The in-game **Game rules** guide is sourced from `data/game_rules/en.md` and `data/game_rules/vi.md`. Keep both guides aligned with implemented behavior.
 
 ### Placement rules
@@ -182,7 +184,7 @@ PostgreSQL 18 binds to `127.0.0.1:5601` and stores data in the Compose volume `e
 
 ### Schema changes
 
-Application startup creates missing tables and inserts missing baseline rows; it does **not** migrate existing tables or overwrite existing records. `create_all()` is not a schema migration tool. Back up data and use a controlled migration process before changing a populated environment or starting multiple workers.
+Application startup creates missing tables but does **not** seed content, migrate existing tables, or overwrite existing records. `create_all()` is not a schema migration tool. Back up data and use a controlled migration process before changing a populated environment or starting multiple workers.
 
 ### Destructive development reset
 
@@ -195,6 +197,32 @@ The lesson schema has changed and cannot be upgraded by `create_all()`. To rebui
 > **Destructive:** This permanently drops and recreates the entire configured development database, including profiles, sessions, custom content, and other tables. The PostgreSQL volume remains, but the database schema is empty and no records are seeded. This command is for local development only—never use it against shared or production data. It accepts only a `postgresql+psycopg` URL without query parameters that points to localhost port `5601`, and checks the database name and user against the running Compose container. The `-y` confirmation is required.
 
 ### Seed content
+
+Seed illustrative simulation inputs separately, without an AI provider:
+
+```sh
+./seed_data.sh simulation-inputs
+```
+
+This command requires `DATABASE_URL` in the environment or `.env`. It reads
+[`weather.json`](data/seed/weather.json), [`economics.json`](data/seed/economics.json),
+and [`demographics.json`](data/seed/demographics.json), each containing seven
+synthetic profiles including the existing baseline. It inserts missing names
+and never overwrites existing records; the regular lesson seeder also inserts
+these inputs. Existing simulation rules still reference the baseline inputs:
+the other profiles have no gameplay effect until a rule references them.
+
+Flood and recession severity are unitless 0–100 **game shock indices**, not
+observed flood losses or GDP changes. Demographic growth is a fractional
+**per-decade** rate, compounded by the engine (the profiles range from −5%
+to +14% per decade, roughly −0.51% to +1.32% annually). `people_per_home`
+scales a simulated home-equivalent, not a measured household size. The values
+are illustrative stress scenarios, not measurements or forecasts for a
+particular city. For real data, compare like units and provenance; for example,
+the World Bank reports [annual population growth](https://data.worldbank.org/indicator/SP.POP.GROW)
+and [annual GDP growth](https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG).
+
+Generate and seed lesson content:
 
 ```sh
 ./seed_data.sh --publish

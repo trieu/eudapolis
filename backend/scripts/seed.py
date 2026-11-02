@@ -13,6 +13,7 @@ from backend.models.demographics_data import DemographicsData
 from backend.models.economics_data import EconomicsData
 from backend.models.simulation_rule import SimulationRule
 from backend.models.weather_data import WeatherData
+from backend.scripts.seed_simulation_inputs import seed_simulation_inputs
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -20,19 +21,12 @@ ROOT = Path(__file__).resolve().parents[2]
 def seed_database(db: Session):
     """Create baseline simulation rules and building records."""
     has_existing_rules = db.scalar(select(SimulationRule.id).limit(1)) is not None
+    seed_simulation_inputs(db)
     weather = db.scalar(select(WeatherData).where(WeatherData.name == "baseline"))
-    if weather is None:
-        weather = WeatherData(name="baseline", flood_severity=35, metadata_json={"source": "game baseline"})
-        db.add(weather)
     economics = db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline"))
-    if economics is None:
-        economics = EconomicsData(name="baseline", recession_severity=30, metadata_json={"source": "game baseline"})
-        db.add(economics)
     demographics = db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline"))
-    if demographics is None:
-        demographics = DemographicsData(name="baseline", growth_per_decade=0.06, people_per_home=10, metadata_json={"source": "game baseline"})
-        db.add(demographics)
-    db.flush()
+    if weather is None or economics is None or demographics is None:
+        raise RuntimeError("Baseline simulation inputs were not seeded")
     if not db.scalar(select(SimulationRule.id).where(SimulationRule.name == "baseline", SimulationRule.version == 1)):
         db.add(SimulationRule(
             name="baseline", version=1, active=True, engine_type="deterministic",

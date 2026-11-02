@@ -65,8 +65,10 @@ Weather scenario inputs referenced by simulation rules.
 | `flood_severity` | `double precision` | required | Baseline flood shock; application accepts 0–100 |
 | `metadata` | `json` | Python default `{}` | Source or other descriptive attributes |
 
-Seed: `baseline`, severity `35`, source `game baseline`. The deterministic
-engine uses this severity directly; the hybrid engine uses it as a model input.
+Seed: seven synthetic records from `data/seed/weather.json`, including
+`baseline` with severity `35`. Severity is a unitless game shock index, not an
+observed flood measurement. The deterministic engine uses it directly; the
+hybrid engine uses it as a model input.
 
 ## `edp_economics_data`
 
@@ -79,7 +81,9 @@ Economic scenario inputs referenced by simulation rules.
 | `recession_severity` | `double precision` | required | Baseline recession shock; application accepts 0–100 |
 | `metadata` | `json` | Python default `{}` | Source or other descriptive attributes |
 
-Seed: `baseline`, severity `30`, source `game baseline`.
+Seed: seven synthetic records from `data/seed/economics.json`, including
+`baseline` with severity `30`. Severity is a unitless game shock index, not a
+measured GDP growth rate or recession probability.
 
 ## `edp_demographics_data`
 
@@ -90,10 +94,14 @@ Aggregate population assumptions; no person-level demographic records.
 | `id` | `integer` | PK, sequence | Record ID |
 | `name` | `varchar(100)` | unique | Scenario name |
 | `growth_per_decade` | `double precision` | required | Fractional growth per decade; application accepts -0.1–0.2 |
-| `people_per_home` | `integer` | required | Initial population per home; application requires greater than 0 |
+| `people_per_home` | `integer` | required | Initial population per simulated home-equivalent; application requires greater than 0 |
 | `metadata` | `json` | Python default `{}` | Source or other descriptive attributes |
 
-Seed: `baseline`, growth `0.06`, people per home `10`, source `game baseline`.
+Seed: seven synthetic records from `data/seed/demographics.json`, including
+`baseline` with growth `0.06` and people per home `10`. Growth is compounded
+once per simulated decade; the population scale is not a measured household
+size. The input seeder inserts missing names without overwriting existing
+records. Only inputs referenced by a simulation rule affect a run.
 
 ## `edp_simulation_rules`
 

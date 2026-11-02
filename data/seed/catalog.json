@@ -11,10 +11,10 @@
         0,
         3
       ],
-      "meaning": "Relative importance of each city outcome for this category; these are weights, not direct score changes."
+      "meaning": "Category weights seed lesson impacts. The simulation scales them by lesson mastery and caps their combined contribution to each city outcome."
     },
     "buildingImpacts": {
-      "meaning": "Signed simulation modifiers in the units expected by the game engine. Existing values are preserved; do not compare them directly with category impact weights.",
+      "meaning": "Signed simulation modifiers. The original eight building types use dedicated formulas; other types use a population-scaled generic formula. Do not compare these values directly with category weights.",
       "observedRange": [
         -30,
         55
@@ -22,7 +22,7 @@
     }
   },
   "costModel": {
-    "categoryEnergyCost": "Energy required for an optional investment in a category.",
+    "categoryEnergyCost": "Planning reference for a possible category investment; the current game does not charge it.",
     "buildingCost": "Energy deducted when the player places that specific building. This is separate from categoryEnergyCost."
   },
   "categories": [
@@ -501,7 +501,7 @@
       "en": "Apartment building",
       "vi": "Chung cư",
       "icon": "🏢",
-      "cost": 4,
+      "cost": 6,
       "unlock": 0,
       "residents": 4,
       "impacts": [
@@ -675,8 +675,8 @@
       "unlock": 1,
       "impacts": [
         0,
-        2,
-        1
+        1,
+        2
       ],
       "category": "local_business",
       "unlockCategoryId": "local_business",
@@ -807,12 +807,12 @@
       "en": "Police station",
       "vi": "Đồn cảnh sát",
       "icon": "🚓",
-      "cost": 5,
+      "cost": 4,
       "unlock": 14,
       "impacts": [
         1,
         0,
-        1
+        3
       ],
       "category": "public_safety",
       "unlockCategoryId": "public_safety",
@@ -827,8 +827,8 @@
       "cost": 5,
       "unlock": 13,
       "impacts": [
-        3,
-        0,
+        2,
+        1,
         1
       ],
       "category": "emergency_response",
@@ -880,7 +880,7 @@
       "impacts": [
         2,
         2,
-        0
+        1
       ],
       "category": "energy_utilities",
       "unlockCategoryId": "energy_utilities",
@@ -946,8 +946,8 @@
       "cost": 4,
       "unlock": 11,
       "impacts": [
-        1,
-        1,
+        2,
+        2,
         -1
       ],
       "category": "sanitation_waste",
@@ -981,7 +981,7 @@
       "unlock": 9,
       "impacts": [
         0,
-        1,
+        2,
         3
       ],
       "category": "culture_recreation",
@@ -1014,9 +1014,9 @@
       "cost": 3,
       "unlock": 5,
       "impacts": [
-        2,
+        3,
         0,
-        3
+        2
       ],
       "category": "green_space",
       "unlockCategoryId": "green_space",
@@ -1031,9 +1031,9 @@
       "cost": 3,
       "unlock": 5,
       "impacts": [
-        2,
+        1,
         0,
-        3
+        4
       ],
       "category": "green_space",
       "unlockCategoryId": "green_space",
@@ -1066,8 +1066,8 @@
       "unlock": 1,
       "impacts": [
         0,
-        3,
-        0
+        4,
+        -1
       ],
       "category": "local_business",
       "unlockCategoryId": "local_business",
@@ -1133,9 +1133,9 @@
       "cost": 6,
       "unlock": 4,
       "impacts": [
-        1,
+        2,
         3,
-        1
+        0
       ],
       "category": "public_transit",
       "unlockCategoryId": "public_transit",
@@ -1185,7 +1185,7 @@
       "unlock": 18,
       "impacts": [
         -1,
-        3,
+        4,
         0
       ],
       "category": "digital_connectivity",
@@ -1220,7 +1220,7 @@
       "impacts": [
         0,
         1,
-        2
+        3
       ],
       "category": "civic_governance",
       "unlockCategoryId": "civic_governance",
@@ -1253,9 +1253,9 @@
       "capacity": 0,
       "residents": 0,
       "impacts": [
-        3,
+        4,
         1,
-        1
+        0
       ],
       "category": "flood_protection",
       "unlockCategoryId": "flood_protection",
@@ -1305,7 +1305,7 @@
       "residents": 0,
       "impacts": [
         0,
-        2,
+        3,
         1
       ],
       "category": "digital_connectivity",
@@ -1372,7 +1372,7 @@
       "capacity": 0,
       "residents": 0,
       "impacts": [
-        2,
+        3,
         1,
         0
       ],
@@ -1406,7 +1406,7 @@
       "capacity": 0,
       "residents": 0,
       "impacts": [
-        3,
+        5,
         0,
         -1
       ],
@@ -1440,8 +1440,8 @@
       "capacity": 0,
       "residents": 0,
       "impacts": [
-        1,
-        2,
+        0,
+        4,
         0
       ],
       "category": "food_systems",
@@ -1491,9 +1491,9 @@
       "capacity": 0,
       "residents": 0,
       "impacts": [
-        3,
+        4,
         0,
-        2
+        1
       ],
       "category": "climate_adaptation",
       "unlockCategoryId": "climate_adaptation",
@@ -1589,112 +1589,112 @@
       "en": "Church",
       "vi": "Nhà thờ",
       "icon": "⛪",
-      "cost": 5, "unlock": 20, "capacity": 30, "residents": 0,
-      "impacts": [0, 0, 25], "category": "religion", "unlockCategoryId": "religion"
+      "cost": 4, "unlock": 20, "capacity": 30, "residents": 0,
+      "impacts": [0, 0, 3], "category": "religion", "unlockCategoryId": "religion"
     },
     {
       "id": "cathedral",
       "en": "Cathedral",
       "vi": "Nhà thờ chính tòa",
       "icon": "⛪",
-      "cost": 5, "unlock": 20, "capacity": 30, "residents": 0,
-      "impacts": [0, 0, 25], "category": "religion", "unlockCategoryId": "religion"
+      "cost": 4, "unlock": 20, "capacity": 30, "residents": 0,
+      "impacts": [0, 0, 3], "category": "religion", "unlockCategoryId": "religion"
     },
     {
       "id": "basilica",
       "en": "Basilica",
       "vi": "Vương cung thánh đường",
       "icon": "⛪",
-      "cost": 5, "unlock": 20, "capacity": 30, "residents": 0,
-      "impacts": [0, 0, 25], "category": "religion", "unlockCategoryId": "religion"
+      "cost": 4, "unlock": 20, "capacity": 30, "residents": 0,
+      "impacts": [0, 0, 3], "category": "religion", "unlockCategoryId": "religion"
     },
     {
       "id": "chapel",
       "en": "Chapel",
       "vi": "Nhà nguyện",
       "icon": "⛪",
-      "cost": 5, "unlock": 20, "capacity": 30, "residents": 0,
-      "impacts": [0, 0, 25], "category": "religion", "unlockCategoryId": "religion"
+      "cost": 4, "unlock": 20, "capacity": 30, "residents": 0,
+      "impacts": [0, 0, 3], "category": "religion", "unlockCategoryId": "religion"
     },
     {
       "id": "parish_church",
       "en": "Parish church",
       "vi": "Nhà thờ giáo xứ",
       "icon": "⛪",
-      "cost": 5, "unlock": 20, "capacity": 30, "residents": 0,
-      "impacts": [0, 0, 25], "category": "religion", "unlockCategoryId": "religion"
+      "cost": 4, "unlock": 20, "capacity": 30, "residents": 0,
+      "impacts": [0, 0, 3], "category": "religion", "unlockCategoryId": "religion"
     },
     {
       "id": "pilgrimage_church",
       "en": "Pilgrimage church",
       "vi": "Nhà thờ hành hương",
       "icon": "⛪",
-      "cost": 5, "unlock": 20, "capacity": 30, "residents": 0,
-      "impacts": [0, 0, 25], "category": "religion", "unlockCategoryId": "religion"
+      "cost": 4, "unlock": 20, "capacity": 30, "residents": 0,
+      "impacts": [0, 0, 3], "category": "religion", "unlockCategoryId": "religion"
     },
     {
       "id": "mosque",
       "en": "Mosque",
       "vi": "Thánh đường Hồi giáo",
       "icon": "🕌",
-      "cost": 5, "unlock": 20, "capacity": 30, "residents": 0,
-      "impacts": [0, 0, 25], "category": "religion", "unlockCategoryId": "religion"
+      "cost": 4, "unlock": 20, "capacity": 30, "residents": 0,
+      "impacts": [0, 0, 3], "category": "religion", "unlockCategoryId": "religion"
     },
     {
       "id": "temple",
       "en": "Temple",
       "vi": "Đền thờ",
       "icon": "🛕",
-      "cost": 5, "unlock": 20, "capacity": 30, "residents": 0,
-      "impacts": [0, 0, 25], "category": "religion", "unlockCategoryId": "religion"
+      "cost": 4, "unlock": 20, "capacity": 30, "residents": 0,
+      "impacts": [0, 0, 3], "category": "religion", "unlockCategoryId": "religion"
     },
     {
       "id": "hindu_temple",
       "en": "Hindu temple",
       "vi": "Đền Hindu",
       "icon": "🛕",
-      "cost": 5, "unlock": 20, "capacity": 30, "residents": 0,
-      "impacts": [0, 0, 25], "category": "religion", "unlockCategoryId": "religion"
+      "cost": 4, "unlock": 20, "capacity": 30, "residents": 0,
+      "impacts": [0, 0, 3], "category": "religion", "unlockCategoryId": "religion"
     },
     {
       "id": "buddhist_temple",
       "en": "Buddhist temple",
       "vi": "Chùa Phật giáo",
       "icon": "🛕",
-      "cost": 5, "unlock": 20, "capacity": 30, "residents": 0,
-      "impacts": [0, 0, 25], "category": "religion", "unlockCategoryId": "religion"
+      "cost": 4, "unlock": 20, "capacity": 30, "residents": 0,
+      "impacts": [0, 0, 3], "category": "religion", "unlockCategoryId": "religion"
     },
     {
       "id": "jain_temple",
       "en": "Jain temple",
       "vi": "Đền Jain",
       "icon": "🛕",
-      "cost": 5, "unlock": 20, "capacity": 30, "residents": 0,
-      "impacts": [0, 0, 25], "category": "religion", "unlockCategoryId": "religion"
+      "cost": 4, "unlock": 20, "capacity": 30, "residents": 0,
+      "impacts": [0, 0, 3], "category": "religion", "unlockCategoryId": "religion"
     },
     {
       "id": "synagogue",
       "en": "Synagogue",
       "vi": "Giáo đường Do Thái",
       "icon": "🕍",
-      "cost": 5, "unlock": 20, "capacity": 30, "residents": 0,
-      "impacts": [0, 0, 25], "category": "religion", "unlockCategoryId": "religion"
+      "cost": 4, "unlock": 20, "capacity": 30, "residents": 0,
+      "impacts": [0, 0, 3], "category": "religion", "unlockCategoryId": "religion"
     },
     {
       "id": "gurdwara",
       "en": "Gurdwara",
       "vi": "Thánh đường Sikh",
       "icon": "🛕",
-      "cost": 5, "unlock": 20, "capacity": 30, "residents": 0,
-      "impacts": [0, 0, 25], "category": "religion", "unlockCategoryId": "religion"
+      "cost": 4, "unlock": 20, "capacity": 30, "residents": 0,
+      "impacts": [0, 0, 3], "category": "religion", "unlockCategoryId": "religion"
     },
     {
       "id": "bahai_house_of_worship",
       "en": "Baháʼí House of Worship",
       "vi": "Nhà thờ phượng Baháʼí",
       "icon": "🛐",
-      "cost": 5, "unlock": 20, "capacity": 30, "residents": 0,
-      "impacts": [0, 0, 25], "category": "religion", "unlockCategoryId": "religion"
+      "cost": 4, "unlock": 20, "capacity": 30, "residents": 0,
+      "impacts": [0, 0, 3], "category": "religion", "unlockCategoryId": "religion"
     }
   ]
 }

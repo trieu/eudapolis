@@ -174,7 +174,7 @@ def test_religion_content_unlock_and_legacy_lesson_orders(api):
     catalog = load_catalog()
     religion = next(category for category in catalog["categories"] if category["id"] == "religion")
     community = next(category for category in catalog["categories"] if category["id"] == "community_services")
-    hall = next(building for building in catalog["buildings"] if building["id"] == "hall")
+    worship = next(building for building in catalog["buildings"] if building["id"] == "place_of_worship")
     assert (religion["energyCost"], religion["impacts"]) == (community["energyCost"], community["impacts"])
     old_catalog = {**catalog, "categories": [c for c in catalog["categories"] if c["id"] != "religion"]}
     old_orders = {lesson["id"]: lesson["sort_order"] for lesson in generate_lessons(old_catalog, "en")}
@@ -187,9 +187,7 @@ def test_religion_content_unlock_and_legacy_lesson_orders(api):
         content = client.get("/api/content", params={"language": language}).json()
         assert {"id": "religion", "label": religion[language]} in content["buildingCategories"]
         for building in (b for b in catalog["buildings"] if b["category"] == "religion"):
-            assert (building["cost"], building["capacity"], building["impacts"]) == (
-                hall["cost"], hall["capacity"], hall["impacts"]
-            )
+            assert (building["cost"], building["impacts"]) == (worship["cost"], worship["impacts"])
             definition = content["buildings"][building["id"]]
             assert definition["name"] == building[language]
             assert content["lessons"][definition["unlockLesson"]]["id"] == "religion-easy-001"
@@ -463,6 +461,91 @@ def test_new_building_unlock_and_effect(api):
     city_data["placements"] = [home]
     without_library = client.post("/api/simulation/metrics", json=city_data)
     assert with_library.json()["ha"] > without_library.json()["ha"]
+
+
+def test_catalog_balance_has_viable_distinct_alternatives():
+    catalog = load_catalog()
+    buildings = {item["id"]: item for item in catalog["buildings"]}
+    core = {"home", "factory", "market", "bridge", "park", "clinic", "hall", "school"}
+    generic = [item for item in buildings.values() if item["id"] not in core]
+    for building in generic:
+        assert all(-5 <= value <= 5 for value in building["impacts"]), building["id"]
+        for alternative in generic:
+            if (alternative["id"] == building["id"] or alternative["category"] != building["category"]
+                    or alternative["residents"] != building["residents"]):
+                continue
+            dominates = (
+                alternative["cost"] <= building["cost"]
+                and all(left >= right for left, right in zip(alternative["impacts"], building["impacts"]))
+                and (alternative["cost"] < building["cost"] or alternative["impacts"] != building["impacts"])
+            )
+            assert not dominates, f"{alternative['id']} dominates {building['id']}"
+    assert buildings["social_housing"]["cost"] < buildings["apartment"]["cost"]
+    assert buildings["apartment"]["cost"] < buildings["home"]["cost"] * buildings["apartment"]["residents"]
+    assert sum(buildings[key]["cost"] for key in ("home", "market", "park", "clinic")) <= 6 + 3 * 3
+
+
+def test_faith_buildings_match_comparable_generic_worship(api):
+    client, _factory = api
+    catalog = load_catalog()
+    faith_buildings = [item for item in catalog["buildings"] if item["category"] == "religion"]
+    assert len(faith_buildings) == 14
+    assert {(item["cost"], tuple(item["impacts"])) for item in faith_buildings} == {(4, (0, 0, 3))}
+    home = {"x": 1, "y": 0, "type": "home"}
+    results = []
+    for kind, lesson in [("church", "religion-easy-001"),
+                         ("place_of_worship", "community_services-easy-001")]:
+        response = client.post("/api/simulation/metrics", json={
+            "placements": [home, {"x": 2, "y": 0, "type": kind}, {"x": 3, "y": 0, "type": kind}],
+            "mastery": {lesson: 6},
+        })
+        assert response.status_code == 200
+        results.append(response.json())
+    assert results[0] == results[1] == {"pop": 10, "wb": 31, "we": 0, "ha": 37}
+
+
+def test_core_reference_city_remains_affordable_and_flourishing(api):
+    client, _factory = api
+    placements = [
+        {"x": 1, "y": 0, "type": "home"}, {"x": 3, "y": 0, "type": "factory"},
+        {"x": 4, "y": 0, "type": "market"}, {"x": 7, "y": 0, "type": "park"},
+        {"x": 8, "y": 0, "type": "clinic"}, {"x": 9, "y": 0, "type": "hall"},
+        {"x": 11, "y": 0, "type": "school"}, {"x": 5, "y": 0, "type": "bridge"},
+    ]
+    categories = ("industry_logistics", "local_business", "green_space", "healthcare",
+                  "community_services", "education", "transport_networks")
+    body = {"placements": placements, "mastery": {f"{category}-easy-001": 6 for category in categories}}
+    costs = {building["id"]: building["cost"] for building in load_catalog()["buildings"]}
+    assert sum(costs[item["type"]] for item in placements) == 34
+    assert 34 <= 6 + len(categories) * 6
+    metrics = client.post("/api/simulation/metrics", json=body)
+    assert metrics.json() == {"pop": 10, "wb": 72, "we": 100, "ha": 70}
+    run = client.post("/api/simulation/run", json=body)
+    assert run.status_code == 200
+    assert run.json()["timeline"][-1]["yr"] == 100
+    assert run.json()["summary"] == {"score": 90, "outcome": "flourishing"}
+
+
+def test_capacity_is_used_only_by_supported_building_formulas(api):
+    client, factory = api
+    body = {
+        "placements": [{"x": 1, "y": 0, "type": "home"}, {"x": 3, "y": 0, "type": "factory"},
+                       {"x": 4, "y": 0, "type": "urban_farm"}],
+        "mastery": {"industry_logistics-easy-001": 6, "food_systems-easy-001": 6},
+    }
+    initial = client.post("/api/simulation/metrics", json=body).json()
+    with factory() as db:
+        farm = db.scalar(select(Building).where(Building.key == "urban_farm", Building.language_code == "en"))
+        farm.metadata_json = {**farm.metadata_json, "capacity": 500}
+        db.commit()
+    assert client.post("/api/simulation/metrics", json=body).json() == initial
+    with factory() as db:
+        factory_building = db.scalar(select(Building).where(
+            Building.key == "factory", Building.language_code == "en"
+        ))
+        factory_building.metadata_json = {**factory_building.metadata_json, "capacity": 1}
+        db.commit()
+    assert client.post("/api/simulation/metrics", json=body).json()["we"] < initial["we"]
 
 
 def test_apartment_provides_housing_and_can_be_simulated(api):
