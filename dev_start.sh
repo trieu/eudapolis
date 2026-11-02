@@ -59,14 +59,14 @@ print(host)
 '
 )"
 
-docker compose up -d --wait postgres redis
+docker compose -f compose-dev.yaml up -d --wait postgres redis
 if [[ $RESET == true ]]; then
-  database="$(docker compose exec -T postgres printenv POSTGRES_DB)"
-  user="$(docker compose exec -T postgres printenv POSTGRES_USER)"
+  database="$(docker compose -f compose-dev.yaml exec -T postgres printenv POSTGRES_DB)"
+  user="$(docker compose -f compose-dev.yaml exec -T postgres printenv POSTGRES_USER)"
   .venv/bin/python -m backend.scripts.reset_dev_database --database "$database" --user "$user"
 fi
-echo "PostgreSQL is healthy. Starting the API at http://${HOST}:${PORT}"
-echo "Press Ctrl+C to stop the API; PostgreSQL remains running."
+echo "PostgreSQL and Redis are healthy. Starting the API at http://${HOST}:${PORT}"
+echo "Press Ctrl+C to stop the API; PostgreSQL and Redis remain running."
 EUDAPOLIS_DEV=1 exec .venv/bin/python -m uvicorn backend.main:app \
   --env-file .env \
   --host "$HOST" --port "$PORT" --reload --reload-dir backend

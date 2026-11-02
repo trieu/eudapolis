@@ -21,6 +21,7 @@ class EudapolisConfig(BaseModel):
     cache_static_assets: bool = False
     query_cache_ttl: int = Field(default=60, ge=1, le=86400)
     log_directory: Path = Field(default=Path("./logs"))
+    log_to_stderr: bool = False
 
     @field_validator("default_language")
     @classmethod
@@ -46,6 +47,7 @@ class EudapolisConfig(BaseModel):
                 ("CACHE_STATIC_ASSETS", "cache_static_assets"),
                 ("QUERY_CACHE_TTL", "query_cache_ttl"),
                 ("LOG_DIRECTORY", "log_directory"),
+                ("LOG_TO_STDERR", "log_to_stderr"),
             )
             if name in os.environ
         }

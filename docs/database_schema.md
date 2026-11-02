@@ -380,7 +380,7 @@ database `CHECK` constraints for the business rules above other than lesson diff
 With the development Compose database running:
 
 ```sh
-docker compose exec postgres psql -U eudapolis -d eudapolis
+docker compose -f compose-dev.yaml exec postgres psql -U eudapolis -d eudapolis
 ```
 
 Use the configured `POSTGRES_USER` and `POSTGRES_DB` if changed. In `psql`,

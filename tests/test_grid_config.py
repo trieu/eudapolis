@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_default_config_and_supported_languages(monkeypatch):
     for key in (
         "GRID_WIDTH", "GRID_HEIGHT", "DEFAULT_LANGUAGE", "CACHE_STATIC_ASSETS",
-        "QUERY_CACHE_TTL", "LOG_DIRECTORY",
+        "QUERY_CACHE_TTL", "LOG_DIRECTORY", "LOG_TO_STDERR",
     ):
         monkeypatch.delenv(key, raising=False)
     assert EudapolisConfig.from_environment().model_dump() == {
@@ -32,6 +32,7 @@ def test_default_config_and_supported_languages(monkeypatch):
         "cache_static_assets": False,
         "query_cache_ttl": 60,
         "log_directory": Path("./logs"),
+        "log_to_stderr": False,
     }
     monkeypatch.setenv("LOG_DIRECTORY", str(Path("/var/tmp/eudapolis-logs")))
     assert EudapolisConfig.from_environment().log_directory == Path("/var/tmp/eudapolis-logs")
@@ -55,7 +56,7 @@ from backend.utils.logging_utils import LOG_FILE, get_logger
 get_logger('backend.tests').info('configured log directory')
 print(LOG_FILE)
 """
-    environment = {**os.environ, "LOG_DIRECTORY": str(tmp_path)}
+    environment = {**os.environ, "LOG_DIRECTORY": str(tmp_path), "LOG_TO_STDERR": "false"}
     result = subprocess.run(
         [sys.executable, "-c", code],
         cwd=ROOT,
@@ -70,12 +71,29 @@ print(LOG_FILE)
     assert log_file.stat().st_size > 0
 
 
+def test_logger_can_write_to_stderr_without_creating_log_files(tmp_path):
+    code = """
+from backend.utils.logging_utils import get_logger
+get_logger('backend.tests').info('container log message')
+get_logger('backend.tests').info('second message')
+"""
+    environment = {**os.environ, "LOG_DIRECTORY": str(tmp_path / "logs"), "LOG_TO_STDERR": "true"}
+    result = subprocess.run(
+        [sys.executable, "-c", code], cwd=ROOT, env=environment,
+        check=True, capture_output=True, text=True,
+    )
+    assert result.stderr.count("container log message") == 1
+    assert result.stderr.count("second message") == 1
+    assert not (tmp_path / "logs").exists()
+
+
 @pytest.mark.parametrize("name,value", [
     ("GRID_WIDTH", "14"), ("GRID_WIDTH", "31"), ("GRID_WIDTH", "invalid"),
     ("GRID_HEIGHT", "11"), ("GRID_HEIGHT", "31"),
     ("DEFAULT_LANGUAGE", "fr"), ("DEFAULT_LANGUAGE", "vn"),
     ("DEFAULT_LANGUAGE", "../vi"), ("DEFAULT_LANGUAGE", "VI"),
     ("CACHE_STATIC_ASSETS", "invalid"),
+    ("LOG_TO_STDERR", "invalid"),
 ])
 def test_invalid_config_is_rejected(monkeypatch, name, value):
     monkeypatch.setenv(name, value)

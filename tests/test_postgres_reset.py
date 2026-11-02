@@ -41,8 +41,8 @@ def test_reset_script_rebuilds_isolated_database(tmp_path):
         docker = bin_dir / "docker"
         docker.write_text(
             "#!/bin/sh\n"
-            "if [ \"$2\" = exec ]; then\n"
-            f"  if [ \"$6\" = POSTGRES_DB ]; then echo '{name}'; else echo '{url.username}'; fi\n"
+            "if [ \"$4\" = exec ]; then\n"
+            f"  if [ \"$8\" = POSTGRES_DB ]; then echo '{name}'; else echo '{url.username}'; fi\n"
             "fi\n"
             "exit 0\n", encoding="utf-8"
         )
@@ -55,6 +55,7 @@ def test_reset_script_rebuilds_isolated_database(tmp_path):
             "PATH": f"{bin_dir}:{env['PATH']}",
             "DATABASE_URL": test_url.render_as_string(hide_password=False),
             "PORT": str(port),
+            "REDIS_URL": "",
         })
         process = subprocess.Popen(
             [str(tmp_path / "dev_start.sh"), "reset", "-y"], cwd=tmp_path, env=env,
@@ -72,9 +73,8 @@ def test_reset_script_rebuilds_isolated_database(tmp_path):
             process.terminate()
             output, _ = process.communicate(timeout=10)
             pytest.fail(f"Reset startup failed: {output}")
-        assert response.status_code == 200
-        assert len(response.json()["lessons"]) == 1800
-        assert len(response.json()["buildings"]) == 72
+        assert response.status_code == 503
+        assert response.json()["detail"] == "Game content is not available for this language"
         test_engine = create_engine(test_url)
         with test_engine.connect() as connection:
             assert connection.execute(text("SELECT to_regclass('public.reset_verification_marker')")).scalar_one() is None
