@@ -44,6 +44,7 @@
 
     let map = {}, energy = 6, sel = "home", previousBuilding = "home", hv = null, done = {}, notes = [], noteDrafts = {}, cur = -1, tq = null, quizResult = null;
     let stress = 0, run = false, collapsed = 0, TL = [], simulationSummary = null;
+    let simulationInputs = null, simulationForecast = null, simulationInputYear = null;
     let lowEnergyDialogShown = false;
     let DB = null, USR = null, UID = null, cons = false, analyticsQueue = [], analyticsDirty = false, saveTimer = 0;
     let currentBookOpenedAt = null, currentQuizStartedAt = 0, currentQuestionStartedAt = 0;
@@ -325,6 +326,7 @@
           drawSimulationChart(simulationChartPointCount);
           renderSimulationLog();
           renderSimulationSummary();
+          renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear, true);
         }
       }
       if ($("#game-rules-dialog").prop("open")) void loadGameRules();
@@ -674,6 +676,8 @@
       cityChangesSinceRun = state.cityChangesSinceRun; simulationAttemptCount = state.simulationAttemptCount;
       currentQuizStartedAt = currentQuestionStartedAt = Date.now();
       stress = collapsed = 0; TL = []; simulationSummary = null; hasCompletedSimulation = false;
+      simulationInputs = simulationForecast = simulationInputYear = null;
+      $("#simulation-inputs, #simulation-dialog-inputs").html("").prop("hidden", true);
       $("#lesson-level").val(lessonLevel);
       $("#rd, #rd-empty").prop("hidden", true);
       if (tq) { $("#rd").prop("hidden", false); renderQuizQuestion(false); }
@@ -698,6 +702,9 @@
       if (!result.timeline?.length || !result.summary) throw new Error("Invalid saved simulation");
       TL = result.timeline; simulationSummary = result.summary; hasCompletedSimulation = true;
       const last = TL[TL.length - 1];
+      simulationInputs = result.inputs ?? null; simulationForecast = result.forecast ?? null;
+      simulationInputYear = last.yr;
+      renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear, true);
       collapsed = last.dead; stress = (100 - last.R) / 100;
       previousSimulationScore = result.summary.score;
       $("#sm").prop("hidden", false);
@@ -1573,6 +1580,100 @@
       $("#simulation-status, #simulation-dialog-status").text(message);
     }
 
+    function simulationInputMarkup(inputs, forecast, year) {
+      if (!inputs) return `<p class="simulation-inputs">${escapeHTML(translate("simulationInputsUnavailable"))}</p>`;
+      const { demographics, economics, weather, engine_type: engineType, recession_year: recessionYear, flood_year: floodYear } = inputs;
+      if (!demographics || !economics || !weather || !["deterministic", "hybrid"].includes(engineType) ||
+          ![demographics.id, demographics.growth_per_decade, demographics.people_per_home,
+            economics.id, economics.recession_severity, weather.id, weather.flood_severity,
+            recessionYear, floodYear].every(Number.isFinite) ||
+          ![demographics.name, economics.name, weather.name].every(name => typeof name === "string" && name)) {
+        throw new Error("Invalid simulation input details.");
+      }
+      const format = value => new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 2 }).format(value);
+      const humanize = name => name.replace(/_/g, " ").replace(/\b\w/g, character => character.toLocaleUpperCase(currentLanguage()));
+      const metadata = record => {
+        const data = record.metadata || {};
+        if (!data.source && !data.data_kind && !data.description) return "";
+        const unknown = translate("simulationInputMetadataUnknown");
+        return translate("simulationInputMetadata", {
+          source: data.source || unknown, kind: data.data_kind || unknown, description: data.description || ""
+        });
+      };
+      let effective = "";
+      if (year != null) {
+        const step = engineType === "hybrid" ? forecast?.steps?.find(item => item.year === year) : null;
+        const growth = engineType === "hybrid" ? step?.growth_per_decade?.p50 : demographics.growth_per_decade;
+        const recession = engineType === "hybrid" ? step?.recession_severity?.p50 : economics.recession_severity;
+        const flood = engineType === "hybrid" ? step?.flood_severity?.p50 : weather.flood_severity;
+        if (![growth, recession, flood].every(Number.isFinite)) throw new Error("Invalid effective simulation inputs.");
+        effective = translate("simulationInputsEffective", {
+          year, growth: format(growth * 100), recession: format(recession), flood: format(flood)
+        });
+      }
+      return simulationInputsTemplate({
+        title: translate("simulationInputsTitle"),
+        mode: translate(engineType === "hybrid" ? "simulationInputsHybrid" : "simulationInputsDeterministic"),
+        preview: translate("simulationInputsPreview"),
+        effective,
+        rows: [
+          { icon: "bi-people-fill", label: translate("simulationInputDemographics"), name: humanize(demographics.name),
+            summaryValue: `${humanize(demographics.name)} · ${format(demographics.growth_per_decade * 100)}%`,
+            highlights: [
+              { label: translate("simulationInputGrowthRate"), value: `${format(demographics.growth_per_decade * 100)}%` },
+              { label: translate("simulationInputPeoplePerHome"), value: format(demographics.people_per_home) }
+            ],
+            values: translate("simulationInputDemographicsValues", {
+              id: demographics.id, growth: format(demographics.growth_per_decade * 100),
+              people: format(demographics.people_per_home)
+            }), metadata: metadata(demographics), explanation: translate("simulationInputDemographicsExplanation") },
+          { icon: "bi-graph-up-arrow", label: translate("simulationInputEconomics"), name: humanize(economics.name),
+            summaryValue: `${humanize(economics.name)} · ${format(economics.recession_severity)}/100`,
+            highlights: [
+              { label: translate("simulationInputSeverity"), value: `${format(economics.recession_severity)}/100` },
+              { label: translate("simulationInputShockYear"), value: format(recessionYear) }
+            ],
+            values: translate("simulationInputEconomicsValues", { id: economics.id, severity: format(economics.recession_severity) }),
+            metadata: metadata(economics), explanation: translate("simulationInputEconomicsExplanation", { year: recessionYear }) },
+          { icon: "bi-cloud-rain-fill", label: translate("simulationInputWeather"), name: humanize(weather.name),
+            summaryValue: `${humanize(weather.name)} · ${format(weather.flood_severity)}/100`,
+            highlights: [
+              { label: translate("simulationInputSeverity"), value: `${format(weather.flood_severity)}/100` },
+              { label: translate("simulationInputShockYear"), value: format(floodYear) }
+            ],
+            values: translate("simulationInputWeatherValues", { id: weather.id, severity: format(weather.flood_severity) }),
+            metadata: metadata(weather), explanation: translate("simulationInputWeatherExplanation", { year: floodYear }) }
+        ]
+      });
+    }
+
+    function renderSimulationInputs(inputs, forecast, year, force = false) {
+      const markup = simulationInputMarkup(inputs, forecast, year);
+      for (const root of [$("#simulation-inputs")[0], $("#simulation-dialog-inputs")[0]]) {
+        const previous = root.querySelector("details");
+        const currentEffective = previous?.querySelector(".simulation-inputs-effective");
+        if (!force && currentEffective) {
+          const template = document.createElement("template");
+          template.innerHTML = markup;
+          const nextEffective = template.content.querySelector(".simulation-inputs-effective");
+          if (nextEffective) {
+            currentEffective.hidden = nextEffective.hidden;
+            currentEffective.querySelector("strong").textContent =
+              nextEffective.querySelector("strong").textContent;
+            root.hidden = false;
+            continue;
+          }
+        }
+        const wasRendered = root.dataset.hasSimulationInputs === "true";
+        const wasOpen = previous?.open ?? false;
+        root.innerHTML = markup;
+        const disclosure = root.querySelector("details");
+        if (disclosure) disclosure.open = wasRendered ? wasOpen : false;
+        root.dataset.hasSimulationInputs = "true";
+        root.hidden = false;
+      }
+    }
+
     function openSimulationResults() {
       const dialog = $("#simulation-dialog")[0];
       if (!dialog.open) dialog.showModal();
@@ -1602,6 +1703,9 @@
     const simulationSummaryTemplateElement = document.getElementById("simulation-summary-template");
     if (!simulationSummaryTemplateElement) throw new Error("Simulation summary template is missing.");
     const simulationSummaryTemplate = Handlebars.compile(simulationSummaryTemplateElement.textContent.trim());
+    const simulationInputsTemplateElement = document.getElementById("simulation-inputs-template");
+    if (!simulationInputsTemplateElement) throw new Error("Simulation inputs template is missing.");
+    const simulationInputsTemplate = Handlebars.compile(simulationInputsTemplateElement.textContent.trim());
 
     function simulationLogMarkup(timeline, { showHeader = false } = {}) {
       const entries = timeline.map(state => {
@@ -1889,7 +1993,7 @@
         const heading = `${historyDate(result.created_at)} · ${historyOutcome(result.summary.outcome)}`;
         const metadata = `${translate("historyScore", { score: result.summary.score })} · ${translate("historyYear", { year: last.yr })} · ${translate("historyRule", { id: result.rule_id, version: result.rule_version })}`;
         $("#history-detail-content").html(
-          `<p class="mt-2 text-sm"><b>${escapeHTML(heading)}</b><br>${escapeHTML(metadata)}</p><div class="simulation-metrics">${metricMarkup(last)}</div><div class="history-detail-log">${simulationLogMarkup(result.timeline)}</div>`
+          `<p class="mt-2 text-sm"><b>${escapeHTML(heading)}</b><br>${escapeHTML(metadata)}</p>${simulationInputMarkup(result.inputs ?? null, result.forecast ?? null, last.yr)}<div class="simulation-metrics">${metricMarkup(last)}</div><div class="history-detail-log">${simulationLogMarkup(result.timeline)}</div>`
         );
         $("#history-status").text(translate("historyLoaded"));
         $("#history-detail").prop("hidden", false);
@@ -1912,14 +2016,20 @@
       lockAccountActions(true);
       $("#language-select, #building-category, #history-open, #city-map-open, #fin").prop("disabled", true);
       setSimulationStatus(translate("simulationRunning"));
+      $("#simulation-inputs, #simulation-dialog-inputs").prop("hidden", true);
       $("#sm").prop("hidden", true);
       openSimulationResults();
       try {
         const input = cityInput();
         const result = await postCity("/api/simulation/run", input);
-        if (!Array.isArray(result.timeline) || !result.timeline.length || !result.summary) throw new Error("Simulation returned no results.");
+        if (!Array.isArray(result.timeline) || !result.timeline.length || !result.summary || !result.inputs) {
+          throw new Error("Simulation returned incomplete results.");
+        }
+        result.timeline.forEach(state => simulationInputMarkup(result.inputs, result.forecast ?? null, state.yr));
         TL = result.timeline;
         simulationSummary = result.summary;
+        simulationInputs = result.inputs; simulationForecast = result.forecast ?? null; simulationInputYear = null;
+        renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear);
         lastRunId = result.run_id;
         simulationAttemptCount += 1;
         analytics.setAttemptNo(simulationAttemptCount);
@@ -1933,6 +2043,7 @@
       } catch (error) {
         console.error("Simulation failed:", error);
         setSimulationStatus(translate("simulationError", { error: error.message }));
+        if (hasCompletedSimulation) renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear, true);
         $("#sm").prop("hidden", !hasCompletedSimulation);
         run = false;
         lockAccountActions(false);
@@ -1964,6 +2075,8 @@
         });
         renderSimulationLog(pointCount);
         setSimulationStatus(translate("currentYear", { year: state.yr }));
+        simulationInputYear = state.yr;
+        renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear);
         if (pointCount >= TL.length) { clearInterval(interval); completeCitySimulation(); }
       }, 750);
     }

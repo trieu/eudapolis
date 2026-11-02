@@ -8,7 +8,7 @@ const { createJQueryMock } = require("./dom_jquery_mock.cjs");
 const source = readFileSync(path.join(__dirname, "../public/app.js"), "utf8");
 const rulesCode = source.slice(
   source.indexOf("    let gameRulesRequest = 0;"),
-  source.indexOf("    // ── PlayCanvas scene")
+  source.indexOf("    // ── City map view")
 );
 
 function createHarness() {

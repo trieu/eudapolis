@@ -66,6 +66,8 @@ Khi thành phố đã có ít nhất một công trình nhà ở, bạn có th�
 
 Kết quả sẽ cho bạn thấy thành phố thay đổi như thế nào qua từng thập kỷ, những biến cố xảy ra, chỉ số nào đang yếu nhất và thành phố có thể chống chịu tốt đến đâu.
 
+Mỗi lượt chạy chọn ngẫu nhiên một hồ sơ dân số, kinh tế và thời tiết. Bảng tiến trình hiển thị các giá trị đã chọn và giải thích ảnh hưởng của chúng. Phần xem trước thành phố sử dụng dữ liệu được cấu hình trong quy tắc nên có thể khác. Lịch sử lưu lại dữ liệu đã chọn cho từng lượt chạy.
+
 Một số tình huống bạn có thể gặp:
 
 - Suy thoái kinh tế có thể làm giảm mức độ thịnh vượng.

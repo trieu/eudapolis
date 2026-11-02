@@ -2,6 +2,7 @@
 
 import math
 from collections import Counter
+from collections.abc import Callable
 
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, model_validator
@@ -18,6 +19,7 @@ from backend.models.simulation_rule import SimulationRule
 from backend.models.weather_data import WeatherData
 from backend.services.city_maps import CityMapGrid
 from backend.services.lesson_progression import category_scores
+from backend.services.simulation_inputs import SimulationInputs
 
 GRID_WIDTH = config.grid_width
 GRID_HEIGHT = config.grid_height
@@ -64,7 +66,8 @@ def rounded(value):
 class CitySimulation:
     """Run deterministic or hybrid city simulations."""
 
-    def __init__(self, db: Session, city: CityInput, grid: CityMapGrid | None = None):
+    def __init__(self, db: Session, city: CityInput, grid: CityMapGrid | None = None,
+                 input_provider: Callable[[Session], SimulationInputs] | None = None):
         """Load and validate simulation inputs for a city."""
         query = select(SimulationRule)
         if city.rule_id is None:
@@ -78,14 +81,16 @@ class CitySimulation:
         if self.rule.engine_type not in ("deterministic", "hybrid"):
             raise HTTPException(422, "Simulation engine type is not supported")
         self.forecaster = DefaultForecaster(self.rule.agent_config.get("model", {})) if self.rule.engine_type == "hybrid" else None
-        weather = db.get(WeatherData, self.rule.weather_data_id)
-        economics = db.get(EconomicsData, self.rule.economics_data_id)
-        demographics = db.get(DemographicsData, self.rule.demographics_data_id)
+        inputs = input_provider(db) if input_provider else None
+        weather = inputs.weather if inputs else db.get(WeatherData, self.rule.weather_data_id)
+        economics = inputs.economics if inputs else db.get(EconomicsData, self.rule.economics_data_id)
+        demographics = inputs.demographics if inputs else db.get(DemographicsData, self.rule.demographics_data_id)
         if weather is None or economics is None or demographics is None:
             raise HTTPException(500, "Simulation rule references missing input data")
         self.weather = weather
         self.economics = economics
         self.demographics = demographics
+        self.inputs = SimulationInputs(demographics=demographics, economics=economics, weather=weather)
         self.p = self.rule.hyperparameters
         if not isinstance(self.p.get("decades"), int) or not 1 <= self.p["decades"] <= 10:
             raise HTTPException(422, "Simulation horizon must be between 1 and 10 decades")
@@ -93,7 +98,7 @@ class CitySimulation:
                 or not 0 <= self.economics.recession_severity <= 100
                 or not -0.1 <= self.demographics.growth_per_decade <= 0.2
                 or self.demographics.people_per_home <= 0):
-            raise HTTPException(422, "Simulation data is outside supported bounds")
+            raise HTTPException(503 if inputs else 422, "Simulation data is outside supported bounds")
         self.buildings = {b.key: b for b in db.scalars(select(Building).where(Building.language_code == "en"))}
         self.lessons = {lesson.key: lesson for lesson in db.scalars(select(Lesson).where(
             Lesson.language_code == "en",
@@ -137,6 +142,8 @@ class CitySimulation:
             return 1
         if self.unlocked_categories is not None:
             category = self.buildings[building].metadata_json.get("category")
+            if not isinstance(category, str) or category not in self.unlocked_categories:
+                raise HTTPException(503, "Building category is unavailable for mastery")
             return 0.5 + self.unlocked_categories[category] / 6
         lesson_key = self.lesson_by_order.get(unlock)
         if lesson_key is None:

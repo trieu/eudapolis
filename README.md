@@ -69,9 +69,9 @@ The main simulation data is stored in:
 - `edp_simulation_rules`: rule version, hyperparameters, metadata, engine type, and model/agent configuration.
 - `edp_weather_data`: includes flood severity.
 - `edp_economics_data`: includes recession severity.
-- `edp_demographics_data`: includes population growth and household size.
+- `edp_demographics_data`: includes population growth and people per simulated home-equivalent.
 
-A simulation rule references the input records used for a run. Building and lesson records store localized content, creator metadata, and Health/Wellbeing, Wealth, and Happiness impact scores.
+Each simulation run selects one record independently and uniformly from each input table, even when a specific rule is selected. The selected records are not written back to the rule. Live city metrics continue to use the rule's configured inputs, so they may differ from a randomly sampled run. Building and lesson records store localized content, creator metadata, and Health/Wellbeing, Wealth, and Happiness impact scores.
 
 The default `uat-hybrid` rule on a newly seeded database uses a trained multi-output linear forecaster followed by a deterministic game kernel:
 
@@ -84,7 +84,7 @@ The older deterministic `baseline` rule remains selectable by ID. The active rul
 
 Building impact scores weight effects such as service coverage, pollution, employment, and connectivity. Lesson impacts are scaled by mastery; their combined contribution is clamped to **−10 through +10 per metric** so that adding many lessons cannot overwhelm the score. Additional building types contribute per home-equivalent of population and are scaled by mastery.
 
-A simulation response includes the selected rule ID and version, decade-by-decade timeline, final outcome, score, and saved run ID. It also includes the pinned model identity, SHA-256 checksum, and forecast intervals for each simulated decade when a model is used.
+A simulation response includes the selected rule ID and version, the sampled input IDs, names, values and public provenance, decade-by-decade timeline, final outcome, score, and saved run ID. These inputs are stored with the result, so history remains accurate if the source records change. It also includes the pinned model identity, SHA-256 checksum, and forecast intervals for each simulated decade when a model is used. Older saved runs may not contain input details.
 
 ### Model limitations
 
@@ -209,8 +209,9 @@ This command requires `DATABASE_URL` in the environment or `.env`. It reads
 and [`demographics.json`](data/seed/demographics.json), each containing seven
 synthetic profiles including the existing baseline. It inserts missing names
 and never overwrites existing records; the regular lesson seeder also inserts
-these inputs. Existing simulation rules still reference the baseline inputs:
-the other profiles have no gameplay effect until a rule references them.
+these inputs. Existing simulation rules still reference their configured inputs
+for the live metrics preview; simulation runs sample from all available rows.
+An empty input table or invalid selected record fails the run explicitly.
 
 Flood and recession severity are unitless 0–100 **game shock indices**, not
 observed flood losses or GDP changes. Demographic growth is a fractional
@@ -298,7 +299,7 @@ Interactive API documentation is available at `/docs`.
 | `GET /api/content?language=en` | Return UI translations, buildings, and lessons in the game format. |
 | `GET /api/game-rules?language=en` | Return the localized Markdown game guide. Invalid language: `400`; missing guide: `404`. |
 | `POST /api/simulation/metrics` | Calculate current city metrics. |
-| `POST /api/simulation/run` | Run and save a simulation; returns rule/model details, timeline, outcome, score, and run ID. |
+| `POST /api/simulation/run` | Randomly select and snapshot inputs, then run and save a simulation; returns inputs, rule/model details, timeline, outcome, score, and run ID. |
 | `GET /api/profile` | Get or create the current anonymous/server profile and account summary. |
 | `GET /api/game-state` / `PUT /api/game-state` | Read or save current game state using revision-based conflict protection. |
 | `GET /api/game-state/archives` | List private saved-state backups from account linking. |

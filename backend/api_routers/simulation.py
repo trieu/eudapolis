@@ -8,6 +8,7 @@ from backend.game_agents.simulation import CityInput, CitySimulation
 from backend.utils.database import get_db
 from backend.models.simulation_run import SimulationRun
 from backend.services.city_maps import selected_city_map
+from backend.services.simulation_inputs import select_random_inputs, snapshot_inputs
 
 
 router = APIRouter()
@@ -28,10 +29,11 @@ def simulation(city: CityInput, request: Request, response: Response, db: Sessio
     city_map, grid = selected_city_map(request, db)
     if city.city_map_id != (city_map.id if city_map else None):
         raise HTTPException(422, "Simulation does not match the selected city map")
-    engine = CitySimulation(db, city, grid)
+    engine = CitySimulation(db, city, grid, input_provider=select_random_inputs)
     timeline = engine.timeline()
     result = {"rule_id": engine.rule.id, "rule_version": engine.rule.version,
               "initial_metrics": engine.metrics(), "timeline": timeline, "summary": engine.summary(timeline),
+              "inputs": snapshot_inputs(engine.inputs, engine.rule),
               "forecast": {"model_id": engine.forecaster.model_id, "sha256": engine.forecaster.sha256,
                            "data_kind": "synthetic", "steps": engine.forecasts} if engine.forecaster else None}
     session = ensure_session(request, response, db)

@@ -64,6 +64,8 @@ Once your city has at least one residential building, select **Complete City** t
 
 You will see how your city changes over each decade, which events occur, which indicator is performing worst, and how well your city withstands challenges.
 
+Each run randomly selects one demographic, economic, and weather profile. The progress panel shows the selected values and explains their effects. The live city preview uses the rule's configured inputs and may differ. Historical runs retain their selected input details.
+
 Some situations you may encounter include:
 
 - An economic recession may reduce your city's wealth.

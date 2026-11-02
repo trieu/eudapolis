@@ -101,7 +101,8 @@ Seed: seven synthetic records from `data/seed/demographics.json`, including
 `baseline` with growth `0.06` and people per home `10`. Growth is compounded
 once per simulated decade; the population scale is not a measured household
 size. The input seeder inserts missing names without overwriting existing
-records. Only inputs referenced by a simulation rule affect a run.
+records. A run samples one record independently from each input table; the
+live metrics preview continues to use the records referenced by its rule.
 
 ## `edp_simulation_rules`
 
@@ -335,13 +336,15 @@ successful run. A run is inserted and committed before the API responds.
 | `rule_id` | `integer` | FK → `edp_simulation_rules.id` | Rule used; default `NO ACTION` on delete |
 | `rule_version` | `integer` | required | Version at execution time |
 | `city_input` | `json` | required | Submitted placements, mastery and optional rule ID |
-| `result` | `json` | required | Initial metrics, rule identity, timeline, summary and optional forecast/model ID and hash |
+| `result` | `json` | required | Sampled input values and public provenance, initial metrics, rule identity, timeline, summary and optional forecast/model ID and hash |
 | `created_at` | `timestamp with time zone` | Python default current UTC time | Completion/save timestamp |
 
 `(profile_id, created_at, id)` is indexed for newest-first history. Listing and
 detail APIs filter by the current session's profile and selected map; no session returns 401,
-and inaccessible run IDs return 404. The table stores completed outputs rather
-than a full rule/data snapshot or agent trace, so it is not sufficient for
+and inaccessible run IDs return 404. New runs snapshot the chosen input IDs,
+names, values and public `source`, `data_kind`, and `description` metadata;
+older runs may not contain them. The table does not snapshot the full rule,
+building or lesson data, or agent trace, so it is not sufficient for
 deterministic replay after database configuration changes. There is no
 automatic expiry or deletion policy. A guest profile's history cannot be
 retrieved after its session expires unless the profile was upgraded to Google

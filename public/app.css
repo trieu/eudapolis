@@ -550,6 +550,102 @@ select:focus-visible,
   margin-left: auto;
   text-align: center;
 }
+.simulation-inputs {
+  margin-top: 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.8rem;
+  background: linear-gradient(135deg, #f8fafc, #fff 78%);
+  color: #334155;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.simulation-inputs-details { min-width: 0; }
+.simulation-inputs-summary {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 3.5rem;
+  padding: 0.65rem 0.8rem;
+  cursor: pointer;
+  list-style: none;
+}
+.simulation-inputs-summary::-webkit-details-marker { display: none; }
+.simulation-inputs-summary-icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 0.7rem;
+  background: #e0e7ff;
+  color: #4338ca;
+  font-size: 1rem;
+}
+.simulation-inputs-summary-copy { display: grid; min-width: 0; gap: 0.35rem; }
+.simulation-inputs-summary-copy > strong { color: #0f172a; font-size: 0.8rem; }
+.simulation-inputs-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.simulation-inputs-chips > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+  background: #fff;
+  color: #475569;
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+.simulation-inputs-chips > span:nth-child(1) i { color: #4f46e5; }
+.simulation-inputs-chips > span:nth-child(2) i { color: #059669; }
+.simulation-inputs-chips > span:nth-child(3) i { color: #0284c7; }
+.simulation-inputs-chevron { color: #64748b; transition: transform 160ms ease; }
+.simulation-inputs-details[open] .simulation-inputs-chevron { transform: rotate(180deg); }
+.simulation-inputs-body { padding: 0 0.8rem 0.8rem; }
+.simulation-inputs-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0 0 0.65rem;
+  color: #64748b;
+  font-size: 0.68rem;
+}
+.simulation-inputs-note i { flex: 0 0 auto; margin-top: 0.08rem; color: #6366f1; }
+.simulation-inputs-effective {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 0 0 0.65rem;
+  border: 1px solid #fde68a;
+  border-radius: 0.65rem;
+  padding: 0.55rem 0.65rem;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 0.72rem;
+}
+.simulation-inputs-effective i { flex: 0 0 auto; margin-top: 0.08rem; }
+.simulation-inputs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
+.simulation-input-card { min-width: 0; border: 1px solid #e2e8f0; border-radius: 0.7rem; padding: 0.65rem; background: #fff; }
+.simulation-input-card h4 { display: flex; align-items: center; gap: 0.4rem; margin: 0; color: #475569; font-size: 0.68rem; font-weight: 700; }
+.simulation-input-card:nth-child(1) h4 i { color: #4f46e5; }
+.simulation-input-card:nth-child(2) h4 i { color: #059669; }
+.simulation-input-card:nth-child(3) h4 i { color: #0284c7; }
+.simulation-input-name { margin: 0.4rem 0; color: #0f172a; font-size: 0.8rem; font-weight: 700; }
+.simulation-input-values { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.simulation-input-values > span { display: grid; min-width: 4.2rem; gap: 0.05rem; border-radius: 0.5rem; padding: 0.3rem 0.45rem; background: #f1f5f9; }
+.simulation-input-values small { color: #64748b; font-size: 0.59rem; }
+.simulation-input-values strong { color: #0f172a; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.simulation-input-metadata { margin: 0.5rem 0 0; color: #64748b; font-size: 0.61rem; }
+.simulation-input-explanation { margin: 0.4rem 0 0; color: #475569; font-size: 0.66rem; line-height: 1.4; }
+@media (max-width: 600px) {
+  .simulation-inputs-summary { grid-template-columns: 2rem minmax(0, 1fr) 1rem; gap: 0.5rem; padding: 0.6rem; }
+  .simulation-inputs-summary-icon { width: 2rem; height: 2rem; }
+  .simulation-inputs-chips { gap: 0.25rem; }
+  .simulation-inputs-chips > span { font-size: 0.61rem; }
+  .simulation-inputs-body { padding: 0 0.6rem 0.6rem; }
+  .simulation-inputs-grid { grid-template-columns: minmax(0, 1fr); }
+  .simulation-input-values > span { min-width: 5.5rem; }
+}
 .simulation-summary-card {
   --summary-accent: #d97706;
   --summary-border: #fde68a;

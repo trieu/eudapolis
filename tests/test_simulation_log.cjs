@@ -14,7 +14,7 @@ const template = indexSource.match(
   /<script id="simulation-log-template" type="text\/x-handlebars-template">([\s\S]*?)<\/script>/
 )?.[1];
 const templates = Object.fromEntries(
-  ["simulation-log", "simulation-metric", "simulation-summary"].map(id => [
+  ["simulation-log", "simulation-metric", "simulation-summary", "simulation-inputs"].map(id => [
     id,
     indexSource.match(new RegExp(
       `<script id="${id}-template" type="text/x-handlebars-template">([\\s\\S]*?)</script>`

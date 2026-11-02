@@ -19,6 +19,10 @@ const restoreCode = source.slice(
   source.indexOf("    async function restoreLastRun()"),
   source.indexOf("    async function loadGameProgress(")
 );
+const historyDetailCode = source.slice(
+  source.indexOf("    async function loadHistoryDetail("),
+  source.indexOf("    async function startCitySimulation()")
+);
 const metricsCode = source.slice(
   source.indexOf("    function metricMarkup(state)"),
   source.indexOf("    function renderSimulationSummary()")
@@ -32,6 +36,9 @@ const metricTemplate = indexSource.match(
 )?.[1];
 const summaryTemplate = indexSource.match(
   /<script id="simulation-summary-template" type="text\/x-handlebars-template">([\s\S]*?)<\/script>/
+)?.[1];
+const inputsTemplate = indexSource.match(
+  /<script id="simulation-inputs-template" type="text\/x-handlebars-template">([\s\S]*?)<\/script>/
 )?.[1];
 
 function createHarness({ residences = 1, result, error } = {}) {
@@ -52,7 +59,13 @@ function createHarness({ residences = 1, result, error } = {}) {
   }
   const elements = new Map();
   function element(id) {
-    if (!elements.has(id)) elements.set(id, { hidden: false, disabled: false, textContent: "", innerHTML: "" });
+    if (!elements.has(id)) {
+      elements.set(id, {
+        hidden: false, disabled: false, textContent: "", innerHTML: "", dataset: {},
+        details: { open: false, querySelector() { return null; } },
+        querySelector(selector) { return selector === "details" ? this.details : null; }
+      });
+    }
     return elements.get(id);
   }
   const chart = element("tl");
@@ -66,7 +79,8 @@ function createHarness({ residences = 1, result, error } = {}) {
     window: { devicePixelRatio: 2, Chart: FakeChart },
     document: { body: { classList: { add() {} } } },
     translate: (key, values) => values ? `${key}:${values.error || values.year || values.index || values.score}` : key,
-    TL: [], simulationSummary: null, hasCompletedSimulation: false, run: false,
+    TL: [], simulationSummary: null, simulationInputs: null, simulationForecast: null, simulationInputYear: null,
+    hasCompletedSimulation: false, run: false,
     stress: 0, collapsed: 0, lastRunId: null, simulationAttemptCount: 0, previousSimulationScore: null,
     energy: 6, done: {}, countResidences: () => residences,
     trackEvent() {}, setStatusMessage() {}, lockAccountActions() {},
@@ -76,6 +90,8 @@ function createHarness({ residences = 1, result, error } = {}) {
     },
     analytics: { setAttemptNo() {} }, getCitySnapshot: () => ({}),
     scheduleProgressSave() {}, renderSimulationLog() {}, renderSimulationSummary() {},
+    currentLanguage: () => "en", escapeHTML: value => String(value),
+    simulationInputsTemplate: data => JSON.stringify(data),
     historyJSON: async () => result,
     setInterval: callback => { state.tick = callback; return 1; },
     clearInterval() {}, completeCitySimulation: () => { state.completed = true; },
@@ -193,8 +209,14 @@ test("summary template presents outcomes, scores, failures, and next-step guidan
 
 test("a valid simulation opens the dialog, reports progress, and can be reopened", async () => {
   const timeline = [{ yr: 10, wb: 50, we: 60, ha: 70, R: 80 }];
+  const inputs = {
+    engine_type: "deterministic", recession_year: 30, flood_year: 50,
+    demographics: { id: 1, name: "growth", growth_per_decade: .06, people_per_home: 10, metadata: { source: "seed" } },
+    economics: { id: 2, name: "economy", recession_severity: 30, metadata: {} },
+    weather: { id: 3, name: "flood", flood_severity: 35, metadata: {} },
+  };
   const { state, element, dialog } = createHarness({
-    result: { timeline, summary: { score: 50 }, run_id: "run-1", initial_metrics: {} },
+    result: { timeline, summary: { score: 50 }, run_id: "run-1", initial_metrics: {}, inputs },
   });
   await state.startCitySimulation();
   assert.equal(dialog.open, true);
@@ -206,6 +228,21 @@ test("a valid simulation opens the dialog, reports progress, and can be reopened
   assert.equal(dialog.open, true);
   state.tick();
   assert.equal(element("simulation-dialog-status").textContent, "currentYear:10");
+  assert.equal(element("simulation-inputs").hidden, false);
+  const details = JSON.parse(element("simulation-dialog-inputs").innerHTML);
+  assert.equal(details.rows[0].name, "Growth");
+  assert.equal(details.rows[1].name, "Economy");
+  assert.equal(details.rows[2].name, "Flood");
+  assert.match(details.rows[0].summaryValue, /Growth/);
+  assert.deepEqual(Array.from(details.rows[0].highlights, item => item.value), ["6%", "10"]);
+  assert.deepEqual(Array.from(details.rows[1].highlights, item => item.value), ["30/100", "30"]);
+  assert.deepEqual(Array.from(details.rows[2].highlights, item => item.value), ["35/100", "50"]);
+  assert.equal(details.effective, "simulationInputsEffective:10");
+  assert.equal(element("simulation-dialog-inputs").details.open, false);
+  element("simulation-dialog-inputs").details.open = true;
+  state.simulationInputYear = 20;
+  state.renderSimulationInputs(state.simulationInputs, state.simulationForecast, state.simulationInputYear);
+  assert.equal(element("simulation-dialog-inputs").details.open, true);
   assert.equal(state.completed, true);
 });
 
@@ -220,6 +257,38 @@ test("blocked and failed simulations surface their errors", async () => {
   assert.equal(failed.element("simulation-dialog-status").textContent, "simulationError:offline");
   assert.equal(failed.state.run, false);
   assert.equal(failed.element("fin").disabled, false);
+  const incomplete = createHarness({ result: { timeline: [{ yr: 10 }], summary: { score: 0 } } });
+  await incomplete.state.startCitySimulation();
+  assert.equal(incomplete.element("simulation-status").textContent, "simulationError:Simulation returned incomplete results.");
+});
+
+test("input details show selected values and effective hybrid forecasts", () => {
+  const { state } = createHarness();
+  state.translate = (key, values = {}) => `${key}:${JSON.stringify(values)}`;
+  const inputs = {
+    engine_type: "hybrid", recession_year: 30, flood_year: 50,
+    demographics: { id: 1, name: "decline", growth_per_decade: -.05, people_per_home: 8,
+      metadata: { source: "seed", data_kind: "synthetic", description: "<example>" } },
+    economics: { id: 2, name: "mild", recession_severity: 15, metadata: {} },
+    weather: { id: 3, name: "moderate", flood_severity: 45, metadata: {} },
+  };
+  const forecast = { steps: [{ year: 10, growth_per_decade: { p50: -.03 },
+    recession_severity: { p50: 18.5 }, flood_severity: { p50: 42.25 } }] };
+  const details = JSON.parse(state.simulationInputMarkup(inputs, forecast, 10));
+  assert.ok(details.rows[0].highlights.some(item => item.value.includes("-5")));
+  assert.equal(details.rows[0].icon, "bi-people-fill");
+  assert.equal(details.rows[1].icon, "bi-graph-up-arrow");
+  assert.equal(details.rows[2].icon, "bi-cloud-rain-fill");
+  assert.match(details.rows[0].metadata, /<example>/);
+  assert.match(details.effective, /"growth":"-3"/);
+  assert.match(details.effective, /"recession":"18.5"/);
+  assert.match(details.effective, /"flood":"42.25"/);
+  assert.throws(() => state.simulationInputMarkup(inputs, { steps: [] }, 10), /Invalid effective simulation inputs/);
+  assert.match(inputsTemplate, /{{metadata}}/);
+  assert.match(inputsTemplate, /<details class="simulation-inputs-details"/);
+  assert.match(inputsTemplate, /<summary class="simulation-inputs-summary"/);
+  assert.match(inputsTemplate, /simulation-input-values/);
+  assert.doesNotMatch(inputsTemplate, /\{\{\{/);
 });
 
 test("a restored run is available without opening the dialog automatically", async () => {
@@ -236,4 +305,34 @@ test("a restored run is available without opening the dialog automatically", asy
   state.openSimulationResults();
   assert.equal(chartInstances.length, 1);
   assert.equal(dialog.open, true);
+});
+
+test("saved inputs are shown in restored and historical run details", async () => {
+  const inputs = {
+    engine_type: "deterministic", recession_year: 30, flood_year: 50,
+    demographics: { id: 1, name: "saved-growth", growth_per_decade: .03, people_per_home: 8, metadata: {} },
+    economics: { id: 2, name: "saved-economy", recession_severity: 15, metadata: {} },
+    weather: { id: 3, name: "saved-weather", flood_severity: 45, metadata: {} },
+  };
+  const result = { timeline: [{ yr: 10, wb: 50, we: 60, ha: 70, R: 80, dead: 0 }],
+    summary: { score: 50, outcome: "fragile" }, inputs, forecast: null,
+    created_at: "2026-01-01T00:00:00Z", rule_id: 1, rule_version: 1 };
+  const { state, element } = createHarness({ result });
+  state.lastRunId = "run-1";
+  await state.restoreLastRun();
+  assert.equal(element("simulation-dialog-inputs").hidden, false);
+  assert.equal(JSON.parse(element("simulation-dialog-inputs").innerHTML).rows[0].name, "Saved-Growth");
+
+  element("history-dialog").open = true;
+  element("history-detail").scrollIntoView = () => {};
+  state.historyRequest = 0;
+  state.historyDate = () => "date";
+  state.historyOutcome = () => "outcome";
+  state.metricMarkup = () => "metrics";
+  state.simulationLogMarkup = () => "timeline";
+  vm.runInContext(historyDetailCode, state);
+  await state.loadHistoryDetail("run-1");
+  assert.equal(element("history-detail").hidden, false);
+  assert.match(element("history-detail-content").innerHTML, /Saved-Growth/);
+  assert.match(element("history-detail-content").innerHTML, /Saved-Weather/);
 });
