@@ -47,9 +47,7 @@ def create_session(response: Response, db: Session, profile: UserProfile):
     """Create and persist a new profile session."""
     token = secrets.token_urlsafe(32)
     session = UserSession(token_hash=digest(token), profile_id=profile.id,
-                          expires_at=datetime.now(timezone.utc) + timedelta(days=7),
-                          game_state=profile.game_state,
-                          game_state_revision=profile.game_state_revision or 0)
+                          expires_at=datetime.now(timezone.utc) + timedelta(days=7))
     db.add(session)
     response.set_cookie(COOKIE_NAME, token, max_age=604800, httponly=True, secure=COOKIE_SECURE, samesite="lax")
     return session

@@ -145,8 +145,6 @@ def save_game_state(body: GameStateUpdate, request: Request, response: Response,
     else:
         user.game_state = data
         user.game_state_revision += 1
-        session.game_state = data
-        session.game_state_revision = user.game_state_revision
         revision = user.game_state_revision
     db.commit()
     response.headers["Cache-Control"] = "no-store"

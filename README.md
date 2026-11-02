@@ -354,7 +354,7 @@ Admin access uses local email/password login on `/admin`; Google sign-in is not 
 
 ### What is saved
 
-The game automatically saves the city layout, energy, lesson mastery, notes and unfinished note drafts, selected lesson/building, in-progress quiz, camera position, and most recent simulation reference. State is stored on the profile and mirrored on the current `edp_user_sessions` row.
+The game automatically saves the city layout, energy, lesson mastery, notes and unfinished note drafts, selected lesson/building, in-progress quiz, camera position, and most recent simulation reference. Default-city state is stored on the profile; map-specific state is stored in `edp_city_map_progress`. Sessions hold authentication, CSRF, expiry, and session metadata only.
 
 The save indicator reports loading, saving, errors, and conflicts. Saves use a revision check: a stale revision returns `409` rather than overwriting newer state. If another tab has changed the state, saving pauses; download the unsaved recovery copy or explicitly choose the saved version. A pending recovery copy is stored in browser local storage for the current tab/profile and may contain notes or drafts, so use care on shared devices. Keep the page open until the save indicator confirms success.
 

@@ -1295,7 +1295,8 @@ def test_game_state_survives_reload_registration_logout_and_login(api):
     with factory() as db:
         from backend.models.user_session import UserSession
         session = db.scalar(select(UserSession).where(UserSession.profile_id == guest["id"]))
-        assert session.game_state == state and session.game_state_revision == 1
+        assert session is not None
+        assert session.metadata_json == {}
     assert account_post(client, "/api/auth/register", name="Alice", email="alice@example.com",
                         password="valid-password-123").status_code == 200
     assert client.get("/api/game-state").json()["state"] == state

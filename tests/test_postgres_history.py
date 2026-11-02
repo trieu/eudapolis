@@ -68,8 +68,8 @@ def test_history_on_existing_postgresql_database(monkeypatch):
                 assert client.get("/api/game-state").json()["state"]["energy"] == 4
                 with test_engine.connect() as connection:
                     saved = connection.execute(text(
-                        "SELECT game_state_revision, game_state ->> 'energy' FROM edp_user_sessions "
-                        "WHERE profile_id = :profile"
+                        "SELECT game_state_revision, game_state ->> 'energy' FROM edp_user_profiles "
+                        "WHERE id = :profile"
                     ), {"profile": profile_id}).one()
                     assert saved == (1, "4")
                 barrier = Barrier(2)

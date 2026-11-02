@@ -247,9 +247,10 @@ requires confirmation before transferring simulation history to the local
 profile. The merged Google profile and its sessions are removed. Anonymous
 profiles and expired sessions are not automatically deleted.
 
-The local account, game-state, and profile lifecycle columns require a fresh
-development database (or an independently managed migration). `create_all()` does not alter an existing
-table. No automatic account-schema migration is included.
+The local account, game-state, profile lifecycle, and session metadata columns
+require a fresh development database (or an independently managed migration).
+`create_all()` does not alter an existing table. No automatic account-schema
+migration is included.
 
 ## `edp_user_sessions`
 
@@ -261,8 +262,7 @@ Opaque browser session records; no raw session token is stored in this table.
 | `profile_id` | `varchar(36)` | FK → `edp_user_profiles.id`, `ON DELETE CASCADE` | Associated profile |
 | `csrf_hash` | `varchar(64)` | nullable | SHA-256 digest of pending Google login CSRF token |
 | `expires_at` | `timestamp with time zone` | required | Expiry; checked when looking up a session |
-| `game_state` | `json` | nullable | Snapshot last written in or copied into this session |
-| `game_state_revision` | `integer` | Python default `0` | Profile snapshot revision at the last session update |
+| `metadata` | `json` | Python default `{}` | Session-scoped metadata; authentication state is not stored here |
 
 Sessions expire seven days after creation. Successful login, registration and
 linking rotate the session token; CSRF-protected logout deletes the current
@@ -270,12 +270,11 @@ session. Expired rows are not
 automatically purged. The database and logs require access controls and an
 appropriate retention policy.
 
-The profile is the canonical snapshot owner; a successful save mirrors the
-snapshot and revision into the current session. A new session receives the
-profile snapshot. Other concurrently active session rows can retain older
-copies, but reads use the canonical profile state. `PUT /api/game-state`
-locks the session and profile, checks the expected revision, and atomically
-increments and saves both; stale updates return HTTP 409.
+The profile is the canonical snapshot owner for the default city, while
+`edp_city_map_progress` owns map-specific snapshots. Sessions only authenticate
+requests and provide CSRF/session expiry state. `PUT /api/game-state` locks the
+session and profile, checks the expected profile or map-progress revision, and
+saves the canonical snapshot; stale updates return HTTP 409.
 
 The version 1 snapshot fields are `schemaVersion`, `catalogVersion`,
 `placements`, `mastery`, `energy`, `notes`, `drafts`, `selectedBuilding`,
