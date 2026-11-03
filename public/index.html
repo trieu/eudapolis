@@ -150,6 +150,62 @@
             data-i18n-aria-label="cityMapAria"></canvas>
           <div id="city-building-markers" class="city-building-markers" aria-hidden="true"></div>
           <div class="map-vignette"></div>
+          <section id="simulation-map-overlay" class="simulation-map-overlay" hidden
+            aria-labelledby="simulation-map-title">
+            <header class="simulation-map-header">
+              <div>
+                <h3 id="simulation-map-title" data-i18n="simulationMapTitle">Simulation map</h3>
+                <output data-simulation-map-year for="simulation-map-year"
+                  aria-live="polite" aria-atomic="true"></output>
+              </div>
+              <i class="bi bi-clock-history" aria-hidden="true"></i>
+            </header>
+            <label for="simulation-map-year" data-i18n="simulationMapTimeline">Simulation year</label>
+            <input id="simulation-map-year" data-simulation-map-slider type="range" min="0" max="0" value="0"
+              data-i18n-aria-label="simulationMapTimeline" aria-label="Simulation year"
+              aria-valuetext="" disabled>
+            <div class="simulation-map-indicators">
+              <article class="simulation-map-indicator simulation-map-indicator--weather">
+                <div class="simulation-map-indicator-heading">
+                  <i class="bi bi-cloud-rain-fill" aria-hidden="true"></i>
+                  <span data-i18n="simulationMapWeather">Weather · flood severity</span>
+                  <strong data-simulation-map-weather></strong>
+                </div>
+                <div class="simulation-map-meter" data-simulation-map-weather-meter role="progressbar"
+                  aria-valuemin="0" aria-valuemax="100">
+                  <span></span>
+                </div>
+                <p data-simulation-map-weather-context></p>
+              </article>
+              <article class="simulation-map-indicator simulation-map-indicator--population">
+                <div class="simulation-map-indicator-heading">
+                  <i class="bi bi-people-fill" aria-hidden="true"></i>
+                  <span data-i18n="simulationMapDemographics">Demographics · population</span>
+                  <strong data-simulation-map-population></strong>
+                </div>
+                <div class="simulation-map-meter" data-simulation-map-population-meter role="progressbar"
+                  aria-valuemin="0" aria-valuemax="100">
+                  <span></span>
+                </div>
+                <p data-simulation-map-population-context></p>
+              </article>
+              <article class="simulation-map-indicator simulation-map-indicator--economy">
+                <div class="simulation-map-indicator-heading">
+                  <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+                  <span data-i18n="simulationMapEconomics">Economics · wealth</span>
+                  <strong data-simulation-map-economy></strong>
+                </div>
+                <div class="simulation-map-meter" data-simulation-map-economy-meter role="progressbar"
+                  aria-valuemin="0" aria-valuemax="100">
+                  <span></span>
+                </div>
+                <p data-simulation-map-economy-context></p>
+              </article>
+            </div>
+            <p class="simulation-map-note" data-i18n="simulationMapCitywide">
+              City-wide simulation indicators; the model does not distribute these values by tile.
+            </p>
+          </section>
         </div>
         <p id="city-map-caption" class="map-caption" data-i18n="mapDefault">Default map</p>
         <p id="map-help" class="map-help" aria-live="polite"></p>

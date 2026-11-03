@@ -6,6 +6,9 @@ const vm = require("node:vm");
 const { createJQueryMock } = require("./dom_jquery_mock.cjs");
 
 const source = readFileSync(path.join(__dirname, "../public/app.js"), "utf8");
+const simulationMapSource = readFileSync(path.join(__dirname, "../public/simulation-map.js"), "utf8")
+  .replace("export function effectiveSimulationInputs", "function effectiveSimulationInputs")
+  .replace("export class SimulationMapOverlay", "class SimulationMapOverlay");
 const indexSource = readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
 const chartCode = source.slice(
   source.indexOf("    let simulationChartPointCount = 0;"),
@@ -97,8 +100,21 @@ function createHarness({ residences = 1, result, error } = {}) {
     clearInterval() {}, completeCitySimulation: () => { state.completed = true; },
     console: { error() {} },
   };
+  state.simulationMapOverlay = {
+    setTimeline(_timeline, _inputs, _forecast, options = {}) {
+      if (Number.isInteger(options.selectedIndex)) this.setIndex(options.selectedIndex);
+    },
+    setIndex(index) {
+      const stateAtIndex = state.TL[index];
+      if (!stateAtIndex) return;
+      state.simulationInputYear = stateAtIndex.yr;
+      state.renderSimulationInputs(state.simulationInputs, state.simulationForecast, state.simulationInputYear);
+    },
+    setPlaying() {},
+    clear() {},
+  };
   vm.createContext(state);
-  vm.runInContext(chartCode + simulationCode + restoreCode, state);
+  vm.runInContext(simulationMapSource + chartCode + simulationCode + restoreCode, state);
   return { state, element, chart, dialog, chartInstances };
 }
 

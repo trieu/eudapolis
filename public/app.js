@@ -1,4 +1,5 @@
     import { CityMapView } from './mapview.js';
+    import { SimulationMapOverlay, effectiveSimulationInputs } from './simulation-map.js';
     import { createAnalytics } from './analytics.js';
 
     const $ = window.jQuery;
@@ -463,6 +464,17 @@
       onNaturalAreaSelected: (_x, _y, type) => showNaturalAreaDetails(type),
       onScheduleSave: delay => scheduleProgressSave(delay)
     });
+    const simulationMapOverlay = new SimulationMapOverlay({
+      root: document.getElementById("simulation-map-overlay"),
+      translate,
+      formatNumber: value => new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 2 }).format(value),
+      onIndexChange: index => {
+        const state = TL[index];
+        if (!state) return;
+        simulationInputYear = state.yr;
+        renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear);
+      }
+    });
     // ── Analytics event envelope ─────────────────────────────────────────────
     function trackEvent(eventName, properties = {}) {
       const event = analytics.track(eventName, properties);
@@ -703,6 +715,7 @@
       currentQuizStartedAt = currentQuestionStartedAt = Date.now();
       stress = collapsed = 0; TL = []; simulationSummary = null; hasCompletedSimulation = false;
       simulationInputs = simulationForecast = simulationInputYear = null;
+      simulationMapOverlay.clear();
       $("#simulation-inputs, #simulation-dialog-inputs").html("").prop("hidden", true);
       $("#lesson-level").val(lessonLevel);
       $("#rd, #rd-empty").prop("hidden", true);
@@ -731,6 +744,9 @@
       simulationInputs = result.inputs ?? null; simulationForecast = result.forecast ?? null;
       simulationInputYear = last.yr;
       renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear, true);
+      simulationMapOverlay.setTimeline(TL, simulationInputs, simulationForecast, {
+        selectedIndex: TL.length - 1
+      });
       collapsed = last.dead; stress = (100 - last.R) / 100;
       previousSimulationScore = result.summary.score;
       $("#sm").prop("hidden", false);
@@ -1651,11 +1667,7 @@
       };
       let effective = "";
       if (year != null) {
-        const step = engineType === "hybrid" ? forecast?.steps?.find(item => item.year === year) : null;
-        const growth = engineType === "hybrid" ? step?.growth_per_decade?.p50 : demographics.growth_per_decade;
-        const recession = engineType === "hybrid" ? step?.recession_severity?.p50 : economics.recession_severity;
-        const flood = engineType === "hybrid" ? step?.flood_severity?.p50 : weather.flood_severity;
-        if (![growth, recession, flood].every(Number.isFinite)) throw new Error("Invalid effective simulation inputs.");
+          const { growth, recession, flood } = effectiveSimulationInputs(inputs, forecast, year);
         effective = translate("simulationInputsEffective", {
           year, growth: format(growth * 100), recession: format(recession), flood: format(flood)
         });
@@ -2104,6 +2116,10 @@
         simulationSummary = result.summary;
         simulationInputs = result.inputs; simulationForecast = result.forecast ?? null; simulationInputYear = null;
         renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear);
+        simulationMapOverlay.setTimeline(TL, simulationInputs, simulationForecast, {
+          selectedIndex: 0,
+          playing: true
+        });
         lastRunId = result.run_id;
         simulationAttemptCount += 1;
         analytics.setAttemptNo(simulationAttemptCount);
@@ -2148,9 +2164,8 @@
           resilience: state.R
         });
         renderSimulationLog(pointCount);
+        simulationMapOverlay.setIndex(pointCount - 1);
         setSimulationStatus(translate("currentYear", { year: state.yr }));
-        simulationInputYear = state.yr;
-        renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear);
         if (pointCount >= TL.length) { clearInterval(interval); completeCitySimulation(); }
       }, 750);
     }
@@ -2159,6 +2174,7 @@
       const last = TL[TL.length - 1], didCollapse = last.dead;
       run = false;
       lockAccountActions(false);
+      simulationMapOverlay.setPlaying(false);
       document.body.classList.remove("run");
       $("#language-select, #building-category, #history-open, #city-map-open, #fin").prop("disabled", false);
       setSimulationStatus(translate("simulationSaved"));
