@@ -1,14 +1,18 @@
 from fastapi import APIRouter, Depends, Query, Request, Response, HTTPException
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.api_routers.common import utc_timestamp
 from backend.api_routers.dependencies import ensure_session, require_session
-from backend.game_agents.simulation import CityInput, CitySimulation
+from backend.game_agents.simulation import CityInput
 from backend.utils.database import get_db
-from backend.models.simulation_run import SimulationRun
 from backend.services.city_maps import selected_city_map
-from backend.services.simulation_inputs import select_random_inputs, snapshot_inputs
+from backend.services.simulation_inputs import select_random_inputs
+from backend.services.simulation_runs import (
+    calculate_city_metrics,
+    get_profile_simulation_run,
+    list_profile_simulation_runs,
+    run_and_save_city_simulation,
+)
 
 
 router = APIRouter()
@@ -20,7 +24,7 @@ def metrics(city: CityInput, request: Request, db: Session = Depends(get_db)):
     city_map, grid = selected_city_map(request, db)
     if city.city_map_id != (city_map.id if city_map else None):
         raise HTTPException(422, "Simulation does not match the selected city map")
-    return CitySimulation(db, city, grid).metrics()
+    return calculate_city_metrics(db, city, grid)
 
 
 @router.post("/api/simulation/run")
@@ -29,21 +33,17 @@ def simulation(city: CityInput, request: Request, response: Response, db: Sessio
     city_map, grid = selected_city_map(request, db)
     if city.city_map_id != (city_map.id if city_map else None):
         raise HTTPException(422, "Simulation does not match the selected city map")
-    engine = CitySimulation(db, city, grid, input_provider=select_random_inputs)
-    timeline = engine.timeline()
-    result = {"rule_id": engine.rule.id, "rule_version": engine.rule.version,
-              "initial_metrics": engine.metrics(), "timeline": timeline, "summary": engine.summary(timeline),
-              "inputs": snapshot_inputs(engine.inputs, engine.rule),
-              "forecast": {"model_id": engine.forecaster.model_id, "sha256": engine.forecaster.sha256,
-                           "data_kind": "synthetic", "steps": engine.forecasts} if engine.forecaster else None}
     session = ensure_session(request, response, db)
-    run = SimulationRun(profile_id=session.profile_id, city_map_id=city_map.id if city_map else None,
-                        rule_id=engine.rule.id,
-                        rule_version=engine.rule.version, city_input=city.model_dump(), result=result)
-    db.add(run)
-    db.commit()
+    run = run_and_save_city_simulation(
+        db,
+        city,
+        grid,
+        profile_id=session.profile_id,
+        city_map_id=city_map.id if city_map else None,
+        input_provider=select_random_inputs,
+    )
     response.headers["Cache-Control"] = "no-store"
-    return {"run_id": run.id, "created_at": utc_timestamp(run.created_at), **result}
+    return {"run_id": run.id, "created_at": utc_timestamp(run.created_at), **run.result}
 
 
 @router.get("/api/simulation/runs")
@@ -54,13 +54,13 @@ def simulation_runs(request: Request, response: Response, page: int = Query(defa
     city_map, _ = selected_city_map(request, db)
     map_id = city_map.id if city_map else None
     page_size = 10
-    total = db.scalar(select(func.count()).select_from(SimulationRun).where(
-        SimulationRun.profile_id == session.profile_id, SimulationRun.city_map_id == map_id
-    ))
-    runs = db.scalars(select(SimulationRun).where(SimulationRun.profile_id == session.profile_id,
-                                                 SimulationRun.city_map_id == map_id)
-                      .order_by(SimulationRun.created_at.desc(), SimulationRun.id.desc())
-                      .offset((page - 1) * page_size).limit(page_size)).all()
+    total, runs = list_profile_simulation_runs(
+        db,
+        profile_id=session.profile_id,
+        city_map_id=map_id,
+        page=page,
+        page_size=page_size,
+    )
     response.headers["Cache-Control"] = "no-store"
     return {"page": page, "page_size": page_size, "total": total,
             "items": [{"id": run.id, "created_at": utc_timestamp(run.created_at), "rule_id": run.rule_id,
@@ -73,9 +73,12 @@ def simulation_run_detail(run_id: str, request: Request, response: Response, db:
     """Return one simulation run owned by the current profile."""
     session = require_session(request, db)
     city_map, _ = selected_city_map(request, db)
-    run = db.scalar(select(SimulationRun).where(SimulationRun.id == run_id,
-                                                SimulationRun.profile_id == session.profile_id,
-                                                SimulationRun.city_map_id == (city_map.id if city_map else None)))
+    run = get_profile_simulation_run(
+        db,
+        run_id=run_id,
+        profile_id=session.profile_id,
+        city_map_id=city_map.id if city_map else None,
+    )
     if run is None:
         raise HTTPException(404, "Simulation run not found")
     response.headers["Cache-Control"] = "no-store"
