@@ -23,6 +23,7 @@ function createHarness() {
     style: {},
     attributes: {},
     listeners: {},
+    focus() { this.focused = true; },
     addEventListener(name, handler) { this.listeners[name] = handler; },
     setAttribute(name, value) { this.attributes[name] = value; },
     querySelector(selector) {
@@ -33,6 +34,7 @@ function createHarness() {
   });
   const selectors = [
     "[data-simulation-map-year]",
+    "[data-simulation-map-close]",
     "[data-simulation-map-slider]",
     "[data-simulation-map-weather]",
     "[data-simulation-map-weather-context]",
@@ -49,6 +51,8 @@ function createHarness() {
     hidden: true,
     querySelector: selector => elements.get(selector) ?? null,
   };
+  const openButton = element();
+  openButton.hidden = true;
   const changes = [];
   const context = {
     translate: (key, values = {}) => ({
@@ -64,8 +68,8 @@ function createHarness() {
   };
   vm.createContext(context);
   vm.runInContext(source, context);
-  const overlay = new context.SimulationMapOverlay({ root, ...context });
-  return { context, overlay, root, elements, changes };
+  const overlay = new context.SimulationMapOverlay({ root, openButton, ...context });
+  return { context, overlay, root, openButton, elements, changes };
 }
 
 const timeline = [
@@ -112,12 +116,13 @@ test("effective inputs select the matching hybrid forecast decade", () => {
 });
 
 test("map overlay renders synchronized city-wide indicators and timeline controls", () => {
-  const { overlay, root, elements, changes } = createHarness();
+  const { overlay, root, openButton, elements, changes } = createHarness();
   const slider = elements.get("[data-simulation-map-slider]");
   assert.equal(slider.disabled, true);
   overlay.setTimeline(timeline, deterministicInputs, null, { selectedIndex: 0, playing: true });
 
   assert.equal(root.hidden, false);
+  assert.equal(openButton.hidden, true);
   assert.equal(elements.get("[data-simulation-map-year]").textContent, "Year 10");
   assert.equal(slider.attributes["aria-valuetext"], "Year 10");
   assert.equal(elements.get("[data-simulation-map-weather]").textContent, "45/100");
@@ -138,10 +143,11 @@ test("map overlay renders synchronized city-wide indicators and timeline control
 });
 
 test("map overlay hides when cleared and rejects malformed timelines", () => {
-  const { overlay, root, elements } = createHarness();
+  const { overlay, root, openButton, elements } = createHarness();
   overlay.setTimeline(timeline, deterministicInputs, null);
   overlay.clear();
   assert.equal(root.hidden, true);
+  assert.equal(openButton.hidden, true);
   assert.equal(elements.get("[data-simulation-map-slider]").disabled, true);
   assert.equal(elements.get("[data-simulation-map-slider]").max, "0");
   assert.equal(elements.get("[data-simulation-map-year]").textContent, "");
@@ -152,6 +158,27 @@ test("map overlay hides when cleared and rejects malformed timelines", () => {
   );
   assert.throws(() => overlay.setTimeline([], deterministicInputs, null), /Invalid simulation timeline/);
   assert.throws(() => overlay.setTimeline(null, deterministicInputs, null), /Invalid simulation timeline/);
+});
+
+test("map overlay close and reopen buttons preserve the selected run", () => {
+  const { overlay, root, openButton, elements } = createHarness();
+  overlay.setTimeline(timeline, deterministicInputs, null, { selectedIndex: 1 });
+  assert.equal(elements.get("[data-simulation-map-year]").textContent, "Year 20");
+  assert.equal(root.hidden, false);
+  assert.equal(openButton.hidden, true);
+
+  elements.get("[data-simulation-map-close]").listeners.click();
+  assert.equal(root.hidden, true);
+  assert.equal(openButton.hidden, false);
+  assert.equal(openButton.focused, true);
+  assert.equal(overlay.timeline, timeline);
+  assert.equal(overlay.index, 1);
+
+  openButton.listeners.click();
+  assert.equal(root.hidden, false);
+  assert.equal(openButton.hidden, true);
+  assert.equal(elements.get("[data-simulation-map-close]").focused, true);
+  assert.equal(elements.get("[data-simulation-map-year]").textContent, "Year 20");
 });
 
 test("map overlay rejects unusable inputs without replacing the active run", () => {
@@ -174,6 +201,8 @@ test("map overlay has a responsive touch target and announces the selected year"
   const styles = readPublicFile("app.css");
 
   assert.match(markup, /<output[^>]*data-simulation-map-year[^>]*aria-live="polite"/);
+  assert.match(markup, /data-simulation-map-close[^>]*aria-label="Close simulation indicators"/);
+  assert.match(markup, /id="simulation-map-reopen"[^>]*aria-label="Show simulation indicators"/);
   assert.match(markup, /data-simulation-map-slider[^>]*aria-valuetext="" disabled/);
   assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.simulation-map-overlay[\s\S]*?bottom: 0\.5rem/);
   assert.match(styles, /\.simulation-map-overlay input\[type="range"\]\s*\{[^}]*min-height: 44px/s);

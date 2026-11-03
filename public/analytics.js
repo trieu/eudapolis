@@ -1,12 +1,15 @@
 /**
- * Eudapolis client-side analytics.
+ * Consent-gated analytics event creation and provider integrations.
  *
- * This module intentionally logs events to the browser console only. It does not
- * send analytics to a third-party endpoint. The anonymous user ID is persisted
- * locally; the session ID is regenerated each page load.
+ * Events are sent to configured providers only after explicit analytics consent.
+ * The Google tag and LEO C360 Web SDK are loaded lazily after consent is granted.
  */
 
+import { createAnalyticsProviders } from "./analytics-providers.js";
+
 const DEFAULT_AGE_GROUP = "unknown";
+const CONSENT_STORAGE_KEY = "eudapolis.analytics.consent";
+const AGE_GROUP_STORAGE_KEY = "eudapolis.analytics.age_group";
 const VALID_AGE_GROUPS = new Set([
   "unknown",
   "under_18",
@@ -16,7 +19,6 @@ const VALID_AGE_GROUPS = new Set([
   "45_54",
   "55_plus",
 ]);
-
 function createRandomId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
   const random = Math.random().toString(36).slice(2);
@@ -35,7 +37,15 @@ function writeStorage(key, value) {
   try {
     globalThis.localStorage?.setItem(key, value);
   } catch {
-    // Private browsing / restrictive storage settings should not break the app.
+    // Restrictive storage settings should not prevent a session-only consent choice.
+  }
+}
+
+function removeStorage(key) {
+  try {
+    globalThis.localStorage?.removeItem(key);
+  } catch {
+    // Restrictive storage settings should not prevent consent withdrawal.
   }
 }
 
@@ -57,8 +67,7 @@ function resolveDeviceClass() {
 
 function resolveTheme() {
   const explicitTheme = globalThis.document?.documentElement?.dataset?.theme;
-  if (explicitTheme === "dark" || explicitTheme === "light")
-    return explicitTheme;
+  if (explicitTheme === "dark" || explicitTheme === "light") return explicitTheme;
 
   try {
     return globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches
@@ -69,29 +78,62 @@ function resolveTheme() {
   }
 }
 
+function notifyProviders(providers, method, ...args) {
+  providers.forEach((provider, index) => {
+    try {
+      provider[method]?.(...args);
+    } catch (error) {
+      console.warn(`Analytics provider ${provider.name || index + 1} failed during ${method}.`, error);
+    }
+  });
+}
+
 /**
- * Create a fresh analytics context for this browser tab/session.
+ * Create an analytics context for this browser tab.
  *
- * Every event emitted by track() includes:
- * user_id, session_id, timestamp, attempt_no and age_group.
+ * The event envelope contains user_id, session_id, timestamp, attempt_no and
+ * age_group. Built-in providers omit the identity fields and age group.
+ * The persistent anonymous user ID is created only after consent is granted.
  */
 export function createAnalytics(options = {}) {
-  const storageKey = options.storageKey || "eudapolis.anonymous_user_id";
-  const userId = getOrCreateAnonymousUserId(storageKey);
+  const browserWindow = options.window ?? globalThis.window;
+  const config = browserWindow?.EUDAPOLIS_ANALYTICS_CONFIG ?? {};
+  const settings = { ...config, ...options };
+  const storageKey = settings.storageKey || "eudapolis.anonymous_user_id";
+  const document = options.document ?? globalThis.document;
+  const injectedProviders = settings.providers ?? [];
+  if (!Array.isArray(injectedProviders) ||
+      injectedProviders.some(provider => !provider || typeof provider.track !== "function")) {
+    throw new TypeError("Analytics providers must implement track(event).");
+  }
+  const providers = [
+    ...createAnalyticsProviders(settings, browserWindow, document),
+    ...injectedProviders,
+  ];
+
   const sessionId = createRandomId();
   const sessionStartedAt = Date.now();
-
-  const storedAgeGroup = readStorage("eudapolis.analytics.age_group");
+  const storedAgeGroup = readStorage(AGE_GROUP_STORAGE_KEY);
   let ageGroup = VALID_AGE_GROUPS.has(storedAgeGroup)
     ? storedAgeGroup
     : DEFAULT_AGE_GROUP;
+  const storedConsent = readStorage(CONSENT_STORAGE_KEY);
+  let consentChoice = storedConsent === "granted" || storedConsent === "denied"
+    ? storedConsent
+    : null;
+  let consent = consentChoice === "granted";
+  let userId = consent ? getOrCreateAnonymousUserId(storageKey) : null;
   let attemptNo = 1;
+  const consentListeners = new Set();
+  if (!consent) removeStorage(storageKey);
+
+  if (consent) notifyProviders(providers, "setConsent", true);
 
   function setAgeGroup(nextAgeGroup) {
     ageGroup = VALID_AGE_GROUPS.has(nextAgeGroup)
       ? nextAgeGroup
       : DEFAULT_AGE_GROUP;
-    writeStorage("eudapolis.analytics.age_group", ageGroup);
+    writeStorage(AGE_GROUP_STORAGE_KEY, ageGroup);
     return ageGroup;
   }
 
@@ -103,6 +145,50 @@ export function createAnalytics(options = {}) {
         : 1;
     return attemptNo;
   }
+
+  function applyConsentChoice(choice) {
+    if (choice === consentChoice) return consent;
+    consentChoice = choice;
+    consent = choice === "granted";
+    if (consent) {
+      userId ||= getOrCreateAnonymousUserId(storageKey);
+    } else {
+      userId = null;
+      removeStorage(storageKey);
+    }
+    notifyProviders(providers, "setConsent", consent);
+    for (const listener of consentListeners) {
+      try {
+        listener(consent);
+      } catch (error) {
+        console.warn("Analytics consent listener failed.", error);
+      }
+    }
+    return consent;
+  }
+
+  function setConsent(nextConsent) {
+    if (typeof nextConsent !== "boolean") {
+      throw new TypeError("Analytics consent must be a boolean.");
+    }
+    const choice = nextConsent ? "granted" : "denied";
+    writeStorage(CONSENT_STORAGE_KEY, choice);
+    return applyConsentChoice(choice);
+  }
+
+  function subscribeConsent(listener) {
+    if (typeof listener !== "function") {
+      throw new TypeError("Analytics consent listener must be a function.");
+    }
+    consentListeners.add(listener);
+    return () => consentListeners.delete(listener);
+  }
+
+  browserWindow?.addEventListener?.("storage", event => {
+    if (event.key !== CONSENT_STORAGE_KEY && event.key !== null) return;
+    const savedChoice = readStorage(CONSENT_STORAGE_KEY);
+    applyConsentChoice(savedChoice === "granted" || savedChoice === "denied" ? savedChoice : null);
+  });
 
   function track(eventName, properties = {}) {
     if (typeof eventName !== "string" || !eventName.trim()) {
@@ -117,9 +203,8 @@ export function createAnalytics(options = {}) {
     }
 
     const event = {
-      event_name: eventName.trim(),
       ...properties,
-      // Common properties are written last so callers cannot override them.
+      event_name: eventName.trim(),
       user_id: userId,
       session_id: sessionId,
       timestamp: new Date().toISOString(),
@@ -127,16 +212,23 @@ export function createAnalytics(options = {}) {
       age_group: ageGroup,
     };
 
-    console.log(`[Eudapolis Analytics] ${event.event_name}`, event);
+    if (consent) notifyProviders(providers, "track", event);
+    if (settings.debug === true) {
+      console.log(`[Eudapolis Analytics] ${event.event_name}`, event);
+    }
     return event;
   }
 
   return Object.freeze({
-    userId,
+    get userId() { return userId; },
     sessionId,
     track,
     setAgeGroup,
     setAttemptNo,
+    setConsent,
+    subscribeConsent,
+    getConsent: () => consent,
+    getConsentChoice: () => consentChoice,
     getAgeGroup: () => ageGroup,
     getAttemptNo: () => attemptNo,
     getDurationSeconds: () =>

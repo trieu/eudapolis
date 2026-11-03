@@ -253,7 +253,8 @@ def test_main_application_uses_enabled_static_cache():
 from fastapi.testclient import TestClient
 from backend.main import app
 client = TestClient(app)
-for path in ('/', '/index.html', '/app.js', '/app.css', '/analytics.js', '/favicon.svg'):
+for path in ('/', '/index.html', '/app.js', '/app.css', '/analytics.js',
+             '/analytics-providers.js', '/analytics-consent.js', '/favicon.svg'):
     response = client.get(path)
     assert response.status_code == 200
     assert response.headers['cache-control'] == 'public, max-age=0, must-revalidate'

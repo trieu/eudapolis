@@ -49,6 +49,24 @@ class PanelIconTests(unittest.TestCase):
         cls.page = PageParser()
         cls.page.feed((Path(__file__).resolve().parents[1] / "public/index.html").read_text())
 
+    def test_analytics_consent_is_a_separate_labeled_account_preference(self):
+        checkbox = self.page.ids["analytics-consent"]
+        self.assertEqual(checkbox.attrs.get("type"), "checkbox")
+        self.assertEqual(checkbox.parent.tag, "label")
+        self.assertEqual(checkbox.parent.attrs.get("for"), "analytics-consent")
+        self.assertEqual(checkbox.parent.parent.tag, "fieldset")
+        self.assertEqual(checkbox.parent.parent.parent.attrs.get("id"), "profile-preferences")
+
+    def test_first_visit_analytics_prompt_has_explicit_allow_and_decline_actions(self):
+        banner = self.page.ids["analytics-consent-banner"]
+        self.assertEqual(banner.tag, "section")
+        self.assertIn("hidden", banner.attrs)
+        self.assertEqual(self.page.ids["analytics-consent-banner-title"].attrs.get("data-i18n"), "analyticsConsentPromptTitle")
+        self.assertEqual(self.page.ids["analytics-consent-accept"].attrs.get("type"), "button")
+        self.assertEqual(self.page.ids["analytics-consent-decline"].attrs.get("type"), "button")
+        self.assertEqual(self.page.ids["analytics-consent-accept"].attrs.get("data-i18n"), "analyticsConsentAllow")
+        self.assertEqual(self.page.ids["analytics-consent-decline"].attrs.get("data-i18n"), "analyticsConsentDecline")
+
     def test_panel_and_dialog_icons_are_decorative_and_outside_translated_text(self):
         for element_id, icon_class in {
             "city-section": "bi-buildings",

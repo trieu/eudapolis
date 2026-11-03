@@ -57,6 +57,32 @@
       </div>
     </header>
 
+    <section id="analytics-consent-banner" class="analytics-consent-banner" hidden
+      role="region" aria-live="polite" aria-labelledby="analytics-consent-banner-title"
+      aria-describedby="analytics-consent-banner-description">
+      <div class="analytics-consent-banner-main">
+        <span class="analytics-consent-banner-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+        <div class="analytics-consent-banner-copy">
+          <h2 id="analytics-consent-banner-title" data-i18n="analyticsConsentPromptTitle">Help improve Eudapolis?</h2>
+          <p id="analytics-consent-banner-description" data-i18n="analyticsConsentPrompt">
+            Share optional gameplay events and page details with Google Analytics and LEO CDP. LEO may add its anonymous visitor ID to external links to connect visits. The game works either way.
+          </p>
+          <details class="analytics-consent-details">
+            <summary data-i18n="analyticsConsentMore">What is shared?</summary>
+            <p data-i18n="analyticsConsentDescription">Gameplay events are shared with Google Analytics and LEO CDP only after you opt in. If host progress storage is also enabled, events are stored with that host. Third-party event payloads exclude your account name, email, age group, and Eudapolis-generated user and session IDs. LEO receives the current page title, URL, and standard UTM campaign fields, and may add its anonymous visitor ID to external links to connect visits. You can withdraw consent at any time to stop future sharing.</p>
+          </details>
+          <p class="analytics-consent-manage" data-i18n="analyticsConsentManage">You can change this choice later in Account preferences.</p>
+        </div>
+      </div>
+      <div class="analytics-consent-banner-actions" role="group" aria-label="Analytics consent choices"
+        data-i18n-aria-label="analyticsConsentActions">
+        <button type="button" id="analytics-consent-decline" class="secondary-btn"
+          data-i18n="analyticsConsentDecline">No thanks</button>
+        <button type="button" id="analytics-consent-accept" class="primary-btn"
+          data-i18n="analyticsConsentAllow">Allow analytics</button>
+      </div>
+    </section>
+
     <section class="city-overview mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <div id="energy-card" class="stat-card energy-card" aria-labelledby="energy-card-title">
         <div class="energy-card-heading">
@@ -117,7 +143,7 @@
             <i class="bi bi-buildings heading-icon" aria-hidden="true"></i>
             <div>
             <p data-i18n="urbanSandbox" class="eyebrow">Urban planning sandbox</p>
-            <h1 data-i18n="cityFromAbove" class="mt-1 text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">Your city, from above</h1>
+            <h1 id="city-heading" tabindex="-1" data-i18n="cityFromAbove" class="mt-1 text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">Your city, from above</h1>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -158,7 +184,10 @@
                 <output data-simulation-map-year for="simulation-map-year"
                   aria-live="polite" aria-atomic="true"></output>
               </div>
-              <i class="bi bi-clock-history" aria-hidden="true"></i>
+              <button type="button" class="simulation-map-close" data-simulation-map-close
+                aria-label="Close simulation indicators" data-i18n-aria-label="simulationMapClose">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+              </button>
             </header>
             <label for="simulation-map-year" data-i18n="simulationMapTimeline">Simulation year</label>
             <input id="simulation-map-year" data-simulation-map-slider type="range" min="0" max="0" value="0"
@@ -206,6 +235,11 @@
               City-wide simulation indicators; the model does not distribute these values by tile.
             </p>
           </section>
+          <button type="button" id="simulation-map-reopen" class="simulation-map-reopen" hidden
+            aria-label="Show simulation indicators" data-i18n-aria-label="simulationMapShow">
+            <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>
+            <span data-i18n="simulationMapShow">Show indicators</span>
+          </button>
         </div>
         <p id="city-map-caption" class="map-caption" data-i18n="mapDefault">Default map</p>
         <p id="map-help" class="map-help" aria-live="polite"></p>
@@ -603,6 +637,16 @@
         <p id="google-auth-status" class="mt-2 text-xs text-slate-500" role="status" aria-live="polite"></p>
       </div>
       <div id="profile-preferences" class="mt-4">
+        <fieldset class="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <legend class="px-1 text-xs font-bold text-slate-700" data-i18n="analyticsConsentTitle">Share optional analytics</legend>
+          <label for="analytics-consent" class="flex cursor-pointer items-start gap-2 text-xs text-slate-700">
+            <input type="checkbox" id="analytics-consent" class="account-checkbox">
+            <span data-i18n="analyticsConsentLabel">Allow optional analytics sharing</span>
+          </label>
+          <p class="mt-2 text-xs leading-relaxed text-slate-500" data-i18n="analyticsConsentDescription">
+            Gameplay events are shared with Google Analytics and LEO CDP only after you opt in. If host progress storage is also enabled, events are stored with that host. Third-party event payloads exclude your account name, email, age group, and Eudapolis-generated user and session IDs. LEO receives the current page title, URL, and standard UTM campaign fields, and may add its anonymous visitor ID to external links to connect visits. You can withdraw consent at any time to stop future sharing.
+          </p>
+        </fieldset>
         <label for="age-group" class="text-xs font-bold text-slate-600"><span data-i18n="ageGroup">Age group</span> <span data-i18n="ageOptional">(optional, for aggregated analytics)</span></label>
         <select id="age-group" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2">
           <option value="unknown" data-i18n="preferNotToSay">Prefer not to say</option><option value="under_18" data-i18n="ageUnder18">Under 18</option><option value="18_24">18–24</option><option value="25_34">25–34</option><option value="35_44">35–44</option><option value="45_54">45–54</option><option value="55_plus">55+</option>
@@ -724,6 +768,16 @@
       · Designed for curious city builders</footer>
   </main>
 
+  <script>
+    window.EUDAPOLIS_ANALYTICS_CONFIG = {
+      storageKey: "eudapolis.anonymous_user_id",
+      googleMeasurementId: "G-SFFKV4FNLS",
+      leoC360SourceId: "3724274e-290e-456a-a87c-519c48ffbb5a",
+      leoObserverLogDomain: "beta.leocdp.com",
+      leoObserverCdnJS: "gcore.jsdelivr.net/gh/LEO-CDP/leo-customer360@main",
+      debug: false
+    };
+  </script>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.8/dist/handlebars.min.js" defer></script>

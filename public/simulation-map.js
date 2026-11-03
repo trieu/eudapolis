@@ -23,13 +23,14 @@ export function effectiveSimulationInputs(inputs, forecast, year) {
 
 /** Render city-wide simulation indicators and let users scrub recorded years. */
 export class SimulationMapOverlay {
-  constructor({ root, translate, formatNumber, onIndexChange }) {
-    if (!root || typeof translate !== "function" || typeof formatNumber !== "function" ||
+  constructor({ root, openButton, translate, formatNumber, onIndexChange }) {
+    if (!root || !openButton || typeof translate !== "function" || typeof formatNumber !== "function" ||
         typeof onIndexChange !== "function") {
       throw new Error("SimulationMapOverlay is missing a required dependency.");
     }
 
     this.root = root;
+    this.openButton = openButton;
     this.translate = translate;
     this.formatNumber = formatNumber;
     this.onIndexChange = onIndexChange;
@@ -40,6 +41,7 @@ export class SimulationMapOverlay {
     this.playing = false;
     this.elements = {
       year: this.requireElement("[data-simulation-map-year]"),
+      close: this.requireElement("[data-simulation-map-close]"),
       slider: this.requireElement("[data-simulation-map-slider]"),
       weatherValue: this.requireElement("[data-simulation-map-weather]"),
       weatherContext: this.requireElement("[data-simulation-map-weather-context]"),
@@ -53,10 +55,13 @@ export class SimulationMapOverlay {
     };
     this.peakPopulation = 0;
     this.elements.slider.disabled = true;
+    this.openButton.hidden = true;
 
     this.elements.slider.addEventListener("input", () => {
       this.setIndex(Number(this.elements.slider.value));
     });
+    this.elements.close.addEventListener("click", () => this.hide());
+    this.openButton.addEventListener("click", () => this.show());
   }
 
   requireElement(selector) {
@@ -94,6 +99,23 @@ export class SimulationMapOverlay {
     this.playing = Boolean(options?.playing);
     this.setIndex(selectedIndex);
     this.root.hidden = false;
+    this.openButton.hidden = true;
+  }
+
+  /** Show the active run's map indicators. */
+  show() {
+    if (!this.timeline.length) return;
+    this.root.hidden = false;
+    this.openButton.hidden = true;
+    this.elements.close.focus();
+  }
+
+  /** Hide the overlay without discarding the active run or selected year. */
+  hide() {
+    if (!this.timeline.length) return;
+    this.root.hidden = true;
+    this.openButton.hidden = false;
+    this.openButton.focus();
   }
 
   /** Select a timeline entry and notify the application. */
@@ -136,6 +158,7 @@ export class SimulationMapOverlay {
     this.setMeter(this.elements.populationMeter, 0, "", this.translate("simulationMapDemographics"));
     this.setMeter(this.elements.economyMeter, 0, "", this.translate("simulationMapEconomics"));
     this.root.hidden = true;
+    this.openButton.hidden = true;
   }
 
   setMeter(meter, value, text, label) {

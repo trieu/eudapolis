@@ -188,7 +188,24 @@ When distinct Google and email accounts are explicitly linked, the user confirms
 
 Production security controls and deployment limitations are covered in [`DEVOPS.md`](DEVOPS.md). The authentication limiter does not trust forwarded IP headers; configure proxy and network boundaries deliberately.
 
-## 9. Useful references
+## 9. Optional analytics
+
+Analytics providers remain inactive until a player allows sharing in the first-visit consent banner or account preferences. Edit the public settings in [`public/index.html`](public/index.html) before the `app.js` module:
+
+```js
+window.EUDAPOLIS_ANALYTICS_CONFIG = {
+  storageKey: "eudapolis.anonymous_user_id",
+  googleMeasurementId: "G-SFFKV4FNLS",
+  leoC360SourceId: "3724274e-290e-456a-a87c-519c48ffbb5a",
+  leoObserverLogDomain: "beta.leocdp.com",
+  leoObserverCdnJS: "gcore.jsdelivr.net/gh/LEO-CDP/leo-customer360@main",
+  debug: false
+};
+```
+
+These are public client settings, not secrets. LEO C360 uses its v1.0 Web SDK and requires the app origin (including `localhost:8686` during development) to be allowlisted in the data source's `data_source_hosts`. Analytics consent is separate from host progress-storage consent; host event storage requires both. Third-party event payloads exclude account details, age group, and Eudapolis-generated user/session IDs. LEO receives the current page title/URL and UTM attribution and may attach its anonymous visitor ID to external links to connect visits.
+
+## 10. Useful references
 
 Related documentation:
 

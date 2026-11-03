@@ -40,6 +40,8 @@ button:focus-visible,
 textarea:focus-visible,
 input:focus-visible,
 select:focus-visible,
+.analytics-consent-details summary:focus-visible,
+#city-heading:focus-visible,
 .map-mode:focus-visible {
   outline: 3px solid #93c5fd;
   outline-offset: 2px;
@@ -69,6 +71,69 @@ select:focus-visible,
   font-size: 1.1rem;
 }
 .heading-icon-warning { background: #fff7ed; color: #c2410c; }
+.analytics-consent-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 1rem;
+  padding: 1.1rem 1.2rem;
+  background: #fff;
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.08);
+}
+.analytics-consent-banner[hidden] { display: none; }
+.analytics-consent-banner-main { display: flex; align-items: flex-start; gap: 0.8rem; min-width: 0; }
+.analytics-consent-banner-icon {
+  display: grid;
+  flex: 0 0 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 1.2rem;
+}
+.analytics-consent-banner-copy { min-width: 0; }
+.analytics-consent-banner-copy h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.analytics-consent-banner-copy p {
+  margin: 0.3rem 0 0;
+  color: #475569;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.analytics-consent-details { margin-top: 0.4rem; }
+.analytics-consent-details summary {
+  width: fit-content;
+  color: #3730a3;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.analytics-consent-banner-copy .analytics-consent-manage { color: #64748b; font-size: 0.75rem; }
+.analytics-consent-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+@media (max-width: 600px) {
+  .analytics-consent-banner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.7rem;
+    padding: 0.85rem;
+  }
+  .analytics-consent-banner-main { gap: 0.6rem; }
+  .analytics-consent-banner-icon { flex-basis: 2.25rem; height: 2.25rem; }
+  .analytics-consent-banner-actions { justify-content: stretch; }
+  .analytics-consent-banner-actions button { flex: 1 1 8rem; }
+}
 .map-stage {
   position: relative;
   min-height: 340px;
@@ -119,7 +184,40 @@ select:focus-visible,
   font-variant-numeric: tabular-nums;
   font-weight: 800;
 }
-.simulation-map-header > i { color: #4f46e5; font-size: 1.2rem; }
+.simulation-map-close {
+  display: grid;
+  flex: 0 0 2.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 0;
+  border-radius: 0.65rem;
+  background: transparent;
+  color: #475569;
+  font-size: 0.95rem;
+}
+.simulation-map-close:hover { background: #eef2ff; color: #3730a3; }
+.simulation-map-reopen {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 4;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 0.45rem 0.8rem;
+  background: rgba(255, 255, 255, 0.96);
+  color: #312e81;
+  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.18);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.simulation-map-reopen[hidden] { display: none; }
+.simulation-map-reopen:hover { background: #eef2ff; }
 .simulation-map-overlay > label { color: #334155; font-size: 0.76rem; font-weight: 700; }
 .simulation-map-overlay input[type="range"] {
   appearance: none;
@@ -1571,22 +1669,22 @@ select:focus-visible,
   .app-brand .text-xl {
     display: flex;
     min-width: 0;
-    align-items: center;
-    gap: 0.45rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
     font-size: clamp(1.05rem, 4.7vw, 1.35rem);
-    white-space: nowrap;
+    line-height: 1.05;
   }
   .app-brand .text-xl [data-i18n="cityLab"] {
     display: block;
-    max-width: clamp(3.6rem, 18vw, 7rem);
-    margin-left: 0;
-    padding-left: 0.45rem;
-    overflow: hidden;
-    border-left: 1px solid rgba(191, 219, 254, 0.65);
+    max-width: 100%;
+    margin: 0.18rem 0 0;
+    padding: 0;
+    border: 0;
     color: #d7e5f7;
-    font-size: clamp(0.48rem, 1.9vw, 0.68rem);
-    line-height: 1.25;
-    text-overflow: ellipsis;
+    font-size: clamp(0.54rem, 2.15vw, 0.68rem);
+    line-height: 1.15;
+    letter-spacing: 0.035em;
     white-space: normal;
   }
   .app-tagline, .header-badge, .city-badges { display: none; }
@@ -1927,7 +2025,6 @@ select:focus-visible,
   }
 }
 @media (max-width: 380px) {
-  .app-brand [data-i18n="cityLab"] { display: none; }
   .simulation-summary-header {
     grid-template-columns: minmax(0, 1fr);
   }

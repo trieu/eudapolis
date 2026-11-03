@@ -1,5 +1,6 @@
     import { CityMapView } from './mapview.js';
     import { SimulationMapOverlay, effectiveSimulationInputs } from './simulation-map.js';
+    import { AnalyticsConsentController } from './analytics-consent.js';
     import { createAnalytics } from './analytics.js';
 
     const $ = window.jQuery;
@@ -7,7 +8,7 @@
     const Handlebars = window.Handlebars;
     if (!Handlebars) throw new Error("Handlebars must load before the Eudapolis application.");
 
-    const analytics = createAnalytics({ storageKey: 'eudapolis.anonymous_user_id' });
+    const analytics = createAnalytics();
     let W, H, CELL, RX, NATURAL_AREAS = new Map();
     let selectedMapId = new URL(window.location.href).searchParams.get("map");
     let selectedMap = null, defaultGrid = null, cityMapPage = 1, cityMapRequest = 0, cityMapPageCount = 1, cityMapSwitching = false;
@@ -49,6 +50,7 @@
     let simulationInputs = null, simulationForecast = null, simulationInputYear = null;
     let lowEnergyDialogShown = false;
     let DB = null, USR = null, UID = null, cons = false, analyticsQueue = [], analyticsDirty = false, saveTimer = 0;
+    let analyticsConsentGeneration = 0;
     let currentBookOpenedAt = null, currentQuizStartedAt = 0, currentQuestionStartedAt = 0;
     const visitedBooks = new Set(), quizAttemptCounts = {},
       css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -466,6 +468,7 @@
     });
     const simulationMapOverlay = new SimulationMapOverlay({
       root: document.getElementById("simulation-map-overlay"),
+      openButton: document.getElementById("simulation-map-reopen"),
       translate,
       formatNumber: value => new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 2 }).format(value),
       onIndexChange: index => {
@@ -478,9 +481,8 @@
     // ── Analytics event envelope ─────────────────────────────────────────────
     function trackEvent(eventName, properties = {}) {
       const event = analytics.track(eventName, properties);
-      // The console logger is always active in development. Optional host persistence
-      // remains consent-gated and receives the exact same event envelope.
-      if (cons && DB && UID) {
+      // Optional host persistence requires both host storage and analytics consent.
+      if (analytics.getConsent() && cons && DB && UID) {
         analyticsQueue.push(event);
         if (analyticsQueue.length > 500) analyticsQueue.shift();
         analyticsDirty = true;
@@ -489,9 +491,11 @@
     }
 
     function flushAnalyticsQueue() {
-      if (!analyticsDirty || !DB || !UID || !cons || !analyticsQueue.length) return;
+      if (!analyticsDirty || !DB || !UID || !cons || !analytics.getConsent() || !analyticsQueue.length) return;
       analyticsDirty = false;
       const events = analyticsQueue.splice(0, analyticsQueue.length);
+      const consentGeneration = analyticsConsentGeneration;
+      const ownerId = UID;
       const batchId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       DB.doc(`ev/${UID}/s/${analytics.sessionId}/batches/${batchId}`).set({
         uid: UID,
@@ -499,8 +503,11 @@
         events
       }).catch(error => {
         console.warn("Analytics persistence failed; retaining events for retry.", error);
-        analyticsQueue.unshift(...events);
-        analyticsDirty = true;
+        if (analytics.getConsent() && cons && UID === ownerId &&
+            analyticsConsentGeneration === consentGeneration) {
+          analyticsQueue.unshift(...events);
+          analyticsDirty = true;
+        }
       });
     }
 
@@ -2647,6 +2654,21 @@
         $ageGroup
           .val(analytics.getAgeGroup())
           .on("change", () => analytics.setAgeGroup($ageGroup.val()));
+        this.analyticsConsentController = new AnalyticsConsentController({
+          analytics,
+          banner: document.getElementById("analytics-consent-banner"),
+          checkbox: document.getElementById("analytics-consent"),
+          allowButton: document.getElementById("analytics-consent-accept"),
+          declineButton: document.getElementById("analytics-consent-decline"),
+          focusTarget: document.getElementById("city-heading"),
+          onChange: granted => {
+            if (!granted) {
+              analyticsConsentGeneration += 1;
+              analyticsQueue = [];
+              analyticsDirty = false;
+            }
+          }
+        });
 
         $(document).on("click", "button", handleGameAction);
         $("#account-login").on("click", () => showAccount("login"));
