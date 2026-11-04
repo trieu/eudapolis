@@ -72,10 +72,10 @@ test("every catalog building renders and category models have distinct features"
     ["wind_turbine", "Turbine blade"], ["solar_plant", "Solar panel"],
     ["water_tower", "Water tank"], ["community_garden", "Garden path"],
     ["urban_farm", "Garden row"], ["bus_station", "Bus station shelter"],
-    ["fire_station", "Emergency garage"], ["warehouse", "Loading bay"],
+    ["fire_station", "Fire station engine bay"], ["warehouse", "Loading bay"],
     ["museum", "Museum pediment"], ["solar_rooftop", "Rooftop solar panel"],
     ["electrical_substation", "Transformer"], ["floodplain_park", "Garden path"],
-    ["townhouse", "Residential pitched roof"], ["vocational_school", "Education sign"],
+    ["townhouse", "Residential pitched roof"], ["vocational_school", "Vocational workshop garage"],
     ["home", "House roof ridge"], ["data_center", "Data center server rack"]
   ]) {
     view.primitives = [];
@@ -92,11 +92,11 @@ test("each catalog category has a registered color and a dedicated model feature
     local_business: ["shop", "Storefront awning"],
     transport_networks: ["airport", "Airport control tower"],
     green_space: ["botanical_garden", "Botanical greenhouse"],
-    healthcare: ["hospital", "Healthcare cross vertical"],
+    healthcare: ["hospital", "Hospital main tower"],
     community_services: ["youth_center", "Youth center court"],
-    education: ["university", "University tower"],
+    education: ["university", "University bell tower"],
     public_transit: ["rail_station", "Rail station track"],
-    emergency_response: ["ambulance_depot", "Emergency vehicle"],
+    emergency_response: ["ambulance_depot", "Ambulance vehicle chassis"],
     public_safety: ["security_center", "Security camera"],
     water_supply: ["water_plant", "Water treatment tank"],
     sanitation_waste: ["recycling_center", "Recycling bins"],
@@ -149,6 +149,23 @@ test("culture, recreation, and transit catalog items use recognizable dedicated 
   }
 
   view.primitives = [];
+  view.createBuildingModel(0, 0, "bus_station");
+  assert.ok(view.primitives.some(item => item.name === "Bus station route display"));
+  assert.ok(view.primitives.some(item => item.name === "Bus station bus headlight"));
+  view.primitives = [];
+  view.createBuildingModel(0, 0, "rail_station");
+  assert.ok(view.primitives.some(item => item.name === "Rail station train front"));
+  assert.ok(view.primitives.some(item => item.name === "Rail station tactile platform edge"));
+  view.primitives = [];
+  view.createBuildingModel(0, 0, "bicycle_hub");
+  assert.ok(view.primitives.some(item => item.name === "Bicycle hub locking rack"));
+  assert.ok(view.primitives.some(item => item.name === "Bicycle hub charging post"));
+  view.primitives = [];
+  view.createBuildingModel(0, 0, "metro_station");
+  assert.ok(view.primitives.some(item => item.name === "Metro train carriage"));
+  assert.ok(view.primitives.some(item => item.name === "Metro station roundel"));
+
+  view.primitives = [];
   view.createBuildingModel(0, 0, "sports_center");
   for (const feature of [
     "Sports stadium grandstand", "Sports stadium seating row", "Sports stadium scoreboard",
@@ -183,6 +200,90 @@ test("city screenshot captures a rendered frame as PNG and releases the render l
   assert.equal(await screenshot, image);
   assert.equal(encodedType, "image/png");
   assert.equal(listeners.has("postrender"), false);
+});
+
+test("all healthcare buildings have distinct care, pharmacy, and residential details", () => {
+  const { view } = harness();
+  const features = {
+    clinic: ["Clinic outpatient building", "Clinic medical cross vertical", "Clinic accessible ramp"],
+    hospital: ["Hospital main tower", "Hospital emergency entrance canopy", "Hospital rooftop helipad"],
+    pharmacy: ["Pharmacy shopfront glass", "Pharmacy medicine package", "Pharmacy green cross vertical"],
+    nursing_home: ["Nursing home residence wing", "Nursing home accessible ramp", "Nursing home garden tree crown"]
+  };
+  const buildings = catalog.buildings.filter(building => building.category === "healthcare");
+  assert.deepEqual(buildings.map(building => building.id).sort(), Object.keys(features).sort());
+
+  for (const building of buildings) {
+    view.primitives = [];
+    view.createBuildingModel(0, 0, building.id);
+    for (const feature of features[building.id]) {
+      assert.ok(view.primitives.some(item => item.name === feature),
+        `${building.id}: missing ${feature}`);
+    }
+    assert.ok(!view.primitives.some(item => item.name === "Building body"), building.id);
+    for (const primitive of view.primitives) {
+      assert.ok(primitive.position.every(Number.isFinite), `${building.id}: invalid position`);
+      assert.ok(primitive.size.every(value => Number.isFinite(value) && value > 0),
+        `${building.id}: invalid size`);
+    }
+  }
+});
+
+test("all education buildings have distinct campus and facility details", () => {
+  const { view } = harness();
+  const features = {
+    school: ["School playground", "School flag pole"],
+    childcare: ["Childcare play yard", "Childcare playhouse"],
+    university: ["University bell tower", "University entrance column"],
+    library: ["Library interior bookshelf", "Library reading-room roof skylight"],
+    vocational_school: ["Vocational workshop garage", "Vocational lathe"],
+    adult_learning_center: ["Adult learning center access ramp", "Adult learning center clock"]
+  };
+  const buildings = catalog.buildings.filter(building => building.category === "education");
+  assert.deepEqual(buildings.map(building => building.id).sort(), Object.keys(features).sort());
+
+  for (const building of buildings) {
+    view.primitives = [];
+    view.createBuildingModel(0, 0, building.id);
+    for (const feature of features[building.id]) {
+      assert.ok(view.primitives.some(item => item.name === feature),
+        `${building.id}: missing ${feature}`);
+    }
+    assert.ok(!view.primitives.some(item => item.name === "Building body"), building.id);
+    for (const primitive of view.primitives) {
+      assert.ok(primitive.position.every(Number.isFinite), `${building.id}: invalid position`);
+      assert.ok(primitive.size.every(value => Number.isFinite(value) && value > 0),
+        `${building.id}: invalid size`);
+    }
+  }
+});
+
+test("all emergency response buildings have dedicated service vehicles and facilities", () => {
+  const { view } = harness();
+  const features = {
+    fire_station: ["Fire station fire engine", "Fire station hose tower", "Fire station watch tower"],
+    emergency_center: ["Emergency operations antenna mast", "Emergency command window", "Emergency generator enclosure"],
+    ambulance_depot: ["Ambulance vehicle chassis", "Ambulance medical cross vertical", "Ambulance depot medical cross"],
+    rescue_station: ["Rescue truck", "Rescue lookout tower", "Rescue equipment rack"],
+    emergency_supply_depot: ["Emergency supply warehouse", "Emergency supply crate", "Emergency supply forklift"]
+  };
+  const buildings = catalog.buildings.filter(building => building.category === "emergency_response");
+  assert.deepEqual(buildings.map(building => building.id).sort(), Object.keys(features).sort());
+
+  for (const building of buildings) {
+    view.primitives = [];
+    view.createBuildingModel(0, 0, building.id);
+    for (const feature of features[building.id]) {
+      assert.ok(view.primitives.some(item => item.name === feature),
+        `${building.id}: missing ${feature}`);
+    }
+    assert.ok(!view.primitives.some(item => item.name === "Building body"), building.id);
+    for (const primitive of view.primitives) {
+      assert.ok(primitive.position.every(Number.isFinite), `${building.id}: invalid position`);
+      assert.ok(primitive.size.every(value => Number.isFinite(value) && value > 0),
+        `${building.id}: invalid size`);
+    }
+  }
 });
 
 test("transport buildings have distinct models and ferries render at an adjacent riverbank", () => {

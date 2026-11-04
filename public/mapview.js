@@ -724,6 +724,292 @@ export class CityMapView {
       }
     }
 
+  addEmergencyResponseModel(group, type, materials) {
+      const { stone, dark, wood, glass, white, red, gold, blue, accent } = materials;
+      const add = (name, shape, position, size, material, rotation) =>
+        this.addScenePrimitive(group, name, shape, position, size, material, rotation);
+      const foundation = name => add(name, "box", [0, .055, 0], [.98, .11, .94], dark);
+
+      if (type === "fire_station") {
+        foundation("Fire station apron");
+        add("Fire station building", "box", [0, .35, -.15], [.82, .54, .52], red);
+        add("Fire station roof", "box", [0, .64, -.15], [.92, .08, .62], dark);
+        add("Fire station engine bay", "box", [0, .3, .13], [.43, .39, .035], dark);
+        add("Fire station bay lintel", "box", [0, .51, .15], [.5, .055, .045], gold);
+        add("Fire station bay divider", "box", [0, .3, .17], [.035, .34, .025], gold);
+        add("Fire station watch tower", "box", [.33, .71, -.28], [.2, .86, .2], stone);
+        add("Fire station tower window", "box", [.33, .9, -.165], [.12, .14, .025], glass);
+        add("Fire station tower roof", "cone", [.33, 1.19, -.28], [.3, .24, .3], red);
+        add("Fire station hose tower", "cylinder", [-.34, .64, -.25], [.12, .82, .12], white);
+        add("Fire station hose reel", "torus", [-.34, .4, -.17], [.14, .14, .04], red, [90, 0, 0]);
+        add("Fire station alarm bell", "sphere", [0, .77, -.15], [.12, .12, .12], gold);
+        add("Fire station fire engine", "box", [0, .18, .4], [.5, .23, .22], red);
+        add("Fire engine cab", "box", [.16, .29, .4], [.18, .13, .2], white);
+        for (const x of [-.16, .2]) {
+          add("Fire engine wheel", "cylinder", [x, .1, .47], [.11, .08, .11], dark, [0, 0, 90]);
+        }
+        add("Fire engine ladder", "box", [-.06, .34, .39], [.36, .035, .08], white);
+      } else if (type === "emergency_center") {
+        foundation("Emergency response center foundation");
+        add("Emergency response center", "box", [0, .36, -.08], [.84, .56, .64], white);
+        add("Emergency response center roof", "box", [0, .66, -.08], [.92, .08, .72], accent);
+        add("Emergency command window", "box", [0, .43, .25], [.61, .28, .035], glass);
+        add("Emergency response center entrance", "box", [0, .25, .29], [.16, .31, .035], dark);
+        add("Emergency operations antenna mast", "cylinder", [.34, .83, -.28], [.035, .86, .035], dark);
+        add("Emergency operations antenna crossbar", "box", [.34, 1.08, -.28], [.27, .035, .035], red);
+        add("Emergency operations satellite dish", "sphere", [-.31, .82, -.28], [.24, .16, .12], blue);
+        add("Emergency center alert beacon", "sphere", [0, .82, -.08], [.13, .13, .13], red);
+        add("Emergency generator enclosure", "box", [-.32, .19, .32], [.23, .26, .2], dark);
+        add("Emergency center generator vent", "box", [-.32, .2, .43], [.15, .12, .025], gold);
+      } else if (type === "ambulance_depot") {
+        foundation("Ambulance depot apron");
+        add("Ambulance depot", "box", [0, .34, -.19], [.78, .5, .48], white);
+        add("Ambulance depot roof", "box", [0, .61, -.19], [.88, .08, .58], blue);
+        add("Ambulance garage bay", "box", [0, .29, .07], [.5, .35, .035], dark);
+        add("Ambulance depot lintel", "box", [0, .48, .09], [.56, .045, .035], red);
+        add("Ambulance vehicle chassis", "box", [0, .17, .36], [.58, .22, .25], white);
+        add("Ambulance vehicle cab", "box", [.18, .3, .36], [.2, .18, .24], white);
+        add("Ambulance windshield", "box", [.18, .31, .49], [.14, .12, .025], glass);
+        add("Ambulance side window", "box", [-.04, .3, .49], [.16, .11, .025], glass);
+        add("Ambulance red stripe", "box", [-.06, .22, .492], [.3, .045, .025], red);
+        add("Ambulance medical cross vertical", "box", [-.13, .33, .51], [.045, .14, .025], red);
+        add("Ambulance medical cross horizontal", "box", [-.13, .33, .512], [.12, .04, .025], red);
+        for (const x of [-.2, .2]) {
+          add("Ambulance wheel", "cylinder", [x, .1, .43], [.12, .09, .12], dark, [0, 0, 90]);
+        }
+        add("Ambulance roof beacon", "sphere", [.16, .41, .36], [.12, .07, .1], red);
+        add("Ambulance depot medical cross", "box", [0, .66, .32], [.12, .3, .06], red);
+        add("Ambulance depot medical crossbar", "box", [0, .66, .35], [.3, .09, .06], red);
+      } else if (type === "rescue_station") {
+        foundation("Rescue station hardstand");
+        add("Rescue station", "box", [0, .34, -.2], [.76, .5, .48], stone);
+        add("Rescue station roof", "box", [0, .61, -.2], [.86, .08, .58], accent);
+        add("Rescue station vehicle bay", "box", [0, .28, .055], [.48, .34, .035], dark);
+        add("Rescue station bay frame", "box", [0, .47, .08], [.55, .045, .035], gold);
+        add("Rescue lookout tower", "box", [.34, .72, -.28], [.18, .88, .18], white);
+        add("Rescue lookout cabin", "box", [.34, 1.13, -.28], [.25, .18, .25], glass);
+        add("Rescue lookout roof", "cone", [.34, 1.29, -.28], [.32, .18, .32], red);
+        add("Rescue truck", "box", [-.02, .18, .34], [.55, .22, .24], red);
+        add("Rescue truck cab", "box", [.17, .29, .34], [.19, .15, .23], white);
+        add("Rescue truck windshield", "box", [.17, .3, .465], [.13, .11, .025], glass);
+        for (const x of [-.2, .2]) {
+          add("Rescue truck wheel", "cylinder", [x, .1, .4], [.12, .09, .12], dark, [0, 0, 90]);
+        }
+        add("Rescue truck beacon", "sphere", [.17, .39, .34], [.1, .06, .09], gold);
+        add("Rescue equipment rack", "box", [-.34, .22, .34], [.14, .28, .2], blue);
+      } else if (type === "emergency_supply_depot") {
+        const supplyRed = this.createMaterial("emergency-supply-red", "#dc5141");
+        foundation("Emergency supply depot loading apron");
+        add("Emergency supply warehouse", "box", [0, .35, -.16], [.82, .54, .52], stone);
+        add("Emergency supply warehouse roof", "box", [0, .65, -.16], [.92, .08, .62], accent);
+        add("Emergency supply loading bay", "box", [0, .29, .12], [.43, .34, .035], dark);
+        add("Emergency supply loading door", "box", [0, .3, .145], [.32, .25, .025], blue);
+        for (const x of [-.31, -.12, .12, .31]) {
+          add("Emergency supply warehouse window", "box", [x, .43, .105], [.09, .12, .025], glass);
+        }
+        for (const [x, z, material] of [
+          [-.31, .34, gold], [-.08, .34, supplyRed], [.17, .34, blue], [.35, .34, white]
+        ]) {
+          add("Emergency supply crate", "box", [x, .18, z], [.17, .2, .17], material);
+          add("Emergency supply crate strap", "box", [x, .18, z + .088], [.025, .17, .012], dark);
+        }
+        add("Emergency supply pallet", "box", [0, .08, .35], [.82, .06, .23], wood);
+        add("Emergency supply forklift", "box", [.33, .19, -.32], [.2, .2, .18], gold);
+        add("Emergency supply forklift mast", "box", [.25, .32, -.2], [.035, .4, .035], dark);
+        add("Emergency supply alert beacon", "sphere", [0, .78, -.16], [.1, .1, .1], red);
+      } else {
+        throw new Error(`Unknown emergency response building type: ${type}`);
+      }
+    }
+
+  addHealthcareModel(group, type, materials) {
+      const { stone, dark, wood, glass, white, red, gold, blue, leaf, accent } = materials;
+      const add = (name, shape, position, size, material, rotation) =>
+        this.addScenePrimitive(group, name, shape, position, size, material, rotation);
+      const medicalCross = (x, y, z, size = 1, material = red, prefix = "Medical cross") => {
+        add(`${prefix} vertical`, "box", [x, y, z], [.075 * size, .24 * size, .045], material);
+        add(`${prefix} horizontal`, "box", [x, y, z + .025], [.22 * size, .065 * size, .045], material);
+      };
+
+      if (type === "clinic") {
+        add("Clinic campus foundation", "box", [0, .055, 0], [.98, .11, .94], dark);
+        add("Clinic outpatient building", "box", [0, .36, -.12], [.76, .52, .58], white);
+        add("Clinic flat roof", "box", [0, .64, -.12], [.86, .08, .68], blue);
+        add("Clinic entrance canopy", "box", [0, .49, .24], [.44, .07, .19], red);
+        add("Clinic entrance", "box", [0, .25, .28], [.18, .32, .035], wood);
+        for (const x of [-.29, -.1, .1, .29]) {
+          add("Clinic treatment-room window", "box", [x, .4, .18], [.105, .17, .03], glass);
+        }
+        add("Clinic medical sign", "box", [0, .76, .08], [.25, .18, .06], white);
+        medicalCross(0, .76, .115, .65, red, "Clinic medical cross");
+        add("Clinic accessible ramp", "box", [0, .105, .44], [.4, .045, .18], stone);
+        add("Clinic ambulance bay marking", "box", [.31, .12, -.3], [.24, .025, .32], gold);
+      } else if (type === "hospital") {
+        add("Hospital campus foundation", "box", [0, .055, 0], [.98, .11, .94], dark);
+        add("Hospital main tower", "box", [0, .76, -.1], [.62, 1.28, .58], white);
+        add("Hospital tower roof", "box", [0, 1.43, -.1], [.7, .08, .66], blue);
+        add("Hospital east wing", "box", [.34, .35, -.14], [.25, .48, .55], stone);
+        add("Hospital east wing roof", "box", [.34, .61, -.14], [.29, .06, .61], white);
+        for (let floor = 0; floor < 4; floor++) {
+          for (const x of [-.19, .19]) {
+            add("Hospital patient-room window", "box", [x, .35 + floor * .27, .2], [.12, .13, .03], glass);
+          }
+          add("Hospital wing window", "box", [.34, .35 + floor * .1, .145], [.11, .08, .025], glass);
+        }
+        add("Hospital emergency entrance canopy", "box", [0, .39, .38], [.56, .09, .2], red);
+        add("Hospital emergency entrance", "box", [0, .24, .33], [.2, .34, .035], blue);
+        add("Hospital rooftop helipad", "cylinder", [0, 1.5, -.1], [.32, .025, .32], dark);
+        add("Hospital helipad marking", "cylinder", [0, 1.52, -.1], [.22, .012, .22], white);
+        medicalCross(.34, .76, .18, .9, red, "Hospital medical cross");
+        add("Hospital ambulance", "box", [-.27, .18, .4], [.34, .22, .25], white);
+        add("Hospital ambulance cab", "box", [-.29, .29, .4], [.17, .14, .23], white);
+        add("Hospital ambulance beacon", "sphere", [-.29, .38, .4], [.1, .06, .09], red);
+      } else if (type === "pharmacy") {
+        add("Pharmacy foundation", "box", [0, .055, 0], [.98, .11, .94], dark);
+        add("Pharmacy storefront", "box", [0, .31, -.12], [.76, .44, .62], white);
+        add("Pharmacy storefront awning", "box", [0, .57, .25], [.86, .1, .18], accent);
+        add("Pharmacy shopfront glass", "box", [0, .34, .2], [.62, .28, .035], glass);
+        add("Pharmacy entrance", "box", [0, .23, .25], [.16, .29, .035], wood);
+        for (const x of [-.27, -.16, .16, .27]) {
+          add("Pharmacy medicine shelf", "box", [x, .35, .15], [.045, .23, .025], dark);
+          for (let row = 0; row < 3; row++) {
+            add("Pharmacy medicine package", "box", [x, .27 + row * .065, .18],
+              [.055, .035, .02], row % 2 ? blue : white);
+          }
+        }
+        add("Pharmacy sign", "box", [0, .73, .22], [.38, .13, .045], white);
+        medicalCross(.3, .73, .25, .75, leaf, "Pharmacy green cross");
+        add("Pharmacy side window", "box", [.4, .39, -.13], [.025, .2, .23], glass);
+      } else if (type === "nursing_home") {
+        add("Nursing home campus foundation", "box", [0, .055, 0], [.98, .11, .94], dark);
+        add("Nursing home residence wing", "box", [0, .31, -.13], [.76, .44, .54], white);
+        add("Nursing home roof", "box", [0, .55, -.13], [.86, .08, .64], accent);
+        add("Nursing home sunroom", "box", [0, .28, .28], [.46, .32, .21], glass);
+        add("Nursing home sunroom roof", "box", [0, .46, .28], [.54, .06, .26], gold);
+        for (const x of [-.28, -.1, .1, .28]) {
+          add("Nursing home bedroom window", "box", [x, .36, .15], [.1, .14, .03], glass);
+        }
+        add("Nursing home entrance", "box", [0, .22, .4], [.16, .26, .035], wood);
+        add("Nursing home accessible ramp", "box", [0, .095, .47], [.42, .035, .18], stone, [0, 0, -6]);
+        for (const x of [-.32, .32]) {
+          add("Nursing home handrail post", "cylinder", [x, .19, .47], [.025, .18, .025], dark);
+        }
+        add("Nursing home garden", "box", [.3, .08, -.34], [.25, .025, .24], leaf);
+        add("Nursing home garden tree trunk", "cylinder", [.3, .22, -.34], [.045, .28, .045], wood);
+        add("Nursing home garden tree crown", "sphere", [.3, .4, -.34], [.2, .22, .2], leaf);
+        add("Nursing home bench seat", "box", [-.3, .17, -.34], [.24, .045, .1], wood);
+        medicalCross(.3, .67, .2, .65, red, "Nursing home care sign");
+      } else {
+        throw new Error(`Unknown healthcare building type: ${type}`);
+      }
+    }
+
+  addEducationModel(group, type, materials) {
+      const { stone, dark, wood, glass, white, red, gold, blue, leaf, accent } = materials;
+      const add = (name, shape, position, size, material, rotation) =>
+        this.addScenePrimitive(group, name, shape, position, size, material, rotation);
+
+      if (type === "school") {
+        add("School campus foundation", "box", [0, .055, 0], [.98, .11, .94], dark);
+        add("School main building", "box", [0, .39, -.13], [.68, .58, .48], gold);
+        add("School main roof", "box", [0, .7, -.13], [.76, .08, .56], blue);
+        add("School classroom wing", "box", [-.28, .31, -.34], [.34, .42, .3], stone);
+        add("School classroom wing roof", "box", [-.28, .54, -.34], [.4, .06, .36], red);
+        add("School entrance canopy", "box", [0, .52, .16], [.42, .07, .19], red);
+        add("School entrance steps", "box", [0, .12, .38], [.38, .08, .18], white);
+        add("School double entrance", "box", [0, .27, .12], [.2, .34, .035], wood);
+        for (const x of [-.24, 0, .24]) {
+          add("School classroom window", "box", [x, .47, .12], [.12, .16, .035], glass);
+        }
+        add("School playground", "box", [.31, .09, -.28], [.25, .035, .42], leaf);
+        add("School flag pole", "cylinder", [.39, .82, -.22], [.035, .74, .035], dark);
+        add("School flag", "box", [.48, 1.12, -.22], [.18, .12, .025], red);
+        add("School bell", "sphere", [0, .82, -.13], [.12, .1, .12], gold);
+      } else if (type === "childcare") {
+        add("Childcare campus foundation", "box", [0, .05, 0], [.96, .1, .92], dark);
+        add("Childcare center", "box", [0, .3, -.2], [.68, .44, .48], white);
+        add("Childcare center roof", "box", [0, .54, -.2], [.78, .08, .58], accent);
+        add("Childcare entrance canopy", "box", [0, .46, .1], [.38, .06, .18], gold);
+        add("Childcare entrance", "box", [0, .23, .05], [.17, .29, .035], wood);
+        for (const x of [-.23, .23]) {
+          add("Childcare colorful window", "box", [x, .34, .05], [.13, .15, .035], glass);
+          add("Childcare window divider", "box", [x, .34, .075], [.022, .15, .018], white);
+        }
+        add("Childcare play yard", "box", [0, .08, .38], [.82, .035, .25], leaf);
+        for (const x of [-.38, .38]) {
+          add("Childcare yard fence post", "box", [x, .2, .4], [.04, .26, .04], wood);
+        }
+        add("Childcare playhouse", "box", [-.2, .2, .37], [.2, .22, .18], red);
+        add("Childcare playhouse roof", "cone", [-.2, .34, .37], [.3, .16, .25], gold);
+        add("Childcare slide", "box", [.23, .18, .4], [.1, .22, .24], blue, [25, 0, 0]);
+      } else if (type === "university") {
+        add("University campus foundation", "box", [0, .055, 0], [.98, .11, .94], dark);
+        add("University academic hall", "box", [0, .38, -.12], [.78, .55, .54], stone);
+        add("University hall roof", "box", [0, .68, -.12], [.88, .08, .64], accent);
+        add("University central pediment", "cone", [0, .82, .18], [.72, .24, .16], white, [90, 0, 0]);
+        for (const x of [-.3, -.1, .1, .3]) {
+          add("University entrance column", "cylinder", [x, .39, .24], [.045, .48, .045], white);
+        }
+        add("University entrance", "box", [0, .25, .26], [.16, .32, .035], wood);
+        for (const x of [-.3, -.1, .1, .3]) {
+          add("University classroom window", "box", [x, .48, .158], [.09, .16, .025], glass);
+        }
+        add("University bell tower", "box", [.3, .87, -.28], [.19, .9, .19], stone);
+        add("University tower clock", "cylinder", [.3, 1.19, -.175], [.13, .13, .035], gold, [90, 0, 0]);
+        add("University tower roof", "cone", [.3, 1.4, -.28], [.28, .25, .28], red);
+        add("University campus lawn", "box", [-.28, .09, .38], [.34, .035, .16], leaf);
+      } else if (type === "library") {
+        add("Library foundation", "box", [0, .055, 0], [.98, .11, .94], dark);
+        add("Library reading hall", "box", [0, .37, -.08], [.78, .54, .62], stone);
+        add("Library roof", "box", [0, .66, -.08], [.88, .08, .72], blue);
+        add("Library glass reading facade", "box", [0, .39, .25], [.64, .34, .035], glass);
+        add("Library entrance", "box", [0, .24, .29], [.17, .3, .035], wood);
+        for (const x of [-.25, -.1, .1, .25]) {
+          add("Library interior bookshelf", "box", [x, .37, .22], [.035, .25, .025], accent);
+          for (let shelf = 0; shelf < 3; shelf++) {
+            add("Library book row", "box", [x, .29 + shelf * .07, .24],
+              [.055, .025, .02], shelf % 2 ? red : gold);
+          }
+        }
+        add("Library reading-room roof skylight", "box", [0, .715, -.08], [.48, .025, .32], glass);
+        add("Library steps", "box", [0, .11, .43], [.42, .06, .16], white);
+        add("Library book sign", "box", [0, .76, .3], [.24, .14, .035], gold);
+      } else if (type === "vocational_school") {
+        add("Vocational school foundation", "box", [0, .05, 0], [.98, .1, .94], dark);
+        add("Vocational workshop", "box", [0, .32, -.1], [.76, .48, .62], stone);
+        add("Vocational workshop roof", "box", [0, .59, -.1], [.86, .08, .72], accent);
+        add("Vocational workshop garage", "box", [0, .26, .23], [.4, .34, .035], dark);
+        add("Vocational workshop garage frame", "box", [0, .45, .255], [.48, .045, .035], gold);
+        for (const x of [-.28, -.1, .1, .28]) {
+          add("Vocational workshop skylight", "box", [x, .68, -.1], [.12, .035, .5], glass, [0, 0, 12]);
+        }
+        add("Vocational welding screen", "box", [-.27, .22, .34], [.12, .18, .1], blue);
+        add("Vocational lathe", "cylinder", [.24, .22, .34], [.12, .18, .12], dark);
+        add("Vocational training block", "box", [.24, .36, .34], [.24, .045, .16], wood);
+        add("Vocational classroom wing", "box", [.3, .28, -.32], [.22, .38, .3], white);
+        add("Vocational classroom window", "box", [.3, .34, -.155], [.12, .15, .025], glass);
+        add("Vocational school sign", "box", [0, .77, .31], [.34, .1, .035], gold);
+      } else if (type === "adult_learning_center") {
+        add("Adult learning center foundation", "box", [0, .05, 0], [.98, .1, .94], dark);
+        add("Adult learning center", "box", [0, .32, -.1], [.74, .48, .62], white);
+        add("Adult learning center roof", "box", [0, .58, -.1], [.84, .08, .72], blue);
+        add("Adult learning center entrance canopy", "box", [0, .49, .27], [.46, .07, .18], accent);
+        add("Adult learning center entrance", "box", [0, .23, .19], [.17, .3, .035], wood);
+        add("Adult learning center access ramp", "box", [0, .1, .41], [.42, .045, .26], stone, [0, 0, -8]);
+        for (const x of [-.27, -.09, .09, .27]) {
+          add("Adult learning center classroom window", "box", [x, .38, .22], [.1, .17, .03], glass);
+        }
+        add("Adult learning center clock", "cylinder", [0, .69, .31], [.16, .16, .04], gold, [90, 0, 0]);
+        add("Adult learning center book sign", "box", [0, .77, .31], [.3, .08, .04], white);
+        add("Adult learning center parking", "box", [.34, .08, -.34], [.2, .025, .24], dark);
+        for (const x of [.27, .41]) {
+          add("Adult learning center parking line", "box", [x, .1, -.34], [.012, .008, .18], white);
+        }
+      } else {
+        throw new Error(`Unknown education building type: ${type}`);
+      }
+    }
+
   addCultureRecreationModel(group, type, materials) {
       const { stone, dark, wood, glass, white, red, gold, blue, leaf, accent } = materials;
       const add = (name, shape, position, size, material, rotation) =>
@@ -868,8 +1154,16 @@ export class CityMapView {
         add("Bus station glass panel", "box", [0, .34, -.4], [.68, .34, .025], glass);
         add("Bus station bench", "box", [0, .22, -.31], [.42, .07, .12], wood);
         add("Bus station sign", "box", [0, .73, .13], [.34, .14, .045], white);
+        add("Bus station route display", "box", [0, .74, .158], [.19, .075, .018], blue);
+        add("Bus station stop pole", "cylinder", [.4, .36, .12], [.035, .56, .035], dark);
+        add("Bus station stop flag", "box", [.4, .65, .12], [.13, .14, .035], gold);
         add("Bus station bus body", "box", [0, .26, .32], [.72, .34, .36], bus);
         add("Bus station bus windshield", "box", [0, .35, .51], [.48, .15, .025], glass);
+        add("Bus station bus door", "box", [.12, .26, .505], [.12, .22, .025], dark);
+        add("Bus station bus destination sign", "box", [0, .44, .515], [.2, .045, .02], gold);
+        for (const x of [-.25, .25]) {
+          add("Bus station bus headlight", "sphere", [x, .2, .515], [.055, .045, .025], white);
+        }
         for (const x of [-.25, .25]) {
           add("Bus station bus window", "box", [x, .35, .13], [.16, .13, .025], glass);
           add("Bus station bus wheel", "cylinder", [x, .11, .38], [.14, .12, .14], dark, [0, 0, 90]);
@@ -878,6 +1172,7 @@ export class CityMapView {
         const rail = this.createMaterial("rail-station-track", "#38434a", { metalness: .3, gloss: 76 });
         const train = this.createMaterial("rail-station-train", "#dce8ee", { gloss: 64 });
         add("Rail station platform", "box", [0, .08, -.28], [.98, .12, .28], stone);
+        add("Rail station tactile platform edge", "box", [0, .15, -.11], [.94, .025, .045], gold);
         add("Rail station canopy", "box", [0, .6, -.28], [.9, .08, .38], accent);
         for (const x of [-.38, .38]) {
           add("Rail station canopy support", "cylinder", [x, .34, -.28], [.045, .5, .045], dark);
@@ -891,6 +1186,12 @@ export class CityMapView {
         add("Rail station train carriage", "box", [0, .33, .28], [.58, .38, .34], train);
         add("Rail station train roof", "box", [0, .54, .28], [.62, .06, .38], blue);
         add("Rail station train windshield", "box", [0, .38, .46], [.28, .16, .025], glass);
+        add("Rail station train front", "cone", [0, .29, .48], [.48, .3, .15], train, [90, 0, 0]);
+        add("Rail station train headlight", "sphere", [0, .24, .565], [.07, .05, .025], gold);
+        add("Rail station platform stairs", "box", [-.34, .17, -.44], [.18, .16, .2], white);
+        add("Rail station ticket kiosk", "box", [.34, .25, -.31], [.16, .32, .16], blue);
+        add("Rail station kiosk screen", "box", [.34, .34, -.22], [.1, .1, .025], glass);
+        add("Rail station clock", "cylinder", [0, .79, -.27], [.16, .16, .035], gold, [90, 0, 0]);
         for (const x of [-.2, 0, .2]) {
           add("Rail station train window", "box", [x, .39, .105], [.12, .14, .025], glass);
         }
@@ -914,9 +1215,16 @@ export class CityMapView {
         addBicycle(.24, .27);
         add("Bicycle hub repair stand", "box", [0, .31, -.32], [.2, .42, .16], blue);
         add("Bicycle hub sign", "box", [0, .58, -.32], [.24, .11, .035], white);
+        add("Bicycle hub repair sign", "box", [0, .58, -.29], [.15, .06, .02], gold);
+        for (const x of [-.32, .32]) {
+          add("Bicycle hub locking rack", "torus", [x, .19, .08], [.12, .18, .035], dark, [90, 0, 0]);
+          add("Bicycle hub charging post", "cylinder", [x, .22, -.35], [.065, .32, .065], blue);
+        }
+        add("Bicycle hub access ramp", "box", [0, .1, .43], [.58, .035, .18], white);
       } else if (type === "metro_station") {
         add("Metro station plaza", "box", [0, .06, 0], [.98, .12, .94], stone);
         add("Metro entrance stairwell", "box", [0, .14, .12], [.62, .16, .5], dark);
+        add("Metro entrance canopy", "box", [0, .52, .12], [.72, .07, .58], accent);
         for (let step = 0; step < 4; step++) {
           add("Metro entrance stair", "box", [0, .19 + step * .035, .28 - step * .12],
             [.46, .035, .12], stone);
@@ -930,6 +1238,14 @@ export class CityMapView {
         add("Metro station roundel bar", "box", [.34, .82, -.23], [.32, .06, .035], white);
         add("Metro station ventilation", "box", [-.34, .17, -.34], [.22, .12, .18], dark);
         add("Metro station vent slat", "box", [-.34, .22, -.235], [.17, .025, .025], gold);
+        add("Metro train platform", "box", [0, .12, -.34], [.9, .08, .2], stone);
+        add("Metro train carriage", "box", [0, .3, -.43], [.72, .3, .32], blue);
+        add("Metro train windshield", "box", [0, .33, -.255], [.28, .16, .025], glass);
+        add("Metro train headlight", "sphere", [0, .24, -.25], [.07, .055, .025], gold);
+        for (const x of [-.24, 0, .24]) {
+          add("Metro train window", "box", [x, .34, -.595], [.13, .12, .025], glass);
+        }
+        add("Metro station platform edge", "box", [0, .17, -.22], [.86, .025, .045], gold);
       } else {
         throw new Error(`Unknown public transit building type: ${type}`);
       }
@@ -1095,11 +1411,7 @@ export class CityMapView {
         }
         this.addScenePrimitive(group, "Park path", "box", [.27, .075, -.2], [.16, .035, .8], this.createMaterial("path", "#d7c9a6"), [0, 0, 22]);
       } else if (type === "clinic") {
-        this.addScenePrimitive(group, "Clinic building", "box", [0, .4, 0], [.9, .72, .8], white);
-        this.addScenePrimitive(group, "Clinic roof", "box", [0, .79, 0], [.98, .12, .88], blue);
-        this.addScenePrimitive(group, "Clinic cross vertical", "box", [0, .53, .412], [.13, .43, .035], red);
-        this.addScenePrimitive(group, "Clinic cross horizontal", "box", [0, .56, .414], [.36, .12, .04], red);
-        this.addScenePrimitive(group, "Clinic window", "box", [.28, .35, .414], [.2, .18, .03], glass);
+        this.addHealthcareModel(group, type, { stone, dark, wood, glass, white, red, gold, blue, leaf });
       } else if (type === "hall") {
         this.addScenePrimitive(group, "Hall base", "box", [0, .37, 0], [.95, .68, .82], stone);
         this.addScenePrimitive(group, "Hall roof", "box", [0, .75, 0], [1.02, .13, .9], roof);
@@ -1108,12 +1420,7 @@ export class CityMapView {
         this.addScenePrimitive(group, "Hall window left", "box", [-.29, .48, .42], [.15, .2, .035], glass);
         this.addScenePrimitive(group, "Hall window right", "box", [.29, .48, .42], [.15, .2, .035], glass);
       } else if (type === "school") {
-        this.addScenePrimitive(group, "School body", "box", [0, .4, 0], [.98, .76, .82], gold);
-        this.addScenePrimitive(group, "School roof", "box", [0, .82, 0], [1.08, .15, .92], blue);
-        this.addScenePrimitive(group, "School entrance", "box", [0, .24, .42], [.22, .43, .04], wood);
-        for (let i = -1; i <= 1; i++) this.addScenePrimitive(group, "School window", "box", [i * .28, .52, .42], [.16, .17, .035], glass);
-        this.addScenePrimitive(group, "Flag pole", "cylinder", [.39, 1.1, -.12], [.045, .72, .045], dark);
-        this.addScenePrimitive(group, "School flag", "box", [.52, 1.36, -.12], [.26, .16, .035], red);
+        this.addEducationModel(group, type, { stone, dark, wood, glass, white, red, gold, blue, leaf });
       } else if (type === "street_lighting") {
         const safetyAccent = this.createMaterial(
           "catalog-public_safety", BUILDING_CATEGORY_COLORS.public_safety
@@ -1142,6 +1449,18 @@ export class CityMapView {
           });
         } else if (category === "public_transit") {
           this.addPublicTransitModel(group, type, {
+            stone, dark, wood, glass, white, red, gold, blue, accent
+          });
+        } else if (category === "healthcare") {
+          this.addHealthcareModel(group, type, {
+            stone, dark, wood, glass, white, red, gold, blue, leaf, accent
+          });
+        } else if (category === "education") {
+          this.addEducationModel(group, type, {
+            stone, dark, wood, glass, white, red, gold, blue, leaf, accent
+          });
+        } else if (category === "emergency_response") {
+          this.addEmergencyResponseModel(group, type, {
             stone, dark, wood, glass, white, red, gold, blue, accent
           });
         } else if (category === "transport_networks" && type !== "bridge") {
@@ -1314,15 +1633,6 @@ export class CityMapView {
               for (const x of [-.18, .18]) add("Ferry bollard", "cylinder", [x, .21, .46], [.07, .16, .07], dark);
               add("Ferry boarding canopy", "box", [0, .67, .1], [.84, .1, .4], accent);
             }
-          } else if (category === "healthcare") {
-            add("Healthcare cross vertical", "box", [0, .1 + height + .15, .04], [.09, .3, .08], red);
-            add("Healthcare cross horizontal", "box", [0, .1 + height + .15, .04], [.3, .09, .08], red);
-            if (type === "nursing_home") {
-              addTree(-.32, -.2); addTree(.32, -.2);
-              add("Care home entrance canopy", "box", [0, .56, .46], [.58, .08, .18], white);
-            } else if (type === "pharmacy") {
-              add("Pharmacy green cross", "box", [.34, .6, .42], [.12, .22, .06], leaf);
-            }
           } else if (category === "community_services") {
             add("Community arch", "box", [0, .77, .39], [.68, .08, .08], gold);
             for (const x of [-.3, .3]) add("Community arch column", "box", [x, .45, .39], [.08, .56, .08], white);
@@ -1332,18 +1642,6 @@ export class CityMapView {
               add("Youth center backboard", "box", [.28, .63, -.3], [.22, .16, .035], white);
             } else if (type === "place_of_worship") {
               add("Community worship dome", "sphere", [0, .93, -.04], [.4, .3, .4], gold);
-            }
-          } else if (category === "education") {
-            add("Education sign", "box", [0, .1 + height + .12, .16], [.3, .18, .06], gold);
-            if (type === "university") {
-              add("University tower", "box", [.32, .76, -.18], [.2, 1.3, .2], accent);
-              add("University tower roof", "cone", [.32, 1.46, -.18], [.28, .2, .28], roof);
-            } else if (type === "library" || type === "adult_learning_center") {
-              add("Learning book sign", "box", [0, .56, .43], [.34, .24, .04], white);
-              add("Learning book spine", "box", [0, .56, .46], [.035, .2, .02], accent);
-            } else if (type === "childcare") {
-              add("Childcare play yard", "box", [0, .08, -.36], [.78, .025, .25], leaf);
-              add("Childcare play block", "box", [.22, .2, -.36], [.22, .22, .2], gold);
             }
           } else if (category === "public_transit") {
             add("Transit canopy", "box", [0, .45, .48], [.85, .08, .18], accent);
@@ -1356,11 +1654,6 @@ export class CityMapView {
               add("Metro entrance", "box", [0, .16, .36], [.62, .22, .3], dark);
               add("Metro station sign", "cylinder", [0, .58, .38], [.22, .22, .22], red);
             }
-          } else if (category === "emergency_response") {
-            add("Emergency service sign", "box", [0, .1 + height + .14, 0], [.3, .22, .08], white);
-            add("Emergency garage", "box", [.24, .3, .39], [.25, .38, .04], dark);
-            add("Emergency vehicle", "box", [-.22, .18, -.26], [.34, .2, .48], red);
-            add("Emergency beacon", "sphere", [-.22, .3, -.26], [.1, .06, .1], gold);
           } else if (category === "public_safety") {
             add("Safety shield sign", "box", [0, .1 + height + .14, 0], [.28, .3, .08], red);
             add("Security camera", "box", [.34, .78, .38], [.18, .1, .12], dark);
