@@ -154,16 +154,17 @@ database or validated before use.
 
 ```json
 {
-  "decades": 10, "recession_year": 30,
+  "decades": 10,
   "unrest_year": 70, "unrest_threshold": 55, "unrest_loss": 15,
   "lesson_impact_scale": 1.0, "market_service_capacity": 40,
   "weather_resilience_cap": 0.75, "pollution_normalizer": 1.2
 }
 ```
 
-Weather opportunities are scheduled independently at random 10–30 year
-intervals; a `weather_year` retained in an older rule is ignored. The planned
-years and actual annual events are stored with each run.
+Weather, economic and demographic events start at five-year stages; fixed
+`weather_year`, `recession_year` or `demographic_event_year` values retained
+in an older rule are ignored. Planned scenarios and actual annual events are
+stored with each run.
 
 For `hybrid`, `agent_config.model` contains `model_id`, `model_file` and
 `sha256`; inference checks the file name, hash and model contract before use.

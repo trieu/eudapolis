@@ -162,10 +162,10 @@ current seed. Their presence in the schema does **not** make them observed
 facts. Historical years in `historical_reference` must never be treated as
 simulation start years.
 
-The current engine reads `event_start_year` and `event_duration_years` for
-demographic events. Unless configured otherwise, the rule supplies the start
-year, normally simulation year 10, and the engine uses a one-year event.
-Structural zero-shock categories use the simulation horizon. The current
+In the current five-year run, the selected plan supplies each event's start
+year; a profile's `event_start_year` does not override it. The engine reads
+`event_duration_years` when provided and otherwise uses a one-year event.
+Structural zero-shock categories continue through the remaining horizon. The current
 engine reads the direct population shock from `event_shock_pct`; do not assume
 that a `direct_demographic_impacts` metadata map is currently applied.
 
@@ -272,9 +272,9 @@ arrivals. These are coarse synthetic rules, not complete historical mechanisms.
    constrained; acknowledge that the current reverse migration recovery is a
    simplification needing review.
 5. Support overlapping demographic, economic and weather events without
-   unbounded effects or double counting. The current run selects one
-   demographic scenario and can also have an economic and weather scenario;
-   this is not support for multiple independent demographic event instances.
+   unbounded effects or double counting. The current run starts a fresh
+   demographic, economic and weather scenario every five years; demographic
+   rates and growth targets use a bounded blend of active/recovering events.
 6. Preserve structural demographic changes where applicable; do not force
    every transition to revert automatically.
 
@@ -318,16 +318,17 @@ Coefficients require explicit synthetic assumptions or local calibration.
 
 1. Seed loading validates the demographics JSON and inserts missing names
    without overwriting existing rows.
-2. A simulation run selects a demographic profile together with economic and
-   weather inputs; the live metrics preview uses rule-configured inputs.
+2. A simulation run selects an initial demographic profile and a fresh
+   demographic, economic and weather scenario for each five-year stage; the
+   live metrics preview uses rule-configured inputs.
 3. The city layout and selected `people_per_home` determine initial population
    and housing capacity. The current model advances annually; displayed city
-   scores are recorded at decade checkpoints and a run can stop at collapse.
+   scores are recorded at five-year checkpoints and a run can stop at collapse.
 4. The annual coordinator evaluates feedback from previous-year states,
    advances economic and demographic states, and records active historical
    event snapshots.
 5. [`simulation_runs.py`](../../backend/services/simulation_runs.py) saves
-   input snapshots, annual history, decade timeline, event definitions and
+   input snapshots, annual history, five-year timeline, event definitions and
    summary in the run result.
 
 Determinism is required for identical initial state, selected inputs, rule,
@@ -373,7 +374,7 @@ Demographic unit and integration tests must cover:
   population growth affecting housing/services; aging affecting dependency
   and downstream public-service demand; weather-to-demographic effects only
   when the corresponding interface is explicitly implemented.
-- Stored annual/decade results and input/event snapshots remaining unchanged
+- Stored annual/five-year results and input/event snapshots remaining unchanged
   after source records change.
 
 ## 10. Deliverables and acceptance

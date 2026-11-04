@@ -149,6 +149,7 @@ def run_and_save_city_simulation(
             weather_years=engine.weather_years,
             weather_plan=engine.weather_plan,
             weather_catalog=engine.weather_catalog,
+            scenario_plan=engine.scenario_plan,
         ),
         "forecast": {
             "model_id": engine.forecaster.model_id,

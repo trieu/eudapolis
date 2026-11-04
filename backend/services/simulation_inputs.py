@@ -157,8 +157,11 @@ def snapshot_inputs(
     weather_years: Sequence[int],
     weather_plan: Sequence[tuple[int, WeatherData]] = (),
     weather_catalog: Sequence[WeatherData] = (),
+    scenario_plan: Sequence[tuple[int, DemographicsData, EconomicsData]],
 ) -> dict:
     """Create a JSON-safe snapshot of selected values and simulation timing."""
+    if not scenario_plan or not weather_years:
+        raise ValueError("Simulation scenario and weather plans are required")
     return {
         "demographics": {
             "id": inputs.demographics.id, "name": inputs.demographics.name,
@@ -182,7 +185,24 @@ def snapshot_inputs(
             "profiles": [_weather_snapshot(profile) for profile in weather_profiles],
         },
         "engine_type": rule.engine_type,
-        "recession_year": rule.hyperparameters["recession_year"],
+        "recession_year": scenario_plan[0][0],
+        "demographic_plan": [{
+            "year": year,
+            "profile": {
+                "id": demographic.id, "name": demographic.name,
+                "growth_per_decade": demographic.growth_per_decade,
+                "people_per_home": demographic.people_per_home,
+                "metadata": _public_metadata(demographic.metadata_json),
+            },
+        } for year, demographic, _economic in scenario_plan],
+        "economic_plan": [{
+            "year": year,
+            "profile": {
+                "id": economic.id, "name": economic.name,
+                "recession_severity": economic.recession_severity,
+                "metadata": _public_metadata(economic.metadata_json),
+            },
+        } for year, _demographic, economic in scenario_plan],
         "weather_year": weather_years[0],
         "weather_years": list(weather_years),
         "weather_plan": [{

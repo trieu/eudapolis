@@ -904,7 +904,7 @@ select:focus-visible,
 .simulation-input-card:nth-child(3) h4 i { color: #0284c7; }
 .simulation-input-name { margin: 0.4rem 0; color: #0f172a; font-size: 0.8rem; font-weight: 700; }
 .simulation-input-values { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.simulation-input-values > span { display: grid; min-width: 4.2rem; gap: 0.05rem; border-radius: 0.5rem; padding: 0.3rem 0.45rem; background: #f1f5f9; }
+.simulation-input-values > span { display: grid; min-width: 4.2rem; max-width: 100%; gap: 0.05rem; overflow-wrap: anywhere; border-radius: 0.5rem; padding: 0.3rem 0.45rem; background: #f1f5f9; }
 .simulation-input-values small { color: #64748b; font-size: 0.59rem; }
 .simulation-input-values strong { color: #0f172a; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
 .simulation-input-metadata { margin: 0.5rem 0 0; color: #64748b; font-size: 0.61rem; }
@@ -1351,6 +1351,66 @@ select:focus-visible,
   padding: 1rem 1.25rem;
   border-radius: 1.25rem 1.25rem 0 0;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+.simulation-chart-tooltip {
+  position: absolute;
+  z-index: 2;
+  width: max-content;
+  max-width: min(18rem, calc(100% - 1rem));
+  overflow: visible;
+  pointer-events: none;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+  color: #334155;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.simulation-chart-tooltip[hidden] { display: none; }
+.simulation-chart-tooltip-title {
+  margin-bottom: 0.35rem;
+  color: #0f172a;
+  font-size: 0.8rem;
+  font-weight: 850;
+}
+.simulation-chart-tooltip-metric {
+  display: grid;
+  grid-template-columns: 0.65rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.3rem 0.45rem;
+}
+.simulation-chart-tooltip-swatch {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 0.15rem;
+}
+.simulation-chart-tooltip-metric-label { min-width: 0; overflow-wrap: anywhere; }
+.simulation-chart-tooltip-metric-value { color: #0f172a; font-variant-numeric: tabular-nums; }
+.simulation-chart-tooltip-events-title {
+  margin-top: 0.5rem;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 0.45rem;
+  color: #334155;
+  font-size: 0.68rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.simulation-chart-tooltip-event-group { margin-top: 0.4rem; }
+.simulation-chart-tooltip-group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #1e293b;
+  font-weight: 750;
+}
+.simulation-chart-tooltip-group-title i { color: #64748b; }
+.simulation-chart-tooltip-event {
+  margin: 0.12rem 0 0 1.1rem;
+  color: #475569;
+  overflow-wrap: anywhere;
 }
 .game-rules-dialog { width: min(94vw, 760px); }
 .city-map-dialog { width: min(94vw, 820px); }

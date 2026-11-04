@@ -33,7 +33,7 @@ def seed_database(db: Session):
         db.add(SimulationRule(
             name="baseline", version=1, active=True, engine_type="deterministic",
             weather_data_id=weather.id, economics_data_id=economics.id, demographics_data_id=demographics.id,
-            hyperparameters={"decades": 10, "recession_year": 30,
+            hyperparameters={"decades": 10,
                              "unrest_year": 70, "unrest_threshold": 55, "unrest_loss": 15,
                              "lesson_impact_scale": 1.0, "market_service_capacity": 40,
                              "weather_resilience_cap": 0.75, "pollution_normalizer": 1.2},

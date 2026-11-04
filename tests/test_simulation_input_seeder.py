@@ -13,8 +13,7 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
 from backend.game_agents.simulation import (
-    CityInput, CitySimulation, Placement, _choose_weather_profile,
-    _draw_weather_interval, _weather_event_years,
+    CityInput, CitySimulation, Placement, _choose_weather_profile, _weather_event_years,
 )
 from backend.models.base import Base
 from backend.models.demographics_data import DemographicsData
@@ -33,7 +32,14 @@ MODELS = (WeatherData, EconomicsData, DemographicsData)
 
 @pytest.fixture
 def db(monkeypatch):
-    monkeypatch.setattr("backend.game_agents.simulation._draw_weather_interval", lambda: 20)
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_demographic_event",
+        lambda profiles: next(profile for profile in profiles if profile.name == "baseline_historical"),
+    )
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_economic_event",
+        lambda profiles: next(profile for profile in profiles if profile.name == "baseline"),
+    )
     engine = create_engine("sqlite://")
     Base.metadata.create_all(engine)
     with Session(engine, expire_on_commit=False) as session:
@@ -199,6 +205,14 @@ def test_scenario_inputs_drive_existing_simulation_rules(db, monkeypatch):
             "backend.game_agents.simulation._choose_weather_profile",
             lambda profiles, _previous: next(profile for profile in profiles if profile.name == weather_name),
         )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_economic_event",
+            lambda profiles: next(profile for profile in profiles if profile.name == economics_name),
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_demographic_event",
+            lambda profiles: next(profile for profile in profiles if profile.name == demographics_name),
+        )
         weather = db.scalar(select(WeatherData).where(WeatherData.name == weather_name))
         economics = db.scalar(select(EconomicsData).where(EconomicsData.name == economics_name))
         demographics = db.scalar(select(DemographicsData).where(DemographicsData.name == demographics_name))
@@ -221,12 +235,12 @@ def test_scenario_inputs_drive_existing_simulation_rules(db, monkeypatch):
     recession = run("minimal_flood", "economic_collapse", "baseline_historical")
     declining = run("minimal_flood", "economic_boom", "low_fertility_aging")
     growing = run("minimal_flood", "economic_boom", "high_fertility_population_boom")
-    assert mild[1]["wb"] > flood[1]["wb"]
+    assert mild[0]["wb"] > flood[0]["wb"]
     assert mild[0]["we"] > recession[0]["we"]
     assert declining[0]["pop"] < growing[0]["pop"]
 
 
-def test_economic_scenario_is_reported_once_without_legacy_recession(db):
+def test_economic_scenario_is_reported_once_without_legacy_recession(db, monkeypatch):
     seed_database(db)
     rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
     rule.hyperparameters = {**rule.hyperparameters, "recession_year": 10}
@@ -234,6 +248,14 @@ def test_economic_scenario_is_reported_once_without_legacy_recession(db):
         demographics=db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline_historical")),
         economics=db.scalar(select(EconomicsData).where(EconomicsData.name == "economic_boom")),
         weather=db.scalar(select(WeatherData).where(WeatherData.name == "baseline")),
+    )
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_economic_event",
+        lambda profiles: next(profile for profile in profiles if profile.name == "economic_boom"),
+    )
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_weather_profile",
+        lambda profiles, _previous: next(profile for profile in profiles if profile.name == "baseline"),
     )
     city = CityInput(rule_id=rule.id, placements=[Placement(x=1, y=0, type="home")])
     timeline = CitySimulation(db, city, input_provider=lambda _db: inputs).timeline()
@@ -243,7 +265,7 @@ def test_economic_scenario_is_reported_once_without_legacy_recession(db):
     assert timeline[0]["events"][0]["historical_event"]["name"] == "economic_boom"
 
 
-def test_repeated_weather_shocks_use_actual_years_between_decades(db, monkeypatch):
+def test_repeated_weather_shocks_use_five_year_stages(db, monkeypatch):
     seed_database(db)
     rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
     inputs = SimulationInputs(
@@ -251,8 +273,6 @@ def test_repeated_weather_shocks_use_actual_years_between_decades(db, monkeypatc
         economics=db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline")),
         weather=db.scalar(select(WeatherData).where(WeatherData.name == "minimal_flood")),
     )
-    intervals = iter([12, 11, 30, 30, 30])
-    monkeypatch.setattr("backend.game_agents.simulation._draw_weather_interval", lambda: next(intervals))
     monkeypatch.setattr(
         "backend.game_agents.simulation._choose_weather_profile",
         lambda profiles, _previous: next(profile for profile in profiles if profile.name == "minimal_flood"),
@@ -261,15 +281,14 @@ def test_repeated_weather_shocks_use_actual_years_between_decades(db, monkeypatc
     engine = CitySimulation(db, city, input_provider=lambda _db: inputs)
     timeline = engine.timeline()
 
-    assert engine.weather_years[:3] == [12, 23, 53]
-    assert not engine.annual_history[10]["weather_events"]
-    assert engine.annual_history[11]["weather_events"][0]["event_year"] == 12
-    assert engine.annual_history[22]["weather_events"][0]["event_year"] == 23
-    assert engine.annual_history[11]["weatherEffect"]["wellbeing"] < 0
-    assert engine.annual_history[12]["weatherEffect"]["wellbeing"] == 0
-    assert timeline[1]["events"][0]["event_year"] == 12
-    assert timeline[2]["events"][0]["event_year"] == 23
-    assert timeline[1]["weatherEffect"]["wellbeing"] == 0
+    assert engine.weather_years[:3] == [5, 10, 15]
+    assert not engine.annual_history[3]["weather_events"]
+    assert engine.annual_history[4]["weather_events"][0]["event_year"] == 5
+    assert engine.annual_history[9]["weather_events"][0]["event_year"] == 10
+    assert engine.annual_history[4]["weatherEffect"]["wellbeing"] < 0
+    assert engine.annual_history[5]["weatherEffect"]["wellbeing"] == 0
+    assert timeline[0]["events"][0]["event_year"] == 5
+    assert timeline[1]["events"][0]["event_year"] == 10
 
 
 def test_weather_opportunities_use_different_selected_types(db, monkeypatch):
@@ -280,9 +299,8 @@ def test_weather_opportunities_use_different_selected_types(db, monkeypatch):
         economics=db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline")),
         weather=db.scalar(select(WeatherData).where(WeatherData.name == "minimal_flood")),
     )
-    intervals = iter([12, 11, 30, 30, 30])
-    types = iter(["river_flood", "heatwave", "drought", "cold_wave"])
-    monkeypatch.setattr("backend.game_agents.simulation._draw_weather_interval", lambda: next(intervals))
+    from itertools import cycle
+    types = cycle(["river_flood", "heatwave", "drought", "cold_wave"])
 
     def select_weather(profiles, previous_type):
         selected_type = next(types)
@@ -295,30 +313,15 @@ def test_weather_opportunities_use_different_selected_types(db, monkeypatch):
         input_provider=lambda _db: inputs,
     )
     engine.timeline()
-    assert engine.annual_history[11]["weather_events"][0]["weather"]["weather_type"] == "river_flood"
-    assert engine.annual_history[22]["weather_events"][0]["weather"]["weather_type"] == "heatwave"
-    assert [profile.weather_type for _, profile in engine.weather_plan] == [
+    assert engine.annual_history[4]["weather_events"][0]["weather"]["weather_type"] == "river_flood"
+    assert engine.annual_history[9]["weather_events"][0]["weather"]["weather_type"] == "heatwave"
+    assert [profile.weather_type for _, profile in engine.weather_plan[:4]] == [
         "river_flood", "heatwave", "drought", "cold_wave"
     ]
 
 
-def test_weather_schedule_supports_both_interval_boundaries(monkeypatch):
-    intervals = iter([10, 30, 10, 30, 10, 30])
-    monkeypatch.setattr("backend.game_agents.simulation._draw_weather_interval", lambda: next(intervals))
-    assert _weather_event_years(100) == [10, 40, 50, 80, 90]
-
-
-def test_weather_interval_draw_includes_10_and_30(monkeypatch):
-    class BoundaryRandom:
-        def randint(self, lower, upper):
-            assert (lower, upper) == (10, 30)
-            return lower if not hasattr(self, "drawn") else upper
-
-    generator = BoundaryRandom()
-    monkeypatch.setattr("backend.game_agents.simulation.random.SystemRandom", lambda: generator)
-    assert _draw_weather_interval() == 10
-    generator.drawn = True
-    assert _draw_weather_interval() == 30
+def test_weather_schedule_uses_five_year_intervals():
+    assert _weather_event_years(100) == list(range(5, 101, 5))
 
 
 def test_weather_picker_excludes_reference_and_previous_type(db):
@@ -344,7 +347,6 @@ def test_weather_picker_handles_single_type_and_missing_scenarios(db):
 
 def test_weather_recovery_overlaps_later_event_without_reapplying_first(db, monkeypatch):
     seed_database(db)
-    monkeypatch.setattr("backend.game_agents.simulation._draw_weather_interval", lambda: 10)
     monkeypatch.setattr(
         "backend.game_agents.simulation._choose_weather_profile",
         lambda profiles, _previous: next(profile for profile in profiles if profile.name == "minimal_flood"),
@@ -362,10 +364,10 @@ def test_weather_recovery_overlaps_later_event_without_reapplying_first(db, monk
         input_provider=lambda _db: inputs,
     )
     timeline = engine.timeline()
-    first = engine.annual_history[9]["weather_events"][0]["weather"]
-    second = engine.annual_history[19]["weather_events"][0]["weather"]
-    first_remaining = weather_effect_at_year(first, event_year=10, current_year=20)
-    second_remaining = weather_effect_at_year(second, event_year=20, current_year=20)
+    first = engine.annual_history[4]["weather_events"][0]["weather"]
+    second = engine.annual_history[9]["weather_events"][0]["weather"]
+    first_remaining = weather_effect_at_year(first, event_year=5, current_year=10)
+    second_remaining = weather_effect_at_year(second, event_year=10, current_year=10)
     for metric in ("wellbeing", "wealth", "happiness"):
         assert timeline[1]["weatherEffect"][metric] == pytest.approx(
             first_remaining[metric] + second_remaining[metric]
@@ -422,7 +424,6 @@ def test_missing_economic_baseline_fails_explicitly(db):
 
 
 def test_every_seeded_weather_type_generates_a_typed_weather_event(db, monkeypatch):
-    monkeypatch.setattr("backend.game_agents.simulation._draw_weather_interval", lambda: 10)
     seed_database(db)
     baseline_rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
     baseline_rule.hyperparameters = {**baseline_rule.hyperparameters, "weather_year": 10}

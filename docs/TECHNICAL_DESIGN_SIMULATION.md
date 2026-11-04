@@ -21,10 +21,14 @@ tables are in the default database schema; see
 [`database_schema.md`](database_schema.md). The SQL examples in this folder
 describe a **different proposed** `edp` schema and are not migrations.
 
-Hybrid rules use the rule's configured synthetic forecaster for decade-level
-weather severity, recession stress and demographic growth forecasts. The
-deterministic kernel applies those forecast medians and advances demographics
-and economics annually, while exposing city metrics at decade checkpoints.
+Hybrid rules use the rule's configured synthetic forecaster at every five-year
+stage, with that stage's selected weather, economic and demographic scenarios.
+The model's horizon feature is measured in decades, so a stage year maps to the
+next integer decade (`ceil(stage year / 10)`); the 5- and 10-year stages both
+use horizon 1 but receive forecasts from their own scenario inputs. The
+deterministic kernel applies each stage's forecast medians and advances
+demographics and economics annually, while exposing city metrics at five-year
+checkpoints.
 Rules select the highest active ID by default. Each run stores the selected
 input values and public metadata with its timeline, historical events,
 forecast, rule ID/version and summary, so changing a seed row later does not
@@ -99,7 +103,7 @@ The current Eudapolis mechanics provide a useful deterministic baseline. The ML 
 | Service capacity | Clinic capacity 30, school capacity 30, market capacity 40 per building. |
 | Mastery | Book score modifies building effectiveness; buildings unlock at score 3 or higher. |
 | Economic scenarios | Annual GDP growth, inflation, unemployment, wages, investment, closures and derived macro indices; v3 scenarios do not receive a separate flat recession penalty. |
-| Weather | Repeated opportunities at uniformly sampled 10–30 year intervals; relevant building capacities contribute to protection. |
+| Weather | A new opportunity every five years; relevant building capacities contribute to protection. |
 | Unrest | Year 70; low happiness can trigger a penalty. |
 | City objectives | Wellbeing, Wealth and Happiness must each reach at least 80 for a Prosperous result; integer resilience must be greater than 75. |
 
@@ -151,12 +155,12 @@ remains a 0–100 scenario stress input; it is not interpreted as a GDP
 contraction percentage. Structured scenarios move rates toward their metadata
 targets during the active/recovery factor. V3 profiles do not receive an
 additional flat diversity-based recession penalty.
-At the configured economic-event decade, the existing resilience rule still
-applies a five-point penalty when a non-baseline scenario is selected and
+At each economic-event stage, the existing resilience rule still
+applies a five-point penalty when a non-baseline scenario starts and
 Wealth is below 50. Economic scenarios are reported through the historical
 event record, rather than a second recession event.
 
-V3 events start at the configured economic event year. Their month-level
+V3 events start at five-year stages. Their month-level
 factors ramp over one, three or twelve months for sudden, rapid or gradual
 onset, respectively, and decline linearly during recovery; the annual model
 uses the arithmetic mean of the twelve monthly factors. Active fractions use
@@ -175,10 +179,10 @@ signal is reported in `net_migration_change_per_1000`; this engine does not
 convert it into population. Annual results, event progress, selected scenario
 metadata and the baseline profile are saved with the run.
 
-Current limitations: the runtime instantiates only one economic scenario per
-run and assumes citywide unit exposure; sector/asset lists are descriptive and
-are not weighted against a local economic inventory. There is no economic
-event overlap, stock-flow balance sheet, owner-specific net worth or durable
+Current limitations: the runtime assumes citywide unit exposure for economic
+scenarios; sector/asset lists are descriptive and
+are not weighted against a local economic inventory. There is no full
+stock-flow balance sheet, owner-specific net worth or durable
 structural regime transition. Asset and capital indices are deviations that
 return toward their prior trajectory as the factor recovers, not a calibrated
 reconstruction model. These approximations do not implement every requirement
@@ -195,11 +199,14 @@ relationships are game calibration assumptions, not estimated elasticities.
 The annual update order uses previous-year demographic and economic states to
 calculate bounded housing pressure, fertility, migration and productivity
 feedback. It then advances macroeconomic state and cohort accounting; the
-result is sampled every ten years for city metrics and resilience scoring.
-Selected demographic and economic events can overlap. Their direct effects,
-recovery factors and event snapshots are saved in the run; the simulation log
-labels active events and recoveries. Weather opportunities recur after random
-10–30 year intervals, independently selecting a profile for each opportunity.
+result is sampled every five years for city metrics and resilience scoring.
+A fresh demographic and economic scenario starts at each stage. Overlapping
+scenario rates and economic impacts use weights proportional to their active
+or recovery factors, normalized when their total exceeds one; each event keeps
+its own duration and recovery. Their direct effects, recovery factors and
+event snapshots are saved in the run; the simulation log labels active events
+and recoveries. Weather opportunities recur every five years, independently
+selecting a profile for each opportunity.
 Consecutive weather types differ when alternatives exist; each event uses its
 own severity, impacts and recovery. Planned years and profiles are saved with
 the run. Current maps have no calibrated

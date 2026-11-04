@@ -119,7 +119,14 @@ def seed_test_lessons(db):
 
 @pytest.fixture
 def api(monkeypatch):
-    monkeypatch.setattr("backend.game_agents.simulation._draw_weather_interval", lambda: 20)
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_demographic_event",
+        lambda profiles: next(profile for profile in profiles if profile.name == "baseline_historical"),
+    )
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_economic_event",
+        lambda profiles: next(profile for profile in profiles if profile.name == "baseline"),
+    )
     monkeypatch.setattr(
         "backend.game_agents.simulation._choose_weather_profile",
         lambda profiles, _previous: next(profile for profile in profiles if profile.name == "baseline"),
@@ -720,11 +727,21 @@ def test_random_inputs_are_used_and_saved_with_the_run(api, monkeypatch):
         return next(draws)
 
     monkeypatch.setattr("backend.services.simulation_inputs.secrets.randbelow", choose)
-    planned_profiles = iter(["baseline"] * 5 + ["moderate_flood"] * 5)
+    planned_profiles = iter(["baseline"] * 20 + ["moderate_flood"] * 20)
+    planned_demographics = iter(["baseline_historical"] * 20 + ["black_death_plague"] * 20)
+    planned_economics = iter(["baseline"] * 20 + ["great_depression"] * 20)
     def choose_planned(profiles, _previous):
         name = next(planned_profiles)
         return next(profile for profile in profiles if profile.name == name)
     monkeypatch.setattr("backend.game_agents.simulation._choose_weather_profile", choose_planned)
+    def choose_demographics(profiles):
+        name = next(planned_demographics)
+        return next(profile for profile in profiles if profile.name == name)
+    def choose_economics(profiles):
+        name = next(planned_economics)
+        return next(profile for profile in profiles if profile.name == name)
+    monkeypatch.setattr("backend.game_agents.simulation._choose_demographic_event", choose_demographics)
+    monkeypatch.setattr("backend.game_agents.simulation._choose_economic_event", choose_economics)
     body = {"placements": [{"x": 1, "y": 0, "type": "home"}], "rule_id": rule_id}
     preview = client.post("/api/simulation/metrics", json=body)
     assert preview.status_code == 200 and preview.json()["pop"] == 3
@@ -856,8 +873,20 @@ def test_hybrid_forecast_uses_selected_raw_inputs(api, monkeypatch):
     assert data["forecast"]["model_id"] == "weather-forecast-v1"
     with factory() as db:
         rule = db.get(SimulationRule, data["rule_id"])
-        expected = DefaultForecaster(rule.agent_config["model"]).predict(45, 100, -0.15, 1)
-    assert data["forecast"]["steps"][0] == {"year": 10, **expected}
+        forecaster = DefaultForecaster(rule.agent_config["model"])
+    forecast_steps = data["forecast"]["steps"]
+    assert [step["year"] for step in forecast_steps] == [
+        stage["yr"] for stage in data["timeline"]
+    ]
+    for step in forecast_steps:
+        plan_index = step["year"] // 5 - 1
+        expected = forecaster.predict(
+            data["inputs"]["weather_plan"][plan_index]["profile"]["severity"],
+            data["inputs"]["economic_plan"][plan_index]["profile"]["recession_severity"],
+            data["inputs"]["demographic_plan"][plan_index]["profile"]["growth_per_decade"],
+            (step["year"] + 9) // 10,
+        )
+        assert step == {"year": step["year"], **expected}
 
 
 def test_demographic_event_timing_is_saved_in_input_snapshot(api, monkeypatch):
@@ -872,6 +901,10 @@ def test_demographic_event_timing_is_saved_in_input_snapshot(api, monkeypatch):
         db.commit()
     draws = iter([1, 3, 0, 0])
     monkeypatch.setattr("backend.services.simulation_inputs.secrets.randbelow", lambda count: next(draws))
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_demographic_event",
+        lambda profiles: next(profile for profile in profiles if profile.name == "black_death_plague"),
+    )
     save_city_for_simulation(client, {"placements": [{"x": 1, "y": 0, "type": "home"}]})
     result = client.post("/api/simulation/run", json={
         "placements": [{"x": 1, "y": 0, "type": "home"}],
@@ -892,9 +925,8 @@ def test_weather_schedule_and_actual_event_years_are_saved(api, monkeypatch):
     from backend.game_agents.forecast import DefaultForecaster
 
     client, factory = api
-    intervals = iter([12, 11, 30, 30, 30])
-    planned_names = iter(["minimal_flood", "heatwave_moderate", "drought_mild", "cold_wave_mild"])
-    monkeypatch.setattr("backend.game_agents.simulation._draw_weather_interval", lambda: next(intervals))
+    from itertools import cycle
+    planned_names = cycle(["minimal_flood", "heatwave_moderate", "drought_mild", "cold_wave_mild"])
     def choose_weather(profiles, previous):
         name = next(planned_names)
         profile = next(profile for profile in profiles if profile.name == name)
@@ -915,27 +947,65 @@ def test_weather_schedule_and_actual_event_years_are_saved(api, monkeypatch):
     response = client.post("/api/simulation/run", json=body)
     assert response.status_code == 200, response.text
     data = response.json()
-    assert data["inputs"]["weather_years"] == [12, 23, 53, 83]
-    assert data["inputs"]["weather_year"] == 12
-    assert data["annual_history"][11]["weather_events"][0]["event_year"] == 12
-    assert data["annual_history"][22]["weather_events"][0]["event_year"] == 23
+    assert data["inputs"]["weather_years"] == list(range(5, 101, 5))
+    assert data["inputs"]["weather_year"] == 5
+    assert data["annual_history"][4]["weather_events"][0]["event_year"] == 5
+    assert data["annual_history"][9]["weather_events"][0]["event_year"] == 10
     assert [
-        item["profile"]["name"] for item in data["inputs"]["weather_plan"]
+        item["profile"]["name"] for item in data["inputs"]["weather_plan"][:4]
     ] == ["minimal_flood", "heatwave_moderate", "drought_mild", "cold_wave_mild"]
-    assert data["annual_history"][11]["weather_events"][0]["weather"]["weather_type"] == "river_flood"
-    heatwave = data["annual_history"][22]["weather_events"][0]["weather"]
+    assert data["annual_history"][4]["weather_events"][0]["weather"]["weather_type"] == "river_flood"
+    heatwave = data["annual_history"][9]["weather_events"][0]["weather"]
     assert heatwave["weather_type"] == "heatwave"
     assert heatwave["input_profile_name"] == "heatwave_moderate"
     assert heatwave["forecast"]["p10"] <= heatwave["forecast"]["p50"] <= heatwave["forecast"]["p90"]
     with factory() as db:
         rule = db.get(SimulationRule, data["rule_id"])
-        expected = DefaultForecaster(rule.agent_config["model"]).predict(55, 0, 0.06, 3)
+        expected = DefaultForecaster(rule.agent_config["model"]).predict(55, 0, 0.06, 1)
     assert heatwave["forecast"] == expected["weather_severity"]
     saved = client.get(f"/api/simulation/runs/{data['run_id']}")
     assert saved.status_code == 200
     assert saved.json()["inputs"]["weather_years"] == data["inputs"]["weather_years"]
     assert saved.json()["inputs"]["weather_plan"] == data["inputs"]["weather_plan"]
     assert saved.json()["annual_history"] == data["annual_history"]
+
+
+def test_five_year_scenario_plans_and_forecasts_are_saved(api, monkeypatch, baseline_simulation_inputs):
+    from itertools import cycle
+
+    client, _ = api
+    demographic_names = cycle(["black_death_plague", "refugee_influx"])
+    economic_names = cycle(["great_depression", "economic_boom"])
+    def select_demographic(profiles):
+        name = next(demographic_names)
+        return next(profile for profile in profiles if profile.name == name)
+    def select_economic(profiles):
+        name = next(economic_names)
+        return next(profile for profile in profiles if profile.name == name)
+    monkeypatch.setattr("backend.game_agents.simulation._choose_demographic_event", select_demographic)
+    monkeypatch.setattr("backend.game_agents.simulation._choose_economic_event", select_economic)
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_weather_profile",
+        lambda profiles, _previous: next(profile for profile in profiles if profile.name == "minimal_flood"),
+    )
+    body = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
+    save_city_for_simulation(client, body)
+    response = client.post("/api/simulation/run", json=body)
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert [stage["yr"] for stage in result["timeline"][:2]] == [5, 10]
+    assert [step["year"] for step in result["forecast"]["steps"][:2]] == [5, 10]
+    assert result["inputs"]["demographic_plan"][0]["profile"]["name"] == "black_death_plague"
+    assert result["inputs"]["economic_plan"][1]["profile"]["name"] == "economic_boom"
+    assert result["inputs"]["weather_years"][:3] == [5, 10, 15]
+    assert {
+        event["historical_event"]["name"]
+        for event in result["timeline"][1]["events"] if event["type"] == "historical"
+    } == {"black_death_plague", "great_depression", "refugee_influx", "economic_boom"}
+    saved = client.get(f"/api/simulation/runs/{result['run_id']}")
+    assert saved.status_code == 200
+    assert saved.json()["inputs"] == result["inputs"]
+    assert saved.json()["timeline"] == result["timeline"]
 
 
 def test_invalid_random_input_fails_without_saving_run(api, monkeypatch):
@@ -987,7 +1057,7 @@ def test_rule_dataset_effects_and_timeline(api, baseline_simulation_inputs):
     assert result["rule_version"] == 2
     assert set(result["summary"]) == {"score", "outcome"}
     assert result["forecast"]["model_id"] == "default-synthetic-forecast-v2"
-    assert result["timeline"][0]["eventType"] is None
+    assert result["timeline"][0]["eventType"] == "weather"
     assert result["timeline"][1]["eventType"] == "weather"
     with factory() as db:
         db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline")).recession_severity = 60
@@ -1002,7 +1072,7 @@ def test_rule_dataset_effects_and_timeline(api, baseline_simulation_inputs):
         weather.metadata_json = severe.metadata_json
         db.commit()
     second = client.post("/api/simulation/run", json=payload).json()["timeline"]
-    assert second[0]["we"] == result["timeline"][0]["we"]
+    assert second[0]["we"] < result["timeline"][0]["we"]
     assert second[1]["wb"] < result["timeline"][1]["wb"]
 
 
@@ -1033,6 +1103,9 @@ def test_hybrid_forecast_reproducibility_and_integrity(api, baseline_simulation_
         assert first.json()[key] == second[key]
     forecast = first.json()["forecast"]
     assert len(forecast["steps"]) == len(first.json()["timeline"])
+    assert [step["year"] for step in forecast["steps"]] == [
+        stage["yr"] for stage in first.json()["timeline"]
+    ]
     for step in forecast["steps"]:
         for key in ("weather_severity", "recession_severity", "growth_per_decade"):
             assert step[key]["p10"] <= step[key]["p50"] <= step[key]["p90"]

@@ -237,10 +237,13 @@ export class SimulationMapOverlay {
       percentage: this.formatNumber(populationShare)
     });
     this.elements.economyValue.textContent = economyText;
-    this.elements.economyContext.textContent = this.translate("simulationMapRecession", {
-      severity: this.formatNumber(effective.recession),
-      year: this.inputs.recession_year
-    });
+    this.elements.economyContext.textContent = Number.isFinite(state.economy?.financial_stress_index)
+      ? this.translate("simulationMapEconomicStress", {
+        severity: this.formatNumber(state.economy.financial_stress_index), year: state.yr,
+      })
+      : this.translate("simulationMapRecession", {
+        severity: this.formatNumber(effective.recession), year: this.inputs.recession_year,
+      });
     this.setMeter(
       this.elements.weatherMeter,
       weatherSeverity,

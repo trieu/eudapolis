@@ -69,18 +69,18 @@ saved buildings and lesson mastery. Unsaved browser edits are not included;
 check that progress is saved before running. The live metrics preview may
 still reflect unsaved edits.
 
-The simulation advances demographic and economic systems each year. The default rule covers 100 years; results show population, Health, Wealth, Happiness, Resilience, and recorded events at ten-year checkpoints.
+The simulation advances demographic and economic systems each year. The default rule covers 100 years; results show population, Health, Wealth, Happiness, Resilience, and recorded events at five-year checkpoints.
 
-Each run selects a demographic profile and an economic profile, plus a weather profile for each planned weather opportunity. The progress panel shows the selected values and explains their effects. The live city preview uses the rule's configured inputs and may differ. Historical runs retain their selected input details.
+Each run selects initial demographic and economic profiles, plus a new demographic, economic and weather scenario every five years. The progress panel shows the selected values and explains their effects. The live city preview uses the rule's configured inputs and may differ. Historical runs retain their selected input details.
 
 ### What happens in a run
 
 1. **Load your saved city.** The simulation reads the selected map, saved building placements and lesson mastery. The map determines valid land, river and protected-area placements; it does not currently supply a local weather-risk map. A city without a saved residential building cannot run.
-2. **Choose scenarios.** Each run independently selects one demographic profile and one economic profile. For every planned weather year it selects a weather type and then a profile of that type. Another run may receive different inputs even if you have not changed your city. The chosen values and planned weather scenarios are saved with the run.
+2. **Choose scenarios.** Each run selects initial demographic and economic profiles and a fresh demographic, economic and weather scenario for each five-year stage. For weather it selects a type and then a profile of that type. Another run may receive different inputs even if you have not changed your city. The planned scenarios are saved with the run.
 3. **Set the initial population.** Residential home-equivalents are multiplied by the selected profile's people per home. For example, 4 home-equivalents at 2.8 people each represent 11.2 people in the model, shown as 11 after rounding. The run keeps the placed housing capacity fixed; it does not automatically construct new homes.
 4. **Advance one year at a time.** The model uses the previous year's population and economic conditions to calculate feedback, then updates the economy and population. Scheduled demographic, economic and weather effects are resolved in their respective years. The model tracks population as fractional values internally and rounds the displayed population.
-5. **Evaluate each decade.** The city layout and current population determine service coverage and building effects. Economic adjustments and any weather effect still present at that checkpoint modify the three city indicators. The model checks scheduled unrest, updates Resilience from the weakest indicator and relevant penalties, and stops if Resilience reaches 0.
-6. **Save the outcome.** Results retain the selected inputs, planned weather years and city context, along with annual history, decade checkpoints, events and final summary. The results chart and progress log show decade checkpoints; an event can occur between them.
+5. **Evaluate every five years.** The city layout and current population determine service coverage and building effects. Economic adjustments and any weather effect still present at that checkpoint modify the three city indicators. The model checks scheduled unrest, updates Resilience from the weakest indicator and relevant penalties, and stops if Resilience reaches 0.
+6. **Save the outcome.** Results retain the selected inputs, planned scenarios and city context, along with annual history, five-year checkpoints, events and final summary. The results chart and progress log show five-year checkpoints; an effect can continue between them.
 
 ### How the current simulation works
 
@@ -88,14 +88,14 @@ Each run selects a demographic profile and an economic profile, plus a weather p
 - **Economic and demographic scenarios:** Each run uses annual economic rates for GDP growth, inflation, unemployment, wages, business closures, and investment. These are separate measures: recession severity is a 0–100 scenario stress score, not a GDP decline percentage. The model derives purchasing power, consumption, interest rates, business survival, public finances, and other bounded indices. Previous-year economic conditions affect later fertility and migration, while population and dependency ratios affect housing pressure, productivity, and public spending.
 - **Historical events:** A selected demographic or economic scenario can trigger a citywide event with a start, duration, affected groups, and recovery period. Its direct demographic shock is applied once; recovery flows are bounded, and economic rates return toward their baseline as the event recovers. Economic and demographic events can overlap. Event names and active or recovery status appear in the simulation log. Historical references identify scenario inspiration; all model rates and impacts are illustrative synthetic assumptions, not measured historical observations.
 - **City indicators:** Building impacts, service capacity relative to population, access to nearby amenities, factory pollution, river connections, and lesson mastery contribute to Health, Wealth, and Happiness. Each indicator is rounded and kept between 0 and 100. Services can become insufficient as population grows.
-- **Economic shock:** The default rule schedules the selected economic scenario in year 30. V3 scenarios change annual macroeconomic rates and do not receive a second flat Wealth penalty; the baseline has no scenario shock. If a non-baseline scenario is selected and Wealth is below 50 at the scheduled year, Resilience loses 5 points. Month durations influence annual effects, including cumulative business closures.
-- **Weather scenario:** The first weather opportunity is scheduled randomly from year 10 through 30; each subsequent opportunity follows after another random 10–30 years. Each opportunity selects a new non-reference weather type and profile; consecutive types differ when more than one type is available. Hybrid forecasts can adjust each event's severity. The catalog includes river floods, heatwaves, cold waves, drought, heavy rain, flash floods, tropical cyclones, severe thunderstorms, tornadoes, strong winds, winter storms, dense fog, dust storms, wildfire smoke, coastal storm surge, and pleasant weather. The development sampler chooses a type uniformly from the eligible types, then a profile uniformly within that type. These intervals and equal weights are for scenario testing; they are not local weather probabilities, return periods, or a climate forecast.
+- **Economic shock:** A new economic scenario starts every five years. Its annual macroeconomic impacts are blended with earlier active or recovering scenarios; there is no second flat Wealth penalty. When a non-baseline economic event starts and Wealth is below 50, Resilience loses 5 points. Month durations influence annual effects, including cumulative business closures.
+- **Weather scenario:** A weather opportunity occurs every five years. Each opportunity selects a new non-reference weather type and profile; consecutive types differ when more than one type is available. Hybrid forecasts can adjust each event's severity. The catalog includes river floods, heatwaves, cold waves, drought, heavy rain, flash floods, tropical cyclones, severe thunderstorms, tornadoes, strong winds, winter storms, dense fog, dust storms, wildfire smoke, coastal storm surge, and pleasant weather. The development sampler chooses a type uniformly from the eligible types, then a profile uniformly within that type. This five-year schedule and equal weights are for scenario testing; they are not local weather probabilities, return periods, or a climate forecast.
 - **Weather effects:** A profile's severity is a game scale, not a physical measurement. Its Health, Wealth, and Happiness values are illustrative score-point changes for the profile, not percentages or measured real-world impacts. If a hybrid forecast falls between profile tiers, the engine interpolates only between profiles of the selected weather type. Profile impacts already include their severity tier and reference duration, so neither is applied a second time. Relevant placed building capacity and lesson mastery can reduce negative effects, subject to a resilience cap. Positive effects are not reduced by hazard protection. Current maps do not define weather footprints, so the engine applies citywide exposure rather than tile-by-tile effects. A neutral reference profile creates no event.
-- **Duration and recovery:** Each event is resolved in its actual simulation year. Its duration and recovery period determine the effect remaining at later snapshots; each new occurrence is applied once. The annual history records event years, while the decade log reports events that occurred since the previous checkpoint. A weather-related resilience penalty, when applicable, is carried to the next checkpoint. Short-lived impacts can recover before that checkpoint.
-- **Hybrid forecasts:** Hybrid rules use a synthetic model to forecast weather severity, recession severity, and population growth. It is derived from development scenarios and weather profiles, not observed local weather, so it should not be used to predict real-world conditions.
+- **Duration and recovery:** Each event is resolved in its actual simulation year. Its duration and recovery period determine the effect remaining at later snapshots; each new occurrence is applied once. The annual history records event years, while the five-year log reports events since the previous checkpoint. A weather-related resilience penalty, when applicable, is carried to the next checkpoint. Short-lived impacts can recover before that checkpoint.
+- **Hybrid forecasts:** Hybrid rules forecast weather severity, recession severity, and population growth at every five-year stage using that stage's selected weather, economic, and demographic scenarios. The model's horizon input is measured in decades, so a stage maps to `ceil(stage year / 10)`; the 5- and 10-year stages both use horizon 1 but get forecasts from their own scenario inputs. The model is derived from development scenarios, not observed local weather, so it should not be used to predict real-world conditions.
 - **Social unrest:** Under the default rule, unrest is checked in year 70 after weather effects. If Happiness is below 55, it loses 15 points and Resilience receives a further 10-point penalty. Otherwise, the city remains calm.
 
-The default demographic and economic event years can differ when a simulation rule is changed. Weather events use their individual selected profiles; related hazards are not automatically added as independent losses.
+Demographic, economic and weather events start at five-year stages. Weather events use their individual selected profiles; related hazards are not automatically added as independent losses.
 
 ### How to interpret the simulation
 
@@ -115,23 +115,23 @@ The default demographic and economic event years can differ when a simulation ru
 
 **Weather, events and the chart**
 
-- The first planned weather year and every later interval are independently drawn from **10–30 years inclusive**. For example, a run might schedule opportunities in years 12, 27 and 55. Those years are a game scenario schedule, not measured local disaster frequencies.
+- Weather opportunities occur in years **5, 10, 15, and so on**, with a fresh profile at each stage. The schedule is a game scenario, not measured local disaster frequency.
 - The neutral reference profile is excluded from new weather opportunities; pleasant weather can still have beneficial effects. If the city collapses early, later planned years are not reached. The list shows planned years, not a promise that every event occurred.
 - A weather event is calculated using the city's relevant protective capacity and population at the event year. Negative effects can be reduced by protection; positive effects are not. Repeated events have separate recovery periods, and remaining effects can overlap.
-- If an event occurs in year 12, its actual year appears in annual history and the event is reported at the year-20 checkpoint. A short-lived impact may already have recovered by year 20, so the checkpoint's indicator values need not show the full year-12 shock.
+- The annual history records each event's actual year. A short-lived impact can recover before a later five-year checkpoint, so that later checkpoint need not show the full earlier shock.
 - At the event year, if a negatively affected indicator is below 50 after the weather effect, **10 Resilience points** are deducted at the next checkpoint. Multiple events and their penalties can be recorded in the same checkpoint period.
 
 **Reading a run**
 
-- Expand the selected-input details to see the demographic, economic and weather profiles, their assumptions, and planned weather years. In hybrid mode the panel also shows the forecast median used for the selected decade.
+- Expand the selected-input details to see the demographic, economic and weather profiles, their assumptions, and planned event years. In hybrid mode the panel also shows the reference forecast median used for the selected stage.
 - Compare the weakest indicator, population, Resilience and event descriptions at each checkpoint. A historical demographic or economic event can be active or recovering at the same time as a weather event.
 - A saved run preserves its own selected inputs and results. The live preview can differ because it uses the rule's configured profiles and the current browser layout, whereas a run uses the last server-saved city and independently selected scenarios.
 
 ### Resilience and Victory Conditions
 
-Your city starts with **100 Resilience**. At each decade, Resilience changes according to its weakest indicator, with additional penalties for certain shocks. Under the default rule it rises by 6 when all indicators are at least 70; otherwise it falls by 4, 15, or 30 depending on whether the weakest indicator is at least 50, at least 35, or below 35. Resilience cannot rise above 100. Event penalties can reduce it further.
+Your city starts with **100 Resilience**. Every five years, Resilience changes according to its weakest indicator, with additional penalties for certain shocks. Under the default rule it rises by 6 when all indicators are at least 70; otherwise it falls by 4, 15, or 30 depending on whether the weakest indicator is at least 50, at least 35, or below 35. Resilience cannot rise above 100. Event penalties can reduce it further.
 
-For example, if the weakest indicator is 64 and Resilience was 90, the decade adjustment reduces it to 86. A 10-point weather penalty carried to that checkpoint would reduce it further to 76.
+For example, if the weakest indicator is 64 and Resilience was 90, the stage adjustment reduces it to 86. A 10-point weather penalty at that checkpoint would reduce it further to 76.
 
 If Resilience drops to **0**, your city collapses and the simulation run ends.
 
@@ -146,7 +146,7 @@ If your city survives until the end but fails to meet all four conditions, it wi
 
 Your final score combines the average of your three main indicators, your final resilience, and your average lesson mastery. An early city collapse will reduce your score.
 
-More precisely, before rounding, the score is **50% of the average of Health, Wealth and Happiness, plus 30% of Resilience, plus up to 20 points for average recorded lesson mastery**. If the city collapses, that total is multiplied by the collapse year divided by 100. Resilience and the outcome are evaluated at decade checkpoints, not every year.
+More precisely, before rounding, the score is **50% of the average of Health, Wealth and Happiness, plus 30% of Resilience, plus up to 20 points for average recorded lesson mastery**. If the city collapses, that total is multiplied by the collapse year divided by 100. Resilience and the outcome are evaluated at five-year checkpoints, not every year.
 
 After a simulation is complete, select **View Results** or **View History** to review your completed runs.
 
@@ -162,7 +162,7 @@ There is no single perfect way to build a city. Experiment with different layout
 
 4. **Focus on your weakest indicator.** If Health is low, consider adding clinics or parks. If Wealth is low, look at buildings that support employment and education. If Happiness is low, consider improving local amenities and connections between neighborhoods.
 
-5. **Simulate, review, and improve.** Study the events that occur in each decade to understand why your city becomes weaker. Then focus on the weakest indicator and run another simulation. Remember that as your population grows, services that were sufficient at the beginning may no longer meet demand.
+5. **Simulate, review, and improve.** Study the events that occur in each five-year stage to understand why your city becomes weaker. Then focus on the weakest indicator and run another simulation. Remember that as your population grows, services that were sufficient at the beginning may no longer meet demand.
 
 ## 6. Save Your Progress and Manage Your Account
 

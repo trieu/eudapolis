@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Any
 
 from fastapi import HTTPException
@@ -143,7 +143,7 @@ class HistoricalEvent:
         if self.duration_months is None:
             raise ValueError("Monthly timing is not configured for this event")
         if month < self.duration_months:
-            onset_months = {"sudden": 1, "rapid": 3, "gradual": 12}.get(self.onset_profile, 1)
+            onset_months = {"sudden": 1, "rapid": 3, "gradual": 12}.get(self.onset_profile or "", 1)
             return min(1.0, (month + 1) / onset_months)
         if not self.recovery_months:
             return 0.0
@@ -195,27 +195,46 @@ class HistoricalEventEngine:
         economic_start_year: int,
         horizon_years: int,
         city_map_id: str | None,
+        scenario_plan: Sequence[tuple[int, DemographicsData, EconomicsData]] | None = None,
     ) -> None:
         self.demographic_metadata = _metadata(demographics)
         self.economic_metadata = _metadata(economics)
-        self.events = tuple(
-            event
-            for event in (
-                self._demographic_event(
-                    demographics,
-                    demographic_start_year,
-                    horizon_years,
-                    city_map_id,
-                ),
-                self._economic_event(
-                    economics,
-                    economic_start_year,
-                    horizon_years,
-                    city_map_id,
-                ),
+        self.event_profiles: dict[str, DemographicsData | EconomicsData] = {}
+        if scenario_plan is None:
+            pairs = (
+                (self._demographic_event(demographics, demographic_start_year, horizon_years, city_map_id), demographics),
+                (self._economic_event(economics, economic_start_year, horizon_years, city_map_id), economics),
             )
-            if event is not None
-        )
+        else:
+            planned = []
+            for start_year, demographic, economic in scenario_plan:
+                self.demographic_metadata = {
+                    key: value for key, value in _metadata(demographic).items()
+                    if key != "event_start_year"
+                }
+                self.economic_metadata = {
+                    key: value for key, value in _metadata(economic).items()
+                    if key != "event_start_year"
+                }
+                for event, profile in (
+                    (self._demographic_event(demographic, start_year, horizon_years, city_map_id), demographic),
+                    (self._economic_event(economic, start_year, horizon_years, city_map_id), economic),
+                ):
+                    if event is not None:
+                        planned.append((
+                            replace(
+                                event, event_id=f"{event.event_id}:{start_year}",
+                                start_year=start_year,
+                                duration_years=horizon_years - start_year + 1
+                                if event.structural else event.duration_years,
+                            ),
+                            profile,
+                        ))
+            pairs = planned
+        self.events = tuple(event for event, _profile in pairs if event is not None)
+        self.event_profiles = {
+            event.event_id: profile for event, profile in pairs if event is not None
+        }
 
     def _demographic_event(
         self,
@@ -491,6 +510,7 @@ class DemographicEngine:
         causal: CausalEffects,
         economy: EconomicState,
         events: Sequence[HistoricalEvent],
+        event_profiles: Mapping[str, DemographicsData | EconomicsData] | None = None,
     ) -> DemographicYear:
         """Apply one deterministic year and preserve births-deaths-migration accounting."""
         if (
@@ -502,27 +522,45 @@ class DemographicEngine:
             raise HTTPException(503, "Annual demographic inputs are outside supported bounds")
 
         before = self.cohorts.population
-        demographic_event = next(
-            (event for event in events if event.event_id.startswith("demographic:")),
-            None,
-        )
-        event_factor = demographic_event.factor_at(year) if demographic_event else 0.0
-        fertility_rates = {
-            band: _blend(
-                DEFAULT_FERTILITY_PER_1000.get(band, 0.0),
-                self._fertility_rates.get(band, 0.0),
-                event_factor,
-            )
-            for band in AGE_BANDS
-        }
-        mortality_rates = {
-            band: _blend(
-                DEFAULT_MORTALITY_PER_1000[band],
-                self._mortality_rates[band],
-                event_factor,
-            )
-            for band in AGE_BANDS
-        }
+        demographic_events = [
+            event for event in events if event.event_id.startswith("demographic:")
+        ]
+        if event_profiles is None:
+            demographic_event = demographic_events[0] if demographic_events else None
+            event_factor = demographic_event.factor_at(year) if demographic_event else 0.0
+            fertility_rates = {
+                band: _blend(
+                    DEFAULT_FERTILITY_PER_1000.get(band, 0.0),
+                    self._fertility_rates.get(band, 0.0), event_factor,
+                )
+                for band in AGE_BANDS
+            }
+            mortality_rates = {
+                band: _blend(DEFAULT_MORTALITY_PER_1000[band], self._mortality_rates[band], event_factor)
+                for band in AGE_BANDS
+            }
+        else:
+            active = [
+                (event.factor_at(year), event_profiles[event.event_id])
+                for event in demographic_events if event.factor_at(year) > 0
+            ]
+            total = max(1.0, sum(factor for factor, _profile in active))
+            fertility_rates = {band: DEFAULT_FERTILITY_PER_1000.get(band, 0.0) for band in AGE_BANDS}
+            mortality_rates = dict(DEFAULT_MORTALITY_PER_1000)
+            base_growth = growth_per_decade
+            for factor, profile in active:
+                if not isinstance(profile, DemographicsData):
+                    raise HTTPException(503, "Demographic event profile is invalid")
+                metadata = _metadata(profile)
+                fertility = _rate_map(metadata.get("age_specific_fertility_per_1000"), DEFAULT_FERTILITY_PER_1000)
+                mortality = _rate_map(metadata.get("age_specific_mortality_per_1000"), DEFAULT_MORTALITY_PER_1000)
+                weight = factor / total
+                for band in AGE_BANDS:
+                    fertility_rates[band] += weight * (
+                        fertility.get(band, 0.0) - DEFAULT_FERTILITY_PER_1000.get(band, 0.0)
+                    )
+                    mortality_rates[band] += weight * (mortality[band] - DEFAULT_MORTALITY_PER_1000[band])
+                growth_per_decade += weight * (profile.growth_per_decade - base_growth)
         births = sum(
             self.cohorts.cohorts[band] * rate / 1000
             for band, rate in fertility_rates.items()
@@ -780,6 +818,19 @@ class CausalDependencyEngine:
         )
 
 
+@dataclass(frozen=True, slots=True)
+class EconomicBlend:
+    """Bounded annual blend of independent active and recovering events."""
+
+    macro: Mapping[str, float]
+    impacts: Mapping[str, Mapping[str, float]]
+    previous_impacts: Mapping[str, Mapping[str, float]]
+    investment_deviation: float
+    previous_investment_deviation: float
+    closure_rate: float
+    stress: float
+
+
 class EconomicEngine:
     """Update macro indicators independently with bounded annual transitions."""
 
@@ -857,14 +908,15 @@ class EconomicEngine:
         recession_severity: float,
         education_access_index: float,
         event: HistoricalEvent | None = None,
+        blend: EconomicBlend | None = None,
     ) -> EconomicState:
         """Advance one annual period; limit rates before compounding indices."""
         previous = self.state
         baseline = self._macro(self.baseline_metadata)
-        scenario = self._macro(self.metadata)
-        factor = _clamp(event_factor, 0, 1)
+        scenario = dict(blend.macro) if blend is not None else self._macro(self.metadata)
+        factor = 1.0 if blend is not None else _clamp(event_factor, 0, 1)
         scenario_type = _text(self.metadata, "scenario_type", "legacy_economic_scenario")
-        if scenario_type == "baseline":
+        if blend is None and scenario_type == "baseline":
             factor = 0
         gdp_target = _blend(baseline["gdp_growth_pct"], scenario["gdp_growth_pct"], factor)
         inflation_target = _blend(baseline["inflation_pct"], scenario["inflation_pct"], factor)
@@ -874,7 +926,7 @@ class EconomicEngine:
             factor,
         )
         wage_target = _blend(baseline["wage_growth_pct"], scenario["wage_growth_pct"], factor)
-        stress = _clamp(recession_severity * factor, 0, 100)
+        stress = blend.stress if blend is not None else _clamp(recession_severity * factor, 0, 100)
         interest_target = _clamp(
             _blend(baseline["interest_rate_pct"], scenario["interest_rate_pct"], factor)
             + max(0, inflation_target - baseline["inflation_pct"]) * 0.15
@@ -888,7 +940,7 @@ class EconomicEngine:
             0,
             100,
         )
-        is_v3 = self.metadata.get("metadata_version") == "3.0"
+        is_v3 = blend is not None or self.metadata.get("metadata_version") == "3.0"
         investment_change = _clamp(
             (baseline["investment_change_pct"] if is_v3 else
              _blend(baseline["investment_change_pct"], scenario["investment_change_pct"], factor))
@@ -900,7 +952,9 @@ class EconomicEngine:
             200,
         )
         scenario_closure = scenario["business_closure_pct"]
-        if is_v3 and event and event.duration_months:
+        if blend is not None:
+            closure_target_rate = blend.closure_rate
+        elif is_v3 and event and event.duration_months:
             active_fraction = event.active_fraction_at(year)
             closure_target_rate = _annual_closure_rate(
                 scenario_closure, event.duration_months,
@@ -910,13 +964,13 @@ class EconomicEngine:
             closure_target_rate = _blend(
                 baseline["business_closure_pct"], scenario_closure, factor
             )
-        impacts = self.metadata["impact_effects"] if is_v3 else None
+        impacts = blend.impacts if blend is not None else self.metadata["impact_effects"] if is_v3 else None
         economic_impacts = impacts["economic"] if impacts else {}
         previous_factor = event.factor_at(year - 1) if is_v3 and event else 0
 
-        def deviation_ratio(value: float) -> float:
+        def deviation_ratio(value: float, previous_value: float | None = None) -> float:
             return max(0.01, 1 + value * factor / 100) / max(
-                0.01, 1 + value * previous_factor / 100
+                0.01, 1 + (previous_value if previous_value is not None else value * previous_factor) / 100
             )
 
         closure_target = _clamp(
@@ -1009,26 +1063,37 @@ class EconomicEngine:
         investment_index = _clamp(
             previous.investment_index
             * _clamp(1 + investment_change / 100, 0.01, 3)
-            * (deviation_ratio(scenario["investment_change_pct"]) if is_v3 else 1),
+            * (deviation_ratio(
+                blend.investment_deviation if blend is not None else scenario["investment_change_pct"],
+                blend.previous_investment_deviation if blend is not None else None,
+            ) if is_v3 else 1),
             0.1, 1e8,
         )
         business_investment = _clamp(
             previous.business_investment_index * _clamp(1 + investment_change / 100, 0.01, 3)
-            * deviation_ratio(economic_impacts.get("business_investment_change_pct", 0)),
+            * deviation_ratio(
+                economic_impacts.get("business_investment_change_pct", 0),
+                blend.previous_impacts["economic"]["business_investment_change_pct"] if blend else None,
+            ),
             0.1, 1e8,
         )
         trade_volume = _clamp(
-            previous.trade_volume_index * deviation_ratio(economic_impacts.get("trade_volume_change_pct", 0)),
+            previous.trade_volume_index * deviation_ratio(
+                economic_impacts.get("trade_volume_change_pct", 0),
+                blend.previous_impacts["economic"]["trade_volume_change_pct"] if blend else None,
+            ),
             0.1, 1e8,
         )
         property_value = _clamp(
             previous.property_value_index * deviation_ratio(
-                impacts["asset_market"]["property_value_change_pct"] if impacts else 0
+                impacts["asset_market"]["property_value_change_pct"] if impacts else 0,
+                blend.previous_impacts["asset_market"]["property_value_change_pct"] if blend else None,
             ), 0.1, 1e8,
         )
         productive_capital = _clamp(
             previous.productive_capital_index * deviation_ratio(
-                impacts["asset_stock"]["capital_stock_change_pct"] if impacts else 0
+                impacts["asset_stock"]["capital_stock_change_pct"] if impacts else 0,
+                blend.previous_impacts["asset_stock"]["capital_stock_change_pct"] if blend else None,
             ), 0.1, 1e8,
         )
         poverty_target = _clamp(
@@ -1048,8 +1113,13 @@ class EconomicEngine:
         inequality = _clamp(
             previous.income_inequality_index
             + 0.2 * (inequality_target - previous.income_inequality_index)
-            + (impacts["distributional"]["inequality_change_gini_points"]
-               * (factor - previous_factor) if impacts else 0),
+            + (
+                impacts["distributional"]["inequality_change_gini_points"] * factor
+                - (
+                    blend.previous_impacts["distributional"]["inequality_change_gini_points"]
+                    if blend else impacts["distributional"]["inequality_change_gini_points"] * previous_factor
+                ) if impacts else 0
+            ),
             0,
             100,
         )
@@ -1063,7 +1133,10 @@ class EconomicEngine:
         industrial_productivity = _clamp(
             previous.industrial_productivity_index
             * _clamp(1 + (gdp_growth + causal.productivity_bonus_pct) / 100, 0.5, 1.5)
-            * deviation_ratio(economic_impacts.get("productivity_change_pct", 0)),
+            * deviation_ratio(
+                economic_impacts.get("productivity_change_pct", 0),
+                blend.previous_impacts["economic"]["productivity_change_pct"] if blend else None,
+            ),
             1,
             1e6,
         )
@@ -1175,6 +1248,60 @@ class EconomicEngine:
         }
 
 
+def _economic_blend(
+    engine: EconomicEngine,
+    events: Sequence[HistoricalEvent],
+    profiles: Mapping[str, DemographicsData | EconomicsData],
+    year: int,
+) -> EconomicBlend:
+    baseline = engine._macro(engine.baseline_metadata)
+    keys = {
+        "economic": (
+            "household_real_income_change_pct", "business_investment_change_pct",
+            "public_revenue_change_pct", "trade_volume_change_pct", "productivity_change_pct",
+        ),
+        "asset_market": ("property_value_change_pct",),
+        "asset_stock": ("capital_stock_change_pct",),
+        "demographic": ("net_migration_change_per_1000",),
+        "distributional": ("inequality_change_gini_points",),
+    }
+
+    def values(at_year: int) -> tuple[dict[str, float], dict[str, dict[str, float]], float, float, float]:
+        active = [(event, event.factor_at(at_year)) for event in events if event.factor_at(at_year) > 0]
+        denominator = max(1.0, sum(factor for _event, factor in active))
+        macro = dict(baseline)
+        impacts = {group: {key: 0.0 for key in fields} for group, fields in keys.items()}
+        investment = 0.0
+        closure = baseline["business_closure_pct"]
+        stress = 0.0
+        for event, factor in active:
+            profile = profiles[event.event_id]
+            if not isinstance(profile, EconomicsData):
+                raise HTTPException(503, "Economic event profile is invalid")
+            metadata = _metadata(profile)
+            weight = factor / denominator
+            scenario = engine._macro(metadata)
+            for key in macro:
+                macro[key] += weight * (scenario[key] - baseline[key])
+            scenario_impacts = metadata["impact_effects"]
+            for group, fields in keys.items():
+                for key in fields:
+                    impacts[group][key] += weight * scenario_impacts[group][key]
+            investment += weight * scenario["investment_change_pct"]
+            if event.duration_months:
+                rate = _annual_closure_rate(
+                    scenario["business_closure_pct"], event.duration_months,
+                    round(12 * event.active_fraction_at(at_year)), baseline["business_closure_pct"],
+                )
+                closure += weight * (rate - baseline["business_closure_pct"])
+            stress += weight * profile.recession_severity
+        return macro, impacts, investment, closure, _clamp(stress, 0, 100)
+
+    macro, impacts, investment, closure, stress = values(year)
+    _previous_macro, previous_impacts, previous_investment, _previous_closure, _previous_stress = values(year - 1)
+    return EconomicBlend(macro, impacts, previous_impacts, investment, previous_investment, closure, stress)
+
+
 class HistoricalSimulationEngine:
     """Coordinate annual demographic, economic, housing and event transitions."""
 
@@ -1192,6 +1319,7 @@ class HistoricalSimulationEngine:
         recession_year: int,
         horizon_years: int,
         city_map_id: str | None,
+        scenario_plan: Sequence[tuple[int, DemographicsData, EconomicsData]] | None = None,
     ) -> None:
         if (
             not _finite_number(initial_population)
@@ -1208,6 +1336,7 @@ class HistoricalSimulationEngine:
         self.housing_capacity = housing_capacity
         self.infrastructure_index = infrastructure_index
         self.education_access_index = education_access_index
+        self.scenario_plan = scenario_plan
         self.events = HistoricalEventEngine(
             demographics,
             economics,
@@ -1215,6 +1344,7 @@ class HistoricalSimulationEngine:
             economic_start_year=recession_year,
             horizon_years=horizon_years,
             city_map_id=city_map_id,
+            scenario_plan=scenario_plan,
         )
         self.demographic_engine = DemographicEngine(demographics, initial_population)
         self.economic_engine = EconomicEngine(
@@ -1245,19 +1375,29 @@ class HistoricalSimulationEngine:
         """Advance one year using prior-year state for causal feedback."""
         previous_demographics = self.demographic_engine.cohorts
         previous_economy = self.economic_engine.state
+        drivers = self._drivers
+        if self.scenario_plan is not None:
+            drivers = tuple(dict.fromkeys(
+                driver
+                for event in self.events.events
+                if event.factor_at(year - 1) > 0
+                for driver in _string_list(_metadata(self.events.event_profiles[event.event_id]), "drivers")
+            ))
         causal = CausalDependencyEngine.evaluate(
             demographics=previous_demographics,
             economy=previous_economy,
             housing_capacity=self.housing_capacity,
             infrastructure_index=self.infrastructure_index,
             education_access_index=self.education_access_index,
-            drivers=self._drivers,
+            drivers=drivers,
         )
-        economic_event = next(
-            (event for event in self.events.events if event.event_id.startswith("economic:")),
-            None,
-        )
+        economic_events = [event for event in self.events.events if event.event_id.startswith("economic:")]
+        economic_event = economic_events[0] if economic_events else None
         economic_factor = economic_event.factor_at(year) if economic_event else 0.0
+        blend = (
+            _economic_blend(self.economic_engine, economic_events, self.events.event_profiles, year)
+            if self.scenario_plan is not None else None
+        )
         economy = self.economic_engine.step(
             year=year,
             population=previous_demographics.population,
@@ -1265,7 +1405,8 @@ class HistoricalSimulationEngine:
             event_factor=economic_factor,
             recession_severity=recession_severity,
             education_access_index=self.education_access_index,
-            event=economic_event,
+            event=economic_event if blend is None else None,
+            blend=blend,
         )
         demographics = self.demographic_engine.step(
             year=year,
@@ -1273,6 +1414,7 @@ class HistoricalSimulationEngine:
             causal=causal,
             economy=previous_economy,
             events=self.events.events,
+            event_profiles=self.events.event_profiles if self.scenario_plan is not None else None,
         )
         return {
             "demographics": demographics.snapshot(),

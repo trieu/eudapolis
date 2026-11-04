@@ -10,6 +10,7 @@ const simulationMapSource = readFileSync(path.join(__dirname, "../public/simulat
   .replace("export function effectiveSimulationInputs", "function effectiveSimulationInputs")
   .replace("export class SimulationMapOverlay", "class SimulationMapOverlay");
 const indexSource = readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+const stylesheetSource = readFileSync(path.join(__dirname, "../public/app.css"), "utf8");
 const chartCode = source.slice(
   source.indexOf("    let simulationChartPointCount = 0;"),
   source.indexOf("    function getSimulationEventDescription")
@@ -46,6 +47,25 @@ const inputsTemplate = indexSource.match(
 
 function createHarness({ residences = 1, result, error } = {}) {
   const chartInstances = [];
+  function createNode() {
+    return {
+      className: "",
+      textContent: "",
+      style: {},
+      children: [],
+      append(...children) { this.children.push(...children); },
+      setAttribute() {},
+    };
+  }
+  const tooltipElement = {
+    hidden: true,
+    style: {},
+    offsetWidth: 180,
+    offsetHeight: 88,
+    children: [],
+    append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; },
+  };
   class FakeChart {
     constructor(canvas, config) {
       this.canvas = canvas;
@@ -73,6 +93,13 @@ function createHarness({ residences = 1, result, error } = {}) {
   }
   const chart = element("tl");
   chart.clientWidth = 320;
+  chart.offsetLeft = 0;
+  chart.offsetTop = 0;
+  chart.parentElement = {
+    clientWidth: 320,
+    clientHeight: 340,
+    querySelector: selector => selector === ".simulation-chart-tooltip" ? tooltipElement : null,
+  };
   const dialog = element("simulation-dialog");
   dialog.open = false;
   dialog.showModal = () => { dialog.open = true; };
@@ -80,8 +107,14 @@ function createHarness({ residences = 1, result, error } = {}) {
   const state = {
     $: createJQueryMock(element),
     window: { devicePixelRatio: 2, Chart: FakeChart },
-    document: { body: { classList: { add() {} } } },
-    translate: (key, values) => values ? `${key}:${values.error || values.year || values.index || values.score}` : key,
+    document: { body: { classList: { add() {} } }, createElement: createNode },
+    translate: (key, values) => values
+      ? `${key}:${values.error || values.year || values.index || values.score || values.count}`
+      : key,
+    simulationEventDetails: () => [
+      { label: "Weather", icon: "bi-cloud-sun", description: "Cyclone · severity 57/100" },
+      { label: "Demographics", icon: "bi-people", tooltipDescription: "Recovery: Great famine" },
+    ],
     TL: [], simulationSummary: null, simulationInputs: null, simulationForecast: null, simulationInputYear: null,
     hasCompletedSimulation: false, run: false,
     stress: 0, collapsed: 0, lastRunId: null, simulationAttemptCount: 0, previousSimulationScore: null,
@@ -115,11 +148,11 @@ function createHarness({ residences = 1, result, error } = {}) {
   };
   vm.createContext(state);
   vm.runInContext(simulationMapSource + chartCode + simulationCode + restoreCode, state);
-  return { state, element, chart, dialog, chartInstances };
+  return { state, element, chart, dialog, chartInstances, tooltipElement };
 }
 
 test("Chart.js line chart has localized metrics, a goal guide, and responsive updates", () => {
-  const { state, chart, chartInstances } = createHarness();
+  const { state, chart, chartInstances, tooltipElement } = createHarness();
   state.TL = [{ yr: 10, wb: 50, we: 60, ha: 70, R: 80, w: ["wb", 50], eventType: "weather" }];
   state.drawSimulationChart(1);
   assert.equal(chartInstances.length, 1);
@@ -137,6 +170,57 @@ test("Chart.js line chart has localized metrics, a goal guide, and responsive up
   assert.deepEqual(Array.from(instance.data.datasets[3].borderDash), [6, 4]);
   assert.equal(instance.data.datasets[0].pointRadius({ dataIndex: 0 }), 4);
   assert.equal(instance.data.datasets[1].pointRadius({ dataIndex: 0 }), 0);
+  assert.equal(instance.options.plugins.tooltip.enabled, false);
+  assert.equal(typeof instance.options.plugins.tooltip.external, "function");
+  instance.options.plugins.tooltip.external({
+    chart: { canvas: chart, $simulationTimeline: state.TL },
+    tooltip: {
+      opacity: 1,
+      title: ["Year 10"],
+      dataPoints: [{
+        parsed: { x: 10, y: 50 },
+        dataset: { label: "Wellbeing", borderColor: "#14b8a6" },
+      }],
+      labelColors: [{ backgroundColor: "#14b8a6" }],
+      caretX: 120,
+      caretY: 140,
+    },
+  });
+  assert.equal(tooltipElement.hidden, false);
+  assert.equal(tooltipElement.style.left, "120px");
+  assert.equal(tooltipElement.children[0].textContent, "Year 10");
+  assert.equal(tooltipElement.children[1].children[1].textContent, "Wellbeing");
+  assert.equal(tooltipElement.children[1].children[2].textContent, "50");
+  assert.equal(tooltipElement.children[1].children[0].style.backgroundColor, "#14b8a6");
+  assert.equal(tooltipElement.children[2].textContent, "chartTooltipEvents:2");
+  assert.equal(tooltipElement.children[3].children[0].children[1].textContent, "Weather");
+  assert.equal(tooltipElement.children[4].children[1].textContent, "Recovery: Great famine");
+  tooltipElement.offsetHeight = 420;
+  instance.options.plugins.tooltip.external({
+    chart: { canvas: chart, $simulationTimeline: state.TL },
+    tooltip: {
+      opacity: 1,
+      title: ["Year 10"],
+      dataPoints: [{
+        parsed: { x: 10, y: 50 },
+        dataset: { label: "Wellbeing", borderColor: "#14b8a6" },
+      }],
+      labelColors: [{ backgroundColor: "#14b8a6" }],
+      caretX: 120,
+      caretY: 140,
+    },
+  });
+  assert.equal(tooltipElement.style.top, "8px");
+  assert.equal(tooltipElement.style.transform, "translate(-50%, 0)");
+  instance.options.plugins.tooltip.external({
+    chart: { canvas: chart },
+    tooltip: { opacity: 0 },
+  });
+  assert.equal(tooltipElement.hidden, true);
+  assert.match(stylesheetSource, /width:\s*max-content;[\s\S]*?max-width:\s*min\(18rem,\s*calc\(100% - 1rem\)\)/);
+  const tooltipStyles = stylesheetSource.match(/\.simulation-chart-tooltip\s*\{([^}]*)\}/)?.[1];
+  assert.match(tooltipStyles, /overflow:\s*visible/);
+  assert.doesNotMatch(tooltipStyles, /max-height|overflow:\s*auto/);
 
   const guidePlugin = instance.config.plugins.find(plugin => plugin.id === "simulation-guides");
   const drawCalls = [];
@@ -318,6 +402,13 @@ test("input details show selected values and effective hybrid forecasts", () => 
     ],
   }, forecast, 10));
   assert.match(planned.rows[2].highlights.at(-1).value, /12:.*heatwave.*23:.*drought/i);
+  const scenarios = JSON.parse(state.simulationInputMarkup({
+    ...inputs,
+    demographic_plan: [{ year: 5, profile: { name: "refugee_influx" } }],
+    economic_plan: [{ year: 5, profile: { name: "economic_boom" } }],
+  }, forecast, 10));
+  assert.match(scenarios.rows[0].highlights.at(-1).value, /5: Refugee Influx/);
+  assert.match(scenarios.rows[1].highlights.at(-1).value, /5: Economic Boom/);
   assert.throws(() => state.simulationInputMarkup(
     { ...inputs, weather_years: [12, "23"] }, forecast, 10
   ), /Invalid simulation weather schedule/);

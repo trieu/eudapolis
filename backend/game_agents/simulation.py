@@ -43,6 +43,7 @@ GRID_CELL_SIZE = 1.18
 GRID_CAPACITY = GRID_WIDTH * GRID_HEIGHT
 CITY_SCORE_TARGET = 80
 RESILIENCE_TARGET = 76
+SIMULATION_STEP_YEARS = 5
 _BASE_RIVER = [5, 5, 6, 6, 5, 4, 4, 5, 5, 5, 5, 5]
 RIVER = _BASE_RIVER + [_BASE_RIVER[-1]] * (GRID_HEIGHT - len(_BASE_RIVER))
 CONTENT_UNAVAILABLE_DETAIL = "Game content is not available for this language"
@@ -84,19 +85,33 @@ def rounded(value: float) -> int:
     return math.floor(value + 0.5)
 
 
-def _draw_weather_interval() -> int:
-    return random.SystemRandom().randint(10, 30)
-
-
 def _weather_event_years(horizon: int) -> list[int]:
-    """Draw the first event and subsequent intervals in the inclusive 10–30 range."""
-    year = _draw_weather_interval()
-    years = [year]
-    while year <= horizon:
-        year += _draw_weather_interval()
-        if year <= horizon:
-            years.append(year)
-    return years
+    """Return each five-year weather event year within the simulation horizon."""
+    return list(range(SIMULATION_STEP_YEARS, horizon + 1, SIMULATION_STEP_YEARS))
+
+
+def _choose_demographic_event(profiles: Sequence[DemographicsData]) -> DemographicsData:
+    eligible = []
+    for profile in profiles:
+        if not isinstance(profile.metadata_json, dict) or not isinstance(profile.metadata_json.get("scenario_type"), str):
+            raise HTTPException(503, f"Demographic scenario metadata is invalid: {profile.name}")
+        if profile.metadata_json["scenario_type"] != "baseline":
+            eligible.append(profile)
+    if not eligible:
+        raise HTTPException(503, "No demographic event profiles are available")
+    return random.SystemRandom().choice(eligible)
+
+
+def _choose_economic_event(profiles: Sequence[EconomicsData]) -> EconomicsData:
+    eligible = []
+    for profile in profiles:
+        if not isinstance(profile.metadata_json, dict) or not isinstance(profile.metadata_json.get("scenario_type"), str):
+            raise HTTPException(503, f"Economic scenario metadata is invalid: {profile.name}")
+        if profile.metadata_json["scenario_type"] != "baseline":
+            eligible.append(profile)
+    if not eligible:
+        raise HTTPException(503, "No economic event profiles are available")
+    return random.SystemRandom().choice(eligible)
 
 
 def _choose_weather_profile(
@@ -385,10 +400,12 @@ class CitySimulation:
             profile for profile in self.weather_catalog if profile.weather_type == weather.weather_type
         ]
         self.economics = economics
+        self.economic_catalog = list(db.scalars(select(EconomicsData).order_by(EconomicsData.id)))
         self.baseline_economics = db.scalars(
             select(EconomicsData).where(EconomicsData.name == "baseline")
         ).first()
         self.demographics = demographics
+        self.demographic_catalog = list(db.scalars(select(DemographicsData).order_by(DemographicsData.id)))
         self.inputs = SimulationInputs(demographics=demographics, economics=economics, weather=weather)
         self.p = self.rule.hyperparameters
         if (
@@ -420,7 +437,7 @@ class CitySimulation:
         ):
             raise HTTPException(422, "Weather resilience cap is outside supported bounds")
         self.weather_resilience_cap = float(weather_resilience_cap)
-        for key in ("recession_year", "unrest_year"):
+        for key in ("unrest_year",):
             event_year = self.p.get(key)
             if (
                 not isinstance(event_year, int)
@@ -510,7 +527,7 @@ class CitySimulation:
         return self.metrics_calculator.metrics(growth)
 
     def timeline(self) -> list[dict[str, Any]]:
-        """Run annual demographic/economic transitions and report each decade."""
+        """Run annual transitions and report five-year stages."""
         if not self.metrics_calculator.has_residential_building:
             raise HTTPException(422, "A residential building is required to run the simulation")
         if self.baseline_economics is None:
@@ -560,13 +577,26 @@ class CitySimulation:
         infrastructure_index = min(100, 50 + infrastructure_capacity / initial_population * 50)
         education_access_index = min(100, school_capacity / initial_population * 100)
 
-        demographic_event_year = self.p.get("demographic_event_year", 10)
-        if (
-            not isinstance(demographic_event_year, int)
-            or isinstance(demographic_event_year, bool)
-            or not 1 <= demographic_event_year <= self.p["decades"] * 10
-        ):
-            raise HTTPException(422, "Demographic event year is outside the simulation horizon")
+        horizon = self.p["decades"] * 10
+        self.scenario_plan: list[tuple[int, DemographicsData, EconomicsData]] = []
+        for event_year in range(SIMULATION_STEP_YEARS, horizon + 1, SIMULATION_STEP_YEARS):
+            demographic = _choose_demographic_event(self.demographic_catalog)
+            economic = _choose_economic_event(self.economic_catalog)
+            if (
+                not math.isfinite(demographic.growth_per_decade)
+                or not -0.2 <= demographic.growth_per_decade <= 0.3
+                or not math.isfinite(demographic.people_per_home)
+                or not 0 < demographic.people_per_home <= 100
+            ):
+                raise HTTPException(503, f"Demographic scenario {demographic.name} is outside supported bounds")
+            try:
+                EconomicsSeed.model_validate({
+                    "name": economic.name, "recession_severity": economic.recession_severity,
+                    "metadata_json": economic.metadata_json,
+                })
+            except ValidationError as error:
+                raise HTTPException(503, f"Economic scenario {economic.name} does not match the v3 catalog schema") from error
+            self.scenario_plan.append((event_year, demographic, economic))
         historical_engine = HistoricalSimulationEngine(
             demographics=self.demographics,
             economics=self.economics,
@@ -575,10 +605,11 @@ class CitySimulation:
             housing_capacity=initial_population,
             infrastructure_index=infrastructure_index,
             education_access_index=education_access_index,
-            demographic_event_year=demographic_event_year,
-            recession_year=self.p["recession_year"],
+            demographic_event_year=SIMULATION_STEP_YEARS,
+            recession_year=SIMULATION_STEP_YEARS,
             horizon_years=self.p["decades"] * 10,
             city_map_id=self.city.city_map_id,
+            scenario_plan=self.scenario_plan,
         )
         self.historical_events = historical_engine.historical_events
         self.annual_history = []
@@ -607,33 +638,49 @@ class CitySimulation:
         pending_weather_penalty = 0
         weather_occurred = False
         annual_state: dict[str, Any] | None = None
-        decade_inputs: dict[str, float] = {}
+        stage_inputs: dict[str, float] = {}
+        stage_forecast: dict[str, dict[str, float]] | None = None
+        active_annual_inputs = {
+            "growth": self.demographics.growth_per_decade,
+            "recession": self.economics.recession_severity,
+        }
         for current_year in range(1, self.p["decades"] * 10 + 1):
-            decade = (current_year - 1) // 10 + 1
-            year = decade * 10
-            if current_year == (decade - 1) * 10 + 1:
-                decade_inputs = {
-                    "growth": self.demographics.growth_per_decade,
-                    "weather": self.weather_profile.severity,
-                    "recession": self.economics.recession_severity,
+            year = ((current_year - 1) // SIMULATION_STEP_YEARS + 1) * SIMULATION_STEP_YEARS
+            stage_start = year - SIMULATION_STEP_YEARS + 1
+            if current_year == stage_start:
+                demographic_scenario, economic_scenario = self.scenario_plan[
+                    year // SIMULATION_STEP_YEARS - 1
+                ][1:]
+                weather_scenario = scheduled_weather[year]
+                stage_inputs = {
+                    "growth": demographic_scenario.growth_per_decade,
+                    "weather": weather_scenario.severity,
+                    "recession": economic_scenario.recession_severity,
                 }
+                stage_forecast = None
                 if self.forecaster:
+                    forecast_horizon_decade = math.ceil(year / 10)
                     prediction = self.forecaster.predict(
-                        decade_inputs["weather"],
-                        decade_inputs["recession"],
-                        decade_inputs["growth"],
-                        decade,
+                        stage_inputs["weather"],
+                        stage_inputs["recession"],
+                        stage_inputs["growth"],
+                        forecast_horizon_decade,
                     )
-                    self.forecasts.append({"year": year, **prediction})
-                    decade_inputs = {
+                    stage_forecast = prediction
+                    stage_inputs = {
                         "growth": prediction["growth_per_decade"]["p50"],
                         "weather": prediction["weather_severity"]["p50"],
                         "recession": prediction["recession_severity"]["p50"],
                     }
+            if current_year == year:
+                active_annual_inputs = {
+                    "growth": stage_inputs["growth"],
+                    "recession": stage_inputs["recession"],
+                }
             annual_state = historical_engine.advance_year(
                 year=current_year,
-                growth_per_decade=decade_inputs["growth"],
-                recession_severity=decade_inputs["recession"],
+                growth_per_decade=active_annual_inputs["growth"],
+                recession_severity=active_annual_inputs["recession"],
             )
             demographics_state = annual_state["demographics"]
             economy_state = annual_state["economy"]
@@ -646,14 +693,8 @@ class CitySimulation:
                     profile for profile in self.weather_catalog
                     if profile.weather_type == selected_weather.weather_type
                 ]
-                weather_severity = selected_weather.severity
-                weather_forecast = None
-                if self.forecaster:
-                    weather_forecast = self.forecaster.predict(
-                        selected_weather.severity, self.economics.recession_severity,
-                        self.demographics.growth_per_decade, decade,
-                    )["weather_severity"]
-                    weather_severity = weather_forecast["p50"]
+                weather_forecast = stage_forecast["weather_severity"] if stage_forecast else None
+                weather_severity = weather_forecast["p50"] if weather_forecast else selected_weather.severity
                 weather_profile = resolve_weather_profile(
                     matching_profiles, selected_weather.weather_type, weather_severity
                 )
@@ -721,6 +762,8 @@ class CitySimulation:
             if current_year != year:
                 continue
 
+            if stage_forecast is not None:
+                self.forecasts.append({"year": year, **stage_forecast})
             if metrics is None:
                 metrics = self.metrics(population_scale)
             wb, we, ha = metrics["wb"], metrics["we"], metrics["ha"]
@@ -730,8 +773,8 @@ class CitySimulation:
             events, penalty = pending_weather_events, pending_weather_penalty
             pending_weather_events, pending_weather_penalty = [], 0
             if (
-                year == self.p["recession_year"]
-                and self.economics.metadata_json["scenario_type"] != "baseline"
+                any(event.start_year == year and event.event_id.startswith("economic:")
+                    for event in historical_engine.events.events)
                 and we < 50
             ):
                 penalty += 5

@@ -117,6 +117,17 @@ test("effective inputs select the matching hybrid forecast decade", () => {
   );
 });
 
+test("effective inputs select a five-year forecast stage", () => {
+  const { context } = createHarness();
+  const forecast = { steps: [{
+    year: 5, growth_per_decade: { p50: 0.04 },
+    recession_severity: { p50: 31 }, weather_severity: { p50: 42 },
+  }] };
+  assert.deepEqual(JSON.parse(JSON.stringify(context.effectiveSimulationInputs(
+    { ...deterministicInputs, engine_type: "hybrid" }, forecast, 5
+  ))), { growth: 0.04, recession: 31, weatherSeverity: 42 });
+});
+
 test("map overlay renders synchronized city-wide indicators and timeline controls", () => {
   const { overlay, root, openButton, elements, changes } = createHarness();
   const slider = elements.get("[data-simulation-map-slider]");

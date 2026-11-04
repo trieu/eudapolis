@@ -1,0 +1,226 @@
+"""Verify five-year event schedules and persisted simulation inputs."""
+
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session
+
+from backend.game_agents.simulation import CityInput, CitySimulation
+from backend.models.base import Base
+from backend.models.demographics_data import DemographicsData
+from backend.models.economics_data import EconomicsData
+from backend.models.simulation_rule import SimulationRule
+from backend.models.weather_data import WeatherData
+from backend.scripts.seed import seed_database
+from backend.services.historical_simulation import HistoricalSimulationEngine
+from backend.services.simulation_inputs import SimulationInputs, snapshot_inputs
+
+
+def test_five_year_stages_schedule_fresh_events_and_preserve_history(monkeypatch):
+    database = create_engine("sqlite://")
+    Base.metadata.create_all(database)
+    with Session(database, expire_on_commit=False) as db:
+        seed_database(db)
+        rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+        demographics = {
+            item.name: item for item in db.scalars(select(DemographicsData))
+        }
+        economics = {item.name: item for item in db.scalars(select(EconomicsData))}
+        weather = db.scalar(select(WeatherData).where(WeatherData.name == "minimal_flood"))
+        demographic_names = iter(["black_death_plague", "refugee_influx"] * 10)
+        economic_names = iter(["great_depression", "economic_boom"] * 10)
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_demographic_event",
+            lambda _profiles: demographics[next(demographic_names)],
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_economic_event",
+            lambda _profiles: economics[next(economic_names)],
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_weather_profile",
+            lambda _profiles, _previous: weather,
+        )
+        inputs = SimulationInputs(
+            demographics=demographics["baseline_historical"],
+            economics=economics["baseline"], weather=weather,
+        )
+        engine = CitySimulation(
+            db, CityInput(rule_id=rule.id, placements=[{"x": 1, "y": 0, "type": "home"}]),
+            input_provider=lambda _db: inputs,
+        )
+        timeline = engine.timeline()
+        assert [step["yr"] for step in timeline[:2]] == [5, 10]
+        assert engine.weather_years == list(range(5, 101, 5))
+        assert [item[0] for item in engine.scenario_plan] == list(range(5, 101, 5))
+        assert {
+            event["historical_event"]["name"]
+            for event in timeline[1]["events"] if event["type"] == "historical"
+        } == {"black_death_plague", "great_depression", "refugee_influx", "economic_boom"}
+        assert timeline[0]["events"][0]["event_year"] == 5
+        snapshot = snapshot_inputs(
+            engine.inputs, rule, baseline_economics=engine.baseline_economics,
+            weather_profiles=engine.weather_profiles, weather_years=engine.weather_years,
+            weather_plan=engine.weather_plan, weather_catalog=engine.weather_catalog,
+            scenario_plan=engine.scenario_plan,
+        )
+        assert snapshot["demographic_plan"][0]["profile"]["name"] == "black_death_plague"
+        assert snapshot["economic_plan"][1]["profile"]["name"] == "economic_boom"
+        assert snapshot["weather_years"][:3] == [5, 10, 15]
+    database.dispose()
+
+
+def test_stage_forecasts_apply_only_when_the_scenario_starts(monkeypatch):
+    database = create_engine("sqlite://")
+    Base.metadata.create_all(database)
+    with Session(database, expire_on_commit=False) as db:
+        seed_database(db)
+        rule = db.scalar(select(SimulationRule).where(SimulationRule.engine_type == "hybrid"))
+        rule.hyperparameters = {
+            **rule.hyperparameters, "decades": 1, "unrest_year": 10,
+        }
+        demographics = {
+            item.name: item for item in db.scalars(select(DemographicsData))
+        }
+        economics = {item.name: item for item in db.scalars(select(EconomicsData))}
+        weather = db.scalar(select(WeatherData).where(WeatherData.name == "baseline"))
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_demographic_event",
+            lambda profiles: next(profile for profile in profiles if profile.name == "refugee_influx"),
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_economic_event",
+            lambda profiles: next(profile for profile in profiles if profile.name == "great_depression"),
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_weather_profile",
+            lambda profiles, _previous: next(profile for profile in profiles if profile.name == "baseline"),
+        )
+        inputs = SimulationInputs(
+            demographics=demographics["baseline_historical"],
+            economics=economics["baseline"], weather=weather,
+        )
+        annual_inputs = []
+        advance_year = HistoricalSimulationEngine.advance_year
+
+        def capture_annual_inputs(self, **kwargs):
+            annual_inputs.append({
+                "year": kwargs["year"],
+                "growth": kwargs["growth_per_decade"],
+                "recession": kwargs["recession_severity"],
+            })
+            return advance_year(self, **kwargs)
+
+        monkeypatch.setattr(HistoricalSimulationEngine, "advance_year", capture_annual_inputs)
+        engine = CitySimulation(
+            db, CityInput(rule_id=rule.id, placements=[{"x": 1, "y": 0, "type": "home"}]),
+            input_provider=lambda _db: inputs,
+        )
+        engine.metrics = lambda _growth=1: {"pop": 10, "wb": 100, "we": 100, "ha": 100}
+        engine.timeline()
+
+        initial_inputs = {
+            "growth": demographics["baseline_historical"].growth_per_decade,
+            "recession": economics["baseline"].recession_severity,
+        }
+        assert [item["year"] for item in annual_inputs[:5]] == [1, 2, 3, 4, 5]
+        assert all(
+            item["growth"] == initial_inputs["growth"]
+            and item["recession"] == initial_inputs["recession"]
+            for item in annual_inputs[:4]
+        )
+        first_demographic, first_economic = engine.scenario_plan[0][1:]
+        first_weather = engine.weather_plan[0][1]
+        expected = engine.forecaster.predict(
+            first_weather.severity,
+            first_economic.recession_severity,
+            first_demographic.growth_per_decade,
+            1,
+        )
+        assert annual_inputs[4]["growth"] == expected["growth_per_decade"]["p50"]
+        assert annual_inputs[4]["recession"] == expected["recession_severity"]["p50"]
+    database.dispose()
+
+
+def test_five_year_plan_uses_non_baseline_scenarios(monkeypatch):
+    database = create_engine("sqlite://")
+    Base.metadata.create_all(database)
+    with Session(database, expire_on_commit=False) as db:
+        seed_database(db)
+        rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_weather_profile",
+            lambda profiles, _previous: next(profile for profile in profiles if profile.name == "minimal_flood"),
+        )
+        engine = CitySimulation(
+            db, CityInput(rule_id=rule.id, placements=[{"x": 1, "y": 0, "type": "home"}]),
+        )
+        timeline = engine.timeline()
+        assert timeline[0]["yr"] == 5
+        assert len(engine.scenario_plan) == 20
+        assert all(
+            demographic.metadata_json["scenario_type"] != "baseline"
+            and economic.metadata_json["scenario_type"] != "baseline"
+            for _, demographic, economic in engine.scenario_plan
+        )
+        kinds = {event["type"] for event in timeline[0]["events"]}
+        assert {"weather", "historical"} <= kinds
+        historical = [event["historical_event"] for event in timeline[0]["events"] if event["type"] == "historical"]
+        assert {event["event_id"].split(":")[0] for event in historical} == {"demographic", "economic"}
+    database.dispose()
+
+
+def test_resilience_updates_at_each_five_year_stage(monkeypatch):
+    database = create_engine("sqlite://")
+    Base.metadata.create_all(database)
+    with Session(database, expire_on_commit=False) as db:
+        seed_database(db)
+        rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_demographic_event",
+            lambda profiles: next(profile for profile in profiles if profile.name == "baseline_historical"),
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_economic_event",
+            lambda profiles: next(profile for profile in profiles if profile.name == "baseline"),
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_weather_profile",
+            lambda profiles, _previous: next(profile for profile in profiles if profile.name == "baseline"),
+        )
+        engine = CitySimulation(
+            db, CityInput(rule_id=rule.id, placements=[{"x": 1, "y": 0, "type": "home"}]),
+        )
+        timeline = engine.timeline()
+        assert [step["yr"] for step in timeline] == [5, 10, 15, 20]
+        assert [step["R"] for step in timeline] == [70, 40, 10, 0]
+        assert timeline[-1]["dead"] == 20
+    database.dispose()
+
+
+def test_surviving_century_has_twenty_five_year_stages(monkeypatch):
+    database = create_engine("sqlite://")
+    Base.metadata.create_all(database)
+    with Session(database, expire_on_commit=False) as db:
+        seed_database(db)
+        rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_demographic_event",
+            lambda profiles: next(profile for profile in profiles if profile.name == "baseline_historical"),
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_economic_event",
+            lambda profiles: next(profile for profile in profiles if profile.name == "baseline"),
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_weather_profile",
+            lambda profiles, _previous: next(profile for profile in profiles if profile.name == "baseline"),
+        )
+        engine = CitySimulation(
+            db, CityInput(rule_id=rule.id, placements=[{"x": 1, "y": 0, "type": "home"}]),
+        )
+        monkeypatch.setattr(
+            engine, "metrics", lambda _growth=1: {"pop": 10, "wb": 100, "we": 100, "ha": 100},
+        )
+        timeline = engine.timeline()
+        assert [step["yr"] for step in timeline] == list(range(5, 101, 5))
+        assert timeline[-1]["dead"] == 0
+    database.dispose()

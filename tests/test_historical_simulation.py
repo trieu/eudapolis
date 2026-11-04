@@ -1,13 +1,15 @@
 """Tests for deterministic annual demographic and economic transitions."""
 
 import math
+import json
+from pathlib import Path
 
 import pytest
 from fastapi import HTTPException
 
 from backend.models.demographics_data import DemographicsData
 from backend.models.economics_data import EconomicsData
-from backend.services.historical_simulation import HistoricalSimulationEngine
+from backend.services.historical_simulation import HistoricalSimulationEngine, _economic_blend
 
 
 BASELINE_ECONOMY = {
@@ -225,3 +227,82 @@ def test_historical_event_recovers_with_a_bounded_fractional_effect():
         0.25,
         0,
     ]
+
+
+def test_five_year_scenarios_overlap_with_bounded_accounting():
+    root = Path(__file__).resolve().parents[1] / "data" / "seed"
+    demographics = {row["name"]: DemographicsData(**row)
+                    for row in json.loads((root / "demographics.json").read_text())}
+    economics = {row["name"]: EconomicsData(**row)
+                 for row in json.loads((root / "economics.json").read_text())}
+    engine = HistoricalSimulationEngine(
+        demographics=demographics["baseline_historical"],
+        economics=economics["baseline"], baseline_economics=economics["baseline"],
+        initial_population=1000, housing_capacity=1000,
+        infrastructure_index=50, education_access_index=50,
+        demographic_event_year=5, recession_year=5, horizon_years=20, city_map_id=None,
+        scenario_plan=[
+            (5, demographics["black_death_plague"], economics["great_depression"]),
+            (10, demographics["refugee_influx"], economics["economic_boom"]),
+        ],
+    )
+    previous_population = 1000.0
+    for year in range(1, 11):
+        state = engine.advance_year(year=year, growth_per_decade=0.06, recession_severity=0)
+        demo = state["demographics"]
+        assert demo["population"] - previous_population == pytest.approx(
+            demo["births"] - demo["deaths"]
+            + demo["domestic_migration"] + demo["international_migration"]
+        )
+        assert all(value >= 0 and math.isfinite(value) for value in demo["cohorts"].values())
+        assert 0 <= state["economy"]["financial_stress_index"] <= 100
+        previous_population = demo["population"]
+    events = state["historicalEvents"]
+    assert {event["start_year"] for event in events} == {5, 10}
+    assert len({event["event_id"] for event in events}) == 4
+    assert {event["name"] for event in events} == {
+        "black_death_plague", "great_depression", "refugee_influx", "economic_boom",
+    }
+    economic_events = [event for event in engine.events.events if event.event_id.startswith("economic:")]
+    blend = _economic_blend(engine.economic_engine, economic_events, engine.events.event_profiles, 10)
+    expected_values = [
+        economics["baseline"].metadata_json["gdp_growth_pct"],
+        economics["great_depression"].metadata_json["gdp_growth_pct"],
+        economics["economic_boom"].metadata_json["gdp_growth_pct"],
+    ]
+    assert min(expected_values) <= blend.macro["gdp_growth_pct"] <= max(expected_values)
+    assert 0 <= blend.stress <= 100
+
+
+def test_twenty_overlapping_scenarios_remain_finite_for_a_century():
+    root = Path(__file__).resolve().parents[1] / "data" / "seed"
+    demographic_rows = json.loads((root / "demographics.json").read_text())
+    economic_rows = json.loads((root / "economics.json").read_text())
+    baseline_demo = DemographicsData(**next(row for row in demographic_rows if row["name"] == "baseline_historical"))
+    baseline_economy = EconomicsData(**next(row for row in economic_rows if row["name"] == "baseline"))
+    demographic_events = [DemographicsData(**row) for row in demographic_rows if row["name"] != "baseline_historical"]
+    economic_events = [EconomicsData(**row) for row in economic_rows if row["name"] != "baseline"]
+    plan = [
+        (year, demographic_events[index % len(demographic_events)], economic_events[index % len(economic_events)])
+        for index, year in enumerate(range(5, 101, 5))
+    ]
+    engine = HistoricalSimulationEngine(
+        demographics=baseline_demo, economics=baseline_economy, baseline_economics=baseline_economy,
+        initial_population=1000, housing_capacity=1000, infrastructure_index=50,
+        education_access_index=50, demographic_event_year=5, recession_year=5,
+        horizon_years=100, city_map_id=None, scenario_plan=plan,
+    )
+    previous_population = 1000.0
+    for year in range(1, 101):
+        state = engine.advance_year(year=year, growth_per_decade=0.06, recession_severity=0)
+        demo = state["demographics"]
+        assert demo["population"] - previous_population == pytest.approx(
+            demo["births"] - demo["deaths"]
+            + demo["domestic_migration"] + demo["international_migration"], abs=1e-8
+        )
+        assert all(math.isfinite(value) and value >= 0 for value in demo["cohorts"].values())
+        assert all(math.isfinite(value) for value in state["economy"].values())
+        assert 0 <= state["economy"]["unemployment_pct"] <= 100
+        assert 0 <= state["economy"]["financial_stress_index"] <= 100
+        previous_population = demo["population"]
+    assert len(engine.historical_events) == 40

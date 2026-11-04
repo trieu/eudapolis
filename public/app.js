@@ -1661,6 +1661,105 @@
     let simulationChartPointCount = 0;
     let simulationChart = null;
 
+    function renderSimulationChartTooltip({ chart, tooltip }) {
+      const canvas = chart.canvas;
+      const tooltipElement = canvas.parentElement?.querySelector(".simulation-chart-tooltip");
+      if (!tooltipElement) throw new Error("Simulation chart tooltip element is missing.");
+
+      if (!tooltip || tooltip.opacity === 0) {
+        tooltipElement.hidden = true;
+        return;
+      }
+
+      tooltipElement.replaceChildren();
+      const appendLine = (text, className) => {
+        const line = document.createElement("div");
+        line.className = className;
+        line.textContent = text;
+        tooltipElement.append(line);
+      };
+      for (const title of tooltip.title ?? []) {
+        appendLine(title, "simulation-chart-tooltip-title");
+      }
+      (tooltip.dataPoints ?? []).forEach((point, index) => {
+        const row = document.createElement("div");
+        row.className = "simulation-chart-tooltip-metric";
+        const swatch = document.createElement("span");
+        swatch.className = "simulation-chart-tooltip-swatch";
+        swatch.style.backgroundColor = tooltip.labelColors?.[index]?.backgroundColor
+          ?? point.dataset.borderColor
+          ?? "transparent";
+        const label = document.createElement("span");
+        label.className = "simulation-chart-tooltip-metric-label";
+        label.textContent = point.dataset.label;
+        const value = document.createElement("strong");
+        value.className = "simulation-chart-tooltip-metric-value";
+        value.textContent = new Intl.NumberFormat(currentLanguage(), {
+          maximumFractionDigits: 0,
+        }).format(point.parsed.y);
+        row.append(swatch, label, value);
+        tooltipElement.append(row);
+      });
+
+      const state = (chart.$simulationTimeline ?? [])
+        .find(item => item.yr === tooltip.dataPoints?.[0]?.parsed?.x);
+      const eventDetails = state ? simulationEventDetails(state) : [];
+      if (eventDetails.length) {
+        appendLine(
+          translate("chartTooltipEvents", {
+            count: new Intl.NumberFormat(currentLanguage()).format(eventDetails.length),
+          }),
+          "simulation-chart-tooltip-events-title"
+        );
+        const groups = new Map();
+        for (const detail of eventDetails) {
+          if (!groups.has(detail.label)) groups.set(detail.label, []);
+          groups.get(detail.label).push(detail);
+        }
+        for (const [label, details] of groups) {
+          const section = document.createElement("section");
+          section.className = "simulation-chart-tooltip-event-group";
+          const heading = document.createElement("div");
+          heading.className = "simulation-chart-tooltip-group-title";
+          const icon = document.createElement("i");
+          icon.className = `bi ${details[0].icon}`;
+          icon.setAttribute("aria-hidden", "true");
+          const groupLabel = document.createElement("span");
+          groupLabel.textContent = label;
+          heading.append(icon, groupLabel);
+          section.append(heading);
+          for (const detail of details) {
+            const event = document.createElement("div");
+            event.className = "simulation-chart-tooltip-event";
+            event.textContent = detail.tooltipDescription ?? detail.description;
+            section.append(event);
+          }
+          tooltipElement.append(section);
+        }
+      }
+
+      tooltipElement.hidden = false;
+      const parent = canvas.parentElement;
+      const width = tooltipElement.offsetWidth;
+      const height = tooltipElement.offsetHeight;
+      const x = (canvas.offsetLeft ?? 0) + tooltip.caretX;
+      const y = (canvas.offsetTop ?? 0) + tooltip.caretY;
+      const margin = 8;
+      const gap = 10;
+      const exceedsChartHeight = height > parent.clientHeight - margin * 2;
+      const left = Math.max(
+        margin + width / 2,
+        Math.min(x, parent.clientWidth - margin - width / 2)
+      );
+      const showBelow = y + gap + height <= parent.clientHeight - margin;
+      const top = exceedsChartHeight ? margin : showBelow ? y + gap : Math.max(margin, y - gap);
+      tooltipElement.style.left = `${left}px`;
+      tooltipElement.style.top = `${top}px`;
+      tooltipElement.style.transform = exceedsChartHeight || showBelow
+        ? "translate(-50%, 0)"
+        : "translate(-50%, -100%)";
+    }
+
     function drawSimulationChart(pointCount) {
       simulationChartPointCount = pointCount;
       if (!window.Chart) throw new Error("Chart.js must load before drawing simulation results.");
@@ -1702,10 +1801,12 @@
           if (!chartArea) return;
 
           ctx.save();
-          for (const state of chart.$simulationTimeline ?? []) {
+          const stages = chart.$simulationTimeline ?? [];
+          const halfStage = stages[0]?.yr === 5 ? 2.5 : 5;
+          for (const state of stages) {
             if (!state.eventType) continue;
-            const start = scales.x.getPixelForValue(Math.max(0, state.yr - 5));
-            const end = scales.x.getPixelForValue(Math.min(100, state.yr + 5));
+            const start = scales.x.getPixelForValue(Math.max(0, state.yr - halfStage));
+            const end = scales.x.getPixelForValue(Math.min(100, state.yr + halfStage));
             ctx.fillStyle = "rgba(244, 63, 94, 0.08)";
             ctx.fillRect(start, chartArea.top, end - start, chartArea.bottom - chartArea.top);
           }
@@ -1753,22 +1854,12 @@
             }
           },
           tooltip: {
-            backgroundColor: "#fff",
-            titleColor: "#0f172a",
-            bodyColor: "#334155",
-            borderColor: "#cbd5e1",
-            borderWidth: 1,
-            padding: 12,
-            displayColors: true,
+            enabled: false,
+            external: renderSimulationChartTooltip,
             callbacks: {
               title: items => items.length
                 ? translate("simulationYear", { year: items[0].parsed.x })
-                : "",
-              label: item => `${item.dataset.label}: ${item.parsed.y}`,
-              footer: items => {
-                const state = timeline.find(item => item.yr === items[0]?.parsed.x);
-                return state?.eventType ? getSimulationEventDescription(state) : "";
-              }
+                : ""
             }
           }
         },
@@ -1854,6 +1945,15 @@
         const name = translate(key);
         return `${format(item.year)}: ${name === key ? humanize(item.profile.weather_type) : name}`;
       }).join(" · ");
+      const describeScenarioPlan = scenarioPlan => {
+        if (scenarioPlan === undefined) return "";
+        if (!Array.isArray(scenarioPlan) || scenarioPlan.some(item =>
+          !Number.isInteger(item?.year) || typeof item.profile?.name !== "string"
+        )) throw new Error("Invalid simulation scenario plan.");
+        return scenarioPlan.map(item => `${format(item.year)}: ${humanize(item.profile.name)}`).join(" · ");
+      };
+      const demographicPlan = describeScenarioPlan(inputs.demographic_plan);
+      const economicPlan = describeScenarioPlan(inputs.economic_plan);
       const metadata = record => {
         const data = record.metadata || {};
         if (!data.source && !data.data_kind && !data.description) return "";
@@ -1880,7 +1980,8 @@
             summaryValue: `${humanize(demographics.name)} · ${format(demographics.growth_per_decade * 100)}%`,
             highlights: [
               { label: translate("simulationInputGrowthRate"), value: `${format(demographics.growth_per_decade * 100)}%` },
-              { label: translate("simulationInputPeoplePerHome"), value: format(demographics.people_per_home) }
+              { label: translate("simulationInputPeoplePerHome"), value: format(demographics.people_per_home) },
+              ...(demographicPlan ? [{ label: translate("simulationInputScenarioPlan"), value: demographicPlan }] : [])
             ],
             values: translate("simulationInputDemographicsValues", {
               id: demographics.id, growth: format(demographics.growth_per_decade * 100),
@@ -1890,7 +1991,8 @@
             summaryValue: `${humanize(economics.name)} · ${format(economics.recession_severity)}/100`,
             highlights: [
               { label: translate("simulationInputSeverity"), value: `${format(economics.recession_severity)}/100` },
-              { label: translate("simulationInputShockYear"), value: format(recessionYear) }
+              { label: translate("simulationInputShockYear"), value: format(recessionYear) },
+              ...(economicPlan ? [{ label: translate("simulationInputScenarioPlan"), value: economicPlan }] : [])
             ],
             values: translate("simulationInputEconomicsValues", { id: economics.id, severity: format(economics.recession_severity) }),
             metadata: metadata(economics), explanation: translate("simulationInputEconomicsExplanation", { year: recessionYear }) },
@@ -2013,16 +2115,20 @@
           const identifier = typeof event.historical_event?.event_id === "string"
             ? event.historical_event.event_id : "";
           const economic = identifier.startsWith("economic:");
+          const recovering = event.outcome === "historical_event_recovering";
+          const scenarioName = typeof name === "string" ? name.replace(/_/g, " ") : "";
           return [{
             icon: economic ? "bi-graph-up-arrow" : "bi-people-fill",
             tone: economic ? "bg-amber-50 text-amber-700" : "bg-violet-50 text-violet-700",
             label: translate(economic ? "simulationEventEconomy" : "simulationEventDemographics"),
             description: translate(
-              event.outcome === "historical_event_recovering"
-                ? "historicalScenarioRecovery"
-                : "historicalScenarioEvent",
-              { name: typeof name === "string" ? name.replace(/_/g, " ") : "" }
+              recovering ? "historicalScenarioRecovery" : "historicalScenarioEvent",
+              { name: scenarioName }
             ),
+            tooltipDescription: translate(
+              recovering ? "historicalScenarioTooltipRecovery" : "historicalScenarioTooltipActive",
+              { name: scenarioName }
+            )
           }];
         }
         return [];
@@ -2420,7 +2526,7 @@
         if (state.eventType) {
           trackEvent("simulation_event_triggered", { event: state.eventType, outcome: state.eventOutcome });
         }
-        trackEvent("simulation_decade_completed", {
+        trackEvent("simulation_stage_completed", {
           year: state.yr,
           wellbeing: state.wb,
           wealth: state.we,
