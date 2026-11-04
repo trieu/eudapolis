@@ -33,6 +33,7 @@ Once you have enough energy and have unlocked buildings, you can start developin
 
 - Open the **Build** menu, choose a building category, and select the building you want. Then click or tap an empty tile on the map. The building's energy cost will be deducted immediately.
 - **Bridges can only be placed on river tiles.** All other buildings must be placed on land. Each tile can hold only one building.
+- **Ferry terminals must be placed on open land directly beside a river tile.** They cannot be placed on the river or elsewhere.
 - Forests, mountains, lakes and other water, wetlands, deserts, and grasslands marked as protected natural areas cannot be built on. Bridges remain allowed on river tiles.
 - Your city must have at least **one residential building** before you can run a simulation. Houses, apartments, and other residential buildings may have different population capacities.
 - Use the map controls to pan, rotate, zoom in, or zoom out.

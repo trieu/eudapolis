@@ -30,7 +30,7 @@ function harness(isMobile = false) {
   let running = false;
   const view = new context.CityMapView({
     canvas: { setPointerCapture() {} }, buildingMarkersRoot: { replaceChildren() {}, append() {} }, query() {}, translate() {},
-    getMap: () => map,
+    getSelectedBuilding: () => "home", getMap: () => map,
     getBuildingDefinitions: () => definitions, getRunState: () => running,
     onTileSelected: (x, y) => selected.push([x, y]),
     onBuildingSelected: (x, y, type) => inspected.push([x, y, type])
@@ -68,9 +68,9 @@ test("every catalog building renders and category models have distinct features"
   for (const [type, feature] of [
     ["wind_turbine", "Turbine blade"], ["solar_plant", "Solar panel"],
     ["water_tower", "Water tank"], ["community_garden", "Garden path"],
-    ["urban_farm", "Garden row"], ["bus_station", "Transit canopy"],
+    ["urban_farm", "Garden row"], ["bus_station", "Bus station shelter"],
     ["fire_station", "Emergency garage"], ["warehouse", "Loading bay"],
-    ["museum", "Culture landmark"], ["solar_rooftop", "Rooftop solar panel"],
+    ["museum", "Museum pediment"], ["solar_rooftop", "Rooftop solar panel"],
     ["electrical_substation", "Transformer"], ["floodplain_park", "Garden path"],
     ["townhouse", "Residential pitched roof"], ["vocational_school", "Education sign"],
     ["home", "House roof ridge"], ["data_center", "Data center server rack"]
@@ -92,7 +92,7 @@ test("each catalog category has a registered color and a dedicated model feature
     healthcare: ["hospital", "Healthcare cross vertical"],
     community_services: ["youth_center", "Youth center court"],
     education: ["university", "University tower"],
-    public_transit: ["rail_station", "Rail platform track"],
+    public_transit: ["rail_station", "Rail station track"],
     emergency_response: ["ambulance_depot", "Emergency vehicle"],
     public_safety: ["security_center", "Security camera"],
     water_supply: ["water_plant", "Water treatment tank"],
@@ -116,16 +116,88 @@ test("each catalog category has a registered color and a dedicated model feature
   }
 });
 
+test("culture, recreation, and transit catalog items use recognizable dedicated models", () => {
+  const { view } = harness();
+  const featuredBuildings = {
+    culture_recreation: {
+      sports_center: "Sports court",
+      museum: "Museum pediment",
+      theater: "Theater marquee",
+      art_gallery: "Art gallery skylight",
+      swimming_pool: "Swimming pool water"
+    },
+    public_transit: {
+      bus_station: "Bus station bus body",
+      rail_station: "Rail station train carriage",
+      bicycle_hub: "Bicycle wheel",
+      metro_station: "Metro entrance stair"
+    }
+  };
+  for (const [category, expectedFeatures] of Object.entries(featuredBuildings)) {
+    const buildings = catalog.buildings.filter(building => building.category === category);
+    assert.deepEqual(buildings.map(building => building.id).sort(), Object.keys(expectedFeatures).sort());
+    for (const building of buildings) {
+      view.primitives = [];
+      view.createBuildingModel(0, 0, building.id);
+      assert.ok(view.primitives.some(item => item.name === expectedFeatures[building.id]),
+        `${building.id}: missing ${expectedFeatures[building.id]}`);
+      assert.ok(!view.primitives.some(item => item.name === "Building body"), building.id);
+    }
+  }
+});
+
+test("transport buildings have distinct models and ferries render at an adjacent riverbank", () => {
+  const { view } = harness();
+  view.setGrid({ width: 15, height: 12, cell_size: 1.18, river: Array(12).fill(5) });
+  const features = {
+    bridge: "Bridge structural girder",
+    airport: "Airport aircraft wings",
+    port: "Port crane crossbeam",
+    freight_terminal: "Freight rail",
+    ferry_terminal: "Ferry boat cabin"
+  };
+
+  for (const [type, feature] of Object.entries(features)) {
+    view.primitives = [];
+    const x = type === "bridge" ? 5 : type === "ferry_terminal" ? 4 : 1;
+    view.createBuildingModel(x, 4, type);
+    assert.ok(view.primitives.some(item => item.name === feature), `${type}: missing ${feature}`);
+    for (const primitive of view.primitives) {
+      assert.ok(primitive.position.every(Number.isFinite), `${type}: invalid position`);
+      assert.ok(primitive.size.every(value => Number.isFinite(value) && value > 0), `${type}: invalid size`);
+    }
+  }
+
+  const ferry = view.primitives.find(item => item.name === "Ferry boat cabin");
+  assert.equal(ferry.position[0], 1.28);
+  assert.equal(ferry.position[2], 0);
+  view.primitives = [];
+  view.createBuildingModel(1, 4, "ferry_terminal");
+  assert.ok(!view.primitives.some(item => item.name === "Ferry boat cabin"));
+  assert.ok(view.primitives.some(item => item.name === "Ferry terminal building"));
+});
+
+test("river adjacency follows the configured river path", () => {
+  const { view } = harness();
+  view.setGrid({ width: 15, height: 12, cell_size: 1.18, river: [5, 5, 6, 6, 5, 4, 4, 5, 5, 5, 5, 5] });
+  assert.equal(view.isAdjacentToRiver(4, 0), true);
+  assert.equal(view.isAdjacentToRiver(6, 0), true);
+  assert.equal(view.isAdjacentToRiver(5, 0), true);
+  assert.equal(view.isAdjacentToRiver(2, 0), false);
+  assert.equal(view.isAdjacentToRiver(-1, 0), false);
+  assert.equal(view.isAdjacentToRiver(0, 12), false);
+});
+
 test("faith buildings use their own architectural features", () => {
   const { view } = harness();
   const features = {
-    church: "Church cross upright", cathedral: "Church steeple",
-    basilica: "Church dome", chapel: "Church cross upright",
-    parish_church: "Church cross upright", pilgrimage_church: "Church dome",
-    mosque: "Mosque minaret", temple: "Temple sanctuary tower",
+    church: "Church bell tower spire", cathedral: "Cathedral tower spire",
+    basilica: "Basilica dome", chapel: "Chapel bell tower spire",
+    parish_church: "Parish church bell tower spire", pilgrimage_church: "Pilgrimage church crossing dome",
+    mosque: "Mosque minaret", temple: "Classical temple pediment",
     hindu_temple: "Temple sanctuary tower", buddhist_temple: "Temple roof tier",
-    jain_temple: "Temple dome", synagogue: "Synagogue tablets",
-    gurdwara: "Gurdwara flagpole", bahai_house_of_worship: "Bahai dome"
+    jain_temple: "Jain temple dome", synagogue: "Synagogue tablets",
+    gurdwara: "Gurdwara Nishan Sahib pole", bahai_house_of_worship: "Bahai House of Worship dome"
   };
   const buildings = catalog.buildings.filter(building => building.category === "religion");
   assert.deepEqual(buildings.map(building => building.id).sort(), Object.keys(features).sort());
@@ -137,10 +209,10 @@ test("faith buildings use their own architectural features", () => {
   }
   view.primitives = [];
   view.createBuildingModel(0, 0, "bahai_house_of_worship");
-  assert.equal(view.primitives.filter(item => item.name === "Bahai column").length, 9);
+  assert.equal(view.primitives.filter(item => item.name === "Bahai House of Worship column").length, 9);
   view.primitives = [];
   view.createBuildingModel(0, 0, "cathedral");
-  assert.equal(view.primitives.filter(item => item.name === "Church tower").length, 2);
+  assert.equal(view.primitives.filter(item => item.name === "Cathedral tower").length, 2);
 });
 
 test("marker clicks target the building rather than the ground underneath", () => {

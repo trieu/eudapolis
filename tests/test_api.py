@@ -1121,6 +1121,63 @@ def test_protected_natural_areas_are_rejected_by_game_state_and_simulations(api)
     assert client.post("/api/simulation/run", headers=headers, json=city).status_code == 200
 
 
+def test_ferry_terminal_must_be_on_land_next_to_the_river(api):
+    from backend.models.city_map import CityMap
+
+    client, factory = api
+    with factory() as db:
+        city_map = CityMap(name="Ferry validation", metadata_json={"grid": {
+            "width": 15, "height": 12, "cell_size": 1.18, "river": [7] * 12,
+        }})
+        db.add(city_map)
+        db.commit()
+        map_id = city_map.id
+
+    headers = {"X-City-Map": map_id}
+    client.get("/api/profile")
+    ferry_mastery = {"transport_networks-easy-001": 3}
+    valid_placements = [
+        {"x": 9, "y": 1, "type": "home"},
+        {"x": 8, "y": 1, "type": "ferry_terminal"},
+    ]
+    valid_city = {
+        "city_map_id": map_id,
+        "placements": valid_placements,
+        "mastery": ferry_mastery,
+    }
+    assert client.post("/api/simulation/metrics", headers=headers, json=valid_city).status_code == 200
+
+    invalid_city = {
+        **valid_city,
+        "placements": [
+            {"x": 9, "y": 1, "type": "home"},
+            {"x": 4, "y": 1, "type": "ferry_terminal"},
+        ],
+    }
+    assert client.post("/api/simulation/metrics", headers=headers, json=invalid_city).status_code == 422
+
+    valid_state = {
+        **sample_game_state(),
+        "cityMapId": map_id,
+        "placements": valid_placements,
+        "mastery": ferry_mastery,
+        "notes": [],
+        "drafts": {},
+        "currentLesson": None,
+        "quiz": None,
+    }
+    assert client.put("/api/game-state", headers=headers, json={
+        "revision": 0, "state": valid_state
+    }).status_code == 200
+    invalid_state = {
+        **valid_state,
+        "placements": invalid_city["placements"],
+    }
+    assert client.put("/api/game-state", headers=headers, json={
+        "revision": 1, "state": invalid_state
+    }).status_code == 422
+
+
 def test_selected_maps_have_independent_progress_and_geometry(api):
     from backend.models.city_map import CityMap
 

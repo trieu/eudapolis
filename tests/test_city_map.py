@@ -9,7 +9,13 @@ from sqlalchemy.orm import Session
 
 from backend.models.base import Base
 from backend.models.city_map import CityMap
-from backend.services.city_maps import CityMapGrid, city_map_data, validate_city_map_names
+from backend.services.city_maps import (
+    CityMapGrid,
+    city_map_data,
+    is_adjacent_to_river,
+    valid_placement_terrain,
+    validate_city_map_names,
+)
 
 
 def test_city_map_metadata_round_trip():
@@ -51,6 +57,23 @@ def test_invalid_protected_terrain_is_rejected(areas):
 def test_legacy_grid_keeps_empty_natural_areas():
     grid = CityMapGrid.model_validate({"width": 15, "height": 12, "cell_size": 1.18, "river": [5] * 12})
     assert grid.natural_areas == []
+
+
+def test_ferry_terminals_require_open_land_adjacent_to_the_river():
+    river = [5, 5, 6, 6, 5, 4, 4, 5, 5, 5, 5, 5]
+    assert is_adjacent_to_river(4, 0, river)
+    assert is_adjacent_to_river(5, 2, river)
+    assert not is_adjacent_to_river(2, 0, river)
+    assert not is_adjacent_to_river(4, -1, river)
+
+    assert valid_placement_terrain(4, 0, "ferry_terminal", river, set())
+    assert valid_placement_terrain(5, 2, "ferry_terminal", river, set())
+    assert not valid_placement_terrain(5, 0, "ferry_terminal", river, set())
+    assert not valid_placement_terrain(2, 0, "ferry_terminal", river, set())
+    assert not valid_placement_terrain(4, 0, "ferry_terminal", river, {(4, 0)})
+    assert valid_placement_terrain(5, 0, "bridge", river, set())
+    assert not valid_placement_terrain(4, 0, "bridge", river, set())
+    assert valid_placement_terrain(4, 0, "airport", river, set())
 
 
 def test_city_map_names_use_english_column_with_vietnamese_metadata():

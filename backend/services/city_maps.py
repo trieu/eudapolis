@@ -55,10 +55,33 @@ class CityMapGrid(BaseModel):
         return self
 
 
+def is_adjacent_to_river(x: int, y: int, river: list[int]) -> bool:
+    """Return whether a grid cell shares an edge with a river cell."""
+    if x < 0 or y < 0 or y >= len(river):
+        return False
+    return any(
+        0 <= neighbor_y < len(river)
+        and neighbor_x >= 0
+        and river[neighbor_y] == neighbor_x
+        for neighbor_x, neighbor_y in (
+            (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)
+        )
+    )
+
+
 def valid_placement_terrain(x: int, y: int, building_type: str, river: list[int],
                             protected: set[tuple[int, int]]) -> bool:
-    """Allow bridges only on rivers and other buildings only on unprotected land."""
-    return (x, y) not in protected and ((x == river[y]) == (building_type == "bridge"))
+    """Require bridges on rivers, ferry terminals on riverbanks, and others on land."""
+    if x < 0 or (x, y) in protected or not 0 <= y < len(river):
+        return False
+    on_river = x == river[y]
+    if building_type == "bridge":
+        return on_river
+    if on_river:
+        return False
+    if building_type == "ferry_terminal":
+        return is_adjacent_to_river(x, y, river)
+    return True
 
 
 def validate_city_map_names(names: Mapping[str, str] | None) -> dict[str, str]:

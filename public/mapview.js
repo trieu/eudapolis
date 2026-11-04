@@ -29,18 +29,19 @@ const BUILDING_CATEGORY_COLORS = Object.freeze({
  */
 export class CityMapView {
   constructor({
-    canvas, buildingMarkersRoot, query, translate, isLocaleReady, getMap,
+    canvas, buildingMarkersRoot, query, translate, isLocaleReady, getSelectedBuilding, getMap,
     getBuildingDefinitions, getRunState, onTileSelected, onBuildingSelected, onNaturalAreaSelected, onScheduleSave
   }) {
     if (!canvas || !buildingMarkersRoot || typeof query !== "function" || typeof translate !== "function" ||
-        typeof getMap !== "function" || typeof getBuildingDefinitions !== "function" ||
+        typeof getSelectedBuilding !== "function" || typeof getMap !== "function" ||
+        typeof getBuildingDefinitions !== "function" ||
         typeof getRunState !== "function" ||
         typeof onTileSelected !== "function") {
       throw new Error("CityMapView is missing a required dependency.");
     }
     this.canvas = canvas; this.buildingMarkersRoot = buildingMarkersRoot; this.query = query;
     this.translate = translate; this.isLocaleReady = isLocaleReady || (() => true);
-    this.getMap = getMap;
+    this.getSelectedBuilding = getSelectedBuilding; this.getMap = getMap;
     this.getBuildingDefinitions = getBuildingDefinitions; this.getRunState = getRunState;
     this.onTileSelected = onTileSelected; this.onScheduleSave = onScheduleSave || (() => {});
     this.onBuildingSelected = onBuildingSelected || onTileSelected;
@@ -116,7 +117,10 @@ export class CityMapView {
       $button.attr("aria-pressed", String(this.mapMode === "pan"));
       $button.attr("aria-label", this.translate("mapModeSwitch", { mode: label }));
       $button.find("i").attr("class", `bi ${this.mapMode === "pan" ? "bi-arrows-move" : "bi-arrow-repeat"}`);
-      const helpKey = this.mapMode === "pan" ? "mapPanHelp" : "mapRotateHelp";
+      const selectedBuilding = this.getSelectedBuilding();
+      const helpKey = selectedBuilding === "ferry_terminal"
+        ? (this.mapMode === "pan" ? "mapFerryTerminalPanHelp" : "mapFerryTerminalRotateHelp")
+        : (this.mapMode === "pan" ? "mapPanHelp" : "mapRotateHelp");
       this.query("#map-help").text(this.translate(helpKey));
     }
 
@@ -171,6 +175,21 @@ export class CityMapView {
       if (x === this.RX[y] || this.naturalAreas.has(`${x},${y}`)) return false;
       return [2, 5, 8, 10].includes(y) || [2, 6, 10, 13].includes(x);
     }
+
+  getAdjacentRiverDirection(x, y) {
+      if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x >= this.W || y < 0 || y >= this.H) {
+        return null;
+      }
+      for (const direction of [
+        { dx: -1, dy: 0 }, { dx: 1, dy: 0 }, { dx: 0, dy: -1 }, { dx: 0, dy: 1 }
+      ]) {
+        const riverX = x + direction.dx, riverY = y + direction.dy;
+        if (riverY >= 0 && riverY < this.H && this.RX[riverY] === riverX) return direction;
+      }
+      return null;
+    }
+
+  isAdjacentToRiver(x, y) { return this.getAdjacentRiverDirection(x, y) !== null; }
 
   addRoadNetwork(landMats, road, lane) {
       for (let y = 0; y < this.H; y++) {
@@ -473,71 +492,458 @@ export class CityMapView {
 
   /** Add a stylized model for a faith-based building. */
   addWorshipModel(group, type, materials) {
-      const { stone, dark, roof, wood, glass, white, gold, blue } = materials;
+      const { stone, dark, roof, wood, glass, white, red, gold, blue } = materials;
       const add = (name, shape, position, size, material, rotation) =>
         this.addScenePrimitive(group, name, shape, position, size, material, rotation);
-      const base = (width = .82) => {
-        add("Worship foundation", "box", [0, .06, 0], [.98, .1, .92], dark);
-        add("Worship hall", "box", [0, .39, 0], [width, .6, .76], stone);
-        add("Worship entrance", "box", [0, .25, .39], [.18, .32, .035], wood);
+      const foundation = (name = "Worship foundation", material = dark) =>
+        add(name, "box", [0, .07, 0], [.98, .14, .94], material);
+      const pitchedRoof = (name, width, length, y, material) => {
+        add(`${name} left slope`, "box", [-width * .22, y, 0], [width * .56, .09, length], material, [0, 0, 34]);
+        add(`${name} right slope`, "box", [width * .22, y, 0], [width * .56, .09, length], material, [0, 0, -34]);
+        add(`${name} ridge`, "box", [0, y + .17, 0], [.07, .065, length * 1.03], material);
       };
-      if (["church", "cathedral", "basilica", "chapel", "parish_church", "pilgrimage_church"].includes(type)) {
-        base(type === "chapel" ? .65 : .82);
-        add("Church roof", "cone", [0, .82, 0], [.98, .34, .9], roof, [0, 45, 0]);
-        const towers = type === "cathedral" ? [-.3, .3] : [0];
-        for (const x of towers) {
-          add("Church tower", "box", [x, .88, -.2], [.18, .4, .18], stone);
-          add("Church steeple", "cone", [x, 1.17, -.2], [.24, .24, .24], roof);
+      const cross = (x, y, z, size = 1, name = "Church cross") => {
+        add(`${name} upright`, "box", [x, y, z], [.045 * size, .28 * size, .045 * size], gold);
+        add(`${name} bar`, "box", [x, y + .04 * size, z], [.17 * size, .045 * size, .045 * size], gold);
+      };
+      const churchNave = (width = .66, length = .7, wall = stone) => {
+        foundation("Church stone plinth");
+        add("Church nave", "box", [0, .4, -.04], [width, .58, length], wall);
+        pitchedRoof("Church gabled roof", width + .12, length + .08, .77, roof);
+        add("Church apse", "sphere", [0, .39, -.36], [.36, .44, .36], wall);
+        add("Church entrance", "box", [0, .26, .34], [.16, .34, .04], wood);
+        for (const x of [-.23, .23]) {
+          add("Church stained-glass window", "box", [x, .45, .325], [.11, .22, .035], glass);
         }
-        add("Church cross upright", "box", [0, 1.19, .12], [.045, .28, .045], gold);
-        add("Church cross bar", "box", [0, 1.22, .12], [.16, .045, .045], gold);
-        if (type === "basilica" || type === "pilgrimage_church") {
-          add("Church dome", "sphere", [0, .91, .08], [.34, .28, .34], gold);
+      };
+      const churchTower = (x, z, height = .62, name = "Church bell tower") => {
+        add(name, "box", [x, .3 + height / 2, z], [.22, height, .22], stone);
+        add(`${name} belfry opening`, "box", [x, .3 + height * .78, z + .116], [.09, .12, .025], dark);
+        add(`${name} spire`, "cone", [x, .3 + height + .15, z], [.34, .32, .34], roof);
+      };
+
+      if (["church", "cathedral", "basilica", "chapel", "parish_church", "pilgrimage_church"].includes(type)) {
+        const width = type === "chapel" ? .54 : type === "cathedral" ? .62 : .68;
+        const length = type === "pilgrimage_church" ? .84 : .7;
+        churchNave(width, length);
+        add("Church front steps", "box", [0, .11, .48], [.45, .08, .22], stone);
+
+        if (type === "cathedral") {
+          add("Cathedral transept", "box", [0, .42, -.08], [.88, .48, .3], stone);
+          for (const x of [-.34, .34]) {
+            add("Cathedral buttress", "box", [x, .39, -.08], [.11, .54, .38], stone);
+            add("Cathedral tower", "box", [x, .69, .29], [.2, .78, .2], stone);
+            add("Cathedral tower cornice", "box", [x, 1.1, .29], [.27, .08, .27], roof);
+            add("Cathedral tower spire", "cone", [x, 1.3, .29], [.29, .38, .29], roof);
+          }
+          add("Cathedral rose window", "sphere", [0, .58, .343], [.22, .22, .045], gold);
+          add("Cathedral rose-window glass", "sphere", [0, .58, .37], [.14, .14, .025], blue);
+          cross(0, 1.55, .29, .8, "Cathedral cross");
+        } else if (type === "basilica") {
+          for (const x of [-.39, .39]) {
+            add("Basilica nave colonnade", "cylinder", [x, .37, -.02], [.075, .58, .075], white);
+            add("Basilica nave capital", "box", [x, .68, -.02], [.12, .06, .12], gold);
+          }
+          add("Basilica dome drum", "cylinder", [0, .91, -.02], [.43, .35, .43], white);
+          add("Basilica dome", "sphere", [0, 1.12, -.02], [.56, .46, .56], gold);
+          add("Basilica dome lantern", "cylinder", [0, 1.38, -.02], [.12, .12, .12], white);
+          cross(0, 1.5, -.02, .75, "Basilica cross");
+        } else if (type === "chapel") {
+          churchTower(0, .23, .48, "Chapel bell tower");
+          cross(0, 1.25, .23, .72, "Chapel cross");
+        } else if (type === "parish_church") {
+          churchTower(.24, -.18, .6, "Parish church bell tower");
+          cross(.24, 1.37, -.18, .75, "Parish church cross");
+          add("Parish church porch", "box", [0, .52, .43], [.48, .08, .16], wood);
+        } else if (type === "pilgrimage_church") {
+          add("Pilgrimage church transept", "box", [0, .42, -.06], [.88, .46, .26], stone);
+          add("Pilgrimage church crossing dome", "sphere", [0, .91, -.06], [.4, .34, .4], gold);
+          churchTower(0, .3, .55, "Pilgrimage church bell tower");
+          cross(0, 1.33, .3, .72, "Pilgrimage church cross");
+        } else {
+          churchTower(0, .24, .64, "Church bell tower");
+          cross(0, 1.4, .24, .8, "Church cross");
         }
       } else if (type === "mosque") {
-        base();
-        add("Mosque roof", "box", [0, .73, 0], [.88, .08, .82], blue);
-        add("Mosque dome", "sphere", [0, .84, 0], [.58, .38, .58], gold);
-        add("Mosque minaret", "cylinder", [.39, .66, -.3], [.12, 1.18, .12], white);
-        add("Minaret roof", "cone", [.39, 1.3, -.3], [.19, .16, .19], gold);
-      } else if (["temple", "hindu_temple", "buddhist_temple", "jain_temple"].includes(type)) {
-        base();
-        if (type === "buddhist_temple") {
-          for (let i = 0; i < 3; i++) {
-            add("Temple roof tier", "box", [0, .73 + i * .16, 0], [.95 - i * .2, .1, .9 - i * .2], roof);
-          }
-          add("Temple finial", "cone", [0, 1.18, 0], [.16, .2, .16], gold);
-        } else {
-          add("Temple roof", "box", [0, .73, 0], [.92, .1, .86], roof);
-          add("Temple sanctuary tower", "cone", [0, .99, 0], [.55, .48, .55], type === "hindu_temple" ? gold : stone);
-          if (type === "jain_temple") add("Temple dome", "sphere", [0, .95, .22], [.26, .2, .26], white);
-          add("Temple finial", "sphere", [0, 1.25, 0], [.1, .1, .1], gold);
+        foundation("Mosque courtyard plinth");
+        add("Mosque prayer hall", "box", [0, .36, -.04], [.68, .5, .62], white);
+        add("Mosque prayer hall roof", "box", [0, .63, -.04], [.77, .08, .72], blue);
+        add("Mosque dome drum", "cylinder", [0, .8, -.04], [.36, .28, .36], white);
+        add("Mosque dome", "sphere", [0, .99, -.04], [.5, .4, .5], gold);
+        add("Mosque dome finial", "sphere", [0, 1.23, -.04], [.09, .12, .09], gold);
+        add("Mosque entrance portico", "box", [0, .31, .38], [.42, .08, .16], blue);
+        for (const x of [-.18, .18]) {
+          add("Mosque portico column", "cylinder", [x, .32, .43], [.055, .38, .055], white);
         }
+        for (const x of [-.4, .4]) {
+          add("Mosque minaret", "cylinder", [x, .63, -.22], [.09, 1.12, .09], white);
+          add("Mosque minaret balcony", "cylinder", [x, .92, -.22], [.16, .07, .16], gold);
+          add("Mosque minaret crown", "cone", [x, 1.24, -.22], [.17, .24, .17], blue);
+          add("Mosque minaret finial", "sphere", [x, 1.39, -.22], [.06, .09, .06], gold);
+        }
+        for (const x of [-.22, .22]) {
+          add("Mosque arched window", "sphere", [x, .4, .335], [.11, .18, .035], glass);
+        }
+      } else if (type === "temple") {
+        foundation("Classical temple foundation", stone);
+        for (let step = 0; step < 3; step++) {
+          add("Classical temple stair", "box", [0, .12 + step * .055, .39 - step * .1],
+            [.78 - step * .12, .055, .18], white);
+        }
+        add("Classical temple cella", "box", [0, .43, -.02], [.56, .48, .58], stone);
+        for (const x of [-.32, -.11, .11, .32]) {
+          add("Classical temple column", "cylinder", [x, .48, .34], [.065, .62, .065], white);
+          add("Classical temple capital", "cylinder", [x, .8, .34], [.1, .06, .1], gold);
+        }
+        add("Classical temple entablature", "box", [0, .84, .34], [.86, .1, .1], white);
+        add("Classical temple pediment", "cone", [0, .99, .36], [.88, .25, .14], stone, [90, 0, 0]);
+        add("Classical temple roof", "box", [0, .97, -.04], [.78, .08, .7], roof);
+      } else if (type === "hindu_temple") {
+        foundation("Hindu temple plinth", gold);
+        add("Hindu temple mandapa", "box", [0, .31, .08], [.68, .43, .58], stone);
+        for (const x of [-.25, .25]) {
+          add("Hindu temple mandapa column", "cylinder", [x, .34, .39], [.055, .44, .055], gold);
+        }
+        add("Hindu temple sanctum", "box", [0, .36, -.25], [.42, .52, .34], white);
+        for (let tier = 0; tier < 4; tier++) {
+          const width = .55 - tier * .105;
+          add("Temple sanctuary tower", "cone", [0, .72 + tier * .16, -.25],
+            [width, .34, width], tier % 2 ? gold : roof);
+        }
+        add("Hindu temple kalasha finial", "sphere", [0, 1.42, -.25], [.11, .14, .11], gold);
+        add("Hindu temple entry steps", "box", [0, .13, .47], [.42, .08, .18], stone);
+      } else if (type === "buddhist_temple") {
+        foundation("Buddhist temple plinth", dark);
+        add("Buddhist temple hall", "box", [0, .34, 0], [.58, .48, .58], red);
+        for (let tier = 0; tier < 4; tier++) {
+          const y = .62 + tier * .18;
+          const width = .96 - tier * .16;
+          add("Temple roof tier", "box", [0, y, 0], [width, .075, width], roof);
+          add("Pagoda eaves", "box", [0, y + .045, 0], [width + .08, .035, width + .08], gold);
+          add("Pagoda roof tip", "cone", [0, y + .1, 0], [width * .72, .2, width * .72], roof);
+        }
+        add("Temple finial", "cylinder", [0, 1.42, 0], [.07, .28, .07], gold);
+        add("Buddhist temple entrance", "box", [0, .27, .31], [.18, .29, .04], wood);
+      } else if (type === "jain_temple") {
+        foundation("Jain marble temple plinth", white);
+        add("Jain temple sanctum", "box", [0, .37, -.08], [.5, .5, .5], white);
+        for (const x of [-.33, -.11, .11, .33]) {
+          add("Jain temple carved pillar", "cylinder", [x, .39, .3], [.055, .64, .055], gold);
+          add("Jain temple pillar capital", "sphere", [x, .73, .3], [.09, .08, .09], white);
+        }
+        add("Jain temple mandapa roof", "box", [0, .76, .18], [.88, .08, .48], white);
+        add("Jain temple dome", "sphere", [0, .98, -.08], [.46, .4, .46], white);
+        add("Jain temple shikhara", "cone", [0, 1.08, -.08], [.28, .48, .28], gold);
+        add("Jain temple entrance steps", "box", [0, .12, .43], [.44, .08, .18], stone);
       } else if (type === "synagogue") {
-        base();
-        add("Synagogue roof", "box", [0, .73, 0], [.92, .1, .86], blue);
-        add("Synagogue tablets", "box", [0, .92, .39], [.34, .27, .05], white);
-        add("Tablet divider", "box", [0, .92, .42], [.025, .24, .02], dark);
-        for (const x of [-.28, .28]) add("Synagogue window", "box", [x, .45, .39], [.12, .22, .03], glass);
+        foundation("Synagogue stone foundation");
+        add("Synagogue sanctuary", "box", [0, .39, -.02], [.7, .56, .64], stone);
+        pitchedRoof("Synagogue gabled roof", .82, .74, .72, blue);
+        for (const x of [-.29, .29]) {
+          add("Synagogue entrance column", "cylinder", [x, .4, .35], [.06, .5, .06], white);
+          add("Synagogue arched window", "sphere", [x, .5, .34], [.13, .2, .035], glass);
+        }
+        add("Synagogue tablets", "box", [0, .68, .386], [.28, .24, .045], white);
+        add("Synagogue tablet divider", "box", [0, .68, .413], [.025, .2, .02], blue);
+        add("Synagogue Star of David upper", "cone", [0, 1.03, -.02], [.22, .22, .08], gold);
+        add("Synagogue Star of David lower", "cone", [0, 1.03, -.02], [.22, .22, .08], gold, [0, 0, 180]);
       } else if (type === "gurdwara") {
-        base();
-        add("Gurdwara roof", "box", [0, .73, 0], [.92, .1, .86], white);
-        add("Gurdwara dome", "sphere", [0, .88, 0], [.48, .4, .48], gold);
-        add("Gurdwara flagpole", "cylinder", [.38, .68, .25], [.035, 1.22, .035], dark);
-        add("Gurdwara flag", "box", [.46, 1.2, .25], [.18, .12, .025], gold);
+        foundation("Gurdwara marble plinth", white);
+        add("Gurdwara darbar hall", "box", [0, .37, 0], [.7, .56, .7], white);
+        add("Gurdwara entrance canopy", "box", [0, .68, .39], [.5, .08, .17], gold);
+        for (const x of [-.22, .22]) {
+          add("Gurdwara entrance column", "cylinder", [x, .38, .41], [.055, .56, .055], white);
+          add("Gurdwara arched window", "sphere", [x, .44, .36], [.12, .18, .035], blue);
+        }
+        add("Gurdwara dome drum", "cylinder", [0, .79, 0], [.34, .25, .34], white);
+        add("Gurdwara dome", "sphere", [0, .98, 0], [.5, .42, .5], gold);
+        add("Gurdwara dome finial", "cone", [0, 1.25, 0], [.14, .18, .14], gold);
+        for (const x of [-.36, .36]) {
+          add("Gurdwara corner chhatri", "sphere", [x, .84, -.27], [.2, .2, .2], white);
+          add("Gurdwara corner dome", "sphere", [x, .96, -.27], [.16, .14, .16], gold);
+        }
+        add("Gurdwara Nishan Sahib pole", "cylinder", [.38, .7, .32], [.035, 1.2, .035], gold);
+        add("Gurdwara Nishan Sahib flag", "box", [.46, 1.13, .32], [.17, .13, .025], gold);
       } else if (type === "bahai_house_of_worship") {
-        add("Bahai foundation", "cylinder", [0, .07, 0], [.95, .12, .95], dark);
-        add("Bahai hall", "cylinder", [0, .39, 0], [.72, .6, .72], stone);
+        foundation("Bahai House of Worship circular foundation", dark);
+        add("Bahai House of Worship drum", "cylinder", [0, .39, 0], [.66, .62, .66], white);
         for (let i = 0; i < 9; i++) {
           const angle = i * 2 * Math.PI / 9;
-          add("Bahai column", "cylinder", [Math.sin(angle) * .38, .42, Math.cos(angle) * .38],
-            [.08, .7, .08], white);
+          const x = Math.sin(angle) * .39, z = Math.cos(angle) * .39;
+          add("Bahai House of Worship column", "cylinder", [x, .43, z], [.07, .74, .07], white);
+          add("Bahai House of Worship window", "box", [x * .82, .42, z * .82], [.09, .3, .035], glass);
         }
-        add("Bahai dome", "sphere", [0, .83, 0], [.76, .48, .76], white);
-        add("Bahai finial", "sphere", [0, 1.1, 0], [.1, .1, .1], gold);
+        add("Bahai House of Worship dome", "sphere", [0, .91, 0], [.74, .46, .74], white);
+        add("Bahai House of Worship lantern", "cylinder", [0, 1.19, 0], [.14, .12, .14], gold);
+        add("Bahai House of Worship finial", "cone", [0, 1.31, 0], [.13, .2, .13], gold);
       } else {
-        base();
-        add("Worship roof", "box", [0, .73, 0], [.92, .1, .86], roof);
+        throw new Error(`Unknown worship building type: ${type}`);
+      }
+    }
+
+  addCultureRecreationModel(group, type, materials) {
+      const { stone, dark, wood, glass, white, red, gold, blue, leaf, accent } = materials;
+      const add = (name, shape, position, size, material, rotation) =>
+        this.addScenePrimitive(group, name, shape, position, size, material, rotation);
+
+      if (type === "sports_center") {
+        const court = this.createMaterial("sports-court", "#b8794e");
+        add("Sports center hall", "box", [0, .35, -.18], [.82, .56, .48], stone);
+        add("Sports center roof", "box", [0, .66, -.18], [.92, .08, .58], accent);
+        add("Sports court", "box", [0, .11, .33], [.9, .04, .36], court);
+        add("Sports court center line", "box", [0, .135, .33], [.025, .012, .34], white);
+        add("Sports court center circle", "torus", [0, .14, .33], [.2, .012, .2], white);
+        for (const x of [-.32, .32]) {
+          add("Sports court key line", "box", [x, .14, .33], [.02, .012, .2], white);
+          add("Sports basketball post", "cylinder", [x, .36, .12], [.045, .48, .045], dark);
+          add("Sports basketball backboard", "box", [x, .63, .12], [.23, .18, .035], white);
+          add("Sports basketball hoop", "torus", [x, .53, .2], [.09, .035, .09], red);
+        }
+        add("Sports center entrance", "box", [0, .22, .08], [.18, .3, .035], wood);
+        add("Sports center sign", "box", [0, .76, .12], [.35, .1, .05], gold);
+      } else if (type === "museum") {
+        add("Museum steps", "box", [0, .1, .37], [.88, .08, .32], stone);
+        add("Museum foundation", "box", [0, .17, -.08], [.94, .12, .72], dark);
+        add("Museum gallery", "box", [0, .42, -.14], [.78, .48, .55], stone);
+        add("Museum roof", "box", [0, .68, -.14], [.88, .09, .65], white);
+        for (const x of [-.33, -.11, .11, .33]) {
+          add("Museum front column", "cylinder", [x, .4, .25], [.065, .52, .065], white);
+          add("Museum column capital", "box", [x, .67, .25], [.12, .06, .12], gold);
+        }
+        add("Museum pediment", "cone", [0, .79, .29], [.9, .24, .2], white, [90, 0, 0]);
+        add("Museum sculpture plinth", "box", [0, .22, .4], [.18, .22, .18], dark);
+        add("Museum sculpture", "sphere", [0, .47, .4], [.2, .3, .16], gold);
+        add("Museum entrance", "box", [0, .34, .27], [.16, .3, .04], wood);
+      } else if (type === "theater") {
+        add("Theater foundation", "box", [0, .08, 0], [.98, .16, .92], dark);
+        add("Theater facade", "box", [0, .38, -.04], [.78, .56, .68], red);
+        add("Theater roof", "box", [0, .68, -.04], [.9, .1, .78], dark);
+        add("Theater marquee", "box", [0, .72, .39], [.78, .17, .08], gold);
+        for (const x of [-.33, -.17, .17, .33]) {
+          add("Theater entrance column", "cylinder", [x, .36, .39], [.055, .5, .055], white);
+        }
+        add("Theater entry", "box", [0, .29, .39], [.26, .38, .045], dark);
+        add("Theater stage curtains", "box", [0, .44, .42], [.2, .23, .025], red);
+        add("Theater ticket window", "box", [.34, .34, .4], [.13, .18, .035], glass);
+      } else if (type === "art_gallery") {
+        add("Art gallery foundation", "box", [0, .06, 0], [.98, .12, .92], dark);
+        add("Art gallery pavilion", "box", [0, .32, -.08], [.78, .48, .66], white);
+        add("Art gallery glass front", "box", [0, .34, .26], [.65, .3, .035], glass);
+        add("Art gallery roof", "box", [0, .59, -.08], [.92, .08, .78], white);
+        add("Art gallery skylight", "box", [0, .65, -.08], [.44, .025, .3], blue);
+        add("Art gallery entrance", "box", [0, .22, .29], [.16, .28, .04], wood);
+        for (const x of [-.31, .31]) {
+          add("Art gallery sculpture plinth", "box", [x, .18, .4], [.16, .18, .16], stone);
+          add("Art gallery sculpture", "sphere", [x, .39, .4], [.18, .24, .14], accent);
+        }
+        add("Art gallery wall art", "box", [0, .43, .29], [.19, .16, .025], gold);
+      } else if (type === "swimming_pool") {
+        const water = this.createMaterial("swimming-pool-water", "#35a9c5", {
+          gloss: 88, metalness: .12, emissive: "#0d5264"
+        });
+        add("Swimming pool deck", "box", [0, .08, 0], [.98, .12, .96], stone);
+        add("Swimming pool basin", "box", [0, .13, 0], [.76, .04, .72], blue);
+        add("Swimming pool water", "box", [0, .16, 0], [.69, .025, .64], water);
+        for (const x of [-.22, 0, .22]) {
+          add("Swimming pool lane divider", "box", [x, .18, 0], [.012, .012, .59], white);
+        }
+        add("Swimming pool end marker", "box", [0, .18, -.29], [.68, .012, .018], gold);
+        add("Swimming pool diving board", "box", [-.34, .4, -.34], [.24, .035, .1], white);
+        add("Swimming pool diving stand", "box", [-.43, .27, -.34], [.055, .26, .055], blue);
+        add("Swimming pool ladder rail", "cylinder", [.39, .27, .18], [.035, .35, .035], dark);
+        add("Swimming pool changing pavilion", "box", [.29, .28, -.36], [.28, .4, .25], accent);
+        add("Swimming pool pavilion roof", "box", [.29, .5, -.36], [.34, .06, .3], white);
+      } else {
+        throw new Error(`Unknown culture or recreation building type: ${type}`);
+      }
+    }
+
+  addPublicTransitModel(group, type, materials) {
+      const { stone, dark, wood, glass, white, red, gold, blue, accent } = materials;
+      const add = (name, shape, position, size, material, rotation) =>
+        this.addScenePrimitive(group, name, shape, position, size, material, rotation);
+
+      if (type === "bus_station") {
+        const bus = this.createMaterial("bus-station-vehicle", "#3c87bf");
+        add("Bus station platform", "box", [0, .08, .05], [.96, .12, .86], stone);
+        add("Bus station shelter", "box", [0, .52, -.19], [.82, .08, .5], accent);
+        for (const x of [-.36, .36]) {
+          add("Bus station shelter support", "box", [x, .32, -.19], [.045, .42, .045], dark);
+        }
+        add("Bus station glass panel", "box", [0, .34, -.4], [.68, .34, .025], glass);
+        add("Bus station bench", "box", [0, .22, -.31], [.42, .07, .12], wood);
+        add("Bus station sign", "box", [0, .73, .13], [.34, .14, .045], white);
+        add("Bus station bus body", "box", [0, .26, .32], [.72, .34, .36], bus);
+        add("Bus station bus windshield", "box", [0, .35, .51], [.48, .15, .025], glass);
+        for (const x of [-.25, .25]) {
+          add("Bus station bus window", "box", [x, .35, .13], [.16, .13, .025], glass);
+          add("Bus station bus wheel", "cylinder", [x, .11, .38], [.14, .12, .14], dark, [0, 0, 90]);
+        }
+      } else if (type === "rail_station") {
+        const rail = this.createMaterial("rail-station-track", "#38434a", { metalness: .3, gloss: 76 });
+        const train = this.createMaterial("rail-station-train", "#dce8ee", { gloss: 64 });
+        add("Rail station platform", "box", [0, .08, -.28], [.98, .12, .28], stone);
+        add("Rail station canopy", "box", [0, .6, -.28], [.9, .08, .38], accent);
+        for (const x of [-.38, .38]) {
+          add("Rail station canopy support", "cylinder", [x, .34, -.28], [.045, .5, .045], dark);
+        }
+        for (const x of [-.26, .26]) {
+          add("Rail station track", "box", [x, .1, .27], [.035, .03, .94], rail);
+        }
+        for (const z of [-.26, -.02, .22, .46]) {
+          add("Rail station sleeper", "box", [0, .08, z], [.72, .025, .08], wood);
+        }
+        add("Rail station train carriage", "box", [0, .33, .28], [.58, .38, .34], train);
+        add("Rail station train roof", "box", [0, .54, .28], [.62, .06, .38], blue);
+        add("Rail station train windshield", "box", [0, .38, .46], [.28, .16, .025], glass);
+        for (const x of [-.2, 0, .2]) {
+          add("Rail station train window", "box", [x, .39, .105], [.12, .14, .025], glass);
+        }
+        add("Rail station sign", "box", [0, .76, -.28], [.38, .14, .045], white);
+      } else if (type === "bicycle_hub") {
+        const bike = this.createMaterial("bicycle-hub-frame", "#2976b7", { metalness: .2, gloss: 68 });
+        add("Bicycle hub plaza", "box", [0, .055, 0], [.98, .11, .94], stone);
+        add("Bicycle hub shelter roof", "box", [0, .62, -.16], [.86, .08, .58], accent);
+        for (const x of [-.37, .37]) {
+          add("Bicycle hub shelter post", "cylinder", [x, .34, -.16], [.045, .55, .045], dark);
+        }
+        const addBicycle = (x, z) => {
+          add("Bicycle wheel", "torus", [x - .13, .2, z], [.13, .13, .035], dark, [90, 0, 0]);
+          add("Bicycle wheel", "torus", [x + .13, .2, z], [.13, .13, .035], dark, [90, 0, 0]);
+          add("Bicycle frame lower tube", "cylinder", [x, .25, z], [.22, .025, .025], bike, [0, 0, 90]);
+          add("Bicycle frame upper tube", "cylinder", [x, .31, z], [.2, .025, .025], bike, [0, 0, -35]);
+          add("Bicycle seat post", "cylinder", [x - .03, .33, z], [.09, .02, .02], dark, [0, 0, 25]);
+          add("Bicycle handlebar", "box", [x + .15, .36, z], [.12, .025, .025], dark);
+        };
+        addBicycle(-.2, .27);
+        addBicycle(.24, .27);
+        add("Bicycle hub repair stand", "box", [0, .31, -.32], [.2, .42, .16], blue);
+        add("Bicycle hub sign", "box", [0, .58, -.32], [.24, .11, .035], white);
+      } else if (type === "metro_station") {
+        add("Metro station plaza", "box", [0, .06, 0], [.98, .12, .94], stone);
+        add("Metro entrance stairwell", "box", [0, .14, .12], [.62, .16, .5], dark);
+        for (let step = 0; step < 4; step++) {
+          add("Metro entrance stair", "box", [0, .19 + step * .035, .28 - step * .12],
+            [.46, .035, .12], stone);
+        }
+        for (const x of [-.34, .34]) {
+          add("Metro entrance wall", "box", [x, .28, .12], [.07, .42, .5], white);
+          add("Metro handrail", "cylinder", [x * .72, .42, .12], [.035, .48, .035], blue, [90, 0, 0]);
+        }
+        add("Metro station sign post", "cylinder", [.34, .48, -.28], [.045, .76, .045], dark);
+        add("Metro station roundel", "cylinder", [.34, .82, -.28], [.27, .08, .27], red, [90, 0, 0]);
+        add("Metro station roundel bar", "box", [.34, .82, -.23], [.32, .06, .035], white);
+        add("Metro station ventilation", "box", [-.34, .17, -.34], [.22, .12, .18], dark);
+        add("Metro station vent slat", "box", [-.34, .22, -.235], [.17, .025, .025], gold);
+      } else {
+        throw new Error(`Unknown public transit building type: ${type}`);
+      }
+    }
+
+  addTransportNetworkModel(group, type, materials, x, y) {
+      const { stone, dark, roof, wood, glass, white, red, gold, blue, accent } = materials;
+      const add = (name, shape, position, size, material, rotation) =>
+        this.addScenePrimitive(group, name, shape, position, size, material, rotation);
+
+      if (type === "airport") {
+        const tarmac = this.createMaterial("airport-tarmac", "#53636a");
+        const runwayLine = this.createMaterial("airport-runway-line", "#f7e9ae", { emissive: "#655e38" });
+        const plane = this.createMaterial("airport-plane", "#f8fafc", { gloss: 72 });
+        add("Airport apron", "box", [0, .045, 0], [.98, .07, .96], tarmac);
+        add("Airport terminal", "box", [0, .3, -.22], [.8, .42, .42], white);
+        add("Airport glass facade", "box", [0, .32, .005], [.7, .27, .035], glass);
+        add("Airport terminal roof", "box", [0, .54, -.22], [.88, .08, .5], accent);
+        add("Airport runway", "box", [0, .09, .37], [.98, .025, .18], dark);
+        for (const px of [-.32, -.16, 0, .16, .32]) {
+          add("Airport runway marker", "box", [px, .108, .37], [.065, .012, .018], runwayLine);
+        }
+        add("Airport control tower", "box", [.34, .58, -.27], [.16, .95, .17], stone);
+        add("Airport control room", "box", [.34, 1.08, -.27], [.25, .17, .25], glass);
+        add("Airport tower roof", "box", [.34, 1.18, -.27], [.29, .055, .29], accent);
+        add("Airport aircraft fuselage", "cylinder", [-.2, .2, .36], [.14, .12, .5], plane, [90, 0, 0]);
+        add("Airport aircraft wings", "box", [-.2, .2, .34], [.62, .035, .16], plane);
+        add("Airport aircraft tail", "box", [-.2, .23, .56], [.27, .035, .12], plane);
+        add("Airport aircraft fin", "box", [-.2, .27, .56], [.045, .12, .12], blue);
+      } else if (type === "port") {
+        const quay = this.createMaterial("port-quay", "#777d78");
+        const containerRed = this.createMaterial("port-container-red", "#ce5a42");
+        const containerBlue = this.createMaterial("port-container-blue", "#3478b9");
+        add("Port quay foundation", "box", [0, .045, 0], [.98, .08, .96], quay);
+        add("Port loading quay", "box", [0, .1, -.32], [.98, .12, .28], dark);
+        for (const cx of [-.27, .16]) {
+          add("Port crane leg", "box", [cx, .5, -.28], [.07, .86, .08], accent);
+        }
+        add("Port crane crossbeam", "box", [-.055, .94, -.28], [.58, .08, .09], accent);
+        add("Port crane brace", "box", [-.05, .69, -.28], [.46, .045, .045], gold, [0, 0, -35]);
+        add("Port crane trolley", "box", [-.06, .86, -.28], [.16, .1, .13], dark);
+        add("Port crane cable", "cylinder", [-.06, .59, -.28], [.025, .44, .025], dark);
+        add("Port cargo hook", "torus", [-.06, .36, -.28], [.09, .06, .025], gold);
+        add("Port container red", "box", [-.24, .26, .2], [.35, .32, .3], containerRed);
+        add("Port container blue", "box", [.2, .26, .2], [.35, .32, .3], containerBlue);
+      } else if (type === "freight_terminal") {
+        const rail = this.createMaterial("freight-rail", "#46535a", { metalness: .32, gloss: 72 });
+        add("Freight terminal foundation", "box", [0, .05, 0], [.98, .08, .94], stone);
+        add("Freight terminal shed", "box", [0, .36, -.2], [.72, .56, .42], white);
+        add("Freight terminal roof", "box", [0, .66, -.2], [.84, .09, .52], accent);
+        add("Freight loading door", "box", [0, .3, .025], [.36, .34, .035], dark);
+        add("Freight door frame", "box", [0, .49, .05], [.43, .04, .035], gold);
+        for (const tx of [-.3, .3]) {
+          add("Freight rail", "box", [tx, .11, .38], [.045, .025, .9], rail);
+        }
+        for (const tz of [-.28, -.08, .12, .32]) {
+          add("Freight sleeper", "box", [0, .09, tz], [.78, .025, .08], wood);
+        }
+        add("Freight container", "box", [-.25, .2, -.24], [.34, .26, .3], red);
+        add("Freight container", "box", [.2, .2, -.24], [.34, .26, .3], blue);
+        add("Freight loading gantry", "box", [0, .83, .4], [.86, .07, .08], dark);
+        for (const tx of [-.38, .38]) {
+          add("Freight gantry support", "box", [tx, .47, .4], [.06, .75, .06], dark);
+        }
+      } else if (type === "ferry_terminal") {
+        const riverDirection = this.getAdjacentRiverDirection(x, y);
+        const dx = riverDirection?.dx || 0, dz = riverDirection?.dy || 0;
+        const hull = this.createMaterial("ferry-hull", "#e7edf0", { gloss: 70 });
+        const cabin = this.createMaterial("ferry-cabin", "#f8fafc");
+        add("Ferry terminal plaza", "box", [0, .045, 0], [.98, .08, .92], stone);
+        add("Ferry terminal building", "box", [0, .31, -.22], [.72, .5, .42], cabin);
+        add("Ferry terminal glass", "box", [0, .34, .005], [.61, .28, .035], glass);
+        add("Ferry terminal roof", "box", [0, .58, -.22], [.82, .09, .52], accent);
+        add("Ferry terminal entrance", "box", [0, .2, .025], [.16, .27, .035], blue);
+        add("Ferry terminal sign", "box", [0, .7, -.2], [.45, .08, .07], white);
+        if (riverDirection) {
+          const pierPosition = [dx * .58, .12, dz * .58];
+          const pierSize = Math.abs(dx) ? [.86, .09, .2] : [.2, .09, .86];
+          add("Ferry gangway", "box", pierPosition, pierSize, wood);
+          const dockPosition = [dx * .97, .12, dz * .97];
+          add("Ferry dock platform", "box", dockPosition, [.4, .11, .4], wood);
+          const sideX = Math.abs(dx) ? 0 : .16;
+          const sideZ = Math.abs(dx) ? .16 : 0;
+          for (const side of [-1, 1]) {
+            add("Ferry mooring bollard", "cylinder",
+              [dockPosition[0] + side * sideX, .22, dockPosition[2] + side * sideZ],
+              [.065, .16, .065], dark);
+          }
+          const boatX = dx * 1.28, boatZ = dz * 1.28;
+          const alongX = Boolean(dz);
+          add("Ferry boat hull", "box", [boatX, .14, boatZ],
+            alongX ? [.82, .15, .34] : [.34, .15, .82], hull);
+          add("Ferry boat deck", "box", [boatX, .225, boatZ],
+            alongX ? [.62, .035, .29] : [.29, .035, .62], wood);
+          add("Ferry boat cabin", "box", [boatX, .39, boatZ],
+            alongX ? [.34, .3, .27] : [.27, .3, .34], white);
+          add("Ferry boat windows", "box", [boatX, .42, boatZ + (alongX ? 0 : .18)],
+            alongX ? [.28, .14, .025] : [.19, .14, .025], blue);
+          add("Ferry boat roof", "box", [boatX, .56, boatZ],
+            alongX ? [.4, .06, .33] : [.33, .06, .4], accent);
+          add("Ferry boat bow", "cone", [boatX + (alongX ? .43 : 0), .18,
+            boatZ + (alongX ? 0 : .43)], alongX ? [.2, .14, .34] : [.34, .14, .2], hull,
+          alongX ? [0, 0, 90] : [90, 0, 0]);
+          add("Ferry boat mast", "cylinder", [boatX, .69, boatZ - .05], [.025, .24, .025], dark);
+        } else {
+          add("Ferry terminal pier", "box", [0, .12, .42], [.2, .08, .7], wood);
+        }
+      } else {
+        throw new Error(`Unknown transport network building type: ${type}`);
       }
     }
 
@@ -577,7 +983,10 @@ export class CityMapView {
         for (let i = -2; i <= 2; i++) this.addScenePrimitive(group, `Canopy stripe ${i}`, "box", [i * .17, .71, .02], [.055, .17, .92], i % 2 ? white : red);
         this.addScenePrimitive(group, "Counter", "box", [0, .19, .4], [.78, .2, .12], wood);
       } else if (type === "bridge") {
+        const bridgeDeck = this.createMaterial("bridge-deck", "#6f5842");
         this.addScenePrimitive(group, "Bridge deck", "box", [0, .14, 0], [1.38, .15, .55], wood);
+        this.addScenePrimitive(group, "Bridge structural girder", "box", [0, .055, 0], [1.3, .09, .64], bridgeDeck);
+        this.addScenePrimitive(group, "Bridge center lane marking", "box", [0, .225, 0], [1.12, .012, .028], gold);
         for (let i = -2; i <= 2; i++) this.addScenePrimitive(group, `Bridge plank ${i}`, "box", [i * .25, .225, 0], [.035, .025, .57], gold);
         for (const z of [-.25, .25]) {
           this.addScenePrimitive(group, "Bridge rail", "box", [0, .37, z], [1.36, .07, .055], dark);
@@ -631,7 +1040,19 @@ export class CityMapView {
           add("Tree crown", "sphere", [tx, .54, tz], [.32, .36, .32], leaf);
         };
         if (category === "religion") {
-          this.addWorshipModel(group, type, { stone, dark, roof, wood, glass, white, gold, blue });
+          this.addWorshipModel(group, type, { stone, dark, roof, wood, glass, white, red, gold, blue });
+        } else if (category === "culture_recreation") {
+          this.addCultureRecreationModel(group, type, {
+            stone, dark, wood, glass, white, red, gold, blue, leaf, accent
+          });
+        } else if (category === "public_transit") {
+          this.addPublicTransitModel(group, type, {
+            stone, dark, wood, glass, white, red, gold, blue, accent
+          });
+        } else if (category === "transport_networks" && type !== "bridge") {
+          this.addTransportNetworkModel(group, type, {
+            stone, dark, roof, wood, glass, white, red, gold, blue, accent
+          }, x, y);
         } else if (type === "wind_turbine") {
           add("Turbine base", "cylinder", [0, .08, 0], [.38, .12, .38], stone);
           add("Turbine tower", "cylinder", [0, .65, 0], [.09, 1.2, .09], white);

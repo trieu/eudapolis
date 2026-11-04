@@ -69,9 +69,18 @@ test("rejects malformed configuration and preserves the previous grid", () => {
 
 test("saved buildings cannot occupy protected areas while river bridges remain valid", () => {
   context.configureGrid({ ...grid(15, 12), natural_areas: [{ x: 0, y: 0, type: "forest" }] });
+  context.mapView = {
+    isAdjacentToRiver: (x, y) => [y - 1, y, y + 1].some(row =>
+      row >= 0 && row < context.getGrid().H &&
+      [x - 1, x, x + 1].includes(context.getGrid().RX[row]) &&
+      Math.abs(context.getGrid().RX[row] - x) + Math.abs(row - y) === 1)
+  };
   assert.throws(() => context.validateStoredPlacement(0, 0, "home"), /incompatible/);
   assert.doesNotThrow(() => context.validateStoredPlacement(5, 0, "bridge"));
   assert.doesNotThrow(() => context.validateStoredPlacement(1, 0, "home"));
+  assert.doesNotThrow(() => context.validateStoredPlacement(4, 0, "ferry_terminal"));
+  assert.throws(() => context.validateStoredPlacement(1, 0, "ferry_terminal"), /incompatible/);
+  context.mapView = null;
 });
 
 test("saved language overrides the configured default", () => {
