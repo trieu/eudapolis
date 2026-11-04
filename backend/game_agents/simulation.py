@@ -22,6 +22,10 @@ from backend.models.weather_data import WeatherData
 from backend.services.city_maps import CityMapGrid, valid_placement_terrain
 from backend.services.lesson_progression import category_scores
 from backend.services.simulation_inputs import SimulationInputs
+from backend.services.historical_simulation import (
+    HistoricalSimulationEngine,
+    INFRASTRUCTURE_CATEGORIES,
+)
 from backend.services.weather_simulation import (
     calculate_weather_effect,
     resolve_weather_profile,
@@ -35,6 +39,8 @@ GRID_WIDTH = config.grid_width
 GRID_HEIGHT = config.grid_height
 GRID_CELL_SIZE = 1.18
 GRID_CAPACITY = GRID_WIDTH * GRID_HEIGHT
+CITY_SCORE_TARGET = 80
+RESILIENCE_TARGET = 76
 _BASE_RIVER = [5, 5, 6, 6, 5, 4, 4, 5, 5, 5, 5, 5]
 RIVER = _BASE_RIVER + [_BASE_RIVER[-1]] * (GRID_HEIGHT - len(_BASE_RIVER))
 CONTENT_UNAVAILABLE_DETAIL = "Game content is not available for this language"
@@ -127,6 +133,11 @@ class CityMetricsCalculator:
             self.residents_multiplier(key) > 0 for key in counts
         )
         self._static_metrics: _StaticCityMetrics | None = None
+
+    @property
+    def housing_units(self) -> float:
+        """Return the layout's total residential capacity in home-equivalents."""
+        return self._housing_units
 
     def mastery(self, building: str) -> float:
         """Return the lesson-based mastery multiplier for a building."""
@@ -332,14 +343,26 @@ class CitySimulation:
             .order_by(WeatherData.severity, WeatherData.id)
         ))
         self.economics = economics
+        self.baseline_economics = db.scalars(
+            select(EconomicsData).where(EconomicsData.name == "baseline")
+        ).first() or economics
         self.demographics = demographics
         self.inputs = SimulationInputs(demographics=demographics, economics=economics, weather=weather)
         self.p = self.rule.hyperparameters
-        if not isinstance(self.p.get("decades"), int) or not 1 <= self.p["decades"] <= 10:
+        if (
+            not isinstance(self.p.get("decades"), int)
+            or isinstance(self.p["decades"], bool)
+            or not 1 <= self.p["decades"] <= 10
+        ):
             raise HTTPException(422, "Simulation horizon must be between 1 and 10 decades")
-        if (not 0 <= self.economics.recession_severity <= 100
-                or not -0.1 <= self.demographics.growth_per_decade <= 0.2
-                or self.demographics.people_per_home <= 0):
+        if (
+            not math.isfinite(self.economics.recession_severity)
+            or not 0 <= self.economics.recession_severity <= 100
+            or not math.isfinite(self.demographics.growth_per_decade)
+            or not -0.2 <= self.demographics.growth_per_decade <= 0.3
+            or not math.isfinite(self.demographics.people_per_home)
+            or not 0 < self.demographics.people_per_home <= 100
+        ):
             raise HTTPException(503 if inputs else 422, "Simulation data is outside supported bounds")
         self.weather_profile = resolve_weather_profile(
             self.weather_profiles,
@@ -363,6 +386,24 @@ class CitySimulation:
             or weather_year % 10
         ):
             raise HTTPException(422, "Weather event year is outside the simulation horizon")
+        for key in ("recession_year", "unrest_year"):
+            event_year = self.p.get(key)
+            if (
+                not isinstance(event_year, int)
+                or isinstance(event_year, bool)
+                or not 1 <= event_year <= self.p["decades"] * 10
+                or event_year % 10
+            ):
+                raise HTTPException(422, f"{key.replace('_', ' ').capitalize()} is outside the simulation horizon")
+        for key in ("unrest_threshold", "unrest_loss"):
+            value = self.p.get(key)
+            if (
+                not isinstance(value, (int, float))
+                or isinstance(value, bool)
+                or not math.isfinite(value)
+                or not 0 <= value <= 100
+            ):
+                raise HTTPException(422, f"{key.replace('_', ' ').capitalize()} is outside supported bounds")
         self.buildings = {b.key: b for b in db.scalars(select(Building).where(Building.language_code == "en"))}
         self.lessons = {lesson.key: lesson for lesson in db.scalars(select(Lesson).where(
             Lesson.language_code == "en",
@@ -435,7 +476,7 @@ class CitySimulation:
         return self.metrics_calculator.metrics(growth)
 
     def timeline(self) -> list[dict[str, Any]]:
-        """Simulate each decade and record shocks and resilience."""
+        """Run annual demographic/economic transitions and report each decade."""
         if not self.metrics_calculator.has_residential_building:
             raise HTTPException(422, "A residential building is required to run the simulation")
         logger.info(
@@ -443,32 +484,115 @@ class CitySimulation:
             self.rule.id,
             self.p["decades"],
         )
-        result, resilience, collapse, growth_factor = [], 100, 0, 1
+        initial_population = (
+            self.demographics.people_per_home * self.metrics_calculator.housing_units
+        )
+        if not math.isfinite(initial_population) or initial_population <= 0:
+            raise HTTPException(503, "Initial demographic population is invalid")
+
+        infrastructure_capacity = 0.0
+        school_capacity = 0.0
+        for key, count in self.counts.items():
+            if not count:
+                continue
+            building = self.buildings[key]
+            category = building.metadata_json.get("category")
+            capacity = building.metadata_json.get("capacity", 0)
+            if (
+                not isinstance(capacity, (int, float))
+                or isinstance(capacity, bool)
+                or not math.isfinite(capacity)
+                or capacity < 0
+            ):
+                raise HTTPException(503, f"Building capacity is invalid: {key}")
+            effective_capacity = count * capacity * self.mastery(key)
+            if category in INFRASTRUCTURE_CATEGORIES:
+                infrastructure_capacity += effective_capacity
+            if category == "education":
+                school_capacity += effective_capacity
+        infrastructure_index = min(100, 50 + infrastructure_capacity / initial_population * 50)
+        education_access_index = min(100, school_capacity / initial_population * 100)
+
+        demographic_event_year = self.p.get("demographic_event_year", 10)
+        if (
+            not isinstance(demographic_event_year, int)
+            or isinstance(demographic_event_year, bool)
+            or not 1 <= demographic_event_year <= self.p["decades"] * 10
+        ):
+            raise HTTPException(422, "Demographic event year is outside the simulation horizon")
+        historical_engine = HistoricalSimulationEngine(
+            demographics=self.demographics,
+            economics=self.economics,
+            baseline_economics=self.baseline_economics,
+            initial_population=initial_population,
+            housing_capacity=initial_population,
+            infrastructure_index=infrastructure_index,
+            education_access_index=education_access_index,
+            demographic_event_year=demographic_event_year,
+            recession_year=self.p["recession_year"],
+            horizon_years=self.p["decades"] * 10,
+            city_map_id=self.city.city_map_id,
+        )
+        self.historical_events = historical_engine.historical_events
+        result, resilience, collapse = [], 100, 0
         self.forecasts = []
         weather_effect = None
         diversity = sum(self.counts[k] > 0 for k in ("factory", "market", "school")) / 3
-        for decade in range(1, self.p["decades"] + 1):
+        annual_state: dict[str, Any] | None = None
+        decade_inputs: dict[str, float] = {}
+        legacy_economy = (
+            not historical_engine.economic_engine.has_structured_macro
+            or historical_engine.economic_engine.metadata.get("scenario_type") == "baseline"
+        )
+        for current_year in range(1, self.p["decades"] * 10 + 1):
+            decade = (current_year - 1) // 10 + 1
             year = decade * 10
-            growth = self.demographics.growth_per_decade
-            weather_severity = self.weather_profile.severity
-            recession = self.economics.recession_severity
-            if self.forecaster:
-                prediction = self.forecaster.predict(weather_severity, recession, growth, decade)
-                self.forecasts.append({"year": year, **prediction})
-                growth = prediction["growth_per_decade"]["p50"]
-                weather_severity = prediction["weather_severity"]["p50"]
-                recession = prediction["recession_severity"]["p50"]
-            growth_factor *= 1 + growth
-            metrics = self.metrics(growth_factor)
+            if current_year == (decade - 1) * 10 + 1:
+                decade_inputs = {
+                    "growth": self.demographics.growth_per_decade,
+                    "weather": self.weather_profile.severity,
+                    "recession": self.economics.recession_severity,
+                }
+                if self.forecaster:
+                    prediction = self.forecaster.predict(
+                        decade_inputs["weather"],
+                        decade_inputs["recession"],
+                        decade_inputs["growth"],
+                        decade,
+                    )
+                    self.forecasts.append({"year": year, **prediction})
+                    decade_inputs = {
+                        "growth": prediction["growth_per_decade"]["p50"],
+                        "weather": prediction["weather_severity"]["p50"],
+                        "recession": prediction["recession_severity"]["p50"],
+                    }
+            annual_state = historical_engine.advance_year(
+                year=current_year,
+                growth_per_decade=decade_inputs["growth"],
+                recession_severity=decade_inputs["recession"],
+            )
+            if current_year != year:
+                continue
+
+            demographics_state = annual_state["demographics"]
+            economy_state = annual_state["economy"]
+            population_scale = demographics_state["population"] / initial_population
+            metrics = self.metrics(population_scale)
             wb, we, ha = metrics["wb"], metrics["we"], metrics["ha"]
+            wb += rounded(economy_state["wellbeing_score_delta"])
+            we += rounded(economy_state["wealth_score_delta"])
+            ha += rounded(economy_state["happiness_score_delta"])
             events, penalty = [], 0
             if year == self.p["recession_year"]:
-                loss = rounded(recession * (1 - diversity))
+                loss = rounded(decade_inputs["recession"] * (1 - diversity)) if legacy_economy else 0
                 we -= loss
                 events.append({
                     "type": "recession",
                     "outcome": "income_loss_from_low_economic_diversity" if loss
-                    else "diversified_economy_absorbed_shock",
+                    else "diversified_economy_absorbed_shock"
+                    if legacy_economy
+                    else "historical_economic_scenario",
+                    "recession_severity": decade_inputs["recession"],
                 })
                 if we < 50:
                     penalty += 5
@@ -476,7 +600,7 @@ class CitySimulation:
                 weather_profile = resolve_weather_profile(
                     self.weather_profiles,
                     self.weather.weather_type,
-                    weather_severity,
+                    decade_inputs["weather"],
                 )
                 if weather_profile.metadata.get("hazard_family") != "reference":
                     weather_effect = calculate_weather_effect(
@@ -538,6 +662,17 @@ class CitySimulation:
                 else:
                     unrest_outcome = "city_remained_calm"
                 events.append({"type": "unrest", "outcome": unrest_outcome})
+            historical_events = annual_state["historicalEvents"]
+            events.extend(
+                {
+                    "type": "historical",
+                    "outcome": "historical_event_active"
+                    if historical_event["status"] == "active"
+                    else "historical_event_recovering",
+                    "historical_event": historical_event,
+                }
+                for historical_event in historical_events
+            )
             wb, we, ha = (
                 max(0, min(100, wb)),
                 max(0, min(100, we)),
@@ -548,10 +683,22 @@ class CitySimulation:
             weakest = min([["wellbeing", wb], ["wealth", we], ["happiness", ha]], key=lambda pair: pair[1])
             if resilience <= 0:
                 resilience, collapse = 0, year
-            event = events[0]["type"] if len(events) == 1 else "multiple" if events else None
-            outcome = events[0]["outcome"] if len(events) == 1 else None
+            reportable_events = [
+                event for event in events
+                if event["type"] in ("recession", "weather", "weather_recovery", "unrest", "historical")
+            ]
+            event = (
+                reportable_events[0]["type"]
+                if len(reportable_events) == 1
+                else "multiple"
+                if reportable_events
+                else None
+            )
+            outcome = reportable_events[0]["outcome"] if len(reportable_events) == 1 else None
             result.append({"yr": year, "wb": wb, "we": we, "ha": ha, "R": resilience, "pop": metrics["pop"],
                            "eventType": event, "eventOutcome": outcome, "events": events,
+                           "demographics": demographics_state, "economy": economy_state,
+                           "historicalEvents": historical_events,
                            "weatherEffect": current_weather_effect if weather_effect is not None else None,
                            "w": weakest, "dead": collapse})
             if collapse:
@@ -572,6 +719,11 @@ class CitySimulation:
         score = rounded(((last["wb"] + last["we"] + last["ha"]) / 3 * 0.5
                          + last["R"] * 0.3 + average * 20)
                         * (last["dead"] / 100 if last["dead"] else 1))
-        outcome = ("collapsed" if last["dead"] else
-                   "flourishing" if min(last["wb"], last["we"], last["ha"], last["R"]) >= 70 else "fragile")
+        outcome = (
+            "collapsed" if last["dead"]
+            else "flourishing"
+            if min(last["wb"], last["we"], last["ha"]) >= CITY_SCORE_TARGET
+            and last["R"] >= RESILIENCE_TARGET
+            else "fragile"
+        )
         return {"score": score, "outcome": outcome}

@@ -64,15 +64,17 @@ You can also use the map legend to identify rivers and areas affected by differe
 
 Once your city has at least one residential building, select **Complete City** to start the simulation.
 
-The simulation runs in ten-year steps. The default rule covers 100 years, and the results show your city's population, Health, Wealth, Happiness, Resilience, and any recorded events at each decade.
+The simulation advances demographic and economic systems each year. The default rule covers 100 years; results show population, Health, Wealth, Happiness, Resilience, and recorded events at ten-year checkpoints.
 
 Each run selects a demographic profile, an economic profile, and one weather scenario. The progress panel shows the selected values and explains their effects. The live city preview uses the rule's configured inputs and may differ. Historical runs retain their selected input details.
 
 ### How the current simulation works
 
-- **Population:** Residential capacity, people per home, and population growth determine how many people live in your city. Growth compounds at each decade. In hybrid mode, the forecast's median values are used; deterministic mode uses the selected profile values directly.
+- **Population:** Initial population comes from residential capacity and the selected people-per-home assumption. The model tracks five age cohorts, ages residents between cohorts, and calculates births and deaths from age-specific rates per 1,000 people per year. Results include working-age population, a dependency ratio, and a synthetic life-expectancy estimate. Domestic and international migration are tracked separately. The selected growth-per-decade value is converted into an annual net-growth target; economic conditions, housing pressure, and historical events can change the resulting migration and fertility. Household occupancy is not population density, and housing capacity stays fixed at the city's placed residential capacity.
+- **Economic and demographic scenarios:** Each run uses annual economic rates for GDP growth, inflation, unemployment, wages, business closures, and investment. These are separate measures: recession severity is a 0–100 scenario stress score, not a GDP decline percentage. The model derives purchasing power, consumption, interest rates, business survival, public finances, and other bounded indices. Previous-year economic conditions affect later fertility and migration, while population and dependency ratios affect housing pressure, productivity, and public spending.
+- **Historical events:** A selected demographic or economic scenario can trigger a citywide event with a start, duration, affected groups, and recovery period. Its direct demographic shock is applied once; recovery flows are bounded, and economic rates return toward their baseline as the event recovers. Economic and demographic events can overlap. Event names and active or recovery status appear in the simulation log. Historical references identify scenario inspiration; all model rates and impacts are illustrative synthetic assumptions, not measured historical observations.
 - **City indicators:** Building impacts, service capacity relative to population, access to nearby amenities, factory pollution, river connections, and lesson mastery contribute to Health, Wealth, and Happiness. Each indicator is rounded and kept between 0 and 100. Services can become insufficient as population grows.
-- **Economic shock:** Under the default rule, a recession occurs in year 30. A more diverse mix of factories, markets, and schools reduces its Wealth loss.
+- **Economic shock:** The default rule schedules economic scenarios in year 30. Structured economic profiles change annual macroeconomic rates and do not receive a second flat recession penalty. Baseline or legacy profiles retain the economic-diversity Wealth adjustment.
 - **Weather scenario:** Under the default rule, the selected weather profile is resolved in year 50. The catalog includes neutral conditions, river floods, heatwaves, cold waves, drought, heavy rain, flash floods, tropical cyclones, severe thunderstorms, tornadoes, strong winds, winter storms, dense fog, dust storms, wildfire smoke, coastal storm surge, and pleasant weather. The current development sampler chooses a weather type uniformly, then one of its profiles uniformly. These equal weights are for scenario testing; they are not local weather probabilities, return periods, or a climate forecast.
 - **Weather effects:** A profile's severity is a game scale, not a physical measurement. Its Health, Wealth, and Happiness values are illustrative score-point changes for the profile, not percentages or measured real-world impacts. If a hybrid forecast falls between profile tiers, the engine interpolates only between profiles of the selected weather type. Profile impacts already include their severity tier and reference duration, so neither is applied a second time. Relevant placed building capacity and lesson mastery can reduce negative effects, subject to a resilience cap. Positive effects are not reduced by hazard protection. Current maps do not define weather footprints, so the engine applies citywide exposure rather than tile-by-tile effects. A neutral reference profile creates no event.
 - **Duration and recovery:** The profile supplies a reference event duration and recovery period. The event is applied at its scheduled decade; later decade snapshots use any remaining recovery effect. Because the chart records decades, short events and recovery periods may happen between visible points. The profile already includes its severity and reference duration in its impact values.
@@ -89,10 +91,10 @@ If Resilience drops to **0**, your city collapses and the simulation run ends.
 
 To achieve a **Prosperous** result, your city must meet all four conditions at the end of the simulation:
 
-- Health must be at least **70**.
-- Wealth must be at least **70**.
-- Happiness must be at least **70**.
-- Final Resilience must be at least **70**.
+- Health must be at least **80**.
+- Wealth must be at least **80**.
+- Happiness must be at least **80**.
+- Final Resilience must be **greater than 75** (at least **76** on the game's integer scale).
 
 If your city survives until the end but fails to meet all four conditions, it will be classified as **Fragile**.
 

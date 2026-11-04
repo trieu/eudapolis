@@ -1,65 +1,560 @@
 [
   {
     "name": "baseline",
-    "recession_severity": 30,
+    "recession_severity": 20,
     "metadata_json": {
-      "data_kind": "synthetic",
-      "source": "game baseline",
-      "description": "Existing baseline recession-shock index."
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "baseline",
+      "historical_reference": null,
+      "description": "Normal economic activity with moderate productivity growth, manageable inflation, stable employment and sustainable public finances.",
+      "drivers": ["consumer_demand", "business_investment", "normal_inflation", "stable_employment"],
+      "gdp_growth_pct": 2.5,
+      "inflation_pct": 2.5,
+      "unemployment_pct": 5.0,
+      "wage_growth_pct": 3.0,
+      "business_closure_pct": 1.0,
+      "investment_change_pct": 3.0,
+      "recession_duration_years": 0,
+      "recovery_years": 0
     }
   },
   {
-    "name": "minimal_shock",
-    "recession_severity": 5,
+    "name": "economic_boom",
+    "recession_severity": 0,
     "metadata_json": {
-      "data_kind": "synthetic",
-      "source": "illustrative scenario",
-      "description": "A small recession shock on the game's 0-100 index."
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "economic_expansion",
+      "historical_reference": "Postwar economic expansion, 1950s-1960s",
+      "description": "Strong economic expansion driven by consumer demand, industrial development, rising wages, investment and business formation.",
+      "drivers": ["high_consumer_demand", "industrial_expansion", "business_investment", "employment_growth", "productivity_growth"],
+      "gdp_growth_pct": 6.0,
+      "inflation_pct": 2.0,
+      "unemployment_pct": 3.0,
+      "wage_growth_pct": 5.0,
+      "business_closure_pct": 0.5,
+      "investment_change_pct": 15.0,
+      "recession_duration_years": 0,
+      "recovery_years": 0
     }
   },
   {
-    "name": "mild_shock",
-    "recession_severity": 15,
+    "name": "great_depression_1929",
+    "recession_severity": 100,
     "metadata_json": {
-      "data_kind": "synthetic",
-      "source": "illustrative scenario",
-      "description": "A mild recession shock on the game's 0-100 index."
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "financial_collapse",
+      "historical_reference": "Great Depression, 1929-1939",
+      "description": "Severe banking failures, collapsing industrial production, mass unemployment, deflation, business bankruptcies and declining household consumption.",
+      "drivers": ["stock_market_crash", "bank_failures", "credit_collapse", "deflation", "mass_unemployment", "consumer_demand_collapse"],
+      "gdp_growth_pct": -8.0,
+      "inflation_pct": -5.0,
+      "unemployment_pct": 25.0,
+      "wage_growth_pct": -15.0,
+      "business_closure_pct": 20.0,
+      "investment_change_pct": -40.0,
+      "recession_duration_years": 4,
+      "recovery_years": 10,
+      "affected_sectors": ["banking", "manufacturing", "construction", "retail", "agriculture"]
     }
   },
   {
-    "name": "moderate_shock",
-    "recession_severity": 40,
+    "name": "oil_crisis_1973",
+    "recession_severity": 75,
     "metadata_json": {
-      "data_kind": "synthetic",
-      "source": "illustrative scenario",
-      "description": "A moderate recession shock on the game's 0-100 index."
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "energy_crisis",
+      "historical_reference": "1973 Oil Crisis",
+      "description": "Oil supply restrictions and energy price increases generate inflation, higher transportation costs, industrial contraction and economic stagnation.",
+      "drivers": ["oil_embargo", "energy_price_shock", "transportation_costs", "stagflation", "industrial_cost_increase"],
+      "gdp_growth_pct": -2.0,
+      "inflation_pct": 12.0,
+      "unemployment_pct": 8.0,
+      "wage_growth_pct": 4.0,
+      "business_closure_pct": 5.0,
+      "investment_change_pct": -15.0,
+      "recession_duration_years": 2,
+      "recovery_years": 5,
+      "affected_sectors": ["transportation", "manufacturing", "energy", "logistics", "agriculture"]
     }
   },
   {
-    "name": "significant_shock",
-    "recession_severity": 55,
-    "metadata_json": {
-      "data_kind": "synthetic",
-      "source": "illustrative scenario",
-      "description": "A significant recession shock on the game's 0-100 index."
-    }
-  },
-  {
-    "name": "severe_shock",
+    "name": "oil_crisis_1979",
     "recession_severity": 70,
     "metadata_json": {
-      "data_kind": "synthetic",
-      "source": "illustrative scenario",
-      "description": "A severe recession shock on the game's 0-100 index."
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "energy_inflation",
+      "historical_reference": "1979 Oil Crisis",
+      "description": "Energy supply disruption and rapidly rising petroleum prices increase production costs and household living expenses.",
+      "drivers": ["oil_supply_disruption", "energy_inflation", "monetary_tightening", "industrial_slowdown"],
+      "gdp_growth_pct": -1.5,
+      "inflation_pct": 14.0,
+      "unemployment_pct": 9.0,
+      "wage_growth_pct": 5.0,
+      "business_closure_pct": 4.0,
+      "investment_change_pct": -12.0,
+      "recession_duration_years": 2,
+      "recovery_years": 5,
+      "affected_sectors": ["energy", "manufacturing", "transportation", "construction"]
     }
   },
   {
-    "name": "extreme_shock",
+    "name": "latin_american_debt_crisis",
     "recession_severity": 85,
     "metadata_json": {
-      "data_kind": "synthetic",
-      "source": "illustrative scenario",
-      "description": "An extreme recession stress test on the game's 0-100 index."
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "sovereign_debt_crisis",
+      "historical_reference": "Latin American Debt Crisis, 1980s",
+      "description": "External debt burdens, high interest rates, capital flight, currency depreciation and austerity reduce investment and living standards.",
+      "drivers": ["sovereign_debt", "high_interest_rates", "currency_devaluation", "capital_flight", "fiscal_austerity"],
+      "gdp_growth_pct": -4.0,
+      "inflation_pct": 35.0,
+      "unemployment_pct": 15.0,
+      "wage_growth_pct": -10.0,
+      "business_closure_pct": 10.0,
+      "investment_change_pct": -30.0,
+      "recession_duration_years": 5,
+      "recovery_years": 12,
+      "affected_sectors": ["banking", "construction", "manufacturing", "public_services"]
+    }
+  },
+  {
+    "name": "japanese_asset_bubble",
+    "recession_severity": 80,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "asset_bubble_collapse",
+      "historical_reference": "Japanese Asset Price Bubble, 1986-1991",
+      "description": "Excessive real estate and stock market valuations collapse, leaving banks with bad loans, households with declining wealth and businesses with excessive debt.",
+      "drivers": ["real_estate_bubble", "stock_market_bubble", "excessive_credit", "banking_bad_debt", "asset_price_collapse"],
+      "gdp_growth_pct": -2.0,
+      "inflation_pct": 0.5,
+      "unemployment_pct": 5.0,
+      "wage_growth_pct": -1.0,
+      "business_closure_pct": 7.0,
+      "investment_change_pct": -25.0,
+      "recession_duration_years": 5,
+      "recovery_years": 15,
+      "affected_sectors": ["real_estate", "banking", "construction", "finance", "retail"]
+    }
+  },
+  {
+    "name": "asian_financial_crisis_1997",
+    "recession_severity": 90,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "currency_financial_crisis",
+      "historical_reference": "Asian Financial Crisis, 1997-1998",
+      "description": "Currency depreciation, capital flight, excessive foreign-currency debt, collapsing investor confidence and corporate bankruptcies disrupt regional economies.",
+      "drivers": ["currency_crisis", "capital_flight", "foreign_debt", "banking_instability", "investor_panic"],
+      "gdp_growth_pct": -8.0,
+      "inflation_pct": 15.0,
+      "unemployment_pct": 12.0,
+      "wage_growth_pct": -10.0,
+      "business_closure_pct": 12.0,
+      "investment_change_pct": -35.0,
+      "recession_duration_years": 2,
+      "recovery_years": 6,
+      "affected_sectors": ["banking", "real_estate", "manufacturing", "exports", "construction"]
+    }
+  },
+  {
+    "name": "dotcom_bubble_2000",
+    "recession_severity": 55,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "technology_market_correction",
+      "historical_reference": "Dot-com Bubble, 2000-2002",
+      "description": "Overvalued technology companies collapse, venture capital declines, technology employment contracts and speculative investment disappears.",
+      "drivers": ["technology_valuation_collapse", "venture_capital_decline", "speculative_investment", "startup_bankruptcies"],
+      "gdp_growth_pct": -1.0,
+      "inflation_pct": 2.0,
+      "unemployment_pct": 7.0,
+      "wage_growth_pct": 0.0,
+      "business_closure_pct": 12.0,
+      "investment_change_pct": -30.0,
+      "recession_duration_years": 2,
+      "recovery_years": 5,
+      "affected_sectors": ["technology", "telecommunications", "venture_capital", "advertising"]
+    }
+  },
+  {
+    "name": "global_financial_crisis_2008",
+    "recession_severity": 95,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "global_financial_crisis",
+      "historical_reference": "Global Financial Crisis, 2007-2009",
+      "description": "Subprime mortgage defaults, housing market collapse, banking failures, credit contraction and declining global trade trigger a major recession.",
+      "drivers": ["subprime_mortgage_crisis", "housing_market_crash", "banking_collapse", "credit_contraction", "global_trade_decline"],
+      "gdp_growth_pct": -5.0,
+      "inflation_pct": -1.0,
+      "unemployment_pct": 12.0,
+      "wage_growth_pct": -5.0,
+      "business_closure_pct": 12.0,
+      "investment_change_pct": -30.0,
+      "recession_duration_years": 2,
+      "recovery_years": 7,
+      "affected_sectors": ["banking", "real_estate", "construction", "automotive", "manufacturing", "retail"]
+    }
+  },
+  {
+    "name": "european_debt_crisis",
+    "recession_severity": 80,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "sovereign_debt_crisis",
+      "historical_reference": "European Sovereign Debt Crisis, 2010-2012",
+      "description": "Government debt instability, fiscal austerity, credit constraints and declining confidence reduce public investment and employment.",
+      "drivers": ["sovereign_debt", "fiscal_austerity", "banking_instability", "credit_contraction", "unemployment"],
+      "gdp_growth_pct": -3.0,
+      "inflation_pct": 1.0,
+      "unemployment_pct": 18.0,
+      "wage_growth_pct": -5.0,
+      "business_closure_pct": 8.0,
+      "investment_change_pct": -20.0,
+      "recession_duration_years": 4,
+      "recovery_years": 8,
+      "affected_sectors": ["public_services", "banking", "construction", "retail", "manufacturing"]
+    }
+  },
+  {
+    "name": "covid19_economic_crisis",
+    "recession_severity": 85,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "pandemic_economic_shock",
+      "historical_reference": "COVID-19 Economic Crisis, 2020-2021",
+      "description": "Lockdowns, mobility restrictions, supply chain disruption, reduced tourism and temporary business closures cause an economic contraction.",
+      "drivers": ["pandemic", "lockdowns", "supply_chain_disruption", "tourism_collapse", "labor_shortage", "consumer_demand_decline"],
+      "gdp_growth_pct": -5.0,
+      "inflation_pct": 2.0,
+      "unemployment_pct": 12.0,
+      "wage_growth_pct": -2.0,
+      "business_closure_pct": 10.0,
+      "investment_change_pct": -20.0,
+      "recession_duration_years": 1,
+      "recovery_years": 4,
+      "affected_sectors": ["tourism", "hospitality", "aviation", "retail", "transportation", "entertainment"]
+    }
+  },
+  {
+    "name": "global_inflation_shock",
+    "recession_severity": 65,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "inflation_crisis",
+      "historical_reference": "Global Inflation Surge, 2021-2023",
+      "description": "Food, energy and commodity prices rise, reducing household purchasing power and forcing monetary tightening.",
+      "drivers": ["supply_chain_constraints", "food_inflation", "energy_inflation", "monetary_tightening", "real_wage_decline"],
+      "gdp_growth_pct": 0.0,
+      "inflation_pct": 12.0,
+      "unemployment_pct": 8.0,
+      "wage_growth_pct": 4.0,
+      "business_closure_pct": 5.0,
+      "investment_change_pct": -10.0,
+      "recession_duration_years": 2,
+      "recovery_years": 4,
+      "affected_sectors": ["food", "energy", "transportation", "retail", "construction"]
+    }
+  },
+  {
+    "name": "energy_supply_crisis",
+    "recession_severity": 70,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "energy_supply_shock",
+      "historical_reference": "European Energy Crisis, 2022-2023",
+      "description": "Energy shortages and volatile electricity and gas prices increase industrial production costs, household expenses and business operating risks.",
+      "drivers": ["energy_shortage", "electricity_price_increase", "gas_supply_disruption", "geopolitical_conflict", "industrial_cost_increase"],
+      "gdp_growth_pct": -2.0,
+      "inflation_pct": 9.0,
+      "unemployment_pct": 8.0,
+      "wage_growth_pct": 2.0,
+      "business_closure_pct": 5.0,
+      "investment_change_pct": -15.0,
+      "recession_duration_years": 2,
+      "recovery_years": 5,
+      "affected_sectors": ["manufacturing", "energy", "transportation", "agriculture", "chemicals"]
+    }
+  },
+  {
+    "name": "trade_war_protectionism",
+    "recession_severity": 55,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "trade_conflict",
+      "historical_reference": "US-China Trade War, 2018-2020",
+      "description": "Tariffs, export restrictions and retaliatory trade measures disrupt supply chains, increase input prices and reduce international investment.",
+      "drivers": ["trade_tariffs", "export_restrictions", "protectionism", "supply_chain_fragmentation", "trade_uncertainty"],
+      "gdp_growth_pct": -1.5,
+      "inflation_pct": 4.0,
+      "unemployment_pct": 7.0,
+      "wage_growth_pct": 1.0,
+      "business_closure_pct": 4.0,
+      "investment_change_pct": -12.0,
+      "recession_duration_years": 2,
+      "recovery_years": 5,
+      "affected_sectors": ["exports", "manufacturing", "agriculture", "logistics", "technology"]
+    }
+  },
+  {
+    "name": "fiscal_mismanagement",
+    "recession_severity": 75,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "fiscal_crisis",
+      "historical_reference": "Venezuelan Economic Crisis, 2010s",
+      "description": "Persistent fiscal deficits, monetary instability, weak institutions, declining productive capacity and loss of confidence create a prolonged economic crisis.",
+      "drivers": ["fiscal_mismanagement", "monetary_instability", "currency_depreciation", "institutional_weakness", "productive_capacity_decline"],
+      "gdp_growth_pct": -10.0,
+      "inflation_pct": 100.0,
+      "unemployment_pct": 25.0,
+      "wage_growth_pct": -30.0,
+      "business_closure_pct": 15.0,
+      "investment_change_pct": -40.0,
+      "recession_duration_years": 5,
+      "recovery_years": 15,
+      "affected_sectors": ["public_services", "retail", "manufacturing", "banking", "agriculture"]
+    }
+  },
+  {
+    "name": "hyperinflation",
+    "recession_severity": 90,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "monetary_collapse",
+      "historical_reference": "Zimbabwe Hyperinflation, 2007-2009",
+      "description": "Extreme monetary expansion, loss of confidence in currency, rapidly escalating prices and collapse of savings and purchasing power.",
+      "drivers": ["hyperinflation", "currency_collapse", "monetary_instability", "savings_erosion", "price_instability"],
+      "gdp_growth_pct": -8.0,
+      "inflation_pct": 500.0,
+      "unemployment_pct": 30.0,
+      "wage_growth_pct": 20.0,
+      "business_closure_pct": 20.0,
+      "investment_change_pct": -50.0,
+      "recession_duration_years": 3,
+      "recovery_years": 10,
+      "affected_sectors": ["banking", "retail", "manufacturing", "agriculture", "public_services"]
+    }
+  },
+  {
+    "name": "housing_bubble_collapse",
+    "recession_severity": 80,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "real_estate_crisis",
+      "historical_reference": "US Housing Market Crash, 2007-2009",
+      "description": "Overvalued housing, excessive mortgage lending, defaults and falling property prices cause construction layoffs, banking losses and household wealth destruction.",
+      "drivers": ["housing_bubble", "mortgage_defaults", "property_price_collapse", "construction_decline", "banking_losses"],
+      "gdp_growth_pct": -4.0,
+      "inflation_pct": 1.0,
+      "unemployment_pct": 12.0,
+      "wage_growth_pct": -3.0,
+      "business_closure_pct": 10.0,
+      "investment_change_pct": -35.0,
+      "recession_duration_years": 3,
+      "recovery_years": 8,
+      "affected_sectors": ["real_estate", "construction", "banking", "mortgage_finance", "retail"]
+    }
+  },
+  {
+    "name": "high_unemployment",
+    "recession_severity": 70,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "labor_market_crisis",
+      "historical_reference": "European unemployment crisis, 2010s",
+      "description": "Weak labor demand, structural unemployment, skill mismatches and prolonged joblessness reduce household income and consumption.",
+      "drivers": ["job_losses", "skills_mismatch", "weak_labor_demand", "long_term_unemployment", "low_consumer_confidence"],
+      "gdp_growth_pct": -2.0,
+      "inflation_pct": 2.0,
+      "unemployment_pct": 20.0,
+      "wage_growth_pct": -5.0,
+      "business_closure_pct": 8.0,
+      "investment_change_pct": -15.0,
+      "recession_duration_years": 4,
+      "recovery_years": 8,
+      "affected_sectors": ["manufacturing", "retail", "construction", "services"]
+    }
+  },
+  {
+    "name": "industrial_revolution",
+    "recession_severity": 0,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "industrial_transformation",
+      "historical_reference": "Industrial Revolution, 1760-1840",
+      "description": "Mechanization, factories, infrastructure expansion and productivity improvements transform local production and generate new employment and urban wealth.",
+      "drivers": ["mechanization", "factory_development", "productivity_growth", "infrastructure_investment", "industrial_employment"],
+      "gdp_growth_pct": 7.0,
+      "inflation_pct": 3.0,
+      "unemployment_pct": 4.0,
+      "wage_growth_pct": 3.0,
+      "business_closure_pct": 1.0,
+      "investment_change_pct": 20.0,
+      "recession_duration_years": 0,
+      "recovery_years": 0,
+      "affected_sectors": ["manufacturing", "transportation", "mining", "construction", "trade"]
+    }
+  },
+  {
+    "name": "technology_productivity_boom",
+    "recession_severity": 0,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "technology_expansion",
+      "historical_reference": "Information Technology Revolution, 1980s-2000s",
+      "description": "Digital technology, automation, software and communications improve productivity, create new industries and transform business operations.",
+      "drivers": ["digital_transformation", "automation", "software_innovation", "productivity_growth", "technology_investment"],
+      "gdp_growth_pct": 6.0,
+      "inflation_pct": 2.0,
+      "unemployment_pct": 4.0,
+      "wage_growth_pct": 5.0,
+      "business_closure_pct": 2.0,
+      "investment_change_pct": 18.0,
+      "recession_duration_years": 0,
+      "recovery_years": 0,
+      "affected_sectors": ["technology", "finance", "education", "logistics", "professional_services"]
+    }
+  },
+  {
+    "name": "ai_automation_disruption",
+    "recession_severity": 45,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "technological_disruption",
+      "historical_reference": "AI and automation transition, 2020s onward",
+      "description": "AI adoption increases productivity but displaces some occupations, changes labor demand, concentrates capital and requires large-scale workforce reskilling.",
+      "drivers": ["artificial_intelligence", "workforce_automation", "job_displacement", "productivity_growth", "skills_transformation", "capital_concentration"],
+      "gdp_growth_pct": 4.0,
+      "inflation_pct": 1.5,
+      "unemployment_pct": 9.0,
+      "wage_growth_pct": 2.0,
+      "business_closure_pct": 5.0,
+      "investment_change_pct": 25.0,
+      "recession_duration_years": 3,
+      "recovery_years": 10,
+      "affected_sectors": ["technology", "administration", "finance", "manufacturing", "retail", "transportation"]
+    }
+  },
+  {
+    "name": "globalization_boom",
+    "recession_severity": 0,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "global_economic_integration",
+      "historical_reference": "Globalization expansion, 1990s-2000s",
+      "description": "International trade, foreign direct investment, outsourcing, supply chain integration and export growth accelerate economic development.",
+      "drivers": ["global_trade", "foreign_direct_investment", "export_growth", "supply_chain_integration", "international_market_access"],
+      "gdp_growth_pct": 5.0,
+      "inflation_pct": 2.0,
+      "unemployment_pct": 4.0,
+      "wage_growth_pct": 4.0,
+      "business_closure_pct": 2.0,
+      "investment_change_pct": 15.0,
+      "recession_duration_years": 0,
+      "recovery_years": 0
+    }
+  },
+  {
+    "name": "corruption_and_inequality",
+    "recession_severity": 65,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "institutional_decline",
+      "historical_reference": "Institutional and governance failures in developing economies",
+      "description": "Corruption, rent-seeking, weak institutions, unequal access to opportunity and inefficient public spending undermine investment and economic mobility.",
+      "drivers": ["corruption", "income_inequality", "weak_governance", "capital_misallocation", "low_social_mobility", "tax_evasion"],
+      "gdp_growth_pct": -1.0,
+      "inflation_pct": 5.0,
+      "unemployment_pct": 12.0,
+      "wage_growth_pct": 0.0,
+      "business_closure_pct": 7.0,
+      "investment_change_pct": -20.0,
+      "recession_duration_years": 10,
+      "recovery_years": 20,
+      "affected_sectors": ["public_services", "infrastructure", "education", "healthcare", "small_business"]
+    }
+  },
+  {
+    "name": "food_security_crisis",
+    "recession_severity": 75,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "food_supply_crisis",
+      "historical_reference": "Global Food Crisis, 2007-2008",
+      "description": "Food price spikes, crop failures, supply disruptions and high agricultural input costs increase household poverty and social instability.",
+      "drivers": ["food_price_inflation", "crop_failure", "fertilizer_shortage", "agricultural_disruption", "food_insecurity"],
+      "gdp_growth_pct": -2.0,
+      "inflation_pct": 15.0,
+      "unemployment_pct": 10.0,
+      "wage_growth_pct": 1.0,
+      "business_closure_pct": 4.0,
+      "investment_change_pct": -10.0,
+      "recession_duration_years": 2,
+      "recovery_years": 5,
+      "affected_sectors": ["agriculture", "food_processing", "retail", "logistics", "hospitality"]
+    }
+  },
+  {
+    "name": "climate_economic_crisis",
+    "recession_severity": 70,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "climate_economic_shock",
+      "historical_reference": "Climate-related economic losses and disaster impacts",
+      "description": "Repeated floods, droughts, extreme heat and infrastructure damage reduce productivity, destroy assets and increase insurance and adaptation costs.",
+      "drivers": ["extreme_weather", "flooding", "drought", "heat_stress", "infrastructure_damage", "climate_adaptation_cost"],
+      "gdp_growth_pct": -3.0,
+      "inflation_pct": 6.0,
+      "unemployment_pct": 9.0,
+      "wage_growth_pct": 0.0,
+      "business_closure_pct": 6.0,
+      "investment_change_pct": -15.0,
+      "recession_duration_years": 3,
+      "recovery_years": 10,
+      "affected_sectors": ["agriculture", "tourism", "insurance", "construction", "transportation"]
+    }
+  },
+  {
+    "name": "war_economy",
+    "recession_severity": 95,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "war_economic_disruption",
+      "historical_reference": "World War II economies, 1939-1945",
+      "description": "Armed conflict destroys productive assets, disrupts trade, diverts public spending, causes labor shortages and creates severe fiscal pressure.",
+      "drivers": ["armed_conflict", "infrastructure_destruction", "trade_disruption", "military_spending", "labor_shortage", "capital_flight"],
+      "gdp_growth_pct": -12.0,
+      "inflation_pct": 20.0,
+      "unemployment_pct": 15.0,
+      "wage_growth_pct": -10.0,
+      "business_closure_pct": 20.0,
+      "investment_change_pct": -50.0,
+      "recession_duration_years": 5,
+      "recovery_years": 15,
+      "affected_sectors": ["manufacturing", "transportation", "construction", "trade", "agriculture"]
+    }
+  },
+  {
+    "name": "economic_collapse",
+    "recession_severity": 100,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "systemic_economic_collapse",
+      "historical_reference": "Multiple historical economic collapse patterns",
+      "description": "Extreme systemic breakdown involving financial instability, hyperinflation, mass unemployment, institutional failure, capital flight, disrupted supply chains and collapsing public services.",
+      "drivers": ["financial_system_collapse", "hyperinflation", "mass_unemployment", "institutional_failure", "capital_flight", "supply_chain_collapse", "public_revenue_collapse"],
+      "gdp_growth_pct": -20.0,
+      "inflation_pct": 200.0,
+      "unemployment_pct": 40.0,
+      "wage_growth_pct": -50.0,
+      "business_closure_pct": 35.0,
+      "investment_change_pct": -70.0,
+      "recession_duration_years": 10,
+      "recovery_years": 25,
+      "affected_sectors": ["all"],
+      "risk_factors": ["poverty", "social_unrest", "mass_emigration", "public_service_failure", "infrastructure_decay"]
     }
   }
 ]

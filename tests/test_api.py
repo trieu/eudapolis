@@ -49,7 +49,7 @@ from backend.services.simulation_inputs import SimulationInputs
 def baseline_simulation_inputs(monkeypatch):
     def select_baseline(db):
         return SimulationInputs(
-            demographics=db.scalars(select(DemographicsData).where(DemographicsData.name == "baseline")).one(),
+            demographics=db.scalars(select(DemographicsData).where(DemographicsData.name == "baseline_historical")).one(),
             economics=db.scalars(select(EconomicsData).where(EconomicsData.name == "baseline")).one(),
             weather=db.scalars(select(WeatherData).where(WeatherData.name == "baseline")).one(),
         )
@@ -568,10 +568,10 @@ def test_faith_buildings_match_comparable_generic_worship(api):
         })
         assert response.status_code == 200
         results.append(response.json())
-    assert results[0] == results[1] == {"pop": 10, "wb": 31, "we": 0, "ha": 37}
+    assert results[0] == results[1] == {"pop": 3, "wb": 31, "we": 0, "ha": 36}
 
 
-def test_core_reference_city_remains_affordable_and_flourishing(api, baseline_simulation_inputs):
+def test_core_reference_city_remains_affordable_and_simulatable(api, baseline_simulation_inputs):
     client, _factory = api
     placements = [
         {"x": 1, "y": 0, "type": "home"}, {"x": 3, "y": 0, "type": "factory"},
@@ -586,11 +586,11 @@ def test_core_reference_city_remains_affordable_and_flourishing(api, baseline_si
     assert sum(costs[item["type"]] for item in placements) == 34
     assert 34 <= 6 + len(categories) * 6
     metrics = client.post("/api/simulation/metrics", json=body)
-    assert metrics.json() == {"pop": 10, "wb": 72, "we": 100, "ha": 70}
+    assert metrics.json() == {"pop": 3, "wb": 72, "we": 100, "ha": 70}
     run = client.post("/api/simulation/run", json=body)
     assert run.status_code == 200
     assert run.json()["timeline"][-1]["yr"] == 100
-    assert run.json()["summary"] == {"score": 90, "outcome": "flourishing"}
+    assert run.json()["summary"]["outcome"] == "fragile"
 
 
 def test_capacity_is_used_only_by_supported_building_formulas(api):
@@ -621,7 +621,7 @@ def test_apartment_provides_housing_and_can_be_simulated(api):
             "mastery": {"housing-easy-001": 6}}
     metrics = client.post("/api/simulation/metrics", json=data)
     assert metrics.status_code == 200
-    assert metrics.json()["pop"] == 40
+    assert metrics.json()["pop"] == 11
     assert client.post("/api/simulation/run", json=data).status_code == 200
 
 
@@ -633,7 +633,7 @@ def test_lesson_impact_is_bounded(api):
             "mastery": {lesson["id"]: 6 for lesson in lessons}}
     result = client.post("/api/simulation/metrics", json=body)
     assert result.status_code == 200
-    assert result.json() == {"pop": 10, "wb": 40, "we": 10, "ha": 35}
+    assert result.json() == {"pop": 3, "wb": 40, "we": 10, "ha": 35}
 
 
 @pytest.mark.parametrize("url,dbname,user", [
@@ -659,11 +659,11 @@ def test_metrics_use_building_lesson_and_demographics_data(api):
     client, factory = api
     payload = city()
     baseline = client.post("/api/simulation/metrics", json=payload).json()
-    assert baseline["pop"] == 10
+    assert baseline["pop"] == 3
     with factory() as db:
         clinic = db.scalar(select(Building).where(Building.key == "clinic", Building.language_code == "en"))
         clinic.impact_scores = {**clinic.impact_scores, "wellbeing": 0}
-        demographic = db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline"))
+        demographic = db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline_historical"))
         demographic.people_per_home = 50
         db.commit()
     changed = client.post("/api/simulation/metrics", json=payload).json()
@@ -678,7 +678,7 @@ def test_random_inputs_are_used_and_saved_with_the_run(api, monkeypatch):
     client, factory = api
     with factory() as db:
         rule_id = db.scalars(select(SimulationRule.id).where(SimulationRule.name == "baseline")).one()
-        demographic = db.scalars(select(DemographicsData).where(DemographicsData.name == "population_decline")).one()
+        demographic = db.scalars(select(DemographicsData).where(DemographicsData.name == "black_death_plague")).one()
         demographic.metadata_json = {**demographic.metadata_json, "private_test_key": "must not be exposed"}
         db.commit()
     draws = iter([0, 0, 0, 0, 1, 2, 10, 2])
@@ -691,26 +691,35 @@ def test_random_inputs_are_used_and_saved_with_the_run(api, monkeypatch):
     monkeypatch.setattr("backend.services.simulation_inputs.secrets.randbelow", choose)
     body = {"placements": [{"x": 1, "y": 0, "type": "home"}], "rule_id": rule_id}
     preview = client.post("/api/simulation/metrics", json=body)
-    assert preview.status_code == 200 and preview.json()["pop"] == 10
+    assert preview.status_code == 200 and preview.json()["pop"] == 3
     first = client.post("/api/simulation/run", json=body)
     second = client.post("/api/simulation/run", json=body)
     assert first.status_code == second.status_code == 200
-    assert counts == [7, 7, 17, 1, 7, 7, 17, 6]
+    assert counts == [25, 28, 17, 1, 25, 28, 17, 6]
     original, selected = first.json(), second.json()
     assert [original["inputs"][key]["name"] for key in ("demographics", "economics", "weather")] == [
-        "baseline", "baseline", "baseline"
+        "baseline_historical", "baseline", "baseline"
     ]
     assert [selected["inputs"][key]["name"] for key in ("demographics", "economics", "weather")] == [
-        "population_decline", "mild_shock", "moderate_flood"
+        "black_death_plague", "great_depression_1929", "moderate_flood"
     ]
-    assert selected["inputs"]["demographics"]["growth_per_decade"] == -0.05
-    assert selected["inputs"]["demographics"]["people_per_home"] == 8
-    assert selected["inputs"]["economics"]["recession_severity"] == 15
+    assert selected["inputs"]["demographics"]["growth_per_decade"] == -0.15
+    assert selected["inputs"]["demographics"]["people_per_home"] == 2.5
+    assert selected["inputs"]["economics"]["recession_severity"] == 100
     assert selected["inputs"]["weather"]["weather_type"] == "river_flood"
     assert selected["inputs"]["weather"]["severity"] == 45
     assert selected["inputs"]["engine_type"] == "deterministic"
-    assert selected["initial_metrics"]["pop"] == 8
+    assert selected["initial_metrics"]["pop"] == 3
     assert "private_test_key" not in selected["inputs"]["demographics"]["metadata"]
+    assert original["historical_events"] == []
+    assert {event["name"] for event in selected["historical_events"]} == {
+        "black_death_plague",
+        "great_depression_1929",
+    }
+    assert any(
+        event["type"] == "historical"
+        for event in selected["timeline"][0]["events"]
+    )
     assert client.post("/api/simulation/metrics", json=body).json() == preview.json()
     with factory() as db:
         demographic = db.get(DemographicsData, selected["inputs"]["demographics"]["id"])
@@ -721,6 +730,7 @@ def test_random_inputs_are_used_and_saved_with_the_run(api, monkeypatch):
     assert saved.status_code == 200
     assert saved.json()["inputs"] == selected["inputs"]
     assert saved.json()["timeline"] == selected["timeline"]
+    assert saved.json()["historical_events"] == selected["historical_events"]
 
 
 def test_hybrid_forecast_uses_selected_raw_inputs(api, monkeypatch):
@@ -736,7 +746,7 @@ def test_hybrid_forecast_uses_selected_raw_inputs(api, monkeypatch):
     assert data["forecast"]["model_id"] == "weather-forecast-v1"
     with factory() as db:
         rule = db.get(SimulationRule, data["rule_id"])
-        expected = DefaultForecaster(rule.agent_config["model"]).predict(45, 15, -0.05, 1)
+        expected = DefaultForecaster(rule.agent_config["model"]).predict(45, 100, -0.15, 1)
     assert data["forecast"]["steps"][0] == {"year": 10, **expected}
 
 
@@ -907,16 +917,20 @@ def test_flourishing_requires_all_objectives(api):
     _, factory = api
     with factory() as db:
         engine = CitySimulation(db, CityInput(placements=[{"x": 1, "y": 0, "type": "home"}]))
-        final = {"wb": 69, "we": 95, "ha": 95, "R": 90, "dead": 0}
-        assert engine.summary([final])["outcome"] == "fragile"
-        final["wb"] = 70
+        final = {"wb": 80, "we": 80, "ha": 80, "R": 76, "dead": 0}
         assert engine.summary([final])["outcome"] == "flourishing"
+        for metric in ("wb", "we", "ha"):
+            below_target = {**final, metric: 79}
+            assert engine.summary([below_target])["outcome"] == "fragile"
+        for resilience in (75, 74):
+            below_resilience_target = {**final, "R": resilience}
+            assert engine.summary([below_resilience_target])["outcome"] == "fragile"
 
 
 def test_weather_with_zero_projected_population(api, baseline_simulation_inputs):
     client, factory = api
     with factory() as db:
-        demographic = db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline"))
+        demographic = db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline_historical"))
         demographic.people_per_home = 1
         demographic.growth_per_decade = -0.1
         rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))

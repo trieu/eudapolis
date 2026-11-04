@@ -24,7 +24,9 @@ def seed_database(db: Session):
     seed_simulation_inputs(db)
     weather = db.scalar(select(WeatherData).where(WeatherData.name == "baseline"))
     economics = db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline"))
-    demographics = db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline"))
+    demographics = db.scalar(select(DemographicsData).where(
+        DemographicsData.name.in_(("baseline", "baseline_historical"))
+    ))
     if weather is None or economics is None or demographics is None:
         raise RuntimeError("Baseline simulation inputs were not seeded")
     if not db.scalar(select(SimulationRule.id).where(SimulationRule.name == "baseline", SimulationRule.version == 1)):

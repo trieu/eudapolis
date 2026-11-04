@@ -50,7 +50,7 @@ def test_seed_inputs_preserves_existing_rows_and_adds_missing_records(db):
 
     for model in MODELS:
         items = list(db.scalars(select(model)))
-        expected = 8 if model is EconomicsData else 50 if model is WeatherData else 7
+        expected = 29 if model is EconomicsData else 50 if model is WeatherData else 25
         assert len(items) == expected
         assert len({item.name for item in items}) == expected
     weather = {item.name: item for item in db.scalars(select(WeatherData))}
@@ -66,7 +66,7 @@ def test_seed_inputs_preserves_existing_rows_and_adds_missing_records(db):
     assert db.get(EconomicsData, custom_id).metadata_json == {"source": "custom"}
     seed_simulation_inputs(db)
     db.commit()
-    assert [len(list(db.scalars(select(model)))) for model in MODELS] == [50, 8, 7]
+    assert [len(list(db.scalars(select(model)))) for model in MODELS] == [50, 29, 25]
 
 
 def test_seeded_rows_match_the_three_files(db):
@@ -97,13 +97,20 @@ def test_seeded_rows_match_the_three_files(db):
         else:
             expected = json.loads((SEED_DIR / filename).read_text(encoding="utf-8"))
         actual = {item.name: item for item in db.scalars(select(model))}
-        expected_count = 50 if model is WeatherData else 7
+        expected_count = 50 if model is WeatherData else len(expected)
         assert len(expected) == len(actual) == expected_count
         assert set(actual) == {item["name"] for item in expected}
         for item in expected:
             row = actual[item["name"]]
-            assert row.metadata_json == item["metadata_json"]
-            assert row.metadata_json["data_kind"].startswith("synthetic")
+            assert row.metadata_json == {
+                key: value for key, value in item["metadata_json"].items() if value is not None
+            }
+            assert row.metadata_json["data_kind"] in {
+                "synthetic",
+                "historically_informed_synthetic",
+                "synthetic_reference",
+                "synthetic_game_scenario",
+            }
             for field in fields:
                 assert getattr(row, field) == item[field]
 
@@ -116,23 +123,24 @@ def test_seed_database_keeps_baseline_rule_and_inputs_unchanged(db):
     ) for rule in db.scalars(select(SimulationRule))}
     baseline = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
     assert db.get(WeatherData, baseline.weather_data_id).severity == 0
-    assert db.get(EconomicsData, baseline.economics_data_id).recession_severity == 30
+    assert db.get(EconomicsData, baseline.economics_data_id).recession_severity == 20
     demographic = db.get(DemographicsData, baseline.demographics_data_id)
-    assert (demographic.growth_per_decade, demographic.people_per_home) == (0.06, 10)
+    assert (demographic.growth_per_decade, demographic.people_per_home) == (0.06, 2.8)
     seed_database(db)
     assert {rule.name + str(rule.version): (
         rule.id, rule.active, rule.weather_data_id, rule.economics_data_id,
         rule.demographics_data_id, rule.hyperparameters
     ) for rule in db.scalars(select(SimulationRule))} == rules
-    assert [len(list(db.scalars(select(model)))) for model in MODELS] == [50, 7, 7]
+    assert [len(list(db.scalars(select(model)))) for model in MODELS] == [50, 28, 25]
 
 
 @pytest.mark.parametrize(("filename", "mutation"), [
     ("edp_weather_data.csv", lambda rows: rows[1].update(severity="101")),
     ("edp_weather_data.csv", lambda rows: rows[1].update(severity="true")),
     ("edp_weather_data.csv", lambda rows: rows[1].update(name=rows[0]["name"])),
+    ("demographics.json", lambda rows: rows.__delitem__(slice(-6, None))),
     ("economics.json", lambda rows: rows[1].update(recession_severity=float("nan"))),
-    ("demographics.json", lambda rows: rows[1].update(growth_per_decade=0.21)),
+    ("demographics.json", lambda rows: rows[1].update(growth_per_decade=0.31)),
     ("demographics.json", lambda rows: rows[1].update(people_per_home=0)),
     ("demographics.json", lambda rows: rows[1].update(name=rows[0]["name"])),
     ("economics.json", lambda rows: rows[0]["metadata_json"].update(data_kind="observed")),
@@ -155,7 +163,7 @@ def test_invalid_input_files_fail_before_any_insert(db, tmp_path, filename, muta
         records = json.loads(path.read_text(encoding="utf-8"))
         mutation(records)
         path.write_text(json.dumps(records), encoding="utf-8")
-    with pytest.raises(ValueError, match="Invalid .*seed file|must have 6-8 unique"):
+    with pytest.raises(ValueError, match="Invalid .*seed file|at least 20 unique"):
         seed_simulation_inputs(db, tmp_path)
     assert all(not list(db.scalars(select(model))) for model in MODELS)
 
@@ -188,11 +196,11 @@ def test_scenario_inputs_drive_existing_simulation_rules(db):
         ], mastery={"industry_logistics-easy-001": 6})
         return CitySimulation(db, city).timeline()
 
-    mild = run("minimal_flood", "minimal_shock", "stable_population")
-    flood = run("extreme_flood", "minimal_shock", "stable_population")
-    recession = run("minimal_flood", "extreme_shock", "stable_population")
-    declining = run("minimal_flood", "minimal_shock", "population_decline")
-    growing = run("minimal_flood", "minimal_shock", "high_density_growth")
+    mild = run("minimal_flood", "economic_boom", "baseline_historical")
+    flood = run("extreme_flood", "economic_boom", "baseline_historical")
+    recession = run("minimal_flood", "economic_collapse", "baseline_historical")
+    declining = run("minimal_flood", "economic_boom", "low_fertility_aging")
+    growing = run("minimal_flood", "economic_boom", "high_fertility_population_boom")
     assert mild[1]["wb"] > flood[1]["wb"]
     assert mild[0]["we"] > recession[0]["we"]
     assert declining[0]["pop"] < growing[0]["pop"]
@@ -203,7 +211,9 @@ def test_every_seeded_weather_type_generates_a_typed_weather_event(db):
     baseline_rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
     baseline_rule.hyperparameters = {**baseline_rule.hyperparameters, "weather_year": 10}
     baseline_economics = db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline"))
-    baseline_demographics = db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline"))
+    baseline_demographics = db.scalar(select(DemographicsData).where(
+        DemographicsData.name == "baseline_historical"
+    ))
     representatives = {}
     for weather in db.scalars(select(WeatherData).order_by(WeatherData.id)):
         representatives.setdefault(weather.weather_type, weather)
@@ -269,7 +279,7 @@ def test_simulation_inputs_command_is_idempotent_without_ai_key(tmp_path):
     engine = create_engine(f"sqlite:///{database_path}")
     try:
         with Session(engine) as session:
-            assert [len(list(session.scalars(select(model)))) for model in MODELS] == [50, 7, 7]
+            assert [len(list(session.scalars(select(model)))) for model in MODELS] == [50, 28, 25]
     finally:
         engine.dispose()
 

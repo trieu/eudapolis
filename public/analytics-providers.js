@@ -70,6 +70,11 @@ function createGoogleAnalyticsProvider(measurementId, browserWindow, document) {
   let configured = false;
 
   function initialize() {
+    const shouldLoadScript = !document.getElementById("eudapolis-google-analytics");
+    if (shouldLoadScript && (!document.body || typeof document.body.appendChild !== "function")) {
+      throw new Error("Google Analytics requires a document body to load its tag.");
+    }
+
     browserWindow.dataLayer ||= [];
     if (typeof browserWindow.gtag !== "function") {
       browserWindow.gtag = function gtag() {
@@ -95,7 +100,7 @@ function createGoogleAnalyticsProvider(measurementId, browserWindow, document) {
       gtag("config", measurementId, { send_page_view: true });
       configured = true;
 
-      if (!document.getElementById("eudapolis-google-analytics")) {
+      if (shouldLoadScript) {
         const script = document.createElement("script");
         script.id = "eudapolis-google-analytics";
         script.async = true;
@@ -103,7 +108,7 @@ function createGoogleAnalyticsProvider(measurementId, browserWindow, document) {
         script.addEventListener("error", () => {
           console.warn("Google Analytics tag could not be loaded.");
         }, { once: true });
-        document.head.append(script);
+        document.body.appendChild(script);
       }
       return;
     }
@@ -308,17 +313,11 @@ function createLeoCdpProvider(options, browserWindow, document) {
       console.warn("LEO CDP observer script could not be loaded.");
     }, { once: true });
 
-    const firstScript = document.getElementsByTagName("script")[0];
-    if (firstScript?.parentNode) {
-      firstScript.parentNode.insertBefore(script, firstScript);
-    } else if (document.head?.append) {
-      document.head.append(script);
-    } else if (document.head?.appendChild) {
-      document.head.appendChild(script);
-    } else {
+    if (!document.body || typeof document.body.appendChild !== "function") {
       loading = false;
-      throw new Error("LEO CDP requires a document head to load its observer script.");
+      throw new Error("LEO CDP requires a document body to load its observer script.");
     }
+    document.body.appendChild(script);
   }
 
   return {

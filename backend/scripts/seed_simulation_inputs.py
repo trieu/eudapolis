@@ -2,12 +2,13 @@
 
 import csv
 import json
+import math
 import os
 from pathlib import Path
 from typing import Literal, TypeVar
 
 from dotenv import load_dotenv
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError, model_validator
 from sqlalchemy import create_engine, func, select, text
 from sqlalchemy.dialects.postgresql import insert as postgres_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
@@ -21,13 +22,79 @@ SEED_DIR = Path(__file__).resolve().parents[2] / "data" / "seed"
 
 
 class SeedMetadata(BaseModel):
-    """Provenance for an illustrative simulation input."""
+    """Validated, backward-compatible historical scenario parameters."""
 
     model_config = ConfigDict(extra="forbid")
 
-    data_kind: Literal["synthetic"]
-    source: str = Field(min_length=1, max_length=100)
+    data_kind: Literal["synthetic", "historically_informed_synthetic"]
+    source: str | None = Field(default=None, min_length=1, max_length=200)
     description: str = Field(min_length=1, max_length=500)
+    scenario_type: str | None = Field(default=None, min_length=1, max_length=80)
+    historical_reference: str | None = Field(default=None, max_length=200)
+    period: str | None = Field(default=None, max_length=100)
+    drivers: list[str] | None = None
+    event_shock_pct: float | None = Field(default=None, ge=-1, le=1, allow_inf_nan=False)
+    recovery_years: int | None = Field(default=None, ge=0, le=500, strict=True)
+    affected_groups: list[str] | None = None
+    affected_sectors: list[str] | None = None
+    risk_factors: list[str] | None = None
+    gdp_growth_pct: float | None = Field(default=None, ge=-100, le=100, allow_inf_nan=False)
+    inflation_pct: float | None = Field(default=None, ge=-100, le=1000, allow_inf_nan=False)
+    unemployment_pct: float | None = Field(default=None, ge=0, le=100, allow_inf_nan=False)
+    wage_growth_pct: float | None = Field(default=None, ge=-100, le=500, allow_inf_nan=False)
+    business_closure_pct: float | None = Field(default=None, ge=0, le=100, allow_inf_nan=False)
+    investment_change_pct: float | None = Field(default=None, ge=-100, le=200, allow_inf_nan=False)
+    recession_duration_years: int | None = Field(default=None, ge=0, le=100, strict=True)
+    event_duration_years: int | None = Field(default=None, ge=0, le=100, strict=True)
+    event_start_year: int | None = Field(default=None, ge=1, le=1000, strict=True)
+    geographic_scope: str | None = Field(default=None, max_length=100)
+    event_dependencies: list[str] | None = None
+    interaction_rules: list[str] | None = None
+    direct_demographic_impacts: dict[str, float] | None = None
+    direct_economic_impacts: dict[str, float] | None = None
+    indirect_impacts: dict[str, float] | None = None
+    age_cohort_shares: dict[str, float] | None = None
+    age_specific_fertility_per_1000: dict[str, float] | None = None
+    age_specific_mortality_per_1000: dict[str, float] | None = None
+
+    @model_validator(mode="after")
+    def validate_structured_metadata(self):
+        """Reject empty identifiers and non-finite numeric maps."""
+        for field in (
+            "drivers",
+            "affected_groups",
+            "affected_sectors",
+            "risk_factors",
+            "event_dependencies",
+            "interaction_rules",
+        ):
+            values = getattr(self, field)
+            if values is not None and any(not value.strip() for value in values):
+                raise ValueError(f"{field} entries must be non-empty strings")
+
+        for field in (
+            "direct_demographic_impacts",
+            "direct_economic_impacts",
+            "indirect_impacts",
+            "age_cohort_shares",
+            "age_specific_fertility_per_1000",
+            "age_specific_mortality_per_1000",
+        ):
+            values = getattr(self, field)
+            if values is not None and any(
+                not key.strip() or not math.isfinite(value) or value < 0 and field in (
+                    "age_cohort_shares",
+                    "age_specific_fertility_per_1000",
+                    "age_specific_mortality_per_1000",
+                )
+                for key, value in values.items()
+            ):
+                raise ValueError(f"{field} contains invalid values")
+        if self.age_cohort_shares is not None:
+            total_share = sum(self.age_cohort_shares.values())
+            if not math.isclose(total_share, 1.0, rel_tol=0, abs_tol=0.01):
+                raise ValueError("age_cohort_shares must sum to 1")
+        return self
 
 
 class SeedRecord(BaseModel):
@@ -78,10 +145,10 @@ class EconomicsSeed(SeedRecord):
 
 
 class DemographicsSeed(SeedRecord):
-    """Population growth per decade and population per home-equivalent."""
+    """Legacy population trend and realistic average household occupancy."""
 
-    growth_per_decade: float = Field(ge=-0.1, le=0.2, strict=True, allow_inf_nan=False)
-    people_per_home: int = Field(gt=0, le=2147483647, strict=True)
+    growth_per_decade: float = Field(ge=-0.2, le=0.3, strict=True, allow_inf_nan=False)
+    people_per_home: float = Field(gt=0, le=100, strict=True, allow_inf_nan=False)
 
 
 SeedType = TypeVar("SeedType", bound=SeedRecord)
@@ -93,8 +160,11 @@ def _load_seed_records(path: Path, adapter: TypeAdapter[list[SeedType]]) -> list
     except (OSError, json.JSONDecodeError, ValidationError) as error:
         raise ValueError(f"Invalid simulation seed file {path}: {error}") from error
     names = [record.name for record in records]
-    if not 6 <= len(records) <= 8 or len(set(names)) != len(names) or "baseline" not in names:
-        raise ValueError(f"Simulation seed file {path} must have 6-8 unique records including baseline")
+    baseline_names = {"baseline", "baseline_historical"}
+    if len(records) < 20 or len(set(names)) != len(names) or not baseline_names.intersection(names):
+        raise ValueError(
+            f"Simulation seed file {path} must have at least 20 unique records including a baseline"
+        )
     return records
 
 

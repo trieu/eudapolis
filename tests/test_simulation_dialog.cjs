@@ -158,6 +158,9 @@ test("Chart.js line chart has localized metrics, a goal guide, and responsive up
   });
   assert.ok(drawCalls.some(call => call[0] === "fillRect" && call[1] === 5 && call[3] === 10));
   assert.ok(drawCalls.some(call => call[0] === "fillText" && call[1] === "chartGoal"));
+  assert.ok(drawCalls.some(call => call[0] === "fillText" && call[1] === "resilienceGoal"));
+  assert.ok(drawCalls.some(call => call[0] === "moveTo" && call[2] === 20));
+  assert.ok(drawCalls.some(call => call[0] === "moveTo" && call[2] === 24));
 
   chart.clientWidth = 800;
   state.drawSimulationChart(1);

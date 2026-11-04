@@ -88,9 +88,12 @@ Economic scenario inputs referenced by simulation rules.
 | `recession_severity` | `double precision` | required | Baseline recession shock; application accepts 0–100 |
 | `metadata` | `json` | Python default `{}` | Source or other descriptive attributes |
 
-Seed: seven synthetic records from `data/seed/economics.json`, including
-`baseline` with severity `30`. Severity is a unitless game shock index, not a
-measured GDP growth rate or recession probability.
+Seed: 28 historically informed synthetic records from
+`data/seed/economics.json`, including `baseline` with severity `20`. Severity
+is a unitless scenario stress index, not a measured GDP growth rate or
+recession probability. Optional metadata supplies annual macroeconomic rates;
+those rates are stored as percentage points per year, while index values start
+at 100 and have no physical unit.
 
 ## `edp_demographics_data`
 
@@ -100,18 +103,26 @@ Aggregate population assumptions; no person-level demographic records.
 |---|---|---|---|
 | `id` | `integer` | PK, sequence | Record ID |
 | `name` | `varchar(100)` | unique | Scenario name |
-| `growth_per_decade` | `double precision` | required | Fractional growth per decade; application accepts -0.1–0.2 |
-| `people_per_home` | `integer` | required | Initial population per simulated home-equivalent; application requires greater than 0 |
+| `growth_per_decade` | `double precision` | required | Fractional net-growth target per decade; application accepts -0.2–0.3 |
+| `people_per_home` | `double precision` | required | Initial population per simulated home-equivalent; application accepts greater than 0 and at most 100 |
 | `metadata` | `json` | Python default `{}` | Source or other descriptive attributes |
 
-Seed: seven synthetic records from `data/seed/demographics.json`, including
-`baseline` with growth `0.06` and people per home `10`. Growth is compounded
-once per simulated decade; the population scale is not a measured household
-size. The input seeder inserts missing names without overwriting existing
-records. A run samples demographics and economics independently and uniformly,
-then samples a weather type and profile uniformly in two stages. The weather
+Seed: 25 historically informed synthetic records from
+`data/seed/demographics.json`, including `baseline_historical` with growth
+`0.06` and people per home `2.8`. Household occupancy is a fractional
+home-equivalent input, not population density. The annual cohort engine uses
+the decade growth value as a target net change and combines it with births,
+deaths, and bounded migration. The input seeder inserts missing names without
+overwriting existing records. Every simulation-run request independently
+selects fresh demographic and economics records, then selects weather type and
+profile in two uniform stages. Inputs and metadata are snapshotted with each
+run; replaying the same snapshot and rule is deterministic. The weather
 sampling is a balanced development stress test, not a local climatology. The
 live metrics preview continues to use the records referenced by its rule.
+
+The SQLAlchemy model now maps `people_per_home` as floating point. No migration
+is maintained for this development-only change; recreate a local database that
+still has the previous integer column before reseeding fractional values.
 
 ## `edp_simulation_rules`
 

@@ -351,9 +351,9 @@ INSERT INTO edp.edp_simulation_rules (
     }'::JSONB,
 
     '{
-      "metric_targets": {"wellbeing": 70, "wealth": 70, "happiness": 70},
+      "metric_targets": {"wellbeing": 80, "wealth": 80, "happiness": 80},
       "metric_bounds": [0, 100],
-      "success_criteria": "wellbeing >= 70 AND wealth >= 70 AND happiness >= 70 AND resilience >= 70",
+      "success_criteria": "wellbeing >= 80 AND wealth >= 80 AND happiness >= 80 AND resilience > 75",
       "metric_weights": {"wellbeing": 0.333333, "wealth": 0.333333, "happiness": 0.333334},
       "score_formula_version": "eudapolis_score_v1"
     }'::JSONB,

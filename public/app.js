@@ -1706,19 +1706,24 @@
             ctx.fillRect(start, chartArea.top, end - start, chartArea.bottom - chartArea.top);
           }
 
-          const goalY = scales.y.getPixelForValue(70);
-          ctx.beginPath();
-          ctx.setLineDash([4, 3]);
-          ctx.strokeStyle = "#6478ff";
-          ctx.lineWidth = 1;
-          ctx.moveTo(chartArea.left, goalY);
-          ctx.lineTo(chartArea.right, goalY);
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.fillStyle = "#334155";
           ctx.font = "600 11px ui-sans-serif, system-ui, sans-serif";
           ctx.textAlign = "right";
-          ctx.fillText(translate("chartGoal"), chartArea.right - 4, goalY - 5);
+          for (const goal of [
+            { score: 80, label: "chartGoal", color: "#6478ff", dash: [4, 3] },
+            { score: 76, label: "resilienceGoal", color: "#0f766e", dash: [2, 3] }
+          ]) {
+            const goalY = scales.y.getPixelForValue(goal.score);
+            ctx.beginPath();
+            ctx.setLineDash(goal.dash);
+            ctx.strokeStyle = goal.color;
+            ctx.lineWidth = 1;
+            ctx.moveTo(chartArea.left, goalY);
+            ctx.lineTo(chartArea.right, goalY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = goal.color;
+            ctx.fillText(translate(goal.label), chartArea.right - 4, goalY - 5);
+          }
           ctx.restore();
         }
       };
@@ -1940,6 +1945,15 @@
         }
         if (event.type === "unrest") {
           return translate(event.outcome === "unrest_after_low_happiness" ? "unrestLow" : "unrestGood");
+        }
+        if (event.type === "historical") {
+          const name = event.historical_event?.name;
+          return translate(
+            event.outcome === "historical_event_recovering"
+              ? "historicalScenarioRecovery"
+              : "historicalScenarioEvent",
+            { name: typeof name === "string" ? name.replace(/_/g, " ") : "" }
+          );
         }
         return "";
       };

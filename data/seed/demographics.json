@@ -1,72 +1,366 @@
 [
   {
-    "name": "baseline",
+    "name": "baseline_historical",
     "growth_per_decade": 0.06,
-    "people_per_home": 10,
+    "people_per_home": 2.8,
     "metadata_json": {
-      "data_kind": "synthetic",
-      "source": "game baseline",
-      "description": "Existing baseline with moderate population growth and ten simulated people per home-equivalent."
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "baseline",
+      "period": "modern",
+      "description": "Moderate urban population growth with normal mortality, fertility and migration patterns.",
+      "drivers": ["natural_population_growth", "normal_migration", "urban_development"],
+      "event_shock_pct": 0.0,
+      "recovery_years": 0
     }
   },
   {
-    "name": "population_decline",
+    "name": "black_death_plague",
+    "growth_per_decade": -0.15,
+    "people_per_home": 2.5,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "pandemic",
+      "historical_reference": "Black Death, 1347-1352",
+      "description": "Severe epidemic causes mass mortality, labor shortages, family disruption and population redistribution.",
+      "drivers": ["infectious_disease", "high_mortality", "healthcare_collapse", "labor_shortage"],
+      "event_shock_pct": -0.40,
+      "recovery_years": 100,
+      "affected_groups": ["elderly", "children", "working_age_population"]
+    }
+  },
+  {
+    "name": "justinian_plague",
+    "growth_per_decade": -0.08,
+    "people_per_home": 2.6,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "pandemic",
+      "historical_reference": "Justinianic Plague, beginning 541 CE",
+      "description": "Repeated epidemic outbreaks cause mortality shocks, economic disruption and weakened urban centers. Historical mortality estimates remain disputed.",
+      "drivers": ["infectious_disease", "recurrent_epidemics", "trade_disruption", "high_mortality"],
+      "event_shock_pct": -0.15,
+      "recovery_years": 50
+    }
+  },
+  {
+    "name": "covid19_pandemic",
+    "growth_per_decade": 0.02,
+    "people_per_home": 2.5,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "pandemic",
+      "historical_reference": "COVID-19, 2020-2023",
+      "description": "Pandemic increases mortality, temporarily reduces fertility, disrupts migration and employment, and changes urban residential preferences.",
+      "drivers": ["covid19", "excess_mortality", "fertility_disruption", "international_migration_decline", "remote_work"],
+      "event_shock_pct": -0.005,
+      "recovery_years": 5,
+      "affected_groups": ["elderly", "healthcare_workers", "low_income_households"]
+    }
+  },
+  {
+    "name": "spanish_flu",
+    "growth_per_decade": -0.04,
+    "people_per_home": 2.7,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "pandemic",
+      "historical_reference": "1918-1920 influenza pandemic",
+      "description": "Large mortality shock disproportionately affects younger adults and working-age populations.",
+      "drivers": ["influenza", "excess_mortality", "healthcare_pressure", "family_disruption"],
+      "event_shock_pct": -0.03,
+      "recovery_years": 10,
+      "affected_groups": ["young_adults", "working_age_population"]
+    }
+  },
+  {
+    "name": "cholera_epidemic",
+    "growth_per_decade": -0.03,
+    "people_per_home": 3.2,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "epidemic",
+      "historical_reference": "19th century cholera outbreaks",
+      "description": "Contaminated water, inadequate sewage systems and dense housing cause localized mortality.",
+      "drivers": ["cholera", "poor_sanitation", "contaminated_water", "urban_overcrowding"],
+      "event_shock_pct": -0.02,
+      "recovery_years": 5
+    }
+  },
+  {
+    "name": "world_war_one",
     "growth_per_decade": -0.05,
-    "people_per_home": 8,
+    "people_per_home": 2.8,
     "metadata_json": {
-      "data_kind": "synthetic",
-      "source": "illustrative scenario",
-      "description": "A shrinking population with a lower population scale per home-equivalent."
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "war",
+      "historical_reference": "World War I, 1914-1918",
+      "description": "Military deaths, civilian casualties, displacement, reduced births and destruction of urban infrastructure.",
+      "drivers": ["war", "military_casualties", "civilian_deaths", "forced_migration", "fertility_decline"],
+      "event_shock_pct": -0.04,
+      "recovery_years": 20,
+      "affected_groups": ["young_men", "civilians", "children"]
     }
   },
   {
-    "name": "stable_population",
-    "growth_per_decade": 0.0,
-    "people_per_home": 10,
+    "name": "world_war_two",
+    "growth_per_decade": -0.08,
+    "people_per_home": 2.7,
     "metadata_json": {
-      "data_kind": "synthetic",
-      "source": "illustrative scenario",
-      "description": "A stable population with the baseline population scale."
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "war",
+      "historical_reference": "World War II, 1939-1945",
+      "description": "Mass casualties, genocide, bombing, destroyed cities, forced migration and postwar population redistribution.",
+      "drivers": ["war", "genocide", "bombing", "refugee_crisis", "infrastructure_destruction"],
+      "event_shock_pct": -0.08,
+      "recovery_years": 30
     }
   },
   {
-    "name": "gradual_growth",
-    "growth_per_decade": 0.03,
-    "people_per_home": 8,
+    "name": "civil_war",
+    "growth_per_decade": -0.10,
+    "people_per_home": 2.5,
     "metadata_json": {
-      "data_kind": "synthetic",
-      "source": "illustrative scenario",
-      "description": "Slow population growth with fewer simulated people per home-equivalent."
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "conflict",
+      "historical_reference": "Syrian Civil War, 2011-present",
+      "description": "Armed conflict creates mass displacement, deaths, refugee flows and prolonged disruption of birth registration and family formation.",
+      "drivers": ["civil_war", "political_instability", "refugee_emigration", "civilian_casualties", "infrastructure_collapse"],
+      "event_shock_pct": -0.15,
+      "recovery_years": 25
     }
   },
   {
-    "name": "low_density_growth",
-    "growth_per_decade": 0.08,
-    "people_per_home": 6,
+    "name": "postwar_baby_boom",
+    "growth_per_decade": 0.20,
+    "people_per_home": 3.8,
     "metadata_json": {
-      "data_kind": "synthetic",
-      "source": "illustrative scenario",
-      "description": "Population growth with a lower population scale per home-equivalent."
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "fertility_boom",
+      "historical_reference": "Post-World War II baby boom, 1946-1964",
+      "description": "Improved economic conditions, returning soldiers, family formation and increased fertility generate rapid natural population growth.",
+      "drivers": ["fertility_increase", "economic_recovery", "marriage_increase", "improved_healthcare"],
+      "event_shock_pct": 0.02,
+      "recovery_years": 20,
+      "affected_groups": ["young_families", "children"],
+      "age_specific_fertility_per_1000": {"15_24": 24.0, "25_44": 62.0}
     }
   },
   {
-    "name": "rapid_growth",
+    "name": "high_fertility_population_boom",
+    "growth_per_decade": 0.25,
+    "people_per_home": 4.5,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "fertility_boom",
+      "historical_reference": "High-fertility demographic transition",
+      "description": "High birth rates combined with declining infant and child mortality produce rapid population expansion.",
+      "drivers": ["high_fertility", "declining_child_mortality", "large_households", "improved_healthcare"],
+      "event_shock_pct": 0.0,
+      "recovery_years": 0,
+      "affected_groups": ["infants", "children", "young_families"],
+      "age_specific_fertility_per_1000": {"15_24": 45.0, "25_44": 90.0}
+    }
+  },
+  {
+    "name": "population_overcrowding",
+    "growth_per_decade": 0.18,
+    "people_per_home": 5.5,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "population_pressure",
+      "historical_reference": "Rapid industrial-era urbanization",
+      "description": "Population grows faster than housing, sanitation, transportation and public services. Informal settlements and overcrowding increase.",
+      "drivers": ["population_pressure", "housing_shortage", "urban_overcrowding", "infrastructure_deficit", "resource_scarcity"],
+      "event_shock_pct": 0.05,
+      "recovery_years": 30,
+      "risk_factors": ["disease_spread", "high_rent", "traffic_congestion", "water_shortage"]
+    }
+  },
+  {
+    "name": "industrial_revolution",
+    "growth_per_decade": 0.30,
+    "people_per_home": 4.2,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "industrialization",
+      "historical_reference": "Industrial Revolution, 18th-19th centuries",
+      "description": "Factories, employment opportunities, transportation networks and industrial production attract rural populations into cities.",
+      "drivers": ["industrialization", "employment_growth", "rural_to_urban_migration", "transportation_development"],
+      "event_shock_pct": 0.10,
+      "recovery_years": 40
+    }
+  },
+  {
+    "name": "rural_to_urban_migration",
+    "growth_per_decade": 0.22,
+    "people_per_home": 3.8,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "migration",
+      "historical_reference": "Global urbanization, 20th-21st centuries",
+      "description": "People migrate from rural communities to cities for employment, education, healthcare and improved living standards.",
+      "drivers": ["rural_to_urban_migration", "employment_opportunities", "education_access", "healthcare_access"],
+      "event_shock_pct": 0.08,
+      "recovery_years": 20
+    }
+  },
+  {
+    "name": "refugee_influx",
+    "growth_per_decade": 0.12,
+    "people_per_home": 4.5,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "forced_migration",
+      "historical_reference": "European refugee movements during World War II",
+      "description": "Conflict in neighboring regions produces a sudden influx of displaced people, increasing pressure on housing, schools and healthcare.",
+      "drivers": ["refugee_influx", "forced_migration", "regional_conflict", "humanitarian_crisis"],
+      "event_shock_pct": 0.10,
+      "recovery_years": 15
+    }
+  },
+  {
+    "name": "economic_migration_boom",
+    "growth_per_decade": 0.18,
+    "people_per_home": 3.0,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "economic_migration",
+      "historical_reference": "Postwar economic migration",
+      "description": "High wages, foreign investment and expanding industries attract domestic and international workers.",
+      "drivers": ["economic_growth", "foreign_investment", "labor_demand", "international_migration"],
+      "event_shock_pct": 0.07,
+      "recovery_years": 15
+    }
+  },
+  {
+    "name": "great_famine",
+    "growth_per_decade": -0.12,
+    "people_per_home": 3.0,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "famine",
+      "historical_reference": "Great Irish Famine, 1845-1852",
+      "description": "Crop failure, food shortages, malnutrition and mass emigration cause severe population decline.",
+      "drivers": ["food_shortage", "crop_failure", "malnutrition", "excess_mortality", "mass_emigration"],
+      "event_shock_pct": -0.15,
+      "recovery_years": 50
+    }
+  },
+  {
+    "name": "economic_depression",
+    "growth_per_decade": -0.06,
+    "people_per_home": 2.5,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "economic_crisis",
+      "historical_reference": "Great Depression, 1929-1939",
+      "description": "Mass unemployment, business failures, reduced household formation, delayed births and outward migration.",
+      "drivers": ["unemployment", "economic_recession", "business_closures", "fertility_decline", "outmigration"],
+      "event_shock_pct": -0.03,
+      "recovery_years": 15
+    }
+  },
+  {
+    "name": "deindustrialization",
+    "growth_per_decade": -0.12,
+    "people_per_home": 2.2,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "economic_decline",
+      "historical_reference": "Detroit industrial decline, 1950-2021",
+      "description": "Manufacturing employment disappears, businesses relocate, residents move to suburbs and the urban tax base contracts.",
+      "drivers": ["factory_closures", "deindustrialization", "unemployment", "suburbanization", "outmigration"],
+      "event_shock_pct": -0.08,
+      "recovery_years": 40
+    }
+  },
+  {
+    "name": "low_fertility_aging",
+    "growth_per_decade": -0.05,
+    "people_per_home": 2.0,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "demographic_transition",
+      "historical_reference": "Japan's population decline",
+      "description": "Persistently low fertility and increasing life expectancy produce an aging population, shrinking workforce and eventual natural population decline.",
+      "drivers": ["low_fertility", "aging_population", "delayed_marriage", "high_life_expectancy", "small_households"],
+      "event_shock_pct": 0.0,
+      "recovery_years": 50,
+      "affected_groups": ["elderly", "young_adults", "working_age_population"],
+      "age_cohort_shares": {"0_14": 0.14, "15_24": 0.10, "25_44": 0.25, "45_64": 0.29, "65_plus": 0.22},
+      "age_specific_fertility_per_1000": {"15_24": 5.0, "25_44": 18.0},
+      "age_specific_mortality_per_1000": {"0_14": 1.0, "15_24": 0.5, "25_44": 1.0, "45_64": 3.0, "65_plus": 25.0}
+    }
+  },
+  {
+    "name": "brain_drain",
+    "growth_per_decade": -0.08,
+    "people_per_home": 2.3,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "skilled_migration",
+      "historical_reference": "Postcolonial and developing-country skilled emigration",
+      "description": "Young professionals, scientists and skilled workers emigrate to regions offering better wages and career opportunities.",
+      "drivers": ["skilled_emigration", "low_wages", "limited_opportunities", "political_instability"],
+      "event_shock_pct": -0.03,
+      "recovery_years": 25,
+      "affected_groups": ["young_adults", "educated_population", "working_age_population"]
+    }
+  },
+  {
+    "name": "natural_disaster",
+    "growth_per_decade": -0.04,
+    "people_per_home": 2.8,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "natural_disaster",
+      "historical_reference": "2011 Tohoku earthquake and tsunami",
+      "description": "Earthquakes, tsunamis and infrastructure destruction cause casualties, displacement and long-term relocation.",
+      "drivers": ["earthquake", "tsunami", "infrastructure_destruction", "forced_relocation"],
+      "event_shock_pct": -0.03,
+      "recovery_years": 15
+    }
+  },
+  {
+    "name": "climate_change_displacement",
+    "growth_per_decade": -0.07,
+    "people_per_home": 2.7,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "climate_migration",
+      "historical_reference": "Climate-related displacement in vulnerable coastal and dryland regions",
+      "description": "Sea-level rise, extreme heat, drought, flooding and water scarcity gradually make some neighborhoods less habitable.",
+      "drivers": ["sea_level_rise", "extreme_heat", "drought", "water_scarcity", "climate_migration"],
+      "event_shock_pct": -0.02,
+      "recovery_years": 30
+    }
+  },
+  {
+    "name": "urban_redevelopment",
+    "growth_per_decade": 0.12,
+    "people_per_home": 2.6,
+    "metadata_json": {
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "urban_regeneration",
+      "historical_reference": "Post-industrial urban regeneration",
+      "description": "Infrastructure investment, housing redevelopment, new public spaces, improved services and new industries attract residents.",
+      "drivers": ["urban_regeneration", "housing_investment", "job_creation", "public_transport", "improved_livability"],
+      "event_shock_pct": 0.03,
+      "recovery_years": 20
+    }
+  },
+  {
+    "name": "medical_advancement",
     "growth_per_decade": 0.10,
-    "people_per_home": 12,
+    "people_per_home": 2.7,
     "metadata_json": {
-      "data_kind": "synthetic",
-      "source": "illustrative scenario",
-      "description": "Faster growth with more simulated people per home-equivalent."
-    }
-  },
-  {
-    "name": "high_density_growth",
-    "growth_per_decade": 0.14,
-    "people_per_home": 15,
-    "metadata_json": {
-      "data_kind": "synthetic",
-      "source": "illustrative scenario",
-      "description": "A high-growth scenario with a greater population scale per home-equivalent."
+      "data_kind": "historically_informed_synthetic",
+      "scenario_type": "healthcare_advancement",
+      "historical_reference": "Modern public health and medical advances, 20th century",
+      "description": "Vaccination, antibiotics, maternal care, sanitation and improved medical treatment reduce mortality and increase life expectancy.",
+      "drivers": ["vaccination", "antibiotics", "maternal_healthcare", "sanitation", "lower_infant_mortality"],
+      "event_shock_pct": 0.02,
+      "recovery_years": 30
     }
   }
 ]

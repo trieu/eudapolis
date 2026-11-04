@@ -51,12 +51,19 @@ function createHarness({ consent, window = {}, document = {} } = {}) {
 function createGoogleBrowser() {
   const calls = [];
   const scripts = [];
+  const body = {
+    children: scripts,
+    appendChild(script) {
+      scripts.push(script);
+      return script;
+    },
+  };
   const window = {
     dataLayer: [],
     location: { origin: "https://game.example" },
   };
   const document = {
-    head: { append: script => scripts.push(script) },
+    body,
     getElementById: () => null,
     createElement: tag => ({
       tag,
@@ -65,16 +72,22 @@ function createGoogleBrowser() {
     }),
   };
   window.gtag = (...args) => calls.push(args);
-  return { window, document, calls, scripts };
+  return { window, document, body, calls, scripts };
 }
 
 function createLeoBrowser() {
   const scripts = [];
+  const body = {
+    children: scripts,
+    appendChild(script) {
+      scripts.push(script);
+      return script;
+    },
+  };
   const pageViews = [];
   const actions = [];
   const consentUpdates = [];
   const link = { href: "https://docs.example/lesson?ref=city" };
-  const firstScript = { parentNode: { insertBefore: script => scripts.push(script) } };
   const script = {
     listeners: {},
     addEventListener(name, callback) { this.listeners[name] = callback; },
@@ -101,11 +114,11 @@ function createLeoBrowser() {
   };
   const document = {
     title: "Eudapolis City Lab",
-    getElementsByTagName: () => [firstScript],
+    body,
     createElement: () => script,
     querySelectorAll: selector => selector === "a[href]" ? [link] : [],
   };
-  return { window, document, scripts, pageViews, actions, consentUpdates, link, script };
+  return { window, document, body, scripts, pageViews, actions, consentUpdates, link, script };
 }
 
 test("events remain local until consent is granted, and revocation stops dispatch", () => {
@@ -238,13 +251,14 @@ test("a failed host write is not retried after consent is withdrawn and granted 
 });
 
 test("Google tag loads lazily and sends only bounded non-identity parameters", () => {
-  const { window, document, calls, scripts } = createGoogleBrowser();
+  const { window, document, body, calls, scripts } = createGoogleBrowser();
   const { context } = createHarness({ window, document });
   const analytics = context.createAnalytics({ googleMeasurementId: "G-SFFKV4FNLS" });
   assert.equal(scripts.length, 0);
 
   analytics.setConsent(true);
   assert.equal(scripts.length, 1);
+  assert.equal(body.children.at(-1), scripts[0]);
   assert.equal(scripts[0].src, "https://www.googletagmanager.com/gtag/js?id=G-SFFKV4FNLS");
   assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), ["consent", "default", {
     analytics_storage: "denied",
@@ -323,6 +337,7 @@ test("LEO C360 loads the documented SDK only after consent and sends pageviews a
   assert.equal(browser.window.leoObserverCdnJS, "gcore.jsdelivr.net/gh/LEO-CDP/leo-customer360@main");
   assert.equal(browser.window.srcTouchpointName, "Eudapolis%20City%20Lab");
   assert.equal(browser.window.srcTouchpointUrl, encodeURIComponent(browser.window.location.href));
+  assert.equal(browser.body.children.at(-1), browser.script);
   assert.equal(browser.scripts[0].src,
     "https://gcore.jsdelivr.net/gh/LEO-CDP/leo-customer360@main/customer360-event-api/static/c360-web-sdk/observer/leo.proxy.js");
 

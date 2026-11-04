@@ -40,6 +40,7 @@ def run_and_save_city_simulation(
         "initial_metrics": engine.metrics(),
         "timeline": timeline,
         "summary": engine.summary(timeline),
+        "historical_events": engine.historical_events,
         "inputs": snapshot_inputs(engine.inputs, engine.rule),
         "forecast": {
             "model_id": engine.forecaster.model_id,

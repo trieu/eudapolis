@@ -1,5 +1,6 @@
 """Select and describe simulation input records."""
 
+import math
 import secrets
 from dataclasses import dataclass
 from typing import Any, TypeVar
@@ -75,20 +76,50 @@ def select_random_inputs(db: Session) -> SimulationInputs:
 def _public_metadata(metadata: dict) -> dict[str, Any]:
     if not isinstance(metadata, dict):
         raise HTTPException(503, "Simulation input metadata is invalid")
-    public = {
-        key: metadata[key]
-        for key in (
-            "data_kind", "source", "description", "impact_note",
-            "hazard_family", "severity_tier", "affected_systems",
-            "mitigation_categories",
+    string_fields = (
+        "data_kind", "source", "description", "scenario_type",
+        "historical_reference", "period", "geographic_scope",
+    )
+    list_fields = (
+        "drivers", "affected_groups", "affected_sectors", "risk_factors",
+        "event_dependencies", "interaction_rules",
+    )
+    numeric_fields = (
+        "event_shock_pct", "recovery_years", "gdp_growth_pct", "inflation_pct",
+        "unemployment_pct", "wage_growth_pct", "business_closure_pct",
+        "investment_change_pct", "recession_duration_years",
+    )
+    map_fields = (
+        "direct_demographic_impacts", "direct_economic_impacts", "indirect_impacts",
+        "age_cohort_shares", "age_specific_fertility_per_1000",
+        "age_specific_mortality_per_1000",
+    )
+    public = {key: metadata[key] for key in string_fields if isinstance(metadata.get(key), str)}
+    public.update({
+        key: value
+        for key in list_fields
+        if isinstance((value := metadata.get(key)), list)
+        and all(isinstance(item, str) for item in value)
+    })
+    public.update({
+        key: value
+        for key in numeric_fields
+        if isinstance((value := metadata.get(key)), (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+    })
+    public.update({
+        key: value
+        for key in map_fields
+        if isinstance((value := metadata.get(key)), dict)
+        and all(
+            isinstance(name, str)
+            and isinstance(number, (int, float))
+            and not isinstance(number, bool)
+            and math.isfinite(number)
+            for name, number in value.items()
         )
-        if isinstance(metadata.get(key), str)
-        or (
-            key in ("affected_systems", "mitigation_categories")
-            and isinstance(metadata.get(key), list)
-            and all(isinstance(value, str) for value in metadata[key])
-        )
-    }
+    })
     return public
 
 

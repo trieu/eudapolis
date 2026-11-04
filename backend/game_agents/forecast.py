@@ -19,6 +19,7 @@ FEATURES = ["weather_severity", "recession_severity", "growth_per_decade", "deca
             "weather_x_decade", "recession_x_decade"]
 TARGETS = ["weather_severity", "recession_severity", "growth_per_decade"]
 BOUNDS = [(0.0, 100.0), (0.0, 100.0), (-0.1, 0.2)]
+HISTORICAL_BOUNDS = [(0.0, 100.0), (0.0, 100.0), (-0.2, 0.3)]
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,6 +81,11 @@ class DefaultForecaster:
             if hashlib.sha256(catalog_data).hexdigest() != artifact.get("weather_catalog_sha256"):
                 raise HTTPException(503, "Weather forecast catalog checksum mismatch")
         self.artifact = artifact
+        self.output_bounds = (
+            HISTORICAL_BOUNDS
+            if artifact["feature_contract"] == "eudapolis-forecast-v3"
+            else BOUNDS
+        )
         self._parameters = _ForecastParameters(
             intercept=tuple(float(value) for value in artifact["intercept"]),
             coefficients=tuple(
@@ -122,7 +128,7 @@ class DefaultForecaster:
                 weight * feature
                 for weight, feature in zip(self._parameters.coefficients[index], inputs)
             )
-            lo, hi = BOUNDS[index]
+            lo, hi = self.output_bounds[index]
             result[target] = {
                 "p10": max(lo, min(hi, value + self._parameters.residual_p10[index])),
                 "p50": max(lo, min(hi, value)),

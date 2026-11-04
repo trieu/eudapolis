@@ -21,14 +21,14 @@ tables are in the default database schema; see
 [`database_schema.md`](database_schema.md). The SQL examples in this folder
 describe a **different proposed** `edp` schema and are not migrations.
 
-The default newly seeded hybrid rule is `uat-hybrid` v2, using the synthetic
-[`default_forecaster_v2.json`](../data/ml/default_forecaster_v2.json). It
-predicts flood severity, recession severity and demographic growth at each
-decade, then the deterministic kernel applies placements, impacts, events and
-scoring. `baseline` v1 and `uat-hybrid` v1 remain available. Rules select the
-highest active ID by default; v2 is seeded inactive in an existing database
-so adoption is intentional. Results record the rule ID/version, model ID/hash,
-inputs, timeline and summary, but do not snapshot all mutable input records.
+Hybrid rules use the rule's configured synthetic forecaster for decade-level
+weather severity, recession stress and demographic growth forecasts. The
+deterministic kernel applies those forecast medians and advances demographics
+and economics annually, while exposing city metrics at decade checkpoints.
+Rules select the highest active ID by default. Each run stores the selected
+input values and public metadata with its timeline, historical events,
+forecast, rule ID/version and summary, so changing a seed row later does not
+rewrite the run's inputs.
 
 `CitySimulation` handles rule selection, input validation and timeline
 orchestration. Its `CityMetricsCalculator` collaborator owns metric formulas
@@ -82,20 +82,88 @@ The current Eudapolis mechanics provide a useful deterministic baseline. The ML 
 
 | Existing mechanic | Current behaviour to parameterize |
 |---|---|
-| Population | 10 residents per home; population grows about 6% per decade in the 100-year run. |
+| Population | Fractional people-per-home input; five annual age cohorts, cohort births/deaths, aging and separate domestic/international migration. The selected growth-per-decade rate is an annualized net-growth target. |
 | Employment | Factory capacity: 12 jobs; market capacity: 8 jobs. |
 | Pollution | Factories affect nearby homes within a two-tile Chebyshev radius. |
 | Green access | Parks and markets benefit homes within a two-tile Chebyshev radius. |
 | Service capacity | Clinic capacity 30, school capacity 30, market capacity 40 per building. |
 | Mastery | Book score modifies building effectiveness; buildings unlock at score 3 or higher. |
-| Recession | Year 30; economic diversity considers factories, markets and schools. |
+| Economic scenarios | Annual GDP growth, inflation, unemployment, wages, investment, closures and derived macro indices; baseline/legacy profiles retain the year-30 diversity-based Wealth adjustment. |
 | Flood | Year 50; clinics and parks contribute to protection. |
 | Unrest | Year 70; low happiness can trigger a penalty. |
-| City objectives | Wellbeing, Wealth and Happiness should each reach at least 70; resilience is tracked over time. |
+| City objectives | Wellbeing, Wealth and Happiness must each reach at least 80 for a Prosperous result; integer resilience must be greater than 75. |
 
-The implemented backend already reads many of these values from rule
-hyperparameters and referenced seed records. Remaining proposals below describe
-further versioning, feature engineering and governance, not existing behavior.
+The implemented backend reads many values from rule hyperparameters, city
+placements and selected seed records. The annual rates and event effects below
+are synthetic game assumptions; they are not calibrated forecasts for real
+cities.
+
+## 2.1 Implemented annual demographic and economic model
+
+The run starts with
+`initial_population = people_per_home * residential_home_equivalents`.
+Residential capacity is fixed to the placed city layout for the run. The
+population is initialized across five cohorts (`0_14`, `15_24`, `25_44`,
+`45_64`, `65_plus`); seed metadata may override the default age shares and
+age-specific fertility/mortality rates. Fertility and mortality are annual
+rates per 1,000 people; event-profile rates blend from defaults according to
+the event's active/recovery factor, while structural profile rates persist.
+Cohort aging transfers residents between age groups without changing total
+population. The reported life-expectancy estimate is a synthetic abridged
+life-table estimate from those mortality rates.
+
+For each year `t`, the demographic accounting is:
+
+```text
+population[t+1] = population[t] + births - deaths
+                  + domestic_migration + international_migration
+```
+
+The legacy `growth_per_decade` fraction `g` gives a target net change of
+`population[t] * ((1 + g) ** 0.1 - 1)` per year. Natural change (births minus
+deaths) is subtracted from that target to derive baseline migration; lagged
+economic conditions add a separate bounded migration rate. Normal and
+recovery migration flows are capped to 10% of the current population per year.
+Event-specific direct cohort shocks are bounded by the affected cohort and
+applied once at the event start, with subsequent recovery represented as
+bounded migration flows.
+
+The economy begins from the `baseline` economic profile when available. Rate
+fields such as GDP growth, inflation, unemployment, wage growth, interest,
+investment and business closure are percentage points per year. GDP, prices,
+income, consumption, investment and business counts are dimensionless indices
+starting at 100. Tax revenue, spending, debt, poverty and inequality are
+bounded ratios or indices as named in each annual state. Recession severity
+remains a 0–100 scenario stress input; it is not interpreted as a GDP
+contraction percentage. Structured scenarios move rates toward their metadata
+targets during the active/recovery factor. Baseline/legacy profiles use the
+existing diversity-based Wealth adjustment instead of stacking a second flat
+penalty on structured macroeconomic effects.
+
+The interest-rate path is a synthetic rule: it responds to the scenario's
+configured rate when present, excess inflation and recession stress, then
+reduces investment growth. Disposable income is a bounded income index adjusted
+for unemployment and lagged poverty; consumption responds to its real change,
+and weak consumption can increase closures or reduce business creation.
+Business survival is derived as `100 - business_closure_pct`. These derived
+relationships are game calibration assumptions, not estimated elasticities.
+
+The annual update order uses previous-year demographic and economic states to
+calculate bounded housing pressure, fertility, migration and productivity
+feedback. It then advances macroeconomic state and cohort accounting; the
+result is sampled every ten years for city metrics and resilience scoring.
+Selected demographic and economic events can overlap. Their direct effects,
+recovery factors and event snapshots are saved in the run; the simulation log
+labels active events and recoveries. Weather still follows its separately
+configured event year and profile recovery. Current maps have no calibrated
+hazard footprints or regional exposure, so demographic/economic historical
+events and weather effects are citywide scenario inputs.
+
+This design deliberately avoids inventing parcel-level risks, historical
+probabilities, or measured forecasts. Synthetic scenario rates are illustrative
+and suitable for game progression and controlled testing only. Existing
+development databases with an integer `people_per_home` column must be
+recreated to use fractional values; no migration is provided.
 
 ## 3. Design principles
 
@@ -417,9 +485,9 @@ The SQL seed inserts an active development ruleset named `eudapolis_hybrid_city_
     "random_seed_policy": "provided_by_run_request"
   },
   "objective_config": {
-    "metric_targets": {"wellbeing": 70, "wealth": 70, "happiness": 70},
+    "metric_targets": {"wellbeing": 80, "wealth": 80, "happiness": 80},
     "metric_bounds": [0, 100],
-    "success_criteria": "wellbeing >= 70 AND wealth >= 70 AND happiness >= 70 AND resilience >= 70"
+    "success_criteria": "wellbeing >= 80 AND wealth >= 80 AND happiness >= 80 AND resilience > 75"
   },
   "agent_config": {
     "execution_graph": [
