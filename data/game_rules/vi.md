@@ -66,21 +66,26 @@ Bạn cũng có thể xem phần chú giải trên bản đồ để nhận bi�
 
 Khi thành phố đã có ít nhất một công trình nhà ở, bạn có thể chọn **Hoàn thành thành phố** để bắt đầu mô phỏng.
 
-Kết quả sẽ cho bạn thấy thành phố thay đổi như thế nào qua từng thập kỷ, những biến cố xảy ra, chỉ số nào đang yếu nhất và thành phố có thể chống chịu tốt đến đâu.
+Mô phỏng chạy theo từng bước mười năm. Quy tắc mặc định mô phỏng 100 năm; kết quả hiển thị dân số, Sức khỏe, Thịnh vượng, Hạnh phúc, Khả năng chống chịu và các biến cố được ghi nhận ở mỗi thập kỷ.
 
-Mỗi lượt chạy chọn ngẫu nhiên một hồ sơ dân số, kinh tế và thời tiết. Bảng tiến trình hiển thị các giá trị đã chọn và giải thích ảnh hưởng của chúng. Phần xem trước thành phố sử dụng dữ liệu được cấu hình trong quy tắc nên có thể khác. Lịch sử lưu lại dữ liệu đã chọn cho từng lượt chạy.
+Mỗi lượt chạy chọn một hồ sơ dân số, một hồ sơ kinh tế và một kịch bản thời tiết. Bảng tiến trình hiển thị các giá trị đã chọn và giải thích ảnh hưởng của chúng. Phần xem trước thành phố sử dụng dữ liệu được cấu hình trong quy tắc nên có thể khác. Lịch sử lưu lại dữ liệu đã chọn cho từng lượt chạy.
 
-Một số tình huống bạn có thể gặp:
+### Cách mô phỏng hiện tại vận hành
 
-- Suy thoái kinh tế có thể làm giảm mức độ thịnh vượng.
-- Phòng khám và công viên có thể giúp giảm thiệt hại do lũ lụt.
-- Khi mức độ hạnh phúc thấp, các biến cố gây bất ổn có thể khiến thành phố chịu thiệt hại nặng hơn.
+- **Dân số:** Sức chứa nhà ở, số người trên mỗi đơn vị nhà và tốc độ tăng dân số quyết định số dân thành phố. Tăng trưởng được cộng dồn qua từng thập kỷ. Ở chế độ lai, mô phỏng dùng giá trị trung vị từ dự báo; chế độ xác định dùng trực tiếp giá trị của hồ sơ đã chọn.
+- **Chỉ số thành phố:** Tác động của công trình, sức chứa dịch vụ so với dân số, khả năng tiếp cận tiện ích gần nhà, ô nhiễm từ nhà máy, kết nối hai bờ sông và mức độ thành thạo bài học cùng ảnh hưởng đến Sức khỏe, Thịnh vượng và Hạnh phúc. Mỗi chỉ số được làm tròn và giới hạn trong khoảng 0–100. Dịch vụ có thể không còn đủ khi dân số tăng.
+- **Cú sốc kinh tế:** Theo quy tắc mặc định, suy thoái xảy ra vào năm 30. Cơ cấu đa dạng gồm nhà máy, chợ và trường học giúp giảm mức mất Thịnh vượng.
+- **Kịch bản thời tiết:** Theo quy tắc mặc định, hồ sơ thời tiết đã chọn được xử lý vào năm 50. Danh mục gồm điều kiện trung tính, lũ sông, nắng nóng kéo dài, rét đậm, hạn hán, mưa lớn, lũ quét, xoáy thuận nhiệt đới, dông mạnh, lốc xoáy, gió mạnh, bão mùa đông, sương mù dày, bão bụi, khói cháy rừng, nước dâng do bão ven biển và thời tiết thuận lợi. Bộ chọn thử nghiệm hiện tại chọn đều giữa các loại thời tiết, sau đó chọn đều giữa các hồ sơ của loại đó. Đây là trọng số để thử nghiệm kịch bản, không phải xác suất thời tiết tại địa phương, chu kỳ lặp hay dự báo khí hậu.
+- **Tác động thời tiết:** Mức độ nghiêm trọng của hồ sơ là thang điểm trong trò chơi, không phải phép đo vật lý. Các giá trị Sức khỏe, Thịnh vượng và Hạnh phúc là thay đổi điểm số minh họa cho hồ sơ, không phải phần trăm hay tác động thực tế đã đo lường. Nếu dự báo lai cho ra mức nằm giữa các cấp hồ sơ, mô phỏng chỉ nội suy giữa các hồ sơ cùng loại thời tiết đã chọn. Tác động trong hồ sơ đã bao gồm cấp độ nghiêm trọng và thời lượng tham chiếu, vì vậy không nhân thêm lần nữa. Sức chứa của công trình liên quan và mức độ thành thạo bài học có thể giảm tác động tiêu cực, trong giới hạn chống chịu. Biện pháp bảo vệ không làm giảm tác động tích cực. Bản đồ hiện chưa mô tả phạm vi thời tiết, vì vậy mô phỏng áp dụng mức phơi nhiễm toàn thành phố thay vì tính riêng từng ô. Hồ sơ tham chiếu trung tính không tạo biến cố.
+- **Thời lượng và phục hồi:** Hồ sơ cung cấp thời lượng tham chiếu và thời gian phục hồi. Biến cố được áp dụng tại thập kỷ đã định; các mốc thập kỷ tiếp theo dùng phần tác động còn lại trong thời gian phục hồi. Vì biểu đồ chỉ ghi nhận theo thập kỷ, biến cố ngắn và quá trình phục hồi có thể xảy ra giữa các mốc hiển thị. Giá trị tác động của hồ sơ đã bao gồm mức độ nghiêm trọng và thời lượng tham chiếu.
+- **Dự báo lai:** Quy tắc lai dùng mô hình tổng hợp để dự báo mức độ thời tiết, suy thoái và tăng trưởng dân số. Mô hình được xây dựng từ các kịch bản phát triển và hồ sơ thời tiết, không phải quan trắc thời tiết tại địa phương, vì vậy không dùng để dự báo điều kiện thực tế.
+- **Bất ổn xã hội:** Theo quy tắc mặc định, bất ổn được kiểm tra vào năm 70. Nếu Hạnh phúc thấp hơn ngưỡng đã cấu hình, Hạnh phúc và Khả năng chống chịu sẽ giảm.
 
-Thời điểm và mức độ ảnh hưởng của từng biến cố phụ thuộc vào bộ quy tắc và dữ liệu mô phỏng đang được áp dụng.
+Các năm xảy ra biến cố mặc định có thể thay đổi khi quy tắc mô phỏng được chỉnh sửa. Các kịch bản thời tiết không tự động cộng dồn với mọi hiểm họa liên quan; mỗi lượt dùng hồ sơ đã chọn thay vì xem các hiểm họa có liên quan là những tổn thất độc lập.
 
 ### Khả năng chống chịu và điều kiện chiến thắng
 
-Khả năng chống chịu của thành phố sẽ thay đổi theo thời gian. Giá trị này phụ thuộc vào chỉ số yếu nhất và những điểm phạt do các biến cố gây ra.
+Khả năng chống chịu của thành phố thay đổi mỗi thập kỷ dựa trên chỉ số yếu nhất, cùng các mức phạt từ một số biến cố. Theo quy tắc mặc định, chỉ số tăng 6 nếu cả ba chỉ số đều từ 70 trở lên; nếu không, chỉ số giảm 4, 15 hoặc 30 tùy mức thấp nhất lần lượt còn từ 50, từ 35 hoặc dưới 35. Mức phạt do biến cố có thể làm giảm thêm khả năng chống chịu.
 
 Nếu khả năng chống chịu giảm về **0**, thành phố sẽ sụp đổ và lượt mô phỏng kết thúc.
 
@@ -105,7 +110,7 @@ Không có một công thức xây dựng thành phố nào luôn đúng. Hãy t
 
 2. **Quan tâm đến vị trí công trình.** Thử đặt công viên gần khu dân cư và nhà máy ở xa hơn. Quan sát các chỉ số thay đổi ra sao thay vì mặc định rằng mọi cách bố trí đều mang lại hiệu quả tốt.
 
-3. **Cân bằng việc làm và dịch vụ công cộng.** Nhà máy, chợ và trường học có thể góp phần tạo nên một nền kinh tế đa dạng hơn, giúp thành phố có thêm khả năng ứng phó với suy thoái. Trong khi đó, phòng khám và công viên có thể hỗ trợ thành phố khi xảy ra lũ lụt.
+3. **Cân bằng việc làm và dịch vụ công cộng.** Nhà máy, chợ và trường học có thể góp phần tạo nên một nền kinh tế đa dạng hơn, giúp thành phố có thêm khả năng ứng phó với suy thoái. Với thời tiết, hãy xem xét các hệ thống phù hợp: không gian xanh và y tế khi nắng nóng, nguồn nước và hệ thống lương thực khi hạn hán, hoặc công trình phòng chống lũ và ứng phó khẩn cấp khi ngập lụt.
 
 4. **Ưu tiên xử lý chỉ số yếu nhất.** Nếu sức khỏe thấp, hãy cân nhắc xây thêm phòng khám hoặc công viên. Nếu thịnh vượng thấp, hãy xem xét các công trình tạo việc làm và trường học. Nếu hạnh phúc thấp, hãy chú ý hơn đến tiện ích và khả năng kết nối giữa các khu vực.
 

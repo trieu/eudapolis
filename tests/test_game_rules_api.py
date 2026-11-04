@@ -21,6 +21,16 @@ def test_game_rules_serves_each_locale_without_caching():
         assert response.text == (rules_dir / f"{language}.md").read_text(encoding="utf-8")
         assert ("ferry terminals must be placed" in response.text.lower()
                 if language == "en" else "bến phà phải được xây" in response.text.lower())
+        assert (
+            "how the current simulation works" in response.text.lower()
+            if language == "en"
+            else "cách mô phỏng hiện tại vận hành" in response.text.lower()
+        )
+        assert (
+            "not local weather probabilities" in response.text.lower()
+            if language == "en"
+            else "không phải xác suất thời tiết tại địa phương" in response.text.lower()
+        )
         assert response.headers["content-type"].startswith("text/markdown")
         assert response.headers["cache-control"] == "no-store"
         assert response.headers["x-content-type-options"] == "nosniff"

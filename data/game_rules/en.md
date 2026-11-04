@@ -64,21 +64,26 @@ You can also use the map legend to identify rivers and areas affected by differe
 
 Once your city has at least one residential building, select **Complete City** to start the simulation.
 
-You will see how your city changes over each decade, which events occur, which indicator is performing worst, and how well your city withstands challenges.
+The simulation runs in ten-year steps. The default rule covers 100 years, and the results show your city's population, Health, Wealth, Happiness, Resilience, and any recorded events at each decade.
 
-Each run randomly selects one demographic, economic, and weather profile. The progress panel shows the selected values and explains their effects. The live city preview uses the rule's configured inputs and may differ. Historical runs retain their selected input details.
+Each run selects a demographic profile, an economic profile, and one weather scenario. The progress panel shows the selected values and explains their effects. The live city preview uses the rule's configured inputs and may differ. Historical runs retain their selected input details.
 
-Some situations you may encounter include:
+### How the current simulation works
 
-- An economic recession may reduce your city's wealth.
-- Clinics and parks may help reduce damage caused by flooding.
-- Low happiness may make social unrest more damaging to your city.
+- **Population:** Residential capacity, people per home, and population growth determine how many people live in your city. Growth compounds at each decade. In hybrid mode, the forecast's median values are used; deterministic mode uses the selected profile values directly.
+- **City indicators:** Building impacts, service capacity relative to population, access to nearby amenities, factory pollution, river connections, and lesson mastery contribute to Health, Wealth, and Happiness. Each indicator is rounded and kept between 0 and 100. Services can become insufficient as population grows.
+- **Economic shock:** Under the default rule, a recession occurs in year 30. A more diverse mix of factories, markets, and schools reduces its Wealth loss.
+- **Weather scenario:** Under the default rule, the selected weather profile is resolved in year 50. The catalog includes neutral conditions, river floods, heatwaves, cold waves, drought, heavy rain, flash floods, tropical cyclones, severe thunderstorms, tornadoes, strong winds, winter storms, dense fog, dust storms, wildfire smoke, coastal storm surge, and pleasant weather. The current development sampler chooses a weather type uniformly, then one of its profiles uniformly. These equal weights are for scenario testing; they are not local weather probabilities, return periods, or a climate forecast.
+- **Weather effects:** A profile's severity is a game scale, not a physical measurement. Its Health, Wealth, and Happiness values are illustrative score-point changes for the profile, not percentages or measured real-world impacts. If a hybrid forecast falls between profile tiers, the engine interpolates only between profiles of the selected weather type. Profile impacts already include their severity tier and reference duration, so neither is applied a second time. Relevant placed building capacity and lesson mastery can reduce negative effects, subject to a resilience cap. Positive effects are not reduced by hazard protection. Current maps do not define weather footprints, so the engine applies citywide exposure rather than tile-by-tile effects. A neutral reference profile creates no event.
+- **Duration and recovery:** The profile supplies a reference event duration and recovery period. The event is applied at its scheduled decade; later decade snapshots use any remaining recovery effect. Because the chart records decades, short events and recovery periods may happen between visible points. The profile already includes its severity and reference duration in its impact values.
+- **Hybrid forecasts:** Hybrid rules use a synthetic model to forecast weather severity, recession severity, and population growth. It is derived from development scenarios and weather profiles, not observed local weather, so it should not be used to predict real-world conditions.
+- **Social unrest:** Under the default rule, unrest is checked in year 70. If Happiness is below its configured threshold, Happiness and Resilience are reduced.
 
-The timing and severity of these events depend on the simulation rules and datasets currently in use.
+The default event years can differ when a simulation rule is changed. Weather scenarios are not automatically stacked with every related hazard; a run uses its selected profile rather than treating correlated hazards as independent losses.
 
 ### Resilience and Victory Conditions
 
-Your city's **Resilience** changes over time. It is influenced by your weakest indicator and penalties caused by simulation events.
+Your city's **Resilience** changes at each decade according to its weakest indicator, with additional penalties for certain shocks. Under the default rule it rises by 6 when all indicators are at least 70; otherwise it falls by 4, 15, or 30 depending on whether the weakest indicator is at least 50, at least 35, or below 35. Event penalties can reduce it further.
 
 If Resilience drops to **0**, your city collapses and the simulation run ends.
 
@@ -103,7 +108,7 @@ There is no single perfect way to build a city. Experiment with different layout
 
 2. **Think carefully about building placement.** Try placing parks near residential areas and factories farther away. Compare how your indicators change instead of assuming every placement will have a positive effect.
 
-3. **Balance jobs and public services.** Factories, markets, and schools can help create a more diverse economy and improve your city's ability to handle economic downturns. Clinics and parks may help your city cope with flooding.
+3. **Balance jobs and public services.** Factories, markets, and schools can help create a more diverse economy and improve your city's ability to handle economic downturns. For weather scenarios, consider the relevant systems: green space and healthcare for heat, water and food systems for drought, or flood protection and emergency response for flooding.
 
 4. **Focus on your weakest indicator.** If Health is low, consider adding clinics or parks. If Wealth is low, look at buildings that support employment and education. If Happiness is low, consider improving local amenities and connections between neighborhoods.
 
