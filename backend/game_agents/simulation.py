@@ -22,6 +22,11 @@ from backend.models.weather_data import WeatherData
 from backend.services.city_maps import CityMapGrid, valid_placement_terrain
 from backend.services.lesson_progression import category_scores
 from backend.services.simulation_inputs import SimulationInputs
+from backend.services.weather_simulation import (
+    calculate_weather_effect,
+    resolve_weather_profile,
+    weather_effect_at_year,
+)
 from backend.utils.logging_utils import get_logger
 
 logger = get_logger(__name__)
@@ -321,17 +326,43 @@ class CitySimulation:
         if weather is None or economics is None or demographics is None:
             raise HTTPException(500, "Simulation rule references missing input data")
         self.weather = weather
+        self.weather_profiles = list(db.scalars(
+            select(WeatherData)
+            .where(WeatherData.weather_type == weather.weather_type)
+            .order_by(WeatherData.severity, WeatherData.id)
+        ))
         self.economics = economics
         self.demographics = demographics
         self.inputs = SimulationInputs(demographics=demographics, economics=economics, weather=weather)
         self.p = self.rule.hyperparameters
         if not isinstance(self.p.get("decades"), int) or not 1 <= self.p["decades"] <= 10:
             raise HTTPException(422, "Simulation horizon must be between 1 and 10 decades")
-        if (not 0 <= self.weather.flood_severity <= 100
-                or not 0 <= self.economics.recession_severity <= 100
+        if (not 0 <= self.economics.recession_severity <= 100
                 or not -0.1 <= self.demographics.growth_per_decade <= 0.2
                 or self.demographics.people_per_home <= 0):
             raise HTTPException(503 if inputs else 422, "Simulation data is outside supported bounds")
+        self.weather_profile = resolve_weather_profile(
+            self.weather_profiles,
+            self.weather.weather_type,
+            self.weather.severity,
+        )
+        self.weather_resilience_cap = self.p.get("weather_resilience_cap")
+        if (
+            not isinstance(self.weather_resilience_cap, (int, float))
+            or isinstance(self.weather_resilience_cap, bool)
+            or not math.isfinite(self.weather_resilience_cap)
+            or not 0 <= self.weather_resilience_cap <= 1
+        ):
+            raise HTTPException(422, "Weather resilience cap is outside supported bounds")
+        weather_year = self.p.get("weather_year")
+        if (
+            not isinstance(weather_year, int)
+            or isinstance(weather_year, bool)
+            or weather_year < 1
+            or weather_year > self.p["decades"] * 10
+            or weather_year % 10
+        ):
+            raise HTTPException(422, "Weather event year is outside the simulation horizon")
         self.buildings = {b.key: b for b in db.scalars(select(Building).where(Building.language_code == "en"))}
         self.lessons = {lesson.key: lesson for lesson in db.scalars(select(Lesson).where(
             Lesson.language_code == "en",
@@ -414,53 +445,115 @@ class CitySimulation:
         )
         result, resilience, collapse, growth_factor = [], 100, 0, 1
         self.forecasts = []
+        weather_effect = None
         diversity = sum(self.counts[k] > 0 for k in ("factory", "market", "school")) / 3
         for decade in range(1, self.p["decades"] + 1):
             year = decade * 10
             growth = self.demographics.growth_per_decade
-            flood = self.weather.flood_severity
+            weather_severity = self.weather_profile.severity
             recession = self.economics.recession_severity
             if self.forecaster:
-                prediction = self.forecaster.predict(flood, recession, growth, decade)
+                prediction = self.forecaster.predict(weather_severity, recession, growth, decade)
                 self.forecasts.append({"year": year, **prediction})
                 growth = prediction["growth_per_decade"]["p50"]
-                flood = prediction["flood_severity"]["p50"]
+                weather_severity = prediction["weather_severity"]["p50"]
                 recession = prediction["recession_severity"]["p50"]
             growth_factor *= 1 + growth
             metrics = self.metrics(growth_factor)
             wb, we, ha = metrics["wb"], metrics["we"], metrics["ha"]
-            event, outcome, penalty = None, None, 0
+            events, penalty = [], 0
             if year == self.p["recession_year"]:
                 loss = rounded(recession * (1 - diversity))
                 we -= loss
-                event, outcome = "recession", "income_loss_from_low_economic_diversity" if loss else "diversified_economy_absorbed_shock"
+                events.append({
+                    "type": "recession",
+                    "outcome": "income_loss_from_low_economic_diversity" if loss
+                    else "diversified_economy_absorbed_shock",
+                })
                 if we < 50:
                     penalty += 5
-            if year == self.p["flood_year"]:
-                protection = (min(1, ((self.counts["clinic"] * self.buildings["clinic"].metadata_json["capacity"] * self.mastery("clinic") if self.counts["clinic"] else 0)
-                                      + self.counts["park"] * self.p["flood_park_capacity"]) / metrics["pop"])
-                              if metrics["pop"] else 0)
-                loss = rounded(flood * (1 - protection))
-                wb -= loss
-                event, outcome = "flood", "insufficient_clinics_and_green_buffers" if loss > 12 else "protective_infrastructure_reduced_damage"
-                if wb < 50:
-                    penalty += 10
+            if year == self.p["weather_year"] and weather_effect is None:
+                weather_profile = resolve_weather_profile(
+                    self.weather_profiles,
+                    self.weather.weather_type,
+                    weather_severity,
+                )
+                if weather_profile.metadata.get("hazard_family") != "reference":
+                    weather_effect = calculate_weather_effect(
+                        weather_profile,
+                        placements=self.city.placements,
+                        buildings=self.buildings,
+                        mastery=self.mastery,
+                        population=metrics["pop"],
+                        resilience_cap=self.weather_resilience_cap,
+                    )
+            current_weather_effect = (
+                weather_effect_at_year(
+                    weather_effect,
+                    event_year=self.p["weather_year"],
+                    current_year=year,
+                )
+                if weather_effect is not None
+                else {indicator: 0.0 for indicator in ("wellbeing", "wealth", "happiness")}
+            )
+            if year >= self.p["weather_year"] and weather_effect is not None:
+                wb += rounded(current_weather_effect["wellbeing"])
+                we += rounded(current_weather_effect["wealth"])
+                ha += rounded(current_weather_effect["happiness"])
+                if year == self.p["weather_year"]:
+                    effects = weather_effect["effective_impacts"]
+                    affected_low_indicators = any(
+                        current_weather_effect[indicator] < 0 and score < 50
+                        for indicator, score in (
+                            ("wellbeing", wb),
+                            ("wealth", we),
+                            ("happiness", ha),
+                        )
+                    )
+                    outcome = (
+                        "beneficial_conditions" if any(value > 0 for value in effects.values())
+                        else "protective_infrastructure_reduced_impact"
+                        if any(value < 0 for value in effects.values())
+                        and any(value > 0 for value in weather_effect["resilience_factors"].values())
+                        else "citywide_weather_scenario"
+                    )
+                    events.append({
+                        "type": "weather",
+                        "outcome": outcome,
+                        "weather": weather_effect,
+                    })
+                    if affected_low_indicators:
+                        penalty += 10
+                elif any(current_weather_effect.values()):
+                    events.append({
+                        "type": "weather_recovery",
+                        "outcome": "weather_effect_recovering",
+                        "weather": weather_effect,
+                    })
             if year == self.p["unrest_year"]:
-                event = "unrest"
                 if ha < self.p["unrest_threshold"]:
                     ha -= self.p["unrest_loss"]
                     penalty += 10
-                    outcome = "unrest_after_low_happiness"
+                    unrest_outcome = "unrest_after_low_happiness"
                 else:
-                    outcome = "city_remained_calm"
-            wb, we, ha = max(0, wb), max(0, we), max(0, ha)
+                    unrest_outcome = "city_remained_calm"
+                events.append({"type": "unrest", "outcome": unrest_outcome})
+            wb, we, ha = (
+                max(0, min(100, wb)),
+                max(0, min(100, we)),
+                max(0, min(100, ha)),
+            )
             minimum = min(wb, we, ha)
             resilience = min(100, resilience + (6 if minimum >= 70 else -4 if minimum >= 50 else -15 if minimum >= 35 else -30) - penalty)
             weakest = min([["wellbeing", wb], ["wealth", we], ["happiness", ha]], key=lambda pair: pair[1])
             if resilience <= 0:
                 resilience, collapse = 0, year
+            event = events[0]["type"] if len(events) == 1 else "multiple" if events else None
+            outcome = events[0]["outcome"] if len(events) == 1 else None
             result.append({"yr": year, "wb": wb, "we": we, "ha": ha, "R": resilience, "pop": metrics["pop"],
-                           "eventType": event, "eventOutcome": outcome, "w": weakest, "dead": collapse})
+                           "eventType": event, "eventOutcome": outcome, "events": events,
+                           "weatherEffect": current_weather_effect if weather_effect is not None else None,
+                           "w": weakest, "dead": collapse})
             if collapse:
                 break
         logger.info(

@@ -2,7 +2,7 @@
 
 import secrets
 from dataclasses import dataclass
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from fastapi import HTTPException
 from sqlalchemy import Table, func, select
@@ -26,30 +26,70 @@ class SimulationInputs:
     weather: WeatherData
 
 
-def _random_record(db: Session, model: type[Record], table: Table) -> Record:
-    count = db.scalar(select(func.count()).select_from(table))
+def _random_record(
+    db: Session,
+    model: type[Record],
+    table: Table,
+    criteria: tuple[Any, ...] = (),
+) -> Record:
+    count = db.scalar(select(func.count()).select_from(table).where(*criteria))
     if not count:
         raise HTTPException(503, f"Simulation input table {table.name} is empty")
-    record = db.scalars(select(model).order_by(table.c.id).offset(secrets.randbelow(count)).limit(1)).first()
+    record = db.scalars(
+        select(model)
+        .where(*criteria)
+        .order_by(table.c.id)
+        .offset(secrets.randbelow(count))
+        .limit(1)
+    ).first()
     if record is None:
         raise HTTPException(503, f"Simulation inputs changed while selecting from {table.name}; retry the run")
     return record
 
 
-def select_random_inputs(db: Session) -> SimulationInputs:
-    """Choose one record independently and uniformly from each input table."""
-    return SimulationInputs(
-        demographics=_random_record(db, DemographicsData, DemographicsData.metadata.tables[DemographicsData.__tablename__]),
-        economics=_random_record(db, EconomicsData, EconomicsData.metadata.tables[EconomicsData.__tablename__]),
-        weather=_random_record(db, WeatherData, WeatherData.metadata.tables[WeatherData.__tablename__]),
+def _random_weather_profile(db: Session) -> WeatherData:
+    """Choose a weather type uniformly, then one of its severity profiles."""
+    weather_types = list(db.scalars(
+        select(WeatherData.weather_type).distinct().order_by(WeatherData.weather_type)
+    ))
+    if not weather_types:
+        raise HTTPException(503, f"Simulation input table {WeatherData.__tablename__} is empty")
+    weather_type = weather_types[secrets.randbelow(len(weather_types))]
+    return _random_record(
+        db,
+        WeatherData,
+        WeatherData.metadata.tables[WeatherData.__tablename__],
+        (WeatherData.weather_type == weather_type,),
     )
 
 
-def _public_metadata(metadata: dict) -> dict[str, str]:
+def select_random_inputs(db: Session) -> SimulationInputs:
+    """Choose random population/economy inputs and a type-balanced weather profile."""
+    return SimulationInputs(
+        demographics=_random_record(db, DemographicsData, DemographicsData.metadata.tables[DemographicsData.__tablename__]),
+        economics=_random_record(db, EconomicsData, EconomicsData.metadata.tables[EconomicsData.__tablename__]),
+        weather=_random_weather_profile(db),
+    )
+
+
+def _public_metadata(metadata: dict) -> dict[str, Any]:
     if not isinstance(metadata, dict):
         raise HTTPException(503, "Simulation input metadata is invalid")
-    return {key: metadata[key] for key in ("data_kind", "source", "description")
-            if isinstance(metadata.get(key), str)}
+    public = {
+        key: metadata[key]
+        for key in (
+            "data_kind", "source", "description", "impact_note",
+            "hazard_family", "severity_tier", "affected_systems",
+            "mitigation_categories",
+        )
+        if isinstance(metadata.get(key), str)
+        or (
+            key in ("affected_systems", "mitigation_categories")
+            and isinstance(metadata.get(key), list)
+            and all(isinstance(value, str) for value in metadata[key])
+        )
+    }
+    return public
 
 
 def snapshot_inputs(inputs: SimulationInputs, rule: SimulationRule) -> dict:
@@ -68,10 +108,18 @@ def snapshot_inputs(inputs: SimulationInputs, rule: SimulationRule) -> dict:
         },
         "weather": {
             "id": inputs.weather.id, "name": inputs.weather.name,
-            "flood_severity": inputs.weather.flood_severity,
+            "weather_type": inputs.weather.weather_type,
+            "severity": inputs.weather.severity,
+            "duration_hours": inputs.weather.duration_hours,
+            "recovery_days": inputs.weather.recovery_days,
+            "impacts": {
+                "wellbeing": inputs.weather.wellbeing_impact,
+                "wealth": inputs.weather.wealth_impact,
+                "happiness": inputs.weather.happiness_impact,
+            },
             "metadata": _public_metadata(inputs.weather.metadata_json),
         },
         "engine_type": rule.engine_type,
         "recession_year": rule.hyperparameters["recession_year"],
-        "flood_year": rule.hyperparameters["flood_year"],
+        "weather_year": rule.hyperparameters["weather_year"],
     }

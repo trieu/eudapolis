@@ -35,11 +35,11 @@ def test_default_model_improves_each_held_out_synthetic_target():
     assert len(rows) == 400
     for row in rows:
         inputs = (
-            float(row["flood_severity"]), float(row["recession_severity"]),
+            float(row["weather_severity"]), float(row["recession_severity"]),
             float(row["growth_per_decade"]), int(row["decade"]),
         )
         expected = np.asarray([
-            float(row["forecast_flood"]), float(row["forecast_recession"]), float(row["forecast_growth"])
+            float(row["forecast_weather"]), float(row["forecast_recession"]), float(row["forecast_growth"])
         ])
         for name, model in (("old", old_model), ("new", new_model)):
             prediction = model.predict(*inputs)

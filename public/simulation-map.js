@@ -4,7 +4,8 @@ function clampPercentage(value) {
 
 /** Resolve the simulation inputs that apply to one recorded year. */
 export function effectiveSimulationInputs(inputs, forecast, year) {
-  if (!inputs || !Number.isInteger(year) || !["deterministic", "hybrid"].includes(inputs.engine_type)) {
+  if (!inputs || !Number.isInteger(year) || !["deterministic", "hybrid"].includes(inputs.engine_type) ||
+      typeof inputs.weather?.weather_type !== "string" || !inputs.weather.weather_type) {
     throw new Error("Invalid effective simulation inputs.");
   }
 
@@ -13,12 +14,14 @@ export function effectiveSimulationInputs(inputs, forecast, year) {
     : null;
   const growth = inputs.engine_type === "hybrid" ? step?.growth_per_decade?.p50 : inputs.demographics?.growth_per_decade;
   const recession = inputs.engine_type === "hybrid" ? step?.recession_severity?.p50 : inputs.economics?.recession_severity;
-  const flood = inputs.engine_type === "hybrid" ? step?.flood_severity?.p50 : inputs.weather?.flood_severity;
+  const weatherSeverity = inputs.engine_type === "hybrid"
+    ? step?.weather_severity?.p50
+    : inputs.weather?.severity;
 
-  if (![growth, recession, flood].every(Number.isFinite)) {
+  if (![growth, recession, weatherSeverity].every(Number.isFinite)) {
     throw new Error("Invalid effective simulation inputs.");
   }
-  return { growth, recession, flood };
+  return { growth, recession, weatherSeverity };
 }
 
 /** Render city-wide simulation indicators and let users scrub recorded years. */
@@ -209,11 +212,16 @@ export class SimulationMapOverlay {
     }
 
     const effective = effectiveSimulationInputs(this.inputs, this.forecast, state.yr);
-    const weatherText = `${this.formatNumber(effective.flood)}/100`;
+    const typeKey = `weatherType_${this.inputs.weather.weather_type}`;
+    const translatedType = this.translate(typeKey);
+    const weatherType = translatedType === typeKey
+      ? this.inputs.weather.weather_type.replace(/_/g, " ")
+      : translatedType;
+    const weatherText = `${weatherType} · ${this.formatNumber(effective.weatherSeverity)}/100`;
     const economyText = `${this.formatNumber(state.we)}/100`;
     this.elements.weatherValue.textContent = weatherText;
-    this.elements.weatherContext.textContent = this.translate("simulationMapFloodYear", {
-      year: this.inputs.flood_year
+    this.elements.weatherContext.textContent = this.translate("simulationMapWeatherYear", {
+      year: this.inputs.weather_year
     });
     this.elements.populationContext.textContent = this.translate("simulationMapGrowth", {
       growth: this.formatNumber(effective.growth * 100),
@@ -226,7 +234,7 @@ export class SimulationMapOverlay {
     });
     this.setMeter(
       this.elements.weatherMeter,
-      effective.flood,
+      effective.weatherSeverity,
       weatherText,
       this.translate("simulationMapWeather")
     );

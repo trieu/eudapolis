@@ -57,7 +57,7 @@ function createHarness() {
   const context = {
     translate: (key, values = {}) => ({
       simulationYear: `Year ${values.year}`,
-      simulationMapFloodYear: `Flood: year ${values.year}`,
+      simulationMapWeatherYear: `Weather: year ${values.year}`,
       simulationMapGrowth: `Growth ${values.growth}%`,
       simulationMapRecession: `Recession ${values.severity}/100, year ${values.year}`,
       simulationMapPopulationPeak: `${values.percentage}% of peak`,
@@ -80,16 +80,16 @@ const deterministicInputs = {
   engine_type: "deterministic",
   demographics: { growth_per_decade: 0.06 },
   economics: { recession_severity: 30 },
-  weather: { flood_severity: 45 },
+  weather: { weather_type: "river_flood", severity: 45 },
   recession_year: 50,
-  flood_year: 40,
+  weather_year: 40,
 };
 
 test("effective inputs select fixed values for deterministic simulations", () => {
   const { context } = createHarness();
   assert.deepEqual(
     JSON.parse(JSON.stringify(context.effectiveSimulationInputs(deterministicInputs, null, 10))),
-    { growth: 0.06, recession: 30, flood: 45 }
+    { growth: 0.06, recession: 30, weatherSeverity: 45 }
   );
 });
 
@@ -100,14 +100,14 @@ test("effective inputs select the matching hybrid forecast decade", () => {
       year: 20,
       growth_per_decade: { p50: 0.08 },
       recession_severity: { p50: 55 },
-      flood_severity: { p50: 65 },
+      weather_severity: { p50: 65 },
     }],
   };
   assert.deepEqual(
     JSON.parse(JSON.stringify(context.effectiveSimulationInputs(
       { ...deterministicInputs, engine_type: "hybrid" }, forecast, 20
     ))),
-    { growth: 0.08, recession: 55, flood: 65 }
+    { growth: 0.08, recession: 55, weatherSeverity: 65 }
   );
   assert.throws(
     () => context.effectiveSimulationInputs({ ...deterministicInputs, engine_type: "hybrid" }, forecast, 10),
@@ -125,7 +125,7 @@ test("map overlay renders synchronized city-wide indicators and timeline control
   assert.equal(openButton.hidden, true);
   assert.equal(elements.get("[data-simulation-map-year]").textContent, "Year 10");
   assert.equal(slider.attributes["aria-valuetext"], "Year 10");
-  assert.equal(elements.get("[data-simulation-map-weather]").textContent, "45/100");
+  assert.equal(elements.get("[data-simulation-map-weather]").textContent, "river flood · 45/100");
   assert.equal(elements.get("[data-simulation-map-population]").textContent, "100");
   assert.equal(elements.get("[data-simulation-map-economy]").textContent, "82/100");
   assert.equal(elements.get("[data-simulation-map-population-meter]").bar.style.width, "80%");
@@ -187,7 +187,7 @@ test("map overlay rejects unusable inputs without replacing the active run", () 
 
   assert.throws(() => overlay.setTimeline(timeline, {
     ...deterministicInputs,
-    weather: { flood_severity: Number.NaN },
+    weather: { weather_type: "river_flood", severity: Number.NaN },
   }, null), /Invalid simulation inputs/);
   assert.equal(root.hidden, false);
   assert.equal(overlay.timeline, timeline);

@@ -1,0 +1,97 @@
+{
+  "coefficients": [
+    [
+      0.9997415727169008,
+      -0.00039143814806425446,
+      -0.08782109787114636,
+      -0.00345619028193991,
+      0.011988334992957907,
+      9.260468625641326e-05
+    ],
+    [
+      0.00016238494154727993,
+      0.9999846611958365,
+      0.06196069107375451,
+      0.0003954543314710967,
+      -5.19655641576161e-05,
+      0.008027448520986604
+    ],
+    [
+      1.2733389996153412e-07,
+      -1.539583883700729e-08,
+      1.0000301452993994,
+      9.164187136169819e-07,
+      -1.8542425539972146e-08,
+      -1.0000363133664829e-05
+    ]
+  ],
+  "feature_contract": "eudapolis-forecast-v3",
+  "features": [
+    "weather_severity",
+    "recession_severity",
+    "growth_per_decade",
+    "decade",
+    "weather_x_decade",
+    "recession_x_decade"
+  ],
+  "intercept": [
+    0.041533185530141736,
+    -0.005479310474690635,
+    -7.912991506424383e-06
+  ],
+  "model_id": "weather-forecast-v1",
+  "residual_p10": [
+    -0.3185889959823756,
+    -0.3175594054255299,
+    -0.00012954343240877895
+  ],
+  "residual_p90": [
+    0.3162595577041564,
+    0.3117423360401531,
+    0.00012629115205612003
+  ],
+  "targets": [
+    "weather_severity",
+    "recession_severity",
+    "growth_per_decade"
+  ],
+  "training": {
+    "calibration_rows": 4000,
+    "calibration_scenarios": 400,
+    "dataset": "weather_forecast_training_v1.csv",
+    "dataset_sha256": "04fa1c85b3e4ade154039e7b33f72145e00a16395684ff08c0b4d96c6856169d",
+    "kind": "synthetic",
+    "seed": 20261104,
+    "test_mae": {
+      "growth_per_decade": 8.005242251170422e-05,
+      "recession_severity": 0.19624264966841456,
+      "weather_severity": 0.19280431853917182
+    },
+    "test_rows": 4000,
+    "test_scenarios": 400,
+    "train_rows": 12000,
+    "train_scenarios": 1200,
+    "warning": "Synthetic development data derived from WeatherData profiles; not a real-world forecast.",
+    "weather_profiles": 50,
+    "weather_types": [
+      "baseline",
+      "coastal_storm_surge",
+      "cold_wave",
+      "dense_fog",
+      "drought",
+      "dust_storm",
+      "flash_flood",
+      "heatwave",
+      "heavy_rain",
+      "pleasant_weather",
+      "river_flood",
+      "severe_thunderstorm",
+      "strong_wind",
+      "tornado",
+      "tropical_cyclone",
+      "wildfire_smoke",
+      "winter_storm"
+    ]
+  },
+  "weather_catalog_sha256": "1c2f6041d963bef379bdb511698eb4322a8c1ff5b4e9c45ca5e6ef2862bc6e43"
+}

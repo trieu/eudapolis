@@ -149,10 +149,11 @@ seed command**. In particular, its lesson stage uses `--force` and
 `--skip-catalog-check`. Production content changes require a reviewed,
 backed-up, single-purpose operation.
 
-- `simulation-inputs` reads `data/seed/weather.json`,
+- `simulation-inputs` reads `data/seed/edp_weather_data.csv`,
   `data/seed/economics.json`, and `data/seed/demographics.json`. The records are
-  synthetic game stress scenarios, not measurements or forecasts. Seeding adds
-  missing input names and does not overwrite existing records.
+  synthetic game stress scenarios, not measurements or forecasts. Weather data
+  contains scenario profiles for 17 weather types. Seeding adds missing input
+  names and does not overwrite existing records.
 - `city-map` seeds 30 reproducible protected-landscape maps (five nature maps
   and 25 generated worlds). Reruns preserve existing map geometry and progress.
 - `--publish` generates bilingual lesson batches under `data/seed/lessons/`

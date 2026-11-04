@@ -31,22 +31,24 @@ Use UTF-8 CSV with a header, ISO `YYYY-MM-DD` dates, and decimal numbers.
 | `as_of_date` | Date when **all input values were available**. |
 | `target_date` | Observation date, exactly `decade × 10` calendar years after `as_of_date`, with the same month and day. |
 | `decade` | Integer forecast horizon from 1 through 10, in ten-year steps. |
-| `flood_severity` | Baseline flood severity game index, 0–100, as of the input date. |
+| `weather_severity` | Generic weather-profile severity game index, 0–100, as of the input date. It does not encode weather type. |
 | `recession_severity` | Baseline recession severity game index, 0–100, as of the input date. |
 | `growth_per_decade` | Baseline fractional population growth per decade, -0.1–0.2; `0.06` means 6%, not 0.06%. |
-| `observed_flood_severity` | Future flood game index, 0–100, measured at the target date. |
+| `observed_weather_severity` | Future generic weather-profile severity, 0–100, at the target date. The selected weather type remains fixed by the simulation input. |
 | `observed_recession_severity` | Future recession game index, 0–100, measured at the target date. |
 | `observed_growth_per_decade` | Future fractional growth per decade, -0.1–0.2, measured at the target date. |
 
-Flood and recession severity are **game indices**, not standard physical or
-economic units. Before using real datasets, document an expert-reviewed,
-consistent conversion for both inputs and labels, including source, geography,
-period, aggregation, version and units. Do not substitute flood probability,
-rainfall, unemployment, or another measurement without a justified mapping.
+Weather and recession severity are **game indices**, not standard physical or
+economic units. The generic weather index does not represent a physical
+measurement or identify a hazard type. Before using real datasets, document an
+expert-reviewed, consistent conversion for inputs and labels, including
+source, geography, period, aggregation, version and units. Do not substitute
+rainfall, wind speed, unemployment, or another measurement without a justified
+mapping.
 Never use data published after the input cutoff; revise rows if sources were
 published or corrected later than `as_of_date`.
 
-The trainer computes `flood_x_decade` and `recession_x_decade` internally;
+The trainer computes `weather_x_decade` and `recession_x_decade` internally;
 do not supply those derived columns. It accepts finite values only and rejects
 duplicate scenario/date records. Scenarios cannot cross splits. Every training
 target date must be no later than every calibration input date; every

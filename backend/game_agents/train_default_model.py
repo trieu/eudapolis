@@ -27,13 +27,13 @@ def generate_scenarios(seed: int, count: int) -> tuple[np.ndarray, np.ndarray]:
     generator = random.Random(seed)
     features, targets = [], []
     for _ in range(count):
-        flood = generator.uniform(10, 70)
+        weather = generator.uniform(10, 70)
         recession = generator.uniform(10, 70)
         growth = generator.uniform(0.01, 0.09)
         for decade in range(1, DECADES + 1):
-            features.append(forecast_features(flood, recession, growth, decade))
+            features.append(forecast_features(weather, recession, growth, decade))
             targets.append([
-                flood * (1 + 0.012 * decade) + generator.gauss(0, 0.25),
+                weather * (1 + 0.012 * decade) + generator.gauss(0, 0.25),
                 recession * (1 + 0.008 * decade) + generator.gauss(0, 0.25),
                 growth - recession * decade * 0.00001 + generator.gauss(0, 0.0001),
             ])
@@ -45,12 +45,12 @@ def load_benchmark() -> tuple[np.ndarray, np.ndarray]:
     with BENCHMARK_DATASET.open(newline="", encoding="utf-8") as file:
         rows = [row for row in csv.DictReader(file) if int(row["scenario_id"]) >= 120]
     features = [
-        forecast_features(float(row["flood_severity"]), float(row["recession_severity"]),
+        forecast_features(float(row["weather_severity"]), float(row["recession_severity"]),
                           float(row["growth_per_decade"]), int(row["decade"]))
         for row in rows
     ]
     targets = [
-        [float(row["forecast_flood"]), float(row["forecast_recession"]), float(row["forecast_growth"])]
+        [float(row["forecast_weather"]), float(row["forecast_recession"]), float(row["forecast_growth"])]
         for row in rows
     ]
     return np.asarray(features), np.asarray(targets)
@@ -71,7 +71,7 @@ def train(output_path: Path = MODEL) -> None:
         raise RuntimeError("The candidate did not improve every synthetic benchmark MAE")
     artifact = {
         "model_id": "default-synthetic-forecast-v2",
-        "feature_contract": "eudapolis-forecast-v1",
+        "feature_contract": "eudapolis-forecast-v2",
         "features": FEATURES,
         "targets": TARGETS,
         "intercept": np.asarray(model.intercept_).tolist(),

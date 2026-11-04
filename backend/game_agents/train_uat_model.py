@@ -13,14 +13,14 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data" / "ml"
 DATASET = DATA_DIR / "synthetic_forecasts_v1.csv"
 MODEL = DATA_DIR / "uat_forecaster_v1.json"
-FEATURES = ["flood_severity", "recession_severity", "growth_per_decade", "decade",
-            "flood_x_decade", "recession_x_decade"]
-TARGETS = ["flood_severity", "recession_severity", "growth_per_decade"]
+FEATURES = ["weather_severity", "recession_severity", "growth_per_decade", "decade",
+            "weather_x_decade", "recession_x_decade"]
+TARGETS = ["weather_severity", "recession_severity", "growth_per_decade"]
 
 
-def features(flood, recession, growth, decade):
+def features(weather, recession, growth, decade):
     """Build the forecast model feature vector."""
-    return [flood, recession, growth, decade, flood * decade, recession * decade]
+    return [weather, recession, growth, decade, weather * decade, recession * decade]
 
 
 def generate_dataset():
@@ -28,16 +28,16 @@ def generate_dataset():
     randomizer = random.Random(20261030)
     with DATASET.open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file, lineterminator="\n")
-        writer.writerow(["scenario_id", "decade", "flood_severity", "recession_severity",
-                         "growth_per_decade", "forecast_flood", "forecast_recession", "forecast_growth"])
+        writer.writerow(["scenario_id", "decade", "weather_severity", "recession_severity",
+                         "growth_per_decade", "forecast_weather", "forecast_recession", "forecast_growth"])
         for scenario in range(160):
-            flood = randomizer.uniform(10, 70)
+            weather = randomizer.uniform(10, 70)
             recession = randomizer.uniform(10, 70)
             growth = randomizer.uniform(0.01, 0.09)
             for decade in range(1, 11):
                 writer.writerow([
-                    scenario, decade, f"{flood:.6f}", f"{recession:.6f}", f"{growth:.8f}",
-                    f"{flood * (1 + 0.012 * decade) + randomizer.gauss(0, 0.25):.6f}",
+                    scenario, decade, f"{weather:.6f}", f"{recession:.6f}", f"{growth:.8f}",
+                    f"{weather * (1 + 0.012 * decade) + randomizer.gauss(0, 0.25):.6f}",
                     f"{recession * (1 + 0.008 * decade) + randomizer.gauss(0, 0.25):.6f}",
                     f"{growth - recession * decade * 0.00001 + randomizer.gauss(0, 0.0001):.8f}",
                 ])
@@ -54,9 +54,9 @@ def train():
 
     def arrays(data):
         """Convert dataset rows into model matrices."""
-        x = [features(float(r["flood_severity"]), float(r["recession_severity"]),
+        x = [features(float(r["weather_severity"]), float(r["recession_severity"]),
                       float(r["growth_per_decade"]), int(r["decade"])) for r in data]
-        y = [[float(r["forecast_flood"]), float(r["forecast_recession"]), float(r["forecast_growth"])] for r in data]
+        y = [[float(r["forecast_weather"]), float(r["forecast_recession"]), float(r["forecast_growth"])] for r in data]
         return np.asarray(x), np.asarray(y)
 
     train_x, train_y = arrays(train_rows)
@@ -69,7 +69,7 @@ def train():
         raise RuntimeError(f"Synthetic holdout MAE exceeded limits: {mae.tolist()}")
     artifact = {
         "model_id": "uat-synthetic-forecast-v1",
-        "feature_contract": "eudapolis-forecast-v1",
+        "feature_contract": "eudapolis-forecast-v2",
         "features": FEATURES,
         "targets": TARGETS,
         "intercept": model.intercept_.tolist(),

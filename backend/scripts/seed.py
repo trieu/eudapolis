@@ -31,10 +31,10 @@ def seed_database(db: Session):
         db.add(SimulationRule(
             name="baseline", version=1, active=True, engine_type="deterministic",
             weather_data_id=weather.id, economics_data_id=economics.id, demographics_data_id=demographics.id,
-            hyperparameters={"decades": 10, "recession_year": 30, "flood_year": 50,
+            hyperparameters={"decades": 10, "recession_year": 30, "weather_year": 50,
                              "unrest_year": 70, "unrest_threshold": 55, "unrest_loss": 15,
                              "lesson_impact_scale": 1.0, "market_service_capacity": 40,
-                             "flood_park_capacity": 10, "pollution_normalizer": 1.2},
+                             "weather_resilience_cap": 0.75, "pollution_normalizer": 1.2},
             metadata_json={"description": "Original century simulation with lesson effects"},
             agent_config={"agents": [], "model": None, "schema_version": 1},
         ))
@@ -42,7 +42,11 @@ def seed_database(db: Session):
     baseline = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline", SimulationRule.version == 1))
     if baseline is None:
         raise RuntimeError("Baseline simulation rule was not created")
-    for version, filename in ((1, "uat_forecaster_v1.json"), (2, "default_forecaster_v2.json")):
+    for version, filename in (
+        (1, "uat_forecaster_v1.json"),
+        (2, "default_forecaster_v2.json"),
+        (3, "weather_forecaster_v1.json"),
+    ):
         if db.scalar(select(SimulationRule.id).where(
             SimulationRule.name == "uat-hybrid", SimulationRule.version == version
         )):
@@ -50,17 +54,23 @@ def seed_database(db: Session):
         model_path = ROOT / "data" / "ml" / filename
         model_bytes = model_path.read_bytes()
         model = json.loads(model_bytes)
+        description = (
+            "Synthetic weather-profile forecast with deterministic game kernel"
+            if version == 3
+            else "Synthetic UAT forecast with deterministic game kernel"
+        )
         db.add(SimulationRule(
             name="uat-hybrid", version=version,
             active=version == 1 or not has_existing_rules, engine_type="hybrid",
             weather_data_id=weather.id, economics_data_id=economics.id, demographics_data_id=demographics.id,
             hyperparameters=dict(baseline.hyperparameters),
-            metadata_json={"description": "Synthetic UAT forecast with deterministic game kernel", "data_kind": "synthetic"},
+            metadata_json={"description": description, "data_kind": "synthetic"},
             agent_config={"schema_version": 1, "model": {
                 "model_id": model["model_id"], "model_file": model_path.name,
                 "sha256": hashlib.sha256(model_bytes).hexdigest(),
             }, "agents": [{"agent_id": "uat_forecaster", "agent_type": "ml_predictor",
-                           "outputs": ["climate", "economics", "demographics"], "enabled": True}]},
+                           "outputs": ["weather_severity", "recession_severity", "growth_per_decade"],
+                           "enabled": True}]},
         ))
     catalog = load_catalog()
     religion_index = next((i for i, category in enumerate(catalog["categories"])

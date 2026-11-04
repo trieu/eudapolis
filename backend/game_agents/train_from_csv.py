@@ -19,8 +19,8 @@ from backend.game_agents.forecast import BOUNDS, FEATURES, TARGETS, forecast_fea
 
 REQUIRED_COLUMNS = (
     "scenario_id", "region_id", "source_id", "data_kind", "split", "as_of_date", "target_date",
-    "decade", "flood_severity", "recession_severity", "growth_per_decade",
-    "observed_flood_severity", "observed_recession_severity", "observed_growth_per_decade",
+    "decade", "weather_severity", "recession_severity", "growth_per_decade",
+    "observed_weather_severity", "observed_recession_severity", "observed_growth_per_decade",
 )
 SPLITS = ("train", "calibration", "test")
 
@@ -71,10 +71,10 @@ class CsvForecastTrainer:
             target_date = date.fromisoformat(row["target_date"])
             decade = int(row["decade"])
             inputs = [float(row[column]) for column in (
-                "flood_severity", "recession_severity", "growth_per_decade"
+                "weather_severity", "recession_severity", "growth_per_decade"
             )]
             targets = [float(row[column]) for column in (
-                "observed_flood_severity", "observed_recession_severity", "observed_growth_per_decade"
+                "observed_weather_severity", "observed_recession_severity", "observed_growth_per_decade"
             )]
         except ValueError as error:
             raise ValueError(f"CSV line {line}: invalid date, decade, or numeric value") from error
@@ -151,7 +151,7 @@ class CsvForecastTrainer:
         test_mae = np.abs(test_y - test_predictions).mean(axis=0)
         artifact = {
             "model_id": self.model_id,
-            "feature_contract": "eudapolis-forecast-v1",
+            "feature_contract": "eudapolis-forecast-v2",
             "features": FEATURES,
             "targets": TARGETS,
             "intercept": np.asarray(model.intercept_).tolist(),

@@ -120,7 +120,7 @@ function createHarness({ residences = 1, result, error } = {}) {
 
 test("Chart.js line chart has localized metrics, a goal guide, and responsive updates", () => {
   const { state, chart, chartInstances } = createHarness();
-  state.TL = [{ yr: 10, wb: 50, we: 60, ha: 70, R: 80, w: ["wb", 50], eventType: "flood" }];
+  state.TL = [{ yr: 10, wb: 50, we: 60, ha: 70, R: 80, w: ["wb", 50], eventType: "weather" }];
   state.drawSimulationChart(1);
   assert.equal(chartInstances.length, 1);
   const instance = chartInstances[0];
@@ -226,10 +226,11 @@ test("summary template presents outcomes, scores, failures, and next-step guidan
 test("a valid simulation opens the dialog, reports progress, and can be reopened", async () => {
   const timeline = [{ yr: 10, wb: 50, we: 60, ha: 70, R: 80 }];
   const inputs = {
-    engine_type: "deterministic", recession_year: 30, flood_year: 50,
+    engine_type: "deterministic", recession_year: 30, weather_year: 50,
     demographics: { id: 1, name: "growth", growth_per_decade: .06, people_per_home: 10, metadata: { source: "seed" } },
     economics: { id: 2, name: "economy", recession_severity: 30, metadata: {} },
-    weather: { id: 3, name: "flood", flood_severity: 35, metadata: {} },
+    weather: { id: 3, name: "river_flood", weather_type: "river_flood", severity: 35,
+      duration_hours: 8, recovery_days: 1, metadata: {} },
   };
   const { state, element, dialog } = createHarness({
     result: { timeline, summary: { score: 50 }, run_id: "run-1", initial_metrics: {}, inputs },
@@ -248,11 +249,13 @@ test("a valid simulation opens the dialog, reports progress, and can be reopened
   const details = JSON.parse(element("simulation-dialog-inputs").innerHTML);
   assert.equal(details.rows[0].name, "Growth");
   assert.equal(details.rows[1].name, "Economy");
-  assert.equal(details.rows[2].name, "Flood");
+  assert.equal(details.rows[2].name, "River Flood");
   assert.match(details.rows[0].summaryValue, /Growth/);
   assert.deepEqual(Array.from(details.rows[0].highlights, item => item.value), ["6%", "10"]);
   assert.deepEqual(Array.from(details.rows[1].highlights, item => item.value), ["30/100", "30"]);
-  assert.deepEqual(Array.from(details.rows[2].highlights, item => item.value), ["35/100", "50"]);
+  assert.deepEqual(Array.from(details.rows[2].highlights, item => item.value), [
+    "35/100", "8 h", "1 d", "50",
+  ]);
   assert.equal(details.effective, "simulationInputsEffective:10");
   assert.equal(element("simulation-dialog-inputs").details.open, false);
   element("simulation-dialog-inputs").details.open = true;
@@ -282,23 +285,24 @@ test("input details show selected values and effective hybrid forecasts", () => 
   const { state } = createHarness();
   state.translate = (key, values = {}) => `${key}:${JSON.stringify(values)}`;
   const inputs = {
-    engine_type: "hybrid", recession_year: 30, flood_year: 50,
+    engine_type: "hybrid", recession_year: 30, weather_year: 50,
     demographics: { id: 1, name: "decline", growth_per_decade: -.05, people_per_home: 8,
       metadata: { source: "seed", data_kind: "synthetic", description: "<example>" } },
     economics: { id: 2, name: "mild", recession_severity: 15, metadata: {} },
-    weather: { id: 3, name: "moderate", flood_severity: 45, metadata: {} },
+    weather: { id: 3, name: "moderate", weather_type: "heatwave", severity: 45,
+      duration_hours: 120, recovery_days: 3, metadata: {} },
   };
   const forecast = { steps: [{ year: 10, growth_per_decade: { p50: -.03 },
-    recession_severity: { p50: 18.5 }, flood_severity: { p50: 42.25 } }] };
+    recession_severity: { p50: 18.5 }, weather_severity: { p50: 42.25 } }] };
   const details = JSON.parse(state.simulationInputMarkup(inputs, forecast, 10));
   assert.ok(details.rows[0].highlights.some(item => item.value.includes("-5")));
   assert.equal(details.rows[0].icon, "bi-people-fill");
   assert.equal(details.rows[1].icon, "bi-graph-up-arrow");
-  assert.equal(details.rows[2].icon, "bi-cloud-rain-fill");
+  assert.equal(details.rows[2].icon, "bi-clouds-fill");
   assert.match(details.rows[0].metadata, /<example>/);
   assert.match(details.effective, /"growth":"-3"/);
   assert.match(details.effective, /"recession":"18.5"/);
-  assert.match(details.effective, /"flood":"42.25"/);
+  assert.match(details.effective, /"weatherSeverity":"42.25"/);
   assert.throws(() => state.simulationInputMarkup(inputs, { steps: [] }, 10), /Invalid effective simulation inputs/);
   assert.match(inputsTemplate, /{{metadata}}/);
   assert.match(inputsTemplate, /<details class="simulation-inputs-details"/);
@@ -325,10 +329,11 @@ test("a restored run is available without opening the dialog automatically", asy
 
 test("saved inputs are shown in restored and historical run details", async () => {
   const inputs = {
-    engine_type: "deterministic", recession_year: 30, flood_year: 50,
+    engine_type: "deterministic", recession_year: 30, weather_year: 50,
     demographics: { id: 1, name: "saved-growth", growth_per_decade: .03, people_per_home: 8, metadata: {} },
     economics: { id: 2, name: "saved-economy", recession_severity: 15, metadata: {} },
-    weather: { id: 3, name: "saved-weather", flood_severity: 45, metadata: {} },
+    weather: { id: 3, name: "saved-weather", weather_type: "heatwave", severity: 45,
+      duration_hours: 120, recovery_days: 3, metadata: {} },
   };
   const result = { timeline: [{ yr: 10, wb: 50, we: 60, ha: 70, R: 80, dead: 0 }],
     summary: { score: 50, outcome: "fragile" }, inputs, forecast: null,

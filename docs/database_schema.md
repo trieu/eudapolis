@@ -62,13 +62,20 @@ Weather scenario inputs referenced by simulation rules.
 |---|---|---|---|
 | `id` | `integer` | PK, sequence | Record ID |
 | `name` | `varchar(100)` | unique | Scenario name |
-| `flood_severity` | `double precision` | required | Baseline flood shock; application accepts 0–100 |
-| `metadata` | `json` | Python default `{}` | Source or other descriptive attributes |
+| `weather_type` | `varchar(50)` | required, non-empty | Hazard/scenario family |
+| `severity` | `double precision` | 0–100 | Generalized scenario intensity, not a physical measurement |
+| `wellbeing_impact` | `double precision` | -100–100 | Baseline score-point change per reference event |
+| `wealth_impact` | `double precision` | -100–100 | Baseline score-point change per reference event |
+| `happiness_impact` | `double precision` | -100–100 | Baseline score-point change per reference event |
+| `duration_hours` | `double precision` | greater than 0 | Reference event duration |
+| `recovery_days` | `double precision` | 0 or greater | Reference recovery period |
+| `metadata` | `json` | required, default `{}` | Scenario mechanisms, affected systems and mitigation categories |
 
-Seed: seven synthetic records from `data/seed/weather.json`, including
-`baseline` with severity `35`. Severity is a unitless game shock index, not an
-observed flood measurement. The deterministic engine uses it directly; the
-hybrid engine uses it as a model input.
+Seed: 50 synthetic scenario profiles across 17 weather types from
+`data/seed/edp_weather_data.csv`. The score-point coefficients are illustrative
+game inputs, not measured impacts or forecasts. The deterministic engine
+selects/interpolates a profile by type and severity; the hybrid engine forecasts
+generic severity for the selected type.
 
 ## `edp_economics_data`
 
@@ -101,7 +108,9 @@ Seed: seven synthetic records from `data/seed/demographics.json`, including
 `baseline` with growth `0.06` and people per home `10`. Growth is compounded
 once per simulated decade; the population scale is not a measured household
 size. The input seeder inserts missing names without overwriting existing
-records. A run samples one record independently from each input table; the
+records. A run samples demographics and economics independently and uniformly,
+then samples a weather type and profile uniformly in two stages. The weather
+sampling is a balanced development stress test, not a local climatology. The
 live metrics preview continues to use the records referenced by its rule.
 
 ## `edp_simulation_rules`
@@ -131,23 +140,24 @@ database or validated before use.
 
 ```json
 {
-  "decades": 10, "recession_year": 30, "flood_year": 50,
+  "decades": 10, "recession_year": 30, "weather_year": 50,
   "unrest_year": 70, "unrest_threshold": 55, "unrest_loss": 15,
   "lesson_impact_scale": 1.0, "market_service_capacity": 40,
-  "flood_park_capacity": 10, "pollution_normalizer": 1.2
+  "weather_resilience_cap": 0.75, "pollution_normalizer": 1.2
 }
 ```
 
 For `hybrid`, `agent_config.model` contains `model_id`, `model_file` and
 `sha256`; inference checks the file name, hash and model contract before use.
 `agents` is descriptive metadata; it is not an agent execution framework.
-On a new database, `baseline` v1, `uat-hybrid` v1 and `uat-hybrid` v2 are
-seeded active; v2 is inserted last and normally becomes the default. When an
-existing database is seeded, a newly added v2 rule is inactive until explicitly
+On a new database, `baseline` v1 and `uat-hybrid` v1, v2 and v3 are seeded
+active; v3 is inserted last and normally becomes the default. When an existing
+database is seeded, newly added v2/v3 rules are inactive until explicitly
 enabled. Without an explicit rule ID the engine selects the active row with
 the **largest ID**, not the highest version. Rules and input records can be
-edited in place, so the ID alone does not ensure replayability. V1 and v2
-reference distinct pinned synthetic artifacts. See
+edited in place, so the ID alone does not ensure replayability. Each hybrid
+version references a pinned synthetic artifact. V3 additionally verifies its
+weather-catalog checksum before inference. See
 [`FORECAST_TRAINING.md`](FORECAST_TRAINING.md) for CSV training and deployment
 limitations.
 

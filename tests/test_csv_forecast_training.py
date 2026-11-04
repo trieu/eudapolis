@@ -68,7 +68,7 @@ def test_observed_data_is_recorded_as_observed(tmp_path, sample_rows):
 @pytest.mark.parametrize(
     ("index", "field", "value", "message"),
     [
-        (0, "flood_severity", "NaN", "finite and within forecast bounds"),
+        (0, "weather_severity", "NaN", "finite and within forecast bounds"),
         (0, "observed_growth_per_decade", "0.5", "finite and within forecast bounds"),
         (0, "target_date", "1911-01-01", "exactly decade"),
         (0, "source_id", "", "every required column"),
@@ -111,7 +111,7 @@ def test_training_rejects_insufficient_and_rank_deficient_data(tmp_path, sample_
     with pytest.raises(ValueError, match="at least 8 train"):
         CsvForecastTrainer(source, "sample-v1", allow_synthetic=True).train(tmp_path / "out.json")
     for row in sample_rows[:10]:
-        row.update(flood_severity="20", recession_severity="30", growth_per_decade="0.05")
+        row.update(weather_severity="20", recession_severity="30", growth_per_decade="0.05")
     write_rows(source, sample_rows)
     with pytest.raises(ValueError, match="full rank"):
         CsvForecastTrainer(source, "sample-v1", allow_synthetic=True).train(tmp_path / "out.json")

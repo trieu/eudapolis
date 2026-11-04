@@ -74,7 +74,9 @@ test("simulation log maps events and scores into localized card data", () => {
   const state = createHarness();
   state.timeline = [
     { yr: 10, pop: 1234, eventDescription: "No major shock.", w: ["wellbeing", 56], wb: 56, we: 59, ha: 78, R: 96 },
-    { yr: 40, pop: 13, eventType: "flood", eventOutcome: "insufficient_clinics_and_green_buffers", eventDescription: "Flood: too few shelters.", w: ["wealth", 53], wb: 56, we: 53, ha: 78, R: 68 },
+    { yr: 40, pop: 13, eventType: "weather", eventOutcome: "protective_infrastructure_reduced_impact",
+      events: [{ type: "weather", weather: { effective_impacts: { wellbeing: -8 } } }],
+      eventDescription: "Weather scenario.", w: ["wealth", 53], wb: 56, we: 53, ha: 78, R: 68 },
     { yr: 50, pop: 13, eventType: "unrest", eventOutcome: "unrest_after_low_happiness", eventDescription: "Unrest test.", w: ["wellbeing", 19], wb: 19, we: 53, ha: 78, R: 28 },
     { yr: 80, pop: 16, dead: 80, eventDescription: "No major shock.", w: ["wealth", 46], wb: 56, we: 46, ha: 78, R: 0 },
   ];
@@ -88,7 +90,7 @@ test("simulation log maps events and scores into localized card data", () => {
   assert.equal(cards.isCards, true);
   assert.deepEqual(cards.entries.map(entry => entry.icon), [
     "bi-tree-fill",
-    "bi-exclamation-triangle-fill",
+    "bi-cloud-lightning-rain-fill",
     "bi-cloud-rain-fill",
     "bi-flag-fill",
   ]);

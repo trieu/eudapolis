@@ -1760,16 +1760,25 @@
 
     function simulationInputMarkup(inputs, forecast, year) {
       if (!inputs) return `<p class="simulation-inputs">${escapeHTML(translate("simulationInputsUnavailable"))}</p>`;
-      const { demographics, economics, weather, engine_type: engineType, recession_year: recessionYear, flood_year: floodYear } = inputs;
+      const { demographics, economics, weather, engine_type: engineType, recession_year: recessionYear, weather_year: weatherYear } = inputs;
       if (!demographics || !economics || !weather || !["deterministic", "hybrid"].includes(engineType) ||
           ![demographics.id, demographics.growth_per_decade, demographics.people_per_home,
-            economics.id, economics.recession_severity, weather.id, weather.flood_severity,
-            recessionYear, floodYear].every(Number.isFinite) ||
-          ![demographics.name, economics.name, weather.name].every(name => typeof name === "string" && name)) {
+            economics.id, economics.recession_severity, weather.id, weather.severity,
+            weather.duration_hours, weather.recovery_days, recessionYear, weatherYear].every(Number.isFinite) ||
+          ![demographics.name, economics.name, weather.name, weather.weather_type]
+            .every(name => typeof name === "string" && name)) {
         throw new Error("Invalid simulation input details.");
       }
       const format = value => new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 2 }).format(value);
       const humanize = name => name.replace(/_/g, " ").replace(/\b\w/g, character => character.toLocaleUpperCase(currentLanguage()));
+      const weatherTypeKey = `weatherType_${weather.weather_type}`;
+      const translatedWeatherType = translate(weatherTypeKey);
+      const weatherType = translatedWeatherType === weatherTypeKey
+        ? humanize(weather.weather_type)
+        : translatedWeatherType;
+      const weatherName = weather.name === weather.weather_type
+        ? weatherType
+        : `${weatherType} · ${humanize(weather.name)}`;
       const metadata = record => {
         const data = record.metadata || {};
         if (!data.source && !data.data_kind && !data.description) return "";
@@ -1780,9 +1789,10 @@
       };
       let effective = "";
       if (year != null) {
-          const { growth, recession, flood } = effectiveSimulationInputs(inputs, forecast, year);
+        const { growth, recession, weatherSeverity } = effectiveSimulationInputs(inputs, forecast, year);
         effective = translate("simulationInputsEffective", {
-          year, growth: format(growth * 100), recession: format(recession), flood: format(flood)
+          year, growth: format(growth * 100), recession: format(recession),
+          weatherSeverity: format(weatherSeverity)
         });
       }
       return simulationInputsTemplate({
@@ -1809,14 +1819,19 @@
             ],
             values: translate("simulationInputEconomicsValues", { id: economics.id, severity: format(economics.recession_severity) }),
             metadata: metadata(economics), explanation: translate("simulationInputEconomicsExplanation", { year: recessionYear }) },
-          { icon: "bi-cloud-rain-fill", label: translate("simulationInputWeather"), name: humanize(weather.name),
-            summaryValue: `${humanize(weather.name)} · ${format(weather.flood_severity)}/100`,
+          { icon: "bi-clouds-fill", label: translate("simulationInputWeather"), name: weatherName,
+            summaryValue: `${weatherType} · ${format(weather.severity)}/100`,
             highlights: [
-              { label: translate("simulationInputSeverity"), value: `${format(weather.flood_severity)}/100` },
-              { label: translate("simulationInputShockYear"), value: format(floodYear) }
+              { label: translate("simulationInputSeverity"), value: `${format(weather.severity)}/100` },
+              { label: translate("simulationInputDuration"), value: `${format(weather.duration_hours)} h` },
+              { label: translate("simulationInputRecovery"), value: `${format(weather.recovery_days)} d` },
+              { label: translate("simulationInputShockYear"), value: format(weatherYear) }
             ],
-            values: translate("simulationInputWeatherValues", { id: weather.id, severity: format(weather.flood_severity) }),
-            metadata: metadata(weather), explanation: translate("simulationInputWeatherExplanation", { year: floodYear }) }
+            values: translate("simulationInputWeatherValues", {
+              id: weather.id, type: weatherType, severity: format(weather.severity)
+            }),
+            metadata: metadata(weather),
+            explanation: translate("simulationInputWeatherExplanation", { year: weatherYear }) }
         ]
       });
     }
@@ -1855,14 +1870,35 @@
     }
 
     function getSimulationEventDescription(state) {
-      if (state.eventType === "recession") {
-        return translate("recession") + translate(state.eventOutcome === "income_loss_from_low_economic_diversity" ? "recessionLow" : "recessionVaried");
-      }
-      if (state.eventType === "flood") {
-        return translate("flood") + translate(state.eventOutcome === "insufficient_clinics_and_green_buffers" ? "floodWeak" : "floodGood");
-      }
-      if (state.eventType === "unrest") {
-        return translate(state.eventOutcome === "unrest_after_low_happiness" ? "unrestLow" : "unrestGood");
+      const describe = event => {
+        if (event.type === "recession") {
+          return translate("recession") + translate(
+            event.outcome === "income_loss_from_low_economic_diversity" ? "recessionLow" : "recessionVaried"
+          );
+        }
+        if (event.type === "weather" || event.type === "weather_recovery") {
+          const type = event.weather?.weather_type;
+          const typeKey = typeof type === "string" ? `weatherType_${type}` : "";
+          const translatedType = typeKey ? translate(typeKey) : "";
+          const weatherType = translatedType === typeKey && typeof type === "string"
+            ? type.replace(/_/g, " ")
+            : translatedType;
+          return translate(
+            event.type === "weather_recovery" ? "weatherRecoveryEvent" : "weatherEvent",
+            { type: weatherType, name: event.weather?.profile_name || "" }
+          );
+        }
+        if (event.type === "unrest") {
+          return translate(event.outcome === "unrest_after_low_happiness" ? "unrestLow" : "unrestGood");
+        }
+        return "";
+      };
+      const events = Array.isArray(state.events) ? state.events : [];
+      const descriptions = events.map(describe).filter(Boolean);
+      if (descriptions.length) {
+        return descriptions.length > 1
+          ? translate("multipleEvents", { events: descriptions.join("; ") })
+          : descriptions[0];
       }
       return translate("noMajorShock");
     }
@@ -1886,8 +1922,9 @@
         const collapsed = Boolean(state.dead);
         const vulnerableUnrest = state.eventType === "unrest" &&
           state.eventOutcome === "unrest_after_low_happiness";
-        const vulnerableFlood = state.eventType === "flood" &&
-          state.eventOutcome === "insufficient_clinics_and_green_buffers";
+        const weatherEvent = (state.events ?? []).find(event => event.type === "weather");
+        const vulnerableWeather = weatherEvent &&
+          Object.values(weatherEvent.weather?.effective_impacts ?? {}).some(value => value < 0);
         const appearance = collapsed
           ? {
             icon: "bi-flag-fill",
@@ -1902,9 +1939,9 @@
               cardTone: "border-rose-200 bg-rose-50/70",
               yearTone: "text-rose-700"
             }
-            : vulnerableFlood
+            : vulnerableWeather
               ? {
-                icon: "bi-exclamation-triangle-fill",
+                icon: "bi-cloud-lightning-rain-fill",
                 iconTone: "bg-amber-50 text-amber-600",
                 cardTone: "border-slate-200 bg-white",
                 yearTone: "text-slate-900"

@@ -14,9 +14,10 @@ from backend.utils.logging_utils import get_logger
 logger = get_logger(__name__)
 
 MODEL_DIR = Path(__file__).resolve().parents[2] / "data" / "ml"
-FEATURES = ["flood_severity", "recession_severity", "growth_per_decade", "decade",
-            "flood_x_decade", "recession_x_decade"]
-TARGETS = ["flood_severity", "recession_severity", "growth_per_decade"]
+WEATHER_CATALOG = MODEL_DIR.parent / "seed" / "edp_weather_data.csv"
+FEATURES = ["weather_severity", "recession_severity", "growth_per_decade", "decade",
+            "weather_x_decade", "recession_x_decade"]
+TARGETS = ["weather_severity", "recession_severity", "growth_per_decade"]
 BOUNDS = [(0.0, 100.0), (0.0, 100.0), (-0.1, 0.2)]
 
 
@@ -30,9 +31,9 @@ class _ForecastParameters:
     residual_p90: tuple[float, ...]
 
 
-def forecast_features(flood: float, recession: float, growth: float, decade: int) -> list[float]:
+def forecast_features(weather: float, recession: float, growth: float, decade: int) -> list[float]:
     """Build the feature vector shared by training and inference."""
-    return [flood, recession, growth, decade, flood * decade, recession * decade]
+    return [weather, recession, growth, decade, weather * decade, recession * decade]
 
 
 class DefaultForecaster:
@@ -54,7 +55,10 @@ class DefaultForecaster:
         try:
             artifact = json.loads(data)
             if (artifact["model_id"] != config["model_id"]
-                    or artifact["feature_contract"] != "eudapolis-forecast-v1"
+                    or artifact["feature_contract"] not in (
+                        "eudapolis-forecast-v2",
+                        "eudapolis-forecast-v3",
+                    )
                     or artifact["features"] != FEATURES or artifact["targets"] != TARGETS
                     or len(artifact["intercept"]) != 3 or len(artifact["coefficients"]) != 3
                     or any(len(row) != len(FEATURES) for row in artifact["coefficients"])
@@ -68,6 +72,13 @@ class DefaultForecaster:
                 raise ValueError("Invalid uncertainty interval")
         except (ValueError, KeyError, TypeError, UnicodeDecodeError) as error:
             raise HTTPException(503, "Invalid forecast model artifact") from error
+        if artifact["feature_contract"] == "eudapolis-forecast-v3":
+            try:
+                catalog_data = WEATHER_CATALOG.read_bytes()
+            except OSError as error:
+                raise HTTPException(503, "Weather forecast catalog is unavailable") from error
+            if hashlib.sha256(catalog_data).hexdigest() != artifact.get("weather_catalog_sha256"):
+                raise HTTPException(503, "Weather forecast catalog checksum mismatch")
         self.artifact = artifact
         self._parameters = _ForecastParameters(
             intercept=tuple(float(value) for value in artifact["intercept"]),
@@ -84,13 +95,13 @@ class DefaultForecaster:
 
     def predict(
         self,
-        flood: float,
+        weather: float,
         recession: float,
         growth: float,
         decade: int,
     ) -> dict[str, dict[str, float]]:
         """Return bounded forecast quantiles for one decade."""
-        raw_inputs = (flood, recession, growth)
+        raw_inputs = (weather, recession, growth)
         if (
             not isinstance(decade, int)
             or isinstance(decade, bool)
@@ -102,7 +113,7 @@ class DefaultForecaster:
             )
         ):
             raise HTTPException(422, "Forecast inputs must be finite")
-        inputs = forecast_features(flood, recession, growth, decade)
+        inputs = forecast_features(weather, recession, growth, decade)
         if not all(math.isfinite(value) for value in inputs):
             raise HTTPException(422, "Forecast inputs must be finite")
         result = {}
