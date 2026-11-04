@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from backend.models.demographics_data import DemographicsData
 from backend.models.economics_data import EconomicsData
 from backend.models.weather_data import WeatherData
+from backend.services.economics_catalog import CANONICAL_NAMES, EconomicsSeed
 
 SEED_DIR = Path(__file__).resolve().parents[2] / "data" / "seed"
 
@@ -138,12 +139,6 @@ class WeatherSeed(SeedRecord):
     metadata_json: WeatherMetadata
 
 
-class EconomicsSeed(SeedRecord):
-    """Economic shock on the engine's unitless severity scale."""
-
-    recession_severity: float = Field(ge=0, le=100, strict=True, allow_inf_nan=False)
-
-
 class DemographicsSeed(SeedRecord):
     """Legacy population trend and realistic average household occupancy."""
 
@@ -166,6 +161,27 @@ def _load_seed_records(path: Path, adapter: TypeAdapter[list[SeedType]]) -> list
             f"Simulation seed file {path} must have at least 20 unique records including a baseline"
         )
     return records
+
+
+def _load_economics_records(path: Path) -> list[EconomicsSeed]:
+    """Load exactly the versioned canonical economic scenario definitions."""
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(raw, list):
+            raise ValueError("expected an array")
+        records = []
+        for index, row in enumerate(raw):
+            try:
+                records.append(EconomicsSeed.model_validate(row))
+            except ValidationError as error:
+                name = row.get("name", index) if isinstance(row, dict) else index
+                raise ValueError(f"scenario {name}: {error}") from error
+        names = [record.name for record in records]
+        if len(names) != 60 or len(set(names)) != 60 or set(names) != CANONICAL_NAMES:
+            raise ValueError("expected exactly the 60 unique canonical scenario names")
+        return records
+    except (OSError, json.JSONDecodeError, ValueError) as error:
+        raise ValueError(f"Invalid simulation seed file {path}: {error}") from error
 
 
 def _load_weather_records(path: Path) -> list[WeatherSeed]:
@@ -222,7 +238,7 @@ def seed_simulation_inputs(db: Session, seed_dir: Path = SEED_DIR) -> None:
     """Insert validated input scenarios by name, leaving existing rows unchanged."""
     datasets = (
         (WeatherData, _load_weather_records(seed_dir / "edp_weather_data.csv")),
-        (EconomicsData, _load_seed_records(seed_dir / "economics.json", TypeAdapter(list[EconomicsSeed]))),
+        (EconomicsData, _load_economics_records(seed_dir / "economics.json")),
         (DemographicsData, _load_seed_records(seed_dir / "demographics.json", TypeAdapter(list[DemographicsSeed]))),
     )
     dialect = db.get_bind().dialect.name
@@ -234,12 +250,25 @@ def seed_simulation_inputs(db: Session, seed_dir: Path = SEED_DIR) -> None:
         raise ValueError(f"Unsupported database dialect for simulation input seeding: {dialect}")
 
     db.flush()
+    existing_economics = db.scalars(select(EconomicsData)).all()
+    if any(
+        not isinstance(row.metadata_json, dict)
+        or row.metadata_json.get("metadata_version") != "3.0"
+        for row in existing_economics
+    ):
+        raise ValueError(
+            "Existing economics rows are not catalog v3.0; recreate the development database "
+            "or explicitly replace its old economics catalog before seeding"
+        )
     for model, records in datasets:
         table = model.metadata.tables[model.__tablename__]
         rows = []
         for record in records:
             row = record.model_dump(exclude={"metadata_json"})
-            row["metadata"] = record.metadata_json.model_dump(exclude_none=True)
+            row["metadata"] = record.metadata_json.model_dump(
+                exclude_none=model is not EconomicsData,
+                exclude_unset=True,
+            )
             rows.append(row)
         statement = insert(table).values(rows)
         db.execute(statement.on_conflict_do_nothing(index_elements=[table.c.name]))

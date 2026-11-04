@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query, Request, Response, HTTPException
 from sqlalchemy.orm import Session
 
 from backend.api_routers.common import utc_timestamp
-from backend.api_routers.dependencies import ensure_session, require_session
+from backend.api_routers.dependencies import require_session
 from backend.game_agents.simulation import CityInput
 from backend.utils.database import get_db
 from backend.services.city_maps import selected_city_map
@@ -33,7 +33,7 @@ def simulation(city: CityInput, request: Request, response: Response, db: Sessio
     city_map, grid = selected_city_map(request, db)
     if city.city_map_id != (city_map.id if city_map else None):
         raise HTTPException(422, "Simulation does not match the selected city map")
-    session = ensure_session(request, response, db)
+    session = require_session(request, db)
     run = run_and_save_city_simulation(
         db,
         city,

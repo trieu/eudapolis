@@ -58,6 +58,7 @@ function createHarness() {
     translate: (key, values = {}) => ({
       simulationYear: `Year ${values.year}`,
       simulationMapWeatherYear: `Weather: year ${values.year}`,
+      simulationMapWeatherYears: `Weather: years ${values.years}`,
       simulationMapGrowth: `Growth ${values.growth}%`,
       simulationMapRecession: `Recession ${values.severity}/100, year ${values.year}`,
       simulationMapPopulationPeak: `${values.percentage}% of peak`,
@@ -158,6 +159,17 @@ test("map overlay hides when cleared and rejects malformed timelines", () => {
   );
   assert.throws(() => overlay.setTimeline([], deterministicInputs, null), /Invalid simulation timeline/);
   assert.throws(() => overlay.setTimeline(null, deterministicInputs, null), /Invalid simulation timeline/);
+});
+
+test("map overlay displays all planned weather years", () => {
+  const { overlay, elements } = createHarness();
+  overlay.setTimeline(timeline, {
+    ...deterministicInputs, weather_year: 12, weather_years: [12, 23, 53],
+  }, null);
+  assert.equal(
+    elements.get("[data-simulation-map-weather-context]").textContent,
+    "Weather: years 12, 23, 53"
+  );
 });
 
 test("map overlay close and reopen buttons preserve the selected run", () => {

@@ -2,15 +2,109 @@
 
 from collections.abc import Callable
 
+from fastapi import HTTPException
+from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from backend.game_agents.simulation import CityInput, CitySimulation
+from backend.game_agents.simulation import (
+    GRID_CELL_SIZE, GRID_HEIGHT, GRID_WIDTH, RIVER, CityInput, CitySimulation,
+)
+from backend.models.city_map import CityMap
+from backend.models.city_map_progress import CityMapProgress
 from backend.models.simulation_run import SimulationRun
+from backend.models.user_profile import UserProfile
 from backend.services.city_maps import CityMapGrid
 from backend.services.simulation_inputs import SimulationInputs, select_random_inputs, snapshot_inputs
 
 SimulationInputProvider = Callable[[Session], SimulationInputs]
+
+
+def _saved_city_input(
+    db: Session,
+    *,
+    profile_id: str,
+    city_map_id: str | None,
+    rule_id: int | None,
+) -> tuple[CityInput, int]:
+    if city_map_id is None:
+        row = db.execute(select(
+            UserProfile.game_state, UserProfile.game_state_revision,
+        ).where(UserProfile.id == profile_id)).one_or_none()
+    else:
+        row = db.execute(select(
+            CityMapProgress.state, CityMapProgress.revision,
+        ).where(
+            CityMapProgress.profile_id == profile_id,
+            CityMapProgress.city_map_id == city_map_id,
+        )).one_or_none()
+    if row is None or row[0] is None:
+        raise HTTPException(409, "Save your city before running a simulation")
+    state, revision = row
+    if (
+        not isinstance(state, dict)
+        or state.get("cityMapId") != city_map_id
+        or "placements" not in state
+        or "mastery" not in state
+    ):
+        raise HTTPException(503, "Saved city state is invalid for this map")
+    try:
+        city = CityInput.model_validate({
+            "city_map_id": city_map_id,
+            "rule_id": rule_id,
+            "placements": state["placements"],
+            "mastery": state["mastery"],
+            "lesson_path": state.get("lessonPath", []),
+        })
+    except ValidationError as error:
+        raise HTTPException(503, "Saved city state is invalid for simulation") from error
+    return city, revision
+
+
+def _city_context(
+    engine: CitySimulation,
+    *,
+    city_map: CityMap | None,
+    grid: CityMapGrid | None,
+    revision: int,
+) -> dict:
+    if city_map is not None:
+        map_snapshot = {
+            "id": city_map.id,
+            "name": city_map.name,
+            "metadata": city_map.metadata_json,
+        }
+    else:
+        map_snapshot = {"id": None, "name": None, "metadata": {"grid": {
+            "width": GRID_WIDTH, "height": GRID_HEIGHT, "cell_size": GRID_CELL_SIZE,
+            "river": list(RIVER), "natural_areas": [],
+        }}}
+    if city_map is not None and grid is not None:
+        map_snapshot["metadata"] = {
+            **city_map.metadata_json,
+            "grid": grid.model_dump(),
+        }
+    return {
+        "game_state_revision": revision,
+        "map": map_snapshot,
+        "rule": {
+            "id": engine.rule.id,
+            "version": engine.rule.version,
+            "engine_type": engine.rule.engine_type,
+            "hyperparameters": engine.rule.hyperparameters,
+        },
+        "buildings": {
+            key: {
+                "impact_scores": engine.buildings[key].impact_scores,
+                "metadata": engine.buildings[key].metadata_json,
+            }
+            for key in sorted(engine.counts)
+        },
+        "lessons": {
+            key: {"impact_scores": engine.lessons[key].impact_scores}
+            for key in sorted(engine.city.mastery)
+        },
+    }
 
 
 def calculate_city_metrics(
@@ -32,6 +126,12 @@ def run_and_save_city_simulation(
     input_provider: SimulationInputProvider = select_random_inputs,
 ) -> SimulationRun:
     """Run a city simulation and persist its result and input snapshot."""
+    city, revision = _saved_city_input(
+        db, profile_id=profile_id, city_map_id=city_map_id, rule_id=city.rule_id,
+    )
+    city_map = db.get(CityMap, city_map_id) if city_map_id else None
+    if city_map_id is not None and (city_map is None or grid is None):
+        raise HTTPException(503, "City map is unavailable for simulation")
     engine = CitySimulation(db, city, grid, input_provider=input_provider)
     timeline = engine.timeline()
     result = {
@@ -39,9 +139,15 @@ def run_and_save_city_simulation(
         "rule_version": engine.rule.version,
         "initial_metrics": engine.metrics(),
         "timeline": timeline,
+        "annual_history": engine.annual_history,
         "summary": engine.summary(timeline),
+        "city_context": _city_context(engine, city_map=city_map, grid=grid, revision=revision),
         "historical_events": engine.historical_events,
-        "inputs": snapshot_inputs(engine.inputs, engine.rule),
+        "inputs": snapshot_inputs(
+            engine.inputs, engine.rule, baseline_economics=engine.baseline_economics,
+            weather_profiles=engine.weather_profiles,
+            weather_years=engine.weather_years,
+        ),
         "forecast": {
             "model_id": engine.forecaster.model_id,
             "sha256": engine.forecaster.sha256,

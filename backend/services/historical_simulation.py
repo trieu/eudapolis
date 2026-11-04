@@ -13,9 +13,11 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from fastapi import HTTPException
+from pydantic import ValidationError
 
 from backend.models.demographics_data import DemographicsData
 from backend.models.economics_data import EconomicsData
+from backend.services.economics_catalog import EconomicsMetadata
 
 AGE_BANDS = ("0_14", "15_24", "25_44", "45_64", "65_plus")
 DEFAULT_AGE_SHARES = {
@@ -70,6 +72,19 @@ def _clamp(value: float, lower: float, upper: float) -> float:
     return max(lower, min(upper, value))
 
 
+def _annual_closure_rate(
+    cumulative_pct: float, duration_months: int, active_months: int, baseline_pct: float,
+) -> float:
+    """Convert cumulative closures into one year's active and baseline hazard."""
+    if not 0 <= cumulative_pct <= 100 or not 0 <= baseline_pct <= 100:
+        raise ValueError("Business closure percentage must be between 0 and 100")
+    if duration_months <= 0 or not 0 <= active_months <= min(12, duration_months):
+        raise ValueError("Business closure duration is invalid")
+    active_survival = (1 - cumulative_pct / 100) ** (active_months / duration_months)
+    baseline_survival = (1 - baseline_pct / 100) ** (1 - active_months / 12)
+    return 100 * (1 - active_survival * baseline_survival)
+
+
 def _metadata(record: Any) -> Mapping[str, Any]:
     value = getattr(record, "metadata_json", None)
     if not isinstance(value, Mapping):
@@ -116,11 +131,38 @@ class HistoricalEvent:
     dependencies: tuple[str, ...]
     interaction_rules: tuple[str, ...]
     structural: bool = False
+    duration_months: int | None = None
+    recovery_months: int | None = None
+    onset_profile: str | None = None
+    target_geography: str | None = None
+
+    def monthly_factor(self, month: int) -> float:
+        """Return scenario intensity for a zero-based month after the start."""
+        if month < 0:
+            return 0.0
+        if self.duration_months is None:
+            raise ValueError("Monthly timing is not configured for this event")
+        if month < self.duration_months:
+            onset_months = {"sudden": 1, "rapid": 3, "gradual": 12}.get(self.onset_profile, 1)
+            return min(1.0, (month + 1) / onset_months)
+        if not self.recovery_months:
+            return 0.0
+        return _clamp(1 - (month - self.duration_months + 1) / self.recovery_months, 0, 1)
+
+    def active_fraction_at(self, year: int) -> float:
+        """Return the fraction of this year within the active period."""
+        if self.duration_months is None:
+            return float(self.start_year <= year < self.start_year + self.duration_years)
+        start = (year - self.start_year) * 12
+        return sum(0 <= start + month < self.duration_months for month in range(12)) / 12
 
     def factor_at(self, year: int) -> float:
         """Return a bounded active/recovery factor for one simulation year."""
         if year < self.start_year:
             return 0.0
+        if self.duration_months is not None:
+            start = (year - self.start_year) * 12
+            return sum(self.monthly_factor(start + month) for month in range(12)) / 12
         if self.structural:
             return 1.0
         elapsed = year - self.start_year
@@ -136,7 +178,7 @@ class HistoricalEvent:
         factor = self.factor_at(year)
         return {
             **asdict(self),
-            "status": "active" if year < self.start_year + self.duration_years else "recovering",
+            "status": "active" if self.active_fraction_at(year) else "recovering",
             "current_factor": factor,
         }
 
@@ -285,6 +327,10 @@ class HistoricalEventEngine:
             interaction_rules=_string_list(metadata, "interaction_rules")
             or ("macroeconomic_rates_are_independent", "recover_to_baseline"),
             structural=structural,
+            duration_months=metadata.get("duration_months"),
+            recovery_months=metadata.get("recovery_months"),
+            onset_profile=metadata.get("onset_profile"),
+            target_geography=city_map_id or "default_city",
         )
 
     @staticmethod
@@ -384,6 +430,11 @@ class EconomicState:
     business_survival_pct: float
     investment_index: float
     investment_change_pct: float
+    business_investment_index: float
+    trade_volume_index: float
+    property_value_index: float
+    productive_capital_index: float
+    net_migration_change_per_1000: float
     tax_revenue_pct_gdp: float
     government_spending_pct_gdp: float
     public_debt_pct_gdp: float
@@ -740,17 +791,21 @@ class EconomicEngine:
     ) -> None:
         self.profile = profile
         self.metadata = _metadata(profile)
+        if self.metadata.get("metadata_version") == "3.0":
+            try:
+                EconomicsMetadata.model_validate(self.metadata)
+            except ValidationError as error:
+                raise HTTPException(503, f"Invalid economic scenario {profile.name}: {error}") from error
         self.baseline_metadata = _metadata(baseline_profile) if baseline_profile else {}
         self.initial_population = max(initial_population, 1)
         base = self._macro(self.baseline_metadata)
-        self.base_real_wage_growth_pct = base["wage_growth_pct"] - base["inflation_pct"]
-        self.has_structured_macro = any(
-            key in self.metadata
-            for key in (
-                "gdp_growth_pct", "inflation_pct", "unemployment_pct",
-                "wage_growth_pct", "business_closure_pct", "investment_change_pct",
-            )
-        )
+        if base["inflation_pct"] <= -100:
+            raise HTTPException(503, "Baseline inflation must be greater than -100 percent")
+        self.base_real_wage_growth_pct = (
+            (1 + base["wage_growth_pct"] / 100)
+            / (1 + base["inflation_pct"] / 100)
+            - 1
+        ) * 100
         self.state = EconomicState(
             year=0,
             gdp_index=100,
@@ -772,6 +827,11 @@ class EconomicEngine:
             business_survival_pct=100 - base["business_closure_pct"],
             investment_index=100,
             investment_change_pct=base["investment_change_pct"],
+            business_investment_index=100,
+            trade_volume_index=100,
+            property_value_index=100,
+            productive_capital_index=100,
+            net_migration_change_per_1000=0,
             tax_revenue_pct_gdp=22,
             government_spending_pct_gdp=22,
             public_debt_pct_gdp=60,
@@ -796,6 +856,7 @@ class EconomicEngine:
         event_factor: float,
         recession_severity: float,
         education_access_index: float,
+        event: HistoricalEvent | None = None,
     ) -> EconomicState:
         """Advance one annual period; limit rates before compounding indices."""
         previous = self.state
@@ -827,19 +888,39 @@ class EconomicEngine:
             0,
             100,
         )
+        is_v3 = self.metadata.get("metadata_version") == "3.0"
         investment_change = _clamp(
-            _blend(baseline["investment_change_pct"], scenario["investment_change_pct"], factor)
-            - stress * 0.02,
-            -100,
-            200,
+            (baseline["investment_change_pct"] if is_v3 else
+             _blend(baseline["investment_change_pct"], scenario["investment_change_pct"], factor))
+            - stress * 0.02, -100, 200,
         )
         investment_change = _clamp(
             investment_change - max(0, interest_rate - baseline["interest_rate_pct"]) * 0.08,
             -100,
             200,
         )
+        scenario_closure = scenario["business_closure_pct"]
+        if is_v3 and event and event.duration_months:
+            active_fraction = event.active_fraction_at(year)
+            closure_target_rate = _annual_closure_rate(
+                scenario_closure, event.duration_months,
+                round(12 * active_fraction), baseline["business_closure_pct"],
+            )
+        else:
+            closure_target_rate = _blend(
+                baseline["business_closure_pct"], scenario_closure, factor
+            )
+        impacts = self.metadata["impact_effects"] if is_v3 else None
+        economic_impacts = impacts["economic"] if impacts else {}
+        previous_factor = event.factor_at(year - 1) if is_v3 and event else 0
+
+        def deviation_ratio(value: float) -> float:
+            return max(0.01, 1 + value * factor / 100) / max(
+                0.01, 1 + value * previous_factor / 100
+            )
+
         closure_target = _clamp(
-            _blend(baseline["business_closure_pct"], scenario["business_closure_pct"], factor)
+            closure_target_rate
             + stress * 0.02
             + max(0, 100 - previous.consumption_index) * 0.02,
             0,
@@ -870,7 +951,7 @@ class EconomicEngine:
             -100,
             200,
         )
-        real_wage = _clamp(wage_growth - inflation, -200, 200)
+        real_wage = _clamp(((1 + wage_growth / 100) / (1 + inflation / 100) - 1) * 100, -200, 200)
         gdp_index = _clamp(previous.gdp_index * max(0.01, 1 + gdp_growth / 100), 1, 1e12)
         population_ratio = max(population / self.initial_population, 0.01)
         gdp_per_capita = _clamp(gdp_index / population_ratio, 1, 1e8)
@@ -890,7 +971,8 @@ class EconomicEngine:
                 1 - unemployment * 0.002 - previous.poverty_pct * 0.001,
                 0.1,
                 1,
-            ),
+            )
+            * max(0.01, 1 + economic_impacts.get("household_real_income_change_pct", 0) * factor / 100),
             0.1,
             1e12,
         )
@@ -925,9 +1007,29 @@ class EconomicEngine:
             1e8,
         )
         investment_index = _clamp(
-            previous.investment_index * _clamp(1 + investment_change / 100, 0.01, 3),
-            0.1,
-            1e8,
+            previous.investment_index
+            * _clamp(1 + investment_change / 100, 0.01, 3)
+            * (deviation_ratio(scenario["investment_change_pct"]) if is_v3 else 1),
+            0.1, 1e8,
+        )
+        business_investment = _clamp(
+            previous.business_investment_index * _clamp(1 + investment_change / 100, 0.01, 3)
+            * deviation_ratio(economic_impacts.get("business_investment_change_pct", 0)),
+            0.1, 1e8,
+        )
+        trade_volume = _clamp(
+            previous.trade_volume_index * deviation_ratio(economic_impacts.get("trade_volume_change_pct", 0)),
+            0.1, 1e8,
+        )
+        property_value = _clamp(
+            previous.property_value_index * deviation_ratio(
+                impacts["asset_market"]["property_value_change_pct"] if impacts else 0
+            ), 0.1, 1e8,
+        )
+        productive_capital = _clamp(
+            previous.productive_capital_index * deviation_ratio(
+                impacts["asset_stock"]["capital_stock_change_pct"] if impacts else 0
+            ), 0.1, 1e8,
         )
         poverty_target = _clamp(
             8
@@ -945,7 +1047,9 @@ class EconomicEngine:
         )
         inequality = _clamp(
             previous.income_inequality_index
-            + 0.2 * (inequality_target - previous.income_inequality_index),
+            + 0.2 * (inequality_target - previous.income_inequality_index)
+            + (impacts["distributional"]["inequality_change_gini_points"]
+               * (factor - previous_factor) if impacts else 0),
             0,
             100,
         )
@@ -958,7 +1062,8 @@ class EconomicEngine:
         )
         industrial_productivity = _clamp(
             previous.industrial_productivity_index
-            * _clamp(1 + (gdp_growth + causal.productivity_bonus_pct) / 100, 0.5, 1.5),
+            * _clamp(1 + (gdp_growth + causal.productivity_bonus_pct) / 100, 0.5, 1.5)
+            * deviation_ratio(economic_impacts.get("productivity_change_pct", 0)),
             1,
             1e6,
         )
@@ -968,7 +1073,11 @@ class EconomicEngine:
             10,
             70,
         )
-        tax_revenue = _clamp(22 - poverty * 0.1 - unemployment * 0.05, 0, 40)
+        tax_revenue = _clamp(
+            (22 - poverty * 0.1 - unemployment * 0.05)
+            * max(0, 1 + economic_impacts.get("public_revenue_change_pct", 0) * factor / 100),
+            0, 40,
+        )
         debt = _clamp(
             previous.public_debt_pct_gdp
             + (public_spending - tax_revenue) * 0.05
@@ -1005,6 +1114,13 @@ class EconomicEngine:
             business_survival_pct=100 - closure,
             investment_index=investment_index,
             investment_change_pct=investment_change,
+            business_investment_index=business_investment,
+            trade_volume_index=trade_volume,
+            property_value_index=property_value,
+            productive_capital_index=productive_capital,
+            net_migration_change_per_1000=(
+                impacts["demographic"]["net_migration_change_per_1000"] * factor if impacts else 0
+            ),
             tax_revenue_pct_gdp=tax_revenue,
             government_spending_pct_gdp=public_spending,
             public_debt_pct_gdp=debt,
@@ -1149,6 +1265,7 @@ class HistoricalSimulationEngine:
             event_factor=economic_factor,
             recession_severity=recession_severity,
             education_access_index=self.education_access_index,
+            event=economic_event,
         )
         demographics = self.demographic_engine.step(
             year=year,

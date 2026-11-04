@@ -88,12 +88,15 @@ Economic scenario inputs referenced by simulation rules.
 | `recession_severity` | `double precision` | required | Baseline recession shock; application accepts 0–100 |
 | `metadata` | `json` | Python default `{}` | Source or other descriptive attributes |
 
-Seed: 28 historically informed synthetic records from
-`data/seed/economics.json`, including `baseline` with severity `20`. Severity
+Seed: 60 historically informed synthetic v3 records from
+`data/seed/economics.json`, including `baseline` with severity `0`. Severity
 is a unitless scenario stress index, not a measured GDP growth rate or
-recession probability. Optional metadata supplies annual macroeconomic rates;
-those rates are stored as percentage points per year, while index values start
-at 100 and have no physical unit.
+recession probability. Metadata includes annual macroeconomic assumptions,
+month-based timing and grouped scenario impacts. Indices start at 100 and
+have no physical unit. The seeder rejects existing pre-v3 economic rows rather
+than silently mixing catalogs: recreate the development database or explicitly
+replace its old economics catalog before reseeding. Existing v3 rows are not
+overwritten.
 
 ## `edp_demographics_data`
 
@@ -151,12 +154,16 @@ database or validated before use.
 
 ```json
 {
-  "decades": 10, "recession_year": 30, "weather_year": 50,
+  "decades": 10, "recession_year": 30,
   "unrest_year": 70, "unrest_threshold": 55, "unrest_loss": 15,
   "lesson_impact_scale": 1.0, "market_service_capacity": 40,
   "weather_resilience_cap": 0.75, "pollution_normalizer": 1.2
 }
 ```
+
+Weather opportunities are scheduled independently at random 10–30 year
+intervals; a `weather_year` retained in an older rule is ignored. The planned
+years and actual annual events are stored with each run.
 
 For `hybrid`, `agent_config.model` contains `model_id`, `model_file` and
 `sha256`; inference checks the file name, hash and model contract before use.
@@ -369,8 +376,8 @@ successful run. A run is inserted and committed before the API responds.
 | `city_map_id` | `uuid` | nullable FK → `edp_city_maps.id`, `ON DELETE RESTRICT`, indexed | Map, or null for the default city |
 | `rule_id` | `integer` | FK → `edp_simulation_rules.id` | Rule used; default `NO ACTION` on delete |
 | `rule_version` | `integer` | required | Version at execution time |
-| `city_input` | `json` | required | Submitted placements, mastery and optional rule ID |
-| `result` | `json` | required | Sampled input values and public provenance, initial metrics, rule identity, timeline, summary and optional forecast/model ID and hash |
+| `city_input` | `json` | required | Placements, mastery and lesson path from the latest saved city for the selected profile/map, plus the requested rule ID |
+| `result` | `json` | required | Sampled scenarios and weather profiles, saved-state revision, map and placed-building context, initial metrics, annual history, timeline, summary and optional forecast/model ID and hash |
 | `created_at` | `timestamp with time zone` | Python default current UTC time | Completion/save timestamp |
 
 `(profile_id, created_at, id)` is indexed for newest-first history. Listing and

@@ -66,9 +66,23 @@ Bạn cũng có thể xem phần chú giải trên bản đồ để nhận bi�
 
 Khi thành phố đã có ít nhất một công trình nhà ở, bạn có thể chọn **Hoàn thành thành phố** để bắt đầu mô phỏng.
 
+Lượt chạy dùng thành phố đã lưu gần nhất trên máy chủ cho bản đồ đang chọn,
+bao gồm toàn bộ công trình và mức độ thành thạo đã lưu. Các chỉnh sửa chưa lưu
+trên trình duyệt không được đưa vào; hãy kiểm tra trạng thái lưu trước khi
+chạy. Phần xem trước chỉ số vẫn có thể hiển thị các chỉnh sửa chưa lưu.
+
 Mô phỏng cập nhật hệ thống dân số và kinh tế mỗi năm. Quy tắc mặc định mô phỏng 100 năm; kết quả hiển thị dân số, Sức khỏe, Thịnh vượng, Hạnh phúc, Khả năng chống chịu và các biến cố tại mỗi mốc mười năm.
 
 Mỗi lượt chạy chọn một hồ sơ dân số, một hồ sơ kinh tế và một kịch bản thời tiết. Bảng tiến trình hiển thị các giá trị đã chọn và giải thích ảnh hưởng của chúng. Phần xem trước thành phố sử dụng dữ liệu được cấu hình trong quy tắc nên có thể khác. Lịch sử lưu lại dữ liệu đã chọn cho từng lượt chạy.
+
+### Các bước của một lượt mô phỏng
+
+1. **Nạp thành phố đã lưu.** Mô phỏng đọc bản đồ đang chọn, vị trí công trình và mức độ thành thạo đã lưu. Bản đồ quyết định vị trí hợp lệ trên đất, sông và khu bảo tồn; hiện tại bản đồ không cung cấp vùng rủi ro thời tiết tại địa phương. Thành phố đã lưu phải có ít nhất một công trình nhà ở.
+2. **Chọn kịch bản.** Mỗi lượt chọn độc lập một hồ sơ dân số và một hồ sơ kinh tế. Mô phỏng cũng chọn một loại thời tiết, sau đó chọn một hồ sơ thuộc loại đó. Lượt tiếp theo có thể nhận dữ liệu khác ngay cả khi bạn không thay đổi thành phố. Các giá trị đã chọn và những năm thời tiết dự kiến được lưu cùng kết quả.
+3. **Xác định dân số ban đầu.** Số đơn vị nhà ở tương đương được nhân với số người trên mỗi đơn vị nhà trong hồ sơ đã chọn. Ví dụ: 4 đơn vị nhà với 2,8 người mỗi đơn vị tạo thành 11,2 người trong mô hình, hiển thị thành 11 sau khi làm tròn. Sức chứa nhà ở đặt sẵn được giữ cố định trong lượt chạy; mô phỏng không tự xây thêm nhà.
+4. **Cập nhật từng năm.** Mô hình dùng dân số và điều kiện kinh tế của năm trước để tính các tác động qua lại, sau đó cập nhật kinh tế và dân số. Những tác động dân số, kinh tế và thời tiết được xử lý vào năm đã lên lịch. Dân số trong mô hình có thể là số thập phân; số hiển thị được làm tròn.
+5. **Đánh giá từng thập kỷ.** Quy hoạch và dân số hiện tại quyết định khả năng đáp ứng dịch vụ và tác động công trình. Điều chỉnh kinh tế và tác động thời tiết còn lại tại mốc đó làm thay đổi ba chỉ số thành phố. Mô phỏng kiểm tra bất ổn theo lịch, cập nhật Khả năng chống chịu dựa trên chỉ số yếu nhất và các mức phạt liên quan, rồi dừng nếu khả năng chống chịu về 0.
+6. **Lưu kết quả.** Lượt chạy lưu dữ liệu đã chọn, các năm thời tiết dự kiến và thông tin thành phố, cùng lịch sử hằng năm, các mốc thập kỷ, biến cố và tổng kết. Biểu đồ và nhật ký tiến trình hiển thị theo thập kỷ; biến cố có thể xảy ra giữa hai mốc.
 
 ### Cách mô phỏng hiện tại vận hành
 
@@ -76,18 +90,50 @@ Mỗi lượt chạy chọn một hồ sơ dân số, một hồ sơ kinh tế v
 - **Kịch bản kinh tế và dân số:** Mỗi lượt chạy sử dụng các tỷ lệ kinh tế hằng năm về tăng trưởng GDP, lạm phát, thất nghiệp, tiền lương, đóng cửa doanh nghiệp và đầu tư. Đây là các thước đo riêng biệt: mức độ suy thoái 0–100 là điểm căng thẳng của kịch bản, không phải phần trăm GDP giảm. Mô hình tính thêm sức mua, tiêu dùng, lãi suất, tỷ lệ doanh nghiệp tồn tại, tài chính công và các chỉ số có giới hạn. Điều kiện kinh tế của năm trước ảnh hưởng đến mức sinh và di cư những năm sau; dân số và tỷ lệ phụ thuộc ảnh hưởng đến áp lực nhà ở, năng suất và chi tiêu công.
 - **Biến cố lịch sử:** Kịch bản dân số hoặc kinh tế đã chọn có thể kích hoạt biến cố toàn thành phố với thời điểm bắt đầu, thời lượng, nhóm chịu ảnh hưởng và thời gian phục hồi. Cú sốc dân số trực tiếp chỉ áp dụng một lần; dòng phục hồi có giới hạn và các tỷ lệ kinh tế trở về gần mức cơ sở khi biến cố suy giảm. Biến cố kinh tế và dân số có thể chồng lấp. Nhật ký mô phỏng hiển thị tên biến cố cùng trạng thái đang diễn ra hoặc phục hồi. Tư liệu lịch sử chỉ cho biết nguồn cảm hứng; mọi tỷ lệ và tác động trong mô hình đều là giả định tổng hợp minh họa, không phải số liệu lịch sử được đo lường.
 - **Chỉ số thành phố:** Tác động của công trình, sức chứa dịch vụ so với dân số, khả năng tiếp cận tiện ích gần nhà, ô nhiễm từ nhà máy, kết nối hai bờ sông và mức độ thành thạo bài học cùng ảnh hưởng đến Sức khỏe, Thịnh vượng và Hạnh phúc. Mỗi chỉ số được làm tròn và giới hạn trong khoảng 0–100. Dịch vụ có thể không còn đủ khi dân số tăng.
-- **Cú sốc kinh tế:** Quy tắc mặc định lên lịch kịch bản kinh tế vào năm 30. Hồ sơ kinh tế có cấu trúc làm thay đổi các tỷ lệ kinh tế hằng năm và không bị áp thêm một mức phạt suy thoái cố định. Hồ sơ cơ sở hoặc cũ vẫn áp dụng điều chỉnh Thịnh vượng theo mức đa dạng kinh tế.
-- **Kịch bản thời tiết:** Theo quy tắc mặc định, hồ sơ thời tiết đã chọn được xử lý vào năm 50. Danh mục gồm điều kiện trung tính, lũ sông, nắng nóng kéo dài, rét đậm, hạn hán, mưa lớn, lũ quét, xoáy thuận nhiệt đới, dông mạnh, lốc xoáy, gió mạnh, bão mùa đông, sương mù dày, bão bụi, khói cháy rừng, nước dâng do bão ven biển và thời tiết thuận lợi. Bộ chọn thử nghiệm hiện tại chọn đều giữa các loại thời tiết, sau đó chọn đều giữa các hồ sơ của loại đó. Đây là trọng số để thử nghiệm kịch bản, không phải xác suất thời tiết tại địa phương, chu kỳ lặp hay dự báo khí hậu.
+- **Cú sốc kinh tế:** Quy tắc mặc định lên lịch kịch bản kinh tế đã chọn vào năm 30. Kịch bản v3 thay đổi các tỷ lệ kinh tế hằng năm và không bị áp thêm một mức phạt Thịnh vượng cố định; hồ sơ cơ sở không tạo cú sốc kịch bản. Nếu chọn kịch bản khác mức cơ sở và Thịnh vượng dưới 50 vào năm đã định, Khả năng chống chịu giảm 5 điểm. Thời lượng theo tháng ảnh hưởng đến tác động hằng năm, bao gồm tỷ lệ đóng cửa doanh nghiệp tích lũy.
+- **Kịch bản thời tiết:** Cơ hội thời tiết đầu tiên được chọn ngẫu nhiên từ năm 10 đến năm 30; mỗi cơ hội tiếp theo cách cơ hội trước 10–30 năm ngẫu nhiên. Mỗi lượt giữ nguyên loại và hồ sơ thời tiết đã chọn; dự báo lai có thể điều chỉnh mức độ ở từng biến cố. Danh mục gồm điều kiện trung tính, lũ sông, nắng nóng kéo dài, rét đậm, hạn hán, mưa lớn, lũ quét, xoáy thuận nhiệt đới, dông mạnh, lốc xoáy, gió mạnh, bão mùa đông, sương mù dày, bão bụi, khói cháy rừng, nước dâng do bão ven biển và thời tiết thuận lợi. Bộ chọn thử nghiệm chọn đều giữa các loại thời tiết, sau đó chọn đều giữa các hồ sơ của loại đó. Khoảng thời gian và trọng số này dùng để thử nghiệm, không phải xác suất thời tiết tại địa phương, chu kỳ lặp được đo lường hay dự báo khí hậu.
 - **Tác động thời tiết:** Mức độ nghiêm trọng của hồ sơ là thang điểm trong trò chơi, không phải phép đo vật lý. Các giá trị Sức khỏe, Thịnh vượng và Hạnh phúc là thay đổi điểm số minh họa cho hồ sơ, không phải phần trăm hay tác động thực tế đã đo lường. Nếu dự báo lai cho ra mức nằm giữa các cấp hồ sơ, mô phỏng chỉ nội suy giữa các hồ sơ cùng loại thời tiết đã chọn. Tác động trong hồ sơ đã bao gồm cấp độ nghiêm trọng và thời lượng tham chiếu, vì vậy không nhân thêm lần nữa. Sức chứa của công trình liên quan và mức độ thành thạo bài học có thể giảm tác động tiêu cực, trong giới hạn chống chịu. Biện pháp bảo vệ không làm giảm tác động tích cực. Bản đồ hiện chưa mô tả phạm vi thời tiết, vì vậy mô phỏng áp dụng mức phơi nhiễm toàn thành phố thay vì tính riêng từng ô. Hồ sơ tham chiếu trung tính không tạo biến cố.
-- **Thời lượng và phục hồi:** Hồ sơ cung cấp thời lượng tham chiếu và thời gian phục hồi. Biến cố được áp dụng tại thập kỷ đã định; các mốc thập kỷ tiếp theo dùng phần tác động còn lại trong thời gian phục hồi. Vì biểu đồ chỉ ghi nhận theo thập kỷ, biến cố ngắn và quá trình phục hồi có thể xảy ra giữa các mốc hiển thị. Giá trị tác động của hồ sơ đã bao gồm mức độ nghiêm trọng và thời lượng tham chiếu.
+- **Thời lượng và phục hồi:** Mỗi biến cố được xử lý vào đúng năm mô phỏng. Thời lượng và thời gian phục hồi quyết định tác động còn lại ở các mốc sau; mỗi lần xảy ra chỉ áp dụng một lần. Lịch sử hằng năm ghi năm biến cố, còn nhật ký thập kỷ hiển thị các biến cố kể từ mốc trước. Mức phạt chống chịu do thời tiết, nếu có, được chuyển sang mốc tiếp theo. Tác động ngắn có thể đã phục hồi trước mốc đó.
 - **Dự báo lai:** Quy tắc lai dùng mô hình tổng hợp để dự báo mức độ thời tiết, suy thoái và tăng trưởng dân số. Mô hình được xây dựng từ các kịch bản phát triển và hồ sơ thời tiết, không phải quan trắc thời tiết tại địa phương, vì vậy không dùng để dự báo điều kiện thực tế.
-- **Bất ổn xã hội:** Theo quy tắc mặc định, bất ổn được kiểm tra vào năm 70. Nếu Hạnh phúc thấp hơn ngưỡng đã cấu hình, Hạnh phúc và Khả năng chống chịu sẽ giảm.
+- **Bất ổn xã hội:** Theo quy tắc mặc định, bất ổn được kiểm tra vào năm 70 sau tác động thời tiết. Nếu Hạnh phúc dưới 55, chỉ số này giảm 15 điểm và Khả năng chống chịu bị phạt thêm 10 điểm. Nếu không, thành phố giữ được sự ổn định.
 
 Các năm xảy ra biến cố mặc định có thể thay đổi khi quy tắc mô phỏng được chỉnh sửa. Các kịch bản thời tiết không tự động cộng dồn với mọi hiểm họa liên quan; mỗi lượt dùng hồ sơ đã chọn thay vì xem các hiểm họa có liên quan là những tổn thất độc lập.
 
+### Cách hiểu kết quả mô phỏng
+
+**Dân số và nhà ở**
+
+- Dân số được tính theo công thức **dân số trước đó + số sinh − số tử + di cư ròng nội địa + di cư ròng quốc tế**. Người dân cũng chuyển giữa năm nhóm tuổi khi già đi; riêng việc chuyển nhóm không làm tăng hoặc giảm dân số.
+- Giả định mức sinh và tử vong là tỷ lệ hằng năm trên mỗi 1.000 người trong nhóm tuổi được mô hình hóa. Trò chơi dùng các nhóm dân số tổng hợp, không mô phỏng từng gia đình hay phân loại đầy đủ theo giới tính hoặc nghề nghiệp.
+- Tăng trưởng mỗi thập kỷ là mục tiêu, không phải kết quả bảo đảm. Ví dụ: `0,06` nghĩa là **mục tiêu tăng 6% trong một thập kỷ**, không phải 6% mỗi năm. Số sinh, số tử, di cư, kinh tế, áp lực nhà ở và biến cố quyết định kết quả thực tế của mô hình.
+- Khi dân số vượt sức chứa nhà ở cố định, áp lực nhà ở có thể làm giảm mức sinh, giảm di cư ròng và giảm năng suất. Dòng di cư thông thường và phục hồi có giới hạn; cú sốc trực tiếp của biến cố được xử lý riêng.
+
+**Kinh tế và dịch vụ công**
+
+- Tăng trưởng GDP, lạm phát, thất nghiệp và tăng trưởng tiền lương là các thước đo khác nhau. Thất nghiệp là mức tỷ lệ; độ nghiêm trọng suy thoái là chỉ số căng thẳng trong trò chơi. Lạm phát cao hơn có thể làm giảm sức mua nếu tiền lương không theo kịp.
+- Mô hình còn theo dõi các chỉ số tổng hợp về thu nhập, tiêu dùng, doanh nghiệp, đầu tư, giá trị bất động sản và vốn sản xuất. Thu nhập hoặc giá bất động sản tăng không được cộng trực tiếp vào một chỉ số tài sản chung của thành phố. Đây là các chỉ số minh họa, không phải số tiền.
+- Kịch bản kinh tế đã chọn có thể làm thay đổi tăng trưởng GDP, giá cả, việc làm và các tỷ lệ khác trong thời gian diễn ra và phục hồi. Sức chứa dịch vụ, giáo dục và hạ tầng ảnh hưởng đến chỉ số thành phố và năng suất mô hình; tác động qua lại giữa dân số và kinh tế dùng trạng thái trước đó thay vì một vòng tính đồng thời tức thời.
+- Tên kịch bản lịch sử cho biết nguồn cảm hứng. Trò chơi không khẳng định các giá trị cú sốc tái hiện đúng số liệu lịch sử. Phục hồi dân số được biểu diễn bằng các dòng thay đổi đơn giản, không phải quá trình tái dựng cuộc sống của từng người.
+
+**Thời tiết, biến cố và biểu đồ**
+
+- Năm thời tiết dự kiến đầu tiên và từng khoảng cách tiếp theo đều được chọn độc lập trong khoảng **10–30 năm, tính cả hai đầu**. Ví dụ: một lượt có thể lên lịch cho các năm 12, 27 và 55. Đây là lịch kịch bản trong trò chơi, không phải tần suất thiên tai đo được tại địa phương.
+- Hồ sơ thời tiết trung tính không tạo biến cố dù đã có năm dự kiến. Nếu thành phố sụp đổ sớm, những năm dự kiến sau đó không được mô phỏng. Danh sách thể hiện năm dự kiến, không bảo đảm mọi biến cố đều đã xảy ra.
+- Tác động thời tiết được tính theo dân số và năng lực bảo vệ liên quan vào năm xảy ra. Biện pháp bảo vệ có thể giảm tác động tiêu cực, nhưng không giảm tác động tích cực. Các lần xảy ra có thời gian phục hồi riêng và tác động còn lại có thể chồng lấp.
+- Nếu biến cố xảy ra vào năm 12, lịch sử hằng năm ghi đúng năm và nhật ký báo biến cố tại mốc năm 20. Tác động ngắn có thể đã phục hồi trước năm 20, nên chỉ số tại mốc đó không nhất thiết thể hiện toàn bộ cú sốc năm 12.
+- Vào năm biến cố, nếu một chỉ số bị ảnh hưởng tiêu cực còn dưới 50 sau tác động thời tiết, thành phố bị trừ **10 điểm Khả năng chống chịu** tại mốc tiếp theo. Nhiều biến cố và mức phạt có thể được ghi nhận tại cùng một mốc.
+
+**Đọc kết quả một lượt**
+
+- Mở phần chi tiết dữ liệu đã chọn để xem hồ sơ dân số, kinh tế, thời tiết, các giả định và những năm thời tiết dự kiến. Ở chế độ lai, bảng còn hiển thị giá trị dự báo trung vị dùng cho thập kỷ được chọn.
+- So sánh chỉ số yếu nhất, dân số, Khả năng chống chịu và mô tả biến cố tại từng mốc. Một biến cố dân số hoặc kinh tế có thể đang diễn ra hoặc phục hồi cùng lúc với biến cố thời tiết.
+- Lượt đã lưu giữ lại dữ liệu và kết quả của chính lượt đó. Phần xem trước có thể khác vì dùng hồ sơ cấu hình trong quy tắc và quy hoạch hiện tại trên trình duyệt, còn lượt chạy dùng thành phố đã lưu gần nhất trên máy chủ và các kịch bản được chọn độc lập.
+
 ### Khả năng chống chịu và điều kiện chiến thắng
 
-Khả năng chống chịu của thành phố thay đổi mỗi thập kỷ dựa trên chỉ số yếu nhất, cùng các mức phạt từ một số biến cố. Theo quy tắc mặc định, chỉ số tăng 6 nếu cả ba chỉ số đều từ 70 trở lên; nếu không, chỉ số giảm 4, 15 hoặc 30 tùy mức thấp nhất lần lượt còn từ 50, từ 35 hoặc dưới 35. Mức phạt do biến cố có thể làm giảm thêm khả năng chống chịu.
+Thành phố bắt đầu với **100 điểm Khả năng chống chịu**. Mỗi thập kỷ, chỉ số thay đổi dựa trên chỉ số yếu nhất, cùng các mức phạt từ một số biến cố. Theo quy tắc mặc định, chỉ số tăng 6 nếu cả ba chỉ số đều từ 70 trở lên; nếu không, chỉ số giảm 4, 15 hoặc 30 tùy mức thấp nhất lần lượt còn từ 50, từ 35 hoặc dưới 35. Khả năng chống chịu không tăng quá 100. Mức phạt do biến cố có thể làm giảm thêm chỉ số này.
+
+Ví dụ: nếu chỉ số yếu nhất là 64 và Khả năng chống chịu trước đó là 90, điều chỉnh thập kỷ làm chỉ số giảm còn 86. Nếu có mức phạt thời tiết 10 điểm chuyển sang mốc này, chỉ số giảm tiếp còn 76.
 
 Nếu khả năng chống chịu giảm về **0**, thành phố sẽ sụp đổ và lượt mô phỏng kết thúc.
 
@@ -101,6 +147,8 @@ Nếu khả năng chống chịu giảm về **0**, thành phố sẽ sụp đ�
 Nếu thành phố tồn tại đến cuối mô phỏng nhưng không đạt đủ cả bốn điều kiện, thành phố sẽ được xếp vào trạng thái **Mong manh**.
 
 Điểm số cuối cùng được tính dựa trên mức trung bình của ba chỉ số chính, khả năng chống chịu và mức độ thành thạo bài học trung bình. Nếu thành phố sụp đổ quá sớm, điểm số sẽ bị giảm.
+
+Cụ thể, trước khi làm tròn, điểm bằng **50% trung bình Sức khỏe, Thịnh vượng và Hạnh phúc, cộng 30% Khả năng chống chịu, cộng tối đa 20 điểm theo mức thành thạo trung bình đã ghi nhận**. Nếu thành phố sụp đổ, tổng này được nhân với năm sụp đổ chia cho 100. Khả năng chống chịu và kết quả được đánh giá tại các mốc thập kỷ, không phải mỗi năm.
 
 Sau khi hoàn tất, chọn **Xem kết quả** hoặc **Xem lịch sử** để xem lại những lượt mô phỏng trước đó.
 

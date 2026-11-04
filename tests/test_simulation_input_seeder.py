@@ -8,10 +8,13 @@ import shutil
 import subprocess
 
 import pytest
+from fastapi import HTTPException
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from backend.game_agents.simulation import CityInput, CitySimulation, Placement
+from backend.game_agents.simulation import (
+    CityInput, CitySimulation, Placement, _draw_weather_interval, _weather_event_years,
+)
 from backend.models.base import Base
 from backend.models.demographics_data import DemographicsData
 from backend.models.economics_data import EconomicsData
@@ -21,13 +24,15 @@ from backend.models.weather_data import WeatherData
 from backend.scripts.seed import seed_database
 from backend.scripts.seed_simulation_inputs import SEED_DIR, seed_simulation_inputs
 from backend.services.simulation_inputs import SimulationInputs
+from backend.services.weather_simulation import weather_effect_at_year
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = (WeatherData, EconomicsData, DemographicsData)
 
 
 @pytest.fixture
-def db():
+def db(monkeypatch):
+    monkeypatch.setattr("backend.game_agents.simulation._draw_weather_interval", lambda: 20)
     engine = create_engine("sqlite://")
     Base.metadata.create_all(engine)
     with Session(engine, expire_on_commit=False) as session:
@@ -40,9 +45,8 @@ def test_seed_inputs_preserves_existing_rows_and_adds_missing_records(db):
         name="baseline", weather_type="baseline", severity=42,
         metadata_json={"source": "custom baseline"},
     )
-    custom = EconomicsData(
-        name="local_custom", recession_severity=23, metadata_json={"source": "custom"}
-    )
+    metadata = json.loads((SEED_DIR / "economics.json").read_text(encoding="utf-8"))[0]["metadata_json"]
+    custom = EconomicsData(name="local_custom", recession_severity=23, metadata_json=metadata)
     db.add_all([custom_baseline, custom])
     seed_simulation_inputs(db)
     db.commit()
@@ -50,7 +54,7 @@ def test_seed_inputs_preserves_existing_rows_and_adds_missing_records(db):
 
     for model in MODELS:
         items = list(db.scalars(select(model)))
-        expected = 29 if model is EconomicsData else 50 if model is WeatherData else 25
+        expected = 61 if model is EconomicsData else 50 if model is WeatherData else 25
         assert len(items) == expected
         assert len({item.name for item in items}) == expected
     weather = {item.name: item for item in db.scalars(select(WeatherData))}
@@ -63,10 +67,20 @@ def test_seed_inputs_preserves_existing_rows_and_adds_missing_records(db):
     seed_simulation_inputs(db)
     db.commit()
     assert len(list(db.scalars(select(WeatherData)))) == 50
-    assert db.get(EconomicsData, custom_id).metadata_json == {"source": "custom"}
+    assert db.get(EconomicsData, custom_id).metadata_json == metadata
     seed_simulation_inputs(db)
     db.commit()
-    assert [len(list(db.scalars(select(model)))) for model in MODELS] == [50, 29, 25]
+    assert [len(list(db.scalars(select(model)))) for model in MODELS] == [50, 61, 25]
+
+
+def test_seed_rejects_old_economic_catalog_without_overwriting(db):
+    old = EconomicsData(name="baseline", recession_severity=20, metadata_json={})
+    db.add(old)
+    db.flush()
+    with pytest.raises(ValueError, match="recreate the development database"):
+        seed_simulation_inputs(db)
+    assert db.get(EconomicsData, old.id).recession_severity == 20
+    assert not list(db.scalars(select(WeatherData)))
 
 
 def test_seeded_rows_match_the_three_files(db):
@@ -102,9 +116,10 @@ def test_seeded_rows_match_the_three_files(db):
         assert set(actual) == {item["name"] for item in expected}
         for item in expected:
             row = actual[item["name"]]
-            assert row.metadata_json == {
-                key: value for key, value in item["metadata_json"].items() if value is not None
-            }
+            assert row.metadata_json == (
+                item["metadata_json"] if model is EconomicsData else
+                {key: value for key, value in item["metadata_json"].items() if value is not None}
+            )
             assert row.metadata_json["data_kind"] in {
                 "synthetic",
                 "historically_informed_synthetic",
@@ -123,7 +138,7 @@ def test_seed_database_keeps_baseline_rule_and_inputs_unchanged(db):
     ) for rule in db.scalars(select(SimulationRule))}
     baseline = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
     assert db.get(WeatherData, baseline.weather_data_id).severity == 0
-    assert db.get(EconomicsData, baseline.economics_data_id).recession_severity == 20
+    assert db.get(EconomicsData, baseline.economics_data_id).recession_severity == 0
     demographic = db.get(DemographicsData, baseline.demographics_data_id)
     assert (demographic.growth_per_decade, demographic.people_per_home) == (0.06, 2.8)
     seed_database(db)
@@ -131,7 +146,7 @@ def test_seed_database_keeps_baseline_rule_and_inputs_unchanged(db):
         rule.id, rule.active, rule.weather_data_id, rule.economics_data_id,
         rule.demographics_data_id, rule.hyperparameters
     ) for rule in db.scalars(select(SimulationRule))} == rules
-    assert [len(list(db.scalars(select(model)))) for model in MODELS] == [50, 28, 25]
+    assert [len(list(db.scalars(select(model)))) for model in MODELS] == [50, 60, 25]
 
 
 @pytest.mark.parametrize(("filename", "mutation"), [
@@ -206,7 +221,144 @@ def test_scenario_inputs_drive_existing_simulation_rules(db):
     assert declining[0]["pop"] < growing[0]["pop"]
 
 
-def test_every_seeded_weather_type_generates_a_typed_weather_event(db):
+def test_economic_scenario_is_reported_once_without_legacy_recession(db):
+    seed_database(db)
+    rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+    rule.hyperparameters = {**rule.hyperparameters, "recession_year": 10}
+    inputs = SimulationInputs(
+        demographics=db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline_historical")),
+        economics=db.scalar(select(EconomicsData).where(EconomicsData.name == "economic_boom")),
+        weather=db.scalar(select(WeatherData).where(WeatherData.name == "baseline")),
+    )
+    city = CityInput(rule_id=rule.id, placements=[Placement(x=1, y=0, type="home")])
+    timeline = CitySimulation(db, city, input_provider=lambda _db: inputs).timeline()
+
+    assert timeline[0]["eventType"] == "historical"
+    assert [event["type"] for event in timeline[0]["events"]] == ["historical"]
+    assert timeline[0]["events"][0]["historical_event"]["name"] == "economic_boom"
+
+
+def test_repeated_weather_shocks_use_actual_years_between_decades(db, monkeypatch):
+    seed_database(db)
+    rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+    inputs = SimulationInputs(
+        demographics=db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline_historical")),
+        economics=db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline")),
+        weather=db.scalar(select(WeatherData).where(WeatherData.name == "minimal_flood")),
+    )
+    intervals = iter([12, 11, 30, 30, 30])
+    monkeypatch.setattr("backend.game_agents.simulation._draw_weather_interval", lambda: next(intervals))
+    city = CityInput(rule_id=rule.id, placements=[Placement(x=1, y=0, type="home")])
+    engine = CitySimulation(db, city, input_provider=lambda _db: inputs)
+    timeline = engine.timeline()
+
+    assert engine.weather_years[:3] == [12, 23, 53]
+    assert not engine.annual_history[10]["weather_events"]
+    assert engine.annual_history[11]["weather_events"][0]["event_year"] == 12
+    assert engine.annual_history[22]["weather_events"][0]["event_year"] == 23
+    assert engine.annual_history[11]["weatherEffect"]["wellbeing"] < 0
+    assert engine.annual_history[12]["weatherEffect"]["wellbeing"] == 0
+    assert timeline[1]["events"][0]["event_year"] == 12
+    assert timeline[2]["events"][0]["event_year"] == 23
+    assert timeline[1]["weatherEffect"]["wellbeing"] == 0
+
+
+def test_weather_schedule_supports_both_interval_boundaries(monkeypatch):
+    intervals = iter([10, 30, 10, 30, 10, 30])
+    monkeypatch.setattr("backend.game_agents.simulation._draw_weather_interval", lambda: next(intervals))
+    assert _weather_event_years(100) == [10, 40, 50, 80, 90]
+
+
+def test_weather_interval_draw_includes_10_and_30(monkeypatch):
+    class BoundaryRandom:
+        def randint(self, lower, upper):
+            assert (lower, upper) == (10, 30)
+            return lower if not hasattr(self, "drawn") else upper
+
+    generator = BoundaryRandom()
+    monkeypatch.setattr("backend.game_agents.simulation.random.SystemRandom", lambda: generator)
+    assert _draw_weather_interval() == 10
+    generator.drawn = True
+    assert _draw_weather_interval() == 30
+
+
+def test_weather_recovery_overlaps_later_event_without_reapplying_first(db, monkeypatch):
+    seed_database(db)
+    monkeypatch.setattr("backend.game_agents.simulation._draw_weather_interval", lambda: 10)
+    weather = db.scalar(select(WeatherData).where(WeatherData.name == "minimal_flood"))
+    weather.recovery_days = 20 * 365
+    inputs = SimulationInputs(
+        demographics=db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline_historical")),
+        economics=db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline")),
+        weather=weather,
+    )
+    rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+    engine = CitySimulation(
+        db, CityInput(rule_id=rule.id, placements=[Placement(x=1, y=0, type="home")]),
+        input_provider=lambda _db: inputs,
+    )
+    timeline = engine.timeline()
+    first = engine.annual_history[9]["weather_events"][0]["weather"]
+    second = engine.annual_history[19]["weather_events"][0]["weather"]
+    first_remaining = weather_effect_at_year(first, event_year=10, current_year=20)
+    second_remaining = weather_effect_at_year(second, event_year=20, current_year=20)
+    for metric in ("wellbeing", "wealth", "happiness"):
+        assert timeline[1]["weatherEffect"][metric] == pytest.approx(
+            first_remaining[metric] + second_remaining[metric]
+        )
+    assert {event["type"] for event in timeline[1]["events"]} == {"weather", "weather_recovery"}
+
+
+def test_non_v3_economic_scenario_fails_explicitly(db):
+    seed_database(db)
+    rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+    economic = db.scalar(select(EconomicsData).where(EconomicsData.name == "economic_boom"))
+    economic.metadata_json = {"scenario_type": "economic_expansion"}
+    inputs = SimulationInputs(
+        demographics=db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline_historical")),
+        economics=economic,
+        weather=db.scalar(select(WeatherData).where(WeatherData.name == "baseline")),
+    )
+    city = CityInput(rule_id=rule.id, placements=[Placement(x=1, y=0, type="home")])
+    with pytest.raises(HTTPException) as error:
+        CitySimulation(db, city, input_provider=lambda _db: inputs).timeline()
+    assert error.value.status_code == 503
+    assert "economic" in error.value.detail.lower()
+
+
+def test_invalid_v3_baseline_fails_explicitly(db):
+    seed_database(db)
+    rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+    baseline = db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline"))
+    baseline.metadata_json = {**baseline.metadata_json, "metadata_version": "2.0"}
+    city = CityInput(rule_id=rule.id, placements=[Placement(x=1, y=0, type="home")])
+    with pytest.raises(HTTPException) as error:
+        CitySimulation(db, city).timeline()
+    assert error.value.status_code == 503
+    assert "baseline" in error.value.detail.lower()
+
+
+def test_missing_economic_baseline_fails_explicitly(db):
+    seed_database(db)
+    rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+    baseline = db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline"))
+    economic = db.scalar(select(EconomicsData).where(EconomicsData.name == "economic_boom"))
+    baseline.name = "renamed_baseline"
+    db.flush()
+    inputs = SimulationInputs(
+        demographics=db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline_historical")),
+        economics=economic,
+        weather=db.scalar(select(WeatherData).where(WeatherData.name == "baseline")),
+    )
+    city = CityInput(rule_id=rule.id, placements=[Placement(x=1, y=0, type="home")])
+    with pytest.raises(HTTPException) as error:
+        CitySimulation(db, city, input_provider=lambda _db: inputs).timeline()
+    assert error.value.status_code == 503
+    assert "baseline" in error.value.detail.lower()
+
+
+def test_every_seeded_weather_type_generates_a_typed_weather_event(db, monkeypatch):
+    monkeypatch.setattr("backend.game_agents.simulation._draw_weather_interval", lambda: 10)
     seed_database(db)
     baseline_rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
     baseline_rule.hyperparameters = {**baseline_rule.hyperparameters, "weather_year": 10}
@@ -247,18 +399,20 @@ def test_neutral_weather_profile_does_not_create_hazard_or_extra_penalty(db):
     rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
     rule.hyperparameters = {**rule.hyperparameters, "weather_year": 10}
     db.flush()
-    timeline = CitySimulation(
+    engine = CitySimulation(
         db,
         CityInput(
             rule_id=rule.id,
             placements=[Placement(x=1, y=0, type="home")],
         ),
-    ).timeline()
+    )
+    timeline = engine.timeline()
 
     assert timeline[0]["eventType"] is None
     assert timeline[0]["events"] == []
     assert timeline[0]["weatherEffect"] is None
     assert timeline[0]["R"] == 70
+    assert all(not year["weather_events"] for year in engine.annual_history)
 
 
 def test_simulation_inputs_command_is_idempotent_without_ai_key(tmp_path):
@@ -279,7 +433,7 @@ def test_simulation_inputs_command_is_idempotent_without_ai_key(tmp_path):
     engine = create_engine(f"sqlite:///{database_path}")
     try:
         with Session(engine) as session:
-            assert [len(list(session.scalars(select(model)))) for model in MODELS] == [50, 28, 25]
+            assert [len(list(session.scalars(select(model)))) for model in MODELS] == [50, 60, 25]
     finally:
         engine.dispose()
 

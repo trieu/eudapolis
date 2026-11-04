@@ -50,6 +50,10 @@ def test_history_on_existing_postgresql_database(monkeypatch):
                 token = client.get("/api/auth/csrf").json()["csrfToken"]
                 assert client.post("/api/auth/logout", json={"csrfToken": token}).status_code == 200
                 payload = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
+                client.get("/api/profile")
+                game_state = {"catalogVersion": "scenarios-v1", "placements": payload["placements"],
+                              "energy": 4, "selectedBuilding": "home"}
+                assert client.put("/api/game-state", json={"revision": 0, "state": game_state}).status_code == 200
                 created = client.post("/api/simulation/run", json=payload)
                 assert created.status_code == 200
                 run_id = created.json()["run_id"]
@@ -61,9 +65,6 @@ def test_history_on_existing_postgresql_database(monkeypatch):
                 })
                 assert registration.status_code == 200
                 assert registration.json()["id"] == profile_id
-                game_state = {"catalogVersion": "scenarios-v1", "placements": payload["placements"],
-                              "energy": 4, "selectedBuilding": "home"}
-                assert client.put("/api/game-state", json={"revision": 0, "state": game_state}).status_code == 200
                 assert client.put("/api/game-state", json={"revision": 0, "state": game_state}).status_code == 409
                 assert client.get("/api/game-state").json()["state"]["energy"] == 4
                 with test_engine.connect() as connection:

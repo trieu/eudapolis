@@ -30,6 +30,16 @@ input values and public metadata with its timeline, historical events,
 forecast, rule ID/version and summary, so changing a seed row later does not
 rewrite the run's inputs.
 
+Simulation runs use the profile's latest server-saved placements, mastery and
+lesson path for the selected map, not the live layout submitted in the
+request. A missing saved city is rejected; the metrics preview still uses the
+submitted live layout. A run captures the saved-state revision, map geometry
+and public metadata, placed building definitions, mastered lesson impacts,
+rule hyperparameters, selected scenarios and same-type weather profiles.
+The map grid controls placement validity, river connectivity and protected
+areas; it does not define local hazard exposure or calibrate macroeconomic
+impacts. Unsaved browser edits are not used in the run.
+
 `CitySimulation` handles rule selection, input validation and timeline
 orchestration. Its `CityMetricsCalculator` collaborator owns metric formulas
 and reuses values that depend only on the fixed city layout. Nearby-building
@@ -88,8 +98,8 @@ The current Eudapolis mechanics provide a useful deterministic baseline. The ML 
 | Green access | Parks and markets benefit homes within a two-tile Chebyshev radius. |
 | Service capacity | Clinic capacity 30, school capacity 30, market capacity 40 per building. |
 | Mastery | Book score modifies building effectiveness; buildings unlock at score 3 or higher. |
-| Economic scenarios | Annual GDP growth, inflation, unemployment, wages, investment, closures and derived macro indices; baseline/legacy profiles retain the year-30 diversity-based Wealth adjustment. |
-| Flood | Year 50; clinics and parks contribute to protection. |
+| Economic scenarios | Annual GDP growth, inflation, unemployment, wages, investment, closures and derived macro indices; v3 scenarios do not receive a separate flat recession penalty. |
+| Weather | Repeated opportunities at uniformly sampled 10–30 year intervals; relevant building capacities contribute to protection. |
 | Unrest | Year 70; low happiness can trigger a penalty. |
 | City objectives | Wellbeing, Wealth and Happiness must each reach at least 80 for a Prosperous result; integer resilience must be greater than 75. |
 
@@ -128,17 +138,51 @@ Event-specific direct cohort shocks are bounded by the affected cohort and
 applied once at the event start, with subsequent recovery represented as
 bounded migration flows.
 
-The economy begins from the `baseline` economic profile when available. Rate
+The economy begins from the required `baseline` economic profile. Selected and
+baseline economic records must satisfy the v3 schema; missing or older records
+fail explicitly rather than falling back to another profile. Rate
 fields such as GDP growth, inflation, unemployment, wage growth, interest,
-investment and business closure are percentage points per year. GDP, prices,
+and investment are percentage points per year. For v3 scenarios, business
+closure is a cumulative percentage over the active window. GDP, prices,
 income, consumption, investment and business counts are dimensionless indices
 starting at 100. Tax revenue, spending, debt, poverty and inequality are
 bounded ratios or indices as named in each annual state. Recession severity
 remains a 0–100 scenario stress input; it is not interpreted as a GDP
 contraction percentage. Structured scenarios move rates toward their metadata
-targets during the active/recovery factor. Baseline/legacy profiles use the
-existing diversity-based Wealth adjustment instead of stacking a second flat
-penalty on structured macroeconomic effects.
+targets during the active/recovery factor. V3 profiles do not receive an
+additional flat diversity-based recession penalty.
+At the configured economic-event decade, the existing resilience rule still
+applies a five-point penalty when a non-baseline scenario is selected and
+Wealth is below 50. Economic scenarios are reported through the historical
+event record, rather than a second recession event.
+
+V3 events start at the configured economic event year. Their month-level
+factors ramp over one, three or twelve months for sudden, rapid or gradual
+onset, respectively, and decline linearly during recovery; the annual model
+uses the arithmetic mean of the twelve monthly factors. Active fractions use
+the exact month duration. A scenario's cumulative business closure fraction
+`p` over `m` months becomes `1 - (1 - p) ** (n / m)` for the `n` active
+months in an annual step; baseline closure applies only to the remaining
+months. Other modelled unemployment and consumption effects are separate.
+
+Aggregate and business investment have separate indices. Their v3 percentage
+deviations are applied relative to a baseline trajectory via successive factor
+ratios, not compounded as a new growth rate. Property-market valuation and
+productive-capital deviations are separate indices; neither is added directly
+to GDP or net worth. Income, revenue, trade, productivity and Gini-point
+deviations are applied to their corresponding indicators. A migration-rate
+signal is reported in `net_migration_change_per_1000`; this engine does not
+convert it into population. Annual results, event progress, selected scenario
+metadata and the baseline profile are saved with the run.
+
+Current limitations: the runtime instantiates only one economic scenario per
+run and assumes citywide unit exposure; sector/asset lists are descriptive and
+are not weighted against a local economic inventory. There is no economic
+event overlap, stock-flow balance sheet, owner-specific net worth or durable
+structural regime transition. Asset and capital indices are deviations that
+return toward their prior trajectory as the factor recovers, not a calibrated
+reconstruction model. These approximations do not implement every requirement
+in the economics specification.
 
 The interest-rate path is a synthetic rule: it responds to the scenario's
 configured rate when present, excess inflation and recession stress, then
@@ -154,8 +198,9 @@ feedback. It then advances macroeconomic state and cohort accounting; the
 result is sampled every ten years for city metrics and resilience scoring.
 Selected demographic and economic events can overlap. Their direct effects,
 recovery factors and event snapshots are saved in the run; the simulation log
-labels active events and recoveries. Weather still follows its separately
-configured event year and profile recovery. Current maps have no calibrated
+labels active events and recoveries. Weather opportunities recur after random
+10–30 year intervals and use the selected profile's recovery period. Their
+planned years are saved with the run. Current maps have no calibrated
 hazard footprints or regional exposure, so demographic/economic historical
 events and weather effects are citywide scenario inputs.
 

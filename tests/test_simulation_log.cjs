@@ -6,6 +6,10 @@ const vm = require("node:vm");
 
 const appSource = readFileSync(path.join(__dirname, "../public/app.js"), "utf8");
 const indexSource = readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+const eventDescriptionCode = appSource.slice(
+  appSource.indexOf("    function getSimulationEventDescription(state)"),
+  appSource.indexOf("    let simulationLogLayout =")
+);
 const logCode = appSource.slice(
   appSource.indexOf("    let simulationLogLayout ="),
   appSource.indexOf("    function renderSimulationLog(")
@@ -68,6 +72,36 @@ test("simulation log template provides the card layout and accessible view contr
   assert.match(template, /data-simulation-log-layout="timeline"/);
   assert.match(template, /role="listitem"/);
   assert.doesNotMatch(template, /\{\{\{/);
+});
+
+test("historical economic scenarios are described without a duplicate recession", () => {
+  const state = {
+    translate: (key, values = {}) => `${key}:${values.name || ""}`,
+  };
+  vm.createContext(state);
+  vm.runInContext(eventDescriptionCode, state);
+
+  assert.equal(state.getSimulationEventDescription({
+    events: [{
+      type: "historical",
+      outcome: "historical_event_active",
+      historical_event: { name: "economic_boom" },
+    }],
+  }), "historicalScenarioEvent:economic boom");
+});
+
+test("weather events between checkpoints show their actual year", () => {
+  const state = {
+    translate: (key, values = {}) => key === "weatherEventDated"
+      ? `${values.year}:${values.event}`
+      : key,
+  };
+  vm.createContext(state);
+  vm.runInContext(eventDescriptionCode, state);
+  assert.equal(state.getSimulationEventDescription({
+    yr: 20,
+    events: [{ type: "weather", event_year: 12, weather: { weather_type: "river_flood" } }],
+  }), "12:weatherEvent");
 });
 
 test("simulation log maps events and scores into localized card data", () => {

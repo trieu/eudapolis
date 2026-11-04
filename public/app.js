@@ -1828,6 +1828,11 @@
             .every(name => typeof name === "string" && name)) {
         throw new Error("Invalid simulation input details.");
       }
+      const weatherYears = inputs.weather_years === undefined ? [weatherYear] : inputs.weather_years;
+      if (!Array.isArray(weatherYears) || !weatherYears.length ||
+          !weatherYears.every(value => Number.isInteger(value) && value > 0)) {
+        throw new Error("Invalid simulation weather schedule.");
+      }
       const format = value => new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 2 }).format(value);
       const humanize = name => name.replace(/_/g, " ").replace(/\b\w/g, character => character.toLocaleUpperCase(currentLanguage()));
       const weatherTypeKey = `weatherType_${weather.weather_type}`;
@@ -1884,7 +1889,7 @@
               { label: translate("simulationInputSeverity"), value: `${format(weather.severity)}/100` },
               { label: translate("simulationInputDuration"), value: `${format(weather.duration_hours)} h` },
               { label: translate("simulationInputRecovery"), value: `${format(weather.recovery_days)} d` },
-              { label: translate("simulationInputShockYear"), value: format(weatherYear) }
+              { label: translate("simulationInputWeatherYears"), value: weatherYears.map(format).join(", ") }
             ],
             values: translate("simulationInputWeatherValues", {
               id: weather.id, type: weatherType, severity: format(weather.severity)
@@ -1942,10 +1947,13 @@
           const weatherType = translatedType === typeKey && typeof type === "string"
             ? type.replace(/_/g, " ")
             : translatedType;
-          return translate(
+          const description = translate(
             event.type === "weather_recovery" ? "weatherRecoveryEvent" : "weatherEvent",
             { type: weatherType, name: event.weather?.profile_name || "" }
           );
+          return Number.isInteger(event.event_year) && event.event_year !== state.yr
+            ? translate("weatherEventDated", { year: event.event_year, event: description })
+            : description;
         }
         if (event.type === "unrest") {
           return translate(event.outcome === "unrest_after_low_happiness" ? "unrestLow" : "unrestGood");
@@ -2311,11 +2319,6 @@
 
     async function startCitySimulation() {
       if (run) return;
-      if (!countResidences()) {
-        trackEvent("simulation_blocked", { reason: "no_homes" });
-        setSimulationStatus(translate("simulationBlocked"));
-        return setStatusMessage(translate("simulationBlocked"));
-      }
       run = true;
       lockAccountActions(true);
       $("#language-select, #building-category, #history-open, #city-map-open, #fin").prop("disabled", true);

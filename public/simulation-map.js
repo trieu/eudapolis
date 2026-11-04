@@ -220,9 +220,9 @@ export class SimulationMapOverlay {
     const weatherText = `${weatherType} · ${this.formatNumber(effective.weatherSeverity)}/100`;
     const economyText = `${this.formatNumber(state.we)}/100`;
     this.elements.weatherValue.textContent = weatherText;
-    this.elements.weatherContext.textContent = this.translate("simulationMapWeatherYear", {
-      year: this.inputs.weather_year
-    });
+    this.elements.weatherContext.textContent = Array.isArray(this.inputs.weather_years)
+      ? this.translate("simulationMapWeatherYears", { years: this.inputs.weather_years.join(", ") })
+      : this.translate("simulationMapWeatherYear", { year: this.inputs.weather_year });
     this.elements.populationContext.textContent = this.translate("simulationMapGrowth", {
       growth: this.formatNumber(effective.growth * 100),
       percentage: this.formatNumber(populationShare)

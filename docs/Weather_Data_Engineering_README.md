@@ -519,7 +519,7 @@ else:
 
 For a positive scenario, the same time envelope can be used for the positive benefit. For a baseline row, the effect remains zero.
 
-The current simulation records one profile event at `weather_year`, applies its full resolved effect at that decade snapshot, and computes later snapshots from the remaining linear recovery fraction. It never applies a fresh full event on each decade. Since timeline points are ten years apart and current seed recovery periods are shorter than that interval, seeded profiles normally have no residual at the next point. A finer-grained weather calendar should use event timestamps and the ramp/recovery equations above.
+The simulation schedules the first weather opportunity 10–30 years after the start and each subsequent opportunity 10–30 years after the previous one, using a uniform integer draw. The selected weather profile is retained for the run, with hybrid severity resolved for each event year. A neutral reference profile creates no event. Each occurrence is applied once in its actual year; overlapping residual effects are summed and decay using the profile duration and recovery. Annual history records events; decade checkpoints list occurrences since the previous checkpoint and apply remaining effects. A weather-related resilience penalty is carried to the next checkpoint. These artificial intervals are not observed hazard return periods or a climate forecast.
 
 This linear ramp/recovery profile is a simple gameplay model. The current dataset does not contain a scientifically calibrated recovery curve. A later version may add hazard-specific recovery profiles (e.g. fast service restoration versus long economic recovery) if the simulation needs that detail.
 

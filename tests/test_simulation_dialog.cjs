@@ -268,11 +268,11 @@ test("a valid simulation opens the dialog, reports progress, and can be reopened
   assert.equal(state.completed, true);
 });
 
-test("blocked and failed simulations surface their errors", async () => {
-  const blocked = createHarness({ residences: 0 });
+test("saved-city and failed simulations surface their errors", async () => {
+  const blocked = createHarness({ residences: 0, error: new Error("Save your city") });
   await blocked.state.startCitySimulation();
-  assert.equal(blocked.dialog.open, false);
-  assert.equal(blocked.element("simulation-status").textContent, "simulationBlocked");
+  assert.equal(blocked.dialog.open, true);
+  assert.equal(blocked.element("simulation-dialog-status").textContent, "simulationError:Save your city");
   const failed = createHarness({ error: new Error("offline") });
   await failed.state.startCitySimulation();
   assert.equal(failed.dialog.open, true);
@@ -306,6 +306,13 @@ test("input details show selected values and effective hybrid forecasts", () => 
   assert.match(details.effective, /"growth":"-3"/);
   assert.match(details.effective, /"recession":"18.5"/);
   assert.match(details.effective, /"weatherSeverity":"42.25"/);
+  const recurring = JSON.parse(state.simulationInputMarkup(
+    { ...inputs, weather_year: 12, weather_years: [12, 23, 53] }, forecast, 10
+  ));
+  assert.equal(recurring.rows[2].highlights.at(-1).value, "12, 23, 53");
+  assert.throws(() => state.simulationInputMarkup(
+    { ...inputs, weather_years: [12, "23"] }, forecast, 10
+  ), /Invalid simulation weather schedule/);
   assert.throws(() => state.simulationInputMarkup(inputs, { steps: [] }, 10), /Invalid effective simulation inputs/);
   assert.match(inputsTemplate, /{{metadata}}/);
   assert.match(inputsTemplate, /<details class="simulation-inputs-details"/);

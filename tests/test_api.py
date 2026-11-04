@@ -118,7 +118,8 @@ def seed_test_lessons(db):
 
 
 @pytest.fixture
-def api():
+def api(monkeypatch):
+    monkeypatch.setattr("backend.game_agents.simulation._draw_weather_interval", lambda: 20)
     app_module._auth_attempts.clear()
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
@@ -158,6 +159,28 @@ def city():
             "mastery": {f"{key}-easy-001": 3 for key in
                         ("local_business", "industry_logistics", "transport_networks", "green_space", "healthcare",
                          "community_services", "education")}}
+
+
+def save_city_for_simulation(client, payload, headers=None):
+    """Persist the layout that simulation tests want the server to use."""
+    client.get("/api/profile", headers=headers)
+    current = client.get("/api/game-state", headers=headers).json()
+    state = {
+        "catalogVersion": "scenarios-v1",
+        "placements": payload["placements"],
+        "mastery": payload.get("mastery", {}),
+        "lessonPath": payload.get("lesson_path", []),
+        "energy": 0,
+        "selectedBuilding": "home",
+    }
+    if payload.get("city_map_id"):
+        state["cityMapId"] = payload["city_map_id"]
+    response = client.put(
+        "/api/game-state", headers=headers,
+        json={"revision": current["revision"], "state": state},
+    )
+    assert response.status_code == 200, response.text
+    return response.json()["revision"]
 
 
 def test_seed_content_and_languages(api):
@@ -340,6 +363,7 @@ def test_incomplete_published_lessons_remain_playable(api):
     )
     assert metrics.status_code == 200
     assert metrics.json()["pop"] > 0
+    save_city_for_simulation(client, {"placements": [{"x": 1, "y": 0, "type": "home"}]})
     simulation = client.post(
         "/api/simulation/run",
         json={"placements": [{"x": 1, "y": 0, "type": "home"}], "mastery": {}},
@@ -371,6 +395,7 @@ def test_simulation_without_unavailable_unplaced_buildings(api):
 
     city_data = {"placements": [{"x": 1, "y": 0, "type": "home"}], "mastery": {}}
     assert client.post("/api/simulation/metrics", json=city_data).status_code == 200
+    save_city_for_simulation(client, city_data)
     assert client.post("/api/simulation/run", json=city_data).status_code == 200
 
 
@@ -587,6 +612,7 @@ def test_core_reference_city_remains_affordable_and_simulatable(api, baseline_si
     assert 34 <= 6 + len(categories) * 6
     metrics = client.post("/api/simulation/metrics", json=body)
     assert metrics.json() == {"pop": 3, "wb": 72, "we": 100, "ha": 70}
+    save_city_for_simulation(client, body)
     run = client.post("/api/simulation/run", json=body)
     assert run.status_code == 200
     assert run.json()["timeline"][-1]["yr"] == 100
@@ -622,6 +648,7 @@ def test_apartment_provides_housing_and_can_be_simulated(api):
     metrics = client.post("/api/simulation/metrics", json=data)
     assert metrics.status_code == 200
     assert metrics.json()["pop"] == 11
+    save_city_for_simulation(client, data)
     assert client.post("/api/simulation/run", json=data).status_code == 200
 
 
@@ -681,7 +708,7 @@ def test_random_inputs_are_used_and_saved_with_the_run(api, monkeypatch):
         demographic = db.scalars(select(DemographicsData).where(DemographicsData.name == "black_death_plague")).one()
         demographic.metadata_json = {**demographic.metadata_json, "private_test_key": "must not be exposed"}
         db.commit()
-    draws = iter([0, 0, 0, 0, 1, 2, 10, 2])
+    draws = iter([0, 3, 0, 0, 1, 29, 10, 2])
     counts = []
 
     def choose(count):
@@ -692,16 +719,17 @@ def test_random_inputs_are_used_and_saved_with_the_run(api, monkeypatch):
     body = {"placements": [{"x": 1, "y": 0, "type": "home"}], "rule_id": rule_id}
     preview = client.post("/api/simulation/metrics", json=body)
     assert preview.status_code == 200 and preview.json()["pop"] == 3
+    save_city_for_simulation(client, body)
     first = client.post("/api/simulation/run", json=body)
     second = client.post("/api/simulation/run", json=body)
     assert first.status_code == second.status_code == 200
-    assert counts == [25, 28, 17, 1, 25, 28, 17, 6]
+    assert counts == [25, 60, 17, 1, 25, 60, 17, 6]
     original, selected = first.json(), second.json()
     assert [original["inputs"][key]["name"] for key in ("demographics", "economics", "weather")] == [
         "baseline_historical", "baseline", "baseline"
     ]
     assert [selected["inputs"][key]["name"] for key in ("demographics", "economics", "weather")] == [
-        "black_death_plague", "great_depression_1929", "moderate_flood"
+        "black_death_plague", "great_depression", "moderate_flood"
     ]
     assert selected["inputs"]["demographics"]["growth_per_decade"] == -0.15
     assert selected["inputs"]["demographics"]["people_per_home"] == 2.5
@@ -714,7 +742,7 @@ def test_random_inputs_are_used_and_saved_with_the_run(api, monkeypatch):
     assert original["historical_events"] == []
     assert {event["name"] for event in selected["historical_events"]} == {
         "black_death_plague",
-        "great_depression_1929",
+        "great_depression",
     }
     assert any(
         event["type"] == "historical"
@@ -731,14 +759,83 @@ def test_random_inputs_are_used_and_saved_with_the_run(api, monkeypatch):
     assert saved.json()["inputs"] == selected["inputs"]
     assert saved.json()["timeline"] == selected["timeline"]
     assert saved.json()["historical_events"] == selected["historical_events"]
+    assert saved.json()["annual_history"] == selected["annual_history"]
+    assert saved.json()["inputs"]["economic_baseline"]["name"] == "baseline"
+    assert saved.json()["inputs"]["economics"]["metadata"]["metadata_version"] == "3.0"
+
+
+def test_simulation_uses_saved_city_and_snapshots_map_and_buildings(api, baseline_simulation_inputs):
+    from backend.models.city_map import CityMap
+
+    client, factory = api
+    with factory() as db:
+        city_map = CityMap(name="Saved city", metadata_json={"grid": {
+            "width": 15, "height": 12, "cell_size": 1.18, "river": [7] * 12,
+            "natural_areas": [{"x": 0, "y": 0, "type": "forest"}],
+        }, "names": {"vi": "Thành phố"}})
+        db.add(city_map)
+        db.commit()
+        map_id = city_map.id
+    headers = {"X-City-Map": map_id}
+    client.get("/api/profile", headers=headers)
+    state = {
+        **sample_game_state(),
+        "cityMapId": map_id,
+        "placements": [
+            {"x": 1, "y": 0, "type": "home"},
+            {"x": 2, "y": 0, "type": "home"},
+            {"x": 3, "y": 0, "type": "market"},
+        ],
+        "mastery": {"local_business-easy-001": 3},
+        "notes": [], "drafts": {}, "currentLesson": None, "quiz": None,
+    }
+    assert client.put("/api/game-state", headers=headers, json={"revision": 0, "state": state}).status_code == 200
+    body = {"city_map_id": map_id, "placements": [{"x": 3, "y": 0, "type": "home"}]}
+    response = client.post("/api/simulation/run", headers=headers, json=body)
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["initial_metrics"]["pop"] == 6
+    assert result["city_context"]["game_state_revision"] == 1
+    assert result["city_context"]["map"]["metadata"]["grid"]["river"] == [7] * 12
+    assert result["city_context"]["buildings"]["home"]["metadata"]["residentMultiplier"] == 1
+    assert set(result["city_context"]["buildings"]) == {"home", "market"}
+    assert result["city_context"]["lessons"]["local_business-easy-001"]["impact_scores"]
+    assert result["city_context"]["rule"]["hyperparameters"]
+    assert result["inputs"]["weather"]["profiles"][0]["metadata"]["hazard_family"] == "reference"
+    run_id = result["run_id"]
+    with factory() as db:
+        city_map = db.get(CityMap, map_id)
+        city_map.metadata_json = {"grid": {
+            "width": 15, "height": 12, "cell_size": 1.18, "river": [8] * 12,
+        }}
+        db.commit()
+    saved = client.get(f"/api/simulation/runs/{run_id}", headers=headers)
+    assert saved.status_code == 200
+    assert saved.json()["city_input"]["placements"] == state["placements"]
+    assert saved.json()["city_context"] == result["city_context"]
+    assert saved.json()["inputs"] == result["inputs"]
+    client.cookies.clear()
+    client.get("/api/profile", headers=headers)
+    assert client.post("/api/simulation/run", headers=headers, json=body).status_code == 409
+
+
+def test_simulation_requires_saved_city(api):
+    client, _ = api
+    client.get("/api/profile")
+    response = client.post("/api/simulation/run", json={
+        "placements": [{"x": 1, "y": 0, "type": "home"}],
+    })
+    assert response.status_code == 409
+    assert "save your city" in response.json()["detail"].lower()
 
 
 def test_hybrid_forecast_uses_selected_raw_inputs(api, monkeypatch):
     from backend.game_agents.forecast import DefaultForecaster
 
     client, factory = api
-    draws = iter([1, 2, 10, 2])
+    draws = iter([1, 29, 10, 2])
     monkeypatch.setattr("backend.services.simulation_inputs.secrets.randbelow", lambda count: next(draws))
+    save_city_for_simulation(client, {"placements": [{"x": 1, "y": 0, "type": "home"}]})
     result = client.post("/api/simulation/run", json={"placements": [{"x": 1, "y": 0, "type": "home"}]})
     assert result.status_code == 200
     data = result.json()
@@ -750,6 +847,62 @@ def test_hybrid_forecast_uses_selected_raw_inputs(api, monkeypatch):
     assert data["forecast"]["steps"][0] == {"year": 10, **expected}
 
 
+def test_demographic_event_timing_is_saved_in_input_snapshot(api, monkeypatch):
+    client, factory = api
+    with factory() as db:
+        demographic = db.scalars(select(DemographicsData).where(
+            DemographicsData.name == "black_death_plague"
+        )).one()
+        demographic.metadata_json = {
+            **demographic.metadata_json, "event_start_year": 5, "event_duration_years": 2
+        }
+        db.commit()
+    draws = iter([1, 3, 0, 0])
+    monkeypatch.setattr("backend.services.simulation_inputs.secrets.randbelow", lambda count: next(draws))
+    save_city_for_simulation(client, {"placements": [{"x": 1, "y": 0, "type": "home"}]})
+    result = client.post("/api/simulation/run", json={
+        "placements": [{"x": 1, "y": 0, "type": "home"}],
+    })
+    assert result.status_code == 200
+    data = result.json()
+    metadata = data["inputs"]["demographics"]["metadata"]
+    assert metadata["event_start_year"] == 5
+    assert metadata["event_duration_years"] == 2
+    event = next(event for event in data["historical_events"] if event["name"] == "black_death_plague")
+    assert (event["start_year"], event["duration_years"]) == (5, 2)
+    saved = client.get(f"/api/simulation/runs/{data['run_id']}")
+    assert saved.status_code == 200
+    assert saved.json()["inputs"]["demographics"]["metadata"] == metadata
+
+
+def test_weather_schedule_and_actual_event_years_are_saved(api, monkeypatch):
+    client, _ = api
+    intervals = iter([12, 11, 30, 30, 30])
+    monkeypatch.setattr("backend.game_agents.simulation._draw_weather_interval", lambda: next(intervals))
+
+    def select_inputs(db):
+        return SimulationInputs(
+            demographics=db.scalars(select(DemographicsData).where(DemographicsData.name == "baseline_historical")).one(),
+            economics=db.scalars(select(EconomicsData).where(EconomicsData.name == "baseline")).one(),
+            weather=db.scalars(select(WeatherData).where(WeatherData.name == "minimal_flood")).one(),
+        )
+
+    monkeypatch.setattr("backend.api_routers.simulation.select_random_inputs", select_inputs)
+    body = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
+    save_city_for_simulation(client, body)
+    response = client.post("/api/simulation/run", json=body)
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["inputs"]["weather_years"] == [12, 23, 53, 83]
+    assert data["inputs"]["weather_year"] == 12
+    assert data["annual_history"][11]["weather_events"][0]["event_year"] == 12
+    assert data["annual_history"][22]["weather_events"][0]["event_year"] == 23
+    saved = client.get(f"/api/simulation/runs/{data['run_id']}")
+    assert saved.status_code == 200
+    assert saved.json()["inputs"]["weather_years"] == data["inputs"]["weather_years"]
+    assert saved.json()["annual_history"] == data["annual_history"]
+
+
 def test_invalid_random_input_fails_without_saving_run(api, monkeypatch):
     client, factory = api
     with factory() as db:
@@ -759,6 +912,7 @@ def test_invalid_random_input_fails_without_saving_run(api, monkeypatch):
     draws = iter([0, 0, 10, 2])
     monkeypatch.setattr("backend.services.simulation_inputs.secrets.randbelow", lambda count: next(draws))
     body = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
+    save_city_for_simulation(client, body)
     response = client.post("/api/simulation/run", json=body)
     assert response.status_code == 503
     assert "mitigation categories" in response.json()["detail"]
@@ -791,13 +945,14 @@ def test_rule_dataset_effects_and_timeline(api, baseline_simulation_inputs):
         weather.recovery_days = moderate.recovery_days
         weather.metadata_json = moderate.metadata_json
         db.commit()
+    save_city_for_simulation(client, payload)
     first = client.post("/api/simulation/run", json=payload)
     assert first.status_code == 200, first.text
     result = first.json()
     assert result["rule_version"] == 2
     assert set(result["summary"]) == {"score", "outcome"}
     assert result["forecast"]["model_id"] == "default-synthetic-forecast-v2"
-    assert result["timeline"][0]["eventType"] == "recession"
+    assert result["timeline"][0]["eventType"] is None
     assert result["timeline"][1]["eventType"] == "weather"
     with factory() as db:
         db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline")).recession_severity = 60
@@ -812,12 +967,13 @@ def test_rule_dataset_effects_and_timeline(api, baseline_simulation_inputs):
         weather.metadata_json = severe.metadata_json
         db.commit()
     second = client.post("/api/simulation/run", json=payload).json()["timeline"]
-    assert second[0]["we"] < result["timeline"][0]["we"]
+    assert second[0]["we"] == result["timeline"][0]["we"]
     assert second[1]["wb"] < result["timeline"][1]["wb"]
 
 
 def test_invalid_city_and_missing_rule(api):
     client, _ = api
+    save_city_for_simulation(client, {"placements": []})
     assert client.post("/api/simulation/run", json={"placements": []}).status_code == 422
     assert client.post("/api/simulation/metrics", json={"placements": [{"x": 5, "y": 0, "type": "home"}]}).status_code == 422
     assert client.post("/api/simulation/metrics", json={"placements": [{"x": 1, "y": 0, "type": "factory"}]}).status_code == 422
@@ -833,6 +989,7 @@ def test_hybrid_forecast_reproducibility_and_integrity(api, baseline_simulation_
             SimulationRule.name == "uat-hybrid", SimulationRule.version == 2
         ))
         payload["rule_id"] = rule.id
+    save_city_for_simulation(client, payload)
     first = client.post("/api/simulation/run", json=payload)
     assert first.status_code == 200
     second = client.post("/api/simulation/run", json=payload).json()
@@ -858,6 +1015,7 @@ def test_deterministic_rule_remains_selectable(api):
     with factory() as db:
         rule_id = db.scalar(select(SimulationRule.id).where(SimulationRule.name == "baseline"))
     payload = {**city(), "rule_id": rule_id}
+    save_city_for_simulation(client, payload)
     response = client.post("/api/simulation/run", json=payload)
     assert response.status_code == 200
     assert response.json()["forecast"] is None
@@ -869,6 +1027,7 @@ def test_original_hybrid_rule_remains_selectable(api):
         rule_id = db.scalar(select(SimulationRule.id).where(
             SimulationRule.name == "uat-hybrid", SimulationRule.version == 1
         ))
+    save_city_for_simulation(client, city())
     response = client.post("/api/simulation/run", json={**city(), "rule_id": rule_id})
     assert response.status_code == 200
     assert response.json()["rule_version"] == 1
@@ -894,6 +1053,7 @@ def test_existing_installation_keeps_new_hybrid_rule_inactive(api):
         )).all()
         assert len(new_rules) == 1
         assert new_rules[0].active is False
+    save_city_for_simulation(client, city())
     response = client.post("/api/simulation/run", json=city())
     assert response.status_code == 200
     assert response.json()["rule_version"] == 1
@@ -950,9 +1110,13 @@ def test_weather_with_zero_projected_population(api, baseline_simulation_inputs)
     payload = city()
     payload["mastery"] = {key: 6 for key in payload["mastery"]}
     payload["rule_id"] = rule_id
+    save_city_for_simulation(client, payload)
     response = client.post("/api/simulation/run", json=payload)
     assert response.status_code == 200
-    weather = next(step for step in response.json()["timeline"] if step["eventType"] == "weather")
+    weather = next(
+        step for step in response.json()["timeline"]
+        if step["pop"] == 0 and any(event["type"] == "weather" for event in step["events"])
+    )
     assert weather["pop"] == 0
 
 
@@ -991,6 +1155,7 @@ def test_history_is_persistent_paginated_and_profile_scoped(api):
     client, factory = api
     assert client.get("/api/simulation/runs").status_code == 401
     payload = {"placements": [{"x": 1, "y": 0, "type": "home"}], "mastery": {}}
+    save_city_for_simulation(client, payload)
     run_ids = []
     for _ in range(11):
         response = client.post("/api/simulation/run", json=payload)
@@ -1008,20 +1173,20 @@ def test_history_is_persistent_paginated_and_profile_scoped(api):
     assert detail.json()["timeline"]
     assert detail.json()["created_at"].endswith("Z") or detail.json()["created_at"].endswith("+00:00")
     assert detail.headers["cache-control"] == "no-store"
-    assert client.post("/api/simulation/run", json={"placements": []}).status_code == 422
-    assert client.get("/api/simulation/runs").json()["total"] == 11
+    assert client.post("/api/simulation/run", json={"placements": []}).status_code == 200
+    assert client.get("/api/simulation/runs").json()["total"] == 12
     client.cookies.clear()
     assert client.get(f"/api/simulation/runs/{run_ids[0]}").status_code == 401
     client.get("/api/profile")
     assert client.get("/api/simulation/runs").json()["total"] == 0
     assert client.get(f"/api/simulation/runs/{run_ids[0]}").status_code == 404
     with factory() as db:
-        assert len(db.scalars(select(SimulationRun)).all()) == 11
+        assert len(db.scalars(select(SimulationRun)).all()) == 12
 
 
 def test_history_save_failure_does_not_report_success(api):
     client, factory = api
-    client.get("/api/profile")
+    save_city_for_simulation(client, {"placements": [{"x": 1, "y": 0, "type": "home"}]})
 
     def fail_insert(mapper, connection, target):
         raise RuntimeError("Storage unavailable")
@@ -1043,12 +1208,14 @@ def test_history_follows_google_profile_without_merging(api, monkeypatch):
     monkeypatch.setattr("backend.main.id_token.verify_oauth2_token", lambda *args: {
         "sub": "google-user", "iss": "https://accounts.google.com", "name": "Test",
     })
+    save_city_for_simulation(client, payload)
     first = client.post("/api/simulation/run", json=payload).json()["run_id"]
     csrf = client.get("/api/auth/google/csrf").json()["csrfToken"]
     assert client.post("/api/auth/google", json={"credential": "test", "csrfToken": csrf}).status_code == 200
     assert client.get(f"/api/simulation/runs/{first}").status_code == 200
     csrf = client.get("/api/auth/csrf").json()["csrfToken"]
     assert client.post("/api/auth/logout", json={"csrfToken": csrf}).status_code == 200
+    save_city_for_simulation(client, payload)
     second = client.post("/api/simulation/run", json=payload).json()["run_id"]
     csrf = client.get("/api/auth/google/csrf").json()["csrfToken"]
     assert client.post("/api/auth/google", json={"credential": "test", "csrfToken": csrf}).status_code == 200
@@ -1158,8 +1325,8 @@ def test_protected_natural_areas_are_rejected_by_game_state_and_simulations(api)
                  "placements": [{"x": x, "y": 0, "type": "home"}]}
         assert client.put("/api/game-state", headers=headers, json={"revision": 0, "state": state}).status_code == 422, kind
         city = {"city_map_id": map_id, "placements": [{"x": x, "y": 0, "type": "home"}]}
-        for endpoint in ("/api/simulation/metrics", "/api/simulation/run"):
-            assert client.post(endpoint, headers=headers, json=city).status_code == 422, (kind, endpoint)
+        assert client.post("/api/simulation/metrics", headers=headers, json=city).status_code == 422, kind
+        assert client.post("/api/simulation/run", headers=headers, json=city).status_code == 409, kind
 
     bridge_on_protected = {"city_map_id": map_id, "placements": [
         {"x": 8, "y": 0, "type": "home"}, {"x": 0, "y": 0, "type": "bridge"}
@@ -1509,9 +1676,10 @@ def test_guest_progress_copies_to_empty_account_without_deleting_guest(api):
     assert account_post(client, "/api/auth/logout").status_code == 200
     guest = client.get("/api/profile").json()["id"]
     state = sample_game_state()
+    assert client.put("/api/game-state", json={"revision": 0, "state": state}).status_code == 200
     run = client.post("/api/simulation/run", json={"placements": [{"x": 1, "y": 0, "type": "home"}]}).json()
     state["lastRunId"] = run["run_id"]
-    assert client.put("/api/game-state", json={"revision": 0, "state": state}).status_code == 200
+    assert client.put("/api/game-state", json={"revision": 1, "state": state}).status_code == 200
     assert account_post(client, "/api/auth/login", email="alice@example.com",
                         password="valid-password-123").status_code == 200
     adopted = client.get("/api/game-state").json()["state"]
@@ -1546,6 +1714,7 @@ def test_local_registration_login_csrf_and_session_rotation(api):
     client, factory = api
     old_profile = client.get("/api/profile").json()
     payload = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
+    save_city_for_simulation(client, payload)
     run_id = client.post("/api/simulation/run", json=payload).json()["run_id"]
     assert client.get("/api/leaderboard").status_code == 403
     assert client.post("/api/auth/register", json={"email": "alice@example.com", "password": "valid-password-123",
@@ -1594,6 +1763,7 @@ def test_leaderboard_best_scores_only_visible_to_registered_users(api):
     assert account_post(client, "/api/auth/register", name="Alice", email="alice@example.com",
                         password="valid-password-123").status_code == 200
     alice = client.get("/api/profile").json()["id"]
+    save_city_for_simulation(client, payload)
     first = client.post("/api/simulation/run", json=payload).json()["run_id"]
     second = client.post("/api/simulation/run", json=payload).json()["run_id"]
     with factory() as db:
@@ -1647,11 +1817,13 @@ def test_explicit_google_link_merges_histories(api, monkeypatch):
         "sub": "google-user", "iss": "https://accounts.google.com", "name": "Google Name",
     })
     payload = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
+    save_city_for_simulation(client, payload)
     google_run = client.post("/api/simulation/run", json=payload).json()["run_id"]
     assert account_post(client, "/api/auth/google", credential="valid").status_code == 200
     assert account_post(client, "/api/auth/logout").status_code == 200
     assert account_post(client, "/api/auth/register", name="Local", email="alice@example.com",
                         password="valid-password-123").status_code == 200
+    save_city_for_simulation(client, payload)
     local_run = client.post("/api/simulation/run", json=payload).json()["run_id"]
     assert account_post(client, "/api/auth/link/google", credential="valid", confirmMerge=False).status_code == 409
     result = account_post(client, "/api/auth/link/google", credential="valid", confirmMerge=True)
