@@ -1926,14 +1926,30 @@
       }
       const format = value => new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 2 }).format(value);
       const humanize = name => name.replace(/_/g, " ").replace(/\b\w/g, character => character.toLocaleUpperCase(currentLanguage()));
-      const weatherTypeKey = `weatherType_${weather.weather_type}`;
-      const translatedWeatherType = translate(weatherTypeKey);
-      const weatherType = translatedWeatherType === weatherTypeKey
-        ? humanize(weather.weather_type)
-        : translatedWeatherType;
-      const weatherName = weather.name === weather.weather_type
-        ? weatherType
-        : `${weatherType} · ${humanize(weather.name)}`;
+      const localizedScenarioName = localizedSimulationScenarioName;
+      const localizedWeatherType = type => {
+        const key = `weatherType_${type}`;
+        const translated = translate(key);
+        return translated === key ? humanize(type) : translated;
+      };
+      const localizedWeatherProfile = profile => {
+        const type = localizedWeatherType(profile.weather_type);
+        if (!profile.name || profile.name === profile.weather_type || profile.name === "baseline") return type;
+        const floodTier = profile.weather_type === "river_flood"
+          ? profile.name.match(/^(minimal|mild|moderate|significant|severe|extreme)_flood$/)?.[1]
+          : null;
+        const typePrefix = `${profile.weather_type}_`;
+        const tier = floodTier || (profile.name.startsWith(typePrefix)
+          ? profile.name.slice(typePrefix.length)
+          : null);
+        if (!tier) return humanize(profile.name);
+        const tierKey = `weatherProfileTier_${tier}`;
+        const translatedTier = translate(tierKey);
+        const tierName = translatedTier === tierKey ? humanize(tier) : translatedTier;
+        return translate("weatherProfileLabel", { type, tier: tierName });
+      };
+      const weatherType = localizedWeatherType(weather.weather_type);
+      const weatherName = localizedWeatherProfile(weather);
       const plan = inputs.weather_plan;
       if (plan !== undefined && (!Array.isArray(plan) || plan.some(item =>
         !Number.isInteger(item?.year) || typeof item.profile?.weather_type !== "string"
@@ -1941,26 +1957,23 @@
         throw new Error("Invalid simulation weather plan.");
       }
       const planDescription = plan?.map(item => {
-        const key = `weatherType_${item.profile.weather_type}`;
-        const name = translate(key);
-        return `${format(item.year)}: ${name === key ? humanize(item.profile.weather_type) : name}`;
+        return `${format(item.year)}: ${localizedWeatherProfile(item.profile)}`;
       }).join(" · ");
       const describeScenarioPlan = scenarioPlan => {
         if (scenarioPlan === undefined) return "";
         if (!Array.isArray(scenarioPlan) || scenarioPlan.some(item =>
           !Number.isInteger(item?.year) || typeof item.profile?.name !== "string"
         )) throw new Error("Invalid simulation scenario plan.");
-        return scenarioPlan.map(item => `${format(item.year)}: ${humanize(item.profile.name)}`).join(" · ");
+        return scenarioPlan.map(item =>
+          `${format(item.year)}: ${localizedScenarioName(item.profile.name)}`
+        ).join(" · ");
       };
       const demographicPlan = describeScenarioPlan(inputs.demographic_plan);
       const economicPlan = describeScenarioPlan(inputs.economic_plan);
       const metadata = record => {
         const data = record.metadata || {};
         if (!data.source && !data.data_kind && !data.description) return "";
-        const unknown = translate("simulationInputMetadataUnknown");
-        return translate("simulationInputMetadata", {
-          source: data.source || unknown, kind: data.data_kind || unknown, description: data.description || ""
-        });
+        return translate("simulationInputMetadata");
       };
       let effective = "";
       if (year != null) {
@@ -1976,8 +1989,8 @@
         preview: translate("simulationInputsPreview"),
         effective,
         rows: [
-          { icon: "bi-people-fill", label: translate("simulationInputDemographics"), name: humanize(demographics.name),
-            summaryValue: `${humanize(demographics.name)} · ${format(demographics.growth_per_decade * 100)}%`,
+          { icon: "bi-people-fill", label: translate("simulationInputDemographics"), name: localizedScenarioName(demographics.name),
+            summaryValue: `${localizedScenarioName(demographics.name)} · ${format(demographics.growth_per_decade * 100)}%`,
             highlights: [
               { label: translate("simulationInputGrowthRate"), value: `${format(demographics.growth_per_decade * 100)}%` },
               { label: translate("simulationInputPeoplePerHome"), value: format(demographics.people_per_home) },
@@ -1987,8 +2000,8 @@
               id: demographics.id, growth: format(demographics.growth_per_decade * 100),
               people: format(demographics.people_per_home)
             }), metadata: metadata(demographics), explanation: translate("simulationInputDemographicsExplanation") },
-          { icon: "bi-graph-up-arrow", label: translate("simulationInputEconomics"), name: humanize(economics.name),
-            summaryValue: `${humanize(economics.name)} · ${format(economics.recession_severity)}/100`,
+          { icon: "bi-graph-up-arrow", label: translate("simulationInputEconomics"), name: localizedScenarioName(economics.name),
+            summaryValue: `${localizedScenarioName(economics.name)} · ${format(economics.recession_severity)}/100`,
             highlights: [
               { label: translate("simulationInputSeverity"), value: `${format(economics.recession_severity)}/100` },
               { label: translate("simulationInputShockYear"), value: format(recessionYear) },
@@ -2000,8 +2013,8 @@
             summaryValue: `${weatherType} · ${format(weather.severity)}/100`,
             highlights: [
               { label: translate("simulationInputSeverity"), value: `${format(weather.severity)}/100` },
-              { label: translate("simulationInputDuration"), value: `${format(weather.duration_hours)} h` },
-              { label: translate("simulationInputRecovery"), value: `${format(weather.recovery_days)} d` },
+              { label: translate("simulationInputDuration"), value: `${format(weather.duration_hours)} ${translate("simulationInputHours")}` },
+              { label: translate("simulationInputRecovery"), value: `${format(weather.recovery_days)} ${translate("simulationInputDays")}` },
               { label: translate("simulationInputWeatherYears"), value: weatherYears.map(format).join(", ") },
               ...(planDescription ? [{ label: translate("simulationInputWeatherPlan"), value: planDescription }] : [])
             ],
@@ -2012,6 +2025,14 @@
             explanation: translate("simulationInputWeatherExplanation", { year: weatherYear }) }
         ]
       });
+    }
+
+    function localizedSimulationScenarioName(name) {
+      const key = `simulationScenario_${name}`;
+      const translated = translate(key);
+      return translated === key
+        ? name.replace(/_/g, " ").replace(/\b\w/g, character => character.toLocaleUpperCase(currentLanguage()))
+        : translated;
     }
 
     function renderSimulationInputs(inputs, forecast, year, force = false) {
@@ -2116,7 +2137,7 @@
             ? event.historical_event.event_id : "";
           const economic = identifier.startsWith("economic:");
           const recovering = event.outcome === "historical_event_recovering";
-          const scenarioName = typeof name === "string" ? name.replace(/_/g, " ") : "";
+          const scenarioName = typeof name === "string" ? localizedSimulationScenarioName(name) : "";
           return [{
             icon: economic ? "bi-graph-up-arrow" : "bi-people-fill",
             tone: economic ? "bg-amber-50 text-amber-700" : "bg-violet-50 text-violet-700",

@@ -11,6 +11,10 @@ const simulationMapSource = readFileSync(path.join(__dirname, "../public/simulat
   .replace("export class SimulationMapOverlay", "class SimulationMapOverlay");
 const indexSource = readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
 const stylesheetSource = readFileSync(path.join(__dirname, "../public/app.css"), "utf8");
+const englishLocale = JSON.parse(readFileSync(path.join(__dirname, "../data/locales/en.json"), "utf8"));
+const vietnameseLocale = JSON.parse(readFileSync(path.join(__dirname, "../data/locales/vi.json"), "utf8"));
+const demographicSeed = JSON.parse(readFileSync(path.join(__dirname, "../data/seed/demographics.json"), "utf8"));
+const economicSeed = JSON.parse(readFileSync(path.join(__dirname, "../data/seed/economics.json"), "utf8"));
 const chartCode = source.slice(
   source.indexOf("    let simulationChartPointCount = 0;"),
   source.indexOf("    function getSimulationEventDescription")
@@ -110,7 +114,7 @@ function createHarness({ residences = 1, result, error } = {}) {
     document: { body: { classList: { add() {} } }, createElement: createNode },
     translate: (key, values) => values
       ? `${key}:${values.error || values.year || values.index || values.score || values.count}`
-      : key,
+      : ({ simulationInputHours: "h", simulationInputDays: "d" })[key] || key,
     simulationEventDetails: () => [
       { label: "Weather", icon: "bi-cloud-sun", description: "Cyclone · severity 57/100" },
       { label: "Demographics", icon: "bi-people", tooltipDescription: "Recovery: Great famine" },
@@ -252,6 +256,69 @@ test("Chart.js line chart has localized metrics, a goal guide, and responsive up
   assert.equal(instance.updates.at(-1), "none");
 });
 
+test("simulation input catalog names and values are localized for Vietnamese", () => {
+  const { state } = createHarness();
+  const translateLocale = (locale, key, values) => {
+    const template = locale.ui[key] ?? key;
+    return values
+      ? template.replace(/\{([^}]+)\}/g, (_match, name) => String(values[name] ?? ""))
+      : template;
+  };
+  state.currentLanguage = () => "vi";
+  state.translate = (key, values) => translateLocale(vietnameseLocale, key, values);
+
+  const inputs = {
+    engine_type: "deterministic",
+    recession_year: 5,
+    weather_year: 5,
+    weather_years: [5, 10],
+    demographics: {
+      id: 1, name: "baseline_historical", growth_per_decade: 0.06, people_per_home: 2.6,
+      metadata: { data_kind: "historically_informed_synthetic", description: "English description" },
+    },
+    economics: {
+      id: 2, name: "food_security_crisis", recession_severity: 75,
+      metadata: { data_kind: "historically_informed_synthetic", description: "English description" },
+    },
+    weather: {
+      id: 3, name: "flash_flood_moderate", weather_type: "flash_flood", severity: 55,
+      duration_hours: 4, recovery_days: 14, metadata: { data_kind: "historically_informed_synthetic" },
+    },
+    demographic_plan: [{ year: 5, profile: { name: "great_famine" } }],
+    economic_plan: [{ year: 5, profile: { name: "food_security_crisis" } }],
+    weather_plan: [
+      { year: 5, profile: { name: "flash_flood_moderate", weather_type: "flash_flood" } },
+      { year: 10, profile: { name: "dense_fog_mild", weather_type: "dense_fog" } },
+    ],
+  };
+  const details = JSON.parse(state.simulationInputMarkup(inputs, null, null));
+  assert.equal(details.rows[0].name, "Kịch bản dân số cơ sở lịch sử");
+  assert.match(details.rows[0].highlights[2].value, /Nạn đói lớn/);
+  assert.equal(details.rows[1].name, "Khủng hoảng an ninh lương thực");
+  assert.match(details.rows[1].highlights[2].value, /Khủng hoảng an ninh lương thực/);
+  assert.equal(details.rows[2].name, "Lũ quét · Trung bình");
+  assert.equal(details.rows[2].highlights[1].value, "4 giờ");
+  assert.equal(details.rows[2].highlights[2].value, "14 ngày");
+  assert.match(details.rows[2].highlights[4].value, /Sương mù dày đặc · Nhẹ/);
+  assert.doesNotMatch(JSON.stringify(details), /English description/);
+});
+
+test("every seeded demographic and economic scenario has English and Vietnamese labels", () => {
+  const names = new Set([
+    ...demographicSeed.map(record => record.name),
+    ...economicSeed.map(record => record.name),
+  ]);
+  for (const name of names) {
+    const key = `simulationScenario_${name}`;
+    assert.ok(englishLocale.ui[key], `English locale missing ${key}`);
+    assert.ok(vietnameseLocale.ui[key], `Vietnamese locale missing ${key}`);
+  }
+  for (const tier of ["minimal", "mild", "moderate", "significant", "severe", "extreme"]) {
+    assert.ok(englishLocale.ui[`weatherProfileTier_${tier}`]);
+    assert.ok(vietnameseLocale.ui[`weatherProfileTier_${tier}`]);
+  }
+});
+
 test("final metrics render as accessible, color-coded dashboard cards", () => {
   const { state } = createHarness();
   state.simulationMetricTemplate = data => JSON.stringify(data);
@@ -370,7 +437,10 @@ test("saved-city and failed simulations surface their errors", async () => {
 
 test("input details show selected values and effective hybrid forecasts", () => {
   const { state } = createHarness();
-  state.translate = (key, values = {}) => `${key}:${JSON.stringify(values)}`;
+  state.translate = (key, values = {}) => {
+    if (/^(simulationScenario_|weatherType_|weatherProfileTier_)/.test(key)) return key;
+    return `${key}:${JSON.stringify(values)}`;
+  };
   const inputs = {
     engine_type: "hybrid", recession_year: 30, weather_year: 50,
     demographics: { id: 1, name: "decline", growth_per_decade: -.05, people_per_home: 8,
@@ -386,7 +456,8 @@ test("input details show selected values and effective hybrid forecasts", () => 
   assert.equal(details.rows[0].icon, "bi-people-fill");
   assert.equal(details.rows[1].icon, "bi-graph-up-arrow");
   assert.equal(details.rows[2].icon, "bi-clouds-fill");
-  assert.match(details.rows[0].metadata, /<example>/);
+  assert.equal(details.rows[0].metadata, "simulationInputMetadata:{}");
+  assert.doesNotMatch(details.rows[0].metadata, /<example>|seed|synthetic/i);
   assert.match(details.effective, /"growth":"-3"/);
   assert.match(details.effective, /"recession":"18.5"/);
   assert.match(details.effective, /"weatherSeverity":"42.25"/);
