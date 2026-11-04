@@ -3,7 +3,7 @@
 import math
 import random
 from collections import Counter
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -97,6 +97,29 @@ def _weather_event_years(horizon: int) -> list[int]:
         if year <= horizon:
             years.append(year)
     return years
+
+
+def _choose_weather_profile(
+    profiles: Sequence[WeatherData], previous_type: str | None,
+) -> WeatherData:
+    """Choose a non-reference weather type, then a profile of that type."""
+    grouped: dict[str, list[WeatherData]] = {}
+    for profile in profiles:
+        if not isinstance(profile.metadata_json, dict):
+            raise HTTPException(503, f"Weather metadata is invalid: {profile.name}")
+        family = profile.metadata_json.get("hazard_family")
+        if not isinstance(family, str) or not family:
+            raise HTTPException(503, f"Weather hazard family is invalid: {profile.name}")
+        if family != "reference":
+            grouped.setdefault(profile.weather_type, []).append(profile)
+    if not grouped:
+        raise HTTPException(503, "No weather scenario profiles are available")
+    available = sorted(grouped)
+    if len(available) > 1 and previous_type in grouped:
+        available.remove(previous_type)
+    generator = random.SystemRandom()
+    selected_type = generator.choice(available)
+    return generator.choice(grouped[selected_type])
 
 
 @dataclass(frozen=True, slots=True)
@@ -354,11 +377,13 @@ class CitySimulation:
         if weather is None or economics is None or demographics is None:
             raise HTTPException(500, "Simulation rule references missing input data")
         self.weather = weather
-        self.weather_profiles = list(db.scalars(
+        self.weather_catalog = list(db.scalars(
             select(WeatherData)
-            .where(WeatherData.weather_type == weather.weather_type)
-            .order_by(WeatherData.severity, WeatherData.id)
+            .order_by(WeatherData.weather_type, WeatherData.severity, WeatherData.id)
         ))
+        self.weather_profiles = [
+            profile for profile in self.weather_catalog if profile.weather_type == weather.weather_type
+        ]
         self.economics = economics
         self.baseline_economics = db.scalars(
             select(EconomicsData).where(EconomicsData.name == "baseline")
@@ -558,7 +583,23 @@ class CitySimulation:
         self.historical_events = historical_engine.historical_events
         self.annual_history = []
         self.weather_years = _weather_event_years(self.p["decades"] * 10)
-        scheduled_weather_years = set(self.weather_years)
+        self.weather_plan: list[tuple[int, WeatherData]] = []
+        previous_weather_type: str | None = None
+        for event_year in self.weather_years:
+            profile = _choose_weather_profile(self.weather_catalog, previous_weather_type)
+            self.weather_plan.append((event_year, profile))
+            previous_weather_type = profile.weather_type
+        scheduled_weather = dict(self.weather_plan)
+        self.weather = self.weather_plan[0][1]
+        self.weather_profiles = [
+            profile for profile in self.weather_catalog if profile.weather_type == self.weather.weather_type
+        ]
+        self.weather_profile = resolve_weather_profile(
+            self.weather_profiles, self.weather.weather_type, self.weather.severity,
+        )
+        self.inputs = SimulationInputs(
+            demographics=self.demographics, economics=self.economics, weather=self.weather,
+        )
         result, resilience, collapse = [], 100, 0
         self.forecasts = []
         active_weather: list[tuple[int, dict[str, Any]]] = []
@@ -599,9 +640,22 @@ class CitySimulation:
             population_scale = demographics_state["population"] / initial_population
             metrics: dict[str, int] | None = None
             weather_events: list[dict[str, Any]] = []
-            if current_year in scheduled_weather_years:
+            if current_year in scheduled_weather:
+                selected_weather = scheduled_weather[current_year]
+                matching_profiles = [
+                    profile for profile in self.weather_catalog
+                    if profile.weather_type == selected_weather.weather_type
+                ]
+                weather_severity = selected_weather.severity
+                weather_forecast = None
+                if self.forecaster:
+                    weather_forecast = self.forecaster.predict(
+                        selected_weather.severity, self.economics.recession_severity,
+                        self.demographics.growth_per_decade, decade,
+                    )["weather_severity"]
+                    weather_severity = weather_forecast["p50"]
                 weather_profile = resolve_weather_profile(
-                    self.weather_profiles, self.weather.weather_type, decade_inputs["weather"]
+                    matching_profiles, selected_weather.weather_type, weather_severity
                 )
                 if weather_profile.metadata.get("hazard_family") != "reference":
                     metrics = self.metrics(population_scale)
@@ -613,6 +667,10 @@ class CitySimulation:
                         population=metrics["pop"],
                         resilience_cap=self.weather_resilience_cap,
                     )
+                    weather_effect["input_profile_id"] = selected_weather.id
+                    weather_effect["input_profile_name"] = selected_weather.name
+                    if weather_forecast is not None:
+                        weather_effect["forecast"] = weather_forecast
                     weather_occurred = True
                     active_weather.append((current_year, weather_effect))
                     effects = weather_effect["effective_impacts"]

@@ -42,7 +42,7 @@ The supplied CSV contains exactly 50 rows:
 
 The 14 three-tier families are heatwave, cold wave, drought, heavy rain, flash flood, tropical cyclone, severe thunderstorm, tornado, strong wind, winter storm, dense fog, dust storm, wildfire smoke and coastal storm surge.
 
-The current simulation selects a weather type uniformly, then selects one of that type's profiles uniformly. This avoids making types with more severity tiers appear more often, but the equal type weights are still only a development stress-test distribution—not event probabilities, return periods or a local climatology. Use region-specific occurrence weights only when calibrated local data is available.
+For each planned opportunity, the current simulation selects a non-reference weather type uniformly, excluding the previous type when another is available, then selects one of that type's profiles uniformly. This avoids making types with more severity tiers appear more often, but the equal type weights and no-consecutive-repeat rule are only a development stress-test distribution—not event probabilities, return periods or a local climatology. Use region-specific occurrence weights only when calibrated local data is available.
 
 `wildfire_smoke` is a weather-related compound environmental hazard, not a meteorological element by itself. `coastal_storm_surge` is a coastal hazard driven by storm conditions and influenced by tides and waves. Both are included because they can materially affect city systems.
 
@@ -519,7 +519,7 @@ else:
 
 For a positive scenario, the same time envelope can be used for the positive benefit. For a baseline row, the effect remains zero.
 
-The simulation schedules the first weather opportunity 10–30 years after the start and each subsequent opportunity 10–30 years after the previous one, using a uniform integer draw. The selected weather profile is retained for the run, with hybrid severity resolved for each event year. A neutral reference profile creates no event. Each occurrence is applied once in its actual year; overlapping residual effects are summed and decay using the profile duration and recovery. Annual history records events; decade checkpoints list occurrences since the previous checkpoint and apply remaining effects. A weather-related resilience penalty is carried to the next checkpoint. These artificial intervals are not observed hazard return periods or a climate forecast.
+The simulation schedules the first weather opportunity 10–30 years after the start and each subsequent opportunity 10–30 years after the previous one, using a uniform integer draw. Each opportunity selects its own profile, with hybrid severity resolved from that profile for its event year. The neutral reference is excluded from new selections; pleasant weather remains eligible. Each occurrence is applied once in its actual year; overlapping residual effects are summed and decay using that event's duration and recovery. Annual history records events; decade checkpoints list occurrences since the previous checkpoint and apply remaining effects. A weather-related resilience penalty is carried to the next checkpoint. These artificial intervals are not observed hazard return periods or a climate forecast.
 
 This linear ramp/recovery profile is a simple gameplay model. The current dataset does not contain a scientifically calibrated recovery curve. A later version may add hazard-specific recovery profiles (e.g. fast service restoration versus long economic recovery) if the simulation needs that detail.
 

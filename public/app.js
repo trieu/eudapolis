@@ -1843,6 +1843,17 @@
       const weatherName = weather.name === weather.weather_type
         ? weatherType
         : `${weatherType} · ${humanize(weather.name)}`;
+      const plan = inputs.weather_plan;
+      if (plan !== undefined && (!Array.isArray(plan) || plan.some(item =>
+        !Number.isInteger(item?.year) || typeof item.profile?.weather_type !== "string"
+      ))) {
+        throw new Error("Invalid simulation weather plan.");
+      }
+      const planDescription = plan?.map(item => {
+        const key = `weatherType_${item.profile.weather_type}`;
+        const name = translate(key);
+        return `${format(item.year)}: ${name === key ? humanize(item.profile.weather_type) : name}`;
+      }).join(" · ");
       const metadata = record => {
         const data = record.metadata || {};
         if (!data.source && !data.data_kind && !data.description) return "";
@@ -1889,7 +1900,8 @@
               { label: translate("simulationInputSeverity"), value: `${format(weather.severity)}/100` },
               { label: translate("simulationInputDuration"), value: `${format(weather.duration_hours)} h` },
               { label: translate("simulationInputRecovery"), value: `${format(weather.recovery_days)} d` },
-              { label: translate("simulationInputWeatherYears"), value: weatherYears.map(format).join(", ") }
+              { label: translate("simulationInputWeatherYears"), value: weatherYears.map(format).join(", ") },
+              ...(planDescription ? [{ label: translate("simulationInputWeatherPlan"), value: planDescription }] : [])
             ],
             values: translate("simulationInputWeatherValues", {
               id: weather.id, type: weatherType, severity: format(weather.severity)
@@ -1934,11 +1946,35 @@
     }
 
     function getSimulationEventDescription(state) {
-      const describe = event => {
+      const descriptions = simulationEventDetails(state).map(event => event.description);
+      if (descriptions.length) {
+        return descriptions.length > 1
+          ? translate("multipleEvents", { events: descriptions.join("; ") })
+          : descriptions[0];
+      }
+      return translate("noMajorShock");
+    }
+
+    function simulationEventDetails(state) {
+      const weatherIcons = {
+        heatwave: "bi-thermometer-sun", cold_wave: "bi-snow2",
+        winter_storm: "bi-snow2", drought: "bi-droplet",
+        river_flood: "bi-water", flash_flood: "bi-water",
+        coastal_storm_surge: "bi-water", heavy_rain: "bi-cloud-rain-heavy-fill",
+        tropical_cyclone: "bi-wind", tornado: "bi-tornado",
+        severe_thunderstorm: "bi-cloud-lightning-rain-fill", strong_wind: "bi-wind",
+        dense_fog: "bi-cloud-fog2-fill", dust_storm: "bi-cloud-haze2-fill",
+        wildfire_smoke: "bi-fire", pleasant_weather: "bi-sun-fill",
+      };
+      return (Array.isArray(state.events) ? state.events : []).flatMap(event => {
         if (event.type === "recession") {
-          return translate("recession") + translate(
-            event.outcome === "income_loss_from_low_economic_diversity" ? "recessionLow" : "recessionVaried"
-          );
+          return [{
+            icon: "bi-graph-down-arrow", tone: "bg-amber-50 text-amber-700",
+            label: translate("simulationEventEconomy"),
+            description: translate("recession") + translate(
+              event.outcome === "income_loss_from_low_economic_diversity" ? "recessionLow" : "recessionVaried"
+            ),
+          }];
         }
         if (event.type === "weather" || event.type === "weather_recovery") {
           const type = event.weather?.weather_type;
@@ -1947,36 +1983,50 @@
           const weatherType = translatedType === typeKey && typeof type === "string"
             ? type.replace(/_/g, " ")
             : translatedType;
-          const description = translate(
-            event.type === "weather_recovery" ? "weatherRecoveryEvent" : "weatherEvent",
-            { type: weatherType, name: event.weather?.profile_name || "" }
-          );
-          return Number.isInteger(event.event_year) && event.event_year !== state.yr
-            ? translate("weatherEventDated", { year: event.event_year, event: description })
-            : description;
+          const severity = event.weather?.severity;
+          const description = Number.isFinite(severity)
+            ? translate(event.type === "weather_recovery" ? "weatherRecoverySeverity" : "weatherEventSeverity", {
+              type: weatherType, severity: new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 1 }).format(severity)
+            })
+            : translate(event.type === "weather_recovery" ? "weatherRecoveryEvent" : "weatherEvent", {
+              type: weatherType, name: event.weather?.profile_name || ""
+            });
+          return [{
+            icon: weatherIcons[type] || "bi-cloud-sun-fill", tone: "bg-sky-50 text-sky-700",
+            label: translate("simulationEventWeather"),
+            description: Number.isInteger(event.event_year) && event.event_year !== state.yr
+              ? translate("weatherEventDated", { year: event.event_year, event: description })
+              : description,
+          }];
         }
         if (event.type === "unrest") {
-          return translate(event.outcome === "unrest_after_low_happiness" ? "unrestLow" : "unrestGood");
+          const unrest = event.outcome === "unrest_after_low_happiness";
+          return [{
+            icon: unrest ? "bi-megaphone-fill" : "bi-emoji-smile-fill",
+            tone: unrest ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700",
+            label: translate("simulationEventSociety"),
+            description: translate(unrest ? "unrestLow" : "unrestGood"),
+          }];
         }
         if (event.type === "historical") {
           const name = event.historical_event?.name;
-          return translate(
-            event.outcome === "historical_event_recovering"
-              ? "historicalScenarioRecovery"
-              : "historicalScenarioEvent",
-            { name: typeof name === "string" ? name.replace(/_/g, " ") : "" }
-          );
+          const identifier = typeof event.historical_event?.event_id === "string"
+            ? event.historical_event.event_id : "";
+          const economic = identifier.startsWith("economic:");
+          return [{
+            icon: economic ? "bi-graph-up-arrow" : "bi-people-fill",
+            tone: economic ? "bg-amber-50 text-amber-700" : "bg-violet-50 text-violet-700",
+            label: translate(economic ? "simulationEventEconomy" : "simulationEventDemographics"),
+            description: translate(
+              event.outcome === "historical_event_recovering"
+                ? "historicalScenarioRecovery"
+                : "historicalScenarioEvent",
+              { name: typeof name === "string" ? name.replace(/_/g, " ") : "" }
+            ),
+          }];
         }
-        return "";
-      };
-      const events = Array.isArray(state.events) ? state.events : [];
-      const descriptions = events.map(describe).filter(Boolean);
-      if (descriptions.length) {
-        return descriptions.length > 1
-          ? translate("multipleEvents", { events: descriptions.join("; ") })
-          : descriptions[0];
-      }
-      return translate("noMajorShock");
+        return [];
+      });
     }
 
     let simulationLogLayout = "cards";
@@ -1994,13 +2044,9 @@
     const simulationInputsTemplate = Handlebars.compile(simulationInputsTemplateElement.textContent.trim());
 
     function simulationLogMarkup(timeline, { showHeader = false } = {}) {
-      const entries = timeline.map(state => {
+      const entries = timeline.map((state, index) => {
         const collapsed = Boolean(state.dead);
-        const vulnerableUnrest = state.eventType === "unrest" &&
-          state.eventOutcome === "unrest_after_low_happiness";
-        const weatherEvent = (state.events ?? []).find(event => event.type === "weather");
-        const vulnerableWeather = weatherEvent &&
-          Object.values(weatherEvent.weather?.effective_impacts ?? {}).some(value => value < 0);
+        const eventDetails = simulationEventDetails(state);
         const appearance = collapsed
           ? {
             icon: "bi-flag-fill",
@@ -2008,26 +2054,22 @@
             cardTone: "border-rose-200 bg-rose-50/70",
             yearTone: "text-rose-700"
           }
-          : vulnerableUnrest
-            ? {
-              icon: "bi-cloud-rain-fill",
-              iconTone: "bg-rose-50 text-rose-600",
-              cardTone: "border-rose-200 bg-rose-50/70",
-              yearTone: "text-rose-700"
-            }
-            : vulnerableWeather
-              ? {
-                icon: "bi-cloud-lightning-rain-fill",
-                iconTone: "bg-amber-50 text-amber-600",
-                cardTone: "border-slate-200 bg-white",
-                yearTone: "text-slate-900"
-              }
-              : {
-                icon: "bi-tree-fill",
-                iconTone: "bg-emerald-50 text-emerald-600",
-                cardTone: "border-slate-200 bg-white",
-                yearTone: "text-slate-900"
-              };
+          : {
+            icon: eventDetails[0]?.icon || "bi-tree-fill",
+            iconTone: eventDetails[0]?.tone || "bg-emerald-50 text-emerald-600",
+            cardTone: "border-slate-200 bg-white",
+            yearTone: "text-slate-900",
+          };
+        const previous = index > 0 ? timeline[index - 1] : null;
+        const metric = (key, label, icon, tone) => {
+          const change = previous && Number.isFinite(previous[key]) ? state[key] - previous[key] : null;
+          const changeText = change === null ? "" : `${change > 0 ? "+" : ""}${change}`;
+          return {
+            label: translate(label), value: state[key], icon, tone, changeText,
+            changeLabel: change === null ? "" : translate("simulationMetricChange", { change: changeText }),
+            changeIcon: change > 0 ? "bi-arrow-up-short" : change < 0 ? "bi-arrow-down-short" : "bi-dash",
+          };
+        };
 
         return {
           year: translate("simulationYear", { year: state.yr }),
@@ -2040,12 +2082,13 @@
           weakestMetric: translate(state.w[0]),
           weakestValue: state.w[1],
           collapsed,
+          eventDetails,
           ...appearance,
           metrics: [
-            { label: translate("wellbeing"), value: state.wb, icon: "bi-heart", tone: "text-teal-600 bg-teal-50" },
-            { label: translate("wealth"), value: state.we, icon: "bi-coin", tone: "text-amber-600 bg-amber-50" },
-            { label: translate("happiness"), value: state.ha, icon: "bi-heart-fill", tone: "text-pink-600 bg-pink-50" },
-            { label: translate("resilience"), value: state.R, icon: "bi-shield-fill", tone: "text-indigo-600 bg-indigo-50" }
+            metric("wb", "wellbeing", "bi-heart", "text-teal-600 bg-teal-50"),
+            metric("we", "wealth", "bi-coin", "text-amber-600 bg-amber-50"),
+            metric("ha", "happiness", "bi-heart-fill", "text-pink-600 bg-pink-50"),
+            metric("R", "resilience", "bi-shield-fill", "text-indigo-600 bg-indigo-50")
           ]
         };
       });

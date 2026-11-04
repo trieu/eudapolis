@@ -134,6 +134,20 @@ def _public_metadata(metadata: dict) -> dict[str, Any]:
     return public
 
 
+def _weather_snapshot(profile: WeatherData) -> dict[str, Any]:
+    return {
+        "id": profile.id, "name": profile.name, "weather_type": profile.weather_type,
+        "severity": profile.severity, "duration_hours": profile.duration_hours,
+        "recovery_days": profile.recovery_days,
+        "impacts": {
+            "wellbeing": profile.wellbeing_impact,
+            "wealth": profile.wealth_impact,
+            "happiness": profile.happiness_impact,
+        },
+        "metadata": _public_metadata(profile.metadata_json),
+    }
+
+
 def snapshot_inputs(
     inputs: SimulationInputs,
     rule: SimulationRule,
@@ -141,6 +155,8 @@ def snapshot_inputs(
     baseline_economics: EconomicsData | None = None,
     weather_profiles: Sequence[WeatherData] = (),
     weather_years: Sequence[int],
+    weather_plan: Sequence[tuple[int, WeatherData]] = (),
+    weather_catalog: Sequence[WeatherData] = (),
 ) -> dict:
     """Create a JSON-safe snapshot of selected values and simulation timing."""
     return {
@@ -162,34 +178,19 @@ def snapshot_inputs(
             "metadata": _public_metadata(baseline_economics.metadata_json),
         } if baseline_economics is not None else None,
         "weather": {
-            "id": inputs.weather.id, "name": inputs.weather.name,
-            "weather_type": inputs.weather.weather_type,
-            "severity": inputs.weather.severity,
-            "duration_hours": inputs.weather.duration_hours,
-            "recovery_days": inputs.weather.recovery_days,
-            "impacts": {
-                "wellbeing": inputs.weather.wellbeing_impact,
-                "wealth": inputs.weather.wealth_impact,
-                "happiness": inputs.weather.happiness_impact,
-            },
-            "metadata": _public_metadata(inputs.weather.metadata_json),
-            "profiles": [{
-                "id": profile.id,
-                "name": profile.name,
-                "weather_type": profile.weather_type,
-                "severity": profile.severity,
-                "duration_hours": profile.duration_hours,
-                "recovery_days": profile.recovery_days,
-                "impacts": {
-                    "wellbeing": profile.wellbeing_impact,
-                    "wealth": profile.wealth_impact,
-                    "happiness": profile.happiness_impact,
-                },
-                "metadata": _public_metadata(profile.metadata_json),
-            } for profile in weather_profiles],
+            **_weather_snapshot(inputs.weather),
+            "profiles": [_weather_snapshot(profile) for profile in weather_profiles],
         },
         "engine_type": rule.engine_type,
         "recession_year": rule.hyperparameters["recession_year"],
         "weather_year": weather_years[0],
         "weather_years": list(weather_years),
+        "weather_plan": [{
+            "year": year,
+            "profile": _weather_snapshot(profile),
+            "profiles": [
+                _weather_snapshot(candidate) for candidate in weather_catalog
+                if candidate.weather_type == profile.weather_type
+            ],
+        } for year, profile in weather_plan],
     }

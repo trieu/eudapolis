@@ -199,8 +199,10 @@ result is sampled every ten years for city metrics and resilience scoring.
 Selected demographic and economic events can overlap. Their direct effects,
 recovery factors and event snapshots are saved in the run; the simulation log
 labels active events and recoveries. Weather opportunities recur after random
-10–30 year intervals and use the selected profile's recovery period. Their
-planned years are saved with the run. Current maps have no calibrated
+10–30 year intervals, independently selecting a profile for each opportunity.
+Consecutive weather types differ when alternatives exist; each event uses its
+own severity, impacts and recovery. Planned years and profiles are saved with
+the run. Current maps have no calibrated
 hazard footprints or regional exposure, so demographic/economic historical
 events and weather effects are citywide scenario inputs.
 

@@ -310,6 +310,14 @@ test("input details show selected values and effective hybrid forecasts", () => 
     { ...inputs, weather_year: 12, weather_years: [12, 23, 53] }, forecast, 10
   ));
   assert.equal(recurring.rows[2].highlights.at(-1).value, "12, 23, 53");
+  const planned = JSON.parse(state.simulationInputMarkup({
+    ...inputs, weather_year: 12, weather_years: [12, 23],
+    weather_plan: [
+      { year: 12, profile: { weather_type: "heatwave" } },
+      { year: 23, profile: { weather_type: "drought" } },
+    ],
+  }, forecast, 10));
+  assert.match(planned.rows[2].highlights.at(-1).value, /12:.*heatwave.*23:.*drought/i);
   assert.throws(() => state.simulationInputMarkup(
     { ...inputs, weather_years: [12, "23"] }, forecast, 10
   ), /Invalid simulation weather schedule/);

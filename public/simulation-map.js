@@ -212,15 +212,24 @@ export class SimulationMapOverlay {
     }
 
     const effective = effectiveSimulationInputs(this.inputs, this.forecast, state.yr);
-    const typeKey = `weatherType_${this.inputs.weather.weather_type}`;
+    const latestWeather = this.timeline.slice(0, this.index + 1)
+      .flatMap(step => Array.isArray(step.events) ? step.events : [])
+      .filter(event => event.type === "weather" &&
+        typeof event.weather?.weather_type === "string" && Number.isFinite(event.weather?.severity))
+      .at(-1);
+    const weatherTypeId = latestWeather?.weather.weather_type ?? this.inputs.weather.weather_type;
+    const weatherSeverity = latestWeather?.weather.severity ?? effective.weatherSeverity;
+    const typeKey = `weatherType_${weatherTypeId}`;
     const translatedType = this.translate(typeKey);
     const weatherType = translatedType === typeKey
-      ? this.inputs.weather.weather_type.replace(/_/g, " ")
+      ? weatherTypeId.replace(/_/g, " ")
       : translatedType;
-    const weatherText = `${weatherType} · ${this.formatNumber(effective.weatherSeverity)}/100`;
+    const weatherText = `${weatherType} · ${this.formatNumber(weatherSeverity)}/100`;
     const economyText = `${this.formatNumber(state.we)}/100`;
     this.elements.weatherValue.textContent = weatherText;
-    this.elements.weatherContext.textContent = Array.isArray(this.inputs.weather_years)
+    this.elements.weatherContext.textContent = latestWeather
+      ? this.translate("simulationMapWeatherLatest", { year: latestWeather.event_year ?? state.yr })
+      : Array.isArray(this.inputs.weather_years)
       ? this.translate("simulationMapWeatherYears", { years: this.inputs.weather_years.join(", ") })
       : this.translate("simulationMapWeatherYear", { year: this.inputs.weather_year });
     this.elements.populationContext.textContent = this.translate("simulationMapGrowth", {
@@ -234,7 +243,7 @@ export class SimulationMapOverlay {
     });
     this.setMeter(
       this.elements.weatherMeter,
-      effective.weatherSeverity,
+      weatherSeverity,
       weatherText,
       this.translate("simulationMapWeather")
     );

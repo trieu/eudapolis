@@ -59,6 +59,7 @@ function createHarness() {
       simulationYear: `Year ${values.year}`,
       simulationMapWeatherYear: `Weather: year ${values.year}`,
       simulationMapWeatherYears: `Weather: years ${values.years}`,
+      simulationMapWeatherLatest: `Latest: year ${values.year}`,
       simulationMapGrowth: `Growth ${values.growth}%`,
       simulationMapRecession: `Recession ${values.severity}/100, year ${values.year}`,
       simulationMapPopulationPeak: `${values.percentage}% of peak`,
@@ -170,6 +171,19 @@ test("map overlay displays all planned weather years", () => {
     elements.get("[data-simulation-map-weather-context]").textContent,
     "Weather: years 12, 23, 53"
   );
+});
+
+test("map overlay shows the latest actual weather type and severity", () => {
+  const { overlay, elements } = createHarness();
+  const states = [
+    { ...timeline[0], events: [{ type: "weather", event_year: 8,
+      weather: { weather_type: "heatwave", severity: 55 } }] },
+    { ...timeline[1], events: [{ type: "weather", event_year: 17,
+      weather: { weather_type: "drought", severity: 70 } }] },
+  ];
+  overlay.setTimeline(states, deterministicInputs, null, { selectedIndex: 1 });
+  assert.equal(elements.get("[data-simulation-map-weather]").textContent, "drought · 70/100");
+  assert.equal(elements.get("[data-simulation-map-weather-context]").textContent, "Latest: year 17");
 });
 
 test("map overlay close and reopen buttons preserve the selected run", () => {

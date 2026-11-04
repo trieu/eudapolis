@@ -120,6 +120,10 @@ def seed_test_lessons(db):
 @pytest.fixture
 def api(monkeypatch):
     monkeypatch.setattr("backend.game_agents.simulation._draw_weather_interval", lambda: 20)
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_weather_profile",
+        lambda profiles, _previous: next(profile for profile in profiles if profile.name == "baseline"),
+    )
     app_module._auth_attempts.clear()
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
@@ -716,6 +720,11 @@ def test_random_inputs_are_used_and_saved_with_the_run(api, monkeypatch):
         return next(draws)
 
     monkeypatch.setattr("backend.services.simulation_inputs.secrets.randbelow", choose)
+    planned_profiles = iter(["baseline"] * 5 + ["moderate_flood"] * 5)
+    def choose_planned(profiles, _previous):
+        name = next(planned_profiles)
+        return next(profile for profile in profiles if profile.name == name)
+    monkeypatch.setattr("backend.game_agents.simulation._choose_weather_profile", choose_planned)
     body = {"placements": [{"x": 1, "y": 0, "type": "home"}], "rule_id": rule_id}
     preview = client.post("/api/simulation/metrics", json=body)
     assert preview.status_code == 200 and preview.json()["pop"] == 3
@@ -835,6 +844,10 @@ def test_hybrid_forecast_uses_selected_raw_inputs(api, monkeypatch):
     client, factory = api
     draws = iter([1, 29, 10, 2])
     monkeypatch.setattr("backend.services.simulation_inputs.secrets.randbelow", lambda count: next(draws))
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_weather_profile",
+        lambda profiles, _previous: next(profile for profile in profiles if profile.name == "moderate_flood"),
+    )
     save_city_for_simulation(client, {"placements": [{"x": 1, "y": 0, "type": "home"}]})
     result = client.post("/api/simulation/run", json={"placements": [{"x": 1, "y": 0, "type": "home"}]})
     assert result.status_code == 200
@@ -876,9 +889,18 @@ def test_demographic_event_timing_is_saved_in_input_snapshot(api, monkeypatch):
 
 
 def test_weather_schedule_and_actual_event_years_are_saved(api, monkeypatch):
-    client, _ = api
+    from backend.game_agents.forecast import DefaultForecaster
+
+    client, factory = api
     intervals = iter([12, 11, 30, 30, 30])
+    planned_names = iter(["minimal_flood", "heatwave_moderate", "drought_mild", "cold_wave_mild"])
     monkeypatch.setattr("backend.game_agents.simulation._draw_weather_interval", lambda: next(intervals))
+    def choose_weather(profiles, previous):
+        name = next(planned_names)
+        profile = next(profile for profile in profiles if profile.name == name)
+        assert profile.weather_type != previous
+        return profile
+    monkeypatch.setattr("backend.game_agents.simulation._choose_weather_profile", choose_weather)
 
     def select_inputs(db):
         return SimulationInputs(
@@ -897,9 +919,22 @@ def test_weather_schedule_and_actual_event_years_are_saved(api, monkeypatch):
     assert data["inputs"]["weather_year"] == 12
     assert data["annual_history"][11]["weather_events"][0]["event_year"] == 12
     assert data["annual_history"][22]["weather_events"][0]["event_year"] == 23
+    assert [
+        item["profile"]["name"] for item in data["inputs"]["weather_plan"]
+    ] == ["minimal_flood", "heatwave_moderate", "drought_mild", "cold_wave_mild"]
+    assert data["annual_history"][11]["weather_events"][0]["weather"]["weather_type"] == "river_flood"
+    heatwave = data["annual_history"][22]["weather_events"][0]["weather"]
+    assert heatwave["weather_type"] == "heatwave"
+    assert heatwave["input_profile_name"] == "heatwave_moderate"
+    assert heatwave["forecast"]["p10"] <= heatwave["forecast"]["p50"] <= heatwave["forecast"]["p90"]
+    with factory() as db:
+        rule = db.get(SimulationRule, data["rule_id"])
+        expected = DefaultForecaster(rule.agent_config["model"]).predict(55, 0, 0.06, 3)
+    assert heatwave["forecast"] == expected["weather_severity"]
     saved = client.get(f"/api/simulation/runs/{data['run_id']}")
     assert saved.status_code == 200
     assert saved.json()["inputs"]["weather_years"] == data["inputs"]["weather_years"]
+    assert saved.json()["inputs"]["weather_plan"] == data["inputs"]["weather_plan"]
     assert saved.json()["annual_history"] == data["annual_history"]
 
 
