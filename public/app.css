@@ -1254,8 +1254,64 @@ select:focus-visible,
 .building-detail-impact--wellbeing { --building-metric-color: #0f9f8f; }
 .building-details-status { min-height: 1rem; margin: 0.4rem 0 0; color: #64748b; font-size: 0.72rem; }
 .building-details-status:empty { display: none; }
-.building-details-actions { display: flex; justify-content: flex-end; margin-top: 1rem; }
-.building-details-actions button[hidden] { display: none; }
+.building-details-danger-zone {
+  margin-top: 1rem;
+  border: 1px solid #fecaca;
+  border-radius: 0.9rem;
+  padding: 0.85rem;
+  background: linear-gradient(145deg, #fffafa, #fff5f5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.building-details-danger-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  color: #991b1b;
+}
+.building-details-danger-heading > i {
+  margin-top: 0.12rem;
+  color: #dc2626;
+  font-size: 0.95rem;
+}
+.building-details-danger-heading h3 { margin: 0; font-size: 0.82rem; font-weight: 850; }
+.building-details-danger-heading p { margin: 0.08rem 0 0; color: #7f1d1d; font-size: 0.7rem; line-height: 1.4; }
+.building-details-remove-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.7rem 0 0;
+  border: 1px solid #fed7aa;
+  border-radius: 0.65rem;
+  padding: 0.6rem 0.7rem;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.building-details-remove-warning::before {
+  content: "⚡";
+  flex: 0 0 auto;
+  font-size: 0.85rem;
+}
+.building-details-actions { display: flex; justify-content: flex-end; margin-top: 0.7rem; }
+.building-details-remove-button {
+  display: inline-flex;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  border: 1px solid #b91c1c;
+  border-radius: 0.65rem;
+  background: #b91c1c;
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 2px 4px rgba(153, 27, 27, 0.16);
+}
+.building-details-remove-button:hover:not(:disabled) { border-color: #991b1b; background: #991b1b; }
+.building-details-remove-button:focus-visible { outline: 3px solid #fca5a5; outline-offset: 2px; }
+.building-details-remove-button:disabled { border-color: #cbd5e1; background: #e2e8f0; color: #64748b; box-shadow: none; }
 @media (max-width: 480px) {
   .history-dialog.building-details-dialog { padding-right: 1rem; padding-left: 1rem; }
   .building-details-dialog > .history-header { margin-right: -1rem; margin-left: -1rem; padding-right: 1rem; padding-left: 1rem; }
@@ -1583,7 +1639,6 @@ select:focus-visible,
   }
 }
 .run #pal,
-.run #remove-building-mode,
 .run #bk,
 .run #rd {
   pointer-events: none;
@@ -1606,31 +1661,6 @@ select:focus-visible,
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-.remove-tool {
-  margin-top: 1rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid #e2e8f0;
-}
-.remove-tool-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  background: #fff;
-  color: #475569;
-  font-weight: 700;
-}
-.remove-tool-button:hover { background: #f8fafc; }
-.remove-tool-button[aria-pressed="true"] {
-  border-color: #b91c1c;
-  background: #fef2f2;
-  color: #991b1b;
-  box-shadow: inset 0 0 0 1px #b91c1c;
-}
-.remove-tool-help { margin-top: 0.4rem; color: #64748b; font-size: 0.75rem; }
 .building-category-unlocks { margin: 0.1rem 0 0.75rem; }
 .building-category-label { display: block; margin-bottom: 0.4rem; color: #64748b; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
 .building-category-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; }
@@ -1650,16 +1680,6 @@ select:focus-visible,
 .building-category-badge:hover { border-color: #2563eb; background: #dbeafe; }
 .building-category-badge.active { border-color: #1d4ed8; background: #2563eb; color: #fff; }
 .building-category-badge-count { opacity: 0.75; font-size: 0.65rem; }
-.remove-mode-notice {
-  margin-bottom: 0.5rem;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid #fecaca;
-  border-radius: 10px;
-  background: #fef2f2;
-  color: #991b1b;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
 .google-shell {
   min-width: 0;
   overflow: hidden;

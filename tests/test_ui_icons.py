@@ -181,7 +181,7 @@ class PanelIconTests(unittest.TestCase):
         self.assertEqual(dialog.attrs.get("aria-labelledby"), "building-details-title")
         for element_id in (
             "building-details-name", "building-details-facts", "building-details-metrics",
-            "building-details-impacts", "building-details-remove",
+            "building-details-impacts", "building-details-remove", "building-details-remove-warning",
         ):
             self.assertIn(element_id, self.page.ids)
         source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
@@ -249,13 +249,35 @@ class PanelIconTests(unittest.TestCase):
             with self.subTest(locale=path.name):
                 self.assertTrue(json.loads(path.read_text())["ui"]["simulationActions"])
 
-    def test_map_help_explains_hover_building_icons_in_each_language(self):
+    def test_map_help_documents_building_inspection_and_removal_in_each_language(self):
         for path in (Path(__file__).resolve().parents[1] / "data/locales").glob("*.json"):
             with self.subTest(locale=path.name):
                 ui = json.loads(path.read_text())["ui"]
-                for key in ("mapPanHelp", "mapRotateHelp", "mapRemovePanHelp", "mapRemoveRotateHelp"):
+                for key in ("mapPanHelp", "mapRotateHelp"):
                     self.assertTrue(ui[key])
-                    self.assertTrue("hover" in ui[key].lower() or "chuột" in ui[key].lower())
+                    self.assertTrue("remove" in ui[key].lower() or "xóa" in ui[key].lower())
+
+    def test_building_removal_is_only_available_from_the_details_dialog(self):
+        root = Path(__file__).resolve().parents[1]
+        dialog = self.page.ids["building-details-dialog"]
+        remove_button = self.page.ids["building-details-remove"]
+        danger_zone = self.page.ids["building-details-danger-title"].parent.parent.parent
+        self.assertNotIn("hidden", remove_button.attrs)
+        self.assertEqual(remove_button.attrs.get("aria-describedby"), "building-details-remove-warning")
+        self.assertEqual(self.page.ids["building-details-remove-warning"].attrs.get("role"), "note")
+        self.assertIn("building-details-remove-warning", {
+            description for description in danger_zone.attrs.get("aria-describedby", "").split()
+        })
+        self.assertEqual(danger_zone.tag, "section")
+        styles = (root / "public/app.css").read_text()
+        self.assertIn(".building-details-danger-zone {", styles)
+        self.assertIn("background: #b91c1c;", styles)
+        for filename in ("public/index.html", "public/app.js", "public/app.css"):
+            source = (root / filename).read_text()
+            self.assertNotIn("remove-building-mode", source)
+            self.assertNotIn("remove-mode-notice", source)
+        self.assertIn("buildingRemovalWarning", (root / "public/app.js").read_text())
+        self.assertEqual(dialog.tag, "dialog")
 
     def test_language_change_persists_preference_and_reloads_without_waiting_for_network(self):
         source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()

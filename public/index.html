@@ -169,7 +169,6 @@
             <button type="button" class="map-control" id="zoom-out" aria-label="Zoom out" title="Zoom out" data-i18n-aria-label="zoomOut" data-i18n-title="zoomOut">−</button>
           </div>
         </div>
-        <p id="remove-mode-notice" class="remove-mode-notice" data-i18n="removeModeActive" role="status" hidden>Removal mode on: tap a building on the map to remove it.</p>
         <div class="map-stage">
           <canvas id="city3d"
             aria-label="Interactive 3D city map. Tap a tile to build; use the map controls to move, rotate and zoom."
@@ -329,12 +328,6 @@
             <div id="building-category-badges" class="building-category-badges" aria-live="polite"></div>
           </div>
           <div id="pal" class="build-menu-scroll"></div>
-          <div class="remove-tool">
-            <button type="button" id="remove-building-mode" class="remove-tool-button" data-t="erase" aria-pressed="false" aria-describedby="remove-tool-help">
-              <i class="bi bi-trash3" aria-hidden="true"></i><span data-i18n="removeBuildings">Remove buildings</span>
-            </button>
-            <p id="remove-tool-help" class="remove-tool-help"></p>
-          </div>
         </section>
         <section id="account-section" class="panel p-4" data-mobile-tab-view="account">
           <div class="mb-3 flex items-center justify-between">
@@ -437,11 +430,23 @@
         <h3 id="building-details-impacts-title" data-i18n="buildingImpactScores">Selected building impact scores</h3>
         <div id="building-details-impacts" class="building-details-impacts"></div>
       </section>
-      <div class="building-details-actions">
-        <button type="button" id="building-details-remove" class="secondary-btn icon-button" hidden>
-          <i class="bi bi-trash3" aria-hidden="true"></i><span data-i18n="removeBuilding">Remove building</span>
-        </button>
-      </div>
+      <section class="building-details-danger-zone" aria-labelledby="building-details-danger-title"
+        aria-describedby="building-details-remove-warning">
+        <div class="building-details-danger-heading">
+          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+          <div>
+            <h3 id="building-details-danger-title" data-i18n="buildingDangerZone">Danger zone</h3>
+            <p data-i18n="buildingRemovalConsequence">Removing this building cannot be undone.</p>
+          </div>
+        </div>
+        <p id="building-details-remove-warning" class="building-details-remove-warning" role="note"></p>
+        <div class="building-details-actions">
+          <button type="button" id="building-details-remove" class="building-details-remove-button icon-button"
+            aria-describedby="building-details-remove-warning">
+            <i class="bi bi-trash3" aria-hidden="true"></i><span data-i18n="removeBuilding">Remove building</span>
+          </button>
+        </div>
+      </section>
     </dialog>
 
     <dialog id="city-map-dialog" class="history-dialog city-map-dialog" aria-labelledby="city-map-title" aria-describedby="city-map-description">

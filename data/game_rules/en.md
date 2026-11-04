@@ -36,7 +36,7 @@ Once you have enough energy and have unlocked buildings, you can start developin
 - Forests, mountains, lakes and other water, wetlands, deserts, and grasslands marked as protected natural areas cannot be built on. Bridges remain allowed on river tiles.
 - Your city must have at least **one residential building** before you can run a simulation. Houses, apartments, and other residential buildings may have different population capacities.
 - Use the map controls to pan, rotate, zoom in, or zoom out.
-- To remove a building, select **Remove Building** and click or tap the building you want to demolish. You will receive a refund of half its original energy cost, rounded down. Select Remove Building again or choose another building to exit removal mode.
+- To remove a building, click or tap it to open **Building details**. Review the displayed energy refund, then select **Remove building** and confirm. The refund is half the original building cost, rounded down.
 
 **Example:** Removing a building that originally cost 3 energy gives you 1 energy back.
 

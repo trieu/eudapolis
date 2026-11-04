@@ -38,7 +38,7 @@ Sau khi có năng lượng và mở khóa công trình, bạn có thể bắt đ
 - Các khu rừng, núi, hồ và vùng nước, đất ngập nước, sa mạc và đồng cỏ được đánh dấu bảo vệ không được xây dựng. Cầu vẫn được đặt trên ô sông.
 - Trước khi chạy mô phỏng, thành phố phải có ít nhất **một công trình nhà ở**. Lưu ý rằng nhà riêng, chung cư và các loại hình nhà ở khác có sức chứa dân số khác nhau.
 - Sử dụng các nút điều khiển để di chuyển, xoay hoặc phóng to, thu nhỏ bản đồ.
-- Muốn phá bỏ công trình, chọn **Xóa công trình**, sau đó nhấp hoặc chạm vào công trình cần xóa. Bạn sẽ được hoàn lại một nửa chi phí năng lượng ban đầu, làm tròn xuống. Chọn lại nút Xóa công trình hoặc chọn một công trình để thoát chế độ xóa.
+- Muốn phá bỏ công trình, nhấp hoặc chạm vào công trình để mở **Chi tiết công trình**. Kiểm tra lượng năng lượng được hoàn lại, chọn **Xóa công trình** rồi xác nhận. Năng lượng hoàn lại bằng một nửa chi phí xây dựng ban đầu, làm tròn xuống.
 
 **Ví dụ:** Một công trình có giá 3 năng lượng sẽ chỉ hoàn lại 1 năng lượng khi bị xóa.
 

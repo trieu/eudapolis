@@ -29,18 +29,18 @@ const BUILDING_CATEGORY_COLORS = Object.freeze({
  */
 export class CityMapView {
   constructor({
-    canvas, buildingMarkersRoot, query, translate, isLocaleReady, getSelectedBuilding, getMap,
+    canvas, buildingMarkersRoot, query, translate, isLocaleReady, getMap,
     getBuildingDefinitions, getRunState, onTileSelected, onBuildingSelected, onNaturalAreaSelected, onScheduleSave
   }) {
     if (!canvas || !buildingMarkersRoot || typeof query !== "function" || typeof translate !== "function" ||
-        typeof getSelectedBuilding !== "function" || typeof getMap !== "function" ||
-        typeof getBuildingDefinitions !== "function" || typeof getRunState !== "function" ||
+        typeof getMap !== "function" || typeof getBuildingDefinitions !== "function" ||
+        typeof getRunState !== "function" ||
         typeof onTileSelected !== "function") {
       throw new Error("CityMapView is missing a required dependency.");
     }
     this.canvas = canvas; this.buildingMarkersRoot = buildingMarkersRoot; this.query = query;
     this.translate = translate; this.isLocaleReady = isLocaleReady || (() => true);
-    this.getSelectedBuilding = getSelectedBuilding; this.getMap = getMap;
+    this.getMap = getMap;
     this.getBuildingDefinitions = getBuildingDefinitions; this.getRunState = getRunState;
     this.onTileSelected = onTileSelected; this.onScheduleSave = onScheduleSave || (() => {});
     this.onBuildingSelected = onBuildingSelected || onTileSelected;
@@ -108,8 +108,6 @@ export class CityMapView {
     this.mapMode = mode; this.renderMapMode();
   }
 
-  setSelection() { this.renderMapMode(); }
-
   renderMapMode() {
       if (!this.isLocaleReady()) return;
       const label = this.translate(this.mapMode === "pan" ? "mapPan" : "mapRotate");
@@ -118,9 +116,7 @@ export class CityMapView {
       $button.attr("aria-pressed", String(this.mapMode === "pan"));
       $button.attr("aria-label", this.translate("mapModeSwitch", { mode: label }));
       $button.find("i").attr("class", `bi ${this.mapMode === "pan" ? "bi-arrows-move" : "bi-arrow-repeat"}`);
-      const helpKey = this.getSelectedBuilding() === "erase"
-        ? (this.mapMode === "pan" ? "mapRemovePanHelp" : "mapRemoveRotateHelp")
-        : (this.mapMode === "pan" ? "mapPanHelp" : "mapRotateHelp");
+      const helpKey = this.mapMode === "pan" ? "mapPanHelp" : "mapRotateHelp";
       this.query("#map-help").text(this.translate(helpKey));
     }
 

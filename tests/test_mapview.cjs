@@ -30,7 +30,7 @@ function harness(isMobile = false) {
   let running = false;
   const view = new context.CityMapView({
     canvas: { setPointerCapture() {} }, buildingMarkersRoot: { replaceChildren() {}, append() {} }, query() {}, translate() {},
-    getSelectedBuilding: () => "home", getMap: () => map,
+    getMap: () => map,
     getBuildingDefinitions: () => definitions, getRunState: () => running,
     onTileSelected: (x, y) => selected.push([x, y]),
     onBuildingSelected: (x, y, type) => inspected.push([x, y, type])

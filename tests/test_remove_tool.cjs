@@ -10,6 +10,10 @@ const menuCode = source.slice(
   source.indexOf("    function renderBuildingMenu()"),
   source.indexOf("    function openLessonBook(")
 );
+const removalCode = source.slice(
+  source.indexOf("    function removeBuildingAt("),
+  source.indexOf("    function handleTilePlacement(")
+);
 const placementCode = source.slice(
   source.indexOf("    function handleTilePlacement("),
   source.indexOf("    // ── Learning, assessment and interface")
@@ -23,10 +27,11 @@ function createHarness() {
   const elements = new Map();
   function makeElement() {
     return {
-      attributes: {}, dataset: {}, children: [], hidden: false,
+      attributes: {}, dataset: {}, children: [], hidden: false, open: true,
       setAttribute(name, value) { this.attributes[name] = value; },
       replaceChildren(...children) { this.children = children; },
       append(...children) { this.children.push(...children); },
+      close() { this.open = false; },
     };
   }
   function getElementById(id) {
@@ -35,7 +40,7 @@ function createHarness() {
   }
   const events = [];
   const state = {
-    sel: "home", previousBuilding: "home", buildingCategory: "commerce",
+    sel: "home", buildingCategory: "commerce",
     BUILDING_DEFINITIONS: {
       home: { name: "Home", icon: "H", cost: 3, category: "housing" },
       market: { name: "Market", icon: "M", cost: 4, category: "commerce" },
@@ -47,7 +52,9 @@ function createHarness() {
     isBuildingUnlocked: type => type === "home",
     $: createJQueryMock(getElementById),
     document: { createElement: makeElement },
-    translate: (key, values) => values ? `${key}:${values.building}` : key,
+    translate: (key, values) => key === "confirmBuildingRemoval"
+      ? `${key}:${values.building}:${values.energy}`
+      : values ? `${key}:${values.building}` : key,
     trackEvent: (name, data) => events.push({ name, data }),
     setStatusMessage: message => { state.message = message; },
     renderMapMode() {},
@@ -56,38 +63,24 @@ function createHarness() {
     lessonPath: [], LESSONS: [], NATURAL_AREAS: new Map(),
     map: { "0,0": "home" }, energy: 2, RX: [5, 5, 5], W: 15, H: 12,
     roadTileNotification: { show(message, title) { state.notification = { message, title }; } },
+    selectedBuildingDetails: null,
+    window: { confirm(message) { state.confirmation = message; return state.confirmRemoval; } },
+    confirmRemoval: false,
     recordCityEditAfterSimulation() {}, renderCityScene() {}, trackCityMetricsChanged() {},
     getBuildingMasteryMultiplier: () => 1,
   };
   vm.createContext(state);
-  vm.runInContext(roadCode + menuCode + placementCode, state);
+  vm.runInContext(roadCode + menuCode + removalCode + placementCode, state);
   return { state, getElementById, events };
 }
 
-test("remove mode is separate from categories and toggles back to the prior building", () => {
+test("building selection does not enable a separate removal mode", () => {
   const { state, getElementById } = createHarness();
   state.renderBuildingMenu();
   assert.equal(getElementById("pal").children.length, 1);
-  assert.equal(getElementById("remove-building-mode").attributes["aria-pressed"], "false");
-  assert.equal(getElementById("remove-mode-notice").hidden, true);
-  state.selectBuildingTool("erase");
-  assert.equal(state.sel, "erase");
-  assert.equal(getElementById("remove-building-mode").attributes["aria-pressed"], "true");
-  assert.equal(getElementById("remove-mode-notice").hidden, false);
-  assert.equal(getElementById("remove-tool-help").textContent, "removeToolActiveHelp");
-  state.selectBuildingTool("erase");
   assert.equal(state.sel, "home");
-  assert.equal(state.buildingCategory, "housing");
-  assert.equal(getElementById("remove-mode-notice").hidden, true);
-});
-
-test("selecting a building exits removal mode", () => {
-  const { state } = createHarness();
-  state.selectBuildingTool("erase");
-  state.selectBuildingTool("home");
+  assert.throws(() => state.selectBuildingTool("erase"), /Unknown building type/);
   assert.equal(state.sel, "home");
-  assert.equal(state.previousBuilding, "home");
-  assert.equal(state.message, "selectedBuilding:Home");
 });
 
 test("selecting a palette building below two energy opens low-energy guidance", () => {
@@ -115,14 +108,30 @@ test("selecting a palette building with two or more energy does not open guidanc
 
 test("removing a building retains the rounded-down energy refund", () => {
   const { state, events } = createHarness();
-  state.selectBuildingTool("erase");
-  state.handleTilePlacement(0, 0);
+  assert.equal(state.removeBuildingAt(0, 0, "home"), true);
   assert.equal(state.energy, 3);
   assert.equal(state.map["0,0"], undefined);
   assert.equal(events.find(event => event.name === "building_removed").data.refund, 1);
-  state.handleTilePlacement(0, 0);
+  assert.equal(state.removeBuildingAt(0, 0, "home"), false);
   assert.equal(state.energy, 3);
   assert.equal(state.message, "noBuildingHere");
+});
+
+test("removal requires confirmation and explains the energy refund", () => {
+  const { state, getElementById, events } = createHarness();
+  state.selectedBuildingDetails = { x: 0, y: 0, type: "home" };
+  state.confirmRemoval = false;
+  state.confirmBuildingRemoval();
+  assert.equal(state.confirmation, "confirmBuildingRemoval:Home:1");
+  assert.equal(state.map["0,0"], "home");
+  assert.equal(state.energy, 2);
+
+  state.confirmRemoval = true;
+  state.confirmBuildingRemoval();
+  assert.equal(getElementById("building-details-dialog").open, false);
+  assert.equal(state.map["0,0"], undefined);
+  assert.equal(state.energy, 3);
+  assert.equal(events.find(event => event.name === "building_removed").data.refund, 1);
 });
 
 test("road cells reject new building placement", () => {

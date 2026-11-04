@@ -28,9 +28,11 @@ function harness(requestCityMetrics = () => Promise.resolve({ pop: 128, ha: 73, 
     selectedBuildingDetails: null,
     buildingDetailsRequest: 0,
     sel: "home",
+    run: false,
+    progressReady: true,
     currentLanguage: () => "en",
     escapeHTML: value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"),
-    translate: key => ({
+    translate: (key, values = {}) => ({
       buildingCategory: "Building type",
       buildingCost: "Energy cost",
       buildingCapacity: "Capacity",
@@ -38,7 +40,8 @@ function harness(requestCityMetrics = () => Promise.resolve({ pop: 128, ha: 73, 
       population: "Population",
       happiness: "Happiness",
       wealth: "Wealth",
-      wellbeing: "Wellbeing"
+      wellbeing: "Wellbeing",
+      buildingRemovalWarning: `Refund ${values.energy} energy`
     }[key] || key),
     requestCityMetrics,
     renderCityStats() {},
@@ -73,6 +76,7 @@ test("building details show city outcomes and the selected building's impact sco
   assert.match(elements.get("#building-details-metrics").innerHTML, /wellbeing.*81/);
   assert.match(elements.get("#building-details-impacts").innerHTML, /wellbeing.*-1/);
   assert.match(elements.get("#building-details-impacts").innerHTML, /wealth.*\+4/);
+  assert.equal(elements.get("#building-details-remove-warning").textContent, "Refund 1 energy");
 });
 
 test("opening a building refreshes metrics and presents the modal", async () => {
@@ -81,6 +85,9 @@ test("opening a building refreshes metrics and presents the modal", async () => 
   context.showBuildingDetails(2, 3, "home");
 
   assert.equal(dialog.open, true);
+  assert.equal(elements.get("#building-details-remove").hidden, false);
+  assert.equal(elements.get("#building-details-remove").disabled, false);
+  assert.equal(elements.get("#building-details-remove-warning").textContent, "Refund 1 energy");
   assert.equal(elements.get("#building-details-status").textContent, "buildingMetricsLoading");
   resolveMetrics({ pop: 256, ha: 75, we: 68, wb: 82 });
   await new Promise(resolve => setImmediate(resolve));

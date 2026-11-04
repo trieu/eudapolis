@@ -1365,6 +1365,8 @@ def test_game_state_conflicts_invalid_inputs_and_isolation(api):
     assert client.put("/api/game-state", json={"revision": 1, "state": invalid}).status_code == 422
     invalid = {**state, "selectedBuilding": "school"}
     assert client.put("/api/game-state", json={"revision": 1, "state": invalid}).status_code == 422
+    invalid = {**state, "selectedBuilding": "erase"}
+    assert client.put("/api/game-state", json={"revision": 1, "state": invalid}).status_code == 422
     invalid = {**state, "camera": {"zoom": 1, "yaw": 0, "pitch": .86,
                                   "targetX": 0, "targetZ": 0, "mode": "pan"}}
     assert client.put("/api/game-state", json={"revision": 1, "state": invalid}).status_code == 422

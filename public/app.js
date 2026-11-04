@@ -45,7 +45,7 @@
     }
     let appInitialized = false;
 
-    let map = {}, energy = 6, sel = "home", previousBuilding = "home", hv = null, done = {}, notes = [], noteDrafts = {}, cur = -1, tq = null, quizResult = null;
+    let map = {}, energy = 6, sel = "home", hv = null, done = {}, notes = [], noteDrafts = {}, cur = -1, tq = null, quizResult = null;
     let stress = 0, run = false, collapsed = 0, TL = [], simulationSummary = null;
     let simulationInputs = null, simulationForecast = null, simulationInputYear = null;
     let lowEnergyDialogShown = false;
@@ -459,7 +459,6 @@
       query: $,
       translate,
       isLocaleReady: currentLocale,
-      getSelectedBuilding: () => sel,
       getMap: () => map,
       getBuildingDefinitions: () => BUILDING_DEFINITIONS,
       getRunState: () => run,
@@ -689,7 +688,9 @@
       }
       state.notes.forEach(note => indexOf(note.lessonId));
       Object.keys(state.drafts).forEach(indexOf);
-      if (state.selectedBuilding !== "erase" && !BUILDING_DEFINITIONS[state.selectedBuilding]) {
+      // Older saves may still select the removed erase tool; resume with Home instead.
+      const selectedBuilding = state.selectedBuilding === "erase" ? "home" : state.selectedBuilding;
+      if (!BUILDING_DEFINITIONS[selectedBuilding]) {
         throw new Error(`Unknown building: ${state.selectedBuilding}`);
       }
       const nextCur = state.currentLesson ? indexOf(state.currentLesson) : -1;
@@ -711,8 +712,7 @@
         throw new Error("Invalid saved quiz result");
       }
       map = nextMap; energy = state.energy; done = nextDone; notes = state.notes; lessonPath = nextPath.slice();
-      noteDrafts = state.drafts; sel = state.selectedBuilding; cur = nextCur; tq = nextQuiz; quizResult = nextResult;
-      previousBuilding = sel === "erase" ? "home" : sel;
+      noteDrafts = state.drafts; sel = selectedBuilding; cur = nextCur; tq = nextQuiz; quizResult = nextResult;
       visitedBooks.clear();
       notes.forEach(note => { visitedBooks.add(indexOf(note.lessonId)); });
       Object.keys(done).forEach(key => visitedBooks.add(Number(key)));
@@ -1023,6 +1023,9 @@
         return `<div class="building-detail-impact building-detail-impact--${tone}"><span><i class="bi ${icon}" aria-hidden="true"></i>${escapeHTML(translate(metric))}</span><strong>${escapeHTML(value)}</strong></div>`;
       }).join("");
       $("#building-details-impacts").html(impactMarkup);
+      $("#building-details-remove-warning").text(translate("buildingRemovalWarning", {
+        energy: formatValue(Math.floor(building.cost / 2))
+      }));
     }
 
     function showBuildingDetails(x, y, type) {
@@ -1033,7 +1036,7 @@
       selectedBuildingDetails = { x, y, type };
       renderBuildingDetails(type, x, y, cityMetrics);
       $("#building-details-status").text(translate("buildingMetricsLoading"));
-      $("#building-details-remove").prop("hidden", sel !== "erase");
+      $("#building-details-remove").prop("disabled", run || !progressReady);
       if (!dialog.open) dialog.showModal();
 
       const requestNumber = ++buildingDetailsRequest;
@@ -1077,30 +1080,52 @@
       trackEvent("natural_area_selected", { type });
     }
 
+    function removeBuildingAt(x, y, expectedType) {
+      if (run || !progressReady) return false;
+      const tileKey = `${x},${y}`;
+      const existingType = map[tileKey];
+      if (!existingType || existingType !== expectedType) {
+        setStatusMessage(translate("noBuildingHere"));
+        return false;
+      }
+      const building = BUILDING_DEFINITIONS[existingType];
+      if (!building) throw new Error(`Unknown building type: ${existingType}`);
+      const refund = Math.floor(building.cost / 2);
+      energy += refund;
+      delete map[tileKey];
+      trackEvent("energy_refunded", { amount: refund, building: existingType });
+      trackEvent("building_removed", { type: existingType, x, y, refund });
+      setStatusMessage(translate("buildingRemoved", {
+        building: building.name,
+        energy: refund
+      }));
+      recordCityEditAfterSimulation();
+      renderCityScene();
+      renderInterface();
+      trackCityMetricsChanged();
+      return true;
+    }
+
+    function confirmBuildingRemoval() {
+      const selected = selectedBuildingDetails;
+      if (!selected || run || !progressReady) return;
+      const building = BUILDING_DEFINITIONS[selected.type];
+      if (!building) throw new Error(`Unknown building type: ${selected.type}`);
+      const refund = Math.floor(building.cost / 2);
+      const confirmation = translate("confirmBuildingRemoval", {
+        building: building.name,
+        energy: refund
+      });
+      if (!window.confirm(confirmation)) return;
+      $("#building-details-dialog")[0].close();
+      removeBuildingAt(selected.x, selected.y, selected.type);
+    }
+
     function handleTilePlacement(x, y) {
       if (run || !progressReady) return;
       stress = collapsed = 0;
       const tileKey = `${x},${y}`;
       const isRiverTile = x === RX[y];
-
-      if (sel === "erase") {
-        const existingType = map[tileKey];
-        if (!existingType) return setStatusMessage(translate("noBuildingHere"));
-        const refund = Math.floor(BUILDING_DEFINITIONS[existingType].cost / 2);
-        energy += refund;
-        delete map[tileKey];
-        trackEvent("energy_refunded", { amount: refund, building: existingType });
-        trackEvent("building_removed", { type: existingType, x, y, refund });
-        setStatusMessage(translate("buildingRemoved", {
-          building: BUILDING_DEFINITIONS[existingType].name,
-          energy: refund
-        }));
-        recordCityEditAfterSimulation();
-        renderCityScene();
-        renderInterface();
-        trackCityMetricsChanged();
-        return;
-      }
 
       if (map[tileKey]) {
         trackEvent("placement_rejected", { reason: "tile_taken" });
@@ -1273,12 +1298,8 @@
         return button;
       }));
       $("#building-selection").text(translate("buildingSelection", {
-        building: sel === "erase" ? translate("removeBuildings") : BUILDING_DEFINITIONS[sel].name
+        building: BUILDING_DEFINITIONS[sel].name
       }));
-      const removing = sel === "erase";
-      $("#remove-building-mode").attr("aria-pressed", String(removing));
-      $("#remove-tool-help").text(translate(removing ? "removeToolActiveHelp" : "removeToolHelp"));
-      $("#remove-mode-notice").prop("hidden", !removing);
       renderMapMode();
 
       const palette = $("#pal")[0];
@@ -1318,18 +1339,10 @@
     }
 
     function selectBuildingTool(type) {
-      if (type === "erase" && sel === "erase") {
-        sel = previousBuilding;
-        buildingCategory = categoryForBuilding(BUILDING_DEFINITIONS[sel]);
-      } else {
-        if (type === "erase") previousBuilding = sel;
-        else previousBuilding = type;
-        sel = type;
-      }
+      if (!BUILDING_DEFINITIONS[type]) throw new Error(`Unknown building type: ${type}`);
+      sel = type;
       trackEvent("building_selected", { type: sel });
-      setStatusMessage(sel === "erase"
-        ? translate("eraseMode")
-        : translate("selectedBuilding", { building: BUILDING_DEFINITIONS[sel].name }));
+      setStatusMessage(translate("selectedBuilding", { building: BUILDING_DEFINITIONS[sel].name }));
       renderInterface();
     }
 
@@ -2829,12 +2842,7 @@
           buildingDetailsRequest += 1;
           selectedBuildingDetails = null;
         });
-        $("#building-details-remove").on("click", () => {
-          const selected = selectedBuildingDetails;
-          if (!selected || sel !== "erase") return;
-          $("#building-details-dialog")[0].close();
-          handleTilePlacement(selected.x, selected.y);
-        });
+        $("#building-details-remove").on("click", confirmBuildingRemoval);
         $("#city-map-close").on("click", () => $("#city-map-dialog")[0].close());
         $("#city-map-dialog").on("cancel", event => { if (cityMapSwitching) event.preventDefault(); });
         $("#city-map-dialog").on("close", () => { cityMapRequest += 1; });

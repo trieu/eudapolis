@@ -78,8 +78,7 @@ def save_game_state(body: GameStateUpdate, request: Request, response: Response,
     if data["quizResult"]:
         lesson_ids.add(data["quizResult"]["lessonId"])
     used_buildings = {item["type"] for item in data["placements"]}
-    if data["selectedBuilding"] != "erase":
-        used_buildings.add(data["selectedBuilding"])
+    used_buildings.add(data["selectedBuilding"])
     if not used_buildings.issubset(buildings):
         raise HTTPException(422, "Game state references an unknown building")
     unlock_orders = {buildings[key].metadata_json["unlockLesson"] for key in used_buildings}
@@ -90,8 +89,6 @@ def save_game_state(body: GameStateUpdate, request: Request, response: Response,
     ))}
     if not lesson_ids.issubset(lessons):
         raise HTTPException(422, "Game state references an unknown lesson")
-    if data["selectedBuilding"] != "erase" and data["selectedBuilding"] not in buildings:
-        raise HTTPException(422, "Game state references an unknown building")
     lessons_by_order = {item.sort_order: item.key for item in lessons.values()}
     unlocked_categories = category_scores(data["lessonPath"], data["mastery"], lessons) if data.get("lessonPath") else None
 
@@ -105,7 +102,7 @@ def save_game_state(body: GameStateUpdate, request: Request, response: Response,
         lesson_key = lessons_by_order.get(lesson_order)
         return lesson_key is not None and data["mastery"].get(lesson_key, -1) >= 3
 
-    if data["selectedBuilding"] != "erase" and not building_unlocked(data["selectedBuilding"]):
+    if not building_unlocked(data["selectedBuilding"]):
         raise HTTPException(422, "Selected building is locked")
     occupied = set()
     for item in data["placements"]:

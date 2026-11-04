@@ -62,6 +62,8 @@ Key content rules:
 
 On narrow screens, drag the map to pan and use the `+` / `−` controls to zoom. The drag-mode control switches between panning and rotation; reset restores the default view. The map uses single-finger gestures; pinch-to-zoom is not supported.
 
+Tap an existing building to open its details. To remove it, use **Remove building** in that dialog; the dialog shows the energy refund and asks for confirmation. Removal refunds half the original building cost, rounded down.
+
 ## 3. Simulation design
 
 ### Inputs and execution
