@@ -1874,9 +1874,6 @@ def main() -> None:
             Base.metadata.create_all(engine)
             with session_factory() as session:
                 seed_database(session)
-                from backend.utils.accounts import seed_dev_account
-
-                seed_dev_account(session, engine.url)
 
         summary = seeder.run(
             catalog=catalog,

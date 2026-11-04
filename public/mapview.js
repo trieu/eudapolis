@@ -1,5 +1,29 @@
 import * as pc from "playcanvas";
 
+const BUILDING_CATEGORY_COLORS = Object.freeze({
+  housing: "#b4533c",
+  industry_logistics: "#64748b",
+  local_business: "#d49a24",
+  transport_networks: "#2563eb",
+  green_space: "#2f855a",
+  healthcare: "#dc5151",
+  community_services: "#0d9488",
+  education: "#3478b9",
+  public_transit: "#0891b2",
+  emergency_response: "#ea580c",
+  public_safety: "#dc2626",
+  water_supply: "#0284c7",
+  sanitation_waste: "#65a30d",
+  energy_utilities: "#ca8a04",
+  culture_recreation: "#8b5cf6",
+  civic_governance: "#475569",
+  digital_connectivity: "#4f46e5",
+  food_systems: "#65a30d",
+  flood_protection: "#0e7490",
+  climate_adaptation: "#059669",
+  religion: "#a16207"
+});
+
 /**
  * Owns the PlayCanvas city scene, camera, markers, and pointer interaction.
  */
@@ -590,18 +614,20 @@ export class CityMapView {
         for (let i = -1; i <= 1; i++) this.addScenePrimitive(group, "School window", "box", [i * .28, .52, .42], [.16, .17, .035], glass);
         this.addScenePrimitive(group, "Flag pole", "cylinder", [.39, 1.1, -.12], [.045, .72, .045], dark);
         this.addScenePrimitive(group, "School flag", "box", [.52, 1.36, -.12], [.26, .16, .035], red);
+      } else if (type === "street_lighting") {
+        const safetyAccent = this.createMaterial(
+          "catalog-public_safety", BUILDING_CATEGORY_COLORS.public_safety
+        );
+        for (const x of [-.3, 0, .3]) {
+          this.addScenePrimitive(group, "Street light pole", "cylinder", [x, .43, 0], [.045, .82, .045], dark);
+          this.addScenePrimitive(group, "Street light arm", "box", [x + .08, .82, 0], [.2, .035, .035], dark);
+          this.addScenePrimitive(group, "Street light lantern", "sphere", [x + .16, .8, 0], [.11, .08, .11], safetyAccent);
+        }
       } else {
-        const colors = {
-          housing: "#b4533c", local_business: "#d49a24", industry_logistics: "#64748b",
-          transport_networks: "#2563eb", public_transit: "#0891b2", green_space: "#2f855a",
-          healthcare: "#dc5151", education: "#3478b9", community_services: "#0d9488",
-          culture_recreation: "#8b5cf6", water_supply: "#0284c7", sanitation_waste: "#65a30d",
-          energy_utilities: "#ca8a04", emergency_response: "#ea580c", public_safety: "#dc2626",
-          food_systems: "#65a30d", flood_protection: "#0e7490", climate_adaptation: "#059669",
-          digital_connectivity: "#4f46e5", civic_governance: "#475569", religion: "#a16207"
-        };
         const category = this.getBuildingDefinitions()[type]?.category;
-        const accent = this.createMaterial(`catalog-${category}`, colors[category] || "#64748b");
+        const accent = this.createMaterial(
+          `catalog-${category}`, BUILDING_CATEGORY_COLORS[category] || "#64748b"
+        );
         const add = (name, shape, position, size, material, rotation) =>
           this.addScenePrimitive(group, name, shape, position, size, material, rotation);
         const addTree = (tx, tz) => {
@@ -659,12 +685,46 @@ export class CityMapView {
             add("Transformer terminal", "cylinder", [x, .68, 0], [.08, .18, .08], gold);
           }
         } else if (["green_space", "food_systems"].includes(category) || type === "floodplain_park") {
-          add("Garden plot", "box", [0, .04, 0], [.96, .06, .92], leaf);
-          if (category === "food_systems") {
-            for (const z of [-.28, 0, .28]) add("Garden row", "box", [0, .09, z], [.78, .07, .1], wood);
+          if (type === "grain_silo") {
+            for (const x of [-.23, .23]) {
+              add("Grain silo", "cylinder", [x, .42, 0], [.3, .78, .3], stone);
+              add("Grain silo roof", "cone", [x, .84, 0], [.34, .2, .34], accent);
+            }
+          } else if (type === "food_market") {
+            for (const x of [-.28, 0, .28]) {
+              add("Food market stall", "box", [x, .31, 0], [.22, .48, .36], wood);
+              add("Food market canopy", "box", [x, .57, 0], [.27, .08, .46], accent);
+            }
+          } else if (type === "community_kitchen") {
+            add("Community kitchen", "box", [0, .34, 0], [.72, .54, .68], stone);
+            add("Community kitchen roof", "box", [0, .63, 0], [.82, .08, .78], accent);
+            add("Community kitchen chimney", "cylinder", [.24, .86, -.15], [.12, .38, .12], dark);
+            add("Community kitchen door", "box", [0, .23, .35], [.2, .34, .035], wood);
           } else {
-            add("Garden path", "box", [0, .08, 0], [.18, .02, .88], stone);
-            addTree(-.28, -.2); addTree(.28, .2);
+            add("Garden plot", "box", [0, .04, 0], [.96, .06, .92], leaf);
+            if (category === "food_systems") {
+              for (const z of [-.28, 0, .28]) add("Garden row", "box", [0, .09, z], [.78, .07, .1], wood);
+              for (const x of [-.28, .28]) add("Crop trellis", "box", [x, .28, 0], [.035, .42, .035], trunk);
+            } else {
+              add("Garden path", "box", [0, .08, 0], [.18, .02, .88], stone);
+              addTree(-.28, -.2); addTree(.28, .2);
+            }
+          }
+          if (type === "community_garden") {
+            for (const z of [-.26, 0, .26]) add("Raised garden bed", "box", [0, .12, z], [.68, .08, .14], wood);
+          } else if (type === "playground") {
+            add("Playground slide platform", "box", [-.18, .35, 0], [.3, .08, .28], gold);
+            add("Playground slide", "box", [-.12, .2, .16], [.12, .34, .48], blue, [28, 0, 0]);
+            add("Playground swing bar", "box", [.2, .62, -.08], [.42, .045, .045], dark);
+            for (const x of [.04, .36]) add("Playground swing support", "box", [x, .35, -.08], [.04, .58, .04], roof);
+          } else if (type === "urban_forest") {
+            for (const [x, z] of [[-.3, -.25], [.3, -.18], [-.08, .25]]) addTree(x, z);
+          } else if (type === "botanical_garden") {
+            add("Botanical greenhouse", "box", [0, .35, 0], [.7, .52, .68], glass);
+            add("Botanical greenhouse roof", "cone", [0, .66, 0], [.82, .22, .8], leaf, [0, 45, 0]);
+          } else if (type === "floodplain_park") {
+            add("Floodplain berm", "box", [0, .11, -.38], [.94, .16, .13], accent);
+            add("Floodplain water channel", "box", [0, .08, .36], [.9, .025, .16], blue);
           }
         } else if (type === "water_tower") {
           add("Tower support", "cylinder", [0, .42, 0], [.18, .8, .18], dark);
@@ -687,26 +747,177 @@ export class CityMapView {
               add("Building window", "box", [wx, .36 + floor * .27, .39], [.15, .14, .035], glass);
             }
           }
-          if (["healthcare", "emergency_response", "public_safety"].includes(category)) {
-            add("Service sign", "box", [0, .1 + height + .14, 0], [.3, .22, .08], white);
-            add("Service sign stripe", "box", [0, .1 + height + .14, .045], [.2, .06, .02], accent);
-            if (category === "emergency_response") {
-              add("Emergency garage", "box", [.24, .3, .39], [.25, .38, .04], dark);
+          if (category === "housing") {
+            if (type === "shelter") {
+              add("Shelter canopy", "box", [0, .62, .02], [.96, .09, .88], accent);
+              add("Shelter support", "box", [-.34, .35, .3], [.045, .55, .045], dark);
+              add("Shelter support", "box", [.34, .35, .3], [.045, .55, .045], dark);
+            } else if (type === "townhouse") {
+              add("Residential pitched roof", "cone", [0, .27 + height, 0], [1, .32, .94], roof, [0, 45, 0]);
+              add("Townhouse party wall", "box", [0, .43, -.01], [.035, .6, .7], white);
+              add("Townhouse entry step", "box", [0, .08, .4], [.5, .08, .18], wood);
+            } else {
+              for (let floor = 0; floor < (tall ? 3 : 2); floor++) {
+                add("Housing balcony", "box", [0, .34 + floor * .27, .42], [.9, .045, .12], accent);
+                for (const x of [-.3, .3]) add("Balcony rail", "box", [x, .4 + floor * .27, .48], [.025, .09, .025], white);
+              }
             }
-          } else if (["warehouse", "distribution_center"].includes(type)) {
-            add("Loading bay", "box", [0, .29, .39], [.4, .36, .04], dark);
-          } else if (["industry_logistics", "energy_utilities", "sanitation_waste"].includes(category)) {
-            add("Plant stack", "cylinder", [.25, .1 + height + .25, -.18], [.13, .45, .13], dark);
-          } else if (["transport_networks", "public_transit"].includes(category)) {
-            add("Transit canopy", "box", [0, .45, .53], [.85, .08, .25], accent);
-          } else if (["culture_recreation", "civic_governance", "community_services"].includes(category)) {
-            add("Civic roof feature", "cylinder", [0, .1 + height + .14, 0], [.32, .2, .32], gold);
-          } else if (category === "climate_adaptation") {
-            add("Green roof", "box", [0, .2 + height, 0], [.72, .08, .68], leaf);
-          } else if (category === "housing" && !tall) {
-            add("Residential pitched roof", "cone", [0, .27 + height, 0], [1, .32, .94], roof, [0, 45, 0]);
+          } else if (category === "industry_logistics") {
+            if (["warehouse", "distribution_center"].includes(type)) {
+              add("Loading bay", "box", [0, .29, .39], [.4, .36, .04], dark);
+              for (const x of [-.3, .3]) add("Shipping crate", "box", [x, .17, -.28], [.25, .24, .25], accent);
+            } else {
+              add("Industrial stack", "cylinder", [.25, .1 + height + .25, -.18], [.13, .45, .13], dark);
+              if (["workshop", "repair_workshop"].includes(type)) {
+                add("Workshop workbench", "box", [0, .18, .39], [.52, .12, .12], wood);
+                add("Workshop tool cabinet", "box", [-.28, .34, .2], [.14, .32, .18], accent);
+              }
+            }
+          } else if (category === "local_business") {
+            add("Storefront awning", "box", [0, .58, .48], [.88, .1, .14], accent);
+            add("Storefront sign", "box", [0, .72, .4], [.48, .13, .05], white);
+            if (type === "restaurant") {
+              for (const x of [-.25, .25]) add("Restaurant patio table", "cylinder", [x, .12, .5], [.19, .035, .19], wood);
+            } else if (type === "bank") {
+              for (const x of [-.25, .25]) add("Bank column", "cylinder", [x, .37, .42], [.075, .58, .075], gold);
+            } else if (type === "hotel") {
+              add("Hotel sign", "box", [.43, .82, .1], [.08, .48, .14], accent);
+            }
+          } else if (category === "transport_networks") {
+            if (type === "airport") {
+              add("Airport runway", "box", [0, .09, .5], [.96, .035, .16], dark);
+              for (const x of [-.28, -.14, 0, .14, .28]) add("Runway marker", "box", [x, .112, .5], [.055, .012, .025], white);
+              add("Airport control tower", "box", [.31, .75, -.15], [.2, 1.15, .2], blue);
+              add("Airport control room", "box", [.31, 1.15, -.15], [.28, .16, .28], glass);
+            } else if (type === "port") {
+              add("Port loading quay", "box", [0, .1, -.3], [.96, .12, .26], dark);
+              add("Port crane mast", "box", [.28, .68, -.3], [.08, 1.2, .08], accent);
+              add("Port crane arm", "box", [.05, 1.22, -.3], [.58, .07, .08], accent);
+              add("Port container", "box", [-.24, .27, .22], [.38, .34, .3], red);
+            } else if (type === "freight_terminal") {
+              for (const x of [-.28, .1]) add("Freight container", "box", [x, .27, .2], [.35, .35, .3], accent);
+              add("Freight gantry", "box", [.28, .63, -.2], [.08, 1.1, .08], dark);
+            } else if (type === "ferry_terminal") {
+              add("Ferry pier", "box", [0, .12, .42], [.48, .1, .45], wood);
+              for (const x of [-.18, .18]) add("Ferry bollard", "cylinder", [x, .21, .46], [.07, .16, .07], dark);
+              add("Ferry boarding canopy", "box", [0, .67, .1], [.84, .1, .4], accent);
+            }
+          } else if (category === "healthcare") {
+            add("Healthcare cross vertical", "box", [0, .1 + height + .15, .04], [.09, .3, .08], red);
+            add("Healthcare cross horizontal", "box", [0, .1 + height + .15, .04], [.3, .09, .08], red);
+            if (type === "nursing_home") {
+              addTree(-.32, -.2); addTree(.32, -.2);
+              add("Care home entrance canopy", "box", [0, .56, .46], [.58, .08, .18], white);
+            } else if (type === "pharmacy") {
+              add("Pharmacy green cross", "box", [.34, .6, .42], [.12, .22, .06], leaf);
+            }
+          } else if (category === "community_services") {
+            add("Community arch", "box", [0, .77, .39], [.68, .08, .08], gold);
+            for (const x of [-.3, .3]) add("Community arch column", "box", [x, .45, .39], [.08, .56, .08], white);
+            if (type === "youth_center") {
+              add("Youth center court", "box", [0, .08, -.3], [.78, .025, .3], blue);
+              add("Youth center hoop", "box", [.28, .37, -.3], [.06, .52, .06], dark);
+              add("Youth center backboard", "box", [.28, .63, -.3], [.22, .16, .035], white);
+            } else if (type === "place_of_worship") {
+              add("Community worship dome", "sphere", [0, .93, -.04], [.4, .3, .4], gold);
+            }
           } else if (category === "education") {
             add("Education sign", "box", [0, .1 + height + .12, .16], [.3, .18, .06], gold);
+            if (type === "university") {
+              add("University tower", "box", [.32, .76, -.18], [.2, 1.3, .2], accent);
+              add("University tower roof", "cone", [.32, 1.46, -.18], [.28, .2, .28], roof);
+            } else if (type === "library" || type === "adult_learning_center") {
+              add("Learning book sign", "box", [0, .56, .43], [.34, .24, .04], white);
+              add("Learning book spine", "box", [0, .56, .46], [.035, .2, .02], accent);
+            } else if (type === "childcare") {
+              add("Childcare play yard", "box", [0, .08, -.36], [.78, .025, .25], leaf);
+              add("Childcare play block", "box", [.22, .2, -.36], [.22, .22, .2], gold);
+            }
+          } else if (category === "public_transit") {
+            add("Transit canopy", "box", [0, .45, .48], [.85, .08, .18], accent);
+            if (type === "rail_station") {
+              for (const z of [-.22, -.08]) add("Rail platform track", "box", [0, .1, z], [.92, .025, .035], dark);
+              add("Rail station sign", "box", [0, .76, .4], [.34, .15, .04], white);
+            } else if (type === "bicycle_hub") {
+              for (const x of [-.3, -.1, .1, .3]) add("Bicycle rack", "cylinder", [x, .2, .25], [.06, .32, .06], blue);
+            } else if (type === "metro_station") {
+              add("Metro entrance", "box", [0, .16, .36], [.62, .22, .3], dark);
+              add("Metro station sign", "cylinder", [0, .58, .38], [.22, .22, .22], red);
+            }
+          } else if (category === "emergency_response") {
+            add("Emergency service sign", "box", [0, .1 + height + .14, 0], [.3, .22, .08], white);
+            add("Emergency garage", "box", [.24, .3, .39], [.25, .38, .04], dark);
+            add("Emergency vehicle", "box", [-.22, .18, -.26], [.34, .2, .48], red);
+            add("Emergency beacon", "sphere", [-.22, .3, -.26], [.1, .06, .1], gold);
+          } else if (category === "public_safety") {
+            add("Safety shield sign", "box", [0, .1 + height + .14, 0], [.28, .3, .08], red);
+            add("Security camera", "box", [.34, .78, .38], [.18, .1, .12], dark);
+            add("Security camera lens", "sphere", [.34, .78, .45], [.07, .07, .07], blue);
+          } else if (category === "water_supply") {
+            add("Water treatment tank", "cylinder", [-.24, .32, -.12], [.34, .5, .34], blue);
+            add("Water treatment tank", "cylinder", [.22, .32, -.12], [.34, .5, .34], accent);
+            add("Water supply pipe", "cylinder", [0, .58, .28], [.08, .42, .08], white, [90, 0, 0]);
+          } else if (category === "sanitation_waste") {
+            add("Wastewater basin", "box", [0, .12, -.28], [.74, .16, .35], blue);
+            for (const x of [-.3, 0, .3]) add("Recycling bins", "box", [x, .21, .35], [.2, .28, .2], leaf);
+            if (type === "wastewater_plant") {
+              add("Wastewater pipe", "cylinder", [.3, .5, -.12], [.1, .58, .1], dark);
+            }
+          } else if (category === "energy_utilities") {
+            add("Power station cooling tower", "cylinder", [.25, .43, -.18], [.38, .78, .38], stone);
+            add("Power station exhaust", "cylinder", [.25, .87, -.18], [.42, .12, .42], white);
+            add("Power station stack", "cylinder", [-.24, .92, .1], [.16, 1.1, .16], dark);
+          } else if (category === "culture_recreation") {
+            add("Culture landmark", "cylinder", [0, .1 + height + .14, 0], [.32, .2, .32], gold);
+            if (type === "theater") {
+              add("Theater marquee", "box", [0, .63, .43], [.74, .18, .06], red);
+              add("Theater columns", "cylinder", [-.28, .36, .42], [.06, .5, .06], gold);
+              add("Theater columns", "cylinder", [.28, .36, .42], [.06, .5, .06], gold);
+            } else if (type === "swimming_pool") {
+              add("Swimming pool", "box", [0, .09, -.34], [.78, .035, .32], blue);
+              add("Pool lane marker", "box", [0, .112, -.34], [.68, .012, .018], white);
+            } else if (type === "sports_center") {
+              add("Sports scoreboard", "box", [0, .82, .4], [.42, .24, .05], dark);
+            }
+          } else if (category === "civic_governance") {
+            for (const x of [-.28, 0, .28]) add("Civic column", "cylinder", [x, .42, .42], [.07, .68, .07], white);
+            if (type === "city_hall") {
+              add("City hall clock tower", "box", [0, .92, -.2], [.2, .66, .2], accent);
+              add("City hall clock", "cylinder", [0, 1.28, -.08], [.18, .18, .18], gold);
+            } else if (type === "post_office") {
+              add("Post office box", "box", [.32, .28, .42], [.14, .28, .12], red);
+              add("Post office flag", "box", [.39, .42, .42], [.08, .08, .025], white);
+            } else if (type === "courthouse") {
+              add("Courthouse pediment", "cone", [0, .95, .4], [.62, .24, .25], white);
+            }
+          } else if (category === "digital_connectivity") {
+            add("Network antenna", "cylinder", [.25, .1 + height + .28, -.2], [.045, .58, .045], dark);
+            add("Network antenna dish", "sphere", [.25, .1 + height + .5, -.2], [.2, .1, .2], blue);
+            for (const z of [-.22, 0, .22]) add("Fiber hub window", "box", [z, .48, .4], [.12, .12, .035], glass);
+          } else if (category === "flood_protection") {
+            if (type === "retention_pond") {
+              add("Flood retention basin", "box", [0, .1, 0], [.92, .1, .8], blue);
+              add("Retention pond bank", "box", [0, .16, .43], [.96, .12, .08], accent);
+            } else if (type === "drainage_channel") {
+              add("Drainage channel", "box", [0, .08, 0], [.94, .08, .25], blue);
+              for (const z of [-.34, .34]) add("Drainage bank", "box", [0, .12, z], [.96, .12, .12], stone);
+            } else if (type === "flood_pumping_station") {
+              add("Flood pump", "cylinder", [0, .42, .34], [.28, .55, .28], blue);
+              add("Flood pump pipe", "cylinder", [.25, .45, 0], [.08, .5, .08], white, [0, 0, 90]);
+            } else {
+              add("Flood defense levee", "box", [0, .22, -.3], [.96, .28, .2], accent);
+              add("Flood barrier", "box", [0, .34, -.3], [.92, .08, .12], dark);
+            }
+          } else if (category === "climate_adaptation") {
+            add("Climate green roof", "box", [0, .2 + height, 0], [.72, .08, .68], leaf);
+            if (type === "cooling_center") {
+              for (const x of [-.22, .22]) add("Cooling center fan", "cylinder", [x, .1 + height + .16, 0], [.2, .06, .2], blue);
+            } else if (type === "climate_shelter") {
+              add("Climate shelter canopy", "box", [0, .6, .02], [.96, .08, .78], leaf);
+            } else if (type === "early_warning_station") {
+              add("Climate warning mast", "cylinder", [.28, .1 + height + .38, -.2], [.045, .72, .045], dark);
+              add("Climate warning beacon", "sphere", [.28, .1 + height + .76, -.2], [.16, .16, .16], red);
+            }
           }
         }
       }

@@ -52,6 +52,19 @@ test("category unlocks follow the assigned 21-lesson path", () => {
   }
 });
 
+test("full library mastery unlocks build tools in every category", () => {
+  const state = harness();
+  state.lessonPath = [];
+  state.done = Object.fromEntries(state.LESSONS.map((_lesson, index) => [index, 6]));
+
+  const categories = new Set(Object.entries(state.BUILDING_DEFINITIONS)
+    .filter(([type]) => state.isBuildingUnlocked(type))
+    .map(([, building]) => building.category));
+
+  assert.equal(categories.size, state.LESSONS.length);
+  assert.ok(Object.keys(state.BUILDING_DEFINITIONS).every(type => state.isBuildingUnlocked(type)));
+});
+
 test("a failed lesson remains locked and may be passed on retry", () => {
   const state = harness();
   state.tq = { b: 0, i: 1, pts: 0 };

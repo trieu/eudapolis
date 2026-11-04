@@ -8,7 +8,7 @@ const root = path.join(__dirname, "..");
 const source = readFileSync(path.join(root, "public/mapview.js"), "utf8")
   .replace('import * as pc from "playcanvas";', "")
   .replace("export class CityMapView", "class CityMapView")
-  .replace("export default CityMapView;", "globalThis.CityMapView = CityMapView;");
+  .replace("export default CityMapView;", "globalThis.CityMapView = CityMapView; globalThis.BUILDING_CATEGORY_COLORS = BUILDING_CATEGORY_COLORS;");
 const catalog = JSON.parse(readFileSync(path.join(root, "data/seed/catalog.json"), "utf8"));
 
 class Entity {
@@ -46,11 +46,16 @@ function harness(isMobile = false) {
     parent.addChild(entity);
     return entity;
   };
-  return { view, map, selected, inspected, setRunning: value => { running = value; } };
+  return { view, map, selected, inspected, context, setRunning: value => { running = value; } };
 }
 
 test("every catalog building renders and category models have distinct features", () => {
-  const { view } = harness();
+  const { view, context } = harness();
+  const categoryIds = catalog.categories.map(category => category.id).sort();
+  assert.deepEqual([...new Set(Object.keys(view.getBuildingDefinitions()).map(type =>
+    view.getBuildingDefinitions()[type].category).filter((value, index, all) =>
+    all.indexOf(value) === index))].sort(), categoryIds);
+  assert.deepEqual(Object.keys(context.BUILDING_CATEGORY_COLORS).sort(), categoryIds);
   for (const building of catalog.buildings) {
     view.primitives = [];
     view.createBuildingModel(0, 0, building.id);
@@ -65,7 +70,7 @@ test("every catalog building renders and category models have distinct features"
     ["water_tower", "Water tank"], ["community_garden", "Garden path"],
     ["urban_farm", "Garden row"], ["bus_station", "Transit canopy"],
     ["fire_station", "Emergency garage"], ["warehouse", "Loading bay"],
-    ["museum", "Civic roof feature"], ["solar_rooftop", "Rooftop solar panel"],
+    ["museum", "Culture landmark"], ["solar_rooftop", "Rooftop solar panel"],
     ["electrical_substation", "Transformer"], ["floodplain_park", "Garden path"],
     ["townhouse", "Residential pitched roof"], ["vocational_school", "Education sign"],
     ["home", "House roof ridge"], ["data_center", "Data center server rack"]
@@ -73,6 +78,41 @@ test("every catalog building renders and category models have distinct features"
     view.primitives = [];
     view.createBuildingModel(0, 0, type);
     assert.ok(view.primitives.some(item => item.name === feature), `${type}: missing ${feature}`);
+  }
+});
+
+test("each catalog category has a registered color and a dedicated model feature", () => {
+  const { view, context } = harness();
+  const categoryFeatures = {
+    housing: ["apartment", "Housing balcony"],
+    industry_logistics: ["workshop", "Workshop workbench"],
+    local_business: ["shop", "Storefront awning"],
+    transport_networks: ["airport", "Airport control tower"],
+    green_space: ["botanical_garden", "Botanical greenhouse"],
+    healthcare: ["hospital", "Healthcare cross vertical"],
+    community_services: ["youth_center", "Youth center court"],
+    education: ["university", "University tower"],
+    public_transit: ["rail_station", "Rail platform track"],
+    emergency_response: ["ambulance_depot", "Emergency vehicle"],
+    public_safety: ["security_center", "Security camera"],
+    water_supply: ["water_plant", "Water treatment tank"],
+    sanitation_waste: ["recycling_center", "Recycling bins"],
+    energy_utilities: ["power_station", "Power station cooling tower"],
+    culture_recreation: ["theater", "Theater marquee"],
+    civic_governance: ["city_hall", "City hall clock tower"],
+    digital_connectivity: ["broadband_hub", "Network antenna"],
+    food_systems: ["grain_silo", "Grain silo"],
+    flood_protection: ["retention_pond", "Flood retention basin"],
+    climate_adaptation: ["early_warning_station", "Climate warning mast"],
+    religion: ["church", "Church cross upright"]
+  };
+  assert.deepEqual(Object.keys(categoryFeatures).sort(), catalog.categories.map(category => category.id).sort());
+
+  for (const [category, [type, feature]] of Object.entries(categoryFeatures)) {
+    assert.ok(context.BUILDING_CATEGORY_COLORS?.[category]);
+    view.primitives = [];
+    view.createBuildingModel(0, 0, type);
+    assert.ok(view.primitives.some(item => item.name === feature), `${category}: ${type} missing ${feature}`);
   }
 });
 

@@ -65,6 +65,8 @@ if [[ $RESET == true ]]; then
   user="$(docker compose -f compose-dev.yaml exec -T postgres printenv POSTGRES_USER)"
   .venv/bin/python -m backend.scripts.reset_dev_database --database "$database" --user "$user"
 fi
+echo "Preparing local developer account and game progress"
+EUDAPOLIS_DEV=1 EUDAPOLIS_DEV_START=1 .venv/bin/python -m backend.scripts.seed_dev_users
 echo "PostgreSQL and Redis are healthy. Starting the API at http://${HOST}:${PORT}"
 echo "Press Ctrl+C to stop the API; PostgreSQL and Redis remain running."
 EUDAPOLIS_DEV=1 exec .venv/bin/python -m uvicorn backend.main:app \

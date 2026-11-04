@@ -52,7 +52,11 @@ With the example configuration, open <http://127.0.0.1:8686> or
 
 `dev_start.sh` can be invoked from any directory. It requires the existing `.env`
 and `.venv`, starts `postgres` and `redis` from `compose-dev.yaml`, waits for
-their health checks, and runs Uvicorn in the foreground with auto-reload. Press
+their health checks, prepares the optional `DEV_ACCOUNT_EMAIL` account with
+10,000 energy and all published bilingual lessons unlocked, and runs Uvicorn in
+the foreground with auto-reload. Developer progress updates do not reset saved
+city layouts. This seeder requires an explicit `dev_start.sh` marker and the
+local Compose database; it is not run by production or `seed_data.sh`. Press
 Ctrl+C to stop the API; the supporting containers remain running. Shell
 environment values take precedence over `.env`. Development mode versions the
 frontend JavaScript URL to avoid stale browser modules.
@@ -86,7 +90,7 @@ settings most often changed are:
 | `COOKIE_SECURE` | Use `false` for local HTTP; set `true` behind production HTTPS. |
 | `GOOGLE_CLIENT_ID` | Optional Google OAuth Web client. Configure exact authorized origins. |
 | `OPENAI_API_KEY` | Needed for lesson generation, not normal application startup. |
-| `DEV_ACCOUNT_EMAIL`, `DEV_ACCOUNT_PASSWORD`, `DEV_ACCOUNT_NAME` | Optional local-only seed account. Never use example credentials outside development. |
+| `DEV_ACCOUNT_EMAIL`, `DEV_ACCOUNT_PASSWORD`, `DEV_ACCOUNT_NAME` | Optional account seeded by `dev_start.sh` with 10,000 energy and all published bilingual lessons unlocked. Never use example credentials outside development. |
 
 Changing the grid or default locale requires restarting the API and reloading
 the game. Increasing grid dimensions preserves saved cities; reducing them may

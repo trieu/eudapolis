@@ -184,7 +184,7 @@ When distinct Google and email accounts are explicitly linked, the user confirms
 - Email/password registration is development/UAT only: email ownership is not verified and password reset is not implemented. Passwords must be 12–256 characters and are stored as salted Argon2 hashes.
 - Google and email accounts are not linked automatically by matching email. Account linking requires verification of both identities and explicit user confirmation.
 - Auth attempts are limited to 20 per client address per five minutes. With Redis, the counter is atomic and shared across workers/hosts; if Redis is configured but unavailable, auth requests fail with `503`. Without Redis, the limiter is process-local.
-- The optional default development account is created only when both `DEV_ACCOUNT_EMAIL` and `DEV_ACCOUNT_PASSWORD` are set. The sample credentials are public and must never be used outside local development.
+- `./dev_start.sh` creates the optional development account when `DEV_ACCOUNT_EMAIL` and `DEV_ACCOUNT_PASSWORD` are set, and refreshes it to 10,000 energy with all published bilingual lessons unlocked. This local-only seeding does not run from `seed_data.sh` or in production. The sample credentials are public and must never be used outside local development.
 
 Production security controls and deployment limitations are covered in [`DEVOPS.md`](DEVOPS.md). The authentication limiter does not trust forwarded IP headers; configure proxy and network boundaries deliberately.
 
