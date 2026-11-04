@@ -22,7 +22,10 @@ function harness(isMobile = false) {
   const document = { createElement: () => ({
     dataset: {}, classList: { toggle() {} }, setAttribute() {}, append() {}, style: {}
   }) };
-  const context = { pc: { Entity }, document, matchMedia: () => ({ matches: isMobile }) };
+  const context = {
+    pc: { Entity }, document, matchMedia: () => ({ matches: isMobile }),
+    setTimeout, clearTimeout,
+  };
   vm.runInNewContext(source, context);
   const map = {};
   const definitions = Object.fromEntries(catalog.buildings.map(building => [building.id, building]));
@@ -154,6 +157,32 @@ test("culture, recreation, and transit catalog items use recognizable dedicated 
   ]) {
     assert.ok(view.primitives.some(item => item.name === feature), `sports_center: missing ${feature}`);
   }
+});
+
+test("city screenshot captures a rendered frame as PNG and releases the render listener", async () => {
+  const { view } = harness();
+  const listeners = new Map();
+  const image = { type: "image/png" };
+  let encodedType = null;
+  view.canvas.toBlob = (callback, type) => {
+    encodedType = type;
+    callback(image);
+  };
+  view.app = {
+    renderNextFrame: false,
+    on(name, callback) { listeners.set(name, callback); },
+    off(name, callback) {
+      if (listeners.get(name) === callback) listeners.delete(name);
+    },
+  };
+
+  const screenshot = view.captureScreenshot();
+  assert.equal(view.app.renderNextFrame, true);
+  listeners.get("postrender")();
+
+  assert.equal(await screenshot, image);
+  assert.equal(encodedType, "image/png");
+  assert.equal(listeners.has("postrender"), false);
 });
 
 test("transport buildings have distinct models and ferries render at an adjacent riverbank", () => {

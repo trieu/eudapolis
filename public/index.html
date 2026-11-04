@@ -164,9 +164,16 @@
               <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span data-i18n="resetView">Reset view</span>
             </button>
           </div>
-          <div class="map-controls">
-            <button type="button" class="map-control" id="zoom-in" aria-label="Zoom in" title="Zoom in" data-i18n-aria-label="zoomIn" data-i18n-title="zoomIn">＋</button>
-            <button type="button" class="map-control" id="zoom-out" aria-label="Zoom out" title="Zoom out" data-i18n-aria-label="zoomOut" data-i18n-title="zoomOut">−</button>
+          <div class="map-action-group">
+            <button type="button" class="secondary-btn icon-button map-screenshot" id="city-screenshot-download"
+              aria-label="Download a screenshot of your city" title="Download city image"
+              data-i18n-aria-label="cityScreenshot" data-i18n-title="cityScreenshot">
+              <i class="bi bi-camera" aria-hidden="true"></i><span data-i18n="cityScreenshot">Download image</span>
+            </button>
+            <div class="map-controls">
+              <button type="button" class="map-control" id="zoom-in" aria-label="Zoom in" title="Zoom in" data-i18n-aria-label="zoomIn" data-i18n-title="zoomIn">＋</button>
+              <button type="button" class="map-control" id="zoom-out" aria-label="Zoom out" title="Zoom out" data-i18n-aria-label="zoomOut" data-i18n-title="zoomOut">−</button>
+            </div>
           </div>
         </div>
         <div class="map-stage">
@@ -323,10 +330,23 @@
             <select id="building-category" class="rounded-lg border border-slate-300 px-2 py-1 text-xs"></select>
             <span id="building-selection" class="text-xs text-slate-500" aria-live="polite"></span>
           </div>
-          <div class="building-category-unlocks">
-            <span data-i18n="unlockedCategories" class="building-category-label">Unlocked categories</span>
-            <div id="building-category-badges" class="building-category-badges" aria-live="polite"></div>
-          </div>
+          <details id="building-category-unlocks" class="building-category-unlocks">
+            <summary class="building-category-summary">
+              <span class="building-category-summary-copy">
+                <span data-i18n="unlockedCategories" class="building-category-label">Unlocked categories</span>
+                <span id="building-category-summary" class="building-category-summary-count" aria-live="polite"></span>
+              </span>
+              <i class="bi bi-chevron-down building-category-chevron" aria-hidden="true"></i>
+            </summary>
+            <div id="building-category-progress" class="building-category-progress" role="progressbar"
+              aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"
+              aria-label="Unlocked category progress" data-i18n-aria-label="unlockedCategoriesProgress">
+              <span id="building-category-progress-bar"></span>
+            </div>
+            <p class="building-category-hint" data-i18n="unlockedCategoriesHint">Select a category to show its buildings.</p>
+            <div id="building-category-badges" class="building-category-badges" role="group"
+              aria-label="Unlocked categories" data-i18n-aria-label="unlockedCategories"></div>
+          </details>
           <div id="pal" class="build-menu-scroll"></div>
         </section>
         <section id="account-section" class="panel p-4" data-mobile-tab-view="account">

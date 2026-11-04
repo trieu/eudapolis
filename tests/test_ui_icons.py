@@ -340,6 +340,17 @@ class PanelIconTests(unittest.TestCase):
             if element.attrs.get("id")
         }
         self.assertEqual(action_ids, {"map-mode", "map-mode-label", "camera-reset"})
+        secondary_actions = next(
+            element for element in descendants(toolbar)
+            if "map-action-group" in element.attrs.get("class", "").split()
+        )
+        self.assertEqual(
+            {
+                element.attrs.get("id") for element in descendants(secondary_actions)
+                if element.attrs.get("id")
+            },
+            {"city-screenshot-download", "zoom-in", "zoom-out"},
+        )
         reset = self.page.ids["camera-reset"]
         self.assertTrue(any("bi-arrow-counterclockwise" in child.attrs.get("class", "").split()
                             for child in descendants(reset)))

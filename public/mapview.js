@@ -106,6 +106,45 @@ export class CityMapView {
     this.updateCameraPose(); this.renderMapMode();
   }
 
+  /** Capture the currently rendered city canvas as a PNG. */
+  captureScreenshot() {
+    const app = this.app;
+    if (!app || typeof this.canvas?.toBlob !== "function") {
+      return Promise.reject(new Error("The city canvas is not ready for capture."));
+    }
+
+    return new Promise((resolve, reject) => {
+      let completed = false;
+      const finish = (callback, value) => {
+        if (completed) return;
+        completed = true;
+        clearTimeout(timeout);
+        app.off("postrender", capture);
+        callback(value);
+      };
+      const capture = () => {
+        if (completed) return;
+        completed = true;
+        clearTimeout(timeout);
+        app.off("postrender", capture);
+        try {
+          this.canvas.toBlob(blob => {
+            if (blob) resolve(blob);
+            else reject(new Error("The browser could not encode the city canvas."));
+          }, "image/png");
+        } catch (error) {
+          reject(error);
+        }
+      };
+      const timeout = setTimeout(
+        () => finish(reject, new Error("The city canvas did not finish rendering.")),
+        5000
+      );
+      app.on("postrender", capture);
+      app.renderNextFrame = true;
+    });
+  }
+
   clampMapZoom(zoom) { return Math.max(this.MIN_MAP_ZOOM, Math.min(this.MAX_MAP_ZOOM, zoom)); }
 
   setMapMode(mode) {

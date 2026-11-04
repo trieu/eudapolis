@@ -930,6 +930,26 @@
       URL.revokeObjectURL(url);
     }
 
+    async function downloadCityScreenshot() {
+      const button = $("#city-screenshot-download")[0];
+      button.disabled = true;
+      try {
+        const image = await mapView.captureScreenshot();
+        const url = URL.createObjectURL(image);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `eudapolis-city-${new Date().toISOString().slice(0, 10)}.png`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        $("#map-help").text(translate("cityScreenshotSuccess"));
+      } catch (error) {
+        console.error("Could not capture city screenshot:", error);
+        $("#map-help").text(translate("cityScreenshotFailure", { error: error.message }));
+      } finally {
+        button.disabled = false;
+      }
+    }
+
     function downloadProgress() {
       downloadState(gameSnapshot(), "eudapolis-unsaved-progress.json");
     }
@@ -1292,13 +1312,28 @@
         }))
         .filter(item => item.unlocked > 0);
       const categoryBadges = $("#building-category-badges")[0];
+      const unlockedCount = categoryStats.length;
+      const totalCount = availableCategories.size;
+      const progressText = translate("unlockedCategoriesSummary", {
+        unlocked: unlockedCount, total: totalCount
+      });
+      $("#building-category-summary").text(progressText);
+      const categoryProgress = $("#building-category-progress")[0];
+      categoryProgress.setAttribute("aria-valuemax", String(totalCount));
+      categoryProgress.setAttribute("aria-valuenow", String(unlockedCount));
+      categoryProgress.setAttribute("aria-valuetext", progressText);
+      $("#building-category-progress-bar")[0].style.width =
+        `${totalCount ? unlockedCount / totalCount * 100 : 0}%`;
       categoryBadges.replaceChildren(...categoryStats.map(item => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = `building-category-badge${item.category === buildingCategory ? " active" : ""}`;
         button.dataset.c = item.category;
         button.setAttribute("aria-pressed", String(item.category === buildingCategory));
-        button.setAttribute("aria-label", `${item.label}: ${item.unlocked}`);
+        button.setAttribute("aria-label", translate("unlockedCategoryDetails", {
+          category: item.label, buildings: item.unlocked
+        }));
+        button.title = item.label;
         const icon = document.createElement("i");
         icon.className = `bi ${BUILDING_CATEGORY_ICONS[item.category] || BUILDING_CATEGORY_ICONS.other}`;
         icon.setAttribute("aria-hidden", "true");
@@ -1349,6 +1384,21 @@
           return button;
         });
       palette.replaceChildren(...buttons);
+    }
+
+    function selectUnlockedBuildingCategory(category) {
+      if (!Object.hasOwn(BUILDING_CATEGORIES, category) ||
+          category === buildingCategory ||
+          !Object.entries(BUILDING_DEFINITIONS).some(([type, building]) =>
+            categoryForBuilding(building) === category && isBuildingUnlocked(type))) {
+        return;
+      }
+      buildingCategory = category;
+      renderBuildingMenu();
+      scheduleProgressSave();
+      [...$("#building-category-badges")[0].children]
+        .find(button => button.dataset.c === category)
+        ?.focus?.({ preventScroll: true });
     }
 
     function selectBuildingTool(type) {
@@ -2908,6 +2958,7 @@
         $("#game-rules-close").on("click", () => $("#game-rules-dialog")[0].close());
         $("#game-rules-dialog").on("close", () => { gameRulesRequest += 1; });
         $("#game-rules-retry").on("click", () => { void loadGameRules(); });
+        $("#city-screenshot-download").on("click", () => { void downloadCityScreenshot(); });
         $("#simulation-results-open").on("click", openSimulationResults);
         $("#simulation-close").on("click", () => $("#simulation-dialog")[0].close());
         $("#log").on("click", "[data-simulation-log-layout]", event => {
@@ -2920,6 +2971,9 @@
           buildingCategory = event.currentTarget.value;
           renderBuildingMenu();
           scheduleProgressSave();
+        });
+        $("#building-category-badges").on("click", "button", event => {
+          selectUnlockedBuildingCategory(event.currentTarget.dataset.c);
         });
         $("#rd").on("input", "#ta", event => {
           if (cur < 0 || !progressReady) return;

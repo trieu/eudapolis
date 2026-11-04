@@ -27,10 +27,11 @@ function createHarness() {
   const elements = new Map();
   function makeElement() {
     return {
-      attributes: {}, dataset: {}, children: [], hidden: false, open: true,
+      attributes: {}, dataset: {}, children: [], hidden: false, open: true, style: {},
       setAttribute(name, value) { this.attributes[name] = value; },
       replaceChildren(...children) { this.children = children; },
       append(...children) { this.children.push(...children); },
+      focus(options) { this.focusOptions = options; },
       close() { this.open = false; },
     };
   }
@@ -60,6 +61,7 @@ function createHarness() {
     setStatusMessage: message => { state.message = message; },
     renderMapMode() {},
     renderInterface: () => state.renderBuildingMenu(),
+    scheduleProgressSave: () => { state.progressSaved = true; },
     run: false, progressReady: true, stress: 0, collapsed: 0,
     mapView: {
       isAdjacentToRiver: (x, y) => y === 1 && [4, 6].includes(x),
@@ -88,6 +90,31 @@ test("building selection does not enable a separate removal mode", () => {
   assert.equal(state.sel, "home");
   assert.throws(() => state.selectBuildingTool("erase"), /Unknown building type/);
   assert.equal(state.sel, "home");
+});
+
+test("unlocked category summary shows progress and category shortcuts select the palette", () => {
+  const { state, getElementById } = createHarness();
+  state.BUILDING_CATEGORIES = {
+    housing: "Housing",
+    commerce: "Commerce",
+    transport: "Transport",
+    transport_networks: "Transport networks",
+  };
+  state.renderBuildingMenu();
+
+  assert.equal(getElementById("building-category-summary").textContent, "unlockedCategoriesSummary:undefined");
+  assert.equal(getElementById("building-category-progress").attributes["aria-valuenow"], "1");
+  assert.equal(getElementById("building-category-progress").attributes["aria-valuemax"], "4");
+  assert.equal(getElementById("building-category-progress-bar").style.width, "25%");
+  assert.equal(getElementById("building-category-badges").children.length, 1);
+
+  state.selectUnlockedBuildingCategory("housing");
+  assert.equal(state.buildingCategory, "housing");
+  assert.equal(getElementById("building-category").value, "housing");
+  assert.equal(state.progressSaved, true);
+
+  state.selectUnlockedBuildingCategory("commerce");
+  assert.equal(state.buildingCategory, "housing");
 });
 
 test("selecting a palette building below two energy opens low-energy guidance", () => {
