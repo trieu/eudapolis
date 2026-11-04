@@ -80,6 +80,8 @@ test("saved buildings cannot occupy protected areas while river bridges remain v
   assert.doesNotThrow(() => context.validateStoredPlacement(1, 0, "home"));
   assert.doesNotThrow(() => context.validateStoredPlacement(4, 0, "ferry_terminal"));
   assert.throws(() => context.validateStoredPlacement(1, 0, "ferry_terminal"), /incompatible/);
+  assert.doesNotThrow(() => context.validateStoredPlacement(4, 0, "port"));
+  assert.throws(() => context.validateStoredPlacement(1, 0, "port"), /incompatible/);
   context.mapView = null;
 });
 

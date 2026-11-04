@@ -654,7 +654,7 @@
     function validateStoredPlacement(x, y, type) {
       if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x >= W || y < 0 || y >= H ||
           NATURAL_AREAS.has(`${x},${y}`) || (x === RX[y]) !== (type === "bridge") ||
-          (type === "ferry_terminal" && !mapView?.isAdjacentToRiver(x, y))) {
+          (["port", "ferry_terminal"].includes(type) && !mapView?.isAdjacentToRiver(x, y))) {
         throw new Error("Saved city contains a placement incompatible with the configured grid.");
       }
     }
@@ -1167,16 +1167,20 @@
         }
         return setStatusMessage(translate("roadTile"));
       }
-      if (sel === "ferry_terminal" &&
+      if (["port", "ferry_terminal"].includes(sel) &&
           (isRiverTile || !mapView?.isAdjacentToRiver(x, y))) {
-        trackEvent("placement_rejected", { reason: "ferry_requires_riverbank" });
+        trackEvent("placement_rejected", { reason: "waterfront_requires_riverbank", building: sel });
         if (typeof roadTileNotification !== "undefined" && roadTileNotification) {
           roadTileNotification.show(
-            translate("ferryTerminalRiverRequired"),
-            translate("ferryTerminalRiverRequiredTitle")
+            translate("waterfrontBuildingRiverRequired", {
+              building: BUILDING_DEFINITIONS[sel].name
+            }),
+            translate("waterfrontBuildingRiverRequiredTitle")
           );
         }
-        return setStatusMessage(translate("ferryTerminalRiverRequired"));
+        return setStatusMessage(translate("waterfrontBuildingRiverRequired", {
+          building: BUILDING_DEFINITIONS[sel].name
+        }));
       }
       if (isRiverTile !== (sel === "bridge")) {
         trackEvent("placement_rejected", { reason: "wrong_terrain" });

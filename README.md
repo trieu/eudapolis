@@ -56,7 +56,7 @@ Key content rules:
 
 - A tile can contain only one building; placements must fit the configured grid and cannot overlap.
 - Only bridges may be placed on river cells; other buildings must be placed on land.
-- Ferry terminals must be placed on unprotected land sharing an edge with a river tile.
+- Ports and ferry terminals must be placed on unprotected land sharing an edge with a river tile.
 - Protected forest, mountain, water, wetland, desert, and grassland cells cannot contain buildings. Decorative trees on ordinary land are not protected areas.
 - Buildings must be unlocked by the mastery scores submitted with the simulation request.
 - At least one residential building is required to run a simulation.

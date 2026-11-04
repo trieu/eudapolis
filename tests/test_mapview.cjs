@@ -292,19 +292,23 @@ test("transport buildings have distinct models and ferries render at an adjacent
   const features = {
     bridge: "Bridge structural girder",
     airport: "Airport aircraft wings",
-    port: "Port crane crossbeam",
+    port: "Port cargo ship hull",
     freight_terminal: "Freight rail",
     ferry_terminal: "Ferry boat cabin"
   };
 
   for (const [type, feature] of Object.entries(features)) {
     view.primitives = [];
-    const x = type === "bridge" ? 5 : type === "ferry_terminal" ? 4 : 1;
+    const x = type === "bridge" ? 5 : ["port", "ferry_terminal"].includes(type) ? 4 : 1;
     view.createBuildingModel(x, 4, type);
     assert.ok(view.primitives.some(item => item.name === feature), `${type}: missing ${feature}`);
     for (const primitive of view.primitives) {
       assert.ok(primitive.position.every(Number.isFinite), `${type}: invalid position`);
       assert.ok(primitive.size.every(value => Number.isFinite(value) && value > 0), `${type}: invalid size`);
+    }
+    if (type === "port") {
+      assert.ok(view.primitives.some(item => item.name === "Port cargo pier"));
+      assert.ok(view.primitives.some(item => item.name === "Port crane crossbeam"));
     }
   }
 
@@ -315,6 +319,10 @@ test("transport buildings have distinct models and ferries render at an adjacent
   view.createBuildingModel(1, 4, "ferry_terminal");
   assert.ok(!view.primitives.some(item => item.name === "Ferry boat cabin"));
   assert.ok(view.primitives.some(item => item.name === "Ferry terminal building"));
+  view.primitives = [];
+  view.createBuildingModel(1, 4, "port");
+  assert.ok(!view.primitives.some(item => item.name === "Port cargo ship hull"));
+  assert.ok(view.primitives.some(item => item.name === "Port cargo terminal"));
 });
 
 test("river adjacency follows the configured river path", () => {

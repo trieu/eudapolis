@@ -161,8 +161,8 @@ export class CityMapView {
       $button.attr("aria-label", this.translate("mapModeSwitch", { mode: label }));
       $button.find("i").attr("class", `bi ${this.mapMode === "pan" ? "bi-arrows-move" : "bi-arrow-repeat"}`);
       const selectedBuilding = this.getSelectedBuilding();
-      const helpKey = selectedBuilding === "ferry_terminal"
-        ? (this.mapMode === "pan" ? "mapFerryTerminalPanHelp" : "mapFerryTerminalRotateHelp")
+      const helpKey = ["port", "ferry_terminal"].includes(selectedBuilding)
+        ? (this.mapMode === "pan" ? "mapWaterfrontPanHelp" : "mapWaterfrontRotateHelp")
         : (this.mapMode === "pan" ? "mapPanHelp" : "mapRotateHelp");
       this.query("#map-help").text(this.translate(helpKey));
     }
@@ -1276,21 +1276,73 @@ export class CityMapView {
         add("Airport aircraft tail", "box", [-.2, .23, .56], [.27, .035, .12], plane);
         add("Airport aircraft fin", "box", [-.2, .27, .56], [.045, .12, .12], blue);
       } else if (type === "port") {
+        const riverDirection = this.getAdjacentRiverDirection(x, y);
+        const dx = riverDirection?.dx || 0, dz = riverDirection?.dy || 0;
+        const alongX = Boolean(dz);
         const quay = this.createMaterial("port-quay", "#777d78");
         const containerRed = this.createMaterial("port-container-red", "#ce5a42");
         const containerBlue = this.createMaterial("port-container-blue", "#3478b9");
-        add("Port quay foundation", "box", [0, .045, 0], [.98, .08, .96], quay);
-        add("Port loading quay", "box", [0, .1, -.32], [.98, .12, .28], dark);
-        for (const cx of [-.27, .16]) {
-          add("Port crane leg", "box", [cx, .5, -.28], [.07, .86, .08], accent);
+        const terminalX = -dx * .24, terminalZ = -dz * .24;
+        add("Port quay foundation", "box", [terminalX, .045, terminalZ], [.96, .08, .9], quay);
+        add("Port cargo terminal", "box", [terminalX, .3, terminalZ], [.62, .46, .52], stone);
+        add("Port cargo terminal roof", "box", [terminalX, .55, terminalZ], [.72, .08, .6], accent);
+        const terminalFrontX = terminalX + dx * .28, terminalFrontZ = terminalZ + dz * .28;
+        add("Port terminal glazing", "box", [terminalFrontX, .34, terminalFrontZ],
+          Math.abs(dx) ? [.025, .22, .45] : [.45, .22, .025], glass);
+        add("Port terminal entrance", "box", [terminalFrontX, .23, terminalFrontZ],
+          Math.abs(dx) ? [.03, .28, .14] : [.14, .28, .03], wood);
+        const quayBand = [dx * .22, .1, dz * .22];
+        add("Port loading quay", "box", quayBand,
+          Math.abs(dx) ? [.45, .12, .94] : [.94, .12, .45], dark);
+        const craneX = -dx * .3, craneZ = -dz * .3;
+        for (const side of [-1, 1]) {
+          add("Port crane leg", "box", [craneX + (alongX ? 0 : side * .28), .48,
+            craneZ + (alongX ? side * .28 : 0)], [.07, .82, .07], accent);
         }
-        add("Port crane crossbeam", "box", [-.055, .94, -.28], [.58, .08, .09], accent);
-        add("Port crane brace", "box", [-.05, .69, -.28], [.46, .045, .045], gold, [0, 0, -35]);
-        add("Port crane trolley", "box", [-.06, .86, -.28], [.16, .1, .13], dark);
-        add("Port crane cable", "cylinder", [-.06, .59, -.28], [.025, .44, .025], dark);
-        add("Port cargo hook", "torus", [-.06, .36, -.28], [.09, .06, .025], gold);
-        add("Port container red", "box", [-.24, .26, .2], [.35, .32, .3], containerRed);
-        add("Port container blue", "box", [.2, .26, .2], [.35, .32, .3], containerBlue);
+        add("Port crane crossbeam", "box", [craneX, .91, craneZ],
+          alongX ? [.09, .08, .72] : [.72, .08, .09], accent);
+        add("Port crane boom", "box", [craneX + dx * .12, .79, craneZ + dz * .12],
+          alongX ? [.075, .045, .58] : [.58, .045, .075], gold, [0, 0, alongX ? -25 : 25]);
+        const hookX = dx * .42, hookZ = dz * .42;
+        add("Port crane cable", "cylinder", [hookX, .55, hookZ], [.025, .54, .025], dark);
+        add("Port cargo hook", "torus", [hookX, .28, hookZ], [.09, .06, .025], gold);
+        for (const [cx, material] of [[-.28, containerRed], [0, containerBlue], [.28, containerRed]]) {
+          add("Port container", "box", [cx - dx * .27, .23, -dz * .27],
+            [.24, .28, .24], material);
+        }
+        if (riverDirection) {
+          const pierPosition = [dx * .53, .12, dz * .53];
+          add("Port cargo pier", "box", pierPosition,
+            alongX ? [.26, .1, .68] : [.68, .1, .26], wood);
+          for (const side of [-1, 1]) {
+            add("Port mooring bollard",
+              "cylinder",
+              [pierPosition[0] + (alongX ? 0 : side * .13), .22,
+                pierPosition[2] + (alongX ? side * .34 : 0)],
+              [.055, .16, .055], dark);
+          }
+          const vesselX = dx * .91, vesselZ = dz * .91;
+          const hull = this.createMaterial("port-cargo-ship-hull", "#e7edf0", { gloss: 72 });
+          add("Port cargo ship hull", "box", [vesselX, .14, vesselZ],
+            alongX ? [.32, .15, .76] : [.76, .15, .32], hull);
+          add("Port cargo ship deck", "box", [vesselX, .225, vesselZ],
+            alongX ? [.27, .035, .6] : [.6, .035, .27], wood);
+          add("Port cargo ship bridge", "box",
+            [vesselX - (alongX ? 0 : .2), .38, vesselZ - (alongX ? .2 : 0)],
+            [.25, .3, .24], white);
+          add("Port cargo ship windows", "box",
+            [vesselX - (alongX ? 0 : .2), .4, vesselZ - (alongX ? .2 : 0) + (alongX ? 0 : .13)],
+            alongX ? [.27, .12, .025] : [.18, .12, .025], blue);
+          for (const offset of [-.16, 0, .16]) {
+            add("Port ship cargo container", "box",
+              [vesselX + (alongX ? offset : 0), .32,
+                vesselZ + (alongX ? 0 : offset)],
+              alongX ? [.12, .16, .2] : [.2, .16, .12],
+              offset === 0 ? containerRed : containerBlue);
+          }
+        } else {
+          add("Port quay warning bollard", "cylinder", [0, .2, .42], [.08, .2, .08], gold);
+        }
       } else if (type === "freight_terminal") {
         const rail = this.createMaterial("freight-rail", "#46535a", { metalness: .32, gloss: 72 });
         add("Freight terminal foundation", "box", [0, .05, 0], [.98, .08, .94], stone);

@@ -59,18 +59,19 @@ def test_legacy_grid_keeps_empty_natural_areas():
     assert grid.natural_areas == []
 
 
-def test_ferry_terminals_require_open_land_adjacent_to_the_river():
+def test_ports_and_ferry_terminals_require_open_land_adjacent_to_the_river():
     river = [5, 5, 6, 6, 5, 4, 4, 5, 5, 5, 5, 5]
     assert is_adjacent_to_river(4, 0, river)
     assert is_adjacent_to_river(5, 2, river)
     assert not is_adjacent_to_river(2, 0, river)
     assert not is_adjacent_to_river(4, -1, river)
 
-    assert valid_placement_terrain(4, 0, "ferry_terminal", river, set())
-    assert valid_placement_terrain(5, 2, "ferry_terminal", river, set())
-    assert not valid_placement_terrain(5, 0, "ferry_terminal", river, set())
-    assert not valid_placement_terrain(2, 0, "ferry_terminal", river, set())
-    assert not valid_placement_terrain(4, 0, "ferry_terminal", river, {(4, 0)})
+    for building_type in ("port", "ferry_terminal"):
+        assert valid_placement_terrain(4, 0, building_type, river, set())
+        assert valid_placement_terrain(5, 2, building_type, river, set())
+        assert not valid_placement_terrain(5, 0, building_type, river, set())
+        assert not valid_placement_terrain(2, 0, building_type, river, set())
+        assert not valid_placement_terrain(4, 0, building_type, river, {(4, 0)})
     assert valid_placement_terrain(5, 0, "bridge", river, set())
     assert not valid_placement_terrain(4, 0, "bridge", river, set())
     assert valid_placement_terrain(4, 0, "airport", river, set())

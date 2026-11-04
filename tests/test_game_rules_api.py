@@ -19,8 +19,8 @@ def test_game_rules_serves_each_locale_without_caching():
         response = client.get("/api/game-rules", params={"language": language})
         assert response.status_code == 200
         assert response.text == (rules_dir / f"{language}.md").read_text(encoding="utf-8")
-        assert ("ferry terminals must be placed" in response.text.lower()
-                if language == "en" else "bến phà phải được xây" in response.text.lower())
+        assert ("ports and ferry terminals must be placed" in response.text.lower()
+                if language == "en" else "cảng và bến phà phải được xây" in response.text.lower())
         assert (
             "how the current simulation works" in response.text.lower()
             if language == "en"

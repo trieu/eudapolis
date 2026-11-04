@@ -35,7 +35,7 @@ Sau khi có năng lượng và mở khóa công trình, bạn có thể bắt đ
 
 - Mở menu **Xây dựng**, chọn nhóm công trình rồi chọn công trình muốn đặt. Sau đó, nhấp hoặc chạm vào một ô trống trên bản đồ. Năng lượng tương ứng với chi phí xây dựng sẽ được trừ ngay khi công trình được đặt.
 - **Cầu chỉ có thể xây trên ô sông.** Các công trình còn lại được đặt trên đất liền. Mỗi ô bản đồ chỉ chứa được một công trình.
-- **Bến phà phải được xây trên ô đất trống ngay cạnh ô sông.** Không đặt bến phà giữa sông hoặc ở nơi khác.
+- **Cảng và bến phà phải được xây trên ô đất trống ngay cạnh ô sông.** Không đặt cảng hoặc bến phà giữa sông hay ở nơi khác.
 - Các khu rừng, núi, hồ và vùng nước, đất ngập nước, sa mạc và đồng cỏ được đánh dấu bảo vệ không được xây dựng. Cầu vẫn được đặt trên ô sông.
 - Trước khi chạy mô phỏng, thành phố phải có ít nhất **một công trình nhà ở**. Lưu ý rằng nhà riêng, chung cư và các loại hình nhà ở khác có sức chứa dân số khác nhau.
 - Sử dụng các nút điều khiển để di chuyển, xoay hoặc phóng to, thu nhỏ bản đồ.

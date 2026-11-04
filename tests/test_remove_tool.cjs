@@ -46,6 +46,7 @@ function createHarness() {
       home: { name: "Home", icon: "H", cost: 3, category: "housing" },
       market: { name: "Market", icon: "M", cost: 4, category: "commerce" },
       bridge: { name: "Bridge", icon: "B", cost: 2, category: "transport" },
+      port: { name: "Port", icon: "P", cost: 7, category: "transport_networks" },
       ferry_terminal: { name: "Ferry terminal", icon: "F", cost: 7, category: "transport_networks" },
     },
     BUILDING_CATEGORIES: { housing: "housing", commerce: "commerce" },
@@ -210,24 +211,27 @@ test("bridges remain placeable on river cells without a terrain warning", () => 
   assert.equal(events.at(-1).name, "building_placed");
 });
 
-test("ferry terminals require a river-adjacent land tile", () => {
+test("ports and ferry terminals require a river-adjacent land tile", () => {
   const { state, events } = createHarness();
   state.energy = 10;
-  state.sel = "ferry_terminal";
+  for (const type of ["port", "ferry_terminal"]) {
+    state.sel = type;
+    state.handleTilePlacement(1, 1);
+    assert.equal(state.map["1,1"], undefined);
+    assert.equal(state.energy, 10);
+    assert.deepEqual(state.notification, {
+      message: `waterfrontBuildingRiverRequired:${type === "port" ? "Port" : "Ferry terminal"}`,
+      title: "waterfrontBuildingRiverRequiredTitle"
+    });
+    assert.equal(events.at(-1).data.reason, "waterfront_requires_riverbank");
 
-  state.handleTilePlacement(1, 1);
-  assert.equal(state.map["1,1"], undefined);
-  assert.equal(state.energy, 10);
-  assert.deepEqual(state.notification, {
-    message: "ferryTerminalRiverRequired",
-    title: "ferryTerminalRiverRequiredTitle"
-  });
-  assert.equal(events.at(-1).data.reason, "ferry_requires_riverbank");
-
-  state.handleTilePlacement(4, 1);
-  assert.equal(state.map["4,1"], "ferry_terminal");
-  assert.equal(state.energy, 3);
-  assert.equal(events.at(-1).name, "building_placed");
+    state.handleTilePlacement(4, 1);
+    assert.equal(state.map["4,1"], type);
+    assert.equal(state.energy, 3);
+    assert.equal(events.at(-1).name, "building_placed");
+    delete state.map["4,1"];
+    state.energy = 10;
+  }
 });
 
 test("insufficient energy opens the notification modal message", () => {
