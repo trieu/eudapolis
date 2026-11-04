@@ -144,6 +144,7 @@ def content(language: str, db: Session = Depends(get_db)):
     lesson_indexes = {lesson.sort_order: index for index, lesson in enumerate(lessons)}
     response = {**locale, "buildingCategories": building_categories, "buildings": {
                 b.key: {**b.metadata_json, "name": b.name,
+                        "impactScores": b.impact_scores,
                         "unlockLesson": (lesson_indexes.get(b.metadata_json["unlockLesson"], -2)
                                          if b.metadata_json["unlockLesson"] >= 0 else -1)}
                 for b in buildings},

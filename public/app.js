@@ -61,6 +61,7 @@
       googleAuthEndpoint: "/api/auth/google"
     };
     let cityMetrics = null, lastMetricsRequest = "", metricsRequestNumber = 0;
+    let selectedBuildingDetails = null, buildingDetailsRequest = 0;
     let historyPage = 1, historyPages = 1, historyRequest = 0;
     let leaderboardPage = 1, leaderboardPages = 1, leaderboardRequest = 0;
     let lastRunId = null, progressReady = false, progressRevision = 0, progressOwner = null;
@@ -463,6 +464,7 @@
       getBuildingDefinitions: () => BUILDING_DEFINITIONS,
       getRunState: () => run,
       onTileSelected: (x, y) => handleTilePlacement(x, y),
+      onBuildingSelected: (x, y, type) => showBuildingDetails(x, y, type),
       onNaturalAreaSelected: (_x, _y, type) => showNaturalAreaDetails(type),
       onScheduleSave: delay => scheduleProgressSave(delay)
     });
@@ -974,6 +976,84 @@
         if (requestNumber !== metricsRequestNumber) return;
         lastMetricsRequest = "";
         console.error("City metrics request failed:", error);
+        setStatusMessage(translate("contentLoadFailed", { error: error.message }));
+      }
+    }
+
+    function renderBuildingDetails(type, x, y, metrics) {
+      const building = BUILDING_DEFINITIONS[type];
+      if (!building) throw new Error(`Unknown building type: ${type}`);
+      const formatValue = value => Number.isFinite(value)
+        ? new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 2 }).format(value)
+        : "—";
+      const category = BUILDING_CATEGORIES[building.category] || building.category;
+      $("#building-details-name").text(building.name);
+      $("#building-details-icon").text(building.icon || "🏙️");
+      $("#building-details-category").text(category);
+      $("#building-details-location").text(`${x + 1}, ${y + 1}`);
+
+      const facts = [
+        [translate("buildingCategory"), category],
+        [translate("buildingCost"), formatValue(building.cost)],
+        [translate("buildingCapacity"), building.capacity > 0 ? formatValue(building.capacity) : "—"],
+        [translate("buildingResidentMultiplier"), formatValue(building.residentMultiplier)]
+      ];
+      $("#building-details-facts").html(facts.map(([label, value]) =>
+        `<div class="building-detail-fact"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`
+      ).join(""));
+
+      const metricsMarkup = [
+        { key: "population", value: metrics?.pop, icon: "bi-people-fill", tone: "population" },
+        { key: "happiness", value: metrics?.ha, icon: "bi-emoji-smile-fill", tone: "happiness" },
+        { key: "wealth", value: metrics?.we, icon: "bi-coin", tone: "wealth" },
+        { key: "wellbeing", value: metrics?.wb, icon: "bi-heart-pulse-fill", tone: "wellbeing" }
+      ].map(({ key, value, icon, tone }) =>
+        `<article class="building-detail-metric building-detail-metric--${tone}"><span><i class="bi ${icon}" aria-hidden="true"></i>${escapeHTML(translate(key))}</span><strong>${escapeHTML(formatValue(value))}</strong></article>`
+      ).join("");
+      $("#building-details-metrics").html(metricsMarkup);
+
+      const impacts = building.impactScores || {};
+      const impactMarkup = [
+        ["wellbeing", "bi-heart-pulse", "wellbeing"],
+        ["wealth", "bi-graph-up-arrow", "wealth"],
+        ["happiness", "bi-emoji-smile", "happiness"]
+      ].map(([metric, icon, tone]) => {
+        const score = impacts[metric];
+        const value = Number.isFinite(score) && score > 0 ? `+${formatValue(score)}` : formatValue(score);
+        return `<div class="building-detail-impact building-detail-impact--${tone}"><span><i class="bi ${icon}" aria-hidden="true"></i>${escapeHTML(translate(metric))}</span><strong>${escapeHTML(value)}</strong></div>`;
+      }).join("");
+      $("#building-details-impacts").html(impactMarkup);
+    }
+
+    function showBuildingDetails(x, y, type) {
+      const building = BUILDING_DEFINITIONS[type];
+      if (!building) throw new Error(`Unknown building type: ${type}`);
+      const dialog = $("#building-details-dialog")[0];
+      if (!dialog) throw new Error("Building details dialog is unavailable.");
+      selectedBuildingDetails = { x, y, type };
+      renderBuildingDetails(type, x, y, cityMetrics);
+      $("#building-details-status").text(translate("buildingMetricsLoading"));
+      $("#building-details-remove").prop("hidden", sel !== "erase");
+      if (!dialog.open) dialog.showModal();
+
+      const requestNumber = ++buildingDetailsRequest;
+      void loadBuildingDetailsMetrics(requestNumber);
+    }
+
+    async function loadBuildingDetailsMetrics(requestNumber) {
+      try {
+        const metrics = await requestCityMetrics();
+        const dialog = $("#building-details-dialog")[0];
+        if (requestNumber !== buildingDetailsRequest || !dialog.open || !selectedBuildingDetails) return;
+        cityMetrics = metrics;
+        renderCityStats();
+        const { type, x, y } = selectedBuildingDetails;
+        renderBuildingDetails(type, x, y, metrics);
+        $("#building-details-status").text("");
+      } catch (error) {
+        if (requestNumber !== buildingDetailsRequest) return;
+        console.error("Building detail metrics request failed:", error);
+        $("#building-details-status").text(translate("buildingMetricsUnavailable", { error: error.message }));
         setStatusMessage(translate("contentLoadFailed", { error: error.message }));
       }
     }
@@ -2743,6 +2823,17 @@
           if (run || !progressReady) return;
           $("#city-map-dialog")[0].showModal();
           void loadCityMaps(1);
+        });
+        $("#building-details-close").on("click", () => $("#building-details-dialog")[0].close());
+        $("#building-details-dialog").on("close", () => {
+          buildingDetailsRequest += 1;
+          selectedBuildingDetails = null;
+        });
+        $("#building-details-remove").on("click", () => {
+          const selected = selectedBuildingDetails;
+          if (!selected || sel !== "erase") return;
+          $("#building-details-dialog")[0].close();
+          handleTilePlacement(selected.x, selected.y);
         });
         $("#city-map-close").on("click", () => $("#city-map-dialog")[0].close());
         $("#city-map-dialog").on("cancel", event => { if (cityMapSwitching) event.preventDefault(); });

@@ -176,6 +176,18 @@ class PanelIconTests(unittest.TestCase):
         )
         self.assertEqual(map_legend.attrs.get("data-i18n-aria-label"), "mapLegend")
 
+    def test_building_details_dialog_includes_city_metrics_and_building_impacts(self):
+        dialog = self.page.ids["building-details-dialog"]
+        self.assertEqual(dialog.attrs.get("aria-labelledby"), "building-details-title")
+        for element_id in (
+            "building-details-name", "building-details-facts", "building-details-metrics",
+            "building-details-impacts", "building-details-remove",
+        ):
+            self.assertIn(element_id, self.page.ids)
+        source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
+        self.assertIn("onBuildingSelected:", source)
+        self.assertIn("building.impactScores", source)
+
     def test_city_canvas_has_catalog_icon_overlay_and_hover_labels(self):
         city = self.page.ids["city-section"]
         map_stage = next(

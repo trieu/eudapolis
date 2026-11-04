@@ -6,7 +6,7 @@ import * as pc from "playcanvas";
 export class CityMapView {
   constructor({
     canvas, buildingMarkersRoot, query, translate, isLocaleReady, getSelectedBuilding, getMap,
-    getBuildingDefinitions, getRunState, onTileSelected, onNaturalAreaSelected, onScheduleSave
+    getBuildingDefinitions, getRunState, onTileSelected, onBuildingSelected, onNaturalAreaSelected, onScheduleSave
   }) {
     if (!canvas || !buildingMarkersRoot || typeof query !== "function" || typeof translate !== "function" ||
         typeof getSelectedBuilding !== "function" || typeof getMap !== "function" ||
@@ -19,6 +19,7 @@ export class CityMapView {
     this.getSelectedBuilding = getSelectedBuilding; this.getMap = getMap;
     this.getBuildingDefinitions = getBuildingDefinitions; this.getRunState = getRunState;
     this.onTileSelected = onTileSelected; this.onScheduleSave = onScheduleSave || (() => {});
+    this.onBuildingSelected = onBuildingSelected || onTileSelected;
     this.onNaturalAreaSelected = onNaturalAreaSelected || (() => {});
     this.W = 0; this.H = 0; this.CELL = 1; this.RX = []; this.naturalAreas = new Map();
     this.MIN_MAP_PITCH = .55; this.DEFAULT_MAP_PITCH = .82; this.DEFAULT_MAP_YAW = -.55;
@@ -397,21 +398,28 @@ export class CityMapView {
       if (!this.dragState || event.pointerId !== this.dragState.pointerId) return;
       const state = this.dragState; this.dragState = null;
       if (state.moved) this.onScheduleSave();
-      if (!state.moved && !this.getRunState()) {
+      if (!state.moved) {
         const tile = this.pickMapTarget(event) || state.tile;
         if (tile) {
-          const naturalAreaType = this.naturalAreas.get(`${tile[0]},${tile[1]}`);
-          if (naturalAreaType) this.onNaturalAreaSelected(tile[0], tile[1], naturalAreaType);
-          else this.onTileSelected(tile[0], tile[1]);
+          const building = this.getMap()[`${tile[0]},${tile[1]}`];
+          if (building) this.onBuildingSelected(tile[0], tile[1], building);
+          else if (!this.getRunState()) {
+            const naturalAreaType = this.naturalAreas.get(`${tile[0]},${tile[1]}`);
+            if (naturalAreaType) this.onNaturalAreaSelected(tile[0], tile[1], naturalAreaType);
+            else this.onTileSelected(tile[0], tile[1]);
+          }
         }
       }
     }
   isSameGridCell(a, b) { return (!a && !b) || (!!a && !!b && a[0] === b[0] && a[1] === b[1]); }
   pickMapTarget(event) {
-      let closest = null, distance = 13;
+      let closest = null, distance = Infinity;
       for (const marker of this.buildingMarkers) {
         const d = Math.hypot(event.clientX - marker.screenX, event.clientY - marker.screenY);
-        if (d <= distance) { closest = marker; distance = d; }
+        const bounds = marker.hitBounds;
+        const insideBounds = bounds && event.clientX >= bounds.left && event.clientX <= bounds.right &&
+          event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+        if ((insideBounds || d <= 13) && d < distance) { closest = marker; distance = d; }
       }
       return closest ? [closest.x, closest.y] : this.pickGridCellFromPointer(event);
     }
@@ -519,11 +527,24 @@ export class CityMapView {
       group.setPosition(this.gridXToWorld(x), .09, this.gridYToWorld(y));
       const stone = this.createMaterial("stone", "#e6e8e4"), dark = this.createMaterial("dark", "#334155"), roof = this.createMaterial("roof", "#b4533c"), wood = this.createMaterial("wood", "#9a6b43"), glass = this.createMaterial("glass", "#8dd3e8", { metalness: .18, gloss: 85 }), leaf = this.createMaterial("leaf", "#2f855a"), trunk = this.createMaterial("trunk", "#76543a"), white = this.createMaterial("white", "#f8fafc"), red = this.createMaterial("red", "#dc5151"), gold = this.createMaterial("gold", "#e7b94f"), blue = this.createMaterial("blue", "#3478b9");
       if (type === "home") {
-        this.addScenePrimitive(group, "House body", "box", [0, .36, 0], [.68, .65, .62], stone);
-        this.addScenePrimitive(group, "Roof", "cone", [0, .83, 0], [.92, .5, .86], roof, [0, 45, 0]);
-        this.addScenePrimitive(group, "Front door", "box", [.12, .23, .316], [.15, .36, .035], wood);
-        this.addScenePrimitive(group, "Window A", "box", [-.2, .49, .322], [.16, .16, .035], glass);
-        this.addScenePrimitive(group, "Window B", "box", [.2, .49, .322], [.12, .16, .035], glass);
+        const trim = this.createMaterial("home-trim", "#f5eee0");
+        const windowLight = this.createMaterial("home-window-light", "#b9edfa", { emissive: "#316a78", gloss: 80 });
+        this.addScenePrimitive(group, "House foundation", "box", [0, .08, 0], [.9, .16, .84], dark);
+        this.addScenePrimitive(group, "House body", "box", [0, .39, 0], [.68, .56, .62], stone);
+        this.addScenePrimitive(group, "House front trim", "box", [0, .12, .325], [.76, .07, .045], trim);
+        this.addScenePrimitive(group, "Residential pitched roof front", "box", [0, .78, .17], [.98, .11, .48], roof, [35, 0, 0]);
+        this.addScenePrimitive(group, "Residential pitched roof back", "box", [0, .78, -.17], [.98, .11, .48], roof, [-35, 0, 0]);
+        this.addScenePrimitive(group, "House roof ridge", "box", [0, .96, 0], [1, .07, .075], roof);
+        this.addScenePrimitive(group, "House chimney", "box", [.28, .96, -.16], [.13, .36, .14], wood);
+        this.addScenePrimitive(group, "Front door", "box", [.12, .31, .316], [.16, .4, .035], wood);
+        this.addScenePrimitive(group, "Front door handle", "sphere", [.2, .31, .34], [.035, .035, .035], gold);
+        this.addScenePrimitive(group, "Window A", "box", [-.2, .47, .322], [.17, .18, .035], windowLight);
+        this.addScenePrimitive(group, "Window B", "box", [.2, .47, .322], [.15, .18, .035], windowLight);
+        this.addScenePrimitive(group, "Window divider A", "box", [-.2, .47, .344], [.025, .18, .018], trim);
+        this.addScenePrimitive(group, "Window divider B", "box", [.2, .47, .344], [.025, .18, .018], trim);
+        this.addScenePrimitive(group, "House porch", "box", [.12, .1, .4], [.42, .08, .22], wood);
+        this.addScenePrimitive(group, "House porch post", "box", [-.08, .28, .46], [.045, .36, .045], trim);
+        this.addScenePrimitive(group, "House porch post", "box", [.32, .28, .46], [.045, .36, .045], trim);
       } else if (type === "factory") {
         this.addScenePrimitive(group, "Factory hall", "box", [0, .43, 0], [.9, .78, .82], stone);
         this.addScenePrimitive(group, "Factory roof", "box", [0, .86, 0], [.98, .12, .9], dark);
@@ -611,6 +632,26 @@ export class CityMapView {
             add("Rooftop solar panel", "box", [0, .76, z], [.76, .05, .28], blue, [12, 0, 0]);
           }
           add("Solar building entrance", "box", [0, .24, .39], [.18, .3, .035], wood);
+        } else if (type === "data_center") {
+          const serverGlass = this.createMaterial("data-center-glass", "#83d9ec", {
+            metalness: .24, gloss: 90, emissive: "#145b76"
+          });
+          const serverDark = this.createMaterial("data-center-server", "#16344c", { gloss: 70 });
+          add("Data center foundation", "box", [0, .07, 0], [1, .14, .92], dark);
+          add("Data center body", "box", [0, .75, 0], [.78, 1.28, .72], serverDark);
+          add("Data center roof", "box", [0, 1.42, 0], [.9, .12, .84], accent);
+          add("Data center front glass", "box", [0, .77, .37], [.64, 1.14, .035], serverGlass);
+          for (let floor = 0; floor < 3; floor++) {
+            for (const x of [-.2, 0, .2]) {
+              const y = .4 + floor * .34;
+              add("Data center server rack", "box", [x, y, .395], [.13, .24, .025], serverDark);
+              add("Data center status light", "box", [x, y + .02, .414], [.035, .045, .012], accent);
+            }
+          }
+          add("Data center entrance", "box", [0, .25, .405], [.2, .34, .045], blue);
+          add("Data center cooling unit", "box", [-.24, 1.54, 0], [.23, .12, .25], dark);
+          add("Data center cooling unit", "box", [.2, 1.54, 0], [.23, .12, .25], dark);
+          add("Data center antenna", "cylinder", [.34, 1.62, -.22], [.035, .32, .035], white);
         } else if (type === "electrical_substation") {
           add("Substation foundation", "box", [0, .06, 0], [.96, .1, .9], stone);
           for (const x of [-.25, .25]) {
@@ -676,11 +717,8 @@ export class CityMapView {
       const canvasRect = this.canvas.getBoundingClientRect();
       const stageRect = this.buildingMarkersRoot.getBoundingClientRect();
       this.buildingMarkers.forEach(marker => {
-        const screen = this.cameraEntity.camera.worldToScreen(new pc.Vec3(
-          this.gridXToWorld(marker.x),
-          1.45,
-          this.gridYToWorld(marker.y)
-        ));
+        const worldX = this.gridXToWorld(marker.x), worldZ = this.gridYToWorld(marker.y);
+        const screen = this.cameraEntity.camera.worldToScreen(new pc.Vec3(worldX, 1.45, worldZ));
         const left = screen.x + canvasRect.left - stageRect.left;
         const top = screen.y + canvasRect.top - stageRect.top;
         const visible = Number.isFinite(left) && Number.isFinite(top) &&
@@ -692,8 +730,26 @@ export class CityMapView {
           marker.screenY = canvasRect.top + screen.y;
           marker.element.style.left = `${left}px`;
           marker.element.style.top = `${top}px`;
+          const hitPoints = [];
+          for (const y of [.12, 1.65]) {
+            for (const dx of [-.42, .42]) {
+              for (const dz of [-.42, .42]) {
+                const point = this.cameraEntity.camera.worldToScreen(new pc.Vec3(
+                  worldX + dx * this.CELL, y, worldZ + dz * this.CELL
+                ));
+                if (Number.isFinite(point.x) && Number.isFinite(point.y)) hitPoints.push(point);
+              }
+            }
+          }
+          marker.hitBounds = hitPoints.length ? {
+            left: Math.min(...hitPoints.map(point => point.x + canvasRect.left)),
+            right: Math.max(...hitPoints.map(point => point.x + canvasRect.left)),
+            top: Math.min(...hitPoints.map(point => point.y + canvasRect.top)),
+            bottom: Math.max(...hitPoints.map(point => point.y + canvasRect.top))
+          } : null;
         } else {
           marker.screenX = marker.screenY = Number.NaN;
+          marker.hitBounds = null;
         }
       });
     }

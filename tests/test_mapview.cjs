@@ -26,12 +26,14 @@ function harness(isMobile = false) {
   vm.runInNewContext(source, context);
   const map = {};
   const definitions = Object.fromEntries(catalog.buildings.map(building => [building.id, building]));
-  const selected = [];
+  const selected = [], inspected = [];
+  let running = false;
   const view = new context.CityMapView({
     canvas: { setPointerCapture() {} }, buildingMarkersRoot: { replaceChildren() {}, append() {} }, query() {}, translate() {},
     getSelectedBuilding: () => "home", getMap: () => map,
-    getBuildingDefinitions: () => definitions, getRunState: () => false,
-    onTileSelected: (x, y) => selected.push([x, y])
+    getBuildingDefinitions: () => definitions, getRunState: () => running,
+    onTileSelected: (x, y) => selected.push([x, y]),
+    onBuildingSelected: (x, y, type) => inspected.push([x, y, type])
   });
   view.setGrid({ width: 15, height: 12, cell_size: 1.18, river: Array(12).fill(7) });
   view.buildingsRoot = new Entity("buildings");
@@ -44,7 +46,7 @@ function harness(isMobile = false) {
     parent.addChild(entity);
     return entity;
   };
-  return { view, map, selected };
+  return { view, map, selected, inspected, setRunning: value => { running = value; } };
 }
 
 test("every catalog building renders and category models have distinct features", () => {
@@ -65,7 +67,8 @@ test("every catalog building renders and category models have distinct features"
     ["fire_station", "Emergency garage"], ["warehouse", "Loading bay"],
     ["museum", "Civic roof feature"], ["solar_rooftop", "Rooftop solar panel"],
     ["electrical_substation", "Transformer"], ["floodplain_park", "Garden path"],
-    ["townhouse", "Residential pitched roof"], ["vocational_school", "Education sign"]
+    ["townhouse", "Residential pitched roof"], ["vocational_school", "Education sign"],
+    ["home", "House roof ridge"], ["data_center", "Data center server rack"]
   ]) {
     view.primitives = [];
     view.createBuildingModel(0, 0, type);
@@ -109,6 +112,27 @@ test("marker clicks target the building rather than the ground underneath", () =
   view.handleMapPointerUp(event);
   assert.deepEqual(selected, [[3, 4]]);
   assert.deepEqual(Array.from(view.pickMapTarget({ clientX: 120, clientY: 100 })), [8, 9]);
+});
+
+test("clicking any part of an occupied building opens its details without placing", () => {
+  const { view, map, selected, inspected, setRunning } = harness();
+  map["3,4"] = "home";
+  view.buildingMarkers = [{
+    x: 3, y: 4, screenX: 100, screenY: 100,
+    hitBounds: { left: 80, right: 120, top: 70, bottom: 115 }
+  }];
+  view.pickGridCellFromPointer = () => [8, 9];
+  const event = { pointerId: 1, isPrimary: true, button: 0, clientX: 82, clientY: 96 };
+  view.handleMapPointerDown(event);
+  view.handleMapPointerUp(event);
+  assert.deepEqual(inspected, [[3, 4, "home"]]);
+  assert.deepEqual(selected, []);
+
+  setRunning(true);
+  view.handleMapPointerDown(event);
+  view.handleMapPointerUp(event);
+  assert.deepEqual(inspected, [[3, 4, "home"], [3, 4, "home"]]);
+  assert.deepEqual(selected, []);
 });
 
 test("default camera is angled while saved camera state is preserved", () => {

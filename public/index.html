@@ -401,6 +401,49 @@
       </aside>
     </div>
 
+    <dialog id="building-details-dialog" class="history-dialog building-details-dialog"
+      aria-labelledby="building-details-title" aria-describedby="building-details-scope">
+      <div class="history-header">
+        <div class="heading-with-icon">
+          <i class="bi bi-buildings heading-icon" aria-hidden="true"></i>
+          <h2 id="building-details-title" data-i18n="buildingDetails">Building details</h2>
+        </div>
+        <button type="button" id="building-details-close" class="secondary-btn icon-button">
+          <i class="bi bi-x-lg" aria-hidden="true"></i><span data-i18n="closeHistory">Close</span>
+        </button>
+      </div>
+      <div class="building-details-overview">
+        <span id="building-details-icon" class="building-details-icon" aria-hidden="true"></span>
+        <div class="min-w-0">
+          <h3 id="building-details-name"></h3>
+          <span id="building-details-category" class="building-details-category"></span>
+        </div>
+        <span class="building-details-location">
+          <i class="bi bi-geo-alt" aria-hidden="true"></i>
+          <span data-i18n="buildingLocation">Map tile</span><span id="building-details-location"></span>
+        </span>
+      </div>
+      <div id="building-details-facts" class="building-details-facts"></div>
+      <section class="building-details-section" aria-labelledby="building-details-metrics-title">
+        <h3 id="building-details-metrics-title" data-i18n="buildingMetricsTitle">Current city metrics</h3>
+        <p id="building-details-scope" data-i18n="buildingMetricsScope">
+          Outcomes are city-wide. Building impact scores below describe the selected building.
+        </p>
+        <div id="building-details-metrics" class="building-details-metrics" role="group"
+          aria-labelledby="building-details-metrics-title"></div>
+        <p id="building-details-status" class="building-details-status" role="status" aria-live="polite"></p>
+      </section>
+      <section class="building-details-section" aria-labelledby="building-details-impacts-title">
+        <h3 id="building-details-impacts-title" data-i18n="buildingImpactScores">Selected building impact scores</h3>
+        <div id="building-details-impacts" class="building-details-impacts"></div>
+      </section>
+      <div class="building-details-actions">
+        <button type="button" id="building-details-remove" class="secondary-btn icon-button" hidden>
+          <i class="bi bi-trash3" aria-hidden="true"></i><span data-i18n="removeBuilding">Remove building</span>
+        </button>
+      </div>
+    </dialog>
+
     <dialog id="city-map-dialog" class="history-dialog city-map-dialog" aria-labelledby="city-map-title" aria-describedby="city-map-description">
       <div class="history-header">
         <div class="heading-with-icon"><i class="bi bi-map heading-icon" aria-hidden="true"></i><h2 id="city-map-title" data-i18n="selectMap">Select map</h2></div>

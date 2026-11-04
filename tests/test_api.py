@@ -172,6 +172,12 @@ def test_seed_content_and_languages(api):
         assert response.status_code == 200
         assert len(response.json()["buildings"]) == building_count
         assert len(response.json()["lessons"]) == lesson_count
+        definitions = response.json()["buildings"]
+        for key in ("home", "data_center"):
+            catalog_building = next(item for item in catalog["buildings"] if item["id"] == key)
+            assert definitions[key]["impactScores"] == dict(zip(
+                ("wellbeing", "wealth", "happiness"), catalog_building["impacts"]
+            ))
         assert Counter(lesson["difficulty"] for lesson in response.json()["lessons"]) == {
             "easy": per_difficulty, "medium": per_difficulty, "hard": per_difficulty
         }
@@ -262,10 +268,10 @@ def test_vietnamese_content_uses_redis_query_cache(api, monkeypatch):
     assert first.status_code == second.status_code == 200
     assert first.json() == second.json()
     assert redis.get_calls == [
-        "eudapolis:content:v2:vi",
-        "eudapolis:content:v2:vi",
+        "eudapolis:content:v3:vi",
+        "eudapolis:content:v3:vi",
     ]
-    assert redis.set_calls == [("eudapolis:content:v2:vi", config.query_cache_ttl)]
+    assert redis.set_calls == [("eudapolis:content:v3:vi", config.query_cache_ttl)]
 
 
 def test_catalog_requires_minimum_building_coverage():
