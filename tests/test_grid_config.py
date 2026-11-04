@@ -14,9 +14,24 @@ from pydantic import ValidationError
 from backend.api_routers.content import router
 from backend.config import EudapolisConfig, config
 from backend.game_agents.simulation import GRID_CAPACITY, GRID_CELL_SIZE, GRID_HEIGHT, GRID_WIDTH, RIVER
+from backend.models.game_state import CameraState
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_camera_state_accepts_close_building_zoom():
+    state = CameraState(
+        zoom=2.5,
+        yaw=0,
+        pitch=.86,
+        targetX=0,
+        targetZ=0,
+        mode="pan",
+    )
+    assert state.zoom == 2.5
+    with pytest.raises(ValidationError):
+        CameraState(zoom=2.49, yaw=0, pitch=.86, targetX=0, targetZ=0, mode="pan")
 
 
 def test_default_config_and_supported_languages(monkeypatch):

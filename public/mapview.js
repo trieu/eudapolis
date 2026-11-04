@@ -47,10 +47,11 @@ export class CityMapView {
     this.onBuildingSelected = onBuildingSelected || onTileSelected;
     this.onNaturalAreaSelected = onNaturalAreaSelected || (() => {});
     this.W = 0; this.H = 0; this.CELL = 1; this.RX = []; this.naturalAreas = new Map();
+    this.MIN_MAP_ZOOM = 2.5; this.MAX_MAP_ZOOM = 21;
     this.MIN_MAP_PITCH = .55; this.DEFAULT_MAP_PITCH = .82; this.DEFAULT_MAP_YAW = -.55;
     this.defaultMapZoom = () => {
       const base = matchMedia("(max-width: 767px)").matches ? 11.5 : 8.8;
-      return Math.min(21, base * Math.max(1, this.W / 15, this.H / 12));
+      return Math.min(this.MAX_MAP_ZOOM, base * Math.max(1, this.W / 15, this.H / 12));
     };
     this.zoom = this.defaultMapZoom(); this.yaw = this.DEFAULT_MAP_YAW; this.pitch = this.DEFAULT_MAP_PITCH;
     this.dragState = null; this.hovered = null; this.cameraTargetX = 0; this.cameraTargetZ = 0;
@@ -99,10 +100,13 @@ export class CityMapView {
       this.mapMode = matchMedia("(max-width: 767px)").matches ? "pan" : "rotate";
     } else {
       ({ zoom: this.zoom, yaw: this.yaw, pitch: this.pitch, targetX: this.cameraTargetX, targetZ: this.cameraTargetZ, mode: this.mapMode } = state);
+      this.zoom = this.clampMapZoom(this.zoom);
       this.pitch = Math.max(this.MIN_MAP_PITCH, Math.min(1.34, this.pitch));
     }
     this.updateCameraPose(); this.renderMapMode();
   }
+
+  clampMapZoom(zoom) { return Math.max(this.MIN_MAP_ZOOM, Math.min(this.MAX_MAP_ZOOM, zoom)); }
 
   setMapMode(mode) {
     if (mode !== "pan" && mode !== "rotate") throw new Error("Invalid map mode.");
@@ -367,12 +371,12 @@ export class CityMapView {
       });
       this.canvas.addEventListener("pointerleave", () => { if (!this.dragState) this.updateHoveredGridCell(null); });
       this.canvas.addEventListener("wheel", event => {
-        event.preventDefault(); this.zoom = Math.max(6.4, Math.min(21, this.zoom + Math.sign(event.deltaY) * .75)); this.updateCameraPose(); this.onScheduleSave(500);
+        event.preventDefault(); this.zoom = this.clampMapZoom(this.zoom + Math.sign(event.deltaY) * .75); this.updateCameraPose(); this.onScheduleSave(500);
       }, { passive: false });
       this.query("#camera-reset").on("click", () => { this.yaw = this.DEFAULT_MAP_YAW; this.pitch = this.DEFAULT_MAP_PITCH; this.zoom = this.defaultMapZoom(); this.cameraTargetX = this.cameraTargetZ = 0; this.updateCameraPose(); this.onScheduleSave(); });
       this.query("#map-mode").on("click", () => { this.mapMode = this.mapMode === "pan" ? "rotate" : "pan"; this.renderMapMode(); this.onScheduleSave(); });
-      this.query("#zoom-in").on("click", () => { this.zoom = Math.max(6.4, this.zoom - .8); this.updateCameraPose(); this.onScheduleSave(); });
-      this.query("#zoom-out").on("click", () => { this.zoom = Math.min(21, this.zoom + .8); this.updateCameraPose(); this.onScheduleSave(); });
+      this.query("#zoom-in").on("click", () => { this.zoom = this.clampMapZoom(this.zoom - .8); this.updateCameraPose(); this.onScheduleSave(); });
+      this.query("#zoom-out").on("click", () => { this.zoom = this.clampMapZoom(this.zoom + .8); this.updateCameraPose(); this.onScheduleSave(); });
     }
 
   mapPoint(clientX, clientY) {
@@ -687,20 +691,72 @@ export class CityMapView {
         this.addScenePrimitive(group, name, shape, position, size, material, rotation);
 
       if (type === "sports_center") {
-        const court = this.createMaterial("sports-court", "#b8794e");
-        add("Sports center hall", "box", [0, .35, -.18], [.82, .56, .48], stone);
-        add("Sports center roof", "box", [0, .66, -.18], [.92, .08, .58], accent);
-        add("Sports court", "box", [0, .11, .33], [.9, .04, .36], court);
-        add("Sports court center line", "box", [0, .135, .33], [.025, .012, .34], white);
-        add("Sports court center circle", "torus", [0, .14, .33], [.2, .012, .2], white);
-        for (const x of [-.32, .32]) {
-          add("Sports court key line", "box", [x, .14, .33], [.02, .012, .2], white);
-          add("Sports basketball post", "cylinder", [x, .36, .12], [.045, .48, .045], dark);
-          add("Sports basketball backboard", "box", [x, .63, .12], [.23, .18, .035], white);
-          add("Sports basketball hoop", "torus", [x, .53, .2], [.09, .035, .09], red);
+        const track = this.createMaterial("sports-stadium-track", "#a94e37");
+        const turf = this.createMaterial("sports-stadium-turf", "#3d965a");
+        const court = this.createMaterial("sports-multi-court", "#3478b9");
+        const pool = this.createMaterial("sports-pool-water", "#35a9c5", {
+          gloss: 88, metalness: .12, emissive: "#0d5264"
+        });
+        const seats = this.createMaterial("sports-stands-seats", "#d9a849");
+
+        add("Sports campus foundation", "box", [0, .045, 0], [.98, .08, .96], dark);
+        add("Sports stadium athletics track", "sphere", [0, .12, -.17], [.72, .045, .42], track);
+        add("Sports stadium outer lane", "torus", [0, .15, -.17], [.66, .009, .37], white);
+        add("Sports stadium inner lane", "torus", [0, .154, -.17], [.57, .009, .3], gold);
+        add("Sports stadium football pitch", "box", [-.02, .16, -.17], [.46, .025, .2], turf);
+        add("Sports stadium halfway line", "box", [-.02, .177, -.17], [.012, .01, .18], white);
+        add("Sports stadium center circle", "torus", [-.02, .18, -.17], [.11, .009, .065], white);
+        for (const x of [-.2, .16]) {
+          add("Sports stadium penalty box", "box", [x, .178, -.17], [.075, .01, .12], white);
+          add("Sports stadium goal", "box", [x, .23, -.17], [.035, .1, .075], white);
         }
-        add("Sports center entrance", "box", [0, .22, .08], [.18, .3, .035], wood);
-        add("Sports center sign", "box", [0, .76, .12], [.35, .1, .05], gold);
+
+        add("Sports stadium grandstand", "box", [-.02, .18, -.43], [.68, .12, .1], stone);
+        for (let row = 0; row < 3; row++) {
+          add("Sports stadium seating row", "box", [-.02, .25 + row * .055, -.39 - row * .04],
+            [.64 - row * .08, .045, .035], seats);
+        }
+        add("Sports stadium scoreboard", "box", [-.02, .52, -.48], [.25, .16, .04], dark);
+        add("Sports stadium scoreboard display", "box", [-.02, .53, -.455], [.19, .09, .015], red);
+        for (const x of [-.32, .28]) {
+          add("Sports stadium floodlight mast", "cylinder", [x, .43, -.31], [.025, .6, .025], white);
+          add("Sports stadium floodlight bank", "box", [x, .74, -.31], [.13, .065, .07], gold);
+        }
+
+        add("Sports multi-use court", "box", [-.31, .105, .31], [.27, .035, .2], court);
+        add("Sports court boundary", "box", [-.31, .126, .31], [.24, .009, .17], white);
+        add("Sports court center line", "box", [-.31, .132, .31], [.012, .008, .16], gold);
+        add("Sports basketball hoop", "torus", [-.31, .27, .2], [.07, .02, .07], red);
+        add("Sports basketball backboard", "box", [-.31, .31, .2], [.15, .11, .025], white);
+        add("Sports tennis court", "box", [0, .105, .31], [.27, .035, .2], turf);
+        add("Sports tennis court lines", "box", [0, .128, .31], [.24, .009, .17], white);
+        add("Sports tennis net", "box", [0, .18, .31], [.24, .07, .018], dark);
+        add("Sports tennis net post", "cylinder", [-.12, .18, .31], [.02, .14, .02], white);
+        add("Sports tennis net post", "cylinder", [.12, .18, .31], [.02, .14, .02], white);
+
+        add("Sports swimming pool", "box", [.31, .105, .31], [.27, .035, .2], pool);
+        for (const x of [.25, .31, .37]) {
+          add("Sports swimming pool lane", "box", [x, .128, .31], [.012, .008, .18], white);
+        }
+        add("Sports aquatic center", "box", [.31, .3, .02], [.24, .34, .2], stone);
+        add("Sports aquatic center roof", "box", [.31, .49, .02], [.28, .055, .24], accent);
+        add("Sports aquatic center windows", "box", [.31, .31, .125], [.18, .2, .025], glass);
+
+        add("Sports indoor multi-sport arena", "box", [.4, .32, -.16], [.16, .42, .32], stone);
+        add("Sports indoor arena glass", "box", [.4, .34, .005], [.12, .24, .025], glass);
+        add("Sports indoor arena roof", "box", [.4, .55, -.16], [.2, .055, .36], accent);
+        add("Sports indoor court", "box", [.4, .12, -.16], [.12, .02, .24], court);
+        add("Sports indoor court line", "box", [.4, .135, -.16], [.012, .008, .21], white);
+
+        add("Sports locker rooms", "box", [-.4, .25, -.17], [.16, .32, .26], white);
+        add("Sports locker room entrance", "box", [-.4, .21, -.02], [.08, .22, .025], blue);
+        add("Sports first aid station", "box", [-.4, .2, .08], [.17, .24, .16], white);
+        add("Sports first aid cross upright", "box", [-.4, .22, .165], [.04, .13, .02], red);
+        add("Sports first aid cross bar", "box", [-.4, .24, .165], [.11, .035, .02], red);
+        add("Sports stadium entrance", "box", [0, .13, .46], [.28, .08, .1], wood);
+        add("Sports center ticket booth", "box", [-.17, .23, .43], [.12, .22, .1], gold);
+        add("Sports center ticket window", "box", [-.17, .25, .485], [.075, .08, .02], glass);
+        add("Sports center sign", "box", [0, .3, .46], [.3, .1, .035], gold);
       } else if (type === "museum") {
         add("Museum steps", "box", [0, .1, .37], [.88, .08, .32], stone);
         add("Museum foundation", "box", [0, .17, -.08], [.94, .12, .72], dark);

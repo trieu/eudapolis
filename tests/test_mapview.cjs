@@ -120,7 +120,7 @@ test("culture, recreation, and transit catalog items use recognizable dedicated 
   const { view } = harness();
   const featuredBuildings = {
     culture_recreation: {
-      sports_center: "Sports court",
+      sports_center: "Sports stadium athletics track",
       museum: "Museum pediment",
       theater: "Theater marquee",
       art_gallery: "Art gallery skylight",
@@ -143,6 +143,16 @@ test("culture, recreation, and transit catalog items use recognizable dedicated 
         `${building.id}: missing ${expectedFeatures[building.id]}`);
       assert.ok(!view.primitives.some(item => item.name === "Building body"), building.id);
     }
+  }
+
+  view.primitives = [];
+  view.createBuildingModel(0, 0, "sports_center");
+  for (const feature of [
+    "Sports stadium grandstand", "Sports stadium seating row", "Sports stadium scoreboard",
+    "Sports stadium floodlight mast", "Sports multi-use court", "Sports tennis court",
+    "Sports aquatic center", "Sports locker rooms", "Sports first aid station"
+  ]) {
+    assert.ok(view.primitives.some(item => item.name === feature), `sports_center: missing ${feature}`);
   }
 });
 
@@ -257,6 +267,17 @@ test("default camera is angled while saved camera state is preserved", () => {
   assert.equal(view.zoom, 8);
   view.setCameraState(null);
   assert.equal(view.yaw, view.DEFAULT_MAP_YAW);
+});
+
+test("saved camera state supports close building inspection and stays within zoom limits", () => {
+  const { view } = harness();
+  view.renderMapMode = () => {};
+  view.setCameraState({ zoom: 2.5, yaw: .3, pitch: 1, targetX: 0, targetZ: 0, mode: "pan" });
+  assert.equal(view.zoom, 2.5);
+  view.setCameraState({ zoom: 1, yaw: .3, pitch: 1, targetX: 0, targetZ: 0, mode: "pan" });
+  assert.equal(view.zoom, view.MIN_MAP_ZOOM);
+  view.setCameraState({ zoom: 30, yaw: .3, pitch: 1, targetX: 0, targetZ: 0, mode: "pan" });
+  assert.equal(view.zoom, view.MAX_MAP_ZOOM);
 });
 
 test("mobile map opens at a closer zoom than the previous default", () => {
