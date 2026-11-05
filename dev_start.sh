@@ -64,6 +64,8 @@ if [[ $RESET == true ]]; then
   database="$(docker compose -f compose-dev.yaml exec -T postgres printenv POSTGRES_DB)"
   user="$(docker compose -f compose-dev.yaml exec -T postgres printenv POSTGRES_USER)"
   .venv/bin/python -m backend.scripts.reset_dev_database --database "$database" --user "$user"
+  echo "Seeding the reset development database"
+  "$ROOT/seed_data.sh"
 fi
 echo "Preparing local developer account and game progress"
 EUDAPOLIS_DEV=1 EUDAPOLIS_DEV_START=1 .venv/bin/python -m backend.scripts.seed_dev_users

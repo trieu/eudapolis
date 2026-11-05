@@ -13,7 +13,7 @@ logger = get_logger(__name__)
 REDIS_URL = os.getenv("REDIS_URL")
 REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", "")
 redis_client = Redis.from_url(REDIS_URL, socket_connect_timeout=1, socket_timeout=1) if REDIS_URL else None
-CONTENT_CACHE_PREFIX = "eudapolis:content:v3:"
+CONTENT_CACHE_PREFIX = "eudapolis:content:v5:"
 AUTH_RATE_LIMIT = 20
 AUTH_RATE_WINDOW_SECONDS = 300
 AUTH_RATE_SCRIPT = """
@@ -68,7 +68,10 @@ def invalidate_content_cache(languages: list[str]) -> None:
     if redis_client is None or not languages:
         return
     try:
-        redis_client.delete(*(f"{CONTENT_CACHE_PREFIX}{language}" for language in languages))
+        for language in set(languages):
+            keys = list(redis_client.scan_iter(match=f"{CONTENT_CACHE_PREFIX}{language}:*"))
+            if keys:
+                redis_client.delete(*keys)
     except RedisError as error:
         logger.warning("Redis content cache invalidation failed: %s", error)
 

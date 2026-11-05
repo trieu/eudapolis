@@ -7,12 +7,14 @@ import threading
 from pathlib import Path
 
 import pytest
+from dotenv import load_dotenv
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 
 from backend import main as app_module
 from backend.models.base import Base
 from backend.models.lesson import Lesson
+from backend.scripts import seed_lessons as lesson_seeder
 from backend.scripts.seed_lessons import (
     GeneratedLesson,
     GenerationResult,
@@ -26,6 +28,40 @@ from backend.scripts.seed_lessons import (
     _category_context,
 )
 from backend.utils.catalog import load_catalog
+
+
+@pytest.mark.parametrize(
+    ("environment_database", "expected_database"),
+    [
+        ("sqlite:///environment.sqlite", "sqlite:///environment.sqlite"),
+        (None, "sqlite:///dotenv.sqlite"),
+    ],
+)
+def test_settings_respect_database_url_environment(
+    monkeypatch, tmp_path, environment_database, expected_database
+):
+    dotenv_path = tmp_path / ".env"
+    dotenv_path.write_text(
+        "DATABASE_URL=sqlite:///dotenv.sqlite\nOPENAI_API_KEY=dotenv-test-key\n",
+        encoding="utf-8",
+    )
+    if environment_database is None:
+        monkeypatch.delenv("DATABASE_URL", raising=False)
+    else:
+        monkeypatch.setenv("DATABASE_URL", environment_database)
+    monkeypatch.delenv("OPEN_AI_KEY", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "environment-test-key")
+    monkeypatch.setenv("OPENAI_REASONING_EFFORT", "medium")
+    monkeypatch.setenv("OPENAI_TIMEOUT", "1")
+    monkeypatch.setenv("OPENAI_RETRIES", "0")
+    monkeypatch.setattr(
+        lesson_seeder, "load_dotenv", lambda **kwargs: load_dotenv(dotenv_path, **kwargs)
+    )
+
+    settings = lesson_seeder.Settings.from_env()
+
+    assert settings.database_url == expected_database
+    assert settings.openai_api_key == "environment-test-key"
 
 
 def make_lesson(title="Community planning"):

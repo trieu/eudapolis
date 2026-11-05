@@ -158,6 +158,45 @@ def api(monkeypatch):
     engine.dispose()
 
 
+def get_all_content(client, language, page_size=500):
+    """Fetch every page from the public content endpoint for tests."""
+    content = None
+    lessons = []
+    total = 0
+    for difficulty in DIFFICULTIES:
+        first = client.get("/api/content", params={
+            "language": language, "difficulty": difficulty,
+            "page": 1, "page_size": page_size,
+        })
+        assert first.status_code == 200, first.text
+        data = first.json()
+        if content is None:
+            content = data
+        difficulty_total = data["total"]
+        total += difficulty_total
+        lessons.extend(data["lessons"])
+        assert data["page"] == 1
+        assert data["page_size"] == page_size
+        assert data["offset"] == 0
+        for page in range(2, (difficulty_total + page_size - 1) // page_size + 1):
+            response = client.get("/api/content", params={
+                "language": language, "difficulty": difficulty,
+                "page": page, "page_size": page_size,
+            })
+            assert response.status_code == 200, response.text
+            page_data = response.json()
+            assert page_data["page"] == page
+            assert page_data["page_size"] == page_size
+            assert page_data["difficulty"] == difficulty
+            assert page_data["total"] == difficulty_total
+            assert page_data["offset"] == (page - 1) * page_size
+            lessons.extend(page_data["lessons"])
+    assert content is not None
+    assert len(lessons) == total
+    lessons.sort(key=lambda lesson: lesson["lessonIndex"])
+    return {**content, "total": total, "lessons": lessons}
+
+
 def city():
     return {"placements": [{"x": 1, "y": 0, "type": "home"},
                            {"x": 2, "y": 0, "type": "market"},
@@ -202,23 +241,86 @@ def test_seed_content_and_languages(api):
     lesson_count = per_difficulty * len(DIFFICULTIES)
     assert {item["code"] for item in client.get("/api/languages").json()} == {"en", "vi"}
     for language in ("en", "vi"):
-        response = client.get("/api/content", params={"language": language})
-        assert response.status_code == 200
-        assert len(response.json()["buildings"]) == building_count
-        assert len(response.json()["lessons"]) == lesson_count
-        definitions = response.json()["buildings"]
+        content = get_all_content(client, language, page_size=500)
+        assert content["total"] == lesson_count
+        assert len(content["buildings"]) == building_count
+        assert len(content["lessons"]) == lesson_count
+        definitions = content["buildings"]
         for key in ("home", "data_center"):
             catalog_building = next(item for item in catalog["buildings"] if item["id"] == key)
             assert definitions[key]["impactScores"] == dict(zip(
                 ("wellbeing", "wealth", "happiness"), catalog_building["impacts"]
             ))
-        assert Counter(lesson["difficulty"] for lesson in response.json()["lessons"]) == {
+        assert Counter(lesson["difficulty"] for lesson in content["lessons"]) == {
             "easy": per_difficulty, "medium": per_difficulty, "hard": per_difficulty
         }
     assert client.get("/api/content", params={"language": "../en"}).status_code == 400
     with factory() as db:
         assert len(db.scalars(select(Building)).all()) == 2 * building_count
         assert len(db.scalars(select(Lesson)).all()) == 2 * lesson_count
+
+
+def test_content_pagination_preserves_global_order_and_metadata(api):
+    client, _factory = api
+    expected = [
+        lesson for lesson in get_all_content(client, "en", page_size=500)["lessons"]
+        if lesson["difficulty"] == "easy"
+    ]
+    default_page = client.get("/api/content", params={"language": "en"}).json()
+
+    first = client.get("/api/content", params={
+        "language": "en", "difficulty": "easy", "page": 1, "page_size": 37,
+    }).json()
+    second = client.get("/api/content", params={
+        "language": "en", "difficulty": "easy", "page": 2, "page_size": 37,
+    }).json()
+    out_of_range = client.get("/api/content", params={
+        "language": "en", "difficulty": "easy", "page": 1000, "page_size": 37,
+    }).json()
+
+    assert default_page["difficulty"] == "easy"
+    assert default_page["page"] == 1
+    assert default_page["page_size"] == 6
+    assert len(default_page["lessons"]) == 6
+    assert (first["difficulty"], first["page"], first["page_size"], first["offset"], first["total"]) == (
+        "easy", 1, 37, 0, len(expected)
+    )
+    assert (second["page"], second["page_size"], second["offset"], second["total"]) == (
+        2, 37, 37, len(expected)
+    )
+    assert [lesson["id"] for lesson in first["lessons"] + second["lessons"]] == [
+        lesson["id"] for lesson in expected[:74]
+    ]
+    assert out_of_range["lessons"] == []
+    assert out_of_range["total"] == len(expected)
+    assert client.get("/api/content", params={
+        "language": "en", "page": 0,
+    }).status_code == 422
+    assert client.get("/api/content", params={
+        "language": "en", "difficulty": "expert",
+    }).status_code == 422
+    assert client.get("/api/content", params={
+        "language": "en", "page_size": 501,
+    }).status_code == 422
+    index = client.get("/api/content/index", params={"language": "en"})
+    assert index.status_code == 200
+    assert index.json()["total"] == len(expected) * 3
+    assert not any("facts" in item or "questions" in item for item in index.json()["items"])
+
+    path = client.get("/api/lesson-path").json()["lessons"]
+    filtered_first = client.get("/api/content", params=[
+        ("language", "en"), ("difficulty", "easy"),
+        ("page", "1"), ("page_size", "6"),
+        *(("lesson_path", lesson_id) for lesson_id in path),
+    ]).json()
+    filtered_second = client.get("/api/content", params=[
+        ("language", "en"), ("difficulty", "easy"),
+        ("page", "2"), ("page_size", "6"),
+        *(("lesson_path", lesson_id) for lesson_id in path),
+    ]).json()
+    easy_path = [lesson_id for lesson_id in path if "-easy-" in lesson_id]
+    assert filtered_first["total"] == 7
+    assert [item["id"] for item in filtered_first["lessons"] + filtered_second["lessons"]] == easy_path
 
 
 def test_religion_content_unlock_and_legacy_lesson_orders(api):
@@ -236,7 +338,7 @@ def test_religion_content_unlock_and_legacy_lesson_orders(api):
     assert len({lesson["sort_order"] for lesson in new_lessons}) == len(new_lessons)
     assert [lesson["sort_order"] for lesson in new_lessons] == list(range(len(new_lessons)))
     for language in ("en", "vi"):
-        content = client.get("/api/content", params={"language": language}).json()
+        content = get_all_content(client, language)
         assert {"id": "religion", "label": religion[language]} in content["buildingCategories"]
         for building in (b for b in catalog["buildings"] if b["category"] == "religion"):
             assert (building["cost"], building["impacts"]) == (worship["cost"], worship["impacts"])
@@ -281,6 +383,7 @@ def test_vietnamese_content_uses_redis_query_cache(api, monkeypatch):
             self.values = {}
             self.get_calls = []
             self.set_calls = []
+            self.deleted = []
 
         def get(self, key):
             self.get_calls.append(key)
@@ -290,22 +393,50 @@ def test_vietnamese_content_uses_redis_query_cache(api, monkeypatch):
             self.set_calls.append((key, ttl))
             self.values[key] = value
 
-        def delete(self, key):
-            self.values.pop(key, None)
+        def scan_iter(self, *, match):
+            prefix = match.removesuffix("*")
+            return iter(key for key in self.values if key.startswith(prefix))
+
+        def delete(self, *keys):
+            self.deleted.extend(keys)
+            for key in keys:
+                self.values.pop(key, None)
 
     redis = FakeRedis()
     monkeypatch.setattr("backend.utils.redis_utils.redis_client", redis)
 
-    first = api[0].get("/api/content", params={"language": "vi"})
-    second = api[0].get("/api/content", params={"language": "vi"})
+    first = api[0].get("/api/content", params={
+        "language": "vi", "page": 1, "page_size": 100,
+    })
+    second = api[0].get("/api/content", params={
+        "language": "vi", "page": 1, "page_size": 100,
+    })
+    next_page = api[0].get("/api/content", params={
+        "language": "vi", "page": 2, "page_size": 100,
+    })
 
-    assert first.status_code == second.status_code == 200
+    assert first.status_code == second.status_code == next_page.status_code == 200
     assert first.json() == second.json()
     assert redis.get_calls == [
-        "eudapolis:content:v3:vi",
-        "eudapolis:content:v3:vi",
+        "eudapolis:content:v5:vi:easy:1:100:",
+        "eudapolis:content:v5:vi:index",
+        "eudapolis:content:v5:vi:easy:1:100:",
+        "eudapolis:content:v5:vi:easy:2:100:",
+        "eudapolis:content:v5:vi:index",
     ]
-    assert redis.set_calls == [("eudapolis:content:v3:vi", config.query_cache_ttl)]
+    assert redis.set_calls == [
+        ("eudapolis:content:v5:vi:index", config.query_cache_ttl),
+        ("eudapolis:content:v5:vi:easy:1:100:", config.query_cache_ttl),
+        ("eudapolis:content:v5:vi:easy:2:100:", config.query_cache_ttl),
+    ]
+    redis.values["eudapolis:content:v5:en:easy:1:100:"] = "{}"
+    redis_utils.invalidate_content_cache(["vi"])
+    assert redis.deleted == [
+        "eudapolis:content:v5:vi:index",
+        "eudapolis:content:v5:vi:easy:1:100:",
+        "eudapolis:content:v5:vi:easy:2:100:",
+    ]
+    assert "eudapolis:content:v5:en:easy:1:100:" in redis.values
 
 
 def test_catalog_requires_minimum_building_coverage():
@@ -361,9 +492,7 @@ def test_incomplete_published_lessons_remain_playable(api):
         db.delete(missing_unlock_lesson)
         db.commit()
 
-    content = client.get("/api/content", params={"language": "en"})
-    assert content.status_code == 200
-    data = content.json()
+    data = get_all_content(client, "en")
     assert data["buildings"]["school"]["unlockLesson"] == -2
     assert data["lessons"][5]["id"] == "green_space-easy-001"
     assert data["buildings"]["apartment"]["unlockLesson"] == 0
@@ -386,10 +515,9 @@ def test_incomplete_published_lessons_remain_playable(api):
     )
     assert locked.status_code == 422
     assert locked.json()["detail"] == "Building is locked: school"
-    vietnamese = client.get("/api/content", params={"language": "vi"})
-    assert vietnamese.status_code == 200
-    assert vietnamese.json()["buildings"]["school"]["unlockLesson"] == -2
-    assert vietnamese.json()["buildings"]["apartment"]["unlockLesson"] == 0
+    vietnamese = get_all_content(client, "vi")
+    assert vietnamese["buildings"]["school"]["unlockLesson"] == -2
+    assert vietnamese["buildings"]["apartment"]["unlockLesson"] == 0
 
 
 def test_simulation_without_unavailable_unplaced_buildings(api):
@@ -412,7 +540,7 @@ def test_simulation_without_unavailable_unplaced_buildings(api):
 
 def test_published_lesson_answers_are_private_and_server_graded(api):
     client, factory = api
-    content = client.get("/api/content", params={"language": "en"}).json()
+    content = get_all_content(client, "en")
     lesson_data = content["lessons"][0]
     question = lesson_data["questions"][0]
     assert "answer_key" not in lesson_data
@@ -538,7 +666,7 @@ def test_expanded_catalog_buildings_are_seeded_and_use_existing_gameplay(api):
     assert len(equivalents) == 22
     assert len(counts) == 11 and set(counts.values()) == {2}
     contents = {
-        language: client.get("/api/content", params={"language": language}).json()
+        language: get_all_content(client, language)
         for language in ("en", "vi")
     }
     for key, reference in equivalents.items():
@@ -1355,7 +1483,7 @@ def sample_game_state():
 
 def test_random_lesson_path_unlocks_categories_in_order(api):
     client, _factory = api
-    content = client.get("/api/content", params={"language": "en"}).json()
+    content = get_all_content(client, "en")
     lessons = {lesson["id"]: lesson for lesson in content["lessons"]}
     path = client.get("/api/lesson-path").json()["lessons"]
     assert len(path) == len(set(path)) == 21
@@ -1407,7 +1535,7 @@ def test_lesson_path_randomizes_categories_and_selects_valid_lessons(api, monkey
     monkeypatch.setattr(lesson_progression.random, "SystemRandom", lambda: random.Random(42))
     second = client.get("/api/lesson-path").json()["lessons"]
     assert second != first
-    content = client.get("/api/content", params={"language": "en"}).json()
+    content = get_all_content(client, "en")
     lessons = {item["id"]: item for item in content["lessons"]}
     assert [lessons[key]["difficulty"] for key in second] == ["easy"] * 7 + ["medium"] * 7 + ["hard"] * 7
     assert len({lessons[key]["unlockCategoryId"] for key in second}) == 21

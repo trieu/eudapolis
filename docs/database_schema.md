@@ -18,10 +18,12 @@ implementation.
   unless a server default is listed.
 - `metadata` is the actual SQL column name. The Python attribute is
   `metadata_json` because `metadata` is reserved by SQLAlchemy.
-- Application startup creates missing tables but does not insert seed data or
-  migrate existing tables. Run [`seed_data.sh`](../seed_data.sh) manually to
-  generate/cache lesson data and seed the database. AI lesson responses are
-  cached under `data/seed/lessons/` before any database records are committed.
+- Normal application startup creates missing tables but does not insert seed
+  data or migrate existing tables. Run [`seed_data.sh`](../seed_data.sh)
+  manually to generate/cache lesson data and seed the database, or use the
+  destructive local-only `./dev_start.sh reset -y` to recreate and reseed it.
+  AI lesson responses are cached under `data/seed/lessons/` before each batch
+  of lesson records is committed.
   Generation uses [`data/seed/catalog.json`](../data/seed/catalog.json).
   There is currently no migration framework. `create_all()` creates any
   missing mapped tables, including `edp_simulation_runs`, but will not modify

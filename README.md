@@ -135,7 +135,8 @@ Interactive API documentation is available at `/docs`.
 |---|---|
 | `GET /api/languages` | List supported UI languages. |
 | `GET /api/config` | Return grid, river, cell size, and default locale. |
-| `GET /api/content?language=en` | Return UI translations, buildings, and lessons in the game format. |
+| `GET /api/content?language=en&difficulty=easy&page=1` | Return UI translations, buildings, and one six-lesson page for the selected difficulty. |
+| `GET /api/content/index?language=en` | Return lightweight lesson ID, order, and progression metadata without lesson text or questions. |
 | `GET /api/game-rules?language=en` | Return the localized Markdown game guide. Invalid language: `400`; missing guide: `404`. |
 | `POST /api/simulation/metrics` | Calculate current city metrics. |
 | `POST /api/simulation/run` | Randomly select and snapshot inputs, then run and save a simulation; returns inputs, rule/model details, timeline, outcome, score, and run ID. |

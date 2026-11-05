@@ -89,7 +89,7 @@ settings most often changed are:
 | `LOG_DIRECTORY`, `LOG_TO_STDERR` | Backend log destination; local default is rotating files under `./logs`. |
 | `COOKIE_SECURE` | Use `false` for local HTTP; set `true` behind production HTTPS. |
 | `GOOGLE_CLIENT_ID` | Optional Google OAuth Web client. Configure exact authorized origins. |
-| `OPENAI_API_KEY` | Needed for lesson generation, not normal application startup. |
+| `OPENAI_API_KEY` | Needed for lesson seeding and `dev_start.sh reset -y`, not normal application startup. |
 | `DEV_ACCOUNT_EMAIL`, `DEV_ACCOUNT_PASSWORD`, `DEV_ACCOUNT_NAME` | Optional account seeded by `dev_start.sh` with 10,000 energy and all published bilingual lessons unlocked. Never use example credentials outside development. |
 
 Changing the grid or default locale requires restarting the API and reloading
@@ -119,12 +119,19 @@ before deploying to a populated database.
 
 For local development only, `./dev_start.sh reset -y` destructively drops and
 recreates the configured database. It removes profiles, sessions, custom
-content, and all other database records; the Docker volume remains but the
-database is empty and content is not reseeded. The reset script restricts its
-target to the development PostgreSQL endpoint on localhost port `5601`, checks
-the selected database and user against the Compose container, and requires the
-explicit `-y` confirmation. **Never use this command against shared or
-production data.**
+content, and all other database records; the Docker volume remains. After
+recreating the schema, it runs the no-argument `./seed_data.sh` pipeline, then
+prepares the optional developer account and starts the API. Lesson seeding
+requires `OPENAI_API_KEY` (or `OPEN_AI_KEY`) even when cached lessons are used.
+Missing lesson caches trigger OpenAI requests that may incur charges.
+
+The reset script restricts its target to the development PostgreSQL endpoint
+on localhost port `5601`, checks the selected database and user against the
+Compose container, and requires the explicit `-y` confirmation. **Never use
+this command against shared or production data.** If seeding fails, startup
+stops and the recreated database may contain only part of the seed data. Fix
+the reported error, run `./seed_data.sh` again with the same `DATABASE_URL`,
+and restart `./dev_start.sh` with the same database configuration.
 
 Map selection introduced columns in run and archive tables. Existing
 installations with the old schema need an explicit development reset or a
@@ -158,8 +165,8 @@ backed-up, single-purpose operation.
   and 25 generated worlds). Reruns preserve existing map geometry and progress.
 - `--publish` generates bilingual lesson batches under `data/seed/lessons/`
   and commits validated batches in individual transactions. It requires
-  `OPENAI_API_KEY` and `DATABASE_URL`. Generation normally reuses valid caches;
-  `--refresh-cache` requests regenerated batches.
+  `OPENAI_API_KEY` (or `OPEN_AI_KEY`) and `DATABASE_URL`. Generation normally
+  reuses valid caches; missing caches or `--refresh-cache` request new batches.
 - `admin` creates or updates the account configured by
   `ADMIN_ACCOUNT_EMAIL`, `ADMIN_ACCOUNT_PASSWORD`, and `ADMIN_ACCOUNT_NAME`.
 

@@ -15,6 +15,10 @@
     const mapHeaders = () => selectedMapId ? { "X-City-Map": selectedMapId } : {};
     let BUILDING_DEFINITIONS = {};
     let LESSONS = [];
+    let LESSON_INDEX_BY_ID = new Map();
+    let lessonPageItems = [];
+    let lessonPageTotal = 0;
+    let lessonPageRequest = 0;
     const CATALOG_VERSION = "scenarios-v1", LESSON_PAGE_SIZE = 6;
     const CITY_MAP_PAGE_SIZE = 6;
     let lessonLevel = "easy", lessonPage = 0;
@@ -137,8 +141,8 @@
     const escapeHTML = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const categoryLesson = category => {
       for (const id of lessonPath) {
-        const index = LESSONS.findIndex(lesson => lesson.id === id);
-        if (index < 0 || (done[index] ?? -1) < 3) break;
+        const index = LESSON_INDEX_BY_ID.get(id);
+        if (index === undefined || (done[index] ?? -1) < 3) break;
         if (LESSONS[index].unlockCategoryId === category) return index;
       }
       return -1;
@@ -161,6 +165,8 @@
         this.$languageSelect = $languageSelect;
         this.content = null;
         this.languageCode = null;
+        this.lessonIndex = null;
+        this.pageCache = new Map();
       }
 
       requestJSON(url, options = {}) {
@@ -228,6 +234,59 @@
         if (missingKey) throw new Error(`The ${languageCode} locale is missing UI text: ${missingKey}`);
       }
 
+      validateLessonPage(content, languageCode, difficulty, page, lessonPath) {
+        if (content.language?.code !== languageCode ||
+            content.difficulty !== difficulty ||
+            content.page !== page ||
+            content.page_size !== LESSON_PAGE_SIZE ||
+            !Number.isSafeInteger(content.total) || content.total < 1 ||
+            !Array.isArray(content.lessons) || content.lessons.length > LESSON_PAGE_SIZE ||
+            content.lessons.some(lesson =>
+              lesson.difficulty !== difficulty ||
+              !Number.isInteger(lesson.lessonIndex) || lesson.lessonIndex < 0
+            ) ||
+            new Set(content.lessons.map(lesson => lesson.id)).size !== content.lessons.length) {
+          throw new Error("The server returned invalid lesson pagination.");
+        }
+        if (lessonPath.length && content.total > lessonPath.length) {
+          throw new Error("The server returned an invalid filtered lesson count.");
+        }
+      }
+
+      async fetchLessonPage(languageCode, difficulty, page, lessonPath = []) {
+        const params = new URLSearchParams({
+          language: languageCode,
+          difficulty,
+          page: String(page),
+          page_size: String(LESSON_PAGE_SIZE)
+        });
+        lessonPath.forEach(id => params.append("lesson_path", id));
+        const cacheKey = `${languageCode}:${difficulty}:${page}:${lessonPath.join(",")}`;
+        if (this.pageCache.has(cacheKey)) return this.pageCache.get(cacheKey);
+        const content = await this.requestJSON(`/api/content?${params}`);
+        this.validateLessonPage(content, languageCode, difficulty, page, lessonPath);
+        this.pageCache.set(cacheKey, content);
+        return content;
+      }
+
+      async fetchLessonIndex(languageCode) {
+        const index = await this.requestJSON(
+          `/api/content/index?language=${encodeURIComponent(languageCode)}`
+        );
+        if (!Array.isArray(index.items) || !Number.isSafeInteger(index.total) ||
+            index.total !== index.items.length ||
+            index.items.some((item, index) =>
+              item.lessonIndex !== index ||
+              typeof item.id !== "string" || !item.id ||
+              !["easy", "medium", "hard"].includes(item.difficulty) ||
+              !Number.isInteger(item.difficultyPage) || item.difficultyPage < 1
+            ) ||
+            new Set(index.items.map(item => item.id)).size !== index.total) {
+          throw new Error("The server returned an invalid lesson index.");
+        }
+        return index;
+      }
+
       async loadAvailableLanguages() {
         const languages = await this.requestJSON("/api/languages");
         if (!Array.isArray(languages) || !languages.some(language => language.code === "en")) {
@@ -240,14 +299,20 @@
         return languages;
       }
 
-      async load(languageCode) {
+      // load game content for the specified language
+      async load(languageCode, difficulty = lessonLevel, page = lessonPage + 1) {
         setContentLoading(true);
         try {
-          const content = await this.requestJSON(`/api/content?language=${encodeURIComponent(languageCode)}`);
+          const [content, index] = await Promise.all([
+            this.fetchLessonPage(languageCode, difficulty, page),
+            this.languageCode === languageCode && this.lessonIndex
+              ? Promise.resolve(this.lessonIndex)
+              : this.fetchLessonIndex(languageCode)
+          ]);
           this.validateContent(content, languageCode);
-          if (this.content && (content.lessons.length !== this.content.lessons.length ||
-              content.lessons.some((lesson, index) => lesson.id !== this.content.lessons[index].id))) {
-            const available = new Set(content.lessons.map(lesson => lesson.id));
+          if (this.lessonIndex && (index.items.length !== this.lessonIndex.items.length ||
+              index.items.some((lesson, position) => lesson.id !== this.lessonIndex.items[position].id))) {
+            const available = new Set(index.items.map(lesson => lesson.id));
             const referenced = [...lessonPath, ...Object.keys(done).map(index => LESSONS[index]?.id),
               ...[...visitedBooks].map(index => LESSONS[index]?.id),
               ...(cur >= 0 ? [LESSONS[cur]?.id] : []),
@@ -257,6 +322,7 @@
               throw new Error(this.translate("languageContentMismatch"));
             }
           }
+          this.lessonIndex = index;
           this.content = content;
           this.languageCode = languageCode;
           try {
@@ -268,10 +334,17 @@
           this.applyTranslations();
           $("#game-rules-open").prop("disabled", false);
           renderMapMode();
-          return content;
+          return { ...content, lessonIndex: index.items };
         } finally {
           setContentLoading(false);
         }
+      }
+
+      async loadPage(difficulty, page, path = lessonPath) {
+        if (!this.languageCode) throw new Error("A language must be loaded before lessons.");
+        const content = await this.fetchLessonPage(this.languageCode, difficulty, page, path);
+        this.content = { ...this.content, ...content };
+        return content;
       }
     }
 
@@ -322,14 +395,14 @@
     }
 
     async function loadLanguage(languageCode) {
-      const content = await localeService.load(languageCode);
+      const content = await localeService.load(languageCode, lessonLevel, lessonPage + 1);
       renderCityMapCaption();
       if (selectedMap) $("#city-map-name").text(cityMapDisplayName(selectedMap));
       configureBuildingCategories(content.buildingCategories);
       BUILDING_DEFINITIONS = content.buildings;
       if (LESSONS.length && lessonPath.length) {
-        const indexById = new Map(content.lessons.map((lesson, index) => [lesson.id, index]));
-        const remap = index => indexById.get(LESSONS[index].id);
+        const indexById = new Map(content.lessonIndex.map(lesson => [lesson.id, lesson.lessonIndex]));
+        const remap = index => indexById.get(LESSONS[index]?.id);
         done = Object.fromEntries(Object.entries(done).map(([index, score]) => [remap(Number(index)), score]));
         const visited = [...visitedBooks].map(remap);
         visitedBooks.clear(); visited.forEach(index => visitedBooks.add(index));
@@ -340,7 +413,9 @@
         Object.keys(quizAttemptCounts).forEach(index => delete quizAttemptCounts[index]);
         attempts.forEach(([index, count]) => { quizAttemptCounts[index] = count; });
       }
-      LESSONS = content.lessons;
+      LESSONS = content.lessonIndex.map(lesson => ({ ...lesson }));
+      LESSON_INDEX_BY_ID = new Map(LESSONS.map(lesson => [lesson.id, lesson.lessonIndex]));
+      mergeLessonPage(content);
 
       renderAccount();
       refreshLeaderboard();
@@ -359,6 +434,65 @@
         }
       }
       if ($("#game-rules-dialog").prop("open")) void loadGameRules();
+    }
+
+    function mergeLessonPage(content) {
+      for (const lesson of content.lessons) {
+        const index = lesson.lessonIndex;
+        if (LESSONS[index]?.id !== lesson.id) {
+          throw new Error("The server returned a lesson outside the loaded lesson index.");
+        }
+        LESSONS[index] = lesson;
+      }
+      lessonPageItems = content.lessons;
+      lessonPageTotal = content.total;
+    }
+
+    async function loadLessonPage({ page = lessonPage + 1, difficulty = lessonLevel, path = lessonPath,
+      render = true } = {}) {
+      const request = ++lessonPageRequest;
+      const content = await localeService.loadPage(difficulty, page, path);
+      if (request !== lessonPageRequest) return;
+      lessonPage = page - 1;
+      mergeLessonPage(content);
+      if (render && appInitialized) renderInterface();
+    }
+
+    async function loadLessonDetails(ids, path = []) {
+      const pages = new Map();
+      for (const id of ids.filter(Boolean)) {
+        const index = LESSON_INDEX_BY_ID.get(id);
+        if (index === undefined) throw new Error(`Unknown lesson: ${id}`);
+        const lesson = LESSONS[index];
+        if (Array.isArray(lesson.questions)) continue;
+        const key = `${lesson.difficulty}:${lesson.difficultyPage}`;
+        pages.set(key, { difficulty: lesson.difficulty, page: lesson.difficultyPage });
+      }
+      await Promise.all([...pages.values()].map(async ({ difficulty, page }) => {
+        const content = await localeService.loadPage(difficulty, page, path);
+        for (const lesson of content.lessons) {
+          LESSONS[lesson.lessonIndex] = lesson;
+        }
+      }));
+    }
+
+    function lessonPageCount(difficulty, path = lessonPath) {
+      const count = path.length
+        ? path.filter(id => LESSONS[LESSON_INDEX_BY_ID.get(id)]?.difficulty === difficulty).length
+        : LESSONS.filter(lesson => lesson.difficulty === difficulty).length;
+      return Math.max(1, Math.ceil(count / LESSON_PAGE_SIZE));
+    }
+
+    function pageForLesson(id, path = lessonPath) {
+      const lessonIndex = LESSON_INDEX_BY_ID.get(id);
+      if (lessonIndex === undefined) return 0;
+      const difficulty = LESSONS[lessonIndex].difficulty;
+      const sameDifficulty = path.length
+        ? path.filter(pathId => LESSONS[LESSON_INDEX_BY_ID.get(pathId)]?.difficulty === difficulty)
+        : LESSONS.filter(lesson => lesson.difficulty === difficulty).map(lesson => lesson.id);
+      const position = sameDifficulty.indexOf(id);
+      return position < 0 ? LESSONS[lessonIndex].difficultyPage - 1
+        : Math.floor(position / LESSON_PAGE_SIZE);
     }
 
     let gameRulesRequest = 0;
@@ -793,7 +927,14 @@
           progressPaused = progressConflict = true;
         }
       }
-      if (state) applyGameSnapshot(state);
+      if (state) {
+        await loadLessonDetails([
+          state.currentLesson,
+          state.quiz?.lessonId,
+          state.quizResult?.lessonId
+        ]);
+        applyGameSnapshot(state);
+      }
       else {
         const pathResponse = await fetch("/api/lesson-path", { cache: "no-store" });
         const path = await pathResponse.json();
@@ -807,6 +948,8 @@
         });
         progressSaved = "";
       }
+      lessonPage = Math.min(lessonPage, lessonPageCount(lessonLevel) - 1);
+      await loadLessonPage({ page: lessonPage + 1, render: false });
       if (appInitialized) {
         renderCityScene();
         renderInterface();
@@ -1262,17 +1405,19 @@
             : translate("keepBuilding"));
       renderBuildingMenu();
       const pathPosition = lessonPath.findIndex(id => {
-        const index = LESSONS.findIndex(lesson => lesson.id === id);
-        return index < 0 || (done[index] ?? -1) < 3;
+        const index = LESSON_INDEX_BY_ID.get(id);
+        return index === undefined || (done[index] ?? -1) < 3;
       });
-      const visibleLessons = LESSONS.map((lesson, index) => ({ lesson, index }))
+      const visibleLessons = lessonPageItems.map(lesson => ({
+        lesson, index: lesson.lessonIndex
+      }))
         .filter(({ lesson }) => !lessonPath.length || lessonPath.includes(lesson.id))
         .filter(({ lesson }) => lesson.difficulty === lessonLevel);
       if (lessonPath.length) visibleLessons.sort((a, b) => lessonPath.indexOf(a.lesson.id) - lessonPath.indexOf(b.lesson.id));
-      const pageCount = Math.max(1, Math.ceil(visibleLessons.length / LESSON_PAGE_SIZE));
+      const pageCount = Math.max(1, Math.ceil(lessonPageTotal / LESSON_PAGE_SIZE));
       lessonPage = Math.min(lessonPage, pageCount - 1);
       $("#bk").html(
-        visibleLessons.slice(lessonPage * LESSON_PAGE_SIZE, (lessonPage + 1) * LESSON_PAGE_SIZE).map(({ lesson, index }) =>
+        visibleLessons.map(({ lesson, index }) =>
           `<button class="ui-btn lesson-card w-full${done[index] != null && (!lessonPath.length || done[index] >= 3) ? " lesson-completed" : ""}" data-b="${index}" ${lessonPath.length && pathPosition >= 0 && lessonPath.indexOf(lesson.id) > pathPosition ? "disabled" : ""}><span class="lesson-card-icon text-base">${done[index] != null && (!lessonPath.length || done[index] >= 3) ? "✅" : "📖"}</span><span class="min-w-0 flex-1"><span class="block text-xs font-bold">${lessonPath.length ? lessonPath.indexOf(lesson.id) + 1 : index + 1}. ${escapeHTML(lesson.title)}</span><span class="block text-[10px] text-slate-400">${escapeHTML(lesson.subject)}${done[index] != null ? ` · ${escapeHTML(translate("score", { score: done[index] }))}` : ""}</span>${lessonUnlockMarkup(index)}</span><i class="bi bi-chevron-right lesson-card-arrow text-xs" aria-hidden="true"></i></button>`
         ).join("")
       );
@@ -1282,7 +1427,7 @@
       $("#nt").html(notes.length
         ? notes.map(note => {
           const lesson = LESSONS.find(item => item.id === note.lessonId);
-          return `<p class="rounded-lg bg-slate-50 p-3 leading-relaxed"><b class="block text-slate-700">${escapeHTML(lesson?.title ?? note.b ?? "")}</b><span class="mt-1 block">${escapeHTML(note.x)}</span></p>`;
+          return `<p class="rounded-lg bg-slate-50 p-3 leading-relaxed"><b class="block text-slate-700">${escapeHTML(lesson?.title ?? note.b ?? note.lessonId)}</b><span class="mt-1 block">${escapeHTML(note.x)}</span></p>`;
         }).join("")
         : escapeHTML(translate("noNotes")));
       persistPlayerProgress();
@@ -1584,19 +1729,31 @@
       tq = null;
       $("#language-select").prop("disabled", run);
       quizResult = { bookId, score, energyEarned, unlockedBuildings };
+      let lessonPageChanged = false;
       if (lessonPath.length && score >= 3) {
         const nextId = lessonPath.find(id => {
-          const index = LESSONS.findIndex(lesson => lesson.id === id);
-          return index < 0 || (done[index] ?? -1) < 3;
+          const index = LESSON_INDEX_BY_ID.get(id);
+          return index === undefined || (done[index] ?? -1) < 3;
         });
-        const nextLesson = LESSONS.find(lesson => lesson.id === nextId);
-        if (nextLesson && nextLesson.difficulty !== lessonLevel) {
-          lessonLevel = nextLesson.difficulty; lessonPage = 0;
+        const nextIndex = LESSON_INDEX_BY_ID.get(nextId);
+        const nextLesson = nextIndex === undefined ? null : LESSONS[nextIndex];
+        if (nextLesson) {
+          const nextPage = pageForLesson(nextId);
+          lessonPageChanged = nextLesson.difficulty !== lessonLevel || nextPage !== lessonPage;
+          lessonLevel = nextLesson.difficulty;
+          lessonPage = nextPage;
           $("#lesson-level").val(lessonLevel);
         }
       }
       renderQuizResult();
-      renderInterface();
+      if (lessonPageChanged) {
+        void loadLessonPage().catch(error => {
+          console.error("Next lesson page could not be loaded:", error);
+          setStatusMessage(`Could not load the next lesson page: ${error.message}`);
+        });
+      } else {
+        renderInterface();
+      }
     }
 
     function renderQuizResult() {
@@ -3187,15 +3344,24 @@
         $("#lesson-level").on("change", event => {
           lessonLevel = event.currentTarget.value;
           lessonPage = 0;
-          renderInterface();
+          void loadLessonPage().catch(error => {
+            console.error("Lesson page could not be loaded:", error);
+            setStatusMessage(`Could not load lessons: ${error.message}`);
+          });
         });
         $("#lesson-prev").on("click", () => {
           lessonPage = Math.max(0, lessonPage - 1);
-          renderInterface();
+          void loadLessonPage().catch(error => {
+            console.error("Previous lesson page could not be loaded:", error);
+            setStatusMessage(`Could not load lessons: ${error.message}`);
+          });
         });
         $("#lesson-next").on("click", () => {
           lessonPage += 1;
-          renderInterface();
+          void loadLessonPage().catch(error => {
+            console.error("Next lesson page could not be loaded:", error);
+            setStatusMessage(`Could not load lessons: ${error.message}`);
+          });
         });
       }
 

@@ -20,10 +20,16 @@ function harness() {
   ]));
   BUILDING_DEFINITIONS.home = { category: "category-0", unlockLesson: -1 };
   const context = {
-    LESSONS, BUILDING_DEFINITIONS, lessonPath: LESSONS.map(lesson => lesson.id), done: {},
+    LESSONS, LESSON_INDEX_BY_ID: new Map(LESSONS.map((lesson, index) => [lesson.id, index])),
+    BUILDING_DEFINITIONS, lessonPath: LESSONS.map(lesson => lesson.id), done: {},
     energy: 6, lessonLevel: "easy", lessonPage: 0, tq: null, quizResult: null, cur: 0,
     progressReady: true, quizAttemptCounts: {}, notes: [], analytics: { setAttemptNo() {} },
     currentQuizStartedAt: Date.now(), run: false,
+    pageForLesson: id => {
+      const position = LESSONS.findIndex(lesson => lesson.id === id);
+      return position >= 0 && position % 7 === 6 ? 1 : 0;
+    },
+    loadLessonPage: () => Promise.resolve(),
     trackEvent() {}, renderQuizResult() {}, renderInterface() {}, renderQuizQuestion() {}, scheduleProgressSave() {},
     $: () => ({ prop() {}, val() {} })
   };
