@@ -2113,25 +2113,21 @@
       ))) {
         throw new Error("Invalid simulation weather plan.");
       }
-      const planDescription = plan?.map(item => {
-        return `${format(item.year)}: ${localizedWeatherProfile(item.profile)}`;
-      }).join(" · ");
       const describeScenarioPlan = scenarioPlan => {
-        if (scenarioPlan === undefined) return "";
+        if (scenarioPlan === undefined) return [];
         if (!Array.isArray(scenarioPlan) || scenarioPlan.some(item =>
           !Number.isInteger(item?.year) || typeof item.profile?.name !== "string"
         )) throw new Error("Invalid simulation scenario plan.");
         return scenarioPlan.map(item =>
-          `${format(item.year)}: ${localizedScenarioName(item.profile.name)}`
-        ).join(" · ");
+          ({ year: format(item.year), value: localizedScenarioName(item.profile.name) })
+        );
       };
       const demographicPlan = describeScenarioPlan(inputs.demographic_plan);
       const economicPlan = describeScenarioPlan(inputs.economic_plan);
-      const metadata = record => {
-        const data = record.metadata || {};
-        if (!data.source && !data.data_kind && !data.description) return "";
-        return translate("simulationInputMetadata");
-      };
+      const hasWeatherPlan = Boolean(plan?.length);
+      const weatherSchedule = hasWeatherPlan ? plan.map(item => ({
+        year: format(item.year), value: localizedWeatherProfile(item.profile)
+      })) : weatherYears.map(value => ({ year: format(value), value: weatherName }));
       let effective = "";
       if (year != null) {
         const { growth, recession, weatherSeverity } = effectiveSimulationInputs(inputs, forecast, year);
@@ -2143,43 +2139,32 @@
       return simulationInputsTemplate({
         title: translate("simulationInputsTitle"),
         mode: translate(engineType === "hybrid" ? "simulationInputsHybrid" : "simulationInputsDeterministic"),
-        preview: translate("simulationInputsPreview"),
+        caveat: translate("simulationInputMetadata"),
         effective,
         rows: [
           { icon: "bi-people-fill", label: translate("simulationInputDemographics"), name: localizedScenarioName(demographics.name),
             summaryValue: `${localizedScenarioName(demographics.name)} · ${format(demographics.growth_per_decade * 100)}%`,
             highlights: [
               { label: translate("simulationInputGrowthRate"), value: `${format(demographics.growth_per_decade * 100)}%` },
-              { label: translate("simulationInputPeoplePerHome"), value: format(demographics.people_per_home) },
-              ...(demographicPlan ? [{ label: translate("simulationInputScenarioPlan"), value: demographicPlan }] : [])
-            ],
-            values: translate("simulationInputDemographicsValues", {
-              id: demographics.id, growth: format(demographics.growth_per_decade * 100),
-              people: format(demographics.people_per_home)
-            }), metadata: metadata(demographics), explanation: translate("simulationInputDemographicsExplanation") },
+              { label: translate("simulationInputPeoplePerHome"), value: format(demographics.people_per_home) }
+            ], schedule: demographicPlan, scheduleLabel: translate("simulationInputScenarioPlan"),
+            scheduleCount: demographicPlan.length },
           { icon: "bi-graph-up-arrow", label: translate("simulationInputEconomics"), name: localizedScenarioName(economics.name),
             summaryValue: `${localizedScenarioName(economics.name)} · ${format(economics.recession_severity)}/100`,
             highlights: [
               { label: translate("simulationInputSeverity"), value: `${format(economics.recession_severity)}/100` },
-              { label: translate("simulationInputShockYear"), value: format(recessionYear) },
-              ...(economicPlan ? [{ label: translate("simulationInputScenarioPlan"), value: economicPlan }] : [])
-            ],
-            values: translate("simulationInputEconomicsValues", { id: economics.id, severity: format(economics.recession_severity) }),
-            metadata: metadata(economics), explanation: translate("simulationInputEconomicsExplanation", { year: recessionYear }) },
+              { label: translate("simulationInputShockYear"), value: format(recessionYear) }
+            ], schedule: economicPlan, scheduleLabel: translate("simulationInputScenarioPlan"),
+            scheduleCount: economicPlan.length },
           { icon: "bi-clouds-fill", label: translate("simulationInputWeather"), name: weatherName,
             summaryValue: `${weatherType} · ${format(weather.severity)}/100`,
             highlights: [
               { label: translate("simulationInputSeverity"), value: `${format(weather.severity)}/100` },
               { label: translate("simulationInputDuration"), value: `${format(weather.duration_hours)} ${translate("simulationInputHours")}` },
-              { label: translate("simulationInputRecovery"), value: `${format(weather.recovery_days)} ${translate("simulationInputDays")}` },
-              { label: translate("simulationInputWeatherYears"), value: weatherYears.map(format).join(", ") },
-              ...(planDescription ? [{ label: translate("simulationInputWeatherPlan"), value: planDescription }] : [])
-            ],
-            values: translate("simulationInputWeatherValues", {
-              id: weather.id, type: weatherType, severity: format(weather.severity)
-            }),
-            metadata: metadata(weather),
-            explanation: translate("simulationInputWeatherExplanation", { year: weatherYear }) }
+              { label: translate("simulationInputRecovery"), value: `${format(weather.recovery_days)} ${translate("simulationInputDays")}` }
+            ], schedule: weatherSchedule, scheduleLabel: translate(hasWeatherPlan
+              ? "simulationInputWeatherPlan" : "simulationInputWeatherYears"),
+            scheduleCount: weatherSchedule.length }
         ]
       });
     }

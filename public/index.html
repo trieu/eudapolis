@@ -525,6 +525,7 @@
           <span class="simulation-inputs-summary-icon"><i class="bi bi-sliders2-vertical" aria-hidden="true"></i></span>
           <span class="simulation-inputs-summary-copy">
             <strong>{{title}}</strong>
+            <span class="simulation-inputs-mode"><i class="bi bi-cpu" aria-hidden="true"></i>{{mode}}</span>
             <span class="simulation-inputs-chips">
               {{#each rows}}<span><i class="bi {{icon}}" aria-hidden="true"></i>{{label}} · {{summaryValue}}</span>{{/each}}
             </span>
@@ -532,23 +533,31 @@
           <i class="bi bi-chevron-down simulation-inputs-chevron" aria-hidden="true"></i>
         </summary>
         <div class="simulation-inputs-body">
-          <p class="simulation-inputs-note"><i class="bi bi-info-circle" aria-hidden="true"></i>{{mode}} {{preview}}</p>
           <p class="simulation-inputs-effective" {{#unless effective}}hidden{{/unless}}><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i><strong>{{effective}}</strong></p>
-          <div class="simulation-inputs-grid">
+          <ul class="simulation-inputs-grid">
             {{#each rows}}
-            <section class="simulation-input-card">
-              <h4><i class="bi {{icon}}" aria-hidden="true"></i>{{label}}</h4>
-              <p class="simulation-input-name">{{name}}</p>
-              <div class="simulation-input-values">
-                {{#each highlights}}
-                <span><small>{{label}}</small><strong>{{value}}</strong></span>
-                {{/each}}
+            <li class="simulation-input-card">
+              <div class="simulation-input-heading">
+                <span class="simulation-input-icon"><i class="bi {{icon}}" aria-hidden="true"></i></span>
+                <span class="simulation-input-title"><strong>{{label}}</strong><span>{{name}}</span></span>
               </div>
-              {{#if metadata}}<p class="simulation-input-metadata">{{metadata}}</p>{{/if}}
-              <p class="simulation-input-explanation">{{explanation}}</p>
-            </section>
+              <ul class="simulation-input-values">
+                {{#each highlights}}
+                <li><span>{{label}}</span><strong>{{value}}</strong></li>
+                {{/each}}
+              </ul>
+              {{#if schedule}}
+              <details class="simulation-input-schedule">
+                <summary><span><i class="bi bi-calendar3" aria-hidden="true"></i>{{scheduleLabel}}</span><strong>{{scheduleCount}}</strong></summary>
+                <ul>
+                  {{#each schedule}}<li><span>{{year}}</span><span>{{value}}</span></li>{{/each}}
+                </ul>
+              </details>
+              {{/if}}
+            </li>
             {{/each}}
-          </div>
+          </ul>
+          <p class="simulation-inputs-note"><i class="bi bi-info-circle" aria-hidden="true"></i>{{caveat}}</p>
         </div>
       </details>
     </script>

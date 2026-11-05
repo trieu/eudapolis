@@ -293,13 +293,13 @@ test("simulation input catalog names and values are localized for Vietnamese", (
   };
   const details = JSON.parse(state.simulationInputMarkup(inputs, null, null));
   assert.equal(details.rows[0].name, "Kịch bản dân số cơ sở lịch sử");
-  assert.match(details.rows[0].highlights[2].value, /Nạn đói lớn/);
+  assert.match(details.rows[0].schedule[0].value, /Nạn đói lớn/);
   assert.equal(details.rows[1].name, "Khủng hoảng an ninh lương thực");
-  assert.match(details.rows[1].highlights[2].value, /Khủng hoảng an ninh lương thực/);
+  assert.match(details.rows[1].schedule[0].value, /Khủng hoảng an ninh lương thực/);
   assert.equal(details.rows[2].name, "Lũ quét · Trung bình");
   assert.equal(details.rows[2].highlights[1].value, "4 giờ");
   assert.equal(details.rows[2].highlights[2].value, "14 ngày");
-  assert.match(details.rows[2].highlights[4].value, /Sương mù dày đặc · Nhẹ/);
+  assert.match(details.rows[2].schedule[1].value, /Sương mù dày đặc · Nhẹ/);
   assert.doesNotMatch(JSON.stringify(details), /English description/);
 });
 
@@ -408,8 +408,10 @@ test("a valid simulation opens the dialog, reports progress, and can be reopened
   assert.deepEqual(Array.from(details.rows[0].highlights, item => item.value), ["6%", "10"]);
   assert.deepEqual(Array.from(details.rows[1].highlights, item => item.value), ["30/100", "30"]);
   assert.deepEqual(Array.from(details.rows[2].highlights, item => item.value), [
-    "35/100", "8 h", "1 d", "50",
+    "35/100", "8 h", "1 d",
   ]);
+  assert.equal(details.rows[2].schedule[0].year, "50");
+  assert.equal(details.rows[2].schedule[0].value, "River Flood");
   assert.equal(details.effective, "simulationInputsEffective:10");
   assert.equal(element("simulation-dialog-inputs").details.open, false);
   element("simulation-dialog-inputs").details.open = true;
@@ -456,15 +458,22 @@ test("input details show selected values and effective hybrid forecasts", () => 
   assert.equal(details.rows[0].icon, "bi-people-fill");
   assert.equal(details.rows[1].icon, "bi-graph-up-arrow");
   assert.equal(details.rows[2].icon, "bi-clouds-fill");
-  assert.equal(details.rows[0].metadata, "simulationInputMetadata:{}");
-  assert.doesNotMatch(details.rows[0].metadata, /<example>|seed|synthetic/i);
+  assert.equal(details.mode, "simulationInputsHybrid:{}");
+  assert.equal(details.caveat, "simulationInputMetadata:{}");
+  assert.doesNotMatch(details.caveat, /<example>|seed|synthetic/i);
+  assert.ok(details.rows.every(row => !("metadata" in row) && !("explanation" in row)));
   assert.match(details.effective, /"growth":"-3"/);
   assert.match(details.effective, /"recession":"18.5"/);
   assert.match(details.effective, /"weatherSeverity":"42.25"/);
   const recurring = JSON.parse(state.simulationInputMarkup(
     { ...inputs, weather_year: 12, weather_years: [12, 23, 53] }, forecast, 10
   ));
-  assert.equal(recurring.rows[2].highlights.at(-1).value, "12, 23, 53");
+  assert.deepEqual(Array.from(recurring.rows[2].schedule, item => item.year), ["12", "23", "53"]);
+  const noWeatherPlan = JSON.parse(state.simulationInputMarkup({
+    ...inputs, weather_plan: [], weather_years: [12, 23],
+  }, forecast, 10));
+  assert.equal(noWeatherPlan.rows[2].scheduleLabel, "simulationInputWeatherYears:{}");
+  assert.deepEqual(Array.from(noWeatherPlan.rows[2].schedule, item => item.year), ["12", "23"]);
   const planned = JSON.parse(state.simulationInputMarkup({
     ...inputs, weather_year: 12, weather_years: [12, 23],
     weather_plan: [
@@ -472,23 +481,36 @@ test("input details show selected values and effective hybrid forecasts", () => 
       { year: 23, profile: { weather_type: "drought" } },
     ],
   }, forecast, 10));
-  assert.match(planned.rows[2].highlights.at(-1).value, /12:.*heatwave.*23:.*drought/i);
+  assert.deepEqual(Array.from(planned.rows[2].schedule, item => [item.year, item.value]), [
+    ["12", "Heatwave"], ["23", "Drought"],
+  ]);
   const scenarios = JSON.parse(state.simulationInputMarkup({
     ...inputs,
     demographic_plan: [{ year: 5, profile: { name: "refugee_influx" } }],
     economic_plan: [{ year: 5, profile: { name: "economic_boom" } }],
   }, forecast, 10));
-  assert.match(scenarios.rows[0].highlights.at(-1).value, /5: Refugee Influx/);
-  assert.match(scenarios.rows[1].highlights.at(-1).value, /5: Economic Boom/);
+  assert.deepEqual(Array.from(scenarios.rows[0].schedule, item => [item.year, item.value]), [
+    ["5", "Refugee Influx"],
+  ]);
+  assert.deepEqual(Array.from(scenarios.rows[1].schedule, item => [item.year, item.value]), [
+    ["5", "Economic Boom"],
+  ]);
   assert.throws(() => state.simulationInputMarkup(
     { ...inputs, weather_years: [12, "23"] }, forecast, 10
   ), /Invalid simulation weather schedule/);
   assert.throws(() => state.simulationInputMarkup(inputs, { steps: [] }, 10), /Invalid effective simulation inputs/);
-  assert.match(inputsTemplate, /{{metadata}}/);
+  assert.match(inputsTemplate, /{{caveat}}/);
   assert.match(inputsTemplate, /<details class="simulation-inputs-details"/);
   assert.match(inputsTemplate, /<summary class="simulation-inputs-summary"/);
-  assert.match(inputsTemplate, /simulation-input-values/);
+  assert.match(inputsTemplate, /<i class="bi \{\{icon\}\}"/);
+  assert.match(inputsTemplate, /simulation-inputs-mode/);
+  assert.match(inputsTemplate, /<ul class="simulation-input-values">/);
+  assert.match(inputsTemplate, /class="simulation-input-schedule"/);
+  assert.doesNotMatch(inputsTemplate, /simulation-input-explanation|simulation-input-metadata/);
   assert.doesNotMatch(inputsTemplate, /\{\{\{/);
+  assert.match(stylesheetSource, /\.simulation-inputs-grid\s*\{[^}]*list-style:\s*none/s);
+  assert.match(stylesheetSource, /\.simulation-input-schedule\s+summary/);
+  assert.match(stylesheetSource, /@container\s+\(max-width:\s*600px\)/);
 });
 
 test("a restored run is available without opening the dialog automatically", async () => {
