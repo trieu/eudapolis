@@ -44,7 +44,7 @@ test("mobile population indicator is centered and matches the other metric typog
   assert.match(populationValueRule, /font-size:\s*1\.15rem/);
 });
 
-test("mobile energy balance centers the number above a full-width learning shortcut", () => {
+test("mobile energy balance centers the number above a compact learning shortcut", () => {
   const markup = readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const styles = readFileSync(path.join(__dirname, "../public/app.css"), "utf8");
   const balanceStart = markup.indexOf('<div class="energy-card-balance">');
@@ -68,8 +68,9 @@ test("mobile energy balance centers the number above a full-width learning short
   assert.match(balanceRule, /justify-content:\s*center/);
   assert.match(balanceRule, /padding:\s*0/);
   assert.match(shortcutRule, /position:\s*static/);
-  assert.match(shortcutRule, /width:\s*100%/);
+  assert.match(shortcutRule, /width:\s*70%/);
+  assert.match(shortcutRule, /margin:\s*0 auto/);
   assert.match(styles, /background:\s*linear-gradient\(135deg/);
-  assert.match(styles, /#f59e0b 0%.*#ea580c 55%/);
+  assert.match(styles, /#f59e0b 0%.*#f5a293 55%/i);
   assert.match(styles, /font-size:\s*1\.45rem/);
 });

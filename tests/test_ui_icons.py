@@ -105,17 +105,18 @@ class PanelIconTests(unittest.TestCase):
         close = self.page.ids["notification-dialog-close"]
         self.assertTrue(any(child.attrs.get("data-i18n") == "closeHistory" for child in descendants(close)))
 
-    def test_simulation_results_dialog_fills_viewport_and_scrolls_safely(self):
+    def test_simulation_results_dialog_is_bounded_and_scrolls_safely(self):
         css = (Path(__file__).resolve().parents[1] / "public/app.css").read_text()
         start = css.index(".history-dialog.simulation-dialog {")
         end = css.index("\n}", start) + 2
         dialog_styles = css[start:end]
 
-        self.assertIn("width: 100%;", dialog_styles)
-        self.assertIn("height: 100dvh;", dialog_styles)
-        self.assertIn("max-height: none;", dialog_styles)
+        self.assertIn("inset: 5%;", dialog_styles)
+        self.assertIn("width: auto;", dialog_styles)
+        self.assertIn("max-width: 1180px;", dialog_styles)
+        self.assertIn("max-height: 90vh;", dialog_styles)
         self.assertIn("overflow: auto;", dialog_styles)
-        self.assertIn("env(safe-area-inset-top)", dialog_styles)
+        self.assertIn("overscroll-behavior: contain;", dialog_styles)
         self.assertIn(".history-dialog.simulation-dialog > .history-header", css)
 
     def test_simulation_summary_header_has_compact_mobile_layouts(self):
@@ -163,7 +164,10 @@ class PanelIconTests(unittest.TestCase):
             for child in descendants(legend)
             if "legend-icon" in child.attrs.get("class", "").split()
         }
-        self.assertEqual(icons, {"bi-droplet-fill", "bi-buildings-fill", "bi-tree-fill"})
+        self.assertEqual(
+            icons,
+            {"bi-droplet-fill", "bi-shield-fill-check", "bi-buildings-fill", "bi-tree-fill"},
+        )
         for child in descendants(legend):
             if "legend-icon" in child.attrs.get("class", "").split():
                 self.assertEqual(child.attrs.get("aria-hidden"), "true")
@@ -488,8 +492,9 @@ class PanelIconTests(unittest.TestCase):
         backdrop_start = stylesheet.index(".content-loading-dialog::backdrop")
         backdrop_end = stylesheet.index("\n}", backdrop_start)
         backdrop = stylesheet[backdrop_start:backdrop_end]
-        self.assertIn("rgba(0, 0, 0, 0.94)", backdrop)
-        self.assertIn("backdrop-filter: blur(5px)", backdrop)
+        self.assertIn("radial-gradient(", backdrop)
+        self.assertIn("linear-gradient(", backdrop)
+        self.assertIn("backdrop-filter: blur(10px) saturate(140%)", backdrop)
 
 
 class AdminIconTests(unittest.TestCase):

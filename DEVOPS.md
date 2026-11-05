@@ -344,6 +344,7 @@ Useful focused checks:
 
 ```sh
 PYTHONPATH=. .venv/bin/python -m pytest -q tests/test_deployment.py tests/test_grid_config.py
+node --test tests/*.cjs
 bash -n dev_start.sh build_docker.sh
 docker compose -f compose-dev.yaml config --quiet
 docker compose --env-file .env.production -f compose.yaml config --quiet

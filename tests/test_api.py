@@ -681,7 +681,7 @@ def test_expanded_catalog_buildings_are_seeded_and_use_existing_gameplay(api):
             assert content["lessons"][definition["unlockLesson"]]["id"] == (
                 f"{building['category']}-easy-001"
             )
-        location_x = 4 if key == "ferry_terminal" else 2
+        location_x = 4 if key in {"freight_terminal", "ferry_terminal"} else 2
         body = {"placements": [{"x": 1, "y": 0, "type": "home"},
                                {"x": location_x, "y": 0, "type": key}],
                 "mastery": {f"{building['category']}-easy-001": 6}}

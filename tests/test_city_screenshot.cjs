@@ -3,7 +3,7 @@ const { readFileSync } = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
-const { createJQueryMock } = require("./dom_jquery_mock.cjs");
+const { createJQueryMock } = require("./helpers/dom_jquery_mock.cjs");
 
 const root = path.join(__dirname, "..");
 const source = readFileSync(path.join(root, "public/app.js"), "utf8");

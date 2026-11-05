@@ -6,6 +6,12 @@ const vm = require("node:vm");
 
 const appSource = readFileSync(path.join(__dirname, "../public/app.js"), "utf8");
 const indexSource = readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+const scenarioNameStart = appSource.indexOf("    function localizedSimulationScenarioName(name)");
+const scenarioNameEnd = appSource.indexOf("    function renderSimulationInputs(", scenarioNameStart);
+const scenarioNameCode = appSource.slice(
+  scenarioNameStart,
+  scenarioNameEnd
+);
 const eventDescriptionCode = appSource.slice(
   appSource.indexOf("    function getSimulationEventDescription(state)"),
   appSource.indexOf("    let simulationLogLayout =")
@@ -61,7 +67,10 @@ function createHarness() {
     getSimulationEventDescription: state => state.eventDescription,
   };
   vm.createContext(state);
-  vm.runInContext(`const Handlebars = window.Handlebars;\n${eventDescriptionCode}\n${logCode}`, state);
+  vm.runInContext(
+    `const Handlebars = window.Handlebars;\n${scenarioNameCode}\n${eventDescriptionCode}\n${logCode}`,
+    state
+  );
   return state;
 }
 
@@ -76,10 +85,12 @@ test("simulation log template provides the card layout and accessible view contr
 
 test("historical economic scenarios are described without a duplicate recession", () => {
   const state = {
-    translate: (key, values = {}) => `${key}:${values.name || ""}`,
+    currentLanguage: () => "en",
+    translate: (key, values = {}) => key === "historicalScenarioEvent"
+      ? `${key}:${values.name || ""}` : key,
   };
   vm.createContext(state);
-  vm.runInContext(eventDescriptionCode, state);
+  vm.runInContext(`${scenarioNameCode}\n${eventDescriptionCode}`, state);
 
   assert.equal(state.getSimulationEventDescription({
     events: [{
@@ -87,7 +98,7 @@ test("historical economic scenarios are described without a duplicate recession"
       outcome: "historical_event_active",
       historical_event: { name: "economic_boom" },
     }],
-  }), "historicalScenarioEvent:economic boom");
+  }), "historicalScenarioEvent:Economic Boom");
 });
 
 test("weather events between checkpoints show their actual year", () => {
