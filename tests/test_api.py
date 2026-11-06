@@ -2144,7 +2144,8 @@ def test_leaderboard_best_scores_only_visible_to_registered_users(api):
         db.commit()
     board = client.get("/api/leaderboard")
     assert board.status_code == 200
-    assert board.json()["players"] == [{"name": "Alice", "score": 37, "is_you": True}]
+    assert board.json()["players"] == [{"name": "Alice", "score": 37, "is_you": True, "result_id": None}]
+    assert board.json()["sharing_enabled"] is False
     assert board.json()["total_profiles"] == 1
     assert client.get("/api/profile").json()["best_score"] == 37
     assert client.get("/api/profile").json()["run_count"] == 2
@@ -2178,7 +2179,83 @@ def test_leaderboard_pagination_excludes_guests_and_private_data(api):
     assert first["total_profiles"] == 13 and first["total_ranked"] == 12
     assert [row["score"] for row in first["players"]] == list(range(11, 1, -1))
     assert [row["score"] for row in second["players"]] == [1, 0]
-    assert all(set(row) == {"name", "score", "is_you"} for row in first["players"] + second["players"])
+    assert all(set(row) == {"name", "score", "is_you", "result_id"} and row["result_id"] is None
+               for row in first["players"] + second["players"])
+
+
+def test_leaderboard_sharing_is_opt_in_revocable_and_limited_to_latest_map_result(api, baseline_simulation_inputs):
+    from backend.models.city_map import CityMap
+
+    client, factory = api
+    assert account_post(client, "/api/auth/register", name="Alice", email="alice@example.com",
+                        password="example-password-123").status_code == 200
+    body = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
+    save_city_for_simulation(client, body)
+    old = client.post("/api/simulation/run", json=body).json()["run_id"]
+    latest = client.post("/api/simulation/run", json=body).json()["run_id"]
+    with factory() as db:
+        old_run = db.get(SimulationRun, old)
+        old_run.result = {**old_run.result, "summary": {**old_run.result["summary"], "score": 99}}
+        db.commit()
+    assert client.get(f"/api/leaderboard/results/{latest}").status_code == 404
+    assert account_post(client, "/api/leaderboard/sharing", enabled=True).json()["sharing_enabled"] is True
+    assert account_post(client, "/api/auth/logout").status_code == 200
+    assert client.get(f"/api/leaderboard/results/{latest}").status_code == 401
+    assert account_post(client, "/api/auth/register", name="Bob", email="bob@example.com",
+                        password="example-password-456").status_code == 200
+    board = client.get("/api/leaderboard").json()
+    alice = next(player for player in board["players"] if player["name"] == "Alice")
+    assert alice["score"] == 99 and alice["result_id"] == latest
+    assert client.get(f"/api/leaderboard/results/{old}").status_code == 404
+    response = client.get(f"/api/leaderboard/results/{latest}")
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    result = response.json()
+    assert set(result) == {"name", "created_at", "score", "outcome", "final", "buildings"}
+    assert result["name"] == "Alice"
+    assert result["buildings"] == [{"type": "home", "count": 1}]
+    assert set(result["final"]) == {"yr", "pop", "wb", "we", "ha", "R"}
+    assert "placements" not in str(result) and "mastery" not in str(result)
+    with factory() as db:
+        city_map = CityMap(name="Other", metadata_json={"grid": {
+            "width": 15, "height": 12, "cell_size": 1.18, "river": [7] * 12,
+            "natural_areas": [],
+        }})
+        db.add(city_map)
+        db.commit()
+        map_id = city_map.id
+    assert client.get(f"/api/leaderboard/results/{latest}", headers={"X-City-Map": map_id}).status_code == 404
+    with factory() as db:
+        from datetime import timedelta
+        prior = db.get(SimulationRun, latest)
+        newer = SimulationRun(
+            profile_id=prior.profile_id, city_map_id=None, rule_id=prior.rule_id,
+            rule_version=prior.rule_version, city_input=prior.city_input, result=prior.result,
+            created_at=prior.created_at + timedelta(seconds=1),
+        )
+        db.add(newer)
+        db.commit()
+        newer_id = newer.id
+    assert client.get(f"/api/leaderboard/results/{latest}").status_code == 404
+    assert client.get(f"/api/leaderboard/results/{newer_id}").status_code == 200
+    assert client.get("/api/leaderboard").json()["players"][0]["result_id"] == newer_id
+    assert account_post(client, "/api/auth/logout").status_code == 200
+    assert account_post(client, "/api/auth/login", email="alice@example.com",
+                        password="example-password-123").status_code == 200
+    assert account_post(client, "/api/leaderboard/sharing", enabled=False).json()["sharing_enabled"] is False
+    assert client.get(f"/api/leaderboard/results/{newer_id}").status_code == 404
+    assert client.get("/api/leaderboard").json()["players"][0]["result_id"] is None
+
+
+def test_leaderboard_sharing_requires_registered_session_and_csrf(api):
+    client, _ = api
+    client.get("/api/profile")
+    assert client.get("/api/leaderboard/results/not-a-run").status_code == 403
+    assert account_post(client, "/api/leaderboard/sharing", enabled=True).status_code == 403
+    assert account_post(client, "/api/auth/register", name="Alice", email="alice@example.com",
+                        password="example-password-123").status_code == 200
+    assert client.post("/api/leaderboard/sharing", json={"enabled": True, "csrfToken": "bad"}).status_code == 403
+    assert client.get("/api/leaderboard").json()["sharing_enabled"] is False
 
 
 def test_explicit_google_link_merges_histories(api, monkeypatch):

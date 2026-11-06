@@ -67,7 +67,7 @@
     let cityMetrics = null, lastMetricsRequest = "", metricsRequestNumber = 0;
     let selectedBuildingDetails = null, buildingDetailsRequest = 0;
     let historyPage = 1, historyPages = 1, historyRequest = 0;
-    let leaderboardPage = 1, leaderboardPages = 1, leaderboardRequest = 0;
+    let leaderboardPage = 1, leaderboardPages = 1, leaderboardRequest = 0, leaderboardResultRequest = 0;
     let lastRunId = null, progressReady = false, progressRevision = 0, progressOwner = null;
     let progressSaved = "", progressPromise = null, progressPaused = false, progressConflict = false, progressSaveTimer = 0;
     let progressLastAttempt = null, progressStorageAvailable = true, hadSavedProgress = false;
@@ -1505,6 +1505,9 @@
       $("#building-selection").text(translate("buildingSelection", {
         building: BUILDING_DEFINITIONS[sel].name
       }));
+      const placementHint = sel === "bridge" ? "buildPlaceBridgeHint"
+        : ["port", "ferry_terminal"].includes(sel) ? "buildPlaceWaterfrontHint" : "buildPlaceHint";
+      $("#build-place-hint").text(translate(placementHint));
       renderMapMode();
 
       const palette = $("#pal")[0];
@@ -1513,31 +1516,73 @@
           const button = document.createElement("button");
           const icon = document.createElement("span");
           const name = document.createElement("span");
-          const detail = document.createElement("span");
+          const cost = document.createElement("span");
+          const impacts = document.createElement("span");
           const unlocked = isBuildingUnlocked(type);
-          button.className = `ui-btn ${sel === type ? "on" : ""}`;
+          button.className = `ui-btn building-choice${sel === type ? " on" : ""}`;
           button.disabled = !unlocked;
           if (unlocked) {
             button.dataset.t = type;
             button.setAttribute("aria-pressed", String(sel === type));
-          } else {
-            button.setAttribute("aria-label", translate("buildingLocked", { building: building.name }));
           }
-          icon.className = "text-lg";
+          icon.className = "building-choice-icon";
           icon.textContent = unlocked ? building.icon : "🔒";
-          name.className = unlocked ? "text-xs font-bold" : "text-xs font-semibold";
+          icon.setAttribute("aria-hidden", "true");
+          name.className = "building-choice-name";
           name.textContent = building.name;
-          detail.className = unlocked
-            ? "ml-auto rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500"
-            : "text-[10px] text-slate-400";
+          cost.className = "building-choice-cost";
+          const costIcon = document.createElement("i");
+          costIcon.className = "bi bi-lightning-charge-fill";
+          costIcon.setAttribute("aria-hidden", "true");
+          cost.append(costIcon, String(building.cost));
+          cost.title = translate("buildingEnergyCost");
+          impacts.className = "building-choice-impacts";
+          const impactMetrics = [
+            ["wellbeing", "bi-heart-pulse-fill", "wellbeing"],
+            ["wealth", "bi-coin", "wealth"],
+            ["happiness", "bi-emoji-smile-fill", "happiness"]
+          ];
+          const accessibleImpacts = [];
+          impactMetrics.forEach(([metric, metricIcon, tone]) => {
+            const value = building.impactScores?.[metric];
+            const valueText = Number.isFinite(value)
+              ? `${value > 0 ? "+" : ""}${Number.isInteger(value) ? value : Number(value.toFixed(1))}`
+              : "—";
+            accessibleImpacts.push(translate("buildingImpactValue", {
+              metric: translate(metric), score: valueText
+            }));
+            const score = document.createElement("span");
+            score.className = `building-choice-impact building-choice-impact-${tone}`;
+            score.setAttribute("aria-label", translate("buildingImpactValue", {
+              metric: translate(metric), score: valueText
+            }));
+            score.title = translate("buildingImpactValue", { metric: translate(metric), score: valueText });
+            const scoreIcon = document.createElement("i");
+            scoreIcon.className = `bi ${metricIcon}`;
+            scoreIcon.setAttribute("aria-hidden", "true");
+            const scoreText = document.createElement("span");
+            scoreText.textContent = valueText;
+            score.append(scoreIcon, scoreText);
+            impacts.append(score);
+          });
+          button.append(icon, name, cost, impacts);
           const pathIndex = lessonPath.findIndex(id =>
             LESSONS.find(lesson => lesson.id === id)?.unlockCategoryId === building.category);
-          detail.textContent = unlocked ? `⚡ ${building.cost}`
-            : lessonPath.length ? (pathIndex < 0 ? translate("unlockLessonUnavailable")
+          if (!unlocked) {
+            const unlock = document.createElement("span");
+            unlock.className = "building-choice-locked";
+            unlock.textContent = lessonPath.length ? (pathIndex < 0 ? translate("unlockLessonUnavailable")
               : translate("lessonNumber", { number: pathIndex + 1 }))
               : building.unlockLesson === -2 ? translate("unlockLessonUnavailable")
                 : translate("lessonNumber", { number: building.unlockLesson + 1 });
-          button.append(icon, name, detail);
+            button.setAttribute("aria-label", [
+              translate("buildingLocked", { building: building.name }),
+              `${translate("buildingEnergyCost")}: ${building.cost}`,
+              ...accessibleImpacts,
+              unlock.textContent
+            ].join(". "));
+            button.append(unlock);
+          }
           return button;
         });
       palette.replaceChildren(...buttons);
@@ -2957,6 +3002,7 @@
       board.replaceChildren();
       total.textContent = "";
       $("#leaderboard-refresh").prop("hidden", !profileState.authenticated);
+      $("#leaderboard-sharing").prop("hidden", !profileState.authenticated);
       $("#leaderboard-pagination").prop("hidden", true);
       if (!profileState.authenticated) {
         board.textContent = translate("signInToLeaderboard");
@@ -2966,6 +3012,7 @@
       try {
         const response = await accountRequest(`/api/leaderboard?page=${page}`);
         if (requestId !== leaderboardRequest) return;
+        $("#leaderboard-share-toggle").prop("checked", response.sharing_enabled);
         const lastPage = Math.max(1, Math.ceil(response.total_ranked / response.page_size));
         if (response.total_ranked && response.page > lastPage) {
           await refreshLeaderboard(lastPage);
@@ -2978,16 +3025,29 @@
           return;
         }
         response.players.forEach((player, index) => {
-          const row = document.createElement("p"), rank = document.createElement("span"),
-            name = document.createElement("span"), score = document.createElement("strong");
+          const row = document.createElement("div"), rank = document.createElement("span"),
+            name = document.createElement("button"), score = document.createElement("strong"),
+            icon = document.createElement("i");
           row.className = `leaderboard-row${player.is_you ? " you" : ""}`;
           rank.className = "leaderboard-rank";
-          rank.textContent = String((response.page - 1) * response.page_size + index + 1);
+          const rankNumber = (response.page - 1) * response.page_size + index + 1;
+          rank.textContent = String(rankNumber);
+          if (rankNumber <= 3) {
+            const medal = document.createElement("i");
+            medal.className = `bi bi-award-fill leaderboard-medal leaderboard-medal-${rankNumber}`;
+            medal.setAttribute("aria-hidden", "true");
+            rank.append(medal);
+          }
           name.className = "leaderboard-name";
+          name.type = "button";
           name.textContent = player.is_you ? `${player.name} (${translate("leaderboardYou")})` : player.name;
+          name.setAttribute("aria-label", translate("leaderboardViewResult", { name: player.name }));
+          name.addEventListener("click", () => openLeaderboardResult(player));
+          icon.className = `bi ${player.result_id ? "bi-bar-chart-line" : "bi-lock"} text-slate-400`;
+          icon.setAttribute("aria-hidden", "true");
           score.className = "leaderboard-score";
           score.textContent = translate("historyScore", { score: player.score });
-          row.append(rank, name, score);
+          row.append(rank, name, score, icon);
           board.append(row);
         });
         leaderboardPage = response.page;
@@ -3002,6 +3062,53 @@
         if (requestId !== leaderboardRequest) return;
         console.error("Leaderboard loading failed:", error);
         board.textContent = translate("accountFailed", { error: error.message });
+      }
+    }
+
+    async function openLeaderboardResult(player) {
+      const requestId = ++leaderboardResultRequest;
+      const dialog = $("#leaderboard-result-dialog")[0];
+      const content = $("#leaderboard-result-content")[0];
+      const status = $("#leaderboard-result-status");
+      content.replaceChildren();
+      status.text(player.result_id ? translate("accountLoading") : translate("leaderboardPrivate"));
+      if (!dialog.open) dialog.showModal();
+      if (!player.result_id) return;
+      try {
+        const result = await accountRequest(`/api/leaderboard/results/${encodeURIComponent(player.result_id)}`);
+        if (requestId !== leaderboardResultRequest || !dialog.open) return;
+        const header = document.createElement("div"), name = document.createElement("strong"),
+          score = document.createElement("span"), info = document.createElement("p"),
+          metrics = document.createElement("div"), section = document.createElement("section"),
+          heading = document.createElement("h3"), list = document.createElement("ul");
+        header.className = "leaderboard-result-header";
+        name.textContent = result.name;
+        score.textContent = translate("historyScore", { score: result.score });
+        header.append(name, score);
+        info.textContent = `${historyDate(result.created_at)} · ${translate(`outcome${result.outcome[0].toUpperCase()}${result.outcome.slice(1)}`)} · ${translate("leaderboardFinalYear", { year: result.final.yr, population: result.final.pop })}`;
+        metrics.className = "simulation-metrics";
+        metrics.innerHTML = metricMarkup(result.final);
+        section.className = "leaderboard-result-buildings";
+        heading.textContent = translate("leaderboardBuildings");
+        section.append(heading);
+        if (result.buildings.length) {
+          result.buildings.forEach(building => {
+            const item = document.createElement("li");
+            item.textContent = `${BUILDING_DEFINITIONS[building.type]?.name || building.type} × ${building.count}`;
+            list.append(item);
+          });
+          section.append(list);
+        } else {
+          const empty = document.createElement("p");
+          empty.textContent = translate("leaderboardNoBuildings");
+          section.append(empty);
+        }
+        content.append(header, info, metrics, section);
+        status.text("");
+      } catch (error) {
+        if (requestId !== leaderboardResultRequest || !dialog.open) return;
+        console.error("Shared leaderboard result failed:", error);
+        status.text(error.status === 404 ? translate("leaderboardUnavailable") : translate("accountFailed", { error: error.message }));
       }
     }
 
@@ -3215,6 +3322,24 @@
         $("#leaderboard-refresh").on("click", () => refreshLeaderboard(leaderboardPage));
         $("#leaderboard-prev").on("click", () => refreshLeaderboard(Math.max(1, leaderboardPage - 1)));
         $("#leaderboard-next").on("click", () => refreshLeaderboard(Math.min(leaderboardPages, leaderboardPage + 1)));
+        $("#leaderboard-result-close").on("click", () => $("#leaderboard-result-dialog")[0].close());
+        $("#leaderboard-result-dialog").on("close", () => { leaderboardResultRequest += 1; });
+        $("#leaderboard-share-toggle").on("change", async event => {
+          const toggle = event.currentTarget;
+          const requested = toggle.checked;
+          toggle.disabled = true;
+          $("#leaderboard-share-status").text(translate("accountLoading"));
+          try {
+            await accountPost("/api/leaderboard/sharing", { enabled: requested });
+            $("#leaderboard-share-status").text(translate("leaderboardShareSaved"));
+            await refreshLeaderboard(leaderboardPage);
+          } catch (error) {
+            toggle.checked = !requested;
+            $("#leaderboard-share-status").text(translate("accountFailed", { error: error.message }));
+          } finally {
+            toggle.disabled = false;
+          }
+        });
         $("#link-google").on("click", () => showAccount("linkGoogle"));
         $("#link-local").on("click", () => showAccount("linkLocal"));
         $("#local-form").on("submit", submitLocalAccount);

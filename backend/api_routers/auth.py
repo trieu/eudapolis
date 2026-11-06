@@ -21,6 +21,7 @@ from backend.api_routers.dependencies import (
 from backend.utils.database import get_db
 from backend.models.game_state_archive import GameStateArchive
 from backend.models.city_map_progress import CityMapProgress
+from backend.models.leaderboard_sharing import LeaderboardSharing
 from backend.models.simulation_run import SimulationRun
 from backend.models.user_profile import (
     PROFILE_STATUS_ACTIVE,
@@ -32,6 +33,7 @@ from backend.models.user_session import UserSession
 from backend.utils import redis_utils
 from backend.utils.redis_utils import RedisError
 from backend.services.city_maps import selected_city_map
+from backend.services.leaderboard import latest_shared_result, set_sharing, sharing_enabled
 
 
 router = APIRouter()
@@ -126,6 +128,10 @@ class LocalLink(LocalLogin):
 
 class CsrfBody(BaseModel):
     csrfToken: str = Field(min_length=1, max_length=256)
+
+
+class LeaderboardSharingRequest(CsrfBody):
+    enabled: bool
 
 
 def configured_google_client_id():
@@ -299,10 +305,60 @@ def leaderboard(request: Request, response: Response, page: int = Query(default=
                        .join(UserProfile, SimulationRun.profile_id == UserProfile.id)
                        .where(or_(UserProfile.google_sub.is_not(None), UserProfile.login_email.is_not(None)),
                               SimulationRun.city_map_id == map_id))
+    shared_ids = set(db.scalars(select(LeaderboardSharing.profile_id).where(
+        LeaderboardSharing.enabled.is_(True),
+        LeaderboardSharing.profile_id.in_([row.id for row in rows]),
+    )))
+    shared_runs = {}
+    if shared_ids:
+        latest_id = (
+            select(SimulationRun.id)
+            .where(SimulationRun.profile_id == UserProfile.id, SimulationRun.city_map_id == map_id)
+            .order_by(SimulationRun.created_at.desc(), SimulationRun.id.desc())
+            .limit(1).correlate(UserProfile).scalar_subquery()
+        )
+        shared_runs = {
+            profile_id: run_id
+            for profile_id, run_id in db.execute(select(UserProfile.id, latest_id).where(
+                UserProfile.id.in_(shared_ids), UserProfile.profile_status == PROFILE_STATUS_ACTIVE,
+            ))
+        }
     response.headers["Cache-Control"] = "no-store"
     return {"total_profiles": total, "total_ranked": ranked, "page": page, "page_size": 10,
-            "players": [{"name": name or "Player", "score": best, "is_you": profile_id == user.id}
+            "sharing_enabled": sharing_enabled(db, user.id),
+            "players": [{"name": name or "Player", "score": best, "is_you": profile_id == user.id,
+                         "result_id": shared_runs.get(profile_id)}
                         for profile_id, name, best in rows]}
+
+
+@router.post("/api/leaderboard/sharing")
+def update_leaderboard_sharing(
+    body: LeaderboardSharingRequest, request: Request, response: Response, db: Session = Depends(get_db),
+):
+    """Enable or withdraw the current registered player's result sharing."""
+    session = require_session(request, db)
+    user = db.get(UserProfile, session.profile_id)
+    if user is None or not is_registered(user):
+        raise HTTPException(403, "Sign in to share a result")
+    consume_csrf(request, db, body.csrfToken)
+    set_sharing(db, user.id, body.enabled)
+    response.headers["Cache-Control"] = "no-store"
+    return {"sharing_enabled": body.enabled}
+
+
+@router.get("/api/leaderboard/results/{run_id}")
+def shared_leaderboard_result(
+    run_id: str, request: Request, response: Response, db: Session = Depends(get_db),
+):
+    """Return a consented, limited latest result for the selected map."""
+    session = require_session(request, db)
+    user = db.get(UserProfile, session.profile_id)
+    if user is None or not is_registered(user):
+        raise HTTPException(403, "Sign in to view the leaderboard")
+    city_map, _ = selected_city_map(request, db)
+    result = latest_shared_result(db, run_id, city_map.id if city_map else None)
+    response.headers["Cache-Control"] = "no-store"
+    return result
 
 
 @router.post("/api/auth/google")

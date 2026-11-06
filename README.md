@@ -172,6 +172,8 @@ Interactive API documentation is available at `/docs`.
 | `GET /api/game-state/archives` | List private saved-state backups from account linking. |
 | `GET /api/simulation/runs` / `GET /api/simulation/runs/{id}` | List the current profile's runs or retrieve one owned run. |
 | `GET /api/leaderboard?page=1` | Return registered players' best scores; authentication required. |
+| `POST /api/leaderboard/sharing` | Opt in or withdraw latest-result sharing; registered session and CSRF token required. |
+| `GET /api/leaderboard/results/{run_id}` | Return the limited, opted-in latest result for the selected map; authentication required. |
 | `GET /admin` and `/api/system/*` | Protected administration workspace and management APIs. |
 
 Simulation requests contain building placements and lesson mastery, for example:
@@ -196,7 +198,7 @@ Admin access uses local email/password login on `/admin`; Google sign-in is not 
 - Guests can play and save runs. Guest access depends on a browser session cookie that expires after **seven days**; clearing or losing it removes access to that anonymous profile.
 - A first Google login upgrades the current guest profile and retains its runs.
 - Logging in to an existing account switches to that account; guest history is not merged. If the account has saved city state, that state takes precedence. If it has no saved state, the guest city can be copied, but guest run history is still not merged.
-- Only signed-in Google or email users can view the leaderboard. It shows registered display names and best scores (10 players per page); email addresses are not exposed.
+- Only signed-in Google or email users can view the leaderboard. It shows registered display names and best scores (10 players per page); email addresses are not exposed. Players can opt in to share their latest result per map with other signed-in players: score, outcome, final metrics, and building counts. Layouts, notes, account details, and full simulation histories remain private. Sharing is off by default and can be withdrawn at any time.
 - Completed runs are private to their owner. Run endpoints require a valid session and do not allow access to another profile's runs.
 
 ### What is saved

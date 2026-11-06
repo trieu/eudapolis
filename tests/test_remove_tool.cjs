@@ -43,8 +43,10 @@ function createHarness() {
   const state = {
     sel: "home", buildingCategory: "commerce",
     BUILDING_DEFINITIONS: {
-      home: { name: "Home", icon: "H", cost: 3, category: "housing" },
-      market: { name: "Market", icon: "M", cost: 4, category: "commerce" },
+      home: { name: "Home", icon: "H", cost: 3, category: "housing",
+        impactScores: { wellbeing: 0, wealth: 1, happiness: -2 } },
+      market: { name: "Market", icon: "M", cost: 4, category: "commerce",
+        impactScores: { wellbeing: 2, wealth: 0, happiness: 1 }, unlockLesson: 0 },
       bridge: { name: "Bridge", icon: "B", cost: 2, category: "transport" },
       port: { name: "Port", icon: "P", cost: 7, category: "transport_networks" },
       ferry_terminal: { name: "Ferry terminal", icon: "F", cost: 7, category: "transport_networks" },
@@ -57,7 +59,8 @@ function createHarness() {
     document: { createElement: makeElement },
     translate: (key, values) => key === "confirmBuildingRemoval"
       ? `${key}:${values.building}:${values.energy}`
-      : values ? `${key}:${values.building}` : key,
+      : values?.number != null ? `${key}:${values.number}`
+        : values ? `${key}:${values.building}` : key,
     trackEvent: (name, data) => events.push({ name, data }),
     setStatusMessage: message => { state.message = message; },
     renderMapMode() {},
@@ -86,11 +89,43 @@ function createHarness() {
 
 test("building selection does not enable a separate removal mode", () => {
   const { state, getElementById } = createHarness();
+  state.buildingCategory = "housing";
   state.renderBuildingMenu();
   assert.equal(getElementById("pal").children.length, 1);
   assert.equal(state.sel, "home");
+  assert.match(getElementById("pal").children[0].className, /building-choice/);
+  assert.equal(getElementById("pal").children[0].attributes["aria-pressed"], "true");
+  assert.equal(getElementById("pal").children[0].children[2].children[1], "3");
+  assert.deepEqual(
+    getElementById("pal").children[0].children[3].children.map(score => score.children[1].textContent),
+    ["0", "+1", "-2"]
+  );
+  assert.equal(getElementById("build-place-hint").textContent, "buildPlaceHint");
   assert.throws(() => state.selectBuildingTool("erase"), /Unknown building type/);
   assert.equal(state.sel, "home");
+});
+
+test("locked building previews keep their energy cost and configured impact scores visible", () => {
+  const { state, getElementById } = createHarness();
+  state.buildingCategory = "commerce";
+  state.renderBuildingMenu();
+  const market = getElementById("pal").children[0];
+  assert.equal(market.disabled, true);
+  assert.equal(market.children[2].children[1], "4");
+  assert.deepEqual(market.children[3].children.map(score => score.children[1].textContent), ["+2", "0", "+1"]);
+  assert.equal(market.children[4].textContent, "lessonNumber:1");
+});
+
+test("placement guidance matches the selected building's terrain", () => {
+  const { state, getElementById } = createHarness();
+  for (const [type, message] of [
+    ["home", "buildPlaceHint"], ["bridge", "buildPlaceBridgeHint"],
+    ["port", "buildPlaceWaterfrontHint"], ["ferry_terminal", "buildPlaceWaterfrontHint"],
+  ]) {
+    state.sel = type;
+    state.renderBuildingMenu();
+    assert.equal(getElementById("build-place-hint").textContent, message);
+  }
 });
 
 test("unlocked category summary shows progress and category shortcuts select the palette", () => {
