@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.utils.catalog import SCENARIOS_PER_CATEGORY, impact_scores, lesson_sort_order, load_catalog
+from backend.utils import redis_utils
 from backend.models.building import Building
 from backend.models.demographics_data import DemographicsData
 from backend.models.economics_data import EconomicsData
@@ -120,3 +121,4 @@ def seed_database(db: Session):
             existing.impact_scores = impact_scores(item["impacts"])
             existing.metadata_json = {**existing.metadata_json, **catalog_metadata}
     db.commit()
+    redis_utils.invalidate_content_cache(["en", "vi"])

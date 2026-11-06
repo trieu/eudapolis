@@ -64,7 +64,7 @@ def set_json(key: str, value, ttl: int) -> None:
 
 
 def invalidate_content_cache(languages: list[str]) -> None:
-    """Invalidate localized content after an administrator changes lessons."""
+    """Invalidate cached localized lessons and building definitions."""
     if redis_client is None or not languages:
         return
     try:

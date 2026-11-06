@@ -14,6 +14,6 @@ class Building(Base):
     name: Mapped[str] = mapped_column(String(200))
     purpose: Mapped[str] = mapped_column(String(300))
     creator_type: Mapped[str] = mapped_column(String(10), default="human")
-    creator_id: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    creator_id: Mapped[str | None] = mapped_column(String(200), nullable=True, default="human")
     impact_scores: Mapped[dict] = mapped_column(JSON)
     metadata_json: Mapped[dict] = mapped_column("metadata", JSON)

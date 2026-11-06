@@ -789,6 +789,29 @@ def test_capacity_is_used_only_by_supported_building_formulas(api):
     assert client.post("/api/simulation/metrics", json=body).json()["we"] < initial["we"]
 
 
+def test_factory_pollution_reduces_nearby_homes_without_changing_jobs(api):
+    client, _factory = api
+    home = {"x": 1, "y": 0, "type": "home"}
+    mastery = {"industry_logistics-easy-001": 3}
+
+    def metrics(placements):
+        response = client.post("/api/simulation/metrics", json={
+            "placements": placements, "mastery": mastery,
+        })
+        assert response.status_code == 200
+        return response.json()
+
+    no_factory = metrics([home])
+    distant = metrics([home, {"x": 4, "y": 0, "type": "factory"}])
+    nearby = metrics([home, {"x": 2, "y": 0, "type": "factory"}])
+
+    assert (no_factory["wb"], no_factory["ha"]) == (30, 25)
+    assert (distant["wb"], distant["ha"]) == (no_factory["wb"], no_factory["ha"])
+    assert nearby["wb"] < distant["wb"]
+    assert nearby["ha"] < distant["ha"]
+    assert nearby["we"] == distant["we"] > no_factory["we"]
+
+
 def test_apartment_provides_housing_and_can_be_simulated(api):
     client, _ = api
     data = {"placements": [{"x": 1, "y": 0, "type": "apartment"}],
@@ -962,6 +985,9 @@ def test_simulation_uses_saved_city_and_snapshots_map_and_buildings(api, baselin
     assert result["city_context"]["map"]["metadata"]["grid"]["river"] == [7] * 12
     assert result["city_context"]["buildings"]["home"]["metadata"]["residentMultiplier"] == 1
     assert set(result["city_context"]["buildings"]) == {"home", "market"}
+    references = result["city_context"]["metric_reference_buildings"]
+    assert set(references) == {"home", "factory", "market", "bridge", "park", "clinic", "hall", "school"}
+    assert references["factory"]["impact_scores"]["wellbeing"] == -30
     assert result["city_context"]["lessons"]["local_business-easy-001"]["impact_scores"]
     assert result["city_context"]["rule"]["hyperparameters"]
     assert result["inputs"]["weather"]["profiles"][0]["metadata"]["hazard_family"] == "reference"
@@ -971,6 +997,12 @@ def test_simulation_uses_saved_city_and_snapshots_map_and_buildings(api, baselin
         city_map.metadata_json = {"grid": {
             "width": 15, "height": 12, "cell_size": 1.18, "river": [8] * 12,
         }}
+        factory_building = db.scalar(select(Building).where(
+            Building.key == "factory", Building.language_code == "en",
+        ))
+        factory_building.impact_scores = {
+            **factory_building.impact_scores, "wellbeing": -10,
+        }
         db.commit()
     saved = client.get(f"/api/simulation/runs/{run_id}", headers=headers)
     assert saved.status_code == 200

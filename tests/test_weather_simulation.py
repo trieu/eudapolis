@@ -2,12 +2,15 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi import HTTPException
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
 from backend.game_agents.forecast import MODEL_DIR, DefaultForecaster
 from backend.game_agents.simulation import Placement
+from backend.models.base import Base
+from backend.models.building import Building
 from backend.models.weather_data import WeatherData
+from backend.scripts.seed import seed_database
 from backend.services.simulation_inputs import _random_weather_profile
 from backend.services.weather_simulation import (
     ResolvedWeatherProfile,
@@ -196,6 +199,36 @@ def test_green_space_reduces_heatwave_wellbeing_effect():
 
     assert effect["resilience_factors"]["wellbeing"] == 0.5
     assert effect["effective_impacts"]["wellbeing"] == -2.5
+
+
+@pytest.mark.parametrize(("building_key", "capacity"), [
+    ("recycling_center", 20),
+    ("waste_facility", 30),
+])
+def test_seeded_sanitation_capacity_mitigates_flood(building_key, capacity):
+    database = create_engine("sqlite://")
+    Base.metadata.create_all(database)
+    with Session(database) as db:
+        seed_database(db)
+        building = db.scalars(select(Building).where(
+            Building.key == building_key, Building.language_code == "en",
+        )).one()
+        weather = db.scalars(select(WeatherData).where(WeatherData.name == "moderate_flood")).one()
+        resolved = resolve_weather_profile([weather], weather.weather_type, weather.severity)
+        kwargs = {
+            "buildings": {building_key: building},
+            "mastery": lambda _building: 1.0,
+            "population": 100,
+            "resilience_cap": 0.75,
+        }
+        unprotected = calculate_weather_effect(resolved, placements=[], **kwargs)
+        protected = calculate_weather_effect(
+            resolved, placements=[Placement(x=0, y=0, type=building_key)], **kwargs
+        )
+        assert building.metadata_json["capacity"] == capacity
+        assert protected["resilience_factors"]["wellbeing"] == pytest.approx(capacity / 100 / 5)
+        assert protected["effective_impacts"]["wellbeing"] > unprotected["effective_impacts"]["wellbeing"]
+    database.dispose()
 
 
 def test_weather_recovery_decays_once_and_does_not_repeat_the_event():

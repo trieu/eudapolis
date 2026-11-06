@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.game_agents.simulation import (
-    GRID_CELL_SIZE, GRID_HEIGHT, GRID_WIDTH, RIVER, CityInput, CitySimulation,
+    CORE_BUILDINGS, GRID_CELL_SIZE, GRID_HEIGHT, GRID_WIDTH, RIVER, CityInput, CitySimulation,
 )
 from backend.models.city_map import CityMap
 from backend.models.city_map_progress import CityMapProgress
@@ -99,6 +99,13 @@ def _city_context(
                 "metadata": engine.buildings[key].metadata_json,
             }
             for key in sorted(engine.counts)
+        },
+        "metric_reference_buildings": {
+            key: {
+                "impact_scores": engine.buildings[key].impact_scores,
+                "metadata": engine.buildings[key].metadata_json,
+            }
+            for key in sorted(CORE_BUILDINGS)
         },
         "lessons": {
             key: {"impact_scores": engine.lessons[key].impact_scores}

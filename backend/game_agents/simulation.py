@@ -47,7 +47,7 @@ SIMULATION_STEP_YEARS = 5
 _BASE_RIVER = [5, 5, 6, 6, 5, 4, 4, 5, 5, 5, 5, 5]
 RIVER = _BASE_RIVER + [_BASE_RIVER[-1]] * (GRID_HEIGHT - len(_BASE_RIVER))
 CONTENT_UNAVAILABLE_DETAIL = "Game content is not available for this language"
-_CORE_BUILDINGS = frozenset(
+CORE_BUILDINGS = frozenset(
     {"home", "factory", "market", "bridge", "park", "clinic", "hall", "school"}
 )
 
@@ -357,7 +357,7 @@ class CityMetricsCalculator:
             service_capacities=service_capacities,
             lesson_effects=lesson_effects,
             isolation=isolation,
-            custom_buildings=tuple(self.counts.keys() - _CORE_BUILDINGS),
+            custom_buildings=tuple(self.counts.keys() - CORE_BUILDINGS),
         )
         return self._static_metrics
 

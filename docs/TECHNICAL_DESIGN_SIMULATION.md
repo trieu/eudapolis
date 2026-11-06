@@ -38,7 +38,8 @@ Simulation runs use the profile's latest server-saved placements, mastery and
 lesson path for the selected map, not the live layout submitted in the
 request. A missing saved city is rejected; the metrics preview still uses the
 submitted live layout. A run captures the saved-state revision, map geometry
-and public metadata, placed building definitions, mastered lesson impacts,
+and public metadata, placed building definitions, core metric reference
+definitions (including unplaced types), mastered lesson impacts,
 rule hyperparameters, selected scenarios and same-type weather profiles.
 The map grid controls placement validity, river connectivity and protected
 areas; it does not define local hazard exposure or calibrate macroeconomic
@@ -124,6 +125,16 @@ population-weighted contribution
 therefore use a different scale from the core scores. These values are game
 balance coefficients, not measured effects.
 
+The core factory's negative Wellbeing and Happiness impacts also define the
+clean-city starting contributions in the current formula:
+`-factory_impact * (1 - pollution_ratio)`. Consequently a city with housing
+but no factory still uses the factory definition, and changing that definition
+changes its starting scores. Nearby factories reduce those contributions; at
+the catalog's current values, the clean-city contributions are 30 Wellbeing
+and 25 Happiness. This existing rule is not a direct negative modifier per
+factory, and the displayed impact values alone do not describe the whole
+formula.
+
 Building `capacity` is a population-equivalent input, not a universal service
 stat: the kernel uses it for factory/market employment, clinic/school/hall
 services, education access, configured infrastructure categories and weather
@@ -132,6 +143,11 @@ mitigation. The market's service coverage uses the separate
 catalog capacity (8) remains its employment capacity. A capacity of zero adds
 no capacity to a formula. Weather mitigation is category-based and reduces
 negative impacts; positive weather impacts are not reduced.
+In particular, the recycling center and waste facility have capacities of 20
+and 30 respectively, so their sanitation capacity contributes to mitigation
+for applicable flood and heavy-rain profiles and to the infrastructure index.
+The capacity figures are synthetic population equivalents, not real-world
+facility throughput.
 
 Building `cost` is one-time placement energy; removing a building refunds
 `floor(cost / 2)`. Category `energyCost` is a planning reference and is not
@@ -142,6 +158,14 @@ categories sequentially by passing each lesson at score 3; without a path, the
 mapped lesson for that building must have a score of at least 3. The catalog
 validator enforces the category-index mapping, so changing unlock progression
 also requires coordinated lesson-order changes.
+
+The seed operation synchronizes catalog-backed statistics for existing English
+and Vietnamese building rows, then invalidates their content caches. It
+overwrites administrator edits to catalog-owned statistics on those rows;
+back up or reconcile such edits before re-seeding. Previously saved simulation
+runs keep their original result snapshots. Runs saved before
+`metric_reference_buildings` was added do not contain those reference values
+and cannot be retroactively reconstructed from later catalog changes.
 
 ## 2.1 Implemented annual demographic and economic model
 

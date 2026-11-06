@@ -190,6 +190,18 @@ def test_seed_database_refreshes_existing_catalog_building_stats(db):
     assert building.metadata_json["seed_test_metadata"] == "preserved"
 
 
+def test_seed_database_invalidates_content_after_commit(db, monkeypatch):
+    invalidations = []
+
+    def invalidate(languages):
+        invalidations.append((languages, db.in_transaction()))
+
+    monkeypatch.setattr("backend.scripts.seed.redis_utils.invalidate_content_cache", invalidate)
+    seed_database(db)
+
+    assert invalidations == [(["en", "vi"], False)]
+
+
 @pytest.mark.parametrize(("filename", "mutation"), [
     ("edp_weather_data.csv", lambda rows: rows[1].update(severity="101")),
     ("edp_weather_data.csv", lambda rows: rows[1].update(severity="true")),
@@ -323,6 +335,51 @@ def test_repeated_weather_shocks_use_five_year_stages(db, monkeypatch):
     assert engine.annual_history[5]["weatherEffect"]["wellbeing"] == 0
     assert timeline[0]["events"][0]["event_year"] == 5
     assert timeline[1]["events"][0]["event_year"] == 10
+
+
+def test_sanitation_capacity_changes_simulated_flood_effect(db, monkeypatch):
+    seed_database(db)
+    db.add(Lesson(
+        key="sanitation_waste-easy-001", language_code="en", title="Sanitation",
+        difficulty="easy", impact_scores={"wellbeing": 0, "wealth": 0, "happiness": 0},
+        content_json={}, answer_key_json={}, metadata_json={}, status="published", sort_order=11,
+    ))
+    db.flush()
+    rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+    weather = db.scalar(select(WeatherData).where(WeatherData.name == "moderate_flood"))
+    inputs = SimulationInputs(
+        demographics=db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline_historical")),
+        economics=db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline")),
+        weather=weather,
+    )
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_weather_profile",
+        lambda _profiles, _previous: weather,
+    )
+    city = CityInput(
+        rule_id=rule.id,
+        placements=[
+            *[Placement(x=x, y=0, type="home") for x in (0, 1, 2, 3, 4, 6, 7, 8, 9)],
+            Placement(x=1, y=1, type="recycling_center"),
+        ],
+        mastery={"sanitation_waste-easy-001": 3},
+    )
+    protected_engine = CitySimulation(db, city, input_provider=lambda _db: inputs)
+    protected_engine.timeline()
+    protected = protected_engine.annual_history[4]["weather_events"][0]["weather"]
+
+    building = db.scalar(select(Building).where(
+        Building.key == "recycling_center", Building.language_code == "en",
+    ))
+    building.metadata_json = {**building.metadata_json, "capacity": 0}
+    db.flush()
+    unprotected_engine = CitySimulation(db, city, input_provider=lambda _db: inputs)
+    unprotected_engine.timeline()
+    unprotected = unprotected_engine.annual_history[4]["weather_events"][0]["weather"]
+
+    assert protected["resilience_factors"]["wellbeing"] > 0
+    assert unprotected["resilience_factors"]["wellbeing"] == 0
+    assert protected["effective_impacts"]["wellbeing"] > unprotected["effective_impacts"]["wellbeing"]
 
 
 def test_weather_opportunities_use_different_selected_types(db, monkeypatch):
