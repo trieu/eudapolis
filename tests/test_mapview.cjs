@@ -5,39 +5,105 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const root = path.join(__dirname, "..");
-const source = readFileSync(path.join(root, "public/mapview.js"), "utf8")
-  .replace('import * as pc from "playcanvas";', "")
-  .replace("export class CityMapView", "class CityMapView")
-  .replace("export default CityMapView;", "globalThis.CityMapView = CityMapView; globalThis.BUILDING_CATEGORY_COLORS = BUILDING_CATEGORY_COLORS;");
 const catalog = JSON.parse(readFileSync(path.join(root, "data/seed/catalog.json"), "utf8"));
 
 class Entity {
   constructor(name) { this.name = name; this.children = []; this.enabled = true; }
   addChild(child) { this.children.push(child); child.parent = this; }
   setPosition() {}
-  destroy() { this.parent.children.splice(this.parent.children.indexOf(this), 1); }
+  destroy() {
+    if (this.parent) this.parent.children.splice(this.parent.children.indexOf(this), 1);
+  }
 }
 
+class Vec3 {
+  set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; }
+}
+
+const pc = { Entity, Vec3 };
+let mobileViewport = false;
+const document = { createElement: () => ({
+  dataset: {}, classList: { toggle() {}, add() {}, remove() {} },
+  setAttribute() {}, append() {}, remove() {}, style: {}, hidden: false
+}) };
+
+function loadModule(relativePath, imports = {}) {
+  const filename = path.join(root, "public", relativePath);
+  const moduleSource = readFileSync(filename, "utf8");
+  const exportedNames = [...moduleSource.matchAll(/^export\s+(?:class|function|const|let|var)\s+([A-Za-z_$][\w$]*)/gm)]
+    .map(match => match[1]);
+  let source = moduleSource
+    .replace(/^import \* as ([A-Za-z_$][\w$]*) from "([^"]+)";$/gm,
+      (_, name, specifier) => `const ${name} = __imports[${JSON.stringify(specifier)}];`)
+    .replace(/^import \{([^}]+)\} from "([^"]+)";$/gm, (_, bindings, specifier) =>
+      bindings.split(",").map(binding => {
+        const [imported, local = imported] = binding.trim().split(/\s+as\s+/);
+        return `const ${local} = __imports[${JSON.stringify(specifier)}].${imported};`;
+      }).join("\n"))
+    .replace(/^export\s+(?=(?:class|function|const|let|var)\b)/gm, "")
+    .replace(/^export\s+default\s+[^;]+;?\s*$/gm, "");
+  source += `\nglobalThis.__moduleExports = { ${exportedNames.join(", ")} };`;
+  const moduleContext = vm.createContext({
+    __imports: imports, pc, document, matchMedia: () => ({ matches: mobileViewport }), setTimeout, clearTimeout
+  });
+  vm.runInContext(source, moduleContext, { filename });
+  return moduleContext.__moduleExports;
+}
+
+const palette = loadModule("building-models/palette.js");
+const buildingModel = loadModule("building-models/BuildingModel.js", { "./palette.js": palette });
+const standaloneModels = loadModule("building-models/models/standalone.js", {
+  "../BuildingModel.js": buildingModel,
+  "../palette.js": palette
+});
+const greenFoodModels = loadModule("building-models/models/greenFood.js", { "../BuildingModel.js": buildingModel });
+const healthcareModels = loadModule("building-models/models/healthcare.js", { "../BuildingModel.js": buildingModel });
+const catalogModels = loadModule("building-models/models/catalog.js", { "../BuildingModel.js": buildingModel });
+const worshipModels = loadModule("building-models/models/worship.js", { "../BuildingModel.js": buildingModel });
+const emergencyModels = loadModule("building-models/models/emergencyResponse.js", { "../BuildingModel.js": buildingModel });
+const educationModels = loadModule("building-models/models/education.js", { "../BuildingModel.js": buildingModel });
+const cultureModels = loadModule("building-models/models/cultureRecreation.js", { "../BuildingModel.js": buildingModel });
+const transitModels = loadModule("building-models/models/publicTransit.js", { "../BuildingModel.js": buildingModel });
+const transportModels = loadModule("building-models/models/transportNetwork.js", { "../BuildingModel.js": buildingModel });
+const registry = loadModule("building-models/registry.js", {
+  "./models/standalone.js": standaloneModels,
+  "./models/greenFood.js": greenFoodModels,
+  "./models/healthcare.js": healthcareModels,
+  "./models/catalog.js": catalogModels,
+  "./models/worship.js": worshipModels,
+  "./models/emergencyResponse.js": emergencyModels,
+  "./models/education.js": educationModels,
+  "./models/cultureRecreation.js": cultureModels,
+  "./models/publicTransit.js": transitModels,
+  "./models/transportNetwork.js": transportModels
+});
+const markerLayer = loadModule("building-models/BuildingMarkerLayer.js", { playcanvas: pc });
+const renderer = loadModule("building-models/BuildingRenderer.js", {
+  playcanvas: pc,
+  "./BuildingModel.js": buildingModel,
+  "./BuildingMarkerLayer.js": markerLayer,
+  "./registry.js": registry
+});
+const mapViewModule = loadModule("mapview.js", {
+  playcanvas: pc,
+  "./building-models/BuildingRenderer.js": renderer
+});
+
 function harness(isMobile = false) {
-  const document = { createElement: () => ({
-    dataset: {}, classList: { toggle() {} }, setAttribute() {}, append() {}, style: {}
-  }) };
-  const context = {
-    pc: { Entity }, document, matchMedia: () => ({ matches: isMobile }),
-    setTimeout, clearTimeout,
-  };
-  vm.runInNewContext(source, context);
+  mobileViewport = isMobile;
   const map = {};
   const definitions = Object.fromEntries(catalog.buildings.map(building => [building.id, building]));
   const selected = [], inspected = [];
   let running = false;
-  const view = new context.CityMapView({
+  const view = new mapViewModule.CityMapView({
     canvas: { setPointerCapture() {} }, buildingMarkersRoot: { replaceChildren() {}, append() {} }, query() {}, translate() {},
     getSelectedBuilding: () => "home", getMap: () => map,
     getBuildingDefinitions: () => definitions, getRunState: () => running,
     onTileSelected: (x, y) => selected.push([x, y]),
     onBuildingSelected: (x, y, type) => inspected.push([x, y, type])
   });
+  mobileViewport = false;
+  view.buildingRenderer.batching = false;
   view.setGrid({ width: 15, height: 12, cell_size: 1.18, river: Array(12).fill(7) });
   view.buildingsRoot = new Entity("buildings");
   view.effectsRoot = new Entity("effects");
@@ -49,7 +115,11 @@ function harness(isMobile = false) {
     parent.addChild(entity);
     return entity;
   };
-  return { view, map, selected, inspected, context, setRunning: value => { running = value; } };
+  return {
+    view, map, selected, inspected,
+    context: { BUILDING_CATEGORY_COLORS: palette.BUILDING_CATEGORY_COLORS },
+    setRunning: value => { running = value; }
+  };
 }
 
 test("every catalog building renders and category models have distinct features", () => {
@@ -61,7 +131,7 @@ test("every catalog building renders and category models have distinct features"
   assert.deepEqual(Object.keys(context.BUILDING_CATEGORY_COLORS).sort(), categoryIds);
   for (const building of catalog.buildings) {
     view.primitives = [];
-    view.createBuildingModel(0, 0, building.id);
+    view.buildingRenderer.buildModel(0, 0, building.id);
     assert.ok(view.primitives.length, `${building.id} has no model`);
     for (const primitive of view.primitives) {
       assert.ok(primitive.position.every(Number.isFinite), `${building.id}: invalid position`);
@@ -79,7 +149,7 @@ test("every catalog building renders and category models have distinct features"
     ["home", "House roof ridge"], ["data_center", "Data center server rack"]
   ]) {
     view.primitives = [];
-    view.createBuildingModel(0, 0, type);
+    view.buildingRenderer.buildModel(0, 0, type);
     assert.ok(view.primitives.some(item => item.name === feature), `${type}: missing ${feature}`);
   }
 });
@@ -114,7 +184,7 @@ test("each catalog category has a registered color and a dedicated model feature
   for (const [category, [type, feature]] of Object.entries(categoryFeatures)) {
     assert.ok(context.BUILDING_CATEGORY_COLORS?.[category]);
     view.primitives = [];
-    view.createBuildingModel(0, 0, type);
+    view.buildingRenderer.buildModel(0, 0, type);
     assert.ok(view.primitives.some(item => item.name === feature), `${category}: ${type} missing ${feature}`);
   }
 });
@@ -141,7 +211,7 @@ test("culture, recreation, and transit catalog items use recognizable dedicated 
     assert.deepEqual(buildings.map(building => building.id).sort(), Object.keys(expectedFeatures).sort());
     for (const building of buildings) {
       view.primitives = [];
-      view.createBuildingModel(0, 0, building.id);
+      view.buildingRenderer.buildModel(0, 0, building.id);
       assert.ok(view.primitives.some(item => item.name === expectedFeatures[building.id]),
         `${building.id}: missing ${expectedFeatures[building.id]}`);
       assert.ok(!view.primitives.some(item => item.name === "Building body"), building.id);
@@ -149,24 +219,24 @@ test("culture, recreation, and transit catalog items use recognizable dedicated 
   }
 
   view.primitives = [];
-  view.createBuildingModel(0, 0, "bus_station");
+  view.buildingRenderer.buildModel(0, 0, "bus_station");
   assert.ok(view.primitives.some(item => item.name === "Bus station route display"));
   assert.ok(view.primitives.some(item => item.name === "Bus station bus headlight"));
   view.primitives = [];
-  view.createBuildingModel(0, 0, "rail_station");
+  view.buildingRenderer.buildModel(0, 0, "rail_station");
   assert.ok(view.primitives.some(item => item.name === "Rail station train front"));
   assert.ok(view.primitives.some(item => item.name === "Rail station tactile platform edge"));
   view.primitives = [];
-  view.createBuildingModel(0, 0, "bicycle_hub");
+  view.buildingRenderer.buildModel(0, 0, "bicycle_hub");
   assert.ok(view.primitives.some(item => item.name === "Bicycle hub locking rack"));
   assert.ok(view.primitives.some(item => item.name === "Bicycle hub charging post"));
   view.primitives = [];
-  view.createBuildingModel(0, 0, "metro_station");
+  view.buildingRenderer.buildModel(0, 0, "metro_station");
   assert.ok(view.primitives.some(item => item.name === "Metro train carriage"));
   assert.ok(view.primitives.some(item => item.name === "Metro station roundel"));
 
   view.primitives = [];
-  view.createBuildingModel(0, 0, "sports_center");
+  view.buildingRenderer.buildModel(0, 0, "sports_center");
   for (const feature of [
     "Sports stadium grandstand", "Sports stadium seating row", "Sports stadium scoreboard",
     "Sports stadium floodlight mast", "Sports multi-use court", "Sports tennis court",
@@ -215,7 +285,7 @@ test("all healthcare buildings have distinct care, pharmacy, and residential det
 
   for (const building of buildings) {
     view.primitives = [];
-    view.createBuildingModel(0, 0, building.id);
+    view.buildingRenderer.buildModel(0, 0, building.id);
     for (const feature of features[building.id]) {
       assert.ok(view.primitives.some(item => item.name === feature),
         `${building.id}: missing ${feature}`);
@@ -244,7 +314,7 @@ test("all education buildings have distinct campus and facility details", () => 
 
   for (const building of buildings) {
     view.primitives = [];
-    view.createBuildingModel(0, 0, building.id);
+    view.buildingRenderer.buildModel(0, 0, building.id);
     for (const feature of features[building.id]) {
       assert.ok(view.primitives.some(item => item.name === feature),
         `${building.id}: missing ${feature}`);
@@ -272,7 +342,7 @@ test("all emergency response buildings have dedicated service vehicles and facil
 
   for (const building of buildings) {
     view.primitives = [];
-    view.createBuildingModel(0, 0, building.id);
+    view.buildingRenderer.buildModel(0, 0, building.id);
     for (const feature of features[building.id]) {
       assert.ok(view.primitives.some(item => item.name === feature),
         `${building.id}: missing ${feature}`);
@@ -300,7 +370,7 @@ test("transport buildings have distinct models and ferries render at an adjacent
   for (const [type, feature] of Object.entries(features)) {
     view.primitives = [];
     const x = type === "bridge" ? 5 : ["port", "ferry_terminal"].includes(type) ? 4 : 1;
-    view.createBuildingModel(x, 4, type);
+    view.buildingRenderer.buildModel(x, 4, type);
     assert.ok(view.primitives.some(item => item.name === feature), `${type}: missing ${feature}`);
     for (const primitive of view.primitives) {
       assert.ok(primitive.position.every(Number.isFinite), `${type}: invalid position`);
@@ -316,11 +386,11 @@ test("transport buildings have distinct models and ferries render at an adjacent
   assert.equal(ferry.position[0], 1.28);
   assert.equal(ferry.position[2], 0);
   view.primitives = [];
-  view.createBuildingModel(1, 4, "ferry_terminal");
+  view.buildingRenderer.buildModel(1, 4, "ferry_terminal");
   assert.ok(!view.primitives.some(item => item.name === "Ferry boat cabin"));
   assert.ok(view.primitives.some(item => item.name === "Ferry terminal building"));
   view.primitives = [];
-  view.createBuildingModel(1, 4, "port");
+  view.buildingRenderer.buildModel(1, 4, "port");
   assert.ok(!view.primitives.some(item => item.name === "Port cargo ship hull"));
   assert.ok(view.primitives.some(item => item.name === "Port cargo terminal"));
 });
@@ -351,21 +421,21 @@ test("faith buildings use their own architectural features", () => {
   assert.deepEqual(buildings.map(building => building.id).sort(), Object.keys(features).sort());
   for (const building of buildings) {
     view.primitives = [];
-    view.createBuildingModel(0, 0, building.id);
+    view.buildingRenderer.buildModel(0, 0, building.id);
     assert.ok(view.primitives.some(item => item.name === features[building.id]), building.id);
     assert.ok(!view.primitives.some(item => item.name === "Building body"), building.id);
   }
   view.primitives = [];
-  view.createBuildingModel(0, 0, "bahai_house_of_worship");
+  view.buildingRenderer.buildModel(0, 0, "bahai_house_of_worship");
   assert.equal(view.primitives.filter(item => item.name === "Bahai House of Worship column").length, 9);
   view.primitives = [];
-  view.createBuildingModel(0, 0, "cathedral");
+  view.buildingRenderer.buildModel(0, 0, "cathedral");
   assert.equal(view.primitives.filter(item => item.name === "Cathedral tower").length, 2);
 });
 
 test("marker clicks target the building rather than the ground underneath", () => {
   const { view, selected } = harness();
-  view.buildingMarkers = [{ x: 3, y: 4, screenX: 100, screenY: 100 }];
+  view.buildingRenderer.markers.items = [{ x: 3, y: 4, screenX: 100, screenY: 100 }];
   view.pickGridCellFromPointer = () => [8, 9];
   const event = { pointerId: 1, isPrimary: true, button: 0, clientX: 100, clientY: 100 };
   view.handleMapPointerDown(event);
@@ -377,7 +447,7 @@ test("marker clicks target the building rather than the ground underneath", () =
 test("clicking any part of an occupied building opens its details without placing", () => {
   const { view, map, selected, inspected, setRunning } = harness();
   map["3,4"] = "home";
-  view.buildingMarkers = [{
+  view.buildingRenderer.markers.items = [{
     x: 3, y: 4, screenX: 100, screenY: 100,
     hitBounds: { left: 80, right: 120, top: 70, bottom: 115 }
   }];
@@ -448,6 +518,24 @@ test("only the hovered building displays its existing influence overlay", () => 
   assert.equal(view.effectsRoot.children[0].name, "park influence");
   view.updateHoveredGridCell(null);
   assert.equal(view.effectsRoot.children.length, 0);
+});
+
+test("repeated city renders reuse unchanged buildings and influence zones", () => {
+  const { view, map } = harness();
+  view.app = {};
+  view.hoverTile = new Entity("hover");
+  map["1,1"] = "factory";
+  view.updateHoveredGridCell([1, 1]);
+  const influenceZone = view.effectsRoot.children[0];
+
+  view.render();
+  const building = view.buildingRenderer.tiles.get("1,1").group;
+  const primitiveCount = view.primitives.length;
+  view.render();
+
+  assert.equal(view.buildingRenderer.tiles.get("1,1").group, building);
+  assert.equal(view.effectsRoot.children[0], influenceZone);
+  assert.equal(view.primitives.length, primitiveCount);
 });
 
 test("decorative trees avoid roads and river tiles", () => {

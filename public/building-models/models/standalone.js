@@ -1,0 +1,227 @@
+import { BuildingModel } from "../BuildingModel.js";
+import { BUILDING_CATEGORY_COLORS } from "../palette.js";
+
+/** Family house with pitched roof and porch. */
+export class HomeModel extends BuildingModel {
+  static types = ["home"];
+
+  build(ctx) {
+    const { add, mat, palette: { stone, dark, roof, wood, gold } } = ctx;
+    const trim = mat("home-trim", "#f5eee0");
+    const windowLight = mat("home-window-light", "#b9edfa", { emissive: "#316a78", gloss: 80 });
+    add("House foundation", "box", [0, .08, 0], [.9, .16, .84], dark);
+    add("House body", "box", [0, .39, 0], [.68, .56, .62], stone);
+    add("House front trim", "box", [0, .12, .325], [.76, .07, .045], trim);
+    add("Residential pitched roof front", "box", [0, .78, .17], [.98, .11, .48], roof, [35, 0, 0]);
+    add("Residential pitched roof back", "box", [0, .78, -.17], [.98, .11, .48], roof, [-35, 0, 0]);
+    add("House roof ridge", "box", [0, .96, 0], [1, .07, .075], roof);
+    add("House chimney", "box", [.28, .96, -.16], [.13, .36, .14], wood);
+    add("Front door", "box", [.12, .31, .316], [.16, .4, .035], wood);
+    add("Front door handle", "sphere", [.2, .31, .34], [.035, .035, .035], gold);
+    add("Window A", "box", [-.2, .47, .322], [.17, .18, .035], windowLight);
+    add("Window B", "box", [.2, .47, .322], [.15, .18, .035], windowLight);
+    add("Window divider A", "box", [-.2, .47, .344], [.025, .18, .018], trim);
+    add("Window divider B", "box", [.2, .47, .344], [.025, .18, .018], trim);
+    add("House porch", "box", [.12, .1, .4], [.42, .08, .22], wood);
+    add("House porch post", "box", [-.08, .28, .46], [.045, .36, .045], trim);
+    add("House porch post", "box", [.32, .28, .46], [.045, .36, .045], trim);
+  }
+}
+
+/** Factory hall with chimney. */
+export class FactoryModel extends BuildingModel {
+  static types = ["factory"];
+
+  build(ctx) {
+    const { add, palette: { stone, dark, roof, glass } } = ctx;
+    add("Factory hall", "box", [0, .43, 0], [.9, .78, .82], stone);
+    add("Factory roof", "box", [0, .86, 0], [.98, .12, .9], dark);
+    add("Chimney", "cylinder", [.28, 1.22, -.2], [.19, .78, .19], roof);
+    add("Chimney cap", "cylinder", [.28, 1.63, -.2], [.24, .1, .24], dark);
+    for (let i = 0; i < 3; i++) add(`Factory window ${i}`, "box", [-.28 + i * .27, .48, .416], [.13, .16, .025], glass);
+  }
+}
+
+/** Striped-canopy market. */
+export class MarketModel extends BuildingModel {
+  static types = ["market"];
+
+  build(ctx) {
+    const { add, palette: { roof, wood, white, red, gold } } = ctx;
+    add("Market base", "box", [0, .32, 0], [.86, .58, .76], gold);
+    add("Market canopy", "box", [0, .7, 0], [1, .16, .9], roof);
+    for (let i = -2; i <= 2; i++) add(`Canopy stripe ${i}`, "box", [i * .17, .71, .02], [.055, .17, .92], i % 2 ? white : red);
+    add("Counter", "box", [0, .19, .4], [.78, .2, .12], wood);
+  }
+}
+
+/** Wooden river bridge. */
+export class BridgeModel extends BuildingModel {
+  static types = ["bridge"];
+
+  build(ctx) {
+    const { add, mat, palette: { dark, wood, gold } } = ctx;
+    const bridgeDeck = mat("bridge-deck", "#6f5842");
+    add("Bridge deck", "box", [0, .14, 0], [1.38, .15, .55], wood);
+    add("Bridge structural girder", "box", [0, .055, 0], [1.3, .09, .64], bridgeDeck);
+    add("Bridge center lane marking", "box", [0, .225, 0], [1.12, .012, .028], gold);
+    for (let i = -2; i <= 2; i++) add(`Bridge plank ${i}`, "box", [i * .25, .225, 0], [.035, .025, .57], gold);
+    for (const z of [-.25, .25]) {
+      add("Bridge rail", "box", [0, .37, z], [1.36, .07, .055], dark);
+      for (let i = -2; i <= 2; i++) add("Bridge post", "box", [i * .31, .29, z], [.055, .26, .07], wood);
+    }
+  }
+}
+
+/** Lawn with trees and a path. */
+export class ParkModel extends BuildingModel {
+  static types = ["park"];
+
+  build(ctx) {
+    const { add, mat, palette: { leaf, trunk } } = ctx;
+    add("Park lawn", "box", [0, .035, 0], [.98, .055, .98], mat("park-grass", "#54a66f"));
+    for (const [tx, tz] of [[-.25, -.18], [.25, .16], [-.12, .3]]) {
+      add("Tree trunk", "cylinder", [tx, .31, tz], [.09, .55, .09], trunk);
+      add("Tree crown", "sphere", [tx, .7, tz], [.48, .54, .48], leaf);
+    }
+    add("Park path", "box", [.27, .075, -.2], [.16, .035, .8], mat("path", "#d7c9a6"), [0, 0, 22]);
+  }
+}
+
+/** Town hall with dome. */
+export class HallModel extends BuildingModel {
+  static types = ["hall"];
+
+  build(ctx) {
+    const { add, palette: { stone, roof, wood, glass, gold } } = ctx;
+    add("Hall base", "box", [0, .37, 0], [.95, .68, .82], stone);
+    add("Hall roof", "box", [0, .75, 0], [1.02, .13, .9], roof);
+    add("Hall dome", "sphere", [0, .91, -.04], [.44, .36, .44], gold);
+    add("Hall entry", "box", [0, .25, .42], [.25, .45, .045], wood);
+    add("Hall window left", "box", [-.29, .48, .42], [.15, .2, .035], glass);
+    add("Hall window right", "box", [.29, .48, .42], [.15, .2, .035], glass);
+  }
+}
+
+/** Row of three street lights. */
+export class StreetLightingModel extends BuildingModel {
+  static types = ["street_lighting"];
+
+  build(ctx) {
+    const { add, mat, palette: { dark } } = ctx;
+    const safetyAccent = mat(
+      "catalog-public_safety", BUILDING_CATEGORY_COLORS.public_safety
+    );
+    for (const x of [-.3, 0, .3]) {
+      add("Street light pole", "cylinder", [x, .43, 0], [.045, .82, .045], dark);
+      add("Street light arm", "box", [x + .08, .82, 0], [.2, .035, .035], dark);
+      add("Street light lantern", "sphere", [x + .16, .8, 0], [.11, .08, .11], safetyAccent);
+    }
+  }
+}
+
+/** Three-blade wind turbine. */
+export class WindTurbineModel extends BuildingModel {
+  static types = ["wind_turbine"];
+
+  build(ctx) {
+    const { add, accent, palette: { stone, white } } = ctx;
+    add("Turbine base", "cylinder", [0, .08, 0], [.38, .12, .38], stone);
+    add("Turbine tower", "cylinder", [0, .65, 0], [.09, 1.2, .09], white);
+    add("Turbine hub", "sphere", [0, 1.27, .04], [.14, .14, .14], accent);
+    for (const angle of [0, 120, 240]) {
+      const radians = angle * Math.PI / 180;
+      add("Turbine blade", "box", [Math.sin(radians) * .19, 1.27 + Math.cos(radians) * .19, .04],
+        [.07, .4, .035], white, [0, 0, -angle]);
+    }
+  }
+}
+
+/** Solar field. */
+export class SolarPlantModel extends BuildingModel {
+  static types = ["solar_plant"];
+
+  build(ctx) {
+    const { add, palette: { stone, dark, blue } } = ctx;
+    add("Solar field", "box", [0, .06, 0], [.95, .08, .9], stone);
+    for (const z of [-.22, .22]) {
+      add("Solar panel", "box", [0, .22, z], [.78, .05, .3], blue, [18, 0, 0]);
+      add("Panel support", "box", [0, .12, z], [.08, .15, .08], dark);
+    }
+  }
+}
+
+/** Building with rooftop panels. */
+export class SolarRooftopModel extends BuildingModel {
+  static types = ["solar_rooftop"];
+
+  build(ctx) {
+    const { add, palette: { stone, dark, wood, blue } } = ctx;
+    add("Solar building", "box", [0, .35, 0], [.82, .6, .76], stone);
+    add("Solar building roof", "box", [0, .68, 0], [.92, .08, .86], dark);
+    for (const z of [-.2, .2]) {
+      add("Rooftop solar panel", "box", [0, .76, z], [.76, .05, .28], blue, [12, 0, 0]);
+    }
+    add("Solar building entrance", "box", [0, .24, .39], [.18, .3, .035], wood);
+  }
+}
+
+/** Glass-fronted server building. */
+export class DataCenterModel extends BuildingModel {
+  static types = ["data_center"];
+
+  build(ctx) {
+    const { add, mat, accent, palette: { dark, white, blue } } = ctx;
+    const serverGlass = mat("data-center-glass", "#83d9ec", {
+      metalness: .24, gloss: 90, emissive: "#145b76"
+    });
+    const serverDark = mat("data-center-server", "#16344c", { gloss: 70 });
+    add("Data center foundation", "box", [0, .07, 0], [1, .14, .92], dark);
+    add("Data center body", "box", [0, .75, 0], [.78, 1.28, .72], serverDark);
+    add("Data center roof", "box", [0, 1.42, 0], [.9, .12, .84], accent);
+    add("Data center front glass", "box", [0, .77, .37], [.64, 1.14, .035], serverGlass);
+    for (let floor = 0; floor < 3; floor++) {
+      for (const x of [-.2, 0, .2]) {
+        const y = .4 + floor * .34;
+        add("Data center server rack", "box", [x, y, .395], [.13, .24, .025], serverDark);
+        add("Data center status light", "box", [x, y + .02, .414], [.035, .045, .012], accent);
+      }
+    }
+    add("Data center entrance", "box", [0, .25, .405], [.2, .34, .045], blue);
+    add("Data center cooling unit", "box", [-.24, 1.54, 0], [.23, .12, .25], dark);
+    add("Data center cooling unit", "box", [.2, 1.54, 0], [.23, .12, .25], dark);
+    add("Data center antenna", "cylinder", [.34, 1.62, -.22], [.035, .32, .035], white);
+  }
+}
+
+/** Two transformers on a pad. */
+export class ElectricalSubstationModel extends BuildingModel {
+  static types = ["electrical_substation"];
+
+  build(ctx) {
+    const { add, palette: { stone, dark, gold } } = ctx;
+    add("Substation foundation", "box", [0, .06, 0], [.96, .1, .9], stone);
+    for (const x of [-.25, .25]) {
+      add("Transformer", "box", [x, .35, 0], [.3, .5, .45], dark);
+      add("Transformer terminal", "cylinder", [x, .68, 0], [.08, .18, .08], gold);
+    }
+  }
+}
+
+/** Water tower. */
+export class WaterTowerModel extends BuildingModel {
+  static types = ["water_tower"];
+
+  build(ctx) {
+    const { add, accent, palette: { dark, white } } = ctx;
+    add("Tower support", "cylinder", [0, .42, 0], [.18, .8, .18], dark);
+    add("Water tank", "cylinder", [0, .92, 0], [.68, .4, .68], accent);
+    add("Tank roof", "cone", [0, 1.2, 0], [.72, .22, .72], white);
+  }
+}
+
+export const STANDALONE_MODELS = [
+  HomeModel, FactoryModel, MarketModel, BridgeModel, ParkModel, HallModel, StreetLightingModel,
+  WindTurbineModel, SolarPlantModel, SolarRooftopModel, DataCenterModel,
+  ElectricalSubstationModel, WaterTowerModel
+];
