@@ -13,7 +13,7 @@ logger = get_logger(__name__)
 REDIS_URL = os.getenv("REDIS_URL")
 REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", "")
 redis_client = Redis.from_url(REDIS_URL, socket_connect_timeout=1, socket_timeout=1) if REDIS_URL else None
-CONTENT_CACHE_PREFIX = "eudapolis:content:v5:"
+CONTENT_CACHE_PREFIX = "eudapolis:content:v6:"
 AUTH_RATE_LIMIT = 20
 AUTH_RATE_WINDOW_SECONDS = 300
 AUTH_RATE_SCRIPT = """

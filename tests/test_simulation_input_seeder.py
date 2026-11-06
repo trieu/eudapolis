@@ -16,6 +16,7 @@ from backend.game_agents.simulation import (
     CityInput, CitySimulation, Placement, _choose_weather_profile, _weather_event_years,
 )
 from backend.models.base import Base
+from backend.models.building import Building
 from backend.models.demographics_data import DemographicsData
 from backend.models.economics_data import EconomicsData
 from backend.models.lesson import Lesson
@@ -25,6 +26,7 @@ from backend.scripts.seed import seed_database
 from backend.scripts.seed_simulation_inputs import SEED_DIR, seed_simulation_inputs
 from backend.services.simulation_inputs import SimulationInputs
 from backend.services.weather_simulation import weather_effect_at_year
+from backend.utils.catalog import load_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = (WeatherData, EconomicsData, DemographicsData)
@@ -154,6 +156,38 @@ def test_seed_database_keeps_baseline_rule_and_inputs_unchanged(db):
         rule.demographics_data_id, rule.hyperparameters
     ) for rule in db.scalars(select(SimulationRule))} == rules
     assert [len(list(db.scalars(select(model)))) for model in MODELS] == [50, 60, 25]
+
+
+def test_seed_database_refreshes_existing_catalog_building_stats(db):
+    seed_database(db)
+    catalog_building = next(
+        item for item in load_catalog()["buildings"] if item["id"] == "park"
+    )
+    building = db.scalar(select(Building).where(
+        Building.key == "park",
+        Building.language_code == "en",
+    ))
+    original_unlock = building.metadata_json["unlockLesson"]
+    building.impact_scores = {"wellbeing": 0, "wealth": 0, "happiness": 0}
+    building.metadata_json = {
+        **building.metadata_json,
+        "cost": 999,
+        "capacity": 999,
+        "unlockLesson": 999,
+        "seed_test_metadata": "preserved",
+    }
+    db.commit()
+
+    seed_database(db)
+
+    assert building.impact_scores == dict(zip(
+        ("wellbeing", "wealth", "happiness"),
+        catalog_building["impacts"],
+    ))
+    assert building.metadata_json["cost"] == catalog_building["cost"]
+    assert building.metadata_json["capacity"] == catalog_building["capacity"]
+    assert building.metadata_json["unlockLesson"] == original_unlock
+    assert building.metadata_json["seed_test_metadata"] == "preserved"
 
 
 @pytest.mark.parametrize(("filename", "mutation"), [

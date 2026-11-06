@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def seed_database(db: Session):
-    """Create baseline simulation rules and building records."""
+    """Create baseline rules and synchronize catalog-backed building data."""
     has_existing_rules = db.scalar(select(SimulationRule.id).limit(1)) is not None
     seed_simulation_inputs(db)
     weather = db.scalar(select(WeatherData).where(WeatherData.name == "baseline"))
@@ -77,21 +77,46 @@ def seed_database(db: Session):
     catalog = load_catalog()
     religion_index = next((i for i, category in enumerate(catalog["categories"])
                            if category["id"] == "religion"), None)
-    existing_buildings = set(db.execute(select(Building.key, Building.language_code)).all())
+    catalog_ids = [item["id"] for item in catalog["buildings"]]
+    existing_buildings = {
+        (building.key, building.language_code): building
+        for building in db.scalars(select(Building).where(
+            Building.key.in_(catalog_ids),
+            Building.language_code.in_(("en", "vi")),
+        )).all()
+    }
     for language in ("en", "vi"):
         for item in catalog["buildings"]:
             key = item["id"]
-            if (key, language) not in existing_buildings:
-                unlock = item["unlock"]
-                if unlock >= 0:
-                    unlock = lesson_sort_order(unlock, len(catalog["categories"]), 0, 0,
-                                               SCENARIOS_PER_CATEGORY, religion_index)
-                db.add(Building(key=key, language_code=language, name=item[language],
-                                purpose=item["category"], creator_type="human",
-                                impact_scores=impact_scores(item["impacts"]),
-                                metadata_json={"icon": item["icon"], "cost": item["cost"],
-                                               "unlockLesson": unlock,
-                                               "capacity": item.get("capacity", 0),
-                                               "residentMultiplier": item.get("residents", 0),
-                                               "category": item["category"]}))
+            unlock = item["unlock"]
+            if unlock >= 0:
+                unlock = lesson_sort_order(unlock, len(catalog["categories"]), 0, 0,
+                                           SCENARIOS_PER_CATEGORY, religion_index)
+            catalog_metadata = {
+                "icon": item["icon"],
+                "cost": item["cost"],
+                "unlockLesson": unlock,
+                "capacity": item.get("capacity", 0),
+                "residentMultiplier": item.get("residents", 0),
+                "category": item["category"],
+            }
+            existing = existing_buildings.get((key, language))
+            if existing is None:
+                existing = Building(
+                    key=key,
+                    language_code=language,
+                    name=item[language],
+                    purpose=item["category"],
+                    creator_type="human",
+                    impact_scores=impact_scores(item["impacts"]),
+                    metadata_json=catalog_metadata,
+                )
+                db.add(existing)
+                existing_buildings[(key, language)] = existing
+                continue
+            if not isinstance(existing.metadata_json, dict):
+                raise RuntimeError(f"Building seed metadata is invalid: {key}/{language}")
+            existing.purpose = item["category"]
+            existing.impact_scores = impact_scores(item["impacts"])
+            existing.metadata_json = {**existing.metadata_json, **catalog_metadata}
     db.commit()

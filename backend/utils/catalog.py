@@ -30,6 +30,9 @@ def validate_catalog(catalog: Mapping[str, Any]) -> None:
         raise ValueError("Catalog must contain a non-empty categories array")
     if not isinstance(buildings, list) or not buildings:
         raise ValueError("Catalog must contain a non-empty buildings array")
+    impact_model = catalog.get("impactModel")
+    if not isinstance(impact_model, Mapping) or impact_model.get("dimensions") != list(METRICS):
+        raise ValueError("Catalog impact dimensions must match simulation metrics")
 
     category_ids = []
     for index, category in enumerate(categories):

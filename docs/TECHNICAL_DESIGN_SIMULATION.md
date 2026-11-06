@@ -100,8 +100,8 @@ The current Eudapolis mechanics provide a useful deterministic baseline. The ML 
 | Employment | Factory capacity: 12 jobs; market capacity: 8 jobs. |
 | Pollution | Factories affect nearby homes within a two-tile Chebyshev radius. |
 | Green access | Parks and markets benefit homes within a two-tile Chebyshev radius. |
-| Service capacity | Clinic capacity 30, school capacity 30, market capacity 40 per building. |
-| Mastery | Book score modifies building effectiveness; buildings unlock at score 3 or higher. |
+| Service capacity | Clinic, school and community hall capacity 30; market service capacity 40 comes from a rule hyperparameter and is separate from its 8-job employment capacity. |
+| Mastery and unlocks | Mastery multiplies supported building effects by `0.5 + score / 6` (up to 1.5). A lesson score of 3 passes; with a lesson path, categories unlock in order. |
 | Economic scenarios | Annual GDP growth, inflation, unemployment, wages, investment, closures and derived macro indices; v3 scenarios do not receive a separate flat recession penalty. |
 | Weather | A new opportunity every five years; relevant building capacities contribute to protection. |
 | Unrest | Year 70; low happiness can trigger a penalty. |
@@ -111,6 +111,37 @@ The implemented backend reads many values from rule hyperparameters, city
 placements and selected seed records. The annual rates and event effects below
 are synthetic game assumptions; they are not calibrated forecasts for real
 cities.
+
+### Catalog values used by the current simulation
+
+[`data/seed/catalog.json`](../data/seed/catalog.json) is the source for seeded
+building definitions. Its impact arrays are ordered as **Wellbeing, Wealth,
+Happiness** and are copied to the backend's named `impact_scores`. The eight
+core building types (`home`, `factory`, `market`, `bridge`, `park`, `clinic`,
+`hall` and `school`) have dedicated metric formulas. Other buildings use the
+population-weighted contribution
+`count * people_per_home / population * mastery * impact`; their impact scores
+therefore use a different scale from the core scores. These values are game
+balance coefficients, not measured effects.
+
+Building `capacity` is a population-equivalent input, not a universal service
+stat: the kernel uses it for factory/market employment, clinic/school/hall
+services, education access, configured infrastructure categories and weather
+mitigation. The market's service coverage uses the separate
+`market_service_capacity` rule value (40 in the baseline ruleset), while its
+catalog capacity (8) remains its employment capacity. A capacity of zero adds
+no capacity to a formula. Weather mitigation is category-based and reduces
+negative impacts; positive weather impacts are not reduced.
+
+Building `cost` is one-time placement energy; removing a building refunds
+`floor(cost / 2)`. Category `energyCost` is a planning reference and is not
+charged by the current game. `unlock` is the category's catalog index, not the
+mastery threshold: it must match `unlockCategoryId` (except the starter home,
+which uses `-1` and no category). With a lesson path, a player unlocks the
+categories sequentially by passing each lesson at score 3; without a path, the
+mapped lesson for that building must have a score of at least 3. The catalog
+validator enforces the category-index mapping, so changing unlock progression
+also requires coordinated lesson-order changes.
 
 ## 2.1 Implemented annual demographic and economic model
 

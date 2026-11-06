@@ -418,25 +418,25 @@ def test_vietnamese_content_uses_redis_query_cache(api, monkeypatch):
     assert first.status_code == second.status_code == next_page.status_code == 200
     assert first.json() == second.json()
     assert redis.get_calls == [
-        "eudapolis:content:v5:vi:easy:1:100:",
-        "eudapolis:content:v5:vi:index",
-        "eudapolis:content:v5:vi:easy:1:100:",
-        "eudapolis:content:v5:vi:easy:2:100:",
-        "eudapolis:content:v5:vi:index",
+        "eudapolis:content:v6:vi:easy:1:100:",
+        "eudapolis:content:v6:vi:index",
+        "eudapolis:content:v6:vi:easy:1:100:",
+        "eudapolis:content:v6:vi:easy:2:100:",
+        "eudapolis:content:v6:vi:index",
     ]
     assert redis.set_calls == [
-        ("eudapolis:content:v5:vi:index", config.query_cache_ttl),
-        ("eudapolis:content:v5:vi:easy:1:100:", config.query_cache_ttl),
-        ("eudapolis:content:v5:vi:easy:2:100:", config.query_cache_ttl),
+        ("eudapolis:content:v6:vi:index", config.query_cache_ttl),
+        ("eudapolis:content:v6:vi:easy:1:100:", config.query_cache_ttl),
+        ("eudapolis:content:v6:vi:easy:2:100:", config.query_cache_ttl),
     ]
-    redis.values["eudapolis:content:v5:en:easy:1:100:"] = "{}"
+    redis.values["eudapolis:content:v6:en:easy:1:100:"] = "{}"
     redis_utils.invalidate_content_cache(["vi"])
     assert redis.deleted == [
-        "eudapolis:content:v5:vi:index",
-        "eudapolis:content:v5:vi:easy:1:100:",
-        "eudapolis:content:v5:vi:easy:2:100:",
+        "eudapolis:content:v6:vi:index",
+        "eudapolis:content:v6:vi:easy:1:100:",
+        "eudapolis:content:v6:vi:easy:2:100:",
     ]
-    assert "eudapolis:content:v5:en:easy:1:100:" in redis.values
+    assert "eudapolis:content:v6:en:easy:1:100:" in redis.values
 
 
 def test_catalog_requires_minimum_building_coverage():
@@ -448,6 +448,14 @@ def test_catalog_requires_minimum_building_coverage():
     ]
 
     with pytest.raises(ValueError, match="at least 3 buildings"):
+        validate_catalog(catalog)
+
+
+def test_catalog_impact_dimensions_match_simulation_metrics():
+    catalog = load_catalog()
+    catalog["impactModel"]["dimensions"][0] = "health"
+
+    with pytest.raises(ValueError, match="impact dimensions"):
         validate_catalog(catalog)
 
 
@@ -721,6 +729,7 @@ def test_faith_buildings_match_comparable_generic_worship(api):
     catalog = load_catalog()
     faith_buildings = [item for item in catalog["buildings"] if item["category"] == "religion"]
     assert len(faith_buildings) == 14
+    assert {item["capacity"] for item in faith_buildings} == {0}
     assert {(item["cost"], tuple(item["impacts"])) for item in faith_buildings} == {(4, (0, 0, 3))}
     home = {"x": 1, "y": 0, "type": "home"}
     results = []
@@ -747,8 +756,8 @@ def test_core_reference_city_remains_affordable_and_simulatable(api, baseline_si
                   "community_services", "education", "transport_networks")
     body = {"placements": placements, "mastery": {f"{category}-easy-001": 6 for category in categories}}
     costs = {building["id"]: building["cost"] for building in load_catalog()["buildings"]}
-    assert sum(costs[item["type"]] for item in placements) == 34
-    assert 34 <= 6 + len(categories) * 6
+    assert sum(costs[item["type"]] for item in placements) == 35
+    assert 35 <= 6 + len(categories) * 6
     metrics = client.post("/api/simulation/metrics", json=body)
     assert metrics.json() == {"pop": 3, "wb": 72, "we": 100, "ha": 70}
     save_city_for_simulation(client, body)
