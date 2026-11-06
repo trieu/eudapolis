@@ -95,3 +95,18 @@ test("opening a building refreshes metrics and presents the modal", async () => 
   assert.equal(elements.get("#building-details-status").textContent, "");
   assert.match(elements.get("#building-details-metrics").innerHTML, /population.*256/);
 });
+
+test("localized activities and sourced history are escaped and hidden when absent", () => {
+  const { context, elements } = harness();
+  context.BUILDING_DEFINITIONS.home.activities = ["Read <books>"];
+  context.BUILDING_DEFINITIONS.home.history = [{ date: "1900", description: "<Opened>", source: "<Archive>" }];
+  context.renderBuildingDetails("home", 0, 0, null);
+  assert.equal(elements.get("#building-details-activities-section").hidden, false);
+  assert.match(elements.get("#building-details-activities").innerHTML, /Read &lt;books&gt;/);
+  assert.match(elements.get("#building-details-history").innerHTML, /1900.*&lt;Opened&gt;.*&lt;Archive&gt;/);
+  context.BUILDING_DEFINITIONS.home.activities = [];
+  context.BUILDING_DEFINITIONS.home.history = [];
+  context.renderBuildingDetails("home", 0, 0, null);
+  assert.equal(elements.get("#building-details-activities-section").hidden, true);
+  assert.equal(elements.get("#building-details-history-section").hidden, true);
+});

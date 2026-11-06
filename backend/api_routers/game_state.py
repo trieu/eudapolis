@@ -69,7 +69,7 @@ def save_game_state(body: GameStateUpdate, request: Request, response: Response,
                      abs(data["camera"]["targetX"]) > grid.width * grid.cell_size / 2
                      or abs(data["camera"]["targetZ"]) > grid.height * grid.cell_size / 2))):
         raise HTTPException(422, "Game state is outside the selected map")
-    buildings = {item.key: item for item in db.scalars(select(Building).where(Building.language_code == "en"))}
+    buildings = {item.key: item for item in db.scalars(select(Building))}
     lesson_ids = set(data["mastery"]) | set(data["drafts"]) | set(data.get("lessonPath", [])) | {note["lessonId"] for note in data["notes"]}
     if data["currentLesson"]:
         lesson_ids.add(data["currentLesson"])

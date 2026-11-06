@@ -1166,6 +1166,14 @@
       $("#building-details-facts").html(facts.map(([label, value]) =>
         `<div class="building-detail-fact"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`
       ).join(""));
+      const activities = building.activities || [];
+      const history = building.history || [];
+      $("#building-details-activities-section").prop("hidden", !activities.length);
+      $("#building-details-activities").html(activities.map(activity => `<li>${escapeHTML(activity)}</li>`).join(""));
+      $("#building-details-history-section").prop("hidden", !history.length);
+      $("#building-details-history").html(history.map(event =>
+        `<li><strong>${escapeHTML(event.date)}</strong>: ${escapeHTML(event.description)} <span>(${escapeHTML(event.source)})</span></li>`
+      ).join(""));
 
       const metricsMarkup = [
         { key: "population", value: metrics?.pop, icon: "bi-people-fill", tone: "population" },

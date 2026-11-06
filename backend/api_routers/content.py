@@ -23,6 +23,7 @@ from backend.utils import redis_utils
 from backend.models.building import Building
 from backend.models.city_map import CityMap
 from backend.models.lesson import Lesson
+from backend.services.building_content import localize_building_content
 from backend.services.city_maps import city_map_data, list_city_maps
 from backend.services.lesson_progression import create_lesson_path, lesson_category
 
@@ -201,7 +202,13 @@ def content(
         {"id": category_id, "label": category_labels[category_id]}
         for category_id in category_ids
     ]
-    buildings = list(db.scalars(select(Building).where(Building.language_code == language).order_by(Building.id)))
+    buildings = list(db.scalars(select(Building).order_by(Building.key)))
+    buildings = [b for b in buildings if isinstance(b.language_json, dict)
+                 and isinstance(b.language_json.get(language), dict)
+                 and isinstance(b.language_json[language].get("name"), str)
+                 and b.language_json[language]["name"].strip()]
+    catalog_order = {item["id"]: index for index, item in enumerate(catalog["buildings"])}
+    buildings.sort(key=lambda building: (catalog_order.get(building.key, len(catalog_order)), building.key))
     lesson_index = content_index(language, db)
     if not buildings or not lesson_index["total"]:
         raise HTTPException(503, CONTENT_UNAVAILABLE_DETAIL)
@@ -235,8 +242,19 @@ def content(
     lesson_indexes_by_sort_order = {
         item["sortOrder"]: item["lessonIndex"] for item in lesson_index["items"]
     }
+    localized_details = {}
+    for building in buildings:
+        try:
+            activities, history = localize_building_content(
+                building.activity_log, building.history, language
+            )
+        except ValueError as error:
+            raise HTTPException(503, f"Building educational content is invalid: {building.key}") from error
+        localized_details[building.key] = {"activities": activities, "history": history}
     response = {**locale, "buildingCategories": building_categories, "buildings": {
-                b.key: {**b.metadata_json, "name": b.name,
+                b.key: {**b.language_json[language], **b.metadata_json,
+                        "name": b.language_json[language]["name"],
+                        **localized_details[b.key],
                         "impactScores": b.impact_scores,
                         "unlockLesson": (lesson_indexes_by_sort_order.get(
                             b.metadata_json["unlockLesson"], -2

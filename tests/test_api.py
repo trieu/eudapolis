@@ -246,18 +246,98 @@ def test_seed_content_and_languages(api):
         assert len(content["buildings"]) == building_count
         assert len(content["lessons"]) == lesson_count
         definitions = content["buildings"]
+        assert list(definitions) == [item["id"] for item in catalog["buildings"]]
         for key in ("home", "data_center"):
             catalog_building = next(item for item in catalog["buildings"] if item["id"] == key)
             assert definitions[key]["impactScores"] == dict(zip(
                 ("wellbeing", "wealth", "happiness"), catalog_building["impacts"]
             ))
+        categories = {item["id"]: item for item in catalog["categories"]}
+        for item in catalog["buildings"]:
+            definition = definitions[item["id"]]
+            category = categories[item["category"]]
+            assert definition["name"] == item[language]
+            assert definition["category"] == item["category"]
+            assert definition["categoryLabel"] == category[language]
+            assert definition["tradeoffs"] == category["tradeoffs"][language]
         assert Counter(lesson["difficulty"] for lesson in content["lessons"]) == {
             "easy": per_difficulty, "medium": per_difficulty, "hard": per_difficulty
         }
     assert client.get("/api/content", params={"language": "../en"}).status_code == 400
     with factory() as db:
-        assert len(db.scalars(select(Building)).all()) == 2 * building_count
+        assert len(db.scalars(select(Building)).all()) == building_count
         assert len(db.scalars(select(Lesson)).all()) == 2 * lesson_count
+
+
+def test_building_educational_content_is_localized_and_does_not_change_simulation(api, baseline_simulation_inputs):
+    client, factory = api
+    body = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
+    before = client.post("/api/simulation/metrics", json=body)
+    assert before.status_code == 200
+    save_city_for_simulation(client, body)
+    original_run = client.post("/api/simulation/run", json=body)
+    assert original_run.status_code == 200
+    with factory() as db:
+        building = db.get(Building, "home")
+        building.activity_log = {"en": ["Rest"], "vi": ["Nghỉ ngơi"]}
+        building.history = {"events": [
+            {"date": "1900", "description": {"en": "Opened", "vi": "Khai trương"}, "source": "Archive"},
+            {"date": "1901", "description": {"en": "Extended"}, "source": "Register"},
+        ]}
+        db.commit()
+        seed_database(db)
+    english = client.get("/api/content", params={"language": "en"}).json()["buildings"]["home"]
+    vietnamese = client.get("/api/content", params={"language": "vi"}).json()["buildings"]["home"]
+    assert english["activities"] == ["Rest"]
+    assert vietnamese["activities"] == ["Nghỉ ngơi"]
+    assert [event["description"] for event in english["history"]] == ["Opened", "Extended"]
+    assert vietnamese["history"] == [{"date": "1900", "description": "Khai trương", "source": "Archive"}]
+    assert client.post("/api/simulation/metrics", json=body).json() == before.json()
+    save_city_for_simulation(client, body)
+    run = client.post("/api/simulation/run", json=body)
+    assert run.status_code == 200
+    assert run.json()["initial_metrics"] == before.json()
+    assert run.json()["timeline"] == original_run.json()["timeline"]
+    assert run.json()["summary"] == original_run.json()["summary"]
+
+
+def test_admin_created_building_can_be_used_in_simulation(api, baseline_simulation_inputs):
+    client, factory = api
+    profile = client.get("/api/profile").json()
+    with factory() as db:
+        user = db.get(UserProfile, profile["id"])
+        user.login_email = "building-manager@example.com"
+        user.profile_role = 2
+        user.profile_status = 1
+        home = db.get(Building, "home")
+        metadata = dict(home.metadata_json)
+        impact = dict(home.impact_scores)
+        db.commit()
+    csrf = client.get("/api/auth/csrf").json()["csrfToken"]
+    payload = {
+        "key": "custom-home", "name": "Custom home", "purpose": "housing",
+        "impact_scores": impact, "metadata_json": metadata,
+        "language_json": {"en": {"name": "Custom home"}, "vi": {"name": "Nhà tùy chỉnh"}},
+        "activity_log": {"en": ["Rest"], "vi": ["Nghỉ ngơi"]},
+        "history": {}, "csrfToken": csrf,
+    }
+    created = client.post("/api/system/buildings", json=payload)
+    assert created.status_code == 200, created.text
+    csrf = client.get("/api/auth/csrf").json()["csrfToken"]
+    updated = client.put(
+        "/api/system/buildings/custom-home",
+        json={**payload, "activity_log": {"en": ["Rest and read"], "vi": ["Nghỉ ngơi"]}, "csrfToken": csrf},
+    )
+    assert updated.status_code == 200, updated.text
+    content = client.get("/api/content", params={"language": "en"}).json()
+    assert content["buildings"]["custom-home"]["activities"] == ["Rest and read"]
+    body = {"placements": [{"x": 1, "y": 0, "type": "home"}, {"x": 2, "y": 0, "type": "custom-home"}]}
+    metrics = client.post("/api/simulation/metrics", json=body)
+    assert metrics.status_code == 200, metrics.text
+    save_city_for_simulation(client, body)
+    result = client.post("/api/simulation/run", json=body)
+    assert result.status_code == 200, result.text
+    assert result.json()["initial_metrics"] == metrics.json()
 
 
 def test_content_pagination_preserves_global_order_and_metadata(api):
@@ -459,6 +539,17 @@ def test_catalog_impact_dimensions_match_simulation_metrics():
         validate_catalog(catalog)
 
 
+def test_catalog_numeric_ranges_and_resident_units():
+    catalog = load_catalog()
+    buildings = catalog["buildings"]
+    impacts = [value for building in buildings for value in building["impacts"]]
+    assert catalog["impactModel"]["buildingImpacts"]["observedRange"] == [min(impacts), max(impacts)]
+    assert all(type(building["cost"]) is int and building["cost"] >= 0 for building in buildings)
+    home = next(building for building in buildings if building["id"] == "home")
+    assert home["residents"] == 1
+    assert home["capacity"] == 0
+
+
 @pytest.mark.parametrize(("section", "field", "value", "message"), [
     ("categories", "index", True, "category index"),
     ("categories", "energyCost", -1, "energy cost"),
@@ -466,7 +557,10 @@ def test_catalog_impact_dimensions_match_simulation_metrics():
     ("categories", "impacts", [True, 0, 0], "category impacts"),
     ("categories", "tradeoffs", {"en": "Only English"}, "tradeoffs"),
     ("buildings", "cost", -1, "building cost"),
+    ("buildings", "cost", 1.5, "building cost"),
+    ("buildings", "cost", True, "building cost"),
     ("buildings", "capacity", float("inf"), "building capacity"),
+    ("buildings", "residents", float("nan"), "building residents"),
     ("buildings", "impacts", [0, 0, float("nan")], "building impacts"),
     ("buildings", "vi", "", "building name"),
 ])
@@ -776,13 +870,13 @@ def test_capacity_is_used_only_by_supported_building_formulas(api):
     }
     initial = client.post("/api/simulation/metrics", json=body).json()
     with factory() as db:
-        farm = db.scalar(select(Building).where(Building.key == "urban_farm", Building.language_code == "en"))
+        farm = db.scalar(select(Building).where(Building.key == "urban_farm"))
         farm.metadata_json = {**farm.metadata_json, "capacity": 500}
         db.commit()
     assert client.post("/api/simulation/metrics", json=body).json() == initial
     with factory() as db:
         factory_building = db.scalar(select(Building).where(
-            Building.key == "factory", Building.language_code == "en"
+            Building.key == "factory"
         ))
         factory_building.metadata_json = {**factory_building.metadata_json, "capacity": 1}
         db.commit()
@@ -859,7 +953,7 @@ def test_metrics_use_building_lesson_and_demographics_data(api):
     baseline = client.post("/api/simulation/metrics", json=payload).json()
     assert baseline["pop"] == 3
     with factory() as db:
-        clinic = db.scalar(select(Building).where(Building.key == "clinic", Building.language_code == "en"))
+        clinic = db.scalar(select(Building).where(Building.key == "clinic"))
         clinic.impact_scores = {**clinic.impact_scores, "wellbeing": 0}
         demographic = db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline_historical"))
         demographic.people_per_home = 50
@@ -998,7 +1092,7 @@ def test_simulation_uses_saved_city_and_snapshots_map_and_buildings(api, baselin
             "width": 15, "height": 12, "cell_size": 1.18, "river": [8] * 12,
         }}
         factory_building = db.scalar(select(Building).where(
-            Building.key == "factory", Building.language_code == "en",
+            Building.key == "factory",
         ))
         factory_building.impact_scores = {
             **factory_building.impact_scores, "wellbeing": -10,
@@ -1836,7 +1930,7 @@ def test_expanded_grid_save_simulation_and_bounds(api):
         **sample_game_state(),
         "placements": placements,
         "mastery": {"local_business-easy-001": 3, "transport_networks-easy-001": 3},
-        "camera": {"zoom": 10, "yaw": 0, "pitch": .86,
+        "camera": {"zoom": 0.9, "yaw": 0, "pitch": .86,
                    "targetX": GRID_WIDTH * GRID_CELL_SIZE / 2,
                    "targetZ": GRID_HEIGHT * GRID_CELL_SIZE / 2, "mode": "pan"},
     }
@@ -1921,7 +2015,7 @@ def test_game_state_conflicts_invalid_inputs_and_isolation(api):
     assert client.put("/api/game-state", json={"revision": 1, "state": invalid}).status_code == 422
     invalid = {**state, "selectedBuilding": "erase"}
     assert client.put("/api/game-state", json={"revision": 1, "state": invalid}).status_code == 422
-    invalid = {**state, "camera": {"zoom": 1, "yaw": 0, "pitch": .86,
+    invalid = {**state, "camera": {"zoom": 0.89, "yaw": 0, "pitch": .86,
                                   "targetX": 0, "targetZ": 0, "mode": "pan"}}
     assert client.put("/api/game-state", json={"revision": 1, "state": invalid}).status_code == 422
     invalid = {**state, "unknownProgressField": "do not discard"}

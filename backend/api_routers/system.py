@@ -1,6 +1,8 @@
 """Role-protected APIs for the game administration workspace."""
 
 import json
+import re
+from collections import Counter
 from datetime import datetime, timezone
 from functools import lru_cache
 from math import ceil
@@ -8,7 +10,7 @@ from collections.abc import Iterable
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import Integer, case, cast, delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -37,6 +39,7 @@ from backend.services.city_maps import (
     create_city_map,
     validate_city_map_names,
 )
+from backend.services.building_content import validate_activities, validate_history
 from backend.services.lesson_progression import lesson_category
 from backend.utils.accounts import check_password, hasher, normalize_email
 from backend.utils.database import get_db
@@ -154,16 +157,29 @@ def _lesson_data(lesson: Lesson) -> dict[str, Any]:
 
 def _building_data(building: Building) -> dict[str, Any]:
     return {
-        "id": building.id,
         "key": building.key,
-        "language_code": building.language_code,
         "name": building.name,
         "purpose": building.purpose,
         "creator_type": building.creator_type,
         "creator_id": building.creator_id,
         "impact_scores": building.impact_scores,
         "metadata_json": building.metadata_json,
+        "language_json": building.language_json,
+        "activity_log": building.activity_log,
+        "history": building.history,
+        "created_at": utc_timestamp(building.created_at),
+        "updated_at": utc_timestamp(building.updated_at),
     }
+
+
+def _building_language_counts(db: Session) -> Counter[str]:
+    """Count each locale once per building."""
+    counts: Counter[str] = Counter()
+    for translations in db.scalars(select(Building.language_json)):
+        if not isinstance(translations, dict):
+            raise HTTPException(503, "Building translations are invalid")
+        counts.update(translations.keys())
+    return counts
 
 
 def _profile_data(profile: UserProfile, *, include_game_state: bool = False) -> dict[str, Any]:
@@ -240,16 +256,48 @@ class LessonPayload(SystemModel):
         return self
 
 
+def _validate_building_translations(translations: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    if not translations:
+        raise ValueError("At least one building translation is required")
+    for language, translation in translations.items():
+        name = translation.get("name")
+        if not re.fullmatch(r"[a-z]{2}(?:-[A-Z]{2})?", language):
+            raise ValueError("Invalid building locale")
+        if not isinstance(name, str) or not name.strip() or len(name) > 200:
+            raise ValueError("Each building translation needs a name")
+    return translations
+
+
 class BuildingPayload(SystemModel):
-    key: str = Field(min_length=1, max_length=80)
-    language_code: str = Field(min_length=2, max_length=16, pattern=r"^[a-z]{2}(?:-[A-Z]{2})?$")
+    key: str = Field(min_length=1, max_length=80, pattern=r"^[a-zA-Z0-9_-]+$")
     name: str = Field(min_length=1, max_length=200)
     purpose: str = Field(min_length=1, max_length=300)
     creator_type: str = Field(default="human", min_length=1, max_length=10)
     creator_id: str | None = Field(default=None, max_length=200)
     impact_scores: dict[str, Any]
     metadata_json: dict[str, Any]
+    language_json: dict[str, dict[str, Any]]
+    activity_log: dict[str, Any] = Field(default_factory=dict)
+    history: dict[str, Any] = Field(default_factory=dict)
     csrfToken: str = Field(min_length=1, max_length=256)
+
+    @field_validator("language_json")
+    @classmethod
+    def validate_translations(cls, translations: dict[str, dict[str, Any]]):
+        """Require well-formed locales with a display name."""
+        return _validate_building_translations(translations)
+
+    @field_validator("activity_log")
+    @classmethod
+    def validate_activity_log(cls, value: dict[str, Any]):
+        """Validate localized human activities."""
+        return validate_activities(value)
+
+    @field_validator("history")
+    @classmethod
+    def validate_building_history(cls, value: dict[str, Any]):
+        """Validate the sourced real-world timeline."""
+        return validate_history(value)
 
 
 class ProfileUpdate(SystemModel):
@@ -299,11 +347,31 @@ class LessonCopyPayload(SystemModel):
 
 
 class BuildingCopyPayload(SystemModel):
-    key: str = Field(min_length=1, max_length=80)
-    language_code: str = Field(min_length=2, max_length=16, pattern=r"^[a-z]{2}(?:-[A-Z]{2})?$")
+    key: str = Field(min_length=1, max_length=80, pattern=r"^[a-zA-Z0-9_-]+$")
     name: str | None = Field(default=None, max_length=200)
     purpose: str | None = Field(default=None, max_length=300)
+    language_json: dict[str, dict[str, Any]] | None = None
+    activity_log: dict[str, Any] | None = None
+    history: dict[str, Any] | None = None
     csrfToken: str = Field(min_length=1, max_length=256)
+
+    @field_validator("language_json")
+    @classmethod
+    def validate_translations(cls, translations: dict[str, dict[str, Any]] | None):
+        """Validate translations when copying with edited localized content."""
+        return _validate_building_translations(translations) if translations is not None else None
+
+    @field_validator("activity_log")
+    @classmethod
+    def validate_activity_log(cls, value: dict[str, Any] | None):
+        """Validate copied activity edits."""
+        return validate_activities(value) if value is not None else None
+
+    @field_validator("history")
+    @classmethod
+    def validate_building_history(cls, value: dict[str, Any] | None):
+        """Validate copied timeline edits."""
+        return validate_history(value) if value is not None else None
 
 
 class DeleteRequest(SystemModel):
@@ -328,7 +396,8 @@ def create_map(
 def summary(_: UserProfile = Depends(require_manager), db: Session = Depends(get_db)):
     """Return counts used by the administration overview."""
     lessons = db.execute(select(Lesson.status, func.count()).group_by(Lesson.status)).all()
-    buildings = db.execute(select(Building.language_code, func.count()).group_by(Building.language_code)).all()
+    buildings = _building_language_counts(db)
+    building_total = db.scalar(select(func.count()).select_from(Building)) or 0
     creators = db.execute(select(Building.creator_type, func.count()).group_by(Building.creator_type)).all()
     profiles = db.execute(select(UserProfile.profile_role, func.count()).group_by(UserProfile.profile_role)).all()
     return {
@@ -339,7 +408,7 @@ def summary(_: UserProfile = Depends(require_manager), db: Session = Depends(get
             "archived": next((count for status, count in lessons if status == "archived"), 0),
         },
         "buildings": {
-            "total": sum(count for _, count in buildings),
+            "total": building_total,
             "languages": len(buildings),
             "creator_types": len(creators),
         },
@@ -374,11 +443,7 @@ def insights(_: UserProfile = Depends(require_manager), db: Session = Depends(ge
         .group_by(Lesson.difficulty)
         .order_by(Lesson.difficulty)
     ).all()
-    building_languages = db.execute(
-        select(Building.language_code, func.count())
-        .group_by(Building.language_code)
-        .order_by(func.count().desc(), Building.language_code)
-    ).all()
+    building_languages = sorted(_building_language_counts(db).items(), key=lambda item: (-item[1], item[0]))
     category = func.coalesce(
         Building.metadata_json["category"].as_string(),
         "Uncategorized",
@@ -433,7 +498,7 @@ def insights(_: UserProfile = Depends(require_manager), db: Session = Depends(ge
     published_lessons = next(
         (count for status, count in lesson_status_rows if status == "published"), 0
     )
-    building_total = sum(count for _, count in building_languages)
+    building_total = db.scalar(select(func.count()).select_from(Building)) or 0
     return {
         "generated_at": datetime.now(timezone.utc),
         "lessons": {
@@ -670,7 +735,9 @@ def list_buildings(
     """List the building catalog for moderators and administrators."""
     filters = []
     if language_code:
-        filters.append(Building.language_code == language_code)
+        if not re.fullmatch(r"[a-z]{2}(?:-[A-Z]{2})?", language_code):
+            raise HTTPException(422, "Invalid language code")
+        filters.append(Building.language_json[language_code]["name"].as_string().is_not(None))
     if category_purpose_code:
         category = func.coalesce(
             Building.metadata_json["category"].as_string(),
@@ -681,10 +748,17 @@ def list_buildings(
         filters.append(Building.creator_type == creator_type)
     if search:
         term = f"%{search.strip()}%"
-        filters.append(or_(Building.key.ilike(term), Building.name.ilike(term)))
+        name_filters = [
+            Building.key.ilike(term), Building.name.ilike(term),
+            Building.language_json["en"]["name"].as_string().ilike(term),
+            Building.language_json["vi"]["name"].as_string().ilike(term),
+        ]
+        if language_code and language_code not in ("en", "vi"):
+            name_filters.append(Building.language_json[language_code]["name"].as_string().ilike(term))
+        filters.append(or_(*name_filters))
     total = db.scalar(select(func.count()).select_from(Building).where(*filters)) or 0
     items = db.scalars(
-        select(Building).where(*filters).order_by(Building.id.asc())
+        select(Building).where(*filters).order_by(Building.key.asc())
         .offset((page - 1) * page_size).limit(page_size)
     ).all()
     return {
@@ -706,20 +780,21 @@ def create_building(
     building = Building(**body.model_dump(exclude={"csrfToken"}))
     building.creator_id = building.creator_id or current.id
     db.add(building)
-    _commit_or_conflict(db, "A building with this key and language already exists")
+    _commit_or_conflict(db, "A building with this key already exists")
     _log_manager_mutation(
         current,
         "created",
         "building",
-        building.id,
+        building.key,
         body.model_dump(exclude={"csrfToken"}).keys(),
     )
+    redis_utils.invalidate_content_cache(["en", "vi"])
     return _building_data(building)
 
 
-@router.put("/buildings/{building_id}")
+@router.put("/buildings/{building_key}")
 def update_building(
-    building_id: int,
+    building_key: str,
     body: BuildingPayload,
     request: Request,
     current: UserProfile = Depends(require_manager),
@@ -727,20 +802,24 @@ def update_building(
 ):
     """Update a building catalog entry."""
     _consume_admin_csrf(request, db, body.csrfToken)
-    building = db.get(Building, building_id)
+    building = db.get(Building, building_key)
     if building is None:
         raise HTTPException(404, "Building not found")
     values = body.model_dump(exclude={"csrfToken"})
+    for field in ("activity_log", "history"):
+        if field not in body.model_fields_set:
+            values.pop(field)
     for field, value in values.items():
         setattr(building, field, value)
-    _commit_or_conflict(db, "A building with this key and language already exists")
-    _log_manager_mutation(current, "updated", "building", building.id, values.keys())
+    _commit_or_conflict(db, "A building with this key already exists")
+    _log_manager_mutation(current, "updated", "building", building.key, values.keys())
+    redis_utils.invalidate_content_cache(["en", "vi"])
     return _building_data(building)
 
 
-@router.delete("/buildings/{building_id}")
+@router.delete("/buildings/{building_key}")
 def delete_building(
-    building_id: int,
+    building_key: str,
     body: DeleteRequest,
     request: Request,
     current: UserProfile = Depends(require_manager),
@@ -748,18 +827,19 @@ def delete_building(
 ):
     """Delete a building catalog entry."""
     _consume_admin_csrf(request, db, body.csrfToken)
-    building = db.get(Building, building_id)
+    building = db.get(Building, building_key)
     if building is None:
         raise HTTPException(404, "Building not found")
     db.delete(building)
     db.commit()
-    _log_manager_mutation(current, "deleted", "building", building_id)
+    _log_manager_mutation(current, "deleted", "building", building_key)
+    redis_utils.invalidate_content_cache(["en", "vi"])
     return Response(status_code=204)
 
 
-@router.post("/buildings/{building_id}/copy")
+@router.post("/buildings/{building_key}/copy")
 def copy_building(
-    building_id: int,
+    building_key: str,
     body: BuildingCopyPayload,
     request: Request,
     current: UserProfile = Depends(require_manager),
@@ -767,31 +847,34 @@ def copy_building(
 ):
     """Create a building by copying an existing catalog entry."""
     _consume_admin_csrf(request, db, body.csrfToken)
-    source = db.get(Building, building_id)
+    source = db.get(Building, building_key)
     if source is None:
         raise HTTPException(404, "Building not found")
     building = Building(
         key=body.key,
-        language_code=body.language_code,
         name=body.name or f"{source.name} (Copy)",
         purpose=body.purpose or source.purpose,
         creator_type="human",
         creator_id=current.id,
         impact_scores=source.impact_scores,
         metadata_json=source.metadata_json,
+        language_json=body.language_json if body.language_json is not None else source.language_json,
+        activity_log=body.activity_log if body.activity_log is not None else source.activity_log,
+        history=body.history if body.history is not None else source.history,
     )
     db.add(building)
-    _commit_or_conflict(db, "A building with this key and language already exists")
+    _commit_or_conflict(db, "A building with this key already exists")
     _log_manager_mutation(
         current,
         "created",
         "building",
-        building.id,
+        building.key,
         (
-            "key", "language_code", "name", "purpose", "creator_type",
-            "creator_id", "impact_scores", "metadata_json",
+            "key", "name", "purpose", "creator_type",
+            "creator_id", "impact_scores", "metadata_json", "language_json", "activity_log", "history",
         ),
     )
+    redis_utils.invalidate_content_cache(["en", "vi"])
     return _building_data(building)
 
 

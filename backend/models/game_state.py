@@ -48,7 +48,7 @@ class QuizResult(StrictStateModel):
 class CameraState(StrictStateModel):
     """The saved 3D camera state."""
 
-    zoom: float = Field(ge=2.5, le=21, allow_inf_nan=False)
+    zoom: float = Field(ge=0.9, le=21, allow_inf_nan=False)
     yaw: float = Field(ge=-1000000, le=1000000, allow_inf_nan=False)
     pitch: float = Field(ge=0.28, le=1.34, allow_inf_nan=False)
     targetX: float = Field(allow_inf_nan=False)

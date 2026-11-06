@@ -455,7 +455,7 @@ class CitySimulation:
                 or not 0 <= value <= 100
             ):
                 raise HTTPException(422, f"{key.replace('_', ' ').capitalize()} is outside supported bounds")
-        self.buildings = {b.key: b for b in db.scalars(select(Building).where(Building.language_code == "en"))}
+        self.buildings = {b.key: b for b in db.scalars(select(Building))}
         self.lessons = {lesson.key: lesson for lesson in db.scalars(select(Lesson).where(
             Lesson.language_code == "en",
             Lesson.status == "published",

@@ -108,10 +108,9 @@ test("building rows pass catalog values and Handlebars-rendered markup to the ta
     page_size: 12,
     category_purpose_codes: ["housing", "green_space"],
     items: [{
-      id: 8,
       key: "community-library",
       name: "<Library>",
-      language_code: "en",
+      language_json: { en: { name: "<Library>" } },
       purpose: "Learning",
       creator_type: "human",
       impact_scores: { wellbeing: 1 },
@@ -124,7 +123,8 @@ test("building rows pass catalog values and Handlebars-rendered markup to the ta
   assert.equal(item.name, "<Library>");
   assert.equal(item.key, "community-library");
   assert.equal(item.purpose, "Learning");
-  assert.equal(JSON.parse(item.languageMarkup.value).templateId, "admin-template-language-badge");
+  assert.equal(JSON.parse(item.languageMarkup).templateId, "admin-template-language-badge");
+  assert.equal(JSON.parse(item.editAction.value).data.id, "community-library");
   assert.equal(JSON.parse(item.categoryMarkup.value).templateId, "admin-template-building-category");
   assert.equal(JSON.parse(item.creatorMarkup.value).templateId, "admin-template-creator-badge");
   assert.equal(JSON.parse(item.impactMarkup.value).templateId, "admin-template-building-impact");
@@ -146,7 +146,7 @@ test("empty filtered results retain language choices and provide recovery guidan
     pages: 1,
     page_size: 12,
     category_purpose_codes: ["housing", "green_space"],
-    items: [{ id: 1, language_code: "en" }, { id: 2, language_code: "vi" }],
+    items: [{ key: "one", language_json: { en: { name: "One" } } }, { key: "two", language_json: { vi: { name: "Hai" } } }],
   });
   element("#buildingLanguageFilter").value = "en";
   element("#buildingCreatorFilter").value = "ai";
@@ -166,7 +166,7 @@ test("empty filtered results retain language choices and provide recovery guidan
 test("category purpose selector uses canonical codes even when the filter has no matches", () => {
   const { state, element } = createHarness();
   const categoryCodes = ["housing", "industry_logistics", "green_space"];
-  state.renderBuildings({ total: 1, page: 1, pages: 1, page_size: 12, items: [{ id: 1, language_code: "en" }], category_purpose_codes: categoryCodes });
+  state.renderBuildings({ total: 1, page: 1, pages: 1, page_size: 12, items: [{ key: "one", language_json: { en: { name: "One" } } }], category_purpose_codes: categoryCodes });
   element("#buildingCategoryPurposeCodeFilter").value = "industry_logistics";
   state.renderBuildings({ total: 0, page: 1, pages: 1, page_size: 12, items: [], category_purpose_codes: categoryCodes });
 
@@ -202,7 +202,7 @@ test("building pagination reports total results and disables navigation at page 
     page: 2,
     pages: 3,
     page_size: 12,
-    items: [{ id: 13, language_code: "en" }],
+    items: [{ key: "thirteen", language_json: { en: { name: "Thirteen" } } }],
     category_purpose_codes: ["housing"],
   });
 

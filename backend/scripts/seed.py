@@ -79,46 +79,60 @@ def seed_database(db: Session):
     religion_index = next((i for i, category in enumerate(catalog["categories"])
                            if category["id"] == "religion"), None)
     catalog_ids = [item["id"] for item in catalog["buildings"]]
+    categories = {category["id"]: category for category in catalog["categories"]}
     existing_buildings = {
-        (building.key, building.language_code): building
-        for building in db.scalars(select(Building).where(
-            Building.key.in_(catalog_ids),
-            Building.language_code.in_(("en", "vi")),
-        )).all()
+        building.key: building
+        for building in db.scalars(select(Building).where(Building.key.in_(catalog_ids))).all()
     }
-    for language in ("en", "vi"):
-        for item in catalog["buildings"]:
-            key = item["id"]
-            unlock = item["unlock"]
-            if unlock >= 0:
-                unlock = lesson_sort_order(unlock, len(catalog["categories"]), 0, 0,
-                                           SCENARIOS_PER_CATEGORY, religion_index)
-            catalog_metadata = {
-                "icon": item["icon"],
-                "cost": item["cost"],
-                "unlockLesson": unlock,
-                "capacity": item.get("capacity", 0),
-                "residentMultiplier": item.get("residents", 0),
-                "category": item["category"],
+    for item in catalog["buildings"]:
+        key = item["id"]
+        unlock = item["unlock"]
+        if unlock >= 0:
+            unlock = lesson_sort_order(unlock, len(catalog["categories"]), 0, 0,
+                                       SCENARIOS_PER_CATEGORY, religion_index)
+        catalog_metadata = {
+            "icon": item["icon"],
+            "cost": item["cost"],
+            "unlockLesson": unlock,
+            "capacity": item.get("capacity", 0),
+            "residentMultiplier": item.get("residents", 0),
+            "category": item["category"],
+        }
+        category = categories[item["category"]]
+        translations = {
+            language: {
+                "name": item[language],
+                "categoryLabel": category[language],
+                "tradeoffs": category["tradeoffs"][language],
             }
-            existing = existing_buildings.get((key, language))
-            if existing is None:
-                existing = Building(
-                    key=key,
-                    language_code=language,
-                    name=item[language],
-                    purpose=item["category"],
-                    creator_type="human",
-                    impact_scores=impact_scores(item["impacts"]),
-                    metadata_json=catalog_metadata,
-                )
-                db.add(existing)
-                existing_buildings[(key, language)] = existing
-                continue
-            if not isinstance(existing.metadata_json, dict):
-                raise RuntimeError(f"Building seed metadata is invalid: {key}/{language}")
-            existing.purpose = item["category"]
-            existing.impact_scores = impact_scores(item["impacts"])
-            existing.metadata_json = {**existing.metadata_json, **catalog_metadata}
+            for language in ("en", "vi")
+        }
+        existing = existing_buildings.get(key)
+        if existing is None:
+            db.add(Building(
+                key=key,
+                name=item["en"],
+                purpose=item["category"],
+                creator_type="human",
+                impact_scores=impact_scores(item["impacts"]),
+                metadata_json=catalog_metadata,
+                language_json=translations,
+            ))
+            continue
+        if not isinstance(existing.metadata_json, dict):
+            raise RuntimeError(f"Building seed metadata is invalid: {key}")
+        if not isinstance(existing.language_json, dict) or any(
+            language in existing.language_json and not isinstance(existing.language_json[language], dict)
+            for language in translations
+        ):
+            raise RuntimeError(f"Building seed translations are invalid: {key}")
+        existing.purpose = item["category"]
+        existing.impact_scores = impact_scores(item["impacts"])
+        existing.metadata_json = {**existing.metadata_json, **catalog_metadata}
+        existing.language_json = {
+            **existing.language_json,
+            **{language: {**existing.language_json.get(language, {}), **translation}
+               for language, translation in translations.items()},
+        }
     db.commit()
     redis_utils.invalidate_content_cache(["en", "vi"])

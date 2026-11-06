@@ -2,13 +2,13 @@ from pathlib import Path
 
 import pytest
 from sqlalchemy import create_engine
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from backend.models import base as base_models
 from backend.models.city_map import CityMap
 from backend.models.city_map_progress import CityMapProgress
 from backend.models.lesson import Lesson
-from backend.models.user_profile import PROFILE_STATUS_ACTIVE, UserProfile
+from backend.models.user_profile import PROFILE_ROLE_ADMIN, PROFILE_ROLE_NORMAL, PROFILE_STATUS_ACTIVE, UserProfile
 from backend.scripts.seed_dev_users import (
     DEVELOPER_ENERGY,
     DEV_START_MARKER,
@@ -150,3 +150,47 @@ def test_dev_start_is_the_only_developer_seeder_entry_point(monkeypatch):
     assert "EUDAPOLIS_DEV_START=1" in dev_start
     assert "seed_dev_users" not in seed_data
     assert "seed_dev_account" not in lesson_seeder
+
+
+@pytest.mark.parametrize("existing", [False, True])
+def test_dev_start_grants_admin_only_to_configured_account(monkeypatch, tmp_path, existing):
+    from backend.scripts.seed_dev_users import main
+    from backend.utils import database
+
+    engine = create_engine(f"sqlite:///{tmp_path / 'dev-test.db'}")
+    base_models.Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine, expire_on_commit=False)
+    with factory() as db:
+        db.add(UserProfile(
+            login_email="other@example.com", profile_role=PROFILE_ROLE_NORMAL,
+            profile_status=PROFILE_STATUS_ACTIVE,
+        ))
+        if existing:
+            db.add(UserProfile(
+                login_email="developer@example.com", profile_role=PROFILE_ROLE_NORMAL,
+                profile_status=PROFILE_STATUS_ACTIVE, password_hash="existing-hash",
+            ))
+        db.commit()
+    monkeypatch.setattr("backend.scripts.seed_dev_users.load_dotenv", lambda *_args, **_kwargs: None)
+    monkeypatch.setenv(DEV_START_MARKER, "1")
+    monkeypatch.setenv("EUDAPOLIS_DEV", "1")
+    monkeypatch.setenv("DEV_ACCOUNT_EMAIL", "developer@example.com")
+    monkeypatch.setenv("DEV_ACCOUNT_PASSWORD", "test-dev-password")
+    monkeypatch.setenv("COOKIE_SECURE", "false")
+    monkeypatch.delenv("POSTGRES_DB", raising=False)
+    monkeypatch.delenv("POSTGRES_USER", raising=False)
+    monkeypatch.setattr(database, "DATABASE_URL", "postgresql+psycopg://user:password@localhost:5601/game")
+    monkeypatch.setattr(database, "engine", engine)
+    monkeypatch.setattr(database, "SessionLocal", factory)
+
+    main()
+    main()
+    with factory() as db:
+        developer = db.query(UserProfile).filter_by(login_email="developer@example.com").one()
+        other = db.query(UserProfile).filter_by(login_email="other@example.com").one()
+        assert developer.profile_role == PROFILE_ROLE_ADMIN
+        assert developer.profile_status == PROFILE_STATUS_ACTIVE
+        assert other.profile_role == PROFILE_ROLE_NORMAL
+        if existing:
+            assert developer.password_hash == "existing-hash"
+    engine.dispose()

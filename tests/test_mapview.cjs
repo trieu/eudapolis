@@ -480,12 +480,39 @@ test("default camera is angled while saved camera state is preserved", () => {
 test("saved camera state supports close building inspection and stays within zoom limits", () => {
   const { view } = harness();
   view.renderMapMode = () => {};
-  view.setCameraState({ zoom: 2.5, yaw: .3, pitch: 1, targetX: 0, targetZ: 0, mode: "pan" });
-  assert.equal(view.zoom, 2.5);
-  view.setCameraState({ zoom: 1, yaw: .3, pitch: 1, targetX: 0, targetZ: 0, mode: "pan" });
+  view.setCameraState({ zoom: 0.9, yaw: .3, pitch: 1, targetX: 0, targetZ: 0, mode: "pan" });
+  assert.equal(view.zoom, 0.9);
+  assert.equal(view.getCameraState().zoom, 0.9);
+  view.setCameraState({ zoom: 0.89, yaw: .3, pitch: 1, targetX: 0, targetZ: 0, mode: "pan" });
   assert.equal(view.zoom, view.MIN_MAP_ZOOM);
   view.setCameraState({ zoom: 30, yaw: .3, pitch: 1, targetX: 0, targetZ: 0, mode: "pan" });
   assert.equal(view.zoom, view.MAX_MAP_ZOOM);
+});
+
+test("zoom buttons and mouse wheel reach and leave the closer limit", () => {
+  const { view } = harness();
+  const handlers = {}, canvasHandlers = {};
+  const saves = [];
+  view.cameraEntity = { camera: {}, setPosition() {}, lookAt() {} };
+  view.updateBuildingMarkers = () => {};
+  view.query = selector => ({ on: (event, handler) => { handlers[`${selector}:${event}`] = handler; } });
+  view.canvas.addEventListener = (event, handler) => { canvasHandlers[event] = handler; };
+  view.onScheduleSave = delay => saves.push(delay);
+  view.bindMapControls();
+  view.bindPointerHandlers();
+  view.zoom = 2.5;
+  for (let i = 0; i < 3; i++) handlers["#zoom-in:click"]();
+  assert.equal(view.zoom, 0.9);
+  assert.equal(view.cameraEntity.camera.orthoHeight, 0.9);
+  handlers["#zoom-out:click"]();
+  assert.ok(view.zoom > 0.9);
+  let prevented = false;
+  canvasHandlers.wheel({ deltaY: -1, preventDefault() { prevented = true; } });
+  canvasHandlers.wheel({ deltaY: -1, preventDefault() { prevented = true; } });
+  assert.equal(view.zoom, 0.9);
+  assert.equal(view.cameraEntity.camera.orthoHeight, 0.9);
+  assert.equal(prevented, true);
+  assert.deepEqual(saves, [undefined, undefined, undefined, undefined, 500, 500]);
 });
 
 test("mobile map opens at a closer zoom than the previous default", () => {

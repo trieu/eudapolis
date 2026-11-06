@@ -165,7 +165,6 @@ def test_seed_database_refreshes_existing_catalog_building_stats(db):
     )
     building = db.scalar(select(Building).where(
         Building.key == "park",
-        Building.language_code == "en",
     ))
     original_unlock = building.metadata_json["unlockLesson"]
     building.impact_scores = {"wellbeing": 0, "wealth": 0, "happiness": 0}
@@ -176,6 +175,13 @@ def test_seed_database_refreshes_existing_catalog_building_stats(db):
         "unlockLesson": 999,
         "seed_test_metadata": "preserved",
     }
+    building.language_json = {
+        **building.language_json,
+        "en": {**building.language_json["en"], "name": "Old name", "extra": "preserved"},
+        "fr": {"name": "Parc"},
+    }
+    building.activity_log = {"en": ["Walk"]}
+    building.history = {"events": [{"date": "1900", "description": {"en": "Opened"}, "source": "Archive"}]}
     db.commit()
 
     seed_database(db)
@@ -188,6 +194,12 @@ def test_seed_database_refreshes_existing_catalog_building_stats(db):
     assert building.metadata_json["capacity"] == catalog_building["capacity"]
     assert building.metadata_json["unlockLesson"] == original_unlock
     assert building.metadata_json["seed_test_metadata"] == "preserved"
+    assert building.language_json["en"]["name"] == catalog_building["en"]
+    assert building.language_json["vi"]["name"] == catalog_building["vi"]
+    assert building.language_json["en"]["extra"] == "preserved"
+    assert building.language_json["fr"]["name"] == "Parc"
+    assert building.activity_log == {"en": ["Walk"]}
+    assert building.history["events"][0]["source"] == "Archive"
 
 
 def test_seed_database_invalidates_content_after_commit(db, monkeypatch):
@@ -369,7 +381,7 @@ def test_sanitation_capacity_changes_simulated_flood_effect(db, monkeypatch):
     protected = protected_engine.annual_history[4]["weather_events"][0]["weather"]
 
     building = db.scalar(select(Building).where(
-        Building.key == "recycling_center", Building.language_code == "en",
+        Building.key == "recycling_center",
     ))
     building.metadata_json = {**building.metadata_json, "capacity": 0}
     db.flush()

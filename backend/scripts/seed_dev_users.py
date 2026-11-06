@@ -183,7 +183,7 @@ def main() -> None:
 
     import backend.models as models
 
-    from backend.models.user_profile import UserProfile
+    from backend.models.user_profile import PROFILE_ROLE_ADMIN, UserProfile
     from backend.utils.accounts import normalize_email, seed_dev_account
     from backend.utils.database import DATABASE_URL, SessionLocal, engine
 
@@ -196,6 +196,7 @@ def main() -> None:
             user = db.scalar(select(UserProfile).where(UserProfile.login_email == normalized_email))
             if user is None:
                 raise RuntimeError("Configured developer account was not created")
+            user.profile_role = PROFILE_ROLE_ADMIN
             lesson_ids = published_bilingual_lesson_ids(db)
             updated, lesson_count = seed_developer_progress(db, user, lesson_ids)
     finally:

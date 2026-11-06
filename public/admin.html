@@ -252,7 +252,7 @@
                     </div>
                     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-200/40">
                         <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                            <div><h2 class="text-sm font-bold text-slate-900">Building catalog</h2><p class="mt-1 text-xs text-slate-400">Unique by building key and language.</p></div>
+                            <div><h2 class="text-sm font-bold text-slate-900">Building catalog</h2><p class="mt-1 text-xs text-slate-400">One entry per building key, with translations.</p></div>
                             <div class="admin-catalog-filters grid grid-cols-2 gap-2 sm:flex">
                                 <select id="buildingLanguageFilter" class="field min-h-9 py-1.5 text-xs" aria-label="Filter by language" aria-controls="buildingsTable"><option value="">All languages</option></select>
                                 <select id="buildingCategoryPurposeCodeFilter" class="admin-catalog-filter-category field min-h-9 py-1.5 text-xs" aria-label="Filter by category purpose code" aria-controls="buildingsTable"><option value="">All category purpose codes</option></select>
@@ -393,11 +393,23 @@
                 <input type="hidden" name="id">
                 <div class="grid gap-4 sm:grid-cols-2">
                     <label><span class="field-label">Business key <span class="text-rose-500">*</span></span><input class="field" name="key" maxlength="80" required placeholder="e.g. public-library"></label>
-                    <label><span class="field-label">Language code <span class="text-rose-500">*</span></span><input class="field" name="language_code" maxlength="16" required placeholder="en, vi, ..."></label>
                     <label class="sm:col-span-2"><span class="field-label">Building name <span class="text-rose-500">*</span></span><input class="field" name="name" maxlength="200" required placeholder="Name shown in the building menu"></label>
                     <label class="sm:col-span-2"><span class="field-label">Purpose <span class="text-rose-500">*</span></span><textarea class="field min-h-24" name="purpose" maxlength="300" required placeholder="What does this building do for the city?"></textarea><span class="mt-1 block text-[10px] text-slate-400">Maximum 300 characters.</span></label>
                     <label><span class="field-label">Creator type</span><input class="field" name="creator_type" maxlength="10" value="human" placeholder="e.g. human"></label>
                     <label><span class="field-label">Creator ID</span><input class="field" name="creator_id" maxlength="200" placeholder="Optional"></label>
+                </div>
+                <p class="text-[11px] text-slate-400">Created: <time id="buildingCreatedAt">—</time> · Updated: <time id="buildingUpdatedAt">—</time> (UTC)</p>
+                <div class="json-editor" data-json-editor>
+                    <div class="json-editor-header">
+                        <label class="field-label" for="buildingLanguageJson">Translations JSON <span class="text-rose-500">*</span></label>
+                        <div class="json-editor-actions" role="group" aria-label="Translations JSON actions">
+                            <span id="buildingLanguageJsonStatus" class="json-editor-status" data-json-status data-valid="true" role="status" aria-live="polite">Valid JSON</span>
+                            <button type="button" class="btn-secondary json-editor-button" data-json-action="format" data-json-target="buildingLanguageJson"><i class="bi bi-braces-asterisk" aria-hidden="true"></i> Format</button>
+                            <button type="button" class="btn-secondary json-editor-button" data-json-action="copy" data-json-target="buildingLanguageJson"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button>
+                        </div>
+                    </div>
+                    <textarea id="buildingLanguageJson" class="field json-field" name="language_json" data-json-input data-json-label="Translations" aria-describedby="buildingLanguageJsonHelp buildingLanguageJsonStatus" required rows="8" spellcheck="false" autocapitalize="off">{"en":{"name":""},"vi":{"name":""}}</textarea>
+                    <p id="buildingLanguageJsonHelp" class="json-editor-help">Locale codes map to objects with a name and optional localized details.</p>
                 </div>
                 <div class="json-editor" data-json-editor>
                     <div class="json-editor-header">
@@ -413,6 +425,30 @@
                 </div>
                 <div class="json-editor" data-json-editor>
                     <div class="json-editor-header">
+                        <label class="field-label" for="buildingActivityLog">Human activities JSON</label>
+                        <div class="json-editor-actions" role="group" aria-label="Human activities JSON actions">
+                            <span id="buildingActivityLogStatus" class="json-editor-status" data-json-status data-valid="true" role="status" aria-live="polite">Valid JSON</span>
+                            <button type="button" class="btn-secondary json-editor-button" data-json-action="format" data-json-target="buildingActivityLog">Format</button>
+                            <button type="button" class="btn-secondary json-editor-button" data-json-action="copy" data-json-target="buildingActivityLog">Copy</button>
+                        </div>
+                    </div>
+                    <textarea id="buildingActivityLog" class="field json-field" name="activity_log" data-json-input data-json-label="Human activities" aria-describedby="buildingActivityLogHelp buildingActivityLogStatus" rows="6" spellcheck="false">{}</textarea>
+                    <p id="buildingActivityLogHelp" class="json-editor-help">Locale codes map to lists of activities, for example {"en":["Read books"],"vi":["Đọc sách"]}.</p>
+                </div>
+                <div class="json-editor" data-json-editor>
+                    <div class="json-editor-header">
+                        <label class="field-label" for="buildingHistory">Real-world history JSON</label>
+                        <div class="json-editor-actions" role="group" aria-label="Real-world history JSON actions">
+                            <span id="buildingHistoryStatus" class="json-editor-status" data-json-status data-valid="true" role="status" aria-live="polite">Valid JSON</span>
+                            <button type="button" class="btn-secondary json-editor-button" data-json-action="format" data-json-target="buildingHistory">Format</button>
+                            <button type="button" class="btn-secondary json-editor-button" data-json-action="copy" data-json-target="buildingHistory">Copy</button>
+                        </div>
+                    </div>
+                    <textarea id="buildingHistory" class="field json-field" name="history" data-json-input data-json-label="Real-world history" aria-describedby="buildingHistoryHelp buildingHistoryStatus" rows="6" spellcheck="false">{}</textarea>
+                    <p id="buildingHistoryHelp" class="json-editor-help">For real buildings only: {"events":[{"date":"year or date","description":{"en":"Event","vi":"Sự kiện"},"source":"Reference"}]}. Enter events in timeline order; leave empty if unknown.</p>
+                </div>
+                <div class="json-editor" data-json-editor>
+                    <div class="json-editor-header">
                         <label class="field-label" for="buildingMetadataJson">Metadata JSON <span class="text-rose-500">*</span></label>
                         <div class="json-editor-actions" role="group" aria-label="Metadata JSON actions">
                             <span id="buildingMetadataJsonStatus" class="json-editor-status" data-json-status data-valid="true" role="status" aria-live="polite">Valid JSON</span>
@@ -423,7 +459,7 @@
                     <textarea id="buildingMetadataJson" class="field json-field" name="metadata_json" data-json-input data-json-label="Metadata" aria-describedby="buildingMetadataJsonHelp buildingMetadataJsonStatus" required rows="8" spellcheck="false" autocapitalize="off">{}</textarea>
                     <p id="buildingMetadataJsonHelp" class="json-editor-help">Optional building attributes and catalog metadata.</p>
                 </div>
-                <p class="text-[11px] text-slate-400">The combination of <code>key</code> and <code>language_code</code> must be unique. Status and sort order are not part of the current Building model.</p>
+                <p class="text-[11px] text-slate-400">Each building key must be unique. Status and sort order are not part of the current Building model.</p>
                 <div class="flex flex-col-reverse justify-end gap-2 border-t border-slate-100 pt-4 sm:flex-row"><button type="button" class="btn-secondary" data-close-modal><i class="bi bi-x-lg" aria-hidden="true"></i> Cancel</button><button type="submit" class="btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> <span id="buildingSubmitLabel">Save building</span></button></div>
             </form>
         </div>

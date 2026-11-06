@@ -78,7 +78,7 @@ export class CityMapView {
     this.RX = [];
     this.naturalAreas = new Map();
     this.hoverEffectSignature = null;
-    this.MIN_MAP_ZOOM = 2.5;
+    this.MIN_MAP_ZOOM = 0.9;
     this.MAX_MAP_ZOOM = 21;
     this.MIN_MAP_PITCH = .55;
     this.DEFAULT_MAP_PITCH = .82;

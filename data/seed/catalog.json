@@ -14,7 +14,7 @@
       "meaning": "Category weights seed lesson impacts. The simulation scales them by lesson mastery and caps their combined contribution to each city outcome."
     },
     "buildingImpacts": {
-      "meaning": "Signed simulation modifiers ordered as wellbeing, wealth, happiness. The eight core building types use dedicated formulas; other types are population-scaled by building count, people per home, population, and mastery. Generic-building impacts use a separate scale from core-building impacts; these are game-balance points, not empirical coefficients.",
+      "meaning": "Game-balance points ordered as wellbeing, wealth, happiness, not empirical coefficients. Generic buildings use signed impacts scaled by count, people per home, population and mastery. The eight core types use dedicated formulas and a separate scale: clinic wellbeing, park wellbeing and happiness, factory wellbeing and happiness as negative coefficients and wealth as employment benefit, market wealth and happiness, hall happiness, school wealth, and bridge happiness as an isolation penalty. Home impacts and other core dimensions are not used in current metric formulas.",
       "observedRange": [
         -30,
         55
@@ -23,10 +23,13 @@
   },
   "costModel": {
     "categoryEnergyCost": "Planning reference for a possible category investment; the current game does not charge it.",
-    "buildingCost": "One-time energy deducted when the player places that specific building; removing it refunds floor(cost / 2). This is separate from categoryEnergyCost."
+    "buildingCost": "Non-negative integer energy deducted when the player places that specific building; removing it refunds floor(cost / 2) using the current building cost. This is separate from categoryEnergyCost."
   },
   "capacityModel": {
-    "meaning": "Population-equivalent capacity used by supported simulation formulas: factory/market employment, clinic/school/hall services, education access, configured infrastructure categories, and weather mitigation. Market service capacity is separately configured by the simulation rule."
+    "meaning": "Illustrative population-equivalent coverage, not measured physical capacity. Used for factory and market employment, clinic/school/hall services, all education-category buildings in historical education access, transport/transit/energy/water/sanitation/digital buildings in historical infrastructure, and weather mitigation when a profile and indicator include the building's category. Market service coverage uses a separate simulation-rule capacity. Other capacity values are retained as metadata and do not affect those formulas."
+  },
+  "residentModel": {
+    "meaning": "Home-equivalents per placed building, not a number of people. The simulation multiplies their sum by the selected demographic profile's people per home, weights nearby amenity and factory exposure by the same multipliers, and uses the initial population as fixed housing capacity. Zero means the building does not provide residential capacity."
   },
   "unlockModel": {
     "meaning": "unlock is the category index, except for the always-available home (-1); unlockCategoryId must match. With a lesson path, categories unlock in path order after a score of at least 3. Without a path, the mapped lesson must have a score of at least 3."

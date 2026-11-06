@@ -76,12 +76,12 @@ def system_api():
         ])
         db.add(Building(
             key="library",
-            language_code="en",
             name="Library",
             purpose="Learning",
             creator_type="human",
             impact_scores={"education": 1},
             metadata_json={},
+            language_json={"en": {"name": "Library"}},
         ))
         db.add(Lesson(
             key="lesson-1",
@@ -314,12 +314,13 @@ def test_manager_can_copy_lesson_and_building(system_api):
     copied_building = session_request(
         client,
         "POST",
-        f"/api/system/buildings/{building['id']}/copy",
+        f"/api/system/buildings/{building['key']}/copy",
         "moderator-token",
-        json={"key": "library-copy", "language_code": "en", "name": "Copied library", "csrfToken": csrf},
+        json={"key": "library-copy", "name": "Copied library", "csrfToken": csrf},
     )
     assert copied_building.status_code == 200
     assert copied_building.json()["name"] == "Copied library"
+    assert copied_building.json()["language_json"] == building["language_json"]
 
 
 def test_admin_and_moderator_mutations_are_audited_without_values(caplog, system_api):
@@ -327,13 +328,13 @@ def test_admin_and_moderator_mutations_are_audited_without_values(caplog, system
     caplog.set_level("INFO", logger="backend.api_routers.system")
     building = {
         "key": "audit-building",
-        "language_code": "en",
         "name": "Audit Building",
         "purpose": "Audit test",
         "creator_type": "human",
         "creator_id": None,
         "impact_scores": {},
         "metadata_json": {},
+        "language_json": {"en": {"name": "Audit Building"}, "vi": {"name": "Tòa nhà"}},
         "csrfToken": "csrf",
     }
     created = session_request(
@@ -350,15 +351,17 @@ def test_admin_and_moderator_mutations_are_audited_without_values(caplog, system
     updated = session_request(
         client,
         "PUT",
-        f"/api/system/buildings/{created.json()['id']}",
+        f"/api/system/buildings/{created.json()['key']}",
         "moderator-token",
         json={
             **building,
             "name": "Updated Audit Building",
+            "language_json": {"en": {"name": "Updated Audit Building"}, "vi": {"name": "Tòa nhà"}},
             "csrfToken": update_csrf,
         },
     )
     assert updated.status_code == 200
+    assert updated.json()["language_json"]["en"]["name"] == "Updated Audit Building"
     profile_csrf = session_request(
         client, "GET", "/api/auth/csrf", "admin-token"
     ).json()["csrfToken"]
@@ -382,7 +385,7 @@ def test_admin_and_moderator_mutations_are_audited_without_values(caplog, system
         and event["actor_role"] == "moderator"
         and event["action"] == "updated"
         and event["resource"] == "building"
-        and event["resource_id"] == created.json()["id"]
+        and event["resource_id"] == created.json()["key"]
         and "name" in event["fields"]
         for event in events
     )
@@ -466,21 +469,21 @@ def test_building_category_filter_uses_catalog_purpose_codes(system_api):
         db.add_all([
             Building(
                 key="housing-building",
-                language_code="en",
                 name="Housing building",
                 purpose="housing",
                 creator_type="human",
                 impact_scores={},
                 metadata_json={"category": "housing"},
+                language_json={"en": {"name": "Housing building"}},
             ),
             Building(
                 key="park-building",
-                language_code="en",
                 name="Park building",
                 purpose="green_space",
                 creator_type="human",
                 impact_scores={},
                 metadata_json={"category": "green_space"},
+                language_json={"en": {"name": "Park building"}},
             ),
         ])
         db.commit()
@@ -515,12 +518,12 @@ def test_building_list_defaults_to_twelve_and_pages_stably(system_api):
         db.add_all([
             Building(
                 key=f"page-building-{index}",
-                language_code="en",
                 name=f"Page building {index}",
                 purpose="housing",
                 creator_type="human",
                 impact_scores={},
                 metadata_json={"category": "housing"},
+                language_json={"en": {"name": f"Page building {index}"}},
             )
             for index in range(12)
         ])
@@ -540,9 +543,113 @@ def test_building_list_defaults_to_twelve_and_pages_stably(system_api):
     assert pages[0]["pages"] == 2
     assert len(pages[0]["items"]) == 12
     assert len(pages[1]["items"]) == 1
-    ids = [building["id"] for page in pages for building in page["items"]]
+    ids = [building["key"] for page in pages for building in page["items"]]
     assert len(ids) == len(set(ids)) == 13
     assert pages[0]["category_purpose_codes"] == pages[1]["category_purpose_codes"]
+
+
+def test_building_locales_share_one_row_and_support_filters(system_api):
+    client, fixture_data = system_api
+    with fixture_data["factory"]() as db:
+        building = db.get(Building, "library")
+        building.language_json = {
+            "en": {"name": "Library"},
+            "vi": {"name": "Thư viện"},
+        }
+        db.commit()
+
+    summary = session_request(client, "GET", "/api/system/summary", "moderator-token").json()
+    assert summary["buildings"]["total"] == 1
+    assert summary["buildings"]["languages"] == 2
+    report = session_request(client, "GET", "/api/system/insights", "moderator-token").json()
+    assert report["buildings"]["total"] == 1
+    assert {row["label"]: row["count"] for row in report["buildings"]["languages"]} == {"en": 1, "vi": 1}
+    for language in ("en", "vi"):
+        response = session_request(
+            client, "GET", f"/api/system/buildings?language_code={language}", "moderator-token"
+        )
+        assert response.status_code == 200
+        assert [item["key"] for item in response.json()["items"]] == ["library"]
+    assert session_request(
+        client, "GET", "/api/system/buildings?language_code=fr", "moderator-token"
+    ).json()["total"] == 0
+    assert session_request(
+        client, "GET", "/api/system/buildings", "moderator-token", params={"search": "Thư viện"}
+    ).json()["total"] == 1
+
+
+def test_building_rejects_duplicate_keys_and_invalid_translations(system_api):
+    client, _ = system_api
+    payload = {
+        "key": "library", "name": "Another library", "purpose": "Learning",
+        "impact_scores": {}, "metadata_json": {},
+        "language_json": {"en": {"name": "Library"}, "vi": {"name": "Thư viện"}},
+        "csrfToken": "csrf",
+    }
+    response = session_request(client, "POST", "/api/system/buildings", "moderator-token", json=payload)
+    assert response.status_code == 409
+    csrf = session_request(client, "GET", "/api/auth/csrf", "moderator-token").json()["csrfToken"]
+    payload.update(key="new-library", language_json={"vi": {"name": " "}}, csrfToken=csrf)
+    assert session_request(client, "POST", "/api/system/buildings", "moderator-token", json=payload).status_code == 422
+    assert session_request(
+        client, "POST", "/api/system/buildings/library/copy", "moderator-token",
+        json={"key": "copy", "language_json": {}, "csrfToken": csrf},
+    ).status_code == 422
+
+
+def test_building_educational_fields_create_update_copy_and_validation(system_api):
+    client, _ = system_api
+    activity = {"en": ["Read books"], "vi": ["Đọc sách"]}
+    history = {"events": [{
+        "date": "1900", "description": {"en": "Opened", "vi": "Khai trương"},
+        "source": "Example municipal archive",
+    }]}
+    payload = {
+        "key": "historic-library", "name": "Historic library", "purpose": "Learning",
+        "impact_scores": {}, "metadata_json": {},
+        "language_json": {"en": {"name": "Library"}, "vi": {"name": "Thư viện"}},
+        "activity_log": activity, "history": history, "csrfToken": "csrf",
+    }
+    created = session_request(client, "POST", "/api/system/buildings", "moderator-token", json=payload)
+    assert created.status_code == 200, created.text
+    record = created.json()
+    assert record["activity_log"] == activity and record["history"] == history
+    created_at = datetime.fromisoformat(record["created_at"])
+    updated_at = datetime.fromisoformat(record["updated_at"])
+    assert created_at.tzinfo is not None and updated_at.tzinfo is not None
+    csrf = session_request(client, "GET", "/api/auth/csrf", "moderator-token").json()["csrfToken"]
+    updated = session_request(
+        client, "PUT", "/api/system/buildings/historic-library", "moderator-token",
+        json={**payload, "name": "Renamed", "csrfToken": csrf},
+    )
+    assert updated.status_code == 200
+    assert updated.json()["created_at"] == record["created_at"]
+    assert datetime.fromisoformat(updated.json()["updated_at"]) > updated_at
+    csrf = session_request(client, "GET", "/api/auth/csrf", "moderator-token").json()["csrfToken"]
+    copied = session_request(
+        client, "POST", "/api/system/buildings/historic-library/copy", "moderator-token",
+        json={"key": "historic-library-copy", "csrfToken": csrf},
+    )
+    assert copied.status_code == 200
+    assert copied.json()["activity_log"] == activity and copied.json()["history"] == history
+    assert copied.json()["created_at"] != record["created_at"]
+    csrf = session_request(client, "GET", "/api/auth/csrf", "moderator-token").json()["csrfToken"]
+    assert session_request(
+        client, "POST", "/api/system/buildings/historic-library/copy", "moderator-token",
+        json={"key": "invalid", "history": {"events": [{"date": "1900"}]}, "csrfToken": csrf},
+    ).status_code == 422
+    assert session_request(
+        client, "PUT", "/api/system/buildings/historic-library", "moderator-token",
+        json={**payload, "activity_log": {"en": "Read books"}, "csrfToken": csrf},
+    ).status_code == 422
+    csrf = session_request(client, "GET", "/api/auth/csrf", "moderator-token").json()["csrfToken"]
+    legacy_payload = {key: value for key, value in payload.items() if key not in ("activity_log", "history")}
+    preserved = session_request(
+        client, "PUT", "/api/system/buildings/historic-library", "moderator-token",
+        json={**legacy_payload, "csrfToken": csrf},
+    )
+    assert preserved.status_code == 200
+    assert preserved.json()["activity_log"] == activity and preserved.json()["history"] == history
 
 
 def test_manager_can_read_game_insights(system_api):
@@ -585,21 +692,21 @@ def test_insights_reports_have_correct_denominators_and_exclude_invalid_scores(s
             ),
             Building(
                 key="school",
-                language_code="en",
                 name="School",
                 purpose="Education",
                 creator_type="human",
                 impact_scores={},
                 metadata_json={"category": "education"},
+                language_json={"en": {"name": "School"}},
             ),
             Building(
                 key="park",
-                language_code="vi",
                 name="Công viên",
                 purpose="Green space",
                 creator_type="human",
                 impact_scores={},
                 metadata_json={"category": "green_space"},
+                language_json={"vi": {"name": "Công viên"}},
             ),
         ])
         for owner, score_value in (

@@ -211,7 +211,7 @@ def test_seeded_sanitation_capacity_mitigates_flood(building_key, capacity):
     with Session(database) as db:
         seed_database(db)
         building = db.scalars(select(Building).where(
-            Building.key == building_key, Building.language_code == "en",
+            Building.key == building_key,
         )).one()
         weather = db.scalars(select(WeatherData).where(WeatherData.name == "moderate_flood")).one()
         resolved = resolve_weather_profile([weather], weather.weather_type, weather.severity)

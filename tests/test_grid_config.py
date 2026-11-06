@@ -22,16 +22,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_camera_state_accepts_close_building_zoom():
     state = CameraState(
-        zoom=2.5,
+        zoom=0.9,
         yaw=0,
         pitch=.86,
         targetX=0,
         targetZ=0,
         mode="pan",
     )
-    assert state.zoom == 2.5
+    assert state.zoom == 0.9
     with pytest.raises(ValidationError):
-        CameraState(zoom=2.49, yaw=0, pitch=.86, targetX=0, targetZ=0, mode="pan")
+        CameraState(zoom=0.89, yaw=0, pitch=.86, targetX=0, targetZ=0, mode="pan")
 
 
 def test_default_config_and_supported_languages(monkeypatch):

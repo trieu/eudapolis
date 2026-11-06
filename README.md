@@ -42,11 +42,32 @@ New games assign 21 lessons in a randomized category order, progressing through 
 
 The catalog at `data/seed/catalog.json` defines **108 building types** and **21 bilingual building categories**. `data/locales/*.json` contains UI translations; it does not define building or lesson simulation parameters.
 
+Each building key identifies one database row. Its `language` JSON stores localized
+`name`, `categoryLabel`, and category-level `tradeoffs` under `en` and `vi`;
+simulation parameters are shared across languages. Reseeding refreshes these
+catalog-backed translations and preserves additional locale fields.
+
+Buildings also record UTC `created_at` and `updated_at` timestamps. Administrators
+can author `activity_log` as locale-to-string-list mappings and `history` as an
+ordered `events` array with `date`, localized `description`, and `source` strings.
+Use history only for identified real-world buildings and cite the source; empty
+objects mean no content has been supplied. These are educational descriptions,
+not an activity tracker or simulation inputs. Seed data leaves them empty and
+reseeding preserves edits.
+
+The building schema is incompatible with earlier schemas, including the previous
+one-row-per-language schema and schemas without the new building fields.
+`create_all` does not migrate existing tables: back up any data you need, recreate
+the development database using the documented local reset workflow, then reseed it.
+For local Compose development, `./dev_start.sh reset -y` **deletes the entire
+development database**, recreates it, and reseeds it. No automatic migration or
+reset is performed.
+
 The lesson generator creates **1,890 distinct logical category exercises**: 630 each for easy, medium, and hard. Each exercise is available in English and Vietnamese and has two scored questions, feedback, and a stable ID. These are template-generated capacity-planning exercises, not independently authored or real-world-validated curricula.
 
 Key content rules:
 
-- English rows are the canonical simulation parameters; translated rows provide display content.
+- Each building row stores shared simulation parameters and localized display content.
 - Lesson generation receives the IDs and bilingual names of the buildings in each category, so its examples can reflect the catalog without inventing gameplay effects.
 - Seeding inserts missing rows but does **not** update existing rows. Keep IDs, lesson order, and unlock indices aligned across languages.
 - New games receive a randomized path of 21 bilingual lessons: seven easy, seven medium, then seven hard. Each passed lesson unlocks its assigned category; all 21 categories appear once. Failed quizzes can be retried, with energy awarded only for the improvement over the previous best score. Existing saved games without a path retain their original unlock rules.
@@ -55,7 +76,7 @@ Key content rules:
 - Homes, apartments, affordable housing, and shelters provide population capacity. Their `residentMultiplier` scales the demographic people-per-home value; proximity effects are weighted by the same multiplier.
 - Townhouses and student housing also provide population capacity. The 22 newly added types reuse existing category peers' costs and impacts; they do not add special simulation rules.
 - Building `cost` is charged on placement; category `energyCost` and the category trade-off text are planning references, not additional game charges or simulated effects. Category impacts seed lesson effects, which are scaled by mastery and capped per metric.
-- The engine uses building `capacity` for factory and market employment and clinic, hall, and school coverage. Other capacity values are retained metadata, not real-world estimates, and do not currently change simulation results.
+- Building `capacity` is an illustrative population-equivalent value, not a real-world estimate. It is used for factory and market employment; clinic, hall, and school coverage; historical education and configured infrastructure indices; and weather mitigation in categories relevant to the selected profile and indicator. Market service coverage uses the simulation rule's separate capacity.
 - The in-game **Game rules** guide is sourced from `data/game_rules/en.md` and `data/game_rules/vi.md`. Keep both guides aligned with implemented behavior.
 
 ### Placement rules
@@ -67,7 +88,7 @@ Key content rules:
 - Buildings must be unlocked by the mastery scores submitted with the simulation request.
 - At least one residential building is required to run a simulation.
 
-On narrow screens, drag the map to pan and use the `+` / `−` controls to zoom. The drag-mode control switches between panning and rotation; reset restores the default view. The map uses single-finger gestures; pinch-to-zoom is not supported.
+On narrow screens, drag the map to pan and use the `+` / `−` controls to zoom in closely or out. On desktop, the mouse wheel also controls zoom. The drag-mode control switches between panning and rotation; reset restores the default view. The map uses single-finger gestures; pinch-to-zoom is not supported.
 
 Tap an existing building to open its details. To remove it, use **Remove building** in that dialog; the dialog shows the energy refund and asks for confirmation. Removal refunds half the original building cost, rounded down.
 
@@ -194,7 +215,7 @@ When distinct Google and email accounts are explicitly linked, the user confirms
 - Email/password registration is development/UAT only: email ownership is not verified and password reset is not implemented. Passwords must be 12–256 characters and are stored as salted Argon2 hashes.
 - Google and email accounts are not linked automatically by matching email. Account linking requires verification of both identities and explicit user confirmation.
 - Auth attempts are limited to 20 per client address per five minutes. With Redis, the counter is atomic and shared across workers/hosts; if Redis is configured but unavailable, auth requests fail with `503`. Without Redis, the limiter is process-local.
-- `./dev_start.sh` creates the optional development account when `DEV_ACCOUNT_EMAIL` and `DEV_ACCOUNT_PASSWORD` are set, and refreshes it to 10,000 energy with all published bilingual lessons unlocked. This local-only seeding does not run from `seed_data.sh` or in production. The sample credentials are public and must never be used outside local development.
+- `./dev_start.sh` creates the optional development account when `DEV_ACCOUNT_EMAIL` and `DEV_ACCOUNT_PASSWORD` are set, grants it administrator access, and refreshes it to 10,000 energy with all published bilingual lessons unlocked. This local-only seeding does not run from `seed_data.sh` or in production. The sample credentials are public and must never be used outside local development.
 
 Production security controls and deployment limitations are covered in [`DEVOPS.md`](DEVOPS.md). The authentication limiter does not trust forwarded IP headers; configure proxy and network boundaries deliberately.
 

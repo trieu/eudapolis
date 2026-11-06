@@ -504,8 +504,8 @@
             || $('#buildingCreatorFilter').val().trim()
             || $('#globalSearch').val().trim()
         );
-        buildingsById = new Map(items.map(item => [String(item.id), item]));
-        items.forEach(item => buildingLanguages.add(item.language_code));
+        buildingsById = new Map(items.map(item => [item.key, item]));
+        items.forEach(item => Object.keys(item.language_json).forEach(language => buildingLanguages.add(language)));
         $('#buildingResultsInfo').text(
             `${data.total} ${data.total === 1 ? 'building entry' : 'building entries'}${hasActiveFilters ? ' match your filters' : ' in the catalog'}`
         );
@@ -516,14 +516,14 @@
         $('#buildingClearFilters').prop('hidden', !hasActiveFilters);
         const buildingItems = items.map(item => ({
             ...item,
-            languageMarkup: languageBadge(item.language_code),
+            languageMarkup: Object.keys(item.language_json).map(languageBadge).join(' '),
             categoryMarkup: buildingCategoryMarkup(item.purpose),
             purposeMarkup: buildingPurposeMarkup(item.purpose),
             creatorMarkup: creatorBadge(item.creator_type),
             impactMarkup: buildingImpactMarkup(item.impact_scores),
-            editAction: tableAction('edit', item.id, 'building', 'bi-pencil-square'),
-            copyAction: tableAction('copy', item.id, 'building', 'bi-copy'),
-            deleteAction: tableAction('delete', item.id, 'building', 'bi-trash3')
+            editAction: tableAction('edit', item.key, 'building', 'bi-pencil-square'),
+            copyAction: tableAction('copy', item.key, 'building', 'bi-copy'),
+            deleteAction: tableAction('delete', item.key, 'building', 'bi-trash3')
         }));
         $('#buildingsTableBody').html(renderTemplate('admin-template-buildings-table', {
             items: buildingItems,
@@ -704,6 +704,11 @@
         if (!item) return;
         const $form = $(`#${type}AdminForm`);
         Object.entries(item).forEach(([key, value]) => setFormValue($form, key, value));
+        if (type === 'building') {
+            setFormValue($form, 'id', item.key);
+            $('#buildingCreatedAt').text(item.created_at || '—');
+            $('#buildingUpdatedAt').text(item.updated_at || '—');
+        }
         refreshJsonFields($form);
         $(`#${type}ModalTitle`).text(`Edit ${type}`);
         openModal(`${type}Modal`);
@@ -713,6 +718,10 @@
         const $form = $(`#${type}AdminForm`);
         $form[0].reset();
         setFormValue($form, 'id', '');
+        if (type === 'building') {
+            $('#buildingCreatedAt').text('—');
+            $('#buildingUpdatedAt').text('—');
+        }
         refreshJsonFields($form);
         pendingCopy = null;
         $(`#${type}ModalTitle`).text(type === 'lesson' ? 'Create lesson' : 'Add building');
@@ -734,7 +743,7 @@
         const payload = Object.fromEntries($(form).serializeArray().map(({ name, value }) => [name, value]));
         const jsonFields = type === 'lesson'
             ? ['impact_scores', 'content_json', 'answer_key_json', 'metadata_json']
-            : ['impact_scores', 'metadata_json'];
+            : ['impact_scores', 'metadata_json', 'language_json', 'activity_log', 'history'];
         jsonFields.forEach(key => {
             const field = $(form).find(`[name="${$.escapeSelector(key)}"]`).get(0);
             if (!field) throw new Error(`The ${key} JSON editor is missing.`);
@@ -754,14 +763,14 @@
             const copy = pendingCopy;
             const copyPayload = type === 'lesson'
                 ? { key: payload.key, language_code: payload.language_code, title: payload.title, unlock_category_id: payload.unlock_category_id, csrfToken: payload.csrfToken }
-                : { key: payload.key, language_code: payload.language_code, name: payload.name, purpose: payload.purpose, csrfToken: payload.csrfToken };
-            await apiRequest(`/api/system/${type}s/${copy.id}/copy`, {
+                : { key: payload.key, name: payload.name, purpose: payload.purpose, language_json: payload.language_json, activity_log: payload.activity_log, history: payload.history, csrfToken: payload.csrfToken };
+            await apiRequest(`/api/system/${type}s/${encodeURIComponent(copy.id)}/copy`, {
                 method: 'POST',
                 body: JSON.stringify(copyPayload)
             });
             pendingCopy = null;
         } else {
-            await apiRequest(`/api/system/${type}s${id ? `/${id}` : ''}`, {
+            await apiRequest(`/api/system/${type}s${id ? `/${encodeURIComponent(id)}` : ''}`, {
                 method: id ? 'PUT' : 'POST',
                 body: JSON.stringify(payload)
             });
@@ -784,6 +793,8 @@
         } else {
             setFormValue($form, 'key', `${item.key}-copy`);
             setFormValue($form, 'name', `${item.name} (Copy)`);
+            $('#buildingCreatedAt').text('—');
+            $('#buildingUpdatedAt').text('—');
         }
         $(`#${type}ModalTitle`).text(type === 'lesson' ? 'Copy lesson' : 'Copy building');
         $(`#${type}SubmitLabel`).text(type === 'lesson' ? 'Copy lesson' : 'Copy building');
@@ -792,7 +803,7 @@
     }
 
     async function deleteRecord(type, id) {
-        await apiRequest(`/api/system/${type}s/${id}`, {
+        await apiRequest(`/api/system/${type}s/${encodeURIComponent(id)}`, {
             method: 'DELETE',
             body: JSON.stringify({ csrfToken: await refreshCsrf() })
         });

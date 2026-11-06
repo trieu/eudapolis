@@ -79,7 +79,10 @@ def validate_catalog(catalog: Mapping[str, Any]) -> None:
         if any(not isinstance(building.get(field), str) or not building[field].strip()
                for field in ("en", "vi", "icon")):
             raise ValueError(f"Missing building name or icon: {building_id}")
-        for field in ("cost", "capacity", "residents"):
+        cost = building.get("cost")
+        if not isinstance(cost, int) or isinstance(cost, bool) or cost < 0:
+            raise ValueError(f"Invalid building cost: {building_id}")
+        for field in ("capacity", "residents"):
             value = building.get(field)
             if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value) or value < 0:
                 raise ValueError(f"Invalid building {field}: {building_id}")
