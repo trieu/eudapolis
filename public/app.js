@@ -430,7 +430,7 @@
           drawSimulationChart(simulationChartPointCount);
           renderSimulationLog();
           renderSimulationSummary();
-          renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear, true);
+          renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear);
         }
       }
       if ($("#game-rules-dialog").prop("open")) void loadGameRules();
@@ -611,7 +611,7 @@
         const state = TL[index];
         if (!state) return;
         simulationInputYear = state.yr;
-        renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear);
+        renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear, true);
       }
     });
     // ── Analytics event envelope ─────────────────────────────────────────────
@@ -2766,7 +2766,7 @@
         TL = result.timeline;
         simulationSummary = result.summary;
         simulationInputs = result.inputs; simulationForecast = result.forecast ?? null; simulationInputYear = null;
-        renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear);
+        renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear, true);
         simulationMapOverlay.setTimeline(TL, simulationInputs, simulationForecast, {
           selectedIndex: 0,
           playing: true

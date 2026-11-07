@@ -421,6 +421,37 @@ test("a valid simulation opens the dialog, reports progress, and can be reopened
   assert.equal(state.completed, true);
 });
 
+test("each completed run replaces the displayed simulation inputs", async () => {
+  const createInputs = (id, name) => ({
+    engine_type: "deterministic", recession_year: 30, weather_year: 50,
+    demographics: { id, name, growth_per_decade: .06, people_per_home: 10, metadata: {} },
+    economics: { id: id + 1, name: "economy", recession_severity: 30, metadata: {} },
+    weather: { id: id + 2, name: "river_flood", weather_type: "river_flood", severity: 35,
+      duration_hours: 8, recovery_days: 1, metadata: {} },
+  });
+  const first = {
+    timeline: [{ yr: 10, wb: 50, we: 60, ha: 70, R: 80 }],
+    summary: { score: 50 }, run_id: "run-1", initial_metrics: {}, inputs: createInputs(1, "first"),
+  };
+  const second = {
+    timeline: [{ yr: 10, wb: 50, we: 60, ha: 70, R: 80 }],
+    summary: { score: 50 }, run_id: "run-2", initial_metrics: {}, inputs: createInputs(4, "second"),
+  };
+  const { state } = createHarness({ result: first });
+  const renderedInputs = [];
+  state.renderSimulationInputs = (inputs, _forecast, _year, force) => {
+    renderedInputs.push({ inputs, force });
+  };
+  state.postCity = async () => state.lastRunId === "run-1" ? second : first;
+
+  await state.startCitySimulation();
+  state.run = false;
+  await state.startCitySimulation();
+
+  assert.equal(state.simulationInputs, second.inputs);
+  assert.ok(renderedInputs.some(({ inputs, force }) => inputs === second.inputs && force === true));
+});
+
 test("saved-city validation uses localized text and other simulation errors remain visible", async () => {
   const blocked = createHarness({
     residences: 0,

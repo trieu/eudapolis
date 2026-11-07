@@ -45,6 +45,7 @@ def _random_record(
         .order_by(table.c.id)
         .offset(secrets.randbelow(count))
         .limit(1)
+        .execution_options(populate_existing=True)
     ).first()
     if record is None:
         raise HTTPException(503, f"Simulation inputs changed while selecting from {table.name}; retry the run")
