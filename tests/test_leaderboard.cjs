@@ -51,7 +51,7 @@ function harness() {
     leaderboardPage: 1, leaderboardPages: 1, leaderboardRequest: 0, leaderboardResultRequest: 0,
     translate: (key, values = {}) => `${key}${values.name ? `:${values.name}` : ""}`,
     historyDate: value => value,
-    BUILDING_DEFINITIONS: { home: { name: "Home" } },
+    BUILDING_DEFINITIONS: { home: { name: "Home", icon: "🏠" } },
     metricMarkup: () => "<safe-metrics>",
     accountRequest: async url => {
       requests.push(url);
@@ -85,7 +85,11 @@ test("leaderboard names open consented latest results or an explanatory private 
   assert.equal(elements.get("#leaderboard-result-dialog").open, true);
   const content = elements.get("#leaderboard-result-content");
   assert.equal(content.children[0].children[0].textContent, "<Alice>");
-  assert.equal(content.children[3].children[1].children[0].textContent, "Home × 2");
+  const building = content.children[3].children[1].children[0];
+  assert.equal(building.children[0].textContent, "🏠");
+  assert.equal(building.children[0].attributes["aria-hidden"], "true");
+  assert.equal(building.children[1].textContent, "Home");
+  assert.equal(building.children[2].textContent, "× 2");
   await rows[1].children[1].click();
   assert.equal(elements.get("#leaderboard-result-status").textContent, "leaderboardPrivate");
   assert.equal(content.children.length, 0);

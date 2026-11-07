@@ -3157,14 +3157,33 @@
         metrics.className = "simulation-metrics";
         metrics.innerHTML = metricMarkup(result.final);
         section.className = "leaderboard-result-buildings";
-        heading.textContent = translate("leaderboardBuildings");
+        heading.className = "leaderboard-result-buildings-heading";
+        const headingIcon = document.createElement("i");
+        headingIcon.className = "bi bi-buildings";
+        headingIcon.setAttribute("aria-hidden", "true");
+        const headingLabel = document.createElement("span");
+        headingLabel.textContent = translate("leaderboardBuildings");
+        heading.append(headingIcon, headingLabel);
         section.append(heading);
         if (result.buildings.length) {
           result.buildings.forEach(building => {
+            const definition = BUILDING_DEFINITIONS[building.type];
             const item = document.createElement("li");
-            item.textContent = `${BUILDING_DEFINITIONS[building.type]?.name || building.type} × ${building.count}`;
+            const icon = document.createElement("span");
+            const buildingName = document.createElement("span");
+            const count = document.createElement("span");
+            item.className = "leaderboard-result-building-item";
+            icon.className = "leaderboard-result-building-icon";
+            icon.setAttribute("aria-hidden", "true");
+            icon.textContent = definition?.icon || "🏙️";
+            buildingName.className = "leaderboard-result-building-name";
+            buildingName.textContent = definition?.name || building.type;
+            count.className = "leaderboard-result-building-count";
+            count.textContent = `× ${building.count}`;
+            item.append(icon, buildingName, count);
             list.append(item);
           });
+          list.className = "leaderboard-result-building-list";
           section.append(list);
         } else {
           const empty = document.createElement("p");

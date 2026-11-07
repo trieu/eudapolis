@@ -119,6 +119,18 @@ class PanelIconTests(unittest.TestCase):
         self.assertIn("overscroll-behavior: contain;", dialog_styles)
         self.assertIn(".history-dialog.simulation-dialog > .history-header", css)
 
+    def test_leaderboard_result_dialog_is_wide_and_building_icons_are_styled(self):
+        css = (Path(__file__).resolve().parents[1] / "public/app.css").read_text()
+        start = css.index(".history-dialog.leaderboard-result-dialog {")
+        end = css.index("\n}", start) + 2
+        dialog_styles = css[start:end]
+
+        self.assertIn("width: min(94vw, 1080px);", dialog_styles)
+        self.assertIn("max-height: min(90vh, 960px);", dialog_styles)
+        self.assertIn("overflow: auto;", dialog_styles)
+        self.assertIn(".leaderboard-result-building-icon", css)
+        self.assertIn(".leaderboard-result-building-count", css)
+
     def test_simulation_summary_header_has_compact_mobile_layouts(self):
         css = (Path(__file__).resolve().parents[1] / "public/app.css").read_text()
         mobile = css.split("@media (max-width: 600px) {", 1)[1].split("\n.run #pal", 1)[0]
