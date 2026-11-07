@@ -421,11 +421,17 @@ test("a valid simulation opens the dialog, reports progress, and can be reopened
   assert.equal(state.completed, true);
 });
 
-test("saved-city and failed simulations surface their errors", async () => {
-  const blocked = createHarness({ residences: 0, error: new Error("Save your city") });
+test("saved-city validation uses localized text and other simulation errors remain visible", async () => {
+  const blocked = createHarness({
+    residences: 0,
+    error: new Error("A residential building is required to run the simulation"),
+  });
   await blocked.state.startCitySimulation();
   assert.equal(blocked.dialog.open, true);
-  assert.equal(blocked.element("simulation-dialog-status").textContent, "simulationError:Save your city");
+  assert.equal(blocked.element("simulation-dialog-status").textContent, "simulationError:simulationBlocked");
+  assert.ok(englishLocale.ui.simulationBlocked);
+  assert.ok(vietnameseLocale.ui.simulationBlocked);
+  assert.notEqual(vietnameseLocale.ui.simulationBlocked, englishLocale.ui.simulationBlocked);
   const failed = createHarness({ error: new Error("offline") });
   await failed.state.startCitySimulation();
   assert.equal(failed.dialog.open, true);

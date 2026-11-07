@@ -158,10 +158,21 @@ def snapshot_inputs(
     weather_plan: Sequence[tuple[int, WeatherData]] = (),
     weather_catalog: Sequence[WeatherData] = (),
     scenario_plan: Sequence[tuple[int, DemographicsData, EconomicsData]],
+    weather_event_plan: Sequence[tuple[int, WeatherData]] = (),
+    weather_disaster_probability: float = 0.05,
 ) -> dict:
     """Create a JSON-safe snapshot of selected values and simulation timing."""
     if not scenario_plan or not weather_years:
         raise ValueError("Simulation scenario and weather plans are required")
+    if (
+        not isinstance(weather_disaster_probability, (int, float))
+        or isinstance(weather_disaster_probability, bool)
+        or not math.isfinite(weather_disaster_probability)
+        or not 0 <= weather_disaster_probability <= 1
+        or any(year not in weather_years for year, _profile in weather_event_plan)
+        or len({year for year, _profile in weather_event_plan}) != len(weather_event_plan)
+    ):
+        raise ValueError("Weather disaster plan is invalid")
     return {
         "demographics": {
             "id": inputs.demographics.id, "name": inputs.demographics.name,
@@ -205,6 +216,12 @@ def snapshot_inputs(
         } for year, _demographic, economic in scenario_plan],
         "weather_year": weather_years[0],
         "weather_years": list(weather_years),
+        "weather_disaster_probability": weather_disaster_probability,
+        "weather_event_years": [year for year, _profile in weather_event_plan],
+        "weather_event_plan": [{
+            "year": year,
+            "profile": _weather_snapshot(profile),
+        } for year, profile in weather_event_plan],
         "weather_plan": [{
             "year": year,
             "profile": _weather_snapshot(profile),

@@ -43,6 +43,7 @@ from backend.services.weather_simulation import (
     weather_effect_at_year,
 )
 from backend.utils.logging_utils import get_logger
+from backend.utils.catalog import building_impact_scale
 
 logger = get_logger(__name__)
 
@@ -53,6 +54,8 @@ GRID_CAPACITY = GRID_WIDTH * GRID_HEIGHT
 CITY_SCORE_TARGET = 80
 RESILIENCE_TARGET = 76
 SIMULATION_STEP_YEARS = 5
+DEFAULT_WEATHER_DISASTER_PROBABILITY = 0.05
+BUILDING_IMPACT_SCALE = building_impact_scale()
 _BASE_RIVER = [5, 5, 6, 6, 5, 4, 4, 5, 5, 5, 5, 5]
 RIVER = _BASE_RIVER + [_BASE_RIVER[-1]] * (GRID_HEIGHT - len(_BASE_RIVER))
 CONTENT_UNAVAILABLE_DETAIL = "Game content is not available for this language"
@@ -97,6 +100,23 @@ def rounded(value: float) -> int:
 def _weather_event_years(horizon: int) -> list[int]:
     """Return each five-year weather event year within the simulation horizon."""
     return list(range(SIMULATION_STEP_YEARS, horizon + 1, SIMULATION_STEP_YEARS))
+
+
+def _sample_weather_disaster_years(
+    opportunity_years: Sequence[int],
+    probability: float,
+    generator: random.Random | None = None,
+) -> list[int]:
+    """Apply one independent disaster trial per five-year weather opportunity."""
+    if (
+        not isinstance(probability, (int, float))
+        or isinstance(probability, bool)
+        or not math.isfinite(probability)
+        or not 0 <= probability <= 1
+    ):
+        raise ValueError("Weather disaster probability must be between 0 and 1")
+    rng = generator or random.SystemRandom()
+    return [year for year in opportunity_years if rng.random() < probability]
 
 
 def _choose_demographic_event(profiles: Sequence[DemographicsData]) -> DemographicsData:
@@ -175,6 +195,35 @@ def _choose_city_weather_profile(
     return generator.choice(grouped[selected_type])
 
 
+def _choose_disaster_weather_profile(
+    profiles: Sequence[WeatherData],
+    previous_type: str | None,
+    popular_conditions: Mapping[str, str] | None,
+) -> WeatherData:
+    """Choose one city-eligible hazard profile, excluding neutral/benign weather."""
+    popular_names = set(popular_conditions.values()) if popular_conditions else None
+    grouped: dict[str, list[WeatherData]] = {}
+    for profile in profiles:
+        if popular_names is not None and profile.name not in popular_names:
+            continue
+        if not isinstance(profile.metadata_json, dict):
+            raise HTTPException(503, f"Weather metadata is invalid: {profile.name}")
+        family = profile.metadata_json.get("hazard_family")
+        if not isinstance(family, str) or not family:
+            raise HTTPException(503, f"Weather hazard family is invalid: {profile.name}")
+        if family in {"reference", "benign_weather"}:
+            continue
+        grouped.setdefault(profile.weather_type, []).append(profile)
+    if not grouped:
+        raise HTTPException(503, "No disaster weather profiles are available")
+    available = sorted(grouped)
+    if len(available) > 1 and previous_type in grouped:
+        available.remove(previous_type)
+    generator = random.SystemRandom()
+    selected_type = generator.choice(available)
+    return generator.choice(grouped[selected_type])
+
+
 @dataclass(frozen=True, slots=True)
 class _StaticCityMetrics:
     """City metrics that do not change as population grows between decades."""
@@ -230,11 +279,15 @@ class CityMetricsCalculator:
             count for key, count in counts.items()
             if self.residents_multiplier(key) > 0
         )
+        self._placed_housing_units = sum(
+            count * self.residents_multiplier(key)
+            for key, count in counts.items()
+        )
         self._housing_units = base_housing_units + sum(
             count * self.residents_multiplier(key)
             for key, count in counts.items()
         )
-        self.has_residential_building = self._housing_units > 0
+        self.has_residential_building = self._residential_buildings > 0
         self._static_metrics: _StaticCityMetrics | None = None
 
     @property
@@ -308,6 +361,8 @@ class CityMetricsCalculator:
         )
         if not population:
             return {"pop": 0, "wb": 0, "we": 0, "ha": 0, "housing": housing}
+        if not self.counts:
+            return {"pop": population, "wb": 0, "we": 0, "ha": 0, "housing": housing}
 
         static = self._get_static_metrics()
 
@@ -319,13 +374,13 @@ class CityMetricsCalculator:
         values = {
             "wellbeing": self.impact("clinic", "wellbeing") * coverage("clinic")
             + self.impact("park", "wellbeing") * static.green_ratio
-            - self.impact("factory", "wellbeing") * (1 - static.pollution_ratio),
+            + self.impact("factory", "wellbeing") * static.pollution_ratio,
             "wealth": self.impact("factory", "wealth") * employment
             + self.impact("school", "wealth") * coverage("school")
             + self.impact("market", "wealth") * market_coverage,
             "happiness": self.impact("park", "happiness") * static.green_ratio
             + self.impact("hall", "happiness") * coverage("hall")
-            - self.impact("factory", "happiness") * (1 - static.pollution_ratio)
+            + self.impact("factory", "happiness") * static.pollution_ratio
             + self.impact("market", "happiness") * market_coverage
             - static.isolation,
         }
@@ -335,7 +390,8 @@ class CityMetricsCalculator:
             housing["housing_supply_demand_ratio"]
             - self.housing_thresholds.healthy_supply_demand_max,
         )
-        values["wellbeing"] += 10 * housing["housing_availability_rate"]
+        if self._residential_buildings:
+            values["wellbeing"] += 10 * housing["housing_availability_rate"]
         values["wealth"] -= min(10, housing_surplus * 20)
         values["happiness"] -= min(10, housing_shortage * 15)
         for metric, effect in static.lesson_effects.items():
@@ -344,10 +400,9 @@ class CityMetricsCalculator:
             for metric in values:
                 values[metric] += (
                     self.counts[key]
-                    * self.average_household_size
-                    / population
                     * self.mastery(key)
                     * self.impact(key, metric)
+                    * BUILDING_IMPACT_SCALE
                 )
 
         def clamp(value: float) -> int:
@@ -398,16 +453,16 @@ class CityMetricsCalculator:
         pollution_ratio = min(
             1,
             pollution / max(
-                self._housing_units * self.parameters["pollution_normalizer"],
+                self._placed_housing_units * self.parameters["pollution_normalizer"],
                 1,
             ),
-        )
-        green_ratio = green / self._housing_units if self._housing_units else 0
+        ) if self._placed_housing_units else 0
+        green_ratio = green / self._placed_housing_units if self._placed_housing_units else 0
         employment_capacity = sum(
             self.counts[key]
             * self.buildings[key].metadata_json["capacity"]
             * self.mastery(key)
-            for key in ("factory", "market")
+            for key in ("factory",)
             if self.counts[key]
         )
         service_capacities = {}
@@ -415,11 +470,7 @@ class CityMetricsCalculator:
             if not self.counts[kind]:
                 service_capacities[kind] = 0
                 continue
-            capacity = (
-                self.parameters["market_service_capacity"]
-                if kind == "market"
-                else self.buildings[kind].metadata_json["capacity"]
-            )
+            capacity = self.buildings[kind].metadata_json["capacity"]
             service_capacities[kind] = (
                 self.counts[kind] * capacity * self.mastery(kind)
             )
@@ -438,7 +489,15 @@ class CityMetricsCalculator:
             else 0
         )
         lesson_effects = {"wellbeing": 0.0, "wealth": 0.0, "happiness": 0.0}
+        placed_categories = {
+            self.buildings[key].metadata_json["category"]
+            for key, count in self.counts.items()
+            if count and isinstance(self.buildings[key].metadata_json.get("category"), str)
+        }
         for key, score in self.city.mastery.items():
+            category = key.split("-", 1)[0]
+            if category not in placed_categories:
+                continue
             for metric in lesson_effects:
                 lesson_effects[metric] += (
                     self.lessons[key].impact_scores[metric]
@@ -532,6 +591,22 @@ class CitySimulation:
                     "City map references unknown WeatherData names: "
                     + ", ".join(sorted(unknown_weather_names)),
                 )
+            has_disaster_profile = False
+            for profile in self.weather_catalog:
+                if profile.name not in popular_weather_conditions.values():
+                    continue
+                if not isinstance(profile.metadata_json, dict):
+                    raise HTTPException(503, f"Weather metadata is invalid: {profile.name}")
+                family = profile.metadata_json.get("hazard_family")
+                if not isinstance(family, str) or not family:
+                    raise HTTPException(503, f"Weather hazard family is invalid: {profile.name}")
+                if family not in {"reference", "benign_weather"}:
+                    has_disaster_profile = True
+            if popular_weather_conditions and not has_disaster_profile:
+                raise HTTPException(
+                    503,
+                    "City map popular weather conditions do not include a hazard profile",
+                )
             self.popular_weather_conditions = dict(popular_weather_conditions)
         else:
             self.base_demographics = None
@@ -547,6 +622,18 @@ class CitySimulation:
             or not 1 <= self.p["decades"] <= 10
         ):
             raise HTTPException(422, "Simulation horizon must be between 1 and 10 decades")
+        weather_disaster_probability = self.p.get(
+            "weather_disaster_probability",
+            DEFAULT_WEATHER_DISASTER_PROBABILITY,
+        )
+        if (
+            not isinstance(weather_disaster_probability, (int, float))
+            or isinstance(weather_disaster_probability, bool)
+            or not math.isfinite(weather_disaster_probability)
+            or not 0 <= weather_disaster_probability <= 1
+        ):
+            raise HTTPException(422, "Weather disaster probability must be between 0 and 1")
+        self.weather_disaster_probability = float(weather_disaster_probability)
         if (
             not math.isfinite(self.economics.recession_severity)
             or not 0 <= self.economics.recession_severity <= 100
@@ -775,6 +862,27 @@ class CitySimulation:
             self.weather_plan.append((event_year, profile))
             previous_weather_type = profile.weather_type
         scheduled_weather = dict(self.weather_plan)
+        self.weather_event_plan: list[tuple[int, WeatherData]] = []
+        previous_disaster_type: str | None = None
+        self.weather_event_years = _sample_weather_disaster_years(
+            self.weather_years,
+            self.weather_disaster_probability,
+        )
+        for event_year in self.weather_event_years:
+            stage_profile = scheduled_weather[event_year]
+            hazard_family = stage_profile.metadata_json.get("hazard_family")
+            disaster_profile = (
+                _choose_disaster_weather_profile(
+                    self.weather_catalog,
+                    previous_disaster_type,
+                    self.popular_weather_conditions,
+                )
+                if hazard_family in {"reference", "benign_weather"}
+                else stage_profile
+            )
+            self.weather_event_plan.append((event_year, disaster_profile))
+            previous_disaster_type = disaster_profile.weather_type
+        scheduled_weather_events = dict(self.weather_event_plan)
         self.weather = self.weather_plan[0][1]
         self.weather_profiles = [
             profile for profile in self.weather_catalog if profile.weather_type == self.weather.weather_type
@@ -852,14 +960,24 @@ class CitySimulation:
             )
             metrics: dict[str, Any] | None = None
             weather_events: list[dict[str, Any]] = []
-            if current_year in scheduled_weather:
-                selected_weather = scheduled_weather[current_year]
+            if current_year in scheduled_weather_events:
+                selected_weather = scheduled_weather_events[current_year]
                 matching_profiles = [
                     profile for profile in self.weather_catalog
                     if profile.weather_type == selected_weather.weather_type
                 ]
-                weather_forecast = stage_forecast["weather_severity"] if stage_forecast else None
-                weather_severity = weather_forecast["p50"] if weather_forecast else selected_weather.severity
+                forecast_matches_event_type = (
+                    stage_forecast is not None
+                    and scheduled_weather[year].weather_type == selected_weather.weather_type
+                )
+                weather_forecast = (
+                    stage_forecast["weather_severity"]
+                    if forecast_matches_event_type
+                    else None
+                )
+                weather_severity = (
+                    weather_forecast["p50"] if weather_forecast else selected_weather.severity
+                )
                 weather_profile = resolve_weather_profile(
                     matching_profiles, selected_weather.weather_type, weather_severity
                 )

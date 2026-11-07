@@ -45,7 +45,10 @@ def latest_shared_result(db: Session, run_id: str, map_id: str | None) -> dict:
     run, name = row
     latest = db.scalar(
         select(SimulationRun.id)
-        .where(SimulationRun.profile_id == run.profile_id, SimulationRun.city_map_id == map_id)
+        .where(
+            SimulationRun.profile_id == run.profile_id,
+            SimulationRun.city_map_id == map_id,
+        )
         .order_by(SimulationRun.created_at.desc(), SimulationRun.id.desc()).limit(1)
     )
     if latest != run_id:

@@ -163,6 +163,8 @@ def run_and_save_city_simulation(
             weather_plan=engine.weather_plan,
             weather_catalog=engine.weather_catalog,
             scenario_plan=engine.scenario_plan,
+            weather_event_plan=engine.weather_event_plan,
+            weather_disaster_probability=engine.weather_disaster_probability,
         ),
         "forecast": {
             "model_id": engine.forecaster.model_id,
@@ -200,9 +202,7 @@ def list_profile_simulation_runs(
         SimulationRun.profile_id == profile_id,
         SimulationRun.city_map_id == city_map_id,
     )
-    total = db.scalar(
-        select(func.count()).select_from(SimulationRun).where(*criteria)
-    )
+    total = db.scalar(select(func.count()).select_from(SimulationRun).where(*criteria))
     if total is None:
         raise RuntimeError("Simulation history count returned no result")
 

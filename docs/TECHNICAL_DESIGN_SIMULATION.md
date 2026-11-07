@@ -98,10 +98,10 @@ The current Eudapolis mechanics provide a useful deterministic baseline. The ML 
 | Existing mechanic | Current behaviour to parameterize |
 |---|---|
 | Population | Fractional people-per-home input; five annual age cohorts, cohort births/deaths, aging and separate domestic/international migration. The selected growth-per-decade rate is an annualized net-growth target. |
-| Employment | Factory capacity: 12 jobs; market capacity: 8 jobs. |
+| Employment | Factory capacity: 850 jobs; market capacity: 3,000 jobs (seeded catalog values). |
 | Pollution | Factories affect nearby homes within a two-tile Chebyshev radius. |
 | Green access | Parks and markets benefit homes within a two-tile Chebyshev radius. |
-| Service capacity | Clinic, school and community hall capacity 30; market service capacity 40 comes from a rule hyperparameter and is separate from its 8-job employment capacity. |
+| Service capacity | Clinic, school and community hall use seeded catalog capacities of 8,000, 6,000 and 5,000 people; market service and employment both use its 3,000-person capacity. |
 | Mastery and unlocks | Mastery multiplies supported building effects by `0.5 + score / 6` (up to 1.5). A lesson score of 3 passes; with a lesson path, categories unlock in order. |
 | Economic scenarios | Annual GDP growth, inflation, unemployment, wages, investment, closures and derived macro indices; v3 scenarios do not receive a separate flat recession penalty. |
 | Weather | A new opportunity every five years; relevant building capacities contribute to protection. |
@@ -119,30 +119,25 @@ cities.
 building definitions. Its impact arrays are ordered as **Wellbeing, Wealth,
 Happiness** and are copied to the backend's named `impact_scores`. The eight
 core building types (`home`, `factory`, `market`, `bridge`, `park`, `clinic`,
-`hall` and `school`) have dedicated metric formulas. Other buildings use the
-population-weighted contribution
-`count * people_per_home / population * mastery * impact`; their impact scores
-therefore use a different scale from the core scores. These values are game
-balance coefficients, not measured effects.
+`hall` and `school`) have dedicated metric formulas. Other buildings add the
+catalog contribution `count * mastery * impact * buildingImpactScale`; the
+current scale is 1.5. All city scores start at zero, and map base demographics
+and services do not grant score points. These values are game-balance
+coefficients, not measured effects.
 
-The core factory's negative Wellbeing and Happiness impacts also define the
-clean-city starting contributions in the current formula:
-`-factory_impact * (1 - pollution_ratio)`. Consequently a city with housing
-but no factory still uses the factory definition, and changing that definition
-changes its starting scores. Nearby factories reduce those contributions; at
-the catalog's current values, the clean-city contributions are 30 Wellbeing
-and 25 Happiness. This existing rule is not a direct negative modifier per
-factory, and the displayed impact values alone do not describe the whole
-formula.
+Core buildings use capacity and location formulas. Factory Wellbeing and
+Happiness impacts are negative only when factories pollute placed residences;
+without a factory, there is no factory score contribution. Population and map
+base housing stock do not substitute for a placed residential building, which
+is required to run a simulation.
 
 Building `capacity` is a population-equivalent input, not a universal service
 stat: the kernel uses it for factory/market employment, clinic/school/hall
 services, education access, configured infrastructure categories and weather
-mitigation. The market's service coverage uses the separate
-`market_service_capacity` rule value (40 in the baseline ruleset), while its
-catalog capacity (8) remains its employment capacity. A capacity of zero adds
-no capacity to a formula. Weather mitigation is category-based and reduces
-negative impacts; positive weather impacts are not reduced.
+mitigation. Markets use their catalog capacity for both employment and
+service coverage. A capacity of zero adds no capacity to a formula. Weather
+mitigation is category-based and reduces negative impacts; positive weather
+impacts are not reduced.
 In particular, the recycling center and waste facility have capacities of 20
 and 30 respectively, so their sanitation capacity contributes to mitigation
 for applicable flood and heavy-rain profiles and to the infrastructure index.

@@ -226,9 +226,28 @@ export class SimulationMapOverlay {
       : translatedType;
     const weatherText = `${weatherType} · ${this.formatNumber(weatherSeverity)}/100`;
     const economyText = `${this.formatNumber(state.we)}/100`;
+    const hasDisasterPlan = Array.isArray(this.inputs.weather_event_years);
+    const disasterProbabilityValue = this.inputs.weather_disaster_probability;
+    if (hasDisasterPlan && (
+      !Number.isFinite(disasterProbabilityValue)
+      || disasterProbabilityValue < 0
+      || disasterProbabilityValue > 1
+    )) {
+      throw new Error("Invalid weather disaster probability.");
+    }
+    const disasterProbability = hasDisasterPlan
+      ? this.formatNumber(disasterProbabilityValue * 100)
+      : "";
     this.elements.weatherValue.textContent = weatherText;
     this.elements.weatherContext.textContent = latestWeather
       ? this.translate("simulationMapWeatherLatest", { year: latestWeather.event_year ?? state.yr })
+      : hasDisasterPlan
+      ? this.inputs.weather_event_years.length
+        ? this.translate("simulationMapWeatherDisasterYears", {
+          years: this.inputs.weather_event_years.join(", "),
+          probability: disasterProbability,
+        })
+        : this.translate("simulationMapNoWeatherDisasters", { probability: disasterProbability })
       : Array.isArray(this.inputs.weather_years)
       ? this.translate("simulationMapWeatherYears", { years: this.inputs.weather_years.join(", ") })
       : this.translate("simulationMapWeatherYear", { year: this.inputs.weather_year });

@@ -14,7 +14,8 @@
       "meaning": "Category weights seed lesson impacts. The simulation scales them by lesson mastery and caps their combined contribution to each city outcome."
     },
     "buildingImpacts": {
-      "meaning": "Game-balance points ordered as wellbeing, wealth, happiness, not empirical coefficients. Generic buildings use signed impacts scaled by count, people per home, population and mastery. The eight core types use dedicated formulas and a separate scale: clinic wellbeing, park wellbeing and happiness, factory wellbeing and happiness as negative coefficients and wealth as employment benefit, market wealth and happiness, hall happiness, school wealth, and bridge happiness as an isolation penalty. Home impacts and other core dimensions are not used in current metric formulas.",
+      "buildingImpactScale": 1.5,
+      "meaning": "Scores start at zero and buildings create all Wellbeing, Wealth, and Happiness points. Generic buildings add their signed impact points per placement, scaled by mastery and buildingImpactScale. The eight core types use dedicated capacity/location formulas: clinic Wellbeing, park Wellbeing and Happiness, factory pollution penalties and employment Wealth, market Wealth and Happiness, hall Happiness, school Wealth, and bridge isolation. Map population, economy, service and social baselines describe the city but do not grant score points without buildings.",
       "observedRange": [
         -30,
         55
@@ -393,7 +394,7 @@
       "icon": "🏭",
       "cost": 4,
       "unlock": 2,
-      "capacity": 12,
+      "capacity": 850,
       "impacts": [
         -30,
         55,
@@ -410,7 +411,7 @@
       "icon": "🏪",
       "cost": 4,
       "unlock": 1,
-      "capacity": 8,
+      "capacity": 3000,
       "impacts": [
         0,
         15,
@@ -444,7 +445,7 @@
       "icon": "🌳",
       "cost": 4,
       "unlock": 5,
-      "capacity": 25,
+      "capacity": 5000,
       "impacts": [
         25,
         0,
@@ -461,7 +462,7 @@
       "icon": "🏥",
       "cost": 5,
       "unlock": 6,
-      "capacity": 30,
+      "capacity": 8000,
       "impacts": [
         45,
         0,
@@ -478,7 +479,7 @@
       "icon": "🏛️",
       "cost": 5,
       "unlock": 8,
-      "capacity": 30,
+      "capacity": 5000,
       "impacts": [
         0,
         0,
@@ -495,7 +496,7 @@
       "icon": "🏫",
       "cost": 5,
       "unlock": 7,
-      "capacity": 30,
+      "capacity": 6000,
       "impacts": [
         0,
         30,

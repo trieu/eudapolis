@@ -298,13 +298,31 @@ def validate_popular_weather_conditions(
     }
     if not normalized:
         return {}
-    profile_names = set(db.scalars(select(WeatherData.name)))
-    unknown_names = sorted(set(normalized.values()) - profile_names)
+    profiles = {
+        profile_name: metadata
+        for profile_name, metadata in db.execute(
+            select(WeatherData.name, WeatherData.metadata_json).where(
+                WeatherData.name.in_(set(normalized.values()))
+            )
+        )
+    }
+    unknown_names = sorted(set(normalized.values()) - set(profiles))
     if unknown_names:
         raise HTTPException(
             422,
             f"Popular weather conditions reference unknown WeatherData names: {', '.join(unknown_names)}",
         )
+    has_disaster_profile = False
+    for profile_name, metadata in profiles.items():
+        if not isinstance(metadata, dict):
+            raise HTTPException(503, f"Weather metadata is invalid: {profile_name}")
+        family = metadata.get("hazard_family")
+        if not isinstance(family, str) or not family:
+            raise HTTPException(503, f"Weather hazard family is invalid: {profile_name}")
+        if family not in {"reference", "benign_weather"}:
+            has_disaster_profile = True
+    if not has_disaster_profile:
+        raise HTTPException(422, "Popular weather conditions must include at least one hazard profile")
     return normalized
 
 

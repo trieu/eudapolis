@@ -97,8 +97,18 @@ def system_api():
             status="draft",
         ))
         db.add_all([
-            WeatherData(name="heatwave_mild", weather_type="heatwave", severity=25),
-            WeatherData(name="heavy_rain_moderate", weather_type="heavy_rain", severity=50),
+            WeatherData(
+                name="heatwave_mild",
+                weather_type="heatwave",
+                severity=25,
+                metadata_json={"hazard_family": "heat_hazard"},
+            ),
+            WeatherData(
+                name="heavy_rain_moderate",
+                weather_type="heavy_rain",
+                severity=50,
+                metadata_json={"hazard_family": "flood_hazard"},
+            ),
         ])
         db.commit()
         ids = {"admin": admin.id, "moderator": moderator.id, "normal": normal.id}
@@ -827,14 +837,14 @@ def test_insights_reports_have_correct_denominators_and_exclude_invalid_scores(s
                 profile_id=owner,
                 rule_id=1,
                 rule_version=1,
-                city_input={},
+                city_input={"placements": [{"type": "home"}]},
                 result={"summary": {"score": score_value}},
             ))
         db.add(SimulationRun(
             profile_id=fixture_data["normal"],
             rule_id=1,
             rule_version=1,
-            city_input={},
+            city_input={"placements": [{"type": "home"}]},
             result={"summary": {}},
         ))
         db.commit()

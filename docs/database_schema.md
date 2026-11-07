@@ -158,7 +158,7 @@ database or validated before use.
 {
   "decades": 10,
   "unrest_year": 70, "unrest_threshold": 55, "unrest_loss": 15,
-  "lesson_impact_scale": 1.0, "market_service_capacity": 40,
+  "lesson_impact_scale": 1.0,
   "weather_resilience_cap": 0.75, "pollution_normalizer": 1.2
 }
 ```

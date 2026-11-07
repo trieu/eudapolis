@@ -264,6 +264,12 @@ def test_scenario_inputs_drive_existing_simulation_rules(db, monkeypatch):
             lambda profiles, _previous: next(profile for profile in profiles if profile.name == weather_name),
         )
         monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_disaster_weather_profile",
+            lambda profiles, _previous, _conditions: next(
+                profile for profile in profiles if profile.name == weather_name
+            ),
+        )
+        monkeypatch.setattr(
             "backend.game_agents.simulation._choose_economic_event",
             lambda profiles: next(profile for profile in profiles if profile.name == economics_name),
         )
@@ -278,7 +284,12 @@ def test_scenario_inputs_drive_existing_simulation_rules(db, monkeypatch):
             name=f"test_{weather_name}_{economics_name}_{demographics_name}", version=1,
             active=False, engine_type="deterministic", weather_data_id=weather.id,
             economics_data_id=economics.id, demographics_data_id=demographics.id,
-            hyperparameters={**baseline.hyperparameters, "recession_year": 10, "weather_year": 20},
+            hyperparameters={
+                **baseline.hyperparameters,
+                "recession_year": 10,
+                "weather_year": 20,
+                "weather_disaster_probability": 1.0,
+            },
             metadata_json={}, agent_config={},
         )
         db.add(rule)
@@ -326,6 +337,8 @@ def test_economic_scenario_is_reported_once_without_legacy_recession(db, monkeyp
 def test_repeated_weather_shocks_use_five_year_stages(db, monkeypatch):
     seed_database(db)
     rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+    rule.hyperparameters = {**rule.hyperparameters, "weather_disaster_probability": 1.0}
+    db.flush()
     inputs = SimulationInputs(
         demographics=db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline_historical")),
         economics=db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline")),
@@ -334,6 +347,12 @@ def test_repeated_weather_shocks_use_five_year_stages(db, monkeypatch):
     monkeypatch.setattr(
         "backend.game_agents.simulation._choose_weather_profile",
         lambda profiles, _previous: next(profile for profile in profiles if profile.name == "minimal_flood"),
+    )
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_disaster_weather_profile",
+        lambda profiles, _previous, _conditions: next(
+            profile for profile in profiles if profile.name == "minimal_flood"
+        ),
     )
     city = CityInput(rule_id=rule.id, placements=[Placement(x=1, y=0, type="home")])
     engine = CitySimulation(db, city, input_provider=lambda _db: inputs)
@@ -358,6 +377,8 @@ def test_sanitation_capacity_changes_simulated_flood_effect(db, monkeypatch):
     ))
     db.flush()
     rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+    rule.hyperparameters = {**rule.hyperparameters, "weather_disaster_probability": 1.0}
+    db.flush()
     weather = db.scalar(select(WeatherData).where(WeatherData.name == "moderate_flood"))
     inputs = SimulationInputs(
         demographics=db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline_historical")),
@@ -367,6 +388,10 @@ def test_sanitation_capacity_changes_simulated_flood_effect(db, monkeypatch):
     monkeypatch.setattr(
         "backend.game_agents.simulation._choose_weather_profile",
         lambda _profiles, _previous: weather,
+    )
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_disaster_weather_profile",
+        lambda _profiles, _previous, _conditions: weather,
     )
     city = CityInput(
         rule_id=rule.id,
@@ -397,6 +422,8 @@ def test_sanitation_capacity_changes_simulated_flood_effect(db, monkeypatch):
 def test_weather_opportunities_use_different_selected_types(db, monkeypatch):
     seed_database(db)
     rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+    rule.hyperparameters = {**rule.hyperparameters, "weather_disaster_probability": 1.0}
+    db.flush()
     inputs = SimulationInputs(
         demographics=db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline_historical")),
         economics=db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline")),
@@ -411,6 +438,17 @@ def test_weather_opportunities_use_different_selected_types(db, monkeypatch):
         return next(profile for profile in profiles if profile.weather_type == selected_type)
 
     monkeypatch.setattr("backend.game_agents.simulation._choose_weather_profile", select_weather)
+    disaster_types = cycle(["river_flood", "heatwave", "drought", "cold_wave"])
+
+    def select_disaster(profiles, previous_type, _conditions):
+        selected_type = next(disaster_types)
+        assert selected_type != previous_type
+        return next(profile for profile in profiles if profile.weather_type == selected_type)
+
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_disaster_weather_profile",
+        select_disaster,
+    )
     engine = CitySimulation(
         db, CityInput(rule_id=rule.id, placements=[Placement(x=1, y=0, type="home")]),
         input_provider=lambda _db: inputs,
@@ -454,6 +492,12 @@ def test_weather_recovery_overlaps_later_event_without_reapplying_first(db, monk
         "backend.game_agents.simulation._choose_weather_profile",
         lambda profiles, _previous: next(profile for profile in profiles if profile.name == "minimal_flood"),
     )
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_disaster_weather_profile",
+        lambda profiles, _previous, _conditions: next(
+            profile for profile in profiles if profile.name == "minimal_flood"
+        ),
+    )
     weather = db.scalar(select(WeatherData).where(WeatherData.name == "minimal_flood"))
     weather.recovery_days = 20 * 365
     inputs = SimulationInputs(
@@ -462,6 +506,8 @@ def test_weather_recovery_overlaps_later_event_without_reapplying_first(db, monk
         weather=weather,
     )
     rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+    rule.hyperparameters = {**rule.hyperparameters, "weather_disaster_probability": 1.0}
+    db.flush()
     engine = CitySimulation(
         db, CityInput(rule_id=rule.id, placements=[Placement(x=1, y=0, type="home")]),
         input_provider=lambda _db: inputs,
@@ -526,7 +572,7 @@ def test_missing_economic_baseline_fails_explicitly(db):
     assert "baseline" in error.value.detail.lower()
 
 
-def test_every_seeded_weather_type_generates_a_typed_weather_event(db, monkeypatch):
+def test_every_seeded_hazard_type_can_generate_a_typed_weather_event(db, monkeypatch):
     seed_database(db)
     baseline_rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
     baseline_rule.hyperparameters = {**baseline_rule.hyperparameters, "weather_year": 10}
@@ -540,9 +586,21 @@ def test_every_seeded_weather_type_generates_a_typed_weather_event(db, monkeypat
 
     assert len(representatives) == 17
     for weather_type, weather in representatives.items():
+        is_disaster = weather.metadata_json["hazard_family"] not in {
+            "reference", "benign_weather",
+        }
+        baseline_rule.hyperparameters = {
+            **baseline_rule.hyperparameters,
+            "weather_disaster_probability": 1.0 if is_disaster else 0.0,
+        }
+        db.flush()
         monkeypatch.setattr(
             "backend.game_agents.simulation._choose_weather_profile",
             lambda _profiles, _previous, weather=weather: weather,
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_disaster_weather_profile",
+            lambda _profiles, _previous, _conditions, weather=weather: weather,
         )
         inputs = SimulationInputs(
             demographics=baseline_demographics,
@@ -558,9 +616,9 @@ def test_every_seeded_weather_type_generates_a_typed_weather_event(db, monkeypat
             input_provider=lambda _db, inputs=inputs: inputs,
         ).timeline()
 
-        if weather.metadata_json["hazard_family"] == "reference":
-            assert timeline[0]["eventType"] is None
-            assert timeline[0]["events"] == []
+        if not is_disaster:
+            assert not any(event["type"] == "weather" for event in timeline[0]["events"])
+            assert timeline[0]["weatherEffect"] is None
         else:
             assert timeline[0]["eventType"] == "weather"
             assert timeline[0]["events"][0]["weather"]["weather_type"] == weather_type
@@ -573,7 +631,11 @@ def test_neutral_weather_profile_does_not_create_hazard_or_extra_penalty(db, mon
         lambda profiles, _previous: next(profile for profile in profiles if profile.name == "baseline"),
     )
     rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
-    rule.hyperparameters = {**rule.hyperparameters, "weather_year": 10}
+    rule.hyperparameters = {
+        **rule.hyperparameters,
+        "weather_year": 10,
+        "weather_disaster_probability": 0.0,
+    }
     db.flush()
     engine = CitySimulation(
         db,

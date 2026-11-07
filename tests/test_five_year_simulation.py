@@ -3,7 +3,11 @@
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from backend.game_agents.simulation import CityInput, CitySimulation
+from backend.game_agents.simulation import (
+    CityInput,
+    CitySimulation,
+    _sample_weather_disaster_years,
+)
 from backend.models.base import Base
 from backend.models.city_map import CityMap
 from backend.models.demographics_data import DemographicsData
@@ -16,12 +20,27 @@ from backend.services.simulation_inputs import SimulationInputs, snapshot_inputs
 from backend.services.city_maps import CityMapGrid
 
 
+def test_weather_disaster_probability_is_independent_per_five_year_slot():
+    draws = iter([0.049, 0.05, 0.9, 0.01])
+
+    assert _sample_weather_disaster_years(
+        [5, 10, 15, 20],
+        0.05,
+        generator=type("SequenceRandom", (), {"random": lambda self: next(draws)})(),
+    ) == [5, 20]
+    assert _sample_weather_disaster_years([5, 10], 0) == []
+
+
 def test_five_year_stages_schedule_fresh_events_and_preserve_history(monkeypatch):
     database = create_engine("sqlite://")
     Base.metadata.create_all(database)
     with Session(database, expire_on_commit=False) as db:
         seed_database(db)
         rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+        rule.hyperparameters = {
+            **rule.hyperparameters, "weather_disaster_probability": 1.0,
+        }
+        db.commit()
         demographics = {
             item.name: item for item in db.scalars(select(DemographicsData))
         }
@@ -40,6 +59,10 @@ def test_five_year_stages_schedule_fresh_events_and_preserve_history(monkeypatch
         monkeypatch.setattr(
             "backend.game_agents.simulation._choose_weather_profile",
             lambda _profiles, _previous: weather,
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_disaster_weather_profile",
+            lambda _profiles, _previous, _conditions: weather,
         )
         inputs = SimulationInputs(
             demographics=demographics["baseline_historical"],
@@ -63,10 +86,14 @@ def test_five_year_stages_schedule_fresh_events_and_preserve_history(monkeypatch
             weather_profiles=engine.weather_profiles, weather_years=engine.weather_years,
             weather_plan=engine.weather_plan, weather_catalog=engine.weather_catalog,
             scenario_plan=engine.scenario_plan,
+            weather_event_plan=engine.weather_event_plan,
+            weather_disaster_probability=engine.weather_disaster_probability,
         )
         assert snapshot["demographic_plan"][0]["profile"]["name"] == "black_death_plague"
         assert snapshot["economic_plan"][1]["profile"]["name"] == "economic_boom"
         assert snapshot["weather_years"][:3] == [5, 10, 15]
+        assert snapshot["weather_event_years"] == engine.weather_years
+        assert snapshot["weather_disaster_probability"] == 1
     database.dispose()
 
 
@@ -123,7 +150,12 @@ def test_city_weather_plan_uses_only_named_weather_data_profiles():
     with Session(database, expire_on_commit=False) as db:
         seed_database(db)
         rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
-        rule.hyperparameters = {**rule.hyperparameters, "decades": 1, "unrest_year": 10}
+        rule.hyperparameters = {
+            **rule.hyperparameters,
+            "decades": 1,
+            "unrest_year": 10,
+            "weather_disaster_probability": 1.0,
+        }
         db.commit()
         demographics = db.scalar(
             select(DemographicsData).where(DemographicsData.name == "baseline_historical")
@@ -152,7 +184,10 @@ def test_city_weather_plan_uses_only_named_weather_data_profiles():
         )
         engine = CitySimulation(
             db,
-            CityInput(rule_id=rule.id, city_map_id=city_map.id, placements=[]),
+            CityInput(
+                rule_id=rule.id, city_map_id=city_map.id,
+                placements=[{"x": 1, "y": 0, "type": "home"}],
+            ),
             grid=grid,
             input_provider=lambda _db: inputs,
         )
@@ -161,6 +196,10 @@ def test_city_weather_plan_uses_only_named_weather_data_profiles():
 
         assert len(engine.weather_plan) == 2
         assert {profile.name for _, profile in engine.weather_plan} <= set(
+            preferred_conditions.values()
+        )
+        assert engine.weather_event_years == engine.weather_years
+        assert {profile.name for _, profile in engine.weather_event_plan} <= set(
             preferred_conditions.values()
         )
     database.dispose()
@@ -172,7 +211,12 @@ def test_recession_reduces_housing_investment_without_an_instant_collapse(monkey
     with Session(database, expire_on_commit=False) as db:
         seed_database(db)
         rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
-        rule.hyperparameters = {**rule.hyperparameters, "decades": 1, "unrest_year": 10}
+        rule.hyperparameters = {
+            **rule.hyperparameters,
+            "decades": 1,
+            "unrest_year": 10,
+            "weather_disaster_probability": 0.0,
+        }
         profiles = {
             item.name: item for item in db.scalars(select(EconomicsData))
         }
@@ -209,7 +253,10 @@ def test_recession_reduces_housing_investment_without_an_instant_collapse(monkey
         )
         engine = CitySimulation(
             db,
-            CityInput(city_map_id=city_map.id, placements=[]),
+            CityInput(
+                city_map_id=city_map.id,
+                placements=[{"x": 1, "y": 0, "type": "home"}],
+            ),
             grid=grid,
             input_provider=lambda _db: inputs,
         )
@@ -228,7 +275,12 @@ def test_rapid_urbanization_is_demographic_and_exposes_housing_shortage(monkeypa
     with Session(database, expire_on_commit=False) as db:
         seed_database(db)
         rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
-        rule.hyperparameters = {**rule.hyperparameters, "decades": 1, "unrest_year": 10}
+        rule.hyperparameters = {
+            **rule.hyperparameters,
+            "decades": 1,
+            "unrest_year": 10,
+            "weather_disaster_probability": 0.0,
+        }
         demographics = {
             item.name: item for item in db.scalars(select(DemographicsData))
         }
@@ -263,7 +315,10 @@ def test_rapid_urbanization_is_demographic_and_exposes_housing_shortage(monkeypa
         )
         engine = CitySimulation(
             db,
-            CityInput(city_map_id=city_map.id, placements=[]),
+            CityInput(
+                city_map_id=city_map.id,
+                placements=[{"x": 1, "y": 0, "type": "home"}],
+            ),
             grid=grid,
             input_provider=lambda _db: inputs,
         )
@@ -285,7 +340,10 @@ def test_stage_forecasts_apply_only_when_the_scenario_starts(monkeypatch):
         seed_database(db)
         rule = db.scalar(select(SimulationRule).where(SimulationRule.engine_type == "hybrid"))
         rule.hyperparameters = {
-            **rule.hyperparameters, "decades": 1, "unrest_year": 10,
+            **rule.hyperparameters,
+            "decades": 1,
+            "unrest_year": 10,
+            "weather_disaster_probability": 0.0,
         }
         demographics = {
             item.name: item for item in db.scalars(select(DemographicsData))
@@ -358,9 +416,19 @@ def test_five_year_plan_uses_non_baseline_scenarios(monkeypatch):
     with Session(database, expire_on_commit=False) as db:
         seed_database(db)
         rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+        rule.hyperparameters = {
+            **rule.hyperparameters, "weather_disaster_probability": 1.0,
+        }
+        db.commit()
         monkeypatch.setattr(
             "backend.game_agents.simulation._choose_weather_profile",
             lambda profiles, _previous: next(profile for profile in profiles if profile.name == "minimal_flood"),
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_disaster_weather_profile",
+            lambda profiles, _previous, _conditions: next(
+                profile for profile in profiles if profile.name == "minimal_flood"
+            ),
         )
         engine = CitySimulation(
             db, CityInput(rule_id=rule.id, placements=[{"x": 1, "y": 0, "type": "home"}]),
@@ -386,6 +454,11 @@ def test_resilience_updates_at_each_five_year_stage(monkeypatch):
     with Session(database, expire_on_commit=False) as db:
         seed_database(db)
         rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+        rule.hyperparameters = {
+            **rule.hyperparameters,
+            "weather_disaster_probability": 0.0,
+        }
+        db.commit()
         monkeypatch.setattr(
             "backend.game_agents.simulation._choose_demographic_event",
             lambda profiles: next(profile for profile in profiles if profile.name == "baseline_historical"),

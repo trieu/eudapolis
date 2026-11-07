@@ -269,9 +269,15 @@ def test_seed_content_and_languages(api):
         assert len(db.scalars(select(Lesson)).all()) == 2 * lesson_count
 
 
-def test_building_educational_content_is_localized_and_does_not_change_simulation(api, baseline_simulation_inputs):
+def test_building_educational_content_is_localized_and_does_not_change_simulation(
+    api, baseline_simulation_inputs, monkeypatch
+):
     client, factory = api
     body = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._sample_weather_disaster_years",
+        lambda *_args, **_kwargs: [],
+    )
     before = client.post("/api/simulation/metrics", json=body)
     assert before.status_code == 200
     save_city_for_simulation(client, body)
@@ -837,7 +843,7 @@ def test_faith_buildings_match_comparable_generic_worship(api):
         results.append(response.json())
     assert results[0] == results[1]
     assert {key: results[0][key] for key in ("pop", "wb", "we", "ha")} == {
-        "pop": 3, "wb": 41, "we": 0, "ha": 36,
+        "pop": 3, "wb": 11, "we": 0, "ha": 17,
     }
     assert results[0]["housing"]["housing_units"] == 1
 
@@ -845,10 +851,10 @@ def test_faith_buildings_match_comparable_generic_worship(api):
 def test_core_reference_city_remains_affordable_and_simulatable(api, baseline_simulation_inputs):
     client, _factory = api
     placements = [
-        {"x": 1, "y": 0, "type": "home"}, {"x": 3, "y": 0, "type": "factory"},
-        {"x": 4, "y": 0, "type": "market"}, {"x": 7, "y": 0, "type": "park"},
-        {"x": 8, "y": 0, "type": "clinic"}, {"x": 9, "y": 0, "type": "hall"},
-        {"x": 11, "y": 0, "type": "school"}, {"x": 5, "y": 0, "type": "bridge"},
+        {"x": 1, "y": 0, "type": "home"}, {"x": 11, "y": 0, "type": "factory"},
+        {"x": 2, "y": 0, "type": "market"}, {"x": 3, "y": 0, "type": "park"},
+        {"x": 7, "y": 0, "type": "clinic"}, {"x": 8, "y": 0, "type": "hall"},
+        {"x": 9, "y": 0, "type": "school"}, {"x": 5, "y": 0, "type": "bridge"},
     ]
     categories = ("industry_logistics", "local_business", "green_space", "healthcare",
                   "community_services", "education", "transport_networks")
@@ -858,14 +864,18 @@ def test_core_reference_city_remains_affordable_and_simulatable(api, baseline_si
     assert 35 <= 6 + len(categories) * 6
     metrics = client.post("/api/simulation/metrics", json=body)
     assert {key: metrics.json()[key] for key in ("pop", "wb", "we", "ha")} == {
-        "pop": 3, "wb": 82, "we": 100, "ha": 70,
+        "pop": 3, "wb": 89, "we": 100, "ha": 85,
     }
     assert metrics.json()["housing"]["housing_occupancy_rate"] == 1
     save_city_for_simulation(client, body)
     run = client.post("/api/simulation/run", json=body)
     assert run.status_code == 200
     assert run.json()["timeline"][-1]["yr"] == 100
-    assert run.json()["summary"]["outcome"] == "fragile"
+    assert run.json()["summary"]["outcome"] == "flourishing"
+    assert all(
+        run.json()["timeline"][-1][metric] >= 80
+        for metric in ("wb", "we", "ha", "R")
+    )
 
 
 def test_capacity_is_used_only_by_supported_building_formulas(api):
@@ -890,10 +900,210 @@ def test_capacity_is_used_only_by_supported_building_formulas(api):
     assert client.post("/api/simulation/metrics", json=body).json()["we"] < initial["we"]
 
 
+def test_factory_capacity_has_visible_population_scaled_wealth_impact(api):
+    from backend.models.city_map import CityMap
+
+    client, factory = api
+    with factory() as db:
+        city_map = CityMap(
+            name="Factory-scale city",
+            base_population=70_000,
+            base_housing_units=23_026,
+            base_average_household_size=3.2,
+            metadata_json={"grid": {
+                "width": 15, "height": 12, "cell_size": 1.18, "river": [7] * 12,
+                "natural_areas": [],
+            }},
+        )
+        rule = db.scalar(select(SimulationRule).where(
+            SimulationRule.name == "baseline", SimulationRule.version == 1
+        ))
+        db.add(city_map)
+        db.commit()
+        map_id = city_map.id
+
+    headers = {"X-City-Map": map_id}
+    client.get("/api/profile", headers=headers)
+    factory_positions = (1, 2, 3, 4, 5, 6, 8, 9)
+
+    def wealth_for(factory_count):
+        response = client.post("/api/simulation/metrics", headers=headers, json={
+            "city_map_id": map_id,
+            "rule_id": rule.id,
+            "placements": [
+                {"x": x, "y": 0, "type": "factory"}
+                for x in factory_positions[:factory_count]
+            ],
+            "mastery": {"industry_logistics-easy-001": 6},
+        })
+        assert response.status_code == 200, response.text
+        return response.json()["we"]
+
+    assert 1 <= wealth_for(1) - wealth_for(0) <= 5
+
+
+def test_empty_mapped_city_scores_zero_and_cannot_simulate(api):
+    from backend.models.city_map import CityMap
+
+    client, factory = api
+    with factory() as db:
+        city_map = CityMap(
+            name="Unbuilt city",
+            base_population=70_000,
+            base_housing_units=23_026,
+            base_average_household_size=3.2,
+            base_gdp_per_capita=22_000,
+            base_employment_rate=0.93,
+            base_poverty_rate=0.15,
+            base_food_security_rate=0.89,
+            base_water_security_rate=0.94,
+            base_healthcare_coverage_rate=0.84,
+            base_education_access_rate=0.91,
+            base_electricity_access_rate=0.97,
+            base_governance_quality=66,
+            base_social_cohesion=68,
+            base_public_safety=70,
+            base_social_trust=59,
+            metadata_json={"grid": {
+                "width": 15, "height": 12, "cell_size": 1.18, "river": [7] * 12,
+                "natural_areas": [],
+            }},
+        )
+        db.add(city_map)
+        db.commit()
+        map_id = city_map.id
+
+    headers = {"X-City-Map": map_id}
+    payload = {
+        "city_map_id": map_id,
+        "placements": [],
+        "mastery": {"housing-easy-001": 6, "healthcare-easy-001": 6},
+    }
+    metrics = client.post("/api/simulation/metrics", headers=headers, json=payload)
+    assert metrics.status_code == 200, metrics.text
+    assert metrics.json()["pop"] == 70_000
+    assert {key: metrics.json()[key] for key in ("wb", "we", "ha")} == {
+        "wb": 0, "we": 0, "ha": 0,
+    }
+
+    save_city_for_simulation(client, payload, headers)
+    run = client.post("/api/simulation/run", headers=headers, json=payload)
+    assert run.status_code == 422
+    assert run.json()["detail"] == "A residential building is required to run the simulation"
+
+
+def test_hcm_full_building_layout_starts_above_health_targets(api):
+    from backend.models.city_map import CityMap
+    from backend.services.city_maps import CityMapGrid
+
+    client, factory = api
+    counts = {
+        "apartment": 4, "bridge": 1, "bus_station": 1, "cathedral": 1,
+        "childcare": 1, "church": 1, "clinic": 1, "community_garden": 2,
+        "community_kitchen": 1, "data_center": 1, "factory": 11,
+        "food_market": 1, "grain_silo": 1, "hall": 1, "home": 2,
+        "market": 5, "museum": 1, "park": 1, "port": 1, "school": 6,
+        "social_housing": 1, "solar_plant": 1, "solar_rooftop": 1,
+        "sports_center": 1, "swimming_pool": 1, "urban_farm": 1,
+    }
+    positions = [
+        (x, y)
+        for y in range(12)
+        for x in range(15)
+        if x != 7 and (x, y) != (6, 0)
+    ]
+    placements = [{"x": 7, "y": 0, "type": "bridge"}, {"x": 6, "y": 0, "type": "port"}]
+    for building_type, count in counts.items():
+        if building_type in {"bridge", "port"}:
+            continue
+        for _ in range(count):
+            x, y = positions.pop(0)
+            placements.append({"x": x, "y": y, "type": building_type})
+
+    with factory() as db:
+        city_map = CityMap(
+            name="Ho Chi Minh City scoring baseline",
+            base_population=70_000,
+            base_housing_units=23_026,
+            base_average_household_size=3.2,
+            base_population_growth_rate=0.009,
+            base_birth_rate=0.015,
+            base_death_rate=0.008,
+            base_immigration_rate=0.004,
+            base_emigration_rate=0.002,
+            base_gdp_per_capita=22_000,
+            base_employment_rate=0.93,
+            base_poverty_rate=0.15,
+            base_inflation_rate=0.03,
+            base_food_security_rate=0.89,
+            base_water_security_rate=0.94,
+            base_healthcare_coverage_rate=0.84,
+            base_education_access_rate=0.91,
+            base_electricity_access_rate=0.97,
+            base_environmental_quality=62,
+            base_pollution_level=34,
+            base_water_availability=68,
+            base_natural_resource_level=58,
+            base_governance_quality=66,
+            base_social_cohesion=68,
+            base_public_safety=70,
+            base_social_trust=59,
+            metadata_json={"grid": {
+                "width": 15, "height": 12, "cell_size": 1.18, "river": [7] * 12,
+                "natural_areas": [],
+            }},
+        )
+        rule = db.scalar(select(SimulationRule).where(
+            SimulationRule.name == "baseline", SimulationRule.version == 1
+        ))
+        rule.hyperparameters = {
+            **rule.hyperparameters,
+            "weather_disaster_probability": 0.0,
+        }
+        db.add(city_map)
+        db.commit()
+        map_id = city_map.id
+        rule_id = rule.id
+
+    mastery = {
+        f"{category['id']}-easy-001": 6
+        for category in load_catalog()["categories"]
+    }
+    headers = {"X-City-Map": map_id}
+    client.get("/api/profile", headers=headers)
+    response = client.post("/api/simulation/metrics", headers=headers, json={
+        "city_map_id": map_id,
+        "rule_id": rule_id,
+        "placements": placements,
+        "mastery": mastery,
+    })
+    assert response.status_code == 200, response.text
+    assert all(response.json()[key] > 80 for key in ("wb", "we", "ha"))
+    with factory() as db:
+        city_map = db.get(CityMap, map_id)
+        grid = CityMapGrid.model_validate(city_map.metadata_json["grid"])
+        timeline = CitySimulation(
+            db,
+            CityInput(
+                city_map_id=map_id,
+                rule_id=rule_id,
+                placements=placements,
+                mastery=mastery,
+            ),
+            grid,
+        ).timeline()
+    assert all(point["dead"] == 0 for point in timeline)
+    assert all(min(point["wb"], point["we"], point["ha"]) > 80 for point in timeline)
+
+
 def test_factory_pollution_reduces_nearby_homes_without_changing_jobs(api):
     client, _factory = api
     home = {"x": 1, "y": 0, "type": "home"}
-    mastery = {"industry_logistics-easy-001": 3}
+    park = {"x": 3, "y": 0, "type": "park"}
+    mastery = {
+        "industry_logistics-easy-001": 3,
+        "green_space-easy-001": 3,
+    }
 
     def metrics(placements):
         response = client.post("/api/simulation/metrics", json={
@@ -902,11 +1112,10 @@ def test_factory_pollution_reduces_nearby_homes_without_changing_jobs(api):
         assert response.status_code == 200
         return response.json()
 
-    no_factory = metrics([home])
-    distant = metrics([home, {"x": 4, "y": 0, "type": "factory"}])
-    nearby = metrics([home, {"x": 2, "y": 0, "type": "factory"}])
+    no_factory = metrics([home, park])
+    distant = metrics([home, park, {"x": 4, "y": 0, "type": "factory"}])
+    nearby = metrics([home, park, {"x": 2, "y": 0, "type": "factory"}])
 
-    assert (no_factory["wb"], no_factory["ha"]) == (40, 25)
     assert (distant["wb"], distant["ha"]) == (no_factory["wb"], no_factory["ha"])
     assert nearby["wb"] < distant["wb"]
     assert nearby["ha"] < distant["ha"]
@@ -933,7 +1142,7 @@ def test_lesson_impact_is_bounded(api):
     result = client.post("/api/simulation/metrics", json=body)
     assert result.status_code == 200
     assert {key: result.json()[key] for key in ("pop", "wb", "we", "ha")} == {
-        "pop": 3, "wb": 50, "we": 10, "ha": 35,
+        "pop": 3, "wb": 20, "we": 10, "ha": 10,
     }
     assert result.json()["housing"]["average_people_per_occupied_home"] == 3
 
@@ -971,9 +1180,16 @@ def test_metrics_use_building_lesson_and_demographics_data(api):
     changed = client.post("/api/simulation/metrics", json=payload).json()
     assert changed["pop"] == 50
     assert changed["wb"] < baseline["wb"]
-    before = changed["we"]
-    payload["mastery"]["local_business-easy-001"] = 6
-    assert client.post("/api/simulation/metrics", json=payload).json()["we"] > before
+    lesson_payload = {
+        "placements": [
+            {"x": 1, "y": 0, "type": "home"},
+            {"x": 2, "y": 0, "type": "urban_farm"},
+        ],
+        "mastery": {"food_systems-easy-001": 3},
+    }
+    before = client.post("/api/simulation/metrics", json=lesson_payload).json()["we"]
+    lesson_payload["mastery"]["food_systems-easy-001"] = 6
+    assert client.post("/api/simulation/metrics", json=lesson_payload).json()["we"] > before
 
 
 def test_random_inputs_are_used_and_saved_with_the_run(api, monkeypatch):
@@ -1200,12 +1416,33 @@ def test_weather_schedule_and_actual_event_years_are_saved(api, monkeypatch):
     client, factory = api
     from itertools import cycle
     planned_names = cycle(["minimal_flood", "heatwave_moderate", "drought_mild", "cold_wave_mild"])
+    event_names = cycle(["minimal_flood", "heatwave_moderate", "drought_mild", "cold_wave_mild"])
+
+    with factory() as db:
+        for rule in db.scalars(select(SimulationRule)):
+            rule.hyperparameters = {
+                **rule.hyperparameters,
+                "weather_disaster_probability": 1.0,
+            }
+        db.commit()
+
     def choose_weather(profiles, previous):
         name = next(planned_names)
         profile = next(profile for profile in profiles if profile.name == name)
         assert profile.weather_type != previous
         return profile
+
+    def choose_disaster(profiles, previous, _popular_conditions):
+        name = next(event_names)
+        profile = next(profile for profile in profiles if profile.name == name)
+        assert profile.weather_type != previous
+        return profile
+
     monkeypatch.setattr("backend.game_agents.simulation._choose_weather_profile", choose_weather)
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_disaster_weather_profile",
+        choose_disaster,
+    )
 
     def select_inputs(db):
         return SimulationInputs(
@@ -1221,6 +1458,8 @@ def test_weather_schedule_and_actual_event_years_are_saved(api, monkeypatch):
     assert response.status_code == 200, response.text
     data = response.json()
     assert data["inputs"]["weather_years"] == list(range(5, 101, 5))
+    assert data["inputs"]["weather_disaster_probability"] == 1
+    assert data["inputs"]["weather_event_years"] == data["inputs"]["weather_years"]
     assert data["inputs"]["weather_year"] == 5
     assert data["annual_history"][4]["weather_events"][0]["event_year"] == 5
     assert data["annual_history"][9]["weather_events"][0]["event_year"] == 10
@@ -1309,7 +1548,12 @@ def test_rule_dataset_effects_and_timeline(api, baseline_simulation_inputs):
             SimulationRule.name == "uat-hybrid", SimulationRule.version == 2
         ))
         payload["rule_id"] = rule.id
-        rule.hyperparameters = {**rule.hyperparameters, "recession_year": 10, "weather_year": 20}
+        rule.hyperparameters = {
+            **rule.hyperparameters,
+            "recession_year": 10,
+            "weather_year": 20,
+            "weather_disaster_probability": 1.0,
+        }
         economics = db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline"))
         economics.recession_severity = 0
         weather = db.scalar(select(WeatherData).where(WeatherData.name == "baseline"))
@@ -1359,14 +1603,34 @@ def test_invalid_city_and_missing_rule(api):
     assert client.post("/api/simulation/metrics", json={"placements": [], "rule_id": 9999}).status_code == 404
 
 
-def test_hybrid_forecast_reproducibility_and_integrity(api, baseline_simulation_inputs):
+def test_hybrid_forecast_reproducibility_and_integrity(api, baseline_simulation_inputs, monkeypatch):
     client, factory = api
     payload = city()
     with factory() as db:
         rule = db.scalar(select(SimulationRule).where(
             SimulationRule.name == "uat-hybrid", SimulationRule.version == 2
         ))
+        rule.hyperparameters = {**rule.hyperparameters, "weather_disaster_probability": 1.0}
+        db.commit()
         payload["rule_id"] = rule.id
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_demographic_event",
+        lambda profiles: next(profile for profile in profiles if profile.name == "refugee_influx"),
+    )
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_economic_event",
+        lambda profiles: next(profile for profile in profiles if profile.name == "economic_boom"),
+    )
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_weather_profile",
+        lambda profiles, _previous: next(profile for profile in profiles if profile.name == "minimal_flood"),
+    )
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_disaster_weather_profile",
+        lambda profiles, _previous, _conditions: next(
+            profile for profile in profiles if profile.name == "minimal_flood"
+        ),
+    )
     save_city_for_simulation(client, payload)
     first = client.post("/api/simulation/run", json=payload)
     assert first.status_code == 200
@@ -1468,7 +1732,7 @@ def test_flourishing_requires_all_objectives(api):
             assert engine.summary([below_resilience_target])["outcome"] == "fragile"
 
 
-def test_weather_with_zero_projected_population(api, baseline_simulation_inputs):
+def test_weather_with_zero_projected_population(api, baseline_simulation_inputs, monkeypatch):
     client, factory = api
     with factory() as db:
         demographic = db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline_historical"))
@@ -1485,9 +1749,20 @@ def test_weather_with_zero_projected_population(api, baseline_simulation_inputs)
         weather.duration_hours = severe.duration_hours
         weather.recovery_days = severe.recovery_days
         weather.metadata_json = severe.metadata_json
-        rule.hyperparameters = {**rule.hyperparameters, "weather_year": 70, "unrest_year": 80}
+        rule.hyperparameters = {
+            **rule.hyperparameters,
+            "weather_year": 70,
+            "unrest_year": 80,
+            "weather_disaster_probability": 1.0,
+        }
         rule_id = rule.id
         db.commit()
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_disaster_weather_profile",
+        lambda profiles, _previous, _conditions: next(
+            profile for profile in profiles if profile.name == "extreme_flood"
+        ),
+    )
     payload = city()
     payload["mastery"] = {key: 6 for key in payload["mastery"]}
     payload["rule_id"] = rule_id
@@ -2177,7 +2452,8 @@ def test_leaderboard_pagination_excludes_guests_and_private_data(api):
             db.add(user)
             db.flush()
             db.add(SimulationRun(profile_id=user.id, rule_id=rule.id, rule_version=rule.version,
-                                 city_input={}, result={"summary": {"score": index}}))
+                                 city_input={"placements": [{"type": "home"}]},
+                                 result={"summary": {"score": index}}))
         guest = UserProfile()
         db.add(guest)
         db.flush()

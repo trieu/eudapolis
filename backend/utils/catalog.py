@@ -22,6 +22,13 @@ def load_catalog() -> dict[str, Any]:
     return catalog
 
 
+def building_impact_scale() -> float:
+    """Return the game-balance multiplier for each placed generic building."""
+    catalog = load_catalog()
+    value = catalog["impactModel"]["buildingImpacts"]["buildingImpactScale"]
+    return float(value)
+
+
 def validate_catalog(catalog: Mapping[str, Any]) -> None:
     """Validate category/building references and minimum category coverage."""
     categories = catalog.get("categories")
@@ -33,6 +40,17 @@ def validate_catalog(catalog: Mapping[str, Any]) -> None:
     impact_model = catalog.get("impactModel")
     if not isinstance(impact_model, Mapping) or impact_model.get("dimensions") != list(METRICS):
         raise ValueError("Catalog impact dimensions must match simulation metrics")
+    building_impact_model = impact_model.get("buildingImpacts")
+    if not isinstance(building_impact_model, Mapping):
+        raise ValueError("Catalog building impact model is required")
+    impact_scale = building_impact_model.get("buildingImpactScale")
+    if (
+        not isinstance(impact_scale, (int, float))
+        or isinstance(impact_scale, bool)
+        or not math.isfinite(impact_scale)
+        or not 0 <= impact_scale <= 5
+    ):
+        raise ValueError("Catalog building impact scale must be between 0 and 5")
 
     category_ids = []
     for index, category in enumerate(categories):

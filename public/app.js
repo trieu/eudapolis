@@ -2153,6 +2153,11 @@
           !weatherYears.every(value => Number.isInteger(value) && value > 0)) {
         throw new Error("Invalid simulation weather schedule.");
       }
+      const disasterProbability = inputs.weather_disaster_probability;
+      if (disasterProbability !== undefined &&
+          (!Number.isFinite(disasterProbability) || disasterProbability < 0 || disasterProbability > 1)) {
+        throw new Error("Invalid weather disaster probability.");
+      }
       const format = value => new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 2 }).format(value);
       const humanize = name => name.replace(/_/g, " ").replace(/\b\w/g, character => character.toLocaleUpperCase(currentLanguage()));
       const localizedScenarioName = localizedSimulationScenarioName;
@@ -2185,6 +2190,13 @@
       ))) {
         throw new Error("Invalid simulation weather plan.");
       }
+      const eventPlan = inputs.weather_event_plan;
+      if (eventPlan !== undefined && (!Array.isArray(eventPlan) || eventPlan.some(item =>
+        !Number.isInteger(item?.year) || typeof item.profile?.name !== "string" ||
+        typeof item.profile?.weather_type !== "string"
+      ))) {
+        throw new Error("Invalid simulation weather event plan.");
+      }
       const describeScenarioPlan = scenarioPlan => {
         if (scenarioPlan === undefined) return [];
         if (!Array.isArray(scenarioPlan) || scenarioPlan.some(item =>
@@ -2197,9 +2209,25 @@
       const demographicPlan = describeScenarioPlan(inputs.demographic_plan);
       const economicPlan = describeScenarioPlan(inputs.economic_plan);
       const hasWeatherPlan = Boolean(plan?.length);
-      const weatherSchedule = hasWeatherPlan ? plan.map(item => ({
+      const hasWeatherEventPlan = Array.isArray(eventPlan);
+      const weatherSchedule = hasWeatherEventPlan
+        ? eventPlan.map(item => ({
+          year: format(item.year), value: localizedWeatherProfile(item.profile)
+        }))
+        : hasWeatherPlan ? plan.map(item => ({
         year: format(item.year), value: localizedWeatherProfile(item.profile)
-      })) : weatherYears.map(value => ({ year: format(value), value: weatherName }));
+        })) : weatherYears.map(value => ({ year: format(value), value: weatherName }));
+      const weatherHighlights = [
+        { label: translate("simulationInputSeverity"), value: `${format(weather.severity)}/100` },
+        { label: translate("simulationInputDuration"), value: `${format(weather.duration_hours)} ${translate("simulationInputHours")}` },
+        { label: translate("simulationInputRecovery"), value: `${format(weather.recovery_days)} ${translate("simulationInputDays")}` }
+      ];
+      if (disasterProbability !== undefined) {
+        weatherHighlights.push({
+          label: translate("simulationInputDisasterProbability"),
+          value: `${format(disasterProbability * 100)}%`
+        });
+      }
       let effective = "";
       if (year != null) {
         const { growth, recession, weatherSeverity } = effectiveSimulationInputs(inputs, forecast, year);
@@ -2230,13 +2258,15 @@
             scheduleCount: economicPlan.length },
           { icon: "bi-clouds-fill", label: translate("simulationInputWeather"), name: weatherName,
             summaryValue: `${weatherType} · ${format(weather.severity)}/100`,
-            highlights: [
-              { label: translate("simulationInputSeverity"), value: `${format(weather.severity)}/100` },
-              { label: translate("simulationInputDuration"), value: `${format(weather.duration_hours)} ${translate("simulationInputHours")}` },
-              { label: translate("simulationInputRecovery"), value: `${format(weather.recovery_days)} ${translate("simulationInputDays")}` }
-            ], schedule: weatherSchedule, scheduleLabel: translate(hasWeatherPlan
-              ? "simulationInputWeatherPlan" : "simulationInputWeatherYears"),
-            scheduleCount: weatherSchedule.length }
+            highlights: weatherHighlights,
+            schedule: weatherSchedule,
+            scheduleLabel: translate(hasWeatherEventPlan
+              ? "simulationInputWeatherDisasterPlan"
+              : hasWeatherPlan ? "simulationInputWeatherPlan" : "simulationInputWeatherYears"),
+            scheduleCount: weatherSchedule.length,
+            scheduleMessage: hasWeatherEventPlan && !weatherSchedule.length
+              ? translate("simulationInputNoWeatherDisasters")
+              : "" }
         ]
       });
     }
@@ -2753,7 +2783,10 @@
         scheduleProgressSave();
       } catch (error) {
         console.error("Simulation failed:", error);
-        setSimulationStatus(translate("simulationError", { error: error.message }));
+        const message = error.message === "A residential building is required to run the simulation"
+          ? translate("simulationBlocked")
+          : error.message;
+        setSimulationStatus(translate("simulationError", { error: message }));
         if (hasCompletedSimulation) renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear, true);
         $("#sm").prop("hidden", !hasCompletedSimulation);
         run = false;
