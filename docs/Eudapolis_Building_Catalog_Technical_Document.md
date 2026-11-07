@@ -71,7 +71,7 @@ Each building contains the following fields:
 | `unlock` | integer | Category array index required to unlock the building; `-1` means initially available. |
 | `unlockCategoryId` | string or null | Stable category ID corresponding to `unlock`; null for the initially available building. |
 | `category` | string | Stable category ID identifying the building category. |
-| `capacity` | integer | Used for factory/market employment and clinic/hall/school coverage; other values are retained metadata and are not real-world estimates. |
+| `capacity` | integer | Factory and market capacity contribute to employment; market capacity also provides market-service coverage; clinic, hall and school capacity provide their named services. Other uses are defined by simulation/weather systems; capacity is a synthetic game value, not real-world facility throughput. |
 | `residents` | number | Home-equivalent population multiplier; multiplied by `people_per_home` and demographic growth. |
 | `impacts` | integer[3] | Signed building modifiers in Health, Wealth, Happiness order. |
 

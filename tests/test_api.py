@@ -900,6 +900,49 @@ def test_capacity_is_used_only_by_supported_building_formulas(api):
     assert client.post("/api/simulation/metrics", json=body).json()["we"] < initial["we"]
 
 
+def test_market_capacity_contributes_to_employment_and_market_service(api):
+    from backend.models.city_map import CityMap
+
+    client, factory = api
+    with factory() as db:
+        city_map = CityMap(
+            name="Market capacity city",
+            base_population=70_000,
+            base_housing_units=23_026,
+            base_average_household_size=3.2,
+            metadata_json={"grid": {
+                "width": 15, "height": 12, "cell_size": 1.18, "river": [7] * 12,
+                "natural_areas": [],
+            }},
+        )
+        db.add(city_map)
+        db.commit()
+        map_id = city_map.id
+
+    headers = {"X-City-Map": map_id}
+    client.get("/api/profile", headers=headers)
+    body = {
+        "city_map_id": map_id,
+        "placements": [
+            {"x": 1, "y": 0, "type": "home"},
+            {"x": 2, "y": 0, "type": "market"},
+        ],
+        "mastery": {"local_business-easy-001": 6},
+    }
+
+    initial = client.post("/api/simulation/metrics", headers=headers, json=body)
+    assert initial.status_code == 200, initial.text
+    initial_wealth = initial.json()["we"]
+    with factory() as db:
+        market = db.scalar(select(Building).where(Building.key == "market"))
+        market.metadata_json = {**market.metadata_json, "capacity": 1}
+        db.commit()
+
+    reduced = client.post("/api/simulation/metrics", headers=headers, json=body)
+    assert reduced.status_code == 200, reduced.text
+    assert initial_wealth > reduced.json()["we"]
+
+
 def test_factory_capacity_has_visible_population_scaled_wealth_impact(api):
     from backend.models.city_map import CityMap
 
