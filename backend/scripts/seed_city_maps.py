@@ -1,8 +1,10 @@
-"""Insert reproducible protected-landscape worlds without replacing existing maps."""
+"""Seed 35 real-city map anchors with game-scale baseline conditions."""
 
+import csv
 import hashlib
 import os
 import random
+from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
 from dotenv import load_dotenv
@@ -22,19 +24,19 @@ from backend.services.city_maps import (
 
 
 SAMPLE_MAPS = (
-    ("riverbend", "Riverbend Nature", [5, 5, 6, 6, 5, 4, 4, 5, 5, 5, 5, 5]),
-    ("west-bank", "West Bank Nature", [3, 3, 4, 4, 5, 5, 4, 4, 3, 3, 4, 4]),
-    ("east-bank", "East Bank Nature", [10, 10, 9, 9, 8, 8, 9, 9, 10, 10, 9, 9]),
-    ("central-crossing", "Central Crossing Nature", [7, 7, 7, 6, 6, 7, 7, 8, 8, 7, 7, 7]),
-    ("meandering-river", "Meandering River Nature", [4, 4, 5, 5, 6, 6, 7, 7, 6, 6, 5, 5]),
+    ("riverbend", "Ho Chi Minh City", [5, 5, 6, 6, 5, 4, 4, 5, 5, 5, 5, 5]),
+    ("west-bank", "Hanoi", [3, 3, 4, 4, 5, 5, 4, 4, 3, 3, 4, 4]),
+    ("east-bank", "Da Nang", [10, 10, 9, 9, 8, 8, 9, 9, 10, 10, 9, 9]),
+    ("central-crossing", "Hai Phong", [7, 7, 7, 6, 6, 7, 7, 8, 8, 7, 7, 7]),
+    ("meandering-river", "Can Tho", [4, 4, 5, 5, 6, 6, 7, 7, 6, 6, 5, 5]),
 )
 
 SAMPLE_MAP_VI_NAMES = {
-    "riverbend": "Thiên nhiên Khúc Sông",
-    "west-bank": "Thiên nhiên Bờ Tây",
-    "east-bank": "Thiên nhiên Bờ Đông",
-    "central-crossing": "Thiên nhiên Giao Lộ Trung Tâm",
-    "meandering-river": "Thiên nhiên Sông Uốn Khúc",
+    "riverbend": "Thành phố Hồ Chí Minh",
+    "west-bank": "Hà Nội",
+    "east-bank": "Đà Nẵng",
+    "central-crossing": "Hải Phòng",
+    "meandering-river": "Cần Thơ",
 }
 
 NATURAL_PATCHES: tuple[tuple[NaturalAreaType, int, int], ...] = (
@@ -43,65 +45,506 @@ NATURAL_PATCHES: tuple[tuple[NaturalAreaType, int, int], ...] = (
 )
 
 WORLD_MAPS: tuple[tuple[str, str, NaturalAreaType], ...] = (
-    ("emerald-canopy", "Emerald Canopy", "forest"),
-    ("whispering-grove", "Whispering Grove", "forest"),
-    ("jadewood-basin", "Jadewood Basin", "forest"),
-    ("ancient-greenwild", "Ancient Greenwild", "forest"),
-    ("skyspire-highlands", "Skyspire Highlands", "mountain"),
-    ("silver-peak-valley", "Silver Peak Valley", "mountain"),
-    ("cloudcrest-reaches", "Cloudcrest Reaches", "mountain"),
-    ("stonecrown-basin", "Stonecrown Basin", "mountain"),
-    ("sapphire-lake", "Sapphire Lake", "water"),
-    ("azure-mere", "Azure Mere", "water"),
-    ("moonwater-basin", "Moonwater Basin", "water"),
-    ("blue-horizon", "Blue Horizon", "water"),
-    ("mistmarsh", "Mistmarsh", "wetland"),
-    ("reedwater-haven", "Reedwater Haven", "wetland"),
-    ("twilight-marsh", "Twilight Marsh", "wetland"),
-    ("heron-wetlands", "Heron Wetlands", "wetland"),
-    ("golden-dunes", "Golden Dunes", "desert"),
-    ("sunstone-expanse", "Sunstone Expanse", "desert"),
-    ("amber-dune-valley", "Amber Dune Valley", "desert"),
-    ("sunrise-sands", "Sunrise Sands", "desert"),
-    ("verdant-meadow", "Verdant Meadow", "grassland"),
-    ("windflower-plains", "Windflower Plains", "grassland"),
-    ("green-horizon", "Green Horizon", "grassland"),
-    ("dawnfield-prairie", "Dawnfield Prairie", "grassland"),
-    ("grand-city", "Grand City", "grassland"),
+    ("emerald-canopy", "Hue", "wetland"),
+    ("whispering-grove", "Tokyo", "water"),
+    ("jadewood-basin", "Seoul", "forest"),
+    ("ancient-greenwild", "Beijing", "desert"),
+    ("skyspire-highlands", "Shanghai", "water"),
+    ("silver-peak-valley", "Singapore", "forest"),
+    ("cloudcrest-reaches", "Bangkok", "wetland"),
+    ("stonecrown-basin", "London", "grassland"),
+    ("sapphire-lake", "Paris", "grassland"),
+    ("azure-mere", "Berlin", "forest"),
+    ("moonwater-basin", "Rome", "grassland"),
+    ("blue-horizon", "Amsterdam", "water"),
+    ("mistmarsh", "Moscow", "forest"),
+    ("reedwater-haven", "New York City", "water"),
+    ("twilight-marsh", "Los Angeles", "desert"),
+    ("heron-wetlands", "Chicago", "grassland"),
+    ("golden-dunes", "Toronto", "forest"),
+    ("sunstone-expanse", "Vancouver", "forest"),
+    ("amber-dune-valley", "Mexico City", "mountain"),
+    ("sunrise-sands", "Rio de Janeiro", "forest"),
+    ("verdant-meadow", "Buenos Aires", "grassland"),
+    ("windflower-plains", "Santiago", "mountain"),
+    ("green-horizon", "Bogotá", "mountain"),
+    ("dawnfield-prairie", "Cairo", "desert"),
+    ("grand-city", "São Paulo", "forest"),
+    ("lagos", "Lagos", "wetland"),
+    ("nairobi", "Nairobi", "grassland"),
+    ("cape-town", "Cape Town", "grassland"),
+    ("sydney", "Sydney", "water"),
+    ("melbourne", "Melbourne", "grassland"),
 )
 
 WORLD_MAP_SIZE_OVERRIDES: dict[str, tuple[int, int]] = {"grand-city": (30, 30)}
 
 WORLD_MAP_VI_NAMES = {
-    "emerald-canopy": "Tán Ngọc Lục Bảo",
-    "whispering-grove": "Lùm Cây Thì Thầm",
-    "jadewood-basin": "Lòng Chảo Rừng Ngọc",
-    "ancient-greenwild": "Miền Xanh Cổ Đại",
-    "skyspire-highlands": "Cao Nguyên Đỉnh Trời",
-    "silver-peak-valley": "Thung Lũng Đỉnh Bạc",
-    "cloudcrest-reaches": "Miền Mây Đỉnh Núi",
-    "stonecrown-basin": "Lòng Chảo Vương Miện Đá",
-    "sapphire-lake": "Hồ Lam Ngọc",
-    "azure-mere": "Hồ Xanh Biếc",
-    "moonwater-basin": "Lòng Chảo Nước Trăng",
-    "blue-horizon": "Chân Trời Xanh",
-    "mistmarsh": "Đầm Sương",
-    "reedwater-haven": "Đầm Lau Sậy",
-    "twilight-marsh": "Đầm Hoàng Hôn",
-    "heron-wetlands": "Vùng Đất Ngập Nước Cò",
-    "golden-dunes": "Đồi Cát Vàng",
-    "sunstone-expanse": "Miền Đá Mặt Trời",
-    "amber-dune-valley": "Thung Lũng Cồn Cát Hổ Phách",
-    "sunrise-sands": "Bãi Cát Bình Minh",
-    "verdant-meadow": "Đồng Cỏ Xanh Tươi",
-    "windflower-plains": "Đồng Bằng Hoa Gió",
-    "green-horizon": "Chân Trời Xanh Lục",
-    "dawnfield-prairie": "Thảo Nguyên Cánh Đồng Bình Minh",
-    "grand-city": "Thành Phố Lớn",
+    "emerald-canopy": "Huế",
+    "whispering-grove": "Tokyo",
+    "jadewood-basin": "Seoul",
+    "ancient-greenwild": "Bắc Kinh",
+    "skyspire-highlands": "Thượng Hải",
+    "silver-peak-valley": "Singapore",
+    "cloudcrest-reaches": "Băng Cốc",
+    "stonecrown-basin": "London",
+    "sapphire-lake": "Paris",
+    "azure-mere": "Berlin",
+    "moonwater-basin": "Rome",
+    "blue-horizon": "Amsterdam",
+    "mistmarsh": "Moscow",
+    "reedwater-haven": "Thành phố New York",
+    "twilight-marsh": "Los Angeles",
+    "heron-wetlands": "Chicago",
+    "golden-dunes": "Toronto",
+    "sunstone-expanse": "Vancouver",
+    "amber-dune-valley": "Thành phố Mexico",
+    "sunrise-sands": "Rio de Janeiro",
+    "verdant-meadow": "Buenos Aires",
+    "windflower-plains": "Santiago",
+    "green-horizon": "Bogotá",
+    "dawnfield-prairie": "Cairo",
+    "grand-city": "São Paulo",
+    "lagos": "Lagos",
+    "nairobi": "Nairobi",
+    "cape-town": "Cape Town",
+    "sydney": "Sydney",
+    "melbourne": "Melbourne",
 }
+CITY_GEOGRAPHY = {
+    "riverbend": ("VNM", "Vietnam", "Ho Chi Minh City", 10.8231, 106.6297, 2095.4, 5),
+    "west-bank": ("VNM", "Vietnam", "Hanoi", 21.0285, 105.8542, 3358.6, 12),
+    "east-bank": ("VNM", "Vietnam", "Da Nang", 16.0544, 108.2022, 1285.4, 13),
+    "central-crossing": ("VNM", "Vietnam", "Hai Phong", 20.8449, 106.6881, 1526.0, 1),
+    "meandering-river": ("VNM", "Vietnam", "Can Tho", 10.0452, 105.7469, 1439.2, 1),
+    "emerald-canopy": ("VNM", "Vietnam", "Thua Thien Hue", 16.4637, 107.5909, 265.0, 15),
+    "whispering-grove": ("JPN", "Japan", "Tokyo Metropolis", 35.6762, 139.6503, 2194.0, 40),
+    "jadewood-basin": ("KOR", "South Korea", "Seoul", 37.5665, 126.9780, 605.2, 38),
+    "ancient-greenwild": ("CHN", "China", "Beijing", 39.9042, 116.4074, 16410.5, 43),
+    "skyspire-highlands": ("CHN", "China", "Shanghai", 31.2304, 121.4737, 6340.5, 4),
+    "silver-peak-valley": ("SGP", "Singapore", "Singapore", 1.3521, 103.8198, 734.3, 15),
+    "cloudcrest-reaches": ("THA", "Thailand", "Bangkok", 13.7563, 100.5018, 1568.7, 2),
+    "stonecrown-basin": ("GBR", "United Kingdom", "England", 51.5072, -0.1276, 1572.0, 11),
+    "sapphire-lake": ("FRA", "France", "Ile-de-France", 48.8566, 2.3522, 105.4, 35),
+    "azure-mere": ("DEU", "Germany", "Berlin", 52.5200, 13.4050, 891.7, 34),
+    "moonwater-basin": ("ITA", "Italy", "Lazio", 41.9028, 12.4964, 1287.0, 21),
+    "blue-horizon": ("NLD", "Netherlands", "North Holland", 52.3676, 4.9041, 219.3, -2),
+    "mistmarsh": ("RUS", "Russia", "Moscow", 55.7558, 37.6173, 2511.0, 156),
+    "reedwater-haven": ("USA", "United States", "New York", 40.7128, -74.0060, 778.2, 10),
+    "twilight-marsh": ("USA", "United States", "California", 34.0522, -118.2437, 1215.9, 71),
+    "heron-wetlands": ("USA", "United States", "Illinois", 41.8781, -87.6298, 606.1, 181),
+    "golden-dunes": ("CAN", "Canada", "Ontario", 43.6532, -79.3832, 630.2, 76),
+    "sunstone-expanse": ("CAN", "Canada", "British Columbia", 49.2827, -123.1207, 114.97, 70),
+    "amber-dune-valley": ("MEX", "Mexico", "Mexico City", 19.4326, -99.1332, 1485.0, 2240),
+    "sunrise-sands": ("BRA", "Brazil", "Rio de Janeiro", -22.9068, -43.1729, 1200.3, 2),
+    "verdant-meadow": ("ARG", "Argentina", "Buenos Aires", -34.6037, -58.3816, 203.0, 25),
+    "windflower-plains": ("CHL", "Chile", "Santiago Metropolitan Region", -33.4489, -70.6693, 641.0, 570),
+    "green-horizon": ("COL", "Colombia", "Bogota D.C.", 4.7110, -74.0721, 1775.0, 2640),
+    "dawnfield-prairie": ("EGY", "Egypt", "Cairo Governorate", 30.0444, 31.2357, 606.0, 23),
+    "grand-city": ("BRA", "Brazil", "Sao Paulo State", -23.5505, -46.6333, 1521.0, 760),
+    "lagos": ("NGA", "Nigeria", "Lagos State", 6.5244, 3.3792, 1171.0, 10),
+    "nairobi": ("KEN", "Kenya", "Nairobi County", -1.2921, 36.8219, 696.0, 1795),
+    "cape-town": ("ZAF", "South Africa", "Western Cape", -33.9249, 18.4241, 2446.0, 25),
+    "sydney": ("AUS", "Australia", "New South Wales", -33.8688, 151.2093, 12368.0, 58),
+    "melbourne": ("AUS", "Australia", "Victoria", -37.8136, 144.9631, 9992.0, 31),
+}
+CITY_POPULAR_WEATHER_CONDITIONS = {
+    "riverbend": {
+        "hot_season": "heatwave_moderate",
+        "wet_season": "heavy_rain_moderate",
+        "flood_season": "minimal_flood",
+    },
+    "west-bank": {
+        "summer": "heatwave_moderate",
+        "monsoon": "heavy_rain_moderate",
+        "cold_season": "cold_wave_mild",
+        "typhoon_season": "tropical_cyclone_mild",
+    },
+    "east-bank": {
+        "rainy_season": "heavy_rain_severe",
+        "typhoon_season": "tropical_cyclone_moderate",
+        "hot_season": "heatwave_mild",
+    },
+    "central-crossing": {
+        "coastal_storms": "tropical_cyclone_moderate",
+        "rainy_season": "heavy_rain_moderate",
+        "hot_season": "heatwave_mild",
+    },
+    "meandering-river": {
+        "wet_season": "heavy_rain_severe",
+        "flood_season": "mild_flood",
+        "hot_season": "heatwave_mild",
+    },
+    "emerald-canopy": {
+        "rainy_season": "heavy_rain_severe",
+        "typhoon_season": "tropical_cyclone_moderate",
+        "flash_floods": "flash_flood_moderate",
+        "hot_season": "heatwave_mild",
+    },
+    "whispering-grove": {
+        "summer": "heatwave_moderate",
+        "rainy_season": "heavy_rain_severe",
+        "typhoon_season": "tropical_cyclone_severe",
+        "winter": "cold_wave_mild",
+    },
+    "jadewood-basin": {
+        "summer": "heatwave_moderate",
+        "monsoon": "heavy_rain_moderate",
+        "winter": "cold_wave_moderate",
+        "winter_storms": "winter_storm_mild",
+    },
+    "ancient-greenwild": {
+        "summer": "heatwave_severe",
+        "winter": "cold_wave_severe",
+        "dust_storms": "dust_storm_mild",
+        "dry_season": "drought_mild",
+    },
+    "skyspire-highlands": {
+        "summer": "heatwave_moderate",
+        "rainy_season": "heavy_rain_moderate",
+        "typhoon_season": "tropical_cyclone_moderate",
+        "winter": "cold_wave_mild",
+    },
+    "silver-peak-valley": {
+        "wet_season": "heavy_rain_moderate",
+        "thunderstorms": "severe_thunderstorm_mild",
+        "hot_season": "heatwave_mild",
+    },
+    "cloudcrest-reaches": {
+        "rainy_season": "heavy_rain_moderate",
+        "flood_risk": "flash_flood_moderate",
+        "hot_season": "heatwave_moderate",
+    },
+    "stonecrown-basin": {
+        "wet_season": "heavy_rain_moderate",
+        "highland_fog": "dense_fog_moderate",
+        "cold_nights": "cold_wave_mild",
+        "thunderstorms": "severe_thunderstorm_mild",
+    },
+    "sapphire-lake": {
+        "rainy_season": "heavy_rain_mild",
+        "fog": "dense_fog_mild",
+        "cold_season": "cold_wave_mild",
+        "summer": "heatwave_moderate",
+    },
+    "azure-mere": {
+        "summer": "heatwave_severe",
+        "dry_season": "drought_moderate",
+        "heavy_rain": "heavy_rain_moderate",
+        "thunderstorms": "severe_thunderstorm_mild",
+    },
+    "moonwater-basin": {
+        "rainy_weather": "heavy_rain_mild",
+        "windy_season": "strong_wind_mild",
+        "fog": "dense_fog_mild",
+        "cold_weather": "cold_wave_mild",
+    },
+    "blue-horizon": {
+        "wet_season": "heavy_rain_moderate",
+        "strong_winds": "strong_wind_mild",
+        "fog": "dense_fog_mild",
+        "cold_season": "cold_wave_mild",
+    },
+    "mistmarsh": {
+        "winter": "cold_wave_severe",
+        "snowstorms": "winter_storm_moderate",
+        "windy_season": "strong_wind_moderate",
+    },
+    "reedwater-haven": {
+        "summer": "heatwave_moderate",
+        "winter": "cold_wave_moderate",
+        "coastal_storms": "tropical_cyclone_mild",
+        "heavy_rain": "heavy_rain_moderate",
+    },
+    "twilight-marsh": {
+        "summer": "heatwave_severe",
+        "dry_season": "drought_moderate",
+        "wildfire_season": "wildfire_smoke_severe",
+        "flash_floods": "flash_flood_mild",
+    },
+    "heron-wetlands": {
+        "winter": "cold_wave_severe",
+        "snowstorms": "winter_storm_moderate",
+        "summer": "heatwave_moderate",
+        "thunderstorms": "severe_thunderstorm_mild",
+    },
+    "golden-dunes": {
+        "winter": "winter_storm_moderate",
+        "cold_snaps": "cold_wave_moderate",
+        "summer": "heatwave_mild",
+        "fog": "dense_fog_mild",
+    },
+    "sunstone-expanse": {
+        "wet_season": "heavy_rain_moderate",
+        "winter": "winter_storm_mild",
+        "strong_winds": "strong_wind_mild",
+        "smoke_season": "wildfire_smoke_mild",
+    },
+    "amber-dune-valley": {
+        "summer": "heatwave_moderate",
+        "dry_season": "drought_mild",
+        "dust_storms": "dust_storm_mild",
+        "rainy_season": "heavy_rain_moderate",
+    },
+    "sunrise-sands": {
+        "summer": "heatwave_moderate",
+        "dry_season": "drought_moderate",
+        "thunderstorms": "severe_thunderstorm_moderate",
+        "smoke_season": "wildfire_smoke_mild",
+    },
+    "verdant-meadow": {
+        "summer": "heatwave_moderate",
+        "heavy_rain": "heavy_rain_moderate",
+        "thunderstorms": "severe_thunderstorm_moderate",
+        "strong_wind": "strong_wind_mild",
+    },
+    "windflower-plains": {
+        "summer": "heatwave_moderate",
+        "dry_season": "drought_moderate",
+        "strong_wind": "strong_wind_mild",
+        "wildfire_season": "wildfire_smoke_mild",
+    },
+    "green-horizon": {
+        "wet_season": "heavy_rain_moderate",
+        "flood_risk": "flash_flood_moderate",
+        "fog": "dense_fog_mild",
+        "cold_nights": "cold_wave_mild",
+    },
+    "dawnfield-prairie": {
+        "summer": "heatwave_severe",
+        "dust_storms": "dust_storm_moderate",
+        "dry_season": "drought_moderate",
+        "heavy_rain": "heavy_rain_mild",
+    },
+    "grand-city": {
+        "rainy_season": "heavy_rain_moderate",
+        "flash_flooding": "flash_flood_moderate",
+        "heat_season": "heatwave_mild",
+        "thunderstorms": "severe_thunderstorm_moderate",
+    },
+    "lagos": {
+        "rainy_season": "heavy_rain_severe",
+        "river_flooding": "moderate_flood",
+        "flash_flooding": "flash_flood_moderate",
+        "thunderstorms": "severe_thunderstorm_mild",
+    },
+    "nairobi": {
+        "rainy_season": "heavy_rain_moderate",
+        "dry_season": "drought_mild",
+        "thunderstorms": "severe_thunderstorm_mild",
+        "cool_nights": "cold_wave_mild",
+    },
+    "cape-town": {
+        "dry_season": "drought_moderate",
+        "strong_winds": "strong_wind_moderate",
+        "wildfire_season": "wildfire_smoke_mild",
+        "winter_rain": "heavy_rain_mild",
+    },
+    "sydney": {
+        "summer_heat": "heatwave_moderate",
+        "smoke_season": "wildfire_smoke_moderate",
+        "dry_season": "drought_mild",
+        "coastal_storms": "coastal_storm_surge_mild",
+    },
+    "melbourne": {
+        "summer_heat": "heatwave_moderate",
+        "cold_snaps": "cold_wave_mild",
+        "thunderstorms": "severe_thunderstorm_moderate",
+        "strong_winds": "strong_wind_moderate",
+    },
+}
+COUNTRY_REGIONS = {
+    "VNM": "asia", "JPN": "asia", "KOR": "asia", "CHN": "asia",
+    "SGP": "asia", "THA": "asia",
+    "GBR": "europe", "FRA": "europe", "DEU": "europe",
+    "ITA": "europe", "NLD": "europe", "RUS": "europe",
+    "USA": "north_america", "CAN": "north_america",
+    "MEX": "latin_america", "BRA": "latin_america",
+    "ARG": "latin_america", "CHL": "latin_america", "COL": "latin_america",
+    "EGY": "africa", "NGA": "africa", "KEN": "africa", "ZAF": "africa",
+    "AUS": "oceania",
+}
+
+# Population figures below are game-scale district baselines, not full-city census totals.
+CITY_DEMOGRAPHICS = {
+    "riverbend": (70_000, 3.2, 34.0),
+    "west-bank": (65_000, 3.4, 35.0),
+    "east-bank": (45_000, 3.1, 36.0),
+    "central-crossing": (45_000, 3.3, 36.0),
+    "meandering-river": (40_000, 3.2, 35.0),
+    "emerald-canopy": (35_000, 3.1, 36.0),
+    "whispering-grove": (100_000, 2.1, 47.0),
+    "jadewood-basin": (90_000, 2.4, 44.0),
+    "ancient-greenwild": (100_000, 2.5, 43.0),
+    "skyspire-highlands": (100_000, 2.4, 41.0),
+    "silver-peak-valley": (80_000, 3.1, 43.0),
+    "cloudcrest-reaches": (80_000, 2.8, 40.0),
+    "stonecrown-basin": (80_000, 2.5, 36.0),
+    "sapphire-lake": (75_000, 2.1, 40.0),
+    "azure-mere": (70_000, 2.0, 43.0),
+    "moonwater-basin": (60_000, 2.3, 47.0),
+    "blue-horizon": (60_000, 2.1, 40.0),
+    "mistmarsh": (80_000, 2.2, 40.0),
+    "reedwater-haven": (90_000, 2.6, 39.0),
+    "twilight-marsh": (90_000, 2.8, 38.0),
+    "heron-wetlands": (75_000, 2.4, 39.0),
+    "golden-dunes": (70_000, 2.6, 40.0),
+    "sunstone-expanse": (60_000, 2.4, 41.0),
+    "amber-dune-valley": (100_000, 3.3, 35.0),
+    "sunrise-sands": (80_000, 2.9, 37.0),
+    "verdant-meadow": (75_000, 2.5, 38.0),
+    "windflower-plains": (75_000, 3.0, 37.0),
+    "green-horizon": (80_000, 3.1, 35.0),
+    "dawnfield-prairie": (90_000, 4.0, 27.0),
+    "grand-city": (100_000, 2.8, 37.0),
+    "lagos": (100_000, 4.1, 21.0),
+    "nairobi": (75_000, 3.5, 29.0),
+    "cape-town": (70_000, 3.4, 34.0),
+    "sydney": (80_000, 2.6, 39.0),
+    "melbourne": (75_000, 2.6, 38.0),
+}
+
+CITY_GROWTH_RATES = {
+    "riverbend": 0.009, "west-bank": 0.008, "east-bank": 0.008,
+    "central-crossing": 0.008, "meandering-river": 0.009,
+    "emerald-canopy": 0.007, "whispering-grove": 0.001,
+    "jadewood-basin": 0.003, "ancient-greenwild": 0.002,
+    "skyspire-highlands": 0.004, "silver-peak-valley": 0.005,
+    "cloudcrest-reaches": 0.004, "stonecrown-basin": 0.010,
+    "sapphire-lake": 0.003, "azure-mere": 0.003,
+    "moonwater-basin": 0.001, "blue-horizon": 0.005,
+    "mistmarsh": 0.002, "reedwater-haven": 0.006,
+    "twilight-marsh": 0.008, "heron-wetlands": 0.003,
+    "golden-dunes": 0.009, "sunstone-expanse": 0.012,
+    "amber-dune-valley": 0.010, "sunrise-sands": 0.006,
+    "verdant-meadow": 0.003, "windflower-plains": 0.007,
+    "green-horizon": 0.010, "dawnfield-prairie": 0.018,
+    "grand-city": 0.007, "lagos": 0.023, "nairobi": 0.022,
+    "cape-town": 0.010, "sydney": 0.011, "melbourne": 0.012,
+}
+
+REGIONAL_ANNUAL_RATES = {
+    "asia": (0.008, 0.004, 0.002),
+    "europe": (0.010, 0.006, 0.003),
+    "north_america": (0.009, 0.007, 0.002),
+    "latin_america": (0.007, 0.003, 0.003),
+    "africa": (0.008, 0.003, 0.003),
+    "oceania": (0.008, 0.006, 0.003),
+}
+
+REGIONAL_BASE_CONDITIONS = {
+    "asia": {
+        "base_gdp_per_capita": 22_000, "base_employment_rate": 0.93,
+        "base_poverty_rate": 0.15, "base_inflation_rate": 0.030,
+        "base_food_security_rate": 0.89, "base_water_security_rate": 0.94,
+        "base_healthcare_coverage_rate": 0.84, "base_education_access_rate": 0.91,
+        "base_electricity_access_rate": 0.97, "base_environmental_quality": 62,
+        "base_pollution_level": 34, "base_water_availability": 68,
+        "base_natural_resource_level": 58, "base_governance_quality": 66,
+        "base_social_cohesion": 68, "base_public_safety": 70, "base_social_trust": 59,
+    },
+    "europe": {
+        "base_gdp_per_capita": 40_000, "base_employment_rate": 0.95,
+        "base_poverty_rate": 0.11, "base_inflation_rate": 0.025,
+        "base_food_security_rate": 0.97, "base_water_security_rate": 0.99,
+        "base_healthcare_coverage_rate": 0.96, "base_education_access_rate": 0.98,
+        "base_electricity_access_rate": 0.995, "base_environmental_quality": 73,
+        "base_pollution_level": 22, "base_water_availability": 82,
+        "base_natural_resource_level": 55, "base_governance_quality": 78,
+        "base_social_cohesion": 72, "base_public_safety": 78, "base_social_trust": 64,
+    },
+    "north_america": {
+        "base_gdp_per_capita": 46_000, "base_employment_rate": 0.94,
+        "base_poverty_rate": 0.12, "base_inflation_rate": 0.030,
+        "base_food_security_rate": 0.95, "base_water_security_rate": 0.98,
+        "base_healthcare_coverage_rate": 0.91, "base_education_access_rate": 0.96,
+        "base_electricity_access_rate": 0.99, "base_environmental_quality": 66,
+        "base_pollution_level": 30, "base_water_availability": 78,
+        "base_natural_resource_level": 60, "base_governance_quality": 73,
+        "base_social_cohesion": 68, "base_public_safety": 74, "base_social_trust": 59,
+    },
+    "latin_america": {
+        "base_gdp_per_capita": 20_000, "base_employment_rate": 0.92,
+        "base_poverty_rate": 0.20, "base_inflation_rate": 0.040,
+        "base_food_security_rate": 0.88, "base_water_security_rate": 0.92,
+        "base_healthcare_coverage_rate": 0.82, "base_education_access_rate": 0.89,
+        "base_electricity_access_rate": 0.96, "base_environmental_quality": 61,
+        "base_pollution_level": 37, "base_water_availability": 69,
+        "base_natural_resource_level": 70, "base_governance_quality": 62,
+        "base_social_cohesion": 68, "base_public_safety": 65, "base_social_trust": 54,
+    },
+    "africa": {
+        "base_gdp_per_capita": 13_000, "base_employment_rate": 0.88,
+        "base_poverty_rate": 0.25, "base_inflation_rate": 0.040,
+        "base_food_security_rate": 0.75, "base_water_security_rate": 0.84,
+        "base_healthcare_coverage_rate": 0.68, "base_education_access_rate": 0.78,
+        "base_electricity_access_rate": 0.82, "base_environmental_quality": 57,
+        "base_pollution_level": 36, "base_water_availability": 60,
+        "base_natural_resource_level": 70, "base_governance_quality": 56,
+        "base_social_cohesion": 63, "base_public_safety": 55, "base_social_trust": 49,
+    },
+    "oceania": {
+        "base_gdp_per_capita": 43_000, "base_employment_rate": 0.95,
+        "base_poverty_rate": 0.10, "base_inflation_rate": 0.030,
+        "base_food_security_rate": 0.97, "base_water_security_rate": 0.99,
+        "base_healthcare_coverage_rate": 0.95, "base_education_access_rate": 0.97,
+        "base_electricity_access_rate": 0.995, "base_environmental_quality": 75,
+        "base_pollution_level": 20, "base_water_availability": 85,
+        "base_natural_resource_level": 64, "base_governance_quality": 78,
+        "base_social_cohesion": 76, "base_public_safety": 80, "base_social_trust": 67,
+    },
+}
+
+
+def city_base_profile(key: str) -> dict[str, int | float]:
+    """Build a coherent game-scale baseline from the city and regional profile."""
+    location = CITY_GEOGRAPHY.get(key)
+    city_data = CITY_DEMOGRAPHICS.get(key)
+    growth = CITY_GROWTH_RATES.get(key)
+    if location is None or city_data is None or growth is None:
+        raise ValueError(f"No baseline data is configured for city map {key}")
+    country_code = location[0]
+    region_group = COUNTRY_REGIONS[country_code]
+    death_rate, immigration_rate, emigration_rate = REGIONAL_ANNUAL_RATES[region_group]
+    population, household_size, median_age = city_data
+    birth_rate = growth + death_rate - immigration_rate + emigration_rate
+    if not 0 <= birth_rate <= 0.2:
+        raise ValueError(f"City-map birth rate is outside supported bounds: {key}")
+    return {
+        "base_year": 2025,
+        "base_population": population,
+        "base_population_growth_rate": growth,
+        "base_birth_rate": birth_rate,
+        "base_death_rate": death_rate,
+        "base_immigration_rate": immigration_rate,
+        "base_emigration_rate": emigration_rate,
+        "base_average_household_size": household_size,
+        "base_median_age": median_age,
+        "base_housing_units": round(population / household_size / 0.95),
+        **REGIONAL_BASE_CONDITIONS[region_group],
+    }
+
+
 TERRAIN_TYPES: tuple[NaturalAreaType, ...] = (
     "forest", "mountain", "water", "wetland", "desert", "grassland"
 )
+
+
+def city_map_geography(key: str) -> dict[str, str | float]:
+    """Return the geographic identity associated with one real seed city."""
+    location = CITY_GEOGRAPHY.get(key)
+    if location is None:
+        raise ValueError(f"No geographic identity is configured for city map {key}")
+    country_code, country_name, region, latitude, longitude, area_km2, elevation_m = location
+    return {
+        "country_code": country_code,
+        "country_name": country_name,
+        "region": region,
+        "latitude": latitude,
+        "longitude": longitude,
+        "area_km2": area_km2,
+        "elevation_m": elevation_m,
+    }
 
 
 def create_world_grid(key: str, dominant: NaturalAreaType) -> CityMapGrid:
@@ -145,8 +588,26 @@ def create_world_grid(key: str, dominant: NaturalAreaType) -> CityMapGrid:
     return CityMapGrid(width=width, height=height, cell_size=1.18, river=river, natural_areas=areas)
 
 
+def _validate_popular_weather_names() -> None:
+    """Keep city conditions aligned with WeatherData.name in the seed catalog."""
+    catalog_path = Path(__file__).resolve().parents[2] / "data" / "seed" / "edp_weather_data.csv"
+    with catalog_path.open(encoding="utf-8", newline="") as source:
+        weather_names = {row["name"] for row in csv.DictReader(source)}
+    configured_names = {
+        profile_name
+        for conditions in CITY_POPULAR_WEATHER_CONDITIONS.values()
+        for profile_name in conditions.values()
+    }
+    unknown_names = sorted(configured_names - weather_names)
+    if unknown_names:
+        raise RuntimeError(
+            "City maps reference missing WeatherData names: " + ", ".join(unknown_names)
+        )
+
+
 def upsert_sample_city_maps(db: Session) -> None:
     """Insert the original samples and generated worlds, preserving existing records."""
+    _validate_popular_weather_names()
     dialect = db.get_bind().dialect.name
     if dialect == "postgresql":
         insert = postgres_insert
@@ -168,9 +629,16 @@ def upsert_sample_city_maps(db: Session) -> None:
         records.append({
             "id": str(uuid5(NAMESPACE_URL, f"eudapolis:sample-city-map:nature-v1:{key}")),
             "name": name,
+            **city_map_geography(key),
+            **city_base_profile(key),
+            "popular_weather_conditions": CITY_POPULAR_WEATHER_CONDITIONS[key],
             "metadata_json": {
                 "grid": grid.model_dump(),
                 CITY_MAP_NAMES_KEY: validate_city_map_names({"vi": SAMPLE_MAP_VI_NAMES[key]}),
+                "baseline_data_kind": "synthetic_game_scale",
+                "weather_conditions_note": (
+                    "Representative WeatherData.name profiles; not occurrence probabilities."
+                ),
             },
         })
     for key, name, dominant in WORLD_MAPS:
@@ -178,9 +646,16 @@ def upsert_sample_city_maps(db: Session) -> None:
         records.append({
             "id": str(uuid5(NAMESPACE_URL, f"eudapolis:sample-city-map:world-v1:{key}")),
             "name": name,
+            **city_map_geography(key),
+            **city_base_profile(key),
+            "popular_weather_conditions": CITY_POPULAR_WEATHER_CONDITIONS[key],
             "metadata_json": {
                 "grid": grid.model_dump(),
                 CITY_MAP_NAMES_KEY: validate_city_map_names({"vi": WORLD_MAP_VI_NAMES[key]}),
+                "baseline_data_kind": "synthetic_game_scale",
+                "weather_conditions_note": (
+                    "Representative WeatherData.name profiles; not occurrence probabilities."
+                ),
             },
         })
 

@@ -11,6 +11,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.models.city_map import CityMap
+from backend.models.weather_data import WeatherData
+from backend.services.housing import HousingThresholds
 
 NaturalAreaType = Literal["forest", "mountain", "water", "wetland", "desert", "grassland"]
 CITY_MAP_NAMES_KEY = "names"
@@ -53,6 +55,122 @@ class CityMapGrid(BaseModel):
                 raise ValueError("Natural areas cannot overlap each other or the river")
             occupied.add(point)
         return self
+
+
+class CityMapGeography(BaseModel):
+    """Validated geographic identity for a city-map baseline."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    country_code: str = Field(default="", max_length=3, pattern=r"^[A-Z]{0,3}$")
+    country_name: str = Field(default="", max_length=100)
+    region: str = Field(default="", max_length=150)
+    latitude: float | None = Field(default=None, ge=-90, le=90, allow_inf_nan=False)
+    longitude: float | None = Field(default=None, ge=-180, le=180, allow_inf_nan=False)
+    area_km2: float = Field(default=100.0, gt=0, le=1_000_000_000, allow_inf_nan=False)
+    elevation_m: float = Field(default=0.0, ge=-500, le=9_000, allow_inf_nan=False)
+
+    @model_validator(mode="before")
+    @classmethod
+    def reject_boolean_values(cls, values: Any) -> Any:
+        if isinstance(values, dict) and any(isinstance(value, bool) for value in values.values()):
+            raise ValueError("City-map geography must use numeric coordinates and measurements")
+        return values
+
+    @model_validator(mode="after")
+    def validate_coordinates(self) -> "CityMapGeography":
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("Latitude and longitude must be provided together")
+        return self
+
+
+class CityMapBaseDemographics(BaseModel):
+    """Validated starting population, housing stock, and household assumptions."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    base_year: int = Field(default=100, ge=-5000, le=3000)
+    base_population: int = Field(default=100, gt=0, le=1_000_000_000_000)
+    base_housing_units: int = Field(default=0, ge=0, le=1_000_000_000)
+    base_average_household_size: float = Field(default=4.0, gt=0, le=20, allow_inf_nan=False)
+    base_median_age: float = Field(default=28.0, ge=0, le=120, allow_inf_nan=False)
+
+    @model_validator(mode="before")
+    @classmethod
+    def reject_boolean_values(cls, values: Any) -> Any:
+        if isinstance(values, dict) and any(isinstance(value, bool) for value in values.values()):
+            raise ValueError("City-map demographics must be numeric, not boolean")
+        return values
+
+
+class CityMapAnnualRates(BaseModel):
+    """Validated annual population rates, expressed as proportions."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    base_population_growth_rate: float = Field(default=0.01, ge=-0.2, le=0.3, allow_inf_nan=False)
+    base_birth_rate: float = Field(default=0.020, ge=0, le=0.2, allow_inf_nan=False)
+    base_death_rate: float = Field(default=0.010, ge=0, le=0.2, allow_inf_nan=False)
+    base_immigration_rate: float = Field(default=0.002, ge=0, le=0.2, allow_inf_nan=False)
+    base_emigration_rate: float = Field(default=0.002, ge=0, le=0.2, allow_inf_nan=False)
+
+    @model_validator(mode="before")
+    @classmethod
+    def reject_boolean_values(cls, values: Any) -> Any:
+        if isinstance(values, dict) and any(isinstance(value, bool) for value in values.values()):
+            raise ValueError("City-map annual rates must be numeric, not boolean")
+        return values
+
+
+def validate_city_map_configuration(
+    city_map: CityMap,
+) -> tuple[CityMapBaseDemographics, CityMapAnnualRates, HousingThresholds]:
+    """Validate persisted city-map demographics and housing thresholds."""
+    try:
+        demographics = CityMapBaseDemographics.model_validate({
+            key: getattr(city_map, key, None) if getattr(city_map, key, None) is not None else default
+            for key, default in {
+                "base_year": 100,
+                "base_population": 100,
+                "base_housing_units": 0,
+                "base_average_household_size": 4.0,
+                "base_median_age": 28.0,
+            }.items()
+        })
+        rates = CityMapAnnualRates.model_validate({
+            key: getattr(city_map, key, None) if getattr(city_map, key, None) is not None else default
+            for key, default in {
+                "base_population_growth_rate": 0.01,
+                "base_birth_rate": 0.020,
+                "base_death_rate": 0.010,
+                "base_immigration_rate": 0.002,
+                "base_emigration_rate": 0.002,
+            }.items()
+        })
+        metadata = city_map.metadata_json if isinstance(city_map.metadata_json, dict) else {}
+        thresholds = HousingThresholds.model_validate(metadata.get("housing_thresholds", {}))
+    except ValidationError as error:
+        raise HTTPException(503, "City map demographic or housing configuration is invalid") from error
+    return demographics, rates, thresholds
+
+
+def validate_city_map_geography(city_map: CityMap) -> CityMapGeography:
+    """Validate persisted city-map geography before exposing or simulating it."""
+    try:
+        return CityMapGeography.model_validate({
+            key: getattr(city_map, key, None) if getattr(city_map, key, None) is not None else default
+            for key, default in {
+                "country_code": "",
+                "country_name": "",
+                "region": "",
+                "latitude": None,
+                "longitude": None,
+                "area_km2": 100.0,
+                "elevation_m": 0.0,
+            }.items()
+        })
+    except ValidationError as error:
+        raise HTTPException(503, "City map geographic identity is invalid") from error
 
 
 def is_adjacent_to_river(x: int, y: int, river: list[int]) -> bool:
@@ -106,6 +224,11 @@ def create_city_map(
     name: str,
     grid: CityMapGrid,
     names: Mapping[str, str] | None = None,
+    base_demographics: CityMapBaseDemographics | None = None,
+    annual_rates: CityMapAnnualRates | None = None,
+    housing_thresholds: HousingThresholds | None = None,
+    geography: CityMapGeography | None = None,
+    popular_weather_conditions: Mapping[str, str] | None = None,
 ) -> CityMap:
     """Persist a named map with validated rendering geometry and translations."""
     if not isinstance(name, str) or not 1 <= len(name.strip()) <= 200:
@@ -116,11 +239,73 @@ def create_city_map(
     translated_names = validate_city_map_names(names)
     if translated_names:
         metadata[CITY_MAP_NAMES_KEY] = translated_names
-    city_map = CityMap(name=name.strip(), metadata_json=metadata)
+    demographics = base_demographics or CityMapBaseDemographics()
+    rates = annual_rates or CityMapAnnualRates()
+    thresholds = housing_thresholds or HousingThresholds()
+    geographic_identity = geography or CityMapGeography()
+    conditions = validate_popular_weather_conditions(db, popular_weather_conditions)
+    threshold_overrides = thresholds.model_dump(exclude_defaults=True)
+    if threshold_overrides:
+        metadata["housing_thresholds"] = threshold_overrides
+    city_map = CityMap(
+        name=name.strip(),
+        country_code=geographic_identity.country_code,
+        country_name=geographic_identity.country_name,
+        region=geographic_identity.region,
+        latitude=geographic_identity.latitude,
+        longitude=geographic_identity.longitude,
+        area_km2=geographic_identity.area_km2,
+        elevation_m=geographic_identity.elevation_m,
+        popular_weather_conditions=conditions,
+        base_year=demographics.base_year,
+        base_population=demographics.base_population,
+        base_housing_units=demographics.base_housing_units,
+        base_average_household_size=demographics.base_average_household_size,
+        base_median_age=demographics.base_median_age,
+        base_population_growth_rate=rates.base_population_growth_rate,
+        base_birth_rate=rates.base_birth_rate,
+        base_death_rate=rates.base_death_rate,
+        base_immigration_rate=rates.base_immigration_rate,
+        base_emigration_rate=rates.base_emigration_rate,
+        metadata_json=metadata,
+    )
     db.add(city_map)
     db.commit()
     db.refresh(city_map)
     return city_map
+
+
+def validate_popular_weather_conditions(
+    db: Session,
+    conditions: Mapping[str, str] | None,
+) -> dict[str, str]:
+    """Require each seasonal condition to reference an existing WeatherData.name."""
+    if conditions is None:
+        return {}
+    if not isinstance(conditions, Mapping) or len(conditions) > 12:
+        raise HTTPException(422, "Popular weather conditions must be a mapping of up to 12 entries")
+    if any(
+        not isinstance(label, str)
+        or not 1 <= len(label.strip()) <= 80
+        or not isinstance(profile_name, str)
+        or not 1 <= len(profile_name.strip()) <= 100
+        for label, profile_name in conditions.items()
+    ):
+        raise HTTPException(422, "Popular weather condition labels and profile names are invalid")
+    normalized = {
+        label.strip(): profile_name.strip()
+        for label, profile_name in conditions.items()
+    }
+    if not normalized:
+        return {}
+    profile_names = set(db.scalars(select(WeatherData.name)))
+    unknown_names = sorted(set(normalized.values()) - profile_names)
+    if unknown_names:
+        raise HTTPException(
+            422,
+            f"Popular weather conditions reference unknown WeatherData names: {', '.join(unknown_names)}",
+        )
+    return normalized
 
 
 def list_city_maps(db: Session, *, offset: int, limit: int) -> list[CityMap]:
@@ -139,10 +324,28 @@ def city_map_data(city_map: CityMap, *, language: str = "en") -> dict[str, Any]:
     metadata = city_map.metadata_json if isinstance(city_map.metadata_json, dict) else {}
     names = metadata.get(CITY_MAP_NAMES_KEY, {})
     localized_name = names.get(language) if isinstance(names, dict) else None
+    demographics, rates, thresholds = validate_city_map_configuration(city_map)
+    geography = validate_city_map_geography(city_map)
+    conditions = getattr(city_map, "popular_weather_conditions", None)
+    if conditions is None:
+        conditions = {}
+    if not isinstance(conditions, dict) or any(
+        not isinstance(label, str)
+        or not label.strip()
+        or not isinstance(profile_name, str)
+        or not profile_name.strip()
+        for label, profile_name in conditions.items()
+    ):
+        raise HTTPException(503, "City map popular weather conditions are invalid")
     return {
         "id": city_map.id,
         "name": localized_name if isinstance(localized_name, str) else city_map.name,
         "metadata": city_map.metadata_json,
+        "geography": geography.model_dump(),
+        "popular_weather_conditions": conditions,
+        "base_demographics": demographics.model_dump(),
+        "annual_rates": rates.model_dump(),
+        "housing_thresholds": thresholds.model_dump(),
     }
 
 

@@ -20,6 +20,7 @@ from backend.models.user_profile import (
     UserProfile,
 )
 from backend.models.user_session import UserSession
+from backend.models.weather_data import WeatherData
 from backend.utils.accounts import hasher
 from backend.utils.catalog import load_catalog
 from backend.utils.database import get_db
@@ -95,6 +96,10 @@ def system_api():
             metadata_json={},
             status="draft",
         ))
+        db.add_all([
+            WeatherData(name="heatwave_mild", weather_type="heatwave", severity=25),
+            WeatherData(name="heavy_rain_moderate", weather_type="heavy_rain", severity=50),
+        ])
         db.commit()
         ids = {"admin": admin.id, "moderator": moderator.id, "normal": normal.id}
         ids["factory"] = factory
@@ -165,6 +170,109 @@ def test_managers_can_create_city_map_metadata(system_api, token):
     assert client.get("/api/city-maps", params={"language": "vi"}).json()["items"][0]["name"] == (
         "Thành phố thử nghiệm"
     )
+
+
+def test_city_map_creation_validates_and_publishes_demographic_inputs(system_api):
+    client, _ = system_api
+    response = session_request(
+        client,
+        "POST",
+        "/api/system/city-maps",
+        "admin-token",
+        json={
+            "name": "Demographic city",
+            "grid": {"width": 15, "height": 12, "cell_size": 1.18, "river": [5] * 12},
+            "base_demographics": {
+                "base_year": 2025,
+                "base_population": 100_000,
+                "base_housing_units": 30_000,
+                "base_average_household_size": 3.5,
+            },
+            "geography": {
+                "country_code": "EUD",
+                "country_name": "Eudapolis (fictional)",
+                "region": "Northern Basin",
+                "latitude": 21.5,
+                "longitude": 109.2,
+                "area_km2": 120,
+                "elevation_m": 350,
+            },
+            "annual_rates": {
+                "base_population_growth_rate": 0.007,
+                "base_birth_rate": 0.012,
+                "base_death_rate": 0.008,
+                "base_immigration_rate": 0.004,
+                "base_emigration_rate": 0.001,
+            },
+            "housing_thresholds": {
+                "healthy_supply_demand_min": 1.08,
+                "healthy_supply_demand_max": 1.2,
+                "oversupply_ratio": 1.4,
+            },
+            "popular_weather_conditions": {
+                "summer": "heatwave_mild",
+                "wet_season": "heavy_rain_moderate",
+            },
+            "csrfToken": "csrf",
+        },
+    )
+
+    assert response.status_code == 201
+    created = response.json()
+    assert created["base_demographics"]["base_population"] == 100_000
+    assert created["annual_rates"]["base_population_growth_rate"] == 0.007
+    assert created["housing_thresholds"]["oversupply_ratio"] == 1.4
+    assert created["popular_weather_conditions"] == {
+        "summer": "heatwave_mild",
+        "wet_season": "heavy_rain_moderate",
+    }
+    assert created["geography"] == {
+        "country_code": "EUD",
+        "country_name": "Eudapolis (fictional)",
+        "region": "Northern Basin",
+        "latitude": 21.5,
+        "longitude": 109.2,
+        "area_km2": 120,
+        "elevation_m": 350,
+    }
+    assert created["metadata"]["housing_thresholds"]["oversupply_ratio"] == 1.4
+
+
+def test_city_map_rejects_invalid_demographic_rates(system_api):
+    client, _ = system_api
+    response = session_request(
+        client,
+        "POST",
+        "/api/system/city-maps",
+        "admin-token",
+        json={
+            "name": "Invalid demographic city",
+            "grid": {"width": 15, "height": 12, "cell_size": 1.18, "river": [5] * 12},
+            "annual_rates": {"base_birth_rate": 0.8},
+            "csrfToken": "csrf",
+        },
+    )
+
+    assert response.status_code == 422
+
+
+def test_city_map_rejects_unknown_weather_data_names(system_api):
+    client, _ = system_api
+    response = session_request(
+        client,
+        "POST",
+        "/api/system/city-maps",
+        "admin-token",
+        json={
+            "name": "Unknown weather city",
+            "grid": {"width": 15, "height": 12, "cell_size": 1.18, "river": [5] * 12},
+            "popular_weather_conditions": {"summer": "unknown_weather_name"},
+            "csrfToken": "csrf",
+        },
+    )
+
+    assert response.status_code == 422
+    assert "WeatherData names" in response.json()["detail"]
 
 
 def test_city_map_creation_requires_manager_and_csrf(system_api):

@@ -21,7 +21,6 @@ from backend.api_routers.dependencies import (
 from backend.utils.database import get_db
 from backend.models.game_state_archive import GameStateArchive
 from backend.models.city_map_progress import CityMapProgress
-from backend.models.leaderboard_sharing import LeaderboardSharing
 from backend.models.simulation_run import SimulationRun
 from backend.models.user_profile import (
     PROFILE_STATUS_ACTIVE,
@@ -305,9 +304,9 @@ def leaderboard(request: Request, response: Response, page: int = Query(default=
                        .join(UserProfile, SimulationRun.profile_id == UserProfile.id)
                        .where(or_(UserProfile.google_sub.is_not(None), UserProfile.login_email.is_not(None)),
                               SimulationRun.city_map_id == map_id))
-    shared_ids = set(db.scalars(select(LeaderboardSharing.profile_id).where(
-        LeaderboardSharing.enabled.is_(True),
-        LeaderboardSharing.profile_id.in_([row.id for row in rows]),
+    shared_ids = set(db.scalars(select(UserProfile.id).where(
+        UserProfile.leaderboard_sharing.is_(True),
+        UserProfile.id.in_([row.id for row in rows]),
     )))
     shared_runs = {}
     if shared_ids:

@@ -18,6 +18,7 @@ from pydantic import ValidationError
 from backend.models.demographics_data import DemographicsData
 from backend.models.economics_data import EconomicsData
 from backend.services.economics_catalog import EconomicsMetadata
+from backend.services.housing import HousingThresholds
 
 AGE_BANDS = ("0_14", "15_24", "25_44", "45_64", "65_plus")
 DEFAULT_AGE_SHARES = {
@@ -416,6 +417,8 @@ class DemographicYear:
     natural_change: float
     target_growth_per_decade: float
     housing_pressure: float
+    immigration: float
+    emigration: float
     dependency_ratio: float
     working_age_population: float
     life_expectancy_years: float
@@ -475,10 +478,27 @@ class EconomicState:
 class DemographicEngine:
     """Advance age cohorts using births, capped deaths and separate migration flows."""
 
-    def __init__(self, profile: DemographicsData, initial_population: float) -> None:
+    def __init__(
+        self,
+        profile: DemographicsData,
+        initial_population: float,
+        annual_rates: Mapping[str, float] | None = None,
+    ) -> None:
         if not math.isfinite(initial_population) or initial_population < 0:
             raise HTTPException(503, "Initial demographic population is invalid")
+        if annual_rates is not None and (
+            set(annual_rates) != {
+                "base_population_growth_rate",
+                "base_birth_rate",
+                "base_death_rate",
+                "base_immigration_rate",
+                "base_emigration_rate",
+            }
+            or any(not _finite_number(value) for value in annual_rates.values())
+        ):
+            raise HTTPException(503, "City-map annual demographic rates are invalid")
         self.profile = profile
+        self.annual_rates = annual_rates
         self.metadata = _metadata(profile)
         shares = self.metadata.get("age_cohort_shares", DEFAULT_AGE_SHARES)
         if not isinstance(shares, Mapping) or set(shares) != set(AGE_BANDS):
@@ -561,10 +581,38 @@ class DemographicEngine:
                     )
                     mortality_rates[band] += weight * (mortality[band] - DEFAULT_MORTALITY_PER_1000[band])
                 growth_per_decade += weight * (profile.growth_per_decade - base_growth)
-        births = sum(
-            self.cohorts.cohorts[band] * rate / 1000
-            for band, rate in fertility_rates.items()
-        ) * causal.fertility_factor
+        baseline_immigration = 0.0
+        baseline_emigration = 0.0
+        if self.annual_rates is None:
+            births = sum(
+                self.cohorts.cohorts[band] * rate / 1000
+                for band, rate in fertility_rates.items()
+            ) * causal.fertility_factor
+        else:
+            reference_birth_rate = self._crude_rate(DEFAULT_FERTILITY_PER_1000)
+            scenario_birth_rate = self._crude_rate(fertility_rates)
+            birth_rate_scale = (
+                scenario_birth_rate / reference_birth_rate if reference_birth_rate else 1
+            )
+            births = (
+                before
+                * self.annual_rates["base_birth_rate"]
+                * birth_rate_scale
+                * causal.fertility_factor
+            )
+            crude_death_rate = self._crude_rate(mortality_rates)
+            if crude_death_rate:
+                death_rate_scale = self.annual_rates["base_death_rate"] / crude_death_rate
+                mortality_rates = {
+                    band: rate * death_rate_scale for band, rate in mortality_rates.items()
+                }
+            else:
+                mortality_rates = {
+                    band: self.annual_rates["base_death_rate"] * 1000
+                    for band in AGE_BANDS
+                }
+            baseline_immigration = before * self.annual_rates["base_immigration_rate"]
+            baseline_emigration = before * self.annual_rates["base_emigration_rate"]
         deaths_by_cohort = {
             band: min(
                 self.cohorts.cohorts[band],
@@ -580,14 +628,38 @@ class DemographicEngine:
         self._age_survivors(survivors)
         survivors["0_14"] += births
 
-        target_net_change = before * ((1 + growth_per_decade) ** 0.1 - 1)
         natural_change = births - deaths
-        base_migration = target_net_change - natural_change
         economic_migration = before * causal.migration_rate
         migration_cap = before * 0.1
-        combined_migration = _clamp(base_migration + economic_migration, -migration_cap, migration_cap)
-        domestic = combined_migration * causal.domestic_migration_share
-        international = combined_migration - domestic
+        if self.annual_rates is None:
+            target_net_change = before * ((1 + growth_per_decade) ** 0.1 - 1)
+            base_migration = target_net_change - natural_change
+            combined_migration = _clamp(
+                base_migration + economic_migration, -migration_cap, migration_cap
+            )
+            domestic = combined_migration * causal.domestic_migration_share
+            international = combined_migration - domestic
+        else:
+            scenario_growth = (1 + growth_per_decade) ** 0.1 - 1
+            baseline_growth = (1 + self.profile.growth_per_decade) ** 0.1 - 1
+            target_growth = _clamp(
+                self.annual_rates["base_population_growth_rate"]
+                + scenario_growth
+                - baseline_growth,
+                -0.3,
+                0.3,
+            )
+            target_net_change = before * target_growth
+            baseline_net_migration = baseline_immigration - baseline_emigration
+            growth_adjustment = target_net_change - natural_change - baseline_net_migration
+            domestic = (
+                growth_adjustment + economic_migration
+            ) * causal.domestic_migration_share
+            international = (
+                baseline_net_migration
+                + (growth_adjustment + economic_migration)
+                * (1 - causal.domestic_migration_share)
+            )
 
         for start_year, recovery_years, annual_flow, flow_channel in self._recovery_flows:
             elapsed = year - start_year
@@ -669,11 +741,23 @@ class DemographicEngine:
             natural_change=births - deaths,
             target_growth_per_decade=growth_per_decade,
             housing_pressure=causal.housing_pressure,
+            immigration=baseline_immigration,
+            emigration=baseline_emigration,
             dependency_ratio=self.cohorts.dependency_ratio,
             working_age_population=self.cohorts.working_age_population,
             life_expectancy_years=_life_expectancy(mortality_rates),
             cohorts=dict(self.cohorts.cohorts),
         )
+
+    def _crude_rate(self, rates: Mapping[str, float]) -> float:
+        """Return an age-weighted annual rate as a fraction of current population."""
+        population = self.cohorts.population
+        if population <= 0:
+            return 0
+        return sum(
+            self.cohorts.cohorts[band] * rates.get(band, 0) / 1000
+            for band in AGE_BANDS
+        ) / population
 
     @staticmethod
     def _age_survivors(survivors: dict[str, float]) -> None:
@@ -746,6 +830,7 @@ class CausalEffects:
     """Bounded previous-year dependencies shared by the annual engines."""
 
     housing_pressure: float
+    housing_surplus: float
     fertility_factor: float
     migration_rate: float
     domestic_migration_share: float
@@ -765,19 +850,26 @@ class CausalDependencyEngine:
         infrastructure_index: float,
         education_access_index: float,
         drivers: Sequence[str],
+        housing_responses: Mapping[str, float] | None = None,
     ) -> CausalEffects:
         """Calculate bounded effects using only previous-period state."""
+        responses = HousingThresholds.model_validate(housing_responses or {}).model_dump()
         housing_pressure = _clamp(
             (demographics.population - housing_capacity) / max(housing_capacity, 1),
             0,
             3,
+        )
+        housing_surplus = _clamp(
+            (housing_capacity - demographics.population) / max(housing_capacity, 1),
+            0,
+            1,
         )
         real_income_gap = max(0, economy.inflation_pct - economy.wage_growth_pct)
         fertility_factor = _clamp(
             1
             - max(0, economy.unemployment_pct - 5) * 0.012
             - real_income_gap * 0.003
-            - housing_pressure * 0.12,
+            - housing_pressure * responses["shortage_fertility_response"],
             0.25,
             1.1,
         )
@@ -785,7 +877,8 @@ class CausalDependencyEngine:
             (5 - economy.unemployment_pct) * 0.0004
             + _clamp(economy.real_wage_growth_pct, -20, 20) * 0.0001
             + max(0, economy.gdp_growth_pct) * 0.0001
-            - housing_pressure * 0.01,
+            - housing_pressure * responses["shortage_migration_response"]
+            - housing_surplus * responses["oversupply_migration_response"],
             -0.03,
             0.03,
         )
@@ -802,7 +895,8 @@ class CausalDependencyEngine:
         infrastructure_gain = (infrastructure_index - 50) * 0.02
         poverty_drag = max(0, economy.poverty_pct - 10) * 0.025
         productivity_bonus = _clamp(
-            infrastructure_gain + education_gain - aging_drag - poverty_drag - housing_pressure * 0.5,
+            infrastructure_gain + education_gain - aging_drag - poverty_drag
+            - housing_pressure * responses["shortage_productivity_response"],
             -5,
             5,
         )
@@ -810,6 +904,7 @@ class CausalDependencyEngine:
             migration_rate = _clamp(migration_rate + 0.0015, -0.03, 0.03)
         return CausalEffects(
             housing_pressure=housing_pressure,
+            housing_surplus=housing_surplus,
             fertility_factor=fertility_factor,
             migration_rate=migration_rate,
             domestic_migration_share=domestic_share,
@@ -909,8 +1004,10 @@ class EconomicEngine:
         education_access_index: float,
         event: HistoricalEvent | None = None,
         blend: EconomicBlend | None = None,
+        housing_responses: Mapping[str, float] | None = None,
     ) -> EconomicState:
         """Advance one annual period; limit rates before compounding indices."""
+        responses = HousingThresholds.model_validate(housing_responses or {}).model_dump()
         previous = self.state
         baseline = self._macro(self.baseline_metadata)
         scenario = dict(blend.macro) if blend is not None else self._macro(self.metadata)
@@ -947,7 +1044,9 @@ class EconomicEngine:
             - stress * 0.02, -100, 200,
         )
         investment_change = _clamp(
-            investment_change - max(0, interest_rate - baseline["interest_rate_pct"]) * 0.08,
+            investment_change
+            - max(0, interest_rate - baseline["interest_rate_pct"]) * 0.08
+            - causal.housing_surplus * responses["oversupply_investment_penalty_pct"],
             -100,
             200,
         )
@@ -1088,7 +1187,12 @@ class EconomicEngine:
             previous.property_value_index * deviation_ratio(
                 impacts["asset_market"]["property_value_change_pct"] if impacts else 0,
                 blend.previous_impacts["asset_market"]["property_value_change_pct"] if blend else None,
-            ), 0.1, 1e8,
+            ) * max(
+                0.95,
+                1 - causal.housing_surplus * responses["oversupply_property_value_response"],
+            ),
+            0.1,
+            1e8,
         )
         productive_capital = _clamp(
             previous.productive_capital_index * deviation_ratio(
@@ -1126,7 +1230,8 @@ class EconomicEngine:
         affordability = _clamp(
             previous.housing_affordability_index
             + real_wage * 0.25
-            - causal.housing_pressure * 2,
+            - causal.housing_pressure * responses["shortage_affordability_response"]
+            + causal.housing_surplus * responses["oversupply_affordability_response"],
             0,
             200,
         )
@@ -1320,6 +1425,8 @@ class HistoricalSimulationEngine:
         horizon_years: int,
         city_map_id: str | None,
         scenario_plan: Sequence[tuple[int, DemographicsData, EconomicsData]] | None = None,
+        annual_rates: Mapping[str, float] | None = None,
+        housing_responses: Mapping[str, float] | None = None,
     ) -> None:
         if (
             not _finite_number(initial_population)
@@ -1334,6 +1441,9 @@ class HistoricalSimulationEngine:
         self.economic_profile = economics
         self.initial_population = initial_population
         self.housing_capacity = housing_capacity
+        self.housing_responses = HousingThresholds.model_validate(
+            housing_responses or {}
+        ).model_dump()
         self.infrastructure_index = infrastructure_index
         self.education_access_index = education_access_index
         self.scenario_plan = scenario_plan
@@ -1346,7 +1456,9 @@ class HistoricalSimulationEngine:
             city_map_id=city_map_id,
             scenario_plan=scenario_plan,
         )
-        self.demographic_engine = DemographicEngine(demographics, initial_population)
+        self.demographic_engine = DemographicEngine(
+            demographics, initial_population, annual_rates=annual_rates,
+        )
         self.economic_engine = EconomicEngine(
             economics,
             baseline_economics,
@@ -1371,8 +1483,13 @@ class HistoricalSimulationEngine:
         year: int,
         growth_per_decade: float,
         recession_severity: float,
+        housing_capacity: float | None = None,
     ) -> dict[str, Any]:
         """Advance one year using prior-year state for causal feedback."""
+        if housing_capacity is not None:
+            if not _finite_number(housing_capacity) or housing_capacity <= 0:
+                raise HTTPException(503, "Annual housing capacity is invalid")
+            self.housing_capacity = housing_capacity
         previous_demographics = self.demographic_engine.cohorts
         previous_economy = self.economic_engine.state
         drivers = self._drivers
@@ -1390,6 +1507,7 @@ class HistoricalSimulationEngine:
             infrastructure_index=self.infrastructure_index,
             education_access_index=self.education_access_index,
             drivers=drivers,
+            housing_responses=self.housing_responses,
         )
         economic_events = [event for event in self.events.events if event.event_id.startswith("economic:")]
         economic_event = economic_events[0] if economic_events else None
@@ -1407,6 +1525,7 @@ class HistoricalSimulationEngine:
             education_access_index=self.education_access_index,
             event=economic_event if blend is None else None,
             blend=blend,
+            housing_responses=self.housing_responses,
         )
         demographics = self.demographic_engine.step(
             year=year,

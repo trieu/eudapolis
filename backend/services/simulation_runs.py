@@ -1,6 +1,7 @@
 """Application services for city simulation runs and history."""
 
 from collections.abc import Callable
+from typing import Any
 
 from fastapi import HTTPException
 from pydantic import ValidationError
@@ -73,6 +74,11 @@ def _city_context(
             "id": city_map.id,
             "name": city_map.name,
             "metadata": city_map.metadata_json,
+            "geography": engine.geography.model_dump(),
+            "popular_weather_conditions": engine.popular_weather_conditions,
+            "base_demographics": engine.base_demographics.model_dump(),
+            "annual_rates": engine.city_annual_rates.model_dump(),
+            "housing_thresholds": engine.housing_thresholds.model_dump(),
         }
     else:
         map_snapshot = {"id": None, "name": None, "metadata": {"grid": {
@@ -118,7 +124,7 @@ def calculate_city_metrics(
     db: Session,
     city: CityInput,
     grid: CityMapGrid | None,
-) -> dict[str, int]:
+) -> dict[str, Any]:
     """Calculate the current city metrics without persisting a simulation run."""
     return CitySimulation(db, city, grid).metrics()
 

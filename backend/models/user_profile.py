@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, Integer, JSON, String, func
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Integer, JSON, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.models.base import Base
@@ -57,6 +57,12 @@ class UserProfile(Base):
         nullable=False,
         default=PROFILE_STATUS_PENDING,
         server_default="0",
+    )
+    leaderboard_sharing: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default="false",
     )
 
     __table_args__ = (

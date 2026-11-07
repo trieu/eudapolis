@@ -16,7 +16,7 @@ from starlette.staticfiles import NotModifiedResponse
 from starlette.types import Scope
 
 from backend.config import config
-from backend.api_routers.common import DEV_MODE, PUBLIC
+from backend.api_routers.common import DEV_MODE, PUBLIC, ROOT
 
 
 @dataclass(frozen=True)
@@ -116,6 +116,7 @@ class CachedStaticFiles(StaticFiles):
 
 router = APIRouter()
 static_files = CachedStaticFiles(directory=PUBLIC, html=True, cache_enabled=config.cache_static_assets)
+media_static_files = StaticFiles(directory=PUBLIC / "media")
 
 
 @router.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse, include_in_schema=False)

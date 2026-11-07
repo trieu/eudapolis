@@ -97,3 +97,16 @@ def test_development_compose_config_does_not_include_api():
         cwd=ROOT, env=environment, capture_output=True, text=True, check=True,
     )
     assert set(result.stdout.splitlines()) == {"postgres", "redis"}
+
+
+def test_media_mount_serves_assets_from_public_media_directory():
+    from starlette.testclient import TestClient
+
+    from backend.main import app
+
+    asset = ROOT / "public" / "media" / "eudapolis.jpeg"
+    response = TestClient(app).get("/media/eudapolis.jpeg")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/jpeg"
+    assert response.content == asset.read_bytes()

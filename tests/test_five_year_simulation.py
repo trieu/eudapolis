@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from backend.game_agents.simulation import CityInput, CitySimulation
 from backend.models.base import Base
+from backend.models.city_map import CityMap
 from backend.models.demographics_data import DemographicsData
 from backend.models.economics_data import EconomicsData
 from backend.models.simulation_rule import SimulationRule
@@ -12,6 +13,7 @@ from backend.models.weather_data import WeatherData
 from backend.scripts.seed import seed_database
 from backend.services.historical_simulation import HistoricalSimulationEngine
 from backend.services.simulation_inputs import SimulationInputs, snapshot_inputs
+from backend.services.city_maps import CityMapGrid
 
 
 def test_five_year_stages_schedule_fresh_events_and_preserve_history(monkeypatch):
@@ -68,6 +70,214 @@ def test_five_year_stages_schedule_fresh_events_and_preserve_history(monkeypatch
     database.dispose()
 
 
+def test_city_map_population_is_independent_of_residential_supply():
+    database = create_engine("sqlite://")
+    Base.metadata.create_all(database)
+    with Session(database, expire_on_commit=False) as db:
+        seed_database(db)
+        rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+        inputs = SimulationInputs(
+            demographics=db.scalar(
+                select(DemographicsData).where(DemographicsData.name == "baseline_historical")
+            ),
+            economics=db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline")),
+            weather=db.scalar(select(WeatherData).where(WeatherData.name == "baseline")),
+        )
+        grid = CityMapGrid(
+            width=15,
+            height=12,
+            cell_size=1.18,
+            river=[5] * 12,
+        )
+        results = []
+        for units in (25_000, 30_000, 50_000):
+            city_map = CityMap(
+                name=f"Population test {units}",
+                base_population=100_000,
+                base_housing_units=units,
+                base_average_household_size=3.33,
+                metadata_json={"grid": grid.model_dump()},
+            )
+            db.add(city_map)
+            db.commit()
+            engine = CitySimulation(
+                db,
+                CityInput(rule_id=rule.id, city_map_id=city_map.id, placements=[]),
+                grid=grid,
+                input_provider=lambda _db: inputs,
+            )
+            results.append(engine.metrics())
+
+        assert {result["pop"] for result in results} == {100_000}
+        assert [result["housing"]["housing_units"] for result in results] == [
+            25_000, 30_000, 50_000,
+        ]
+        assert results[0]["housing"]["status"] == "shortage"
+        assert results[2]["housing"]["status"] == "oversupply"
+    database.dispose()
+
+
+def test_city_weather_plan_uses_only_named_weather_data_profiles():
+    database = create_engine("sqlite://")
+    Base.metadata.create_all(database)
+    with Session(database, expire_on_commit=False) as db:
+        seed_database(db)
+        rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+        rule.hyperparameters = {**rule.hyperparameters, "decades": 1, "unrest_year": 10}
+        db.commit()
+        demographics = db.scalar(
+            select(DemographicsData).where(DemographicsData.name == "baseline_historical")
+        )
+        economics = db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline"))
+        weather = db.scalar(select(WeatherData).where(WeatherData.name == "baseline"))
+        grid = CityMapGrid(width=15, height=12, cell_size=1.18, river=[5] * 12)
+        preferred_conditions = {
+            "summer": "heatwave_mild",
+            "wet_season": "heavy_rain_moderate",
+        }
+        city_map = CityMap(
+            name="Weather profile scenario",
+            base_population=100_000,
+            base_housing_units=31_620,
+            base_average_household_size=3.33,
+            popular_weather_conditions=preferred_conditions,
+            metadata_json={"grid": grid.model_dump()},
+        )
+        db.add(city_map)
+        db.commit()
+        inputs = SimulationInputs(
+            demographics=demographics,
+            economics=economics,
+            weather=weather,
+        )
+        engine = CitySimulation(
+            db,
+            CityInput(rule_id=rule.id, city_map_id=city_map.id, placements=[]),
+            grid=grid,
+            input_provider=lambda _db: inputs,
+        )
+
+        engine.timeline()
+
+        assert len(engine.weather_plan) == 2
+        assert {profile.name for _, profile in engine.weather_plan} <= set(
+            preferred_conditions.values()
+        )
+    database.dispose()
+
+
+def test_recession_reduces_housing_investment_without_an_instant_collapse(monkeypatch):
+    database = create_engine("sqlite://")
+    Base.metadata.create_all(database)
+    with Session(database, expire_on_commit=False) as db:
+        seed_database(db)
+        rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+        rule.hyperparameters = {**rule.hyperparameters, "decades": 1, "unrest_year": 10}
+        profiles = {
+            item.name: item for item in db.scalars(select(EconomicsData))
+        }
+        demographics = db.scalar(
+            select(DemographicsData).where(DemographicsData.name == "baseline_historical")
+        )
+        weather = db.scalar(select(WeatherData).where(WeatherData.name == "baseline"))
+        grid = CityMapGrid(width=15, height=12, cell_size=1.18, river=[5] * 12)
+        city_map = CityMap(
+            name="Recession scenario",
+            base_population=100_000,
+            base_housing_units=31_620,
+            base_average_household_size=3.33,
+            metadata_json={"grid": grid.model_dump()},
+        )
+        db.add(city_map)
+        db.commit()
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_demographic_event",
+            lambda _profiles: demographics,
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_economic_event",
+            lambda _profiles: profiles["great_depression"],
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_weather_profile",
+            lambda _profiles, _previous: weather,
+        )
+        inputs = SimulationInputs(
+            demographics=demographics,
+            economics=profiles["baseline"],
+            weather=weather,
+        )
+        engine = CitySimulation(
+            db,
+            CityInput(city_map_id=city_map.id, placements=[]),
+            grid=grid,
+            input_provider=lambda _db: inputs,
+        )
+
+        timeline = engine.timeline()
+
+        recession_investment = timeline[0]["housing"]["residential_investment_attractiveness"]
+        assert 0 < recession_investment < 100
+        assert 0 < engine.annual_history[4]["economy"]["investment_index"] < 100
+    database.dispose()
+
+
+def test_rapid_urbanization_is_demographic_and_exposes_housing_shortage(monkeypatch):
+    database = create_engine("sqlite://")
+    Base.metadata.create_all(database)
+    with Session(database, expire_on_commit=False) as db:
+        seed_database(db)
+        rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+        rule.hyperparameters = {**rule.hyperparameters, "decades": 1, "unrest_year": 10}
+        demographics = {
+            item.name: item for item in db.scalars(select(DemographicsData))
+        }
+        economics = db.scalar(select(EconomicsData).where(EconomicsData.name == "baseline"))
+        weather = db.scalar(select(WeatherData).where(WeatherData.name == "baseline"))
+        grid = CityMapGrid(width=15, height=12, cell_size=1.18, river=[5] * 12)
+        city_map = CityMap(
+            name="Rapid urbanization scenario",
+            base_population=100_000,
+            base_housing_units=20_000,
+            base_average_household_size=3.33,
+            metadata_json={"grid": grid.model_dump()},
+        )
+        db.add(city_map)
+        db.commit()
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_demographic_event",
+            lambda _profiles: demographics["refugee_influx"],
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_economic_event",
+            lambda _profiles: economics,
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_weather_profile",
+            lambda _profiles, _previous: weather,
+        )
+        inputs = SimulationInputs(
+            demographics=demographics["baseline_historical"],
+            economics=economics,
+            weather=weather,
+        )
+        engine = CitySimulation(
+            db,
+            CityInput(city_map_id=city_map.id, placements=[]),
+            grid=grid,
+            input_provider=lambda _db: inputs,
+        )
+
+        timeline = engine.timeline()
+
+        before_urbanization = engine.annual_history[3]["demographics"]["population"]
+        after_urbanization = engine.annual_history[4]["demographics"]["population"]
+        assert after_urbanization > before_urbanization
+        assert timeline[0]["housing"]["status"] == "shortage"
+        assert timeline[0]["housing"]["construction_incentive"] > 0
+    database.dispose()
+
+
 def test_stage_forecasts_apply_only_when_the_scenario_starts(monkeypatch):
     database = create_engine("sqlite://")
     Base.metadata.create_all(database)
@@ -114,7 +324,9 @@ def test_stage_forecasts_apply_only_when_the_scenario_starts(monkeypatch):
             db, CityInput(rule_id=rule.id, placements=[{"x": 1, "y": 0, "type": "home"}]),
             input_provider=lambda _db: inputs,
         )
-        engine.metrics = lambda _growth=1: {"pop": 10, "wb": 100, "we": 100, "ha": 100}
+        engine.metrics = lambda _growth=1: {
+            "pop": 10, "wb": 100, "we": 100, "ha": 100, "housing": {},
+        }
         engine.timeline()
 
         initial_inputs = {
@@ -218,7 +430,9 @@ def test_surviving_century_has_twenty_five_year_stages(monkeypatch):
             db, CityInput(rule_id=rule.id, placements=[{"x": 1, "y": 0, "type": "home"}]),
         )
         monkeypatch.setattr(
-            engine, "metrics", lambda _growth=1: {"pop": 10, "wb": 100, "we": 100, "ha": 100},
+            engine, "metrics", lambda _growth=1: {
+                "pop": 10, "wb": 100, "we": 100, "ha": 100, "housing": {},
+            },
         )
         timeline = engine.timeline()
         assert [step["yr"] for step in timeline] == list(range(5, 101, 5))

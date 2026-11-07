@@ -835,7 +835,11 @@ def test_faith_buildings_match_comparable_generic_worship(api):
         })
         assert response.status_code == 200
         results.append(response.json())
-    assert results[0] == results[1] == {"pop": 3, "wb": 31, "we": 0, "ha": 36}
+    assert results[0] == results[1]
+    assert {key: results[0][key] for key in ("pop", "wb", "we", "ha")} == {
+        "pop": 3, "wb": 41, "we": 0, "ha": 36,
+    }
+    assert results[0]["housing"]["housing_units"] == 1
 
 
 def test_core_reference_city_remains_affordable_and_simulatable(api, baseline_simulation_inputs):
@@ -853,7 +857,10 @@ def test_core_reference_city_remains_affordable_and_simulatable(api, baseline_si
     assert sum(costs[item["type"]] for item in placements) == 35
     assert 35 <= 6 + len(categories) * 6
     metrics = client.post("/api/simulation/metrics", json=body)
-    assert metrics.json() == {"pop": 3, "wb": 72, "we": 100, "ha": 70}
+    assert {key: metrics.json()[key] for key in ("pop", "wb", "we", "ha")} == {
+        "pop": 3, "wb": 82, "we": 100, "ha": 70,
+    }
+    assert metrics.json()["housing"]["housing_occupancy_rate"] == 1
     save_city_for_simulation(client, body)
     run = client.post("/api/simulation/run", json=body)
     assert run.status_code == 200
@@ -899,7 +906,7 @@ def test_factory_pollution_reduces_nearby_homes_without_changing_jobs(api):
     distant = metrics([home, {"x": 4, "y": 0, "type": "factory"}])
     nearby = metrics([home, {"x": 2, "y": 0, "type": "factory"}])
 
-    assert (no_factory["wb"], no_factory["ha"]) == (30, 25)
+    assert (no_factory["wb"], no_factory["ha"]) == (40, 25)
     assert (distant["wb"], distant["ha"]) == (no_factory["wb"], no_factory["ha"])
     assert nearby["wb"] < distant["wb"]
     assert nearby["ha"] < distant["ha"]
@@ -925,7 +932,10 @@ def test_lesson_impact_is_bounded(api):
             "mastery": {lesson["id"]: 6 for lesson in lessons}}
     result = client.post("/api/simulation/metrics", json=body)
     assert result.status_code == 200
-    assert result.json() == {"pop": 3, "wb": 40, "we": 10, "ha": 35}
+    assert {key: result.json()[key] for key in ("pop", "wb", "we", "ha")} == {
+        "pop": 3, "wb": 50, "we": 10, "ha": 35,
+    }
+    assert result.json()["housing"]["average_people_per_occupied_home"] == 3
 
 
 @pytest.mark.parametrize("url,dbname,user", [
@@ -1049,7 +1059,7 @@ def test_simulation_uses_saved_city_and_snapshots_map_and_buildings(api, baselin
 
     client, factory = api
     with factory() as db:
-        city_map = CityMap(name="Saved city", metadata_json={"grid": {
+        city_map = CityMap(name="Saved city", base_population=6, metadata_json={"grid": {
             "width": 15, "height": 12, "cell_size": 1.18, "river": [7] * 12,
             "natural_areas": [{"x": 0, "y": 0, "type": "forest"}],
         }, "names": {"vi": "Thành phố"}})

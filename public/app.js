@@ -1371,14 +1371,33 @@
     // ── Learning, assessment and interface ───────────────────────────────────
     function renderCityStats() {
       const metrics = cityMetrics;
+      const housing = metrics?.housing;
+      const number = new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 1 });
       const stats = [
         { name: translate("wellbeing"), value: metrics?.wb, color: "#14b8a6", icon: "bi-heart-pulse-fill" },
         { name: translate("wealth"), value: metrics?.we, color: "#f59e0b", icon: "bi-coin" },
         { name: translate("happiness"), value: metrics?.ha, color: "#ec4899", icon: "bi-emoji-smile-fill" }
       ];
-      $("#st").html(stats.map(({ name, value, color, icon }) =>
-        `<div class="min-w-0"><div class="flex items-center justify-between gap-2 text-[11px]"><span class="city-health-metric-label truncate font-semibold text-slate-600"><i class="bi ${icon} city-health-metric-icon" style="color:${color}" aria-hidden="true"></i>${escapeHTML(name)}</span><b class="text-slate-900">${value ?? "—"}</b></div><div class="stat-track"><i style="width:${value == null ? 0 : Math.max(2, value)}%;background:${color}"></i></div></div>`
-      ).join("") + `<div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-[11px]"><span class="city-health-metric-label font-semibold text-slate-500"><i class="bi bi-people-fill city-health-metric-icon" aria-hidden="true"></i>${escapeHTML(translate("population"))}</span><b class="text-slate-900">${metrics ? metrics.pop.toLocaleString() : "—"}</b></div>`);
+      const scoreMarkup = stats.map(({ name, value, color, icon }) => {
+        const score = Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : null;
+        const displayedValue = score === null ? "—" : number.format(score);
+        const meterAttributes = score === null
+          ? 'aria-hidden="true"'
+          : `role="meter" aria-label="${escapeHTML(name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}"`;
+        return `<div class="city-health-score" style="--score-color:${color}"><div class="city-health-score-heading"><span class="city-health-metric-label"><i class="bi ${icon} city-health-metric-icon" aria-hidden="true"></i>${escapeHTML(name)}</span><b class="city-health-score-value">${escapeHTML(displayedValue)}</b></div><div class="city-health-track" ${meterAttributes}><span style="width:${score ?? 0}%"></span></div></div>`;
+      }).join("");
+      const housingOccupancy = Number.isFinite(housing?.housing_occupancy_rate)
+        ? `${number.format(housing.housing_occupancy_rate * 100)}%`
+        : "—";
+      const peoplePerOccupiedHome = Number.isFinite(housing?.average_people_per_occupied_home)
+        ? `${number.format(housing.average_people_per_occupied_home)} ${translate("peoplePerOccupiedHome")}`
+        : "";
+      const housingMarkup = housing
+        ? `<div class="city-health-detail"><i class="bi bi-house-fill city-health-detail-icon" aria-hidden="true"></i><div class="city-health-detail-copy"><span class="city-health-detail-label">${escapeHTML(translate("housingOccupancy"))}</span><div class="city-health-detail-value"><b>${escapeHTML(housingOccupancy)}</b>${peoplePerOccupiedHome ? `<span>${escapeHTML(peoplePerOccupiedHome)}</span>` : ""}</div></div></div>`
+        : "";
+      const population = Number.isFinite(metrics?.pop) ? number.format(metrics.pop) : "—";
+      const populationMarkup = `<div class="city-health-detail"><i class="bi bi-people-fill city-health-detail-icon" aria-hidden="true"></i><div class="city-health-detail-copy"><span class="city-health-detail-label">${escapeHTML(translate("population"))}</span><div class="city-health-detail-value"><b>${escapeHTML(population)}</b></div></div></div>`;
+      $("#st").html(`<div class="city-health-scores">${scoreMarkup}</div><div class="city-health-details">${housingMarkup}${populationMarkup}</div>`);
     }
 
     function lessonUnlockMarkup(lessonIndex) {
@@ -2392,10 +2411,26 @@
             changeIcon: change > 0 ? "bi-arrow-up-short" : change < 0 ? "bi-arrow-down-short" : "bi-dash",
           };
         };
+        const housing = state.housing;
+        const housingSummary = housing
+          ? translate("simulationHousingSummary", {
+            occupancy: new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 1 })
+              .format(housing.housing_occupancy_rate * 100),
+            occupied: new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 0 })
+              .format(housing.occupied_housing_units),
+            units: new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 0 })
+              .format(housing.housing_units),
+            ratio: new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 2 })
+              .format(housing.housing_supply_demand_ratio),
+            average: new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 1 })
+              .format(housing.average_people_per_occupied_home),
+          })
+          : "";
 
         return {
           year: translate("simulationYear", { year: state.yr }),
           population: state.pop.toLocaleString(currentLanguage()),
+          housingSummary,
           people: translate("people"),
           eventDescription: collapsed
             ? translate("cityCollapsed")

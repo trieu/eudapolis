@@ -261,6 +261,7 @@ Anonymous, Google-authenticated and local email/password profiles.
 | `updated_at` | `timestamp with time zone` | PostgreSQL `NOW()`, `NOT NULL`; SQLAlchemy emits `NOW()` on ORM updates | Profile modification timestamp |
 | `last_login_at` | `timestamp with time zone` | nullable | Last successful authentication, managed by the authentication service |
 | `profile_status` | `integer` | `NOT NULL`, server default `0`, check `0`, `1`, `2`, or `3` | Account lifecycle: `0` pending, `1` active, `2` inactive, `3` banned |
+| `leaderboard_sharing` | `boolean` | `NOT NULL`, Python/server default `false` | Explicit opt-in to sharing the profile's latest result |
 
 `GET /api/profile` creates an anonymous profile with role `1` if no valid session
 exists. The explicit `./seed_data.sh admin` command creates or updates the
@@ -271,6 +272,10 @@ authentication, successful Google authentication, and verified account-linking
 operations set the profile to `active` and update `last_login_at`. Inactive and
 banned profiles cannot sign in. The public profile API and admin profile APIs
 return the lifecycle timestamps/status fields but never return `password_hash`.
+Leaderboard sharing is opt-in and stored on the profile; only its latest result
+for the selected map can be shared. Existing databases must be recreated using
+the local reset workflow because `create_all()` does not add this column to an
+existing profile table.
 Registration upgrades that profile; login switches to the matched local or
 Google profile without merging. Google and local credentials are never
 automatically linked by email. Explicit linking verifies both identities and

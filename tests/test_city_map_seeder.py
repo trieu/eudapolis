@@ -1,5 +1,6 @@
 """Tests for the sample city map seeder and its shell entry point."""
 
+import csv
 import os
 from collections import Counter
 from pathlib import Path
@@ -31,8 +32,31 @@ def test_seed_inserts_nature_maps_without_changing_existing_maps():
             upsert_sample_city_maps(db)
             db.commit()
             maps = list(db.scalars(select(CityMap).where(CityMap.id != legacy_id).order_by(CityMap.name)))
-            assert len(maps) == 30
-            assert len({tuple(item.metadata_json["grid"]["river"]) for item in maps}) == 30
+            assert len(maps) == 35
+            assert {item.name for item in maps} == {
+                "Ho Chi Minh City", "Hanoi", "Da Nang", "Hai Phong", "Can Tho", "Hue",
+                "Tokyo", "Seoul", "Beijing", "Shanghai", "Singapore", "Bangkok",
+                "London", "Paris", "Berlin", "Rome", "Amsterdam", "Moscow",
+                "New York City", "Los Angeles", "Chicago", "Toronto", "Vancouver",
+                "Mexico City", "São Paulo", "Rio de Janeiro", "Buenos Aires",
+                "Santiago", "Bogotá", "Cairo", "Lagos", "Nairobi", "Cape Town",
+                "Sydney", "Melbourne",
+            }
+            assert {item.name for item in maps} == {
+                "Ho Chi Minh City", "Hanoi", "Da Nang", "Hai Phong", "Can Tho", "Hue",
+                "Tokyo", "Seoul", "Beijing", "Shanghai", "Singapore", "Bangkok",
+                "London", "Paris", "Berlin", "Rome", "Amsterdam", "Moscow",
+                "New York City", "Los Angeles", "Chicago", "Toronto", "Vancouver",
+                "Mexico City", "São Paulo", "Rio de Janeiro", "Buenos Aires",
+                "Santiago", "Bogotá", "Cairo", "Lagos", "Nairobi", "Cape Town",
+                "Sydney", "Melbourne",
+            }
+            assert len({item.name for item in maps}) == 35
+            assert len({tuple(item.metadata_json["grid"]["river"]) for item in maps}) == 35
+            with (ROOT / "data/seed/edp_weather_data.csv").open(
+                encoding="utf-8", newline=""
+            ) as source:
+                weather_names = {row["name"] for row in csv.DictReader(source)}
             large_maps = [
                 item for item in maps
                 if item.metadata_json["grid"]["width"] == 30
@@ -41,6 +65,22 @@ def test_seed_inserts_nature_maps_without_changing_existing_maps():
             assert len(large_maps) == 1
             for item in maps:
                 grid = CityMapGrid.model_validate(item.metadata_json["grid"])
+                assert len(item.country_code) == 3
+                assert item.country_name
+                assert item.region
+                assert -90 <= item.latitude <= 90
+                assert -180 <= item.longitude <= 180
+                assert item.area_km2 > 0
+                assert -500 <= item.elevation_m <= 9_000
+                assert item.popular_weather_conditions
+                assert set(item.popular_weather_conditions.values()) <= weather_names
+                assert item.base_population_growth_rate == pytest.approx(
+                    item.base_birth_rate - item.base_death_rate
+                    + item.base_immigration_rate - item.base_emigration_rate
+                )
+                assert item.base_housing_units == round(
+                    item.base_population / item.base_average_household_size / 0.95
+                )
                 assert set(item.metadata_json["names"]) == {"vi"}
                 assert item.metadata_json["names"]["vi"].strip()
                 assert {area.type for area in grid.natural_areas} == {
@@ -62,7 +102,7 @@ def test_seed_inserts_nature_maps_without_changing_existing_maps():
             db.commit()
             db.expire_all()
             all_maps = list(db.scalars(select(CityMap)))
-            assert len(all_maps) == 32
+            assert len(all_maps) == 37
             assert {
                 item.id: (item.name, item.metadata_json)
                 for item in all_maps if item.id not in (custom_id, legacy_id, edited_id)
@@ -81,6 +121,44 @@ def test_seed_inserts_nature_maps_without_changing_existing_maps():
         engine.dispose()
 
 
+def test_seed_assigns_coherent_baselines_and_preserves_custom_values():
+    engine = create_engine("sqlite://")
+    try:
+        CityMap.metadata.create_all(engine, tables=[CityMap.metadata.tables[CityMap.__tablename__]])
+        with Session(engine) as db:
+            upsert_sample_city_maps(db)
+            standard = db.scalar(select(CityMap).where(CityMap.name == "Hanoi"))
+            grand_city = db.scalar(select(CityMap).where(CityMap.name == "São Paulo"))
+            assert standard is not None and grand_city is not None
+            assert standard.base_population == 65_000
+            assert standard.base_housing_units == 20_124
+            assert standard.base_average_household_size == 3.4
+            assert standard.base_population_growth_rate == pytest.approx(
+                standard.base_birth_rate - standard.base_death_rate
+                + standard.base_immigration_rate - standard.base_emigration_rate
+            )
+            assert grand_city.base_population == 100_000
+            assert grand_city.base_housing_units == 37_594
+            assert grand_city.base_environmental_quality < standard.base_environmental_quality
+            standard.base_population = 100
+            db.commit()
+
+            upsert_sample_city_maps(db)
+            db.commit()
+            db.refresh(standard)
+            assert standard.base_population == 100
+
+            standard.base_population = 45_000
+            db.commit()
+
+            upsert_sample_city_maps(db)
+            db.commit()
+            db.refresh(standard)
+            assert standard.base_population == 45_000
+    finally:
+        engine.dispose()
+
+
 def test_city_map_command_seeds_a_fresh_database_twice(tmp_path):
     database_path = tmp_path / "maps.sqlite"
     environment = {
@@ -95,12 +173,12 @@ def test_city_map_command_seeds_a_fresh_database_twice(tmp_path):
             cwd=ROOT, env=environment, capture_output=True, text=True, check=False,
         )
         assert result.returncode == 0, result.stderr
-        assert "Seeded 30 sample city maps; existing maps were preserved." in result.stdout
+        assert "Seeded 35 sample city maps; existing maps were preserved." in result.stdout
 
     engine = create_engine(f"sqlite:///{database_path}")
     try:
         with Session(engine) as db:
-            assert len(list(db.scalars(select(CityMap)))) == 30
+            assert len(list(db.scalars(select(CityMap)))) == 35
     finally:
         engine.dispose()
 
@@ -142,7 +220,7 @@ def test_new_sample_map_ids_do_not_replace_legacy_map_progress():
             legacy = db.get(CityMap, legacy_id)
             assert legacy is not None
             assert legacy.metadata_json == {"legacy": True}
-            assert len(list(db.scalars(select(CityMap)))) == 31
+            assert len(list(db.scalars(select(CityMap)))) == 36
     finally:
         engine.dispose()
 
@@ -188,11 +266,11 @@ def test_reseeding_preserves_generated_world_and_its_progress():
 
 def test_generated_worlds_are_diverse_reproducible_and_playable():
     assert len(SAMPLE_MAPS) == 5
-    assert len(WORLD_MAPS) == 25
+    assert len(WORLD_MAPS) == 30
     assert len({key for key, _, _ in WORLD_MAPS}) == len(WORLD_MAPS)
     assert len({name for _, name, _ in WORLD_MAPS}) == len(WORLD_MAPS)
     assert Counter(kind for _, _, kind in WORLD_MAPS) == {
-        "forest": 4, "mountain": 4, "water": 4, "wetland": 4, "desert": 4, "grassland": 5,
+        "forest": 8, "mountain": 3, "water": 5, "wetland": 3, "desert": 3, "grassland": 8,
     }
     sizes = set()
     rivers = set()
@@ -227,7 +305,7 @@ def test_generated_worlds_are_diverse_reproducible_and_playable():
     assert len(sizes) >= 20
     assert len({width for width, _ in sizes}) >= 8
     assert len({height for _, height in sizes}) >= 8
-    assert len(rivers) == 25
+    assert len(rivers) == 30
     assert large_worlds == ["grand-city"]
 
 

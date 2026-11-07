@@ -7,7 +7,6 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.models.leaderboard_sharing import LeaderboardSharing
 from backend.models.simulation_run import SimulationRun
 from backend.models.user_profile import PROFILE_STATUS_ACTIVE, UserProfile
 from backend.api_routers.common import utc_timestamp
@@ -15,18 +14,16 @@ from backend.api_routers.common import utc_timestamp
 
 def sharing_enabled(db: Session, profile_id: str) -> bool:
     """Return whether the player explicitly opted in."""
-    setting = db.get(LeaderboardSharing, profile_id)
-    return setting is not None and setting.enabled
+    profile = db.get(UserProfile, profile_id)
+    return profile is not None and profile.leaderboard_sharing
 
 
 def set_sharing(db: Session, profile_id: str, enabled: bool) -> None:
     """Persist the player's revocable sharing preference."""
-    db.execute(select(UserProfile.id).where(UserProfile.id == profile_id).with_for_update()).one()
-    setting = db.get(LeaderboardSharing, profile_id)
-    if setting is None:
-        db.add(LeaderboardSharing(profile_id=profile_id, enabled=enabled))
-    else:
-        setting.enabled = enabled
+    profile = db.execute(
+        select(UserProfile).where(UserProfile.id == profile_id).with_for_update()
+    ).scalar_one()
+    profile.leaderboard_sharing = enabled
     db.commit()
 
 
@@ -35,11 +32,10 @@ def latest_shared_result(db: Session, run_id: str, map_id: str | None) -> dict:
     row = db.execute(
         select(SimulationRun, UserProfile.display_name)
         .join(UserProfile, UserProfile.id == SimulationRun.profile_id)
-        .join(LeaderboardSharing, LeaderboardSharing.profile_id == UserProfile.id)
         .where(
             SimulationRun.id == run_id,
             SimulationRun.city_map_id == map_id,
-            LeaderboardSharing.enabled.is_(True),
+            UserProfile.leaderboard_sharing.is_(True),
             UserProfile.profile_status == PROFILE_STATUS_ACTIVE,
             (UserProfile.google_sub.is_not(None) | UserProfile.login_email.is_not(None)),
         )

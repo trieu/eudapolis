@@ -103,12 +103,16 @@
           <i class="bi bi-plus-lg" aria-hidden="true"></i>
         </a>
       </div>
-      <div class="stat-card sm:col-span-1 xl:col-span-3">
-        <div class="mb-2 flex flex-wrap items-center justify-between gap-2"><span
-            class="city-health-title text-xs font-bold text-slate-500"><i
-              class="bi bi-activity city-health-icon" aria-hidden="true"></i><span data-i18n="cityHealth">CITY HEALTH INDICATORS</span></span><span
-            data-i18n="target" class="text-xs text-slate-400">Goals: Health, Wealth & Happiness ≥ 80 · Resilience > 75</span></div>
-        <div id="st" class="grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+      <div class="stat-card city-health-card sm:col-span-1 xl:col-span-3" aria-labelledby="city-health-heading">
+        <div class="city-health-header">
+          <div class="city-health-heading">
+            <i class="bi bi-activity city-health-icon" aria-hidden="true"></i>
+            <h2 id="city-health-heading" data-i18n="cityHealth" class="city-health-title">CITY HEALTH INDICATORS</h2>
+          </div>
+          <p class="city-health-target"><i class="bi bi-bullseye" aria-hidden="true"></i><span
+              data-i18n="target">Goals: Health, Wealth & Happiness ≥ 80 · Resilience > 75</span></p>
+        </div>
+        <div id="st" class="city-health-content"></div>
       </div>
     </section>
 
@@ -639,6 +643,7 @@
                   <span class="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
                     <i class="bi bi-people" aria-hidden="true"></i>{{population}} {{people}}
                   </span>
+                  {{#if housingSummary}}<span class="inline-flex items-center gap-1 text-xs font-medium text-slate-500"><i class="bi bi-house" aria-hidden="true"></i>{{housingSummary}}</span>{{/if}}
                 </div>
                 <p class="text-xs font-semibold text-slate-600">{{weakestLabel}} {{weakestMetric}} {{weakestValue}}.</p>
               </div>
