@@ -305,7 +305,7 @@ def test_scenario_inputs_drive_existing_simulation_rules(db, monkeypatch):
     declining = run("minimal_flood", "economic_boom", "low_fertility_aging")
     growing = run("minimal_flood", "economic_boom", "high_fertility_population_boom")
     assert mild[0]["wb"] > flood[0]["wb"]
-    assert mild[0]["we"] > recession[0]["we"]
+    assert mild[0]["economy"]["wealth_score_delta"] > recession[0]["economy"]["wealth_score_delta"]
     assert declining[0]["pop"] < growing[0]["pop"]
 
 
@@ -570,6 +570,87 @@ def test_missing_economic_baseline_fails_explicitly(db):
         CitySimulation(db, city, input_provider=lambda _db: inputs).timeline()
     assert error.value.status_code == 503
     assert "baseline" in error.value.detail.lower()
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "message"),
+    [
+        ("lesson_impact_scale", -1, "lesson impact scale"),
+        ("pollution_normalizer", 0, "pollution normalizer"),
+    ],
+)
+def test_invalid_rule_hyperparameters_fail_before_simulation(db, key, value, message):
+    seed_database(db)
+    rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+    rule.hyperparameters = {**rule.hyperparameters, key: value}
+    city = CityInput(rule_id=rule.id, placements=[Placement(x=1, y=0, type="home")])
+
+    with pytest.raises(HTTPException) as error:
+        CitySimulation(db, city)
+
+    assert error.value.status_code == 422
+    assert message in error.value.detail.lower()
+
+
+def test_non_object_rule_hyperparameters_fail_explicitly(db):
+    seed_database(db)
+    rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+    rule.hyperparameters = None
+    city = CityInput(rule_id=rule.id, placements=[Placement(x=1, y=0, type="home")])
+
+    with pytest.raises(HTTPException) as error:
+        CitySimulation(db, city)
+
+    assert error.value.status_code == 422
+    assert "hyperparameters" in error.value.detail.lower()
+
+
+def test_metrics_rejects_non_numeric_growth(db):
+    seed_database(db)
+    rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+    engine = CitySimulation(
+        db,
+        CityInput(rule_id=rule.id, placements=[Placement(x=1, y=0, type="home")]),
+    )
+
+    with pytest.raises(HTTPException) as error:
+        engine.metrics("not-a-number")
+
+    assert error.value.status_code == 422
+    assert "growth" in error.value.detail.lower()
+
+
+def test_reusing_engine_resets_market_conditions(db):
+    seed_database(db)
+    rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+    rule.hyperparameters = {
+        **rule.hyperparameters,
+        "decades": 1,
+        "unrest_year": 10,
+        "weather_disaster_probability": 0.0,
+    }
+    db.flush()
+    engine = CitySimulation(
+        db,
+        CityInput(rule_id=rule.id, placements=[Placement(x=1, y=0, type="home")]),
+    )
+    initial = engine.metrics()
+
+    engine.timeline()
+
+    assert engine.metrics() == initial
+
+
+def test_summary_rejects_empty_timeline(db):
+    seed_database(db)
+    rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+    engine = CitySimulation(
+        db,
+        CityInput(rule_id=rule.id, placements=[Placement(x=1, y=0, type="home")]),
+    )
+
+    with pytest.raises(ValueError, match="timeline cannot be empty"):
+        engine.summary([])
 
 
 def test_every_seeded_hazard_type_can_generate_a_typed_weather_event(db, monkeypatch):

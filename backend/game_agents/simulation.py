@@ -65,7 +65,7 @@ CORE_BUILDINGS = frozenset(
 
 
 class Placement(BaseModel):
-    """A building placement on the city grid."""
+    """Describe one validated building placement on the city grid."""
 
     x: int = Field(ge=0, lt=30)
     y: int = Field(ge=0, lt=30)
@@ -73,7 +73,7 @@ class Placement(BaseModel):
 
 
 class CityInput(BaseModel):
-    """Validated input for a city simulation."""
+    """Define the validated city state accepted by the simulation engine."""
 
     placements: list[Placement] = Field(max_length=900)
     mastery: dict[str, int] = Field(default_factory=dict)
@@ -233,7 +233,7 @@ def _choose_disaster_weather_profile(
 
 @dataclass(frozen=True, slots=True)
 class _StaticCityMetrics:
-    """City metrics that do not change as population grows between decades."""
+    """Cache metric inputs that depend only on the fixed city layout."""
 
     pollution_ratio: float
     green_ratio: float
@@ -245,7 +245,12 @@ class _StaticCityMetrics:
 
 
 class CityMetricsCalculator:
-    """Calculate city metrics while caching values fixed by the city layout."""
+    """Calculate city metrics and isolate layout-dependent calculations.
+
+    The calculator owns the mutable market conditions used while a timeline
+    advances. Layout-derived values are cached, while population and economic
+    values are recomputed for each requested growth state.
+    """
 
     def __init__(
         self,
@@ -270,6 +275,7 @@ class CityMetricsCalculator:
         self.parameters = parameters
         self.base_population = base_population
         self.average_household_size = average_household_size
+        self._initial_average_household_size = average_household_size
         self.investment_index = 100.0
         self.housing_thresholds = housing_thresholds
         self.river = river
@@ -327,6 +333,10 @@ class CityMetricsCalculator:
         self.average_household_size = float(average_household_size)
         self.investment_index = float(investment_index)
 
+    def reset_market_conditions(self) -> None:
+        """Restore the initial market assumptions after a timeline run."""
+        self.set_market_conditions(self._initial_average_household_size, 100.0)
+
     def mastery(self, building: str) -> float:
         """Return the lesson-based mastery multiplier for a building."""
         unlock = self.buildings[building].metadata_json["unlockLesson"]
@@ -367,7 +377,12 @@ class CityMetricsCalculator:
 
     def metrics(self, growth: float = 1) -> dict[str, Any]:
         """Calculate city population and wellbeing metrics."""
-        if not math.isfinite(growth) or growth < 0:
+        if (
+            not isinstance(growth, (int, float))
+            or isinstance(growth, bool)
+            or not math.isfinite(growth)
+            or growth < 0
+        ):
             raise HTTPException(422, "Population growth scale must be finite and non-negative")
         population = rounded(self.initial_population * growth)
         housing = calculate_housing_metrics(
@@ -541,8 +556,168 @@ class CityMetricsCalculator:
         return lesson_effects
 
 
+@dataclass(frozen=True, slots=True)
+class _WeatherPlan:
+    """Capture scheduled weather profiles and the subset that become events."""
+
+    years: tuple[int, ...]
+    scheduled: tuple[tuple[int, WeatherData], ...]
+    event_years: tuple[int, ...]
+    events: tuple[tuple[int, WeatherData], ...]
+
+    @property
+    def scheduled_by_year(self) -> dict[int, WeatherData]:
+        """Return scheduled weather profiles keyed by simulation year."""
+        return dict(self.scheduled)
+
+    @property
+    def events_by_year(self) -> dict[int, WeatherData]:
+        """Return actual weather events keyed by simulation year."""
+        return dict(self.events)
+
+
+@dataclass(frozen=True, slots=True)
+class _SimulationScenarioPlanner:
+    """Plan five-year scenarios and resolve optional hybrid forecasts.
+
+    This object has no database or engine state. It only transforms the
+    catalogs and map preferences supplied by ``CitySimulation`` into plans
+    that the timeline can execute.
+    """
+
+    demographic_catalog: Sequence[DemographicsData]
+    economic_catalog: Sequence[EconomicsData]
+    weather_catalog: Sequence[WeatherData]
+    popular_weather_conditions: Mapping[str, str]
+    weather_disaster_probability: float
+    forecaster: DefaultForecaster | None
+
+    def plan_scenarios(
+        self, horizon: int
+    ) -> list[tuple[int, DemographicsData, EconomicsData]]:
+        """Select and validate demographic and economic scenarios per stage."""
+        plan = []
+        for event_year in range(SIMULATION_STEP_YEARS, horizon + 1, SIMULATION_STEP_YEARS):
+            demographic = _choose_demographic_event(self.demographic_catalog)
+            economic = _choose_economic_event(self.economic_catalog)
+            if (
+                not math.isfinite(demographic.growth_per_decade)
+                or not -0.2 <= demographic.growth_per_decade <= 0.3
+                or not math.isfinite(demographic.people_per_home)
+                or not 0 < demographic.people_per_home <= 100
+            ):
+                raise HTTPException(
+                    503,
+                    f"Demographic scenario {demographic.name} is outside supported bounds",
+                )
+            try:
+                EconomicsSeed.model_validate({
+                    "name": economic.name,
+                    "recession_severity": economic.recession_severity,
+                    "metadata_json": economic.metadata_json,
+                })
+            except ValidationError as error:
+                raise HTTPException(
+                    503,
+                    f"Economic scenario {economic.name} does not match the v3 catalog schema",
+                ) from error
+            plan.append((event_year, demographic, economic))
+        return plan
+
+    def plan_weather(self, horizon: int) -> _WeatherPlan:
+        """Select weather profiles and sample the profiles that become disasters."""
+        weather_years = _weather_event_years(horizon)
+        weather_plan: list[tuple[int, WeatherData]] = []
+        previous_weather_type: str | None = None
+        for event_year in weather_years:
+            if self.popular_weather_conditions:
+                profile = _choose_city_weather_profile(
+                    self.weather_catalog,
+                    previous_weather_type,
+                    self.popular_weather_conditions,
+                )
+            else:
+                profile = _choose_weather_profile(
+                    self.weather_catalog,
+                    previous_weather_type,
+                )
+            weather_plan.append((event_year, profile))
+            previous_weather_type = profile.weather_type
+
+        scheduled_weather = dict(weather_plan)
+        weather_event_years = _sample_weather_disaster_years(
+            weather_years,
+            self.weather_disaster_probability,
+        )
+        weather_event_plan: list[tuple[int, WeatherData]] = []
+        previous_disaster_type: str | None = None
+        for event_year in weather_event_years:
+            stage_profile = scheduled_weather[event_year]
+            hazard_family = stage_profile.metadata_json.get("hazard_family")
+            disaster_profile = (
+                _choose_disaster_weather_profile(
+                    self.weather_catalog,
+                    previous_disaster_type,
+                    self.popular_weather_conditions,
+                )
+                if hazard_family in {"reference", "benign_weather"}
+                else stage_profile
+            )
+            weather_event_plan.append((event_year, disaster_profile))
+            previous_disaster_type = disaster_profile.weather_type
+
+        return _WeatherPlan(
+            years=tuple(weather_years),
+            scheduled=tuple(weather_plan),
+            event_years=tuple(weather_event_years),
+            events=tuple(weather_event_plan),
+        )
+
+    def forecast_stage(
+        self,
+        year: int,
+        scheduled_weather: Mapping[int, WeatherData],
+        scenario_plan: Sequence[tuple[int, DemographicsData, EconomicsData]],
+    ) -> tuple[
+        DemographicsData,
+        EconomicsData,
+        dict[str, float],
+        dict[str, dict[str, float]] | None,
+    ]:
+        """Resolve one stage's scenarios and optional forecast values."""
+        _, demographic, economic = scenario_plan[
+            year // SIMULATION_STEP_YEARS - 1
+        ]
+        weather = scheduled_weather[year]
+        stage_inputs = {
+            "growth": demographic.growth_per_decade,
+            "weather": weather.severity,
+            "recession": economic.recession_severity,
+        }
+        stage_forecast = None
+        if self.forecaster:
+            forecast_horizon = math.ceil(year / 10)
+            stage_forecast = self.forecaster.predict(
+                stage_inputs["weather"],
+                stage_inputs["recession"],
+                stage_inputs["growth"],
+                forecast_horizon,
+            )
+            stage_inputs = {
+                "growth": stage_forecast["growth_per_decade"]["p50"],
+                "weather": stage_forecast["weather_severity"]["p50"],
+                "recession": stage_forecast["recession_severity"]["p50"],
+            }
+        return demographic, economic, stage_inputs, stage_forecast
+
+
 class CitySimulation:
-    """Run deterministic or hybrid city simulations."""
+    """Orchestrate validation, planning, execution and reporting for a city.
+
+    Database access and engine-owned state stay in this application service.
+    Scenario planning is delegated to ``_SimulationScenarioPlanner`` and metric
+    formulas are delegated to ``CityMetricsCalculator``.
+    """
 
     def __init__(
         self,
@@ -688,6 +863,8 @@ class CitySimulation:
             weather=self.weather,
         )
         self.p = self.rule.hyperparameters
+        if not isinstance(self.p, dict):
+            raise HTTPException(422, "Simulation hyperparameters must be an object")
         if (
             not isinstance(self.p.get("decades"), int)
             or isinstance(self.p["decades"], bool)
@@ -757,6 +934,22 @@ class CitySimulation:
                     422,
                     f"{key.replace('_', ' ').capitalize()} is outside supported bounds",
                 )
+        lesson_scale = self.p.get("lesson_impact_scale")
+        if (
+            not isinstance(lesson_scale, (int, float))
+            or isinstance(lesson_scale, bool)
+            or not math.isfinite(lesson_scale)
+            or lesson_scale < 0
+        ):
+            raise HTTPException(422, "Lesson impact scale must be finite and non-negative")
+        pollution_normalizer = self.p.get("pollution_normalizer")
+        if (
+            not isinstance(pollution_normalizer, (int, float))
+            or isinstance(pollution_normalizer, bool)
+            or not math.isfinite(pollution_normalizer)
+            or pollution_normalizer <= 0
+        ):
+            raise HTTPException(422, "Pollution normalizer must be finite and greater than 0")
 
     def _configure_city_layout(
         self,
@@ -911,72 +1104,18 @@ class CitySimulation:
     def _plan_scenarios(
         self, horizon: int,
     ) -> list[tuple[int, DemographicsData, EconomicsData]]:
-        """Select and validate demographic and economic scenarios at each stage."""
-        plan = []
-        for event_year in range(SIMULATION_STEP_YEARS, horizon + 1, SIMULATION_STEP_YEARS):
-            demographic = _choose_demographic_event(self.demographic_catalog)
-            economic = _choose_economic_event(self.economic_catalog)
-            if (
-                not math.isfinite(demographic.growth_per_decade)
-                or not -0.2 <= demographic.growth_per_decade <= 0.3
-                or not math.isfinite(demographic.people_per_home)
-                or not 0 < demographic.people_per_home <= 100
-            ):
-                raise HTTPException(503, f"Demographic scenario {demographic.name} is outside supported bounds")
-            try:
-                EconomicsSeed.model_validate({
-                    "name": economic.name,
-                    "recession_severity": economic.recession_severity,
-                    "metadata_json": economic.metadata_json,
-                })
-            except ValidationError as error:
-                raise HTTPException(
-                    503, f"Economic scenario {economic.name} does not match the v3 catalog schema"
-                ) from error
-            plan.append((event_year, demographic, economic))
-        return plan
+        """Delegate demographic and economic planning to the planner object."""
+        return self._scenario_planner().plan_scenarios(horizon)
 
     def _plan_weather(
         self, horizon: int,
     ) -> tuple[dict[int, WeatherData], dict[int, WeatherData]]:
-        """Plan weather profiles and the subset that become actual disasters."""
-        self.weather_years = _weather_event_years(horizon)
-        self.weather_plan = []
-        previous_weather_type: str | None = None
-        for event_year in self.weather_years:
-            if self.popular_weather_conditions:
-                profile = _choose_city_weather_profile(
-                    self.weather_catalog,
-                    previous_weather_type,
-                    self.popular_weather_conditions,
-                )
-            else:
-                profile = _choose_weather_profile(self.weather_catalog, previous_weather_type)
-            self.weather_plan.append((event_year, profile))
-            previous_weather_type = profile.weather_type
-
-        scheduled_weather = dict(self.weather_plan)
-        self.weather_event_years = _sample_weather_disaster_years(
-            self.weather_years,
-            self.weather_disaster_probability,
-        )
-        self.weather_event_plan = []
-        previous_disaster_type: str | None = None
-        for event_year in self.weather_event_years:
-            stage_profile = scheduled_weather[event_year]
-            hazard_family = stage_profile.metadata_json.get("hazard_family")
-            disaster_profile = (
-                _choose_disaster_weather_profile(
-                    self.weather_catalog,
-                    previous_disaster_type,
-                    self.popular_weather_conditions,
-                )
-                if hazard_family in {"reference", "benign_weather"}
-                else stage_profile
-            )
-            self.weather_event_plan.append((event_year, disaster_profile))
-            previous_disaster_type = disaster_profile.weather_type
-
+        """Delegate weather planning and expose the plan on the engine."""
+        plan = self._scenario_planner().plan_weather(horizon)
+        self.weather_years = list(plan.years)
+        self.weather_plan = list(plan.scheduled)
+        self.weather_event_years = list(plan.event_years)
+        self.weather_event_plan = list(plan.events)
         self.weather = self.weather_plan[0][1]
         self.weather_profiles = [
             profile for profile in self.weather_catalog
@@ -992,7 +1131,7 @@ class CitySimulation:
             economics=self.economics,
             weather=self.weather,
         )
-        return scheduled_weather, dict(self.weather_event_plan)
+        return plan.scheduled_by_year, plan.events_by_year
 
     def _forecast_stage(
         self,
@@ -1004,34 +1143,27 @@ class CitySimulation:
         dict[str, float],
         dict[str, dict[str, float]] | None,
     ]:
-        """Resolve the selected scenarios and optional forecast for one stage."""
-        _, demographic, economic = self.scenario_plan[
-            year // SIMULATION_STEP_YEARS - 1
-        ]
-        weather = scheduled_weather[year]
-        stage_inputs = {
-            "growth": demographic.growth_per_decade,
-            "weather": weather.severity,
-            "recession": economic.recession_severity,
-        }
-        stage_forecast = None
-        if self.forecaster:
-            forecast_horizon = math.ceil(year / 10)
-            stage_forecast = self.forecaster.predict(
-                stage_inputs["weather"],
-                stage_inputs["recession"],
-                stage_inputs["growth"],
-                forecast_horizon,
-            )
-            stage_inputs = {
-                "growth": stage_forecast["growth_per_decade"]["p50"],
-                "weather": stage_forecast["weather_severity"]["p50"],
-                "recession": stage_forecast["recession_severity"]["p50"],
-            }
-        return demographic, economic, stage_inputs, stage_forecast
+        """Delegate stage input resolution to the planner object."""
+        return self._scenario_planner().forecast_stage(
+            year,
+            scheduled_weather,
+            self.scenario_plan,
+        )
+
+    def _scenario_planner(self) -> _SimulationScenarioPlanner:
+        """Build a stateless planner from the engine's current catalogs."""
+        return _SimulationScenarioPlanner(
+            demographic_catalog=self.demographic_catalog,
+            economic_catalog=self.economic_catalog,
+            weather_catalog=self.weather_catalog,
+            popular_weather_conditions=self.popular_weather_conditions,
+            weather_disaster_probability=self.weather_disaster_probability,
+            forecaster=self.forecaster,
+        )
 
     def timeline(self) -> list[dict[str, Any]]:
         """Run annual transitions and report five-year stages."""
+        self.metrics_calculator.reset_market_conditions()
         initial_population = self._validate_timeline_inputs()
         logger.info(
             "Running city simulation rule_id=%s horizon=%d",
@@ -1283,10 +1415,13 @@ class CitySimulation:
             len(result),
             bool(collapse),
         )
+        self.metrics_calculator.reset_market_conditions()
         return result
 
     def summary(self, timeline: list[dict[str, Any]]) -> dict[str, int | str]:
         """Summarize the final simulation outcome and score."""
+        if not timeline:
+            raise ValueError("Simulation timeline cannot be empty")
         last = timeline[-1]
         mastery = list(self.city.mastery.values())
         average = sum(mastery) / (6 * len(mastery)) if mastery else 0
