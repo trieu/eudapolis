@@ -2329,6 +2329,22 @@ select:focus-visible,
   gap: 0.4rem;
   flex-shrink: 0;
 }
+.music-toggle {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0.75rem;
+  background: #111f37;
+  color: #e2e8f0;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.music-toggle:hover { background: #1e3a5f; }
+.music-toggle:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.music-toggle i { color: #bfdbfe; font-size: 1rem; }
 .language-control-icon {
   color: #bfdbfe;
   font-size: 0.95rem;
@@ -2465,6 +2481,8 @@ select:focus-visible,
   .app-tagline, .header-badge, .city-badges { display: none; }
   .app-header-controls { flex: 0 0 auto; flex-wrap: nowrap; gap: 0.3rem; }
   .app-header-controls label { display: none; }
+  .music-toggle { min-width: 44px; justify-content: center; padding: 0.4rem; }
+  .music-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .language-control { gap: 0.25rem; }
   .language-control-icon { display: none; }
   .language-control select {

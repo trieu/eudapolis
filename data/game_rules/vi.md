@@ -33,6 +33,7 @@ Năng lượng là tài nguyên bạn cần để xây dựng thành phố.
 
 Sau khi có năng lượng và mở khóa công trình, bạn có thể bắt đầu xây dựng.
 
+- Nhạc nền tự động bắt đầu khi bản đồ sẵn sàng. Nếu trình duyệt chặn tự động phát, chạm nút nhạc hoặc tương tác với trang để bắt đầu. Dùng nút nhạc ở đầu trang để bật hoặc tắt; lựa chọn được lưu trong trình duyệt này. Nhạc tạm dừng khi trang bị ẩn.
 - **Chọn bản đồ** hiển thị tối đa ba bản đồ mỗi trang, bao gồm cả bản đồ mặc định. Mỗi thẻ hiển thị lưới, số ô được bảo vệ, dân số và nhà ở ban đầu, cùng các chỉ số Sức khỏe, Thịnh vượng và Hạnh phúc của thành phố đã chơi. Bản đồ hiện tại gồm cả chỉnh sửa chưa lưu; các bản đồ khác hiển thị chỉ số tính từ thành phố đã lưu. Ở bản đồ mặc định, dân số và nhà ở phụ thuộc vào công trình; tiến độ được lưu riêng cho từng bản đồ.
 - Mở menu **Xây dựng**, chọn nhóm công trình rồi chọn công trình muốn đặt. Sau đó, nhấp hoặc chạm vào một ô trống trên bản đồ. Năng lượng tương ứng với chi phí xây dựng sẽ được trừ ngay khi công trình được đặt.
 - **Cầu chỉ có thể xây trên ô sông.** Các công trình còn lại được đặt trên đất liền. Mỗi ô bản đồ chỉ chứa được một công trình.

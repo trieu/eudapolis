@@ -31,6 +31,7 @@ Read each question carefully before answering. A passed lesson cannot be retaken
 
 Once you have enough energy and have unlocked buildings, you can start developing your city.
 
+- Background music starts automatically when the map is ready. If your browser blocks autoplay, tap the music button or interact with the page to start it. Use the music button in the header to turn it on or off; your choice is saved in this browser. Music pauses when the page is hidden.
 - **Select map** shows up to three maps per page, including the default map. Each card shows its grid, protected tiles, starting population and housing units, plus Wellbeing, Wealth and Happiness for played cities. The current map includes unsaved edits; other maps show scores calculated from their saved cities. The default map derives population and housing from buildings; progress is saved separately for each map.
 - Open the **Build** menu, choose a building category, and select the building you want. Then click or tap an empty tile on the map. The building's energy cost will be deducted immediately.
 - **Bridges can only be placed on river tiles.** All other buildings must be placed on land. Each tile can hold only one building.

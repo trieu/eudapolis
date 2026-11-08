@@ -110,3 +110,17 @@ def test_media_mount_serves_assets_from_public_media_directory():
     assert response.status_code == 200
     assert response.headers["content-type"] == "image/jpeg"
     assert response.content == asset.read_bytes()
+
+
+def test_default_music_is_served_with_range_support():
+    from starlette.testclient import TestClient
+
+    from backend.main import app
+
+    asset = ROOT / "public" / "media" / "default-map.mp3"
+    response = TestClient(app).get(
+        "/media/default-map.mp3", headers={"Range": "bytes=0-31"}
+    )
+    assert response.status_code == 206
+    assert response.headers["content-type"] == "audio/mpeg"
+    assert response.content == asset.read_bytes()[:32]

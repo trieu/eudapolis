@@ -2,6 +2,7 @@
     import { SimulationMapOverlay, effectiveSimulationInputs } from './simulation-map.js';
     import { AnalyticsConsentController } from './analytics-consent.js';
     import { createAnalytics } from './analytics.js';
+    import { BackgroundMusic } from './background-music.js';
 
     const $ = window.jQuery;
     if (!$) throw new Error("jQuery must load before the Eudapolis application.");
@@ -352,6 +353,20 @@
     const translate = (...args) => localeService.translate(...args);
     const currentLocale = () => localeService.content;
     const currentLanguage = () => localeService.languageCode;
+    const musicFallback = {
+      musicTurnOn: "Turn music on", musicTurnOff: "Turn music off",
+      musicStart: "Play music", musicWaiting: "Music starts when the map is ready",
+      musicOn: "Music on", musicOff: "Music off", musicReady: "Tap to play music",
+      musicUnavailable: "Music unavailable"
+    };
+    const backgroundMusic = new BackgroundMusic({
+      audio: document.getElementById("background-music"),
+      button: document.getElementById("music-toggle"),
+      status: document.getElementById("music-status"),
+      document,
+      storage: () => localStorage,
+      translate: key => currentLocale() ? translate(key) : musicFallback[key]
+    });
     const cityMapDisplayName = cityMap => {
       if (!cityMap) return translate("mapDefault");
       const localizedName = cityMap?.metadata?.names?.[currentLanguage()];
@@ -396,6 +411,7 @@
 
     async function loadLanguage(languageCode) {
       const content = await localeService.load(languageCode, lessonLevel, lessonPage + 1);
+      backgroundMusic.render();
       renderCityMapCaption();
       if (selectedMap) $("#city-map-name").text(cityMapDisplayName(selectedMap));
       configureBuildingCategories(content.buildingCategories);
@@ -3828,6 +3844,7 @@
 
         try {
           mapView.initialize();
+          backgroundMusic.setReady();
         } catch (error) {
           console.error("PlayCanvas could not initialize:", error);
           $("#msg").text(translate("rendererFailed"));
