@@ -24,12 +24,9 @@ The bottom feedback loop represents continuous measurement, learning and optimiz
 
 ## Game Trailer
 
-<div align="center">
-  <video src="../../public/media/game-trailer.mp4" controls autoplay muted loop playsinline width="100%" height="660px">
-    Your browser does not support HTML5 video.
-  </video>
-</div>
-
+<p align="center">
+  <video src="https://github.com/trieu/eudapolis/raw/refs/heads/main/public/media/game-trailer.mp4" width="100%" height="620px"></video>
+</p>
 
 ## Documentation index
 
