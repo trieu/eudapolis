@@ -2,9 +2,9 @@
 
 ## Overview
 
-This documentation describes how Eudapolis can use LEO CDP to understand and engage players across the website and PlayCanvas game. It follows the marketing lifecycle from tracking player activity and unifying it into a player profile, through audience segmentation and campaign delivery, to measuring outcomes and planning implementation.
+This collection is a product and technical design reference for connecting Eudapolis player activity with LEO CDP. It covers the path from event tracking and unified player profiles through lifecycle management, segmentation, campaigns, measurement, and implementation planning.
 
-The documents are a shared product and technical reference for the data contracts, lifecycle rules, campaign strategy, and proposed agent architecture.
+> **Scope:** These documents describe the intended design. Treat integrations and campaigns as planned unless the current application code confirms they are implemented.
 
 ## Eudapolis in-game
 
@@ -14,23 +14,27 @@ The documents are a shared product and technical reference for the data contract
 
 ## Marketing Flow
 
-This is five-stage flow:
+The diagram summarizes the proposed five-stage path from player touchpoints to business outcomes. Its feedback loop shows how KPIs and experiments can inform ongoing measurement and optimization.
 
-Player Touchpoints → Event Tracking → LEO CDP → Marketing Activation → Business Outcomes
-
-The bottom feedback loop represents continuous measurement, learning and optimization.
-
-![Eudapolis marketing flow](./media-assets/eudapolis-marketing-flow.png)
+![Marketing-flow diagram connecting player touchpoints, event tracking, LEO CDP, marketing activation, and business outcomes, with a measurement feedback loop](./media-assets/eudapolis-marketing-flow.png)
 
 ## Game Trailer
 
-<p align="center">
-  <video src="https://github.com/trieu/eudapolis/raw/refs/heads/main/public/media/game-trailer.mp4" width="100%" height="620px"></video>
-</p>
+<a href="https://www.youtube.com/shorts/Sj6uEAdz0Qk">
+  <img
+    src="https://img.youtube.com/vi/Sj6uEAdz0Qk/maxresdefault.jpg"
+    alt="Watch the Eudapolis game trailer on YouTube"
+    width="480"
+  />
+</a>
 
-## Documentation index
+*Select the preview to watch the trailer on YouTube.*
 
-| Document | What it covers |
+## Documentation map
+
+Read in order from player journey and data foundations through activation, measurement, and implementation.
+
+| Document | Focus |
 | --- | --- |
 | [Customer Journey Map](./07-eudapolis-customer-journey-map.md) | Player journey, ecosystem touchpoints, and marketing objectives. |
 | [Event Tracking Specification](./01-event-tracking-specification.md) | Behavioral events collected from the website and game. |
