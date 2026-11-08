@@ -20,13 +20,15 @@ The diagram summarizes the proposed five-stage path from player touchpoints to b
 
 ## Game Trailer
 
-<a href="https://www.youtube.com/shorts/Sj6uEAdz0Qk">
-  <img
-    src="https://img.youtube.com/vi/Sj6uEAdz0Qk/maxresdefault.jpg"
-    alt="Watch the Eudapolis game trailer on YouTube"
-    width="480"
-  />
-</a>
+<div align="center">
+  <a href="https://www.youtube.com/shorts/Sj6uEAdz0Qk" target="_blank" rel="noopener noreferrer">
+    <img
+      src="https://img.youtube.com/vi/Sj6uEAdz0Qk/maxresdefault.jpg"
+      alt="Watch the Eudapolis game trailer on YouTube"
+      width="480"
+    />
+  </a>
+</div>
 
 *Select the preview to watch the trailer on YouTube.*
 
