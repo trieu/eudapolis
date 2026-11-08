@@ -12,6 +12,25 @@ The documents are a shared product and technical reference for the data contract
 
 *The city-building interface, captured from the publicly accessible Eudapolis page.*
 
+## Marketing Flow
+
+This is five-stage flow:
+
+Player Touchpoints → Event Tracking → LEO CDP → Marketing Activation → Business Outcomes
+
+The bottom feedback loop represents continuous measurement, learning and optimization.
+
+![Eudapolis marketing flow](./media-assets/eudapolis-marketing-flow.png)
+
+## Game Trailer
+
+<div align="center">
+  <video src="../../public/media/game-trailer.mp4" controls autoplay muted loop playsinline width="100%" height="660px">
+    Your browser does not support HTML5 video.
+  </video>
+</div>
+
+
 ## Documentation index
 
 | Document | What it covers |
