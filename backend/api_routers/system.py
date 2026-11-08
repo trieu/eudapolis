@@ -2,7 +2,6 @@
 
 import json
 import re
-from collections import Counter
 from datetime import datetime, timezone
 from functools import lru_cache
 from math import ceil
@@ -11,7 +10,7 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from sqlalchemy import Integer, case, cast, delete, func, or_, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -21,7 +20,6 @@ from backend.api_routers.common import utc_timestamp
 from backend.api_routers.dependencies import current_session
 from backend.models.building import Building
 from backend.models.lesson import Lesson
-from backend.models.simulation_run import SimulationRun
 from backend.models.user_profile import (
     PROFILE_ROLE_ADMIN,
     PROFILE_ROLE_MODERATOR,
@@ -44,6 +42,10 @@ from backend.services.city_maps import (
 )
 from backend.services.housing import HousingThresholds
 from backend.services.building_content import validate_activities, validate_history
+from backend.services.insights_report import (
+    building_language_counts,
+    generate_insights_report,
+)
 from backend.services.lesson_progression import lesson_category
 from backend.utils.accounts import check_password, hasher, normalize_email
 from backend.utils.database import get_db
@@ -174,16 +176,6 @@ def _building_data(building: Building) -> dict[str, Any]:
         "created_at": utc_timestamp(building.created_at),
         "updated_at": utc_timestamp(building.updated_at),
     }
-
-
-def _building_language_counts(db: Session) -> Counter[str]:
-    """Count each locale once per building."""
-    counts: Counter[str] = Counter()
-    for translations in db.scalars(select(Building.language_json)):
-        if not isinstance(translations, dict):
-            raise HTTPException(503, "Building translations are invalid")
-        counts.update(translations.keys())
-    return counts
 
 
 def _profile_data(profile: UserProfile, *, include_game_state: bool = False) -> dict[str, Any]:
@@ -424,7 +416,7 @@ def create_map(
 def summary(_: UserProfile = Depends(require_manager), db: Session = Depends(get_db)):
     """Return counts used by the administration overview."""
     lessons = db.execute(select(Lesson.status, func.count()).group_by(Lesson.status)).all()
-    buildings = _building_language_counts(db)
+    buildings = building_language_counts(db)
     building_total = db.scalar(select(func.count()).select_from(Building)) or 0
     creators = db.execute(select(Building.creator_type, func.count()).group_by(Building.creator_type)).all()
     profiles = db.execute(select(UserProfile.profile_role, func.count()).group_by(UserProfile.profile_role)).all()
@@ -450,145 +442,12 @@ def summary(_: UserProfile = Depends(require_manager), db: Session = Depends(get
 
 
 @router.get("/insights")
-def insights(_: UserProfile = Depends(require_manager), db: Session = Depends(get_db)):
+def insights(
+    _: UserProfile = Depends(require_manager),
+    db: Session = Depends(get_db),
+):
     """Return SQL-backed lesson, building, and player performance reports."""
-    lesson_status_rows = db.execute(
-        select(Lesson.status, func.count())
-        .group_by(Lesson.status)
-        .order_by(Lesson.status)
-    ).all()
-    lesson_languages = db.execute(
-        select(
-            Lesson.language_code,
-            func.count().label("total"),
-            func.sum(case((Lesson.status == "published", 1), else_=0)).label("published"),
-        )
-        .group_by(Lesson.language_code)
-        .order_by(func.count().desc(), Lesson.language_code)
-    ).all()
-    lesson_difficulties = db.execute(
-        select(Lesson.difficulty, func.count())
-        .group_by(Lesson.difficulty)
-        .order_by(Lesson.difficulty)
-    ).all()
-    building_languages = sorted(_building_language_counts(db).items(), key=lambda item: (-item[1], item[0]))
-    category = func.coalesce(
-        Building.metadata_json["category"].as_string(),
-        "Uncategorized",
-    )
-    building_categories = db.execute(
-        select(category.label("category"), func.count())
-        .group_by(category)
-        .order_by(func.count().desc(), category)
-    ).all()
-
-    score = cast(SimulationRun.result["summary"]["score"].as_integer(), Integer)
-    scored_runs = (
-        select(SimulationRun.id, SimulationRun.profile_id, score.label("score"),
-               SimulationRun.created_at)
-        .where(score.between(0, 100))
-        .subquery()
-    )
-    leaderboard_summary = db.execute(
-        select(
-            func.count(func.distinct(UserProfile.id)).label("scored_players"),
-            func.count(scored_runs.c.id).label("scored_simulations"),
-            func.avg(scored_runs.c.score).label("average_score"),
-        )
-        .select_from(UserProfile)
-        .join(scored_runs, scored_runs.c.profile_id == UserProfile.id)
-        .where(or_(
-            UserProfile.google_sub.is_not(None),
-            UserProfile.login_email.is_not(None),
-        ))
-    ).one()
-    leaderboard = db.execute(
-        select(
-            UserProfile.id,
-            UserProfile.display_name,
-            func.max(scored_runs.c.score).label("best_score"),
-            func.count(scored_runs.c.id).label("scored_simulations"),
-            func.max(scored_runs.c.created_at).label("last_simulation_at"),
-        )
-        .join(scored_runs, scored_runs.c.profile_id == UserProfile.id)
-        .where(or_(
-            UserProfile.google_sub.is_not(None),
-            UserProfile.login_email.is_not(None),
-        ))
-        .group_by(UserProfile.id, UserProfile.display_name)
-        .order_by(func.max(scored_runs.c.score).desc(), UserProfile.id)
-        .limit(10)
-    ).all()
-
-    published_languages = {language for language, _, published in lesson_languages if published}
-    statuses = {status: count for status, count in lesson_status_rows}
-    total_lessons = sum(statuses.values())
-    published_lessons = next(
-        (count for status, count in lesson_status_rows if status == "published"), 0
-    )
-    building_total = db.scalar(select(func.count()).select_from(Building)) or 0
-    return {
-        "generated_at": datetime.now(timezone.utc),
-        "lessons": {
-            "total": total_lessons,
-            "published_languages": len(published_languages),
-            "published": published_lessons,
-            "unpublished": total_lessons - published_lessons,
-            "published_rate": round(published_lessons / total_lessons * 100, 1) if total_lessons else 0,
-            "language_count": len(lesson_languages),
-            "status": [
-                {"label": status, "count": statuses.get(status, 0),
-                 "percentage": round(statuses.get(status, 0) / total_lessons * 100, 1) if total_lessons else 0}
-                for status in ("published", "draft", "archived")
-            ],
-            "languages": [
-                {"label": language, "count": total, "published": published,
-                 "published_rate": round(published / total * 100, 1) if total else 0}
-                for language, total, published in lesson_languages
-            ],
-            "difficulties": [
-                {"label": difficulty, "count": count,
-                 "percentage": round(count / total_lessons * 100, 1) if total_lessons else 0}
-                for difficulty, count in lesson_difficulties
-            ],
-        },
-        "buildings": {
-            "total": building_total,
-            "category_count": len(building_categories),
-            "uncategorized": next(
-                (count for category_name, count in building_categories if category_name == "Uncategorized"),
-                0,
-            ),
-            "languages": [
-                {"label": language, "count": count,
-                 "percentage": round(count / building_total * 100, 1) if building_total else 0}
-                for language, count in building_languages
-            ],
-            "categories": [
-                {"label": category_name, "count": count,
-                 "percentage": round(count / building_total * 100, 1) if building_total else 0}
-                for category_name, count in building_categories[:6]
-            ],
-            "remaining_categories": max(0, len(building_categories) - 6),
-        },
-        "leaderboard_summary": {
-            "scored_players": leaderboard_summary.scored_players or 0,
-            "scored_simulations": leaderboard_summary.scored_simulations or 0,
-            "average_score": round(float(leaderboard_summary.average_score), 1)
-            if leaderboard_summary.average_score is not None else None,
-        },
-        "leaderboard": [
-            {
-                "rank": index,
-                "name": name or "Player",
-                "best_score": best_score,
-                "scored_simulations": scored_simulations,
-                "last_simulation_at": last_simulation_at,
-            }
-            for index, (profile_id, name, best_score, scored_simulations, last_simulation_at)
-            in enumerate(leaderboard, start=1)
-        ],
-    }
+    return generate_insights_report(db)
 
 
 @router.get("/building-categories")

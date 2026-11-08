@@ -4,7 +4,7 @@ import math
 import random
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from fastapi import HTTPException
@@ -242,6 +242,41 @@ class _StaticCityMetrics:
     lesson_effects: Mapping[str, float]
     isolation: float
     custom_buildings: tuple[str, ...]
+
+
+@dataclass(slots=True)
+class _TimelineState:
+    """Mutable state shared by the annual simulation and stage reporting."""
+
+    initial_population: float
+    horizon: int
+    historical_engine: HistoricalSimulationEngine
+    scheduled_weather: Mapping[int, WeatherData]
+    scheduled_weather_events: Mapping[int, WeatherData]
+    active_annual_inputs: dict[str, float]
+    active_household_size: float
+    results: list[dict[str, Any]] = field(default_factory=list)
+    active_weather: list[tuple[int, dict[str, Any]]] = field(default_factory=list)
+    pending_weather_events: list[dict[str, Any]] = field(default_factory=list)
+    pending_weather_penalty: int = 0
+    weather_occurred: bool = False
+    resilience: int = 100
+    collapse_year: int = 0
+    stage_inputs: dict[str, float] = field(default_factory=dict)
+    stage_forecast: dict[str, dict[str, float]] | None = None
+    demographic_scenario: DemographicsData | None = None
+
+
+@dataclass(slots=True)
+class _TimelineStageOutcome:
+    """Scores and events accumulated for one five-year report."""
+
+    wellbeing: int | float
+    wealth: int | float
+    happiness: int | float
+    events: list[dict[str, Any]]
+    historical_events: list[dict[str, Any]]
+    penalty: int
 
 
 class CityMetricsCalculator:
@@ -1004,7 +1039,7 @@ class CitySimulation:
         dict[str, float],
         dict[str, dict[str, float]] | None,
     ]:
-        """Resolve the selected scenarios and optional forecast for one stage."""
+        """Resolve selected scenarios and an optional forecast."""
         _, demographic, economic = self.scenario_plan[
             year // SIMULATION_STEP_YEARS - 1
         ]
@@ -1038,16 +1073,75 @@ class CitySimulation:
             self.rule.id,
             self.p["decades"],
         )
+        state = self._initialize_timeline_state(initial_population)
 
+        for current_year in range(1, state.horizon + 1):
+            year = (
+                (current_year - 1) // SIMULATION_STEP_YEARS + 1
+            ) * SIMULATION_STEP_YEARS
+            stage_start = year - SIMULATION_STEP_YEARS + 1
+            if current_year == stage_start:
+                self._prepare_timeline_stage(state, year)
+            if current_year == year:
+                self._activate_timeline_stage(state)
+
+            annual_state, economy_state, population_scale = (
+                self._advance_timeline_year(state, current_year)
+            )
+            (
+                metrics,
+                weather_events,
+                weather_effect,
+            ) = self._process_weather_year(
+                state, current_year, year, economy_state, population_scale
+            )
+            annual_state["housing"] = metrics["housing"]
+            annual_state["weather_events"] = weather_events
+            annual_state["weatherEffect"] = (
+                weather_effect if state.weather_occurred else None
+            )
+            self.annual_history.append({"year": current_year, **annual_state})
+            if current_year != year:
+                continue
+
+            self._record_timeline_stage(
+                state,
+                year,
+                annual_state,
+                metrics,
+                weather_effect,
+            )
+            if state.collapse_year:
+                break
+
+        logger.info(
+            "Completed city simulation rule_id=%s steps=%d collapsed=%s",
+            self.rule.id,
+            len(state.results),
+            bool(state.collapse_year),
+        )
+        return state.results
+
+    def _initialize_timeline_state(
+        self, initial_population: float
+    ) -> _TimelineState:
+        """Prepare simulation plans and annual state before stepping."""
         horizon = self.p["decades"] * 10
-        infrastructure_index, education_access_index = self._infrastructure_indices(initial_population)
+        (
+            infrastructure_index,
+            education_access_index,
+        ) = self._infrastructure_indices(
+            initial_population
+        )
         self.scenario_plan = self._plan_scenarios(horizon)
         historical_engine = HistoricalSimulationEngine(
             demographics=self.demographics,
             economics=self.economics,
             baseline_economics=self.baseline_economics,
             annual_rates=(
-                self.city_annual_rates.model_dump() if self.city_annual_rates else None
+                self.city_annual_rates.model_dump()
+                if self.city_annual_rates
+                else None
             ),
             housing_responses=self.housing_thresholds.model_dump(),
             initial_population=initial_population,
@@ -1056,234 +1150,435 @@ class CitySimulation:
             education_access_index=education_access_index,
             demographic_event_year=SIMULATION_STEP_YEARS,
             recession_year=SIMULATION_STEP_YEARS,
-            horizon_years=self.p["decades"] * 10,
+            horizon_years=horizon,
             city_map_id=self.city.city_map_id,
             scenario_plan=self.scenario_plan,
         )
         self.historical_events = historical_engine.historical_events
         self.annual_history = []
-        scheduled_weather, scheduled_weather_events = self._plan_weather(horizon)
-        result, resilience, collapse = [], 100, 0
+        (
+            scheduled_weather,
+            scheduled_weather_events,
+        ) = self._plan_weather(horizon)
         self.forecasts = []
-        active_weather: list[tuple[int, dict[str, Any]]] = []
-        pending_weather_events: list[dict[str, Any]] = []
-        pending_weather_penalty = 0
-        weather_occurred = False
-        annual_state: dict[str, Any] | None = None
-        stage_inputs: dict[str, float] = {}
-        stage_forecast: dict[str, dict[str, float]] | None = None
-        active_annual_inputs = {
-            "growth": self.demographics.growth_per_decade,
-            "recession": self.economics.recession_severity,
-        }
-        active_household_size = self.metrics_calculator.average_household_size
-        for current_year in range(1, self.p["decades"] * 10 + 1):
-            year = ((current_year - 1) // SIMULATION_STEP_YEARS + 1) * SIMULATION_STEP_YEARS
-            stage_start = year - SIMULATION_STEP_YEARS + 1
-            if current_year == stage_start:
-                (
-                    demographic_scenario,
-                    economic_scenario,
-                    stage_inputs,
-                    stage_forecast,
-                ) = self._forecast_stage(year, scheduled_weather)
-            if current_year == year:
-                active_annual_inputs = {
-                    "growth": stage_inputs["growth"],
-                    "recession": stage_inputs["recession"],
-                }
-                active_household_size = demographic_scenario.people_per_home
-                self.metrics_calculator.set_market_conditions(
-                    active_household_size,
-                    self.metrics_calculator.investment_index,
-                )
-            annual_state = historical_engine.advance_year(
-                year=current_year,
-                growth_per_decade=active_annual_inputs["growth"],
-                recession_severity=active_annual_inputs["recession"],
-                housing_capacity=self.metrics_calculator.housing_units * active_household_size,
-            )
-            demographics_state = annual_state["demographics"]
-            economy_state = annual_state["economy"]
-            population_scale = demographics_state["population"] / initial_population
-            self.metrics_calculator.set_market_conditions(
-                active_household_size,
-                economy_state["investment_index"],
-            )
-            metrics: dict[str, Any] | None = None
-            weather_events: list[dict[str, Any]] = []
-            if current_year in scheduled_weather_events:
-                selected_weather = scheduled_weather_events[current_year]
-                matching_profiles = [
-                    profile for profile in self.weather_catalog
-                    if profile.weather_type == selected_weather.weather_type
-                ]
-                forecast_matches_event_type = (
-                    stage_forecast is not None
-                    and scheduled_weather[year].weather_type == selected_weather.weather_type
-                )
-                weather_forecast = (
-                    stage_forecast["weather_severity"]
-                    if forecast_matches_event_type
-                    else None
-                )
-                weather_severity = (
-                    weather_forecast["p50"] if weather_forecast else selected_weather.severity
-                )
-                weather_profile = resolve_weather_profile(
-                    matching_profiles, selected_weather.weather_type, weather_severity
-                )
-                if weather_profile.metadata.get("hazard_family") != "reference":
-                    metrics = self.metrics(population_scale)
-                    weather_effect = calculate_weather_effect(
-                        weather_profile,
-                        placements=self.city.placements,
-                        buildings=self.buildings,
-                        mastery=self.mastery,
-                        population=metrics["pop"],
-                        resilience_cap=self.weather_resilience_cap,
-                    )
-                    weather_effect["input_profile_id"] = selected_weather.id
-                    weather_effect["input_profile_name"] = selected_weather.name
-                    if weather_forecast is not None:
-                        weather_effect["forecast"] = weather_forecast
-                    weather_occurred = True
-                    active_weather.append((current_year, weather_effect))
-                    effects = weather_effect["effective_impacts"]
-                    outcome = (
-                        "beneficial_conditions" if any(value > 0 for value in effects.values())
-                        else "protective_infrastructure_reduced_impact"
-                        if any(value < 0 for value in effects.values())
-                        and any(value > 0 for value in weather_effect["resilience_factors"].values())
-                        else "citywide_weather_scenario"
-                    )
-                    event = {
-                        "type": "weather",
-                        "outcome": outcome,
-                        "event_year": current_year,
-                        "weather": weather_effect,
-                    }
-                    weather_events.append(event)
-                    pending_weather_events.append(event)
-
-            current_weather_effect = {indicator: 0.0 for indicator in ("wellbeing", "wealth", "happiness")}
-            remaining_weather = []
-            for event_year, effect in active_weather:
-                remaining = weather_effect_at_year(
-                    effect, event_year=event_year, current_year=current_year
-                )
-                if any(remaining.values()):
-                    remaining_weather.append((event_year, effect))
-                    for indicator, value in remaining.items():
-                        current_weather_effect[indicator] += value
-            active_weather = remaining_weather
-            if weather_events:
-                if metrics is None:
-                    raise RuntimeError("Weather event metrics are unavailable")
-                base_scores = {
-                    "wellbeing": metrics["wb"] + rounded(economy_state["wellbeing_score_delta"]),
-                    "wealth": metrics["we"] + rounded(economy_state["wealth_score_delta"]),
-                    "happiness": metrics["ha"] + rounded(economy_state["happiness_score_delta"]),
-                }
-                if any(
-                    weather_events[0]["weather"]["effective_impacts"][indicator] < 0
-                    and base_scores[indicator] + rounded(current_weather_effect[indicator]) < 50
-                    for indicator in current_weather_effect
-                ):
-                    pending_weather_penalty += 10
-            if metrics is None:
-                metrics = self.metrics(population_scale)
-            annual_state["housing"] = metrics["housing"]
-            annual_state["weather_events"] = weather_events
-            annual_state["weatherEffect"] = current_weather_effect if weather_occurred else None
-            self.annual_history.append({"year": current_year, **annual_state})
-            if current_year != year:
-                continue
-
-            if stage_forecast is not None:
-                self.forecasts.append({"year": year, **stage_forecast})
-            wb, we, ha = metrics["wb"], metrics["we"], metrics["ha"]
-            wb += rounded(economy_state["wellbeing_score_delta"])
-            we += rounded(economy_state["wealth_score_delta"])
-            ha += rounded(economy_state["happiness_score_delta"])
-            events, penalty = pending_weather_events, pending_weather_penalty
-            pending_weather_events, pending_weather_penalty = [], 0
-            if (
-                any(event.start_year == year and event.event_id.startswith("economic:")
-                    for event in historical_engine.events.events)
-                and we < 50
-            ):
-                penalty += 5
-            if weather_occurred:
-                wb += rounded(current_weather_effect["wellbeing"])
-                we += rounded(current_weather_effect["wealth"])
-                ha += rounded(current_weather_effect["happiness"])
-                for event_year, effect in active_weather:
-                    if event_year == year:
-                        continue
-                    events.append({
-                        "type": "weather_recovery",
-                        "outcome": "weather_effect_recovering",
-                        "event_year": event_year,
-                        "weather": effect,
-                    })
-            if year == self.p["unrest_year"]:
-                if ha < self.p["unrest_threshold"]:
-                    ha -= self.p["unrest_loss"]
-                    penalty += 10
-                    unrest_outcome = "unrest_after_low_happiness"
-                else:
-                    unrest_outcome = "city_remained_calm"
-                events.append({"type": "unrest", "outcome": unrest_outcome})
-            historical_events = annual_state["historicalEvents"]
-            events.extend(
-                {
-                    "type": "historical",
-                    "outcome": "historical_event_active"
-                    if historical_event["status"] == "active"
-                    else "historical_event_recovering",
-                    "historical_event": historical_event,
-                }
-                for historical_event in historical_events
-            )
-            wb, we, ha = (
-                max(0, min(100, wb)),
-                max(0, min(100, we)),
-                max(0, min(100, ha)),
-            )
-            minimum = min(wb, we, ha)
-            resilience = min(100, resilience + (6 if minimum >= 70 else -4 if minimum >= 50 else -15 if minimum >= 35 else -30) - penalty)
-            weakest = min([["wellbeing", wb], ["wealth", we], ["happiness", ha]], key=lambda pair: pair[1])
-            if resilience <= 0:
-                resilience, collapse = 0, year
-            reportable_events = [
-                event for event in events
-                if event["type"] in ("recession", "weather", "weather_recovery", "unrest", "historical")
-            ]
-            event = (
-                reportable_events[0]["type"]
-                if len(reportable_events) == 1
-                else "multiple"
-                if reportable_events
-                else None
-            )
-            outcome = reportable_events[0]["outcome"] if len(reportable_events) == 1 else None
-            result.append({"yr": year, "wb": wb, "we": we, "ha": ha, "R": resilience, "pop": metrics["pop"],
-                           "housing": metrics["housing"],
-                           "eventType": event, "eventOutcome": outcome, "events": events,
-                           "demographics": demographics_state, "economy": economy_state,
-                           "historicalEvents": historical_events,
-                           "weatherEffect": current_weather_effect if weather_occurred else None,
-                           "w": weakest, "dead": collapse})
-            if collapse:
-                break
-        logger.info(
-            "Completed city simulation rule_id=%s steps=%d collapsed=%s",
-            self.rule.id,
-            len(result),
-            bool(collapse),
+        return _TimelineState(
+            initial_population=initial_population,
+            horizon=horizon,
+            historical_engine=historical_engine,
+            scheduled_weather=scheduled_weather,
+            scheduled_weather_events=scheduled_weather_events,
+            active_annual_inputs={
+                "growth": self.demographics.growth_per_decade,
+                "recession": self.economics.recession_severity,
+            },
+            active_household_size=(
+                self.metrics_calculator.average_household_size
+            ),
         )
-        return result
+
+    def _prepare_timeline_stage(
+        self, state: _TimelineState, year: int
+    ) -> None:
+        """Resolve demographic, economic, and forecast inputs for a stage."""
+        (
+            state.demographic_scenario,
+            _,
+            state.stage_inputs,
+            state.stage_forecast,
+        ) = self._forecast_stage(year, state.scheduled_weather)
+
+    def _activate_timeline_stage(self, state: _TimelineState) -> None:
+        """Apply stage inputs when the five-year stage reaches its boundary."""
+        if state.demographic_scenario is None:
+            raise RuntimeError(
+                "Demographic scenario is unavailable at stage boundary"
+            )
+        state.active_annual_inputs = {
+            "growth": state.stage_inputs["growth"],
+            "recession": state.stage_inputs["recession"],
+        }
+        state.active_household_size = (
+            state.demographic_scenario.people_per_home
+        )
+        self.metrics_calculator.set_market_conditions(
+            state.active_household_size,
+            self.metrics_calculator.investment_index,
+        )
+
+    def _advance_timeline_year(
+        self, state: _TimelineState, current_year: int
+    ) -> tuple[dict[str, Any], dict[str, Any], float]:
+        """Advance the historical simulation and update market conditions."""
+        annual_state = state.historical_engine.advance_year(
+            year=current_year,
+            growth_per_decade=state.active_annual_inputs["growth"],
+            recession_severity=state.active_annual_inputs["recession"],
+            housing_capacity=(
+                self.metrics_calculator.housing_units
+                * state.active_household_size
+            ),
+        )
+        economy_state = annual_state["economy"]
+        population_scale = (
+            annual_state["demographics"]["population"]
+            / state.initial_population
+        )
+        self.metrics_calculator.set_market_conditions(
+            state.active_household_size,
+            economy_state["investment_index"],
+        )
+        return annual_state, economy_state, population_scale
+
+    def _scheduled_weather_effect(
+        self,
+        state: _TimelineState,
+        current_year: int,
+        stage_year: int,
+        population_scale: float,
+    ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+        """Calculate an eligible weather event and its city impact."""
+        selected_weather = state.scheduled_weather_events.get(current_year)
+        if selected_weather is None:
+            return None, None
+
+        matching_profiles = [
+            profile for profile in self.weather_catalog
+            if profile.weather_type == selected_weather.weather_type
+        ]
+        weather_forecast = None
+        if (
+            state.stage_forecast is not None
+            and state.scheduled_weather[stage_year].weather_type
+            == selected_weather.weather_type
+        ):
+            weather_forecast = state.stage_forecast["weather_severity"]
+        weather_severity = (
+            weather_forecast["p50"]
+            if weather_forecast
+            else selected_weather.severity
+        )
+        weather_profile = resolve_weather_profile(
+            matching_profiles,
+            selected_weather.weather_type,
+            weather_severity,
+        )
+        if weather_profile.metadata.get("hazard_family") == "reference":
+            return None, None
+
+        metrics = self.metrics(population_scale)
+        weather_effect = calculate_weather_effect(
+            weather_profile,
+            placements=self.city.placements,
+            buildings=self.buildings,
+            mastery=self.mastery,
+            population=metrics["pop"],
+            resilience_cap=self.weather_resilience_cap,
+        )
+        weather_effect["input_profile_id"] = selected_weather.id
+        weather_effect["input_profile_name"] = selected_weather.name
+        if weather_forecast is not None:
+            weather_effect["forecast"] = weather_forecast
+        return metrics, weather_effect
+
+    def _record_weather_event(
+        self,
+        state: _TimelineState,
+        current_year: int,
+        weather_effect: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Add a calculated weather effect to the active and pending events."""
+        effects = weather_effect["effective_impacts"]
+        outcome = (
+            "beneficial_conditions"
+            if any(value > 0 for value in effects.values())
+            else "protective_infrastructure_reduced_impact"
+            if any(value < 0 for value in effects.values())
+            and any(
+                value > 0
+                for value in weather_effect["resilience_factors"].values()
+            )
+            else "citywide_weather_scenario"
+        )
+        event = {
+            "type": "weather",
+            "outcome": outcome,
+            "event_year": current_year,
+            "weather": weather_effect,
+        }
+        state.weather_occurred = True
+        state.active_weather.append((current_year, weather_effect))
+        state.pending_weather_events.append(event)
+        return event
+
+    def _process_weather_year(
+        self,
+        state: _TimelineState,
+        current_year: int,
+        stage_year: int,
+        economy_state: dict[str, Any],
+        population_scale: float,
+    ) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, float]]:
+        """Apply scheduled weather events and lingering annual effects."""
+        metrics, weather_effect = self._scheduled_weather_effect(
+            state,
+            current_year,
+            stage_year,
+            population_scale,
+        )
+        weather_events = []
+        if weather_effect is not None:
+            weather_events.append(
+                self._record_weather_event(state, current_year, weather_effect)
+            )
+
+        current_weather_effect = {
+            indicator: 0.0
+            for indicator in ("wellbeing", "wealth", "happiness")
+        }
+        remaining_weather = []
+        for event_year, effect in state.active_weather:
+            remaining = weather_effect_at_year(
+                effect,
+                event_year=event_year,
+                current_year=current_year,
+            )
+            if any(remaining.values()):
+                remaining_weather.append((event_year, effect))
+                for indicator, value in remaining.items():
+                    current_weather_effect[indicator] += value
+        state.active_weather = remaining_weather
+
+        if weather_events:
+            if metrics is None:
+                raise RuntimeError("Weather event metrics are unavailable")
+            weather_impacts = weather_events[0]["weather"]["effective_impacts"]
+            base_scores = {
+                "wellbeing": metrics["wb"]
+                + rounded(economy_state["wellbeing_score_delta"]),
+                "wealth": metrics["we"]
+                + rounded(economy_state["wealth_score_delta"]),
+                "happiness": metrics["ha"]
+                + rounded(economy_state["happiness_score_delta"]),
+            }
+            for indicator, current_effect in current_weather_effect.items():
+                weather_impact = weather_impacts[indicator]
+                base_score = (
+                    base_scores[indicator] + rounded(current_effect)
+                )
+                if weather_impact < 0 and base_score < 50:
+                    state.pending_weather_penalty += 10
+                    break
+        if metrics is None:
+            metrics = self.metrics(population_scale)
+        return metrics, weather_events, current_weather_effect
+
+    def _create_timeline_stage_outcome(
+        self,
+        state: _TimelineState,
+        year: int,
+        annual_state: dict[str, Any],
+        metrics: dict[str, Any],
+        current_weather_effect: dict[str, float],
+    ) -> _TimelineStageOutcome:
+        """Gather metric changes, penalties, and events for a report."""
+        economy_state = annual_state["economy"]
+        outcome = _TimelineStageOutcome(
+            wellbeing=metrics["wb"]
+            + rounded(economy_state["wellbeing_score_delta"]),
+            wealth=metrics["we"] + rounded(
+                economy_state["wealth_score_delta"]
+            ),
+            happiness=metrics["ha"]
+            + rounded(economy_state["happiness_score_delta"]),
+            events=state.pending_weather_events,
+            historical_events=annual_state["historicalEvents"],
+            penalty=state.pending_weather_penalty,
+        )
+        state.pending_weather_events = []
+        state.pending_weather_penalty = 0
+
+        self._apply_economic_event_penalty(state, year, outcome)
+        self._apply_weather_stage_effects(
+            state, year, current_weather_effect, outcome
+        )
+        self._append_unrest_and_historical_events(year, outcome)
+        return outcome
+
+    def _apply_economic_event_penalty(
+        self,
+        state: _TimelineState,
+        year: int,
+        outcome: _TimelineStageOutcome,
+    ) -> None:
+        """Apply the low-wealth penalty when an economic event starts."""
+        economic_event_started = any(
+            event.start_year == year
+            and event.event_id.startswith("economic:")
+            for event in state.historical_engine.events.events
+        )
+        if economic_event_started and outcome.wealth < 50:
+            outcome.penalty += 5
+
+    def _apply_weather_stage_effects(
+        self,
+        state: _TimelineState,
+        year: int,
+        current_weather_effect: dict[str, float],
+        outcome: _TimelineStageOutcome,
+    ) -> None:
+        """Apply lingering weather impacts and add recovery events."""
+        if not state.weather_occurred:
+            return
+        outcome.wellbeing += rounded(current_weather_effect["wellbeing"])
+        outcome.wealth += rounded(current_weather_effect["wealth"])
+        outcome.happiness += rounded(current_weather_effect["happiness"])
+        outcome.events.extend(
+            {
+                "type": "weather_recovery",
+                "outcome": "weather_effect_recovering",
+                "event_year": event_year,
+                "weather": effect,
+            }
+            for event_year, effect in state.active_weather
+            if event_year != year
+        )
+
+    def _append_unrest_and_historical_events(
+        self,
+        year: int,
+        outcome: _TimelineStageOutcome,
+    ) -> None:
+        """Apply the unrest rule and append active historical events."""
+        if year == self.p["unrest_year"]:
+            if outcome.happiness < self.p["unrest_threshold"]:
+                outcome.happiness -= self.p["unrest_loss"]
+                outcome.penalty += 10
+                unrest_outcome = "unrest_after_low_happiness"
+            else:
+                unrest_outcome = "city_remained_calm"
+            outcome.events.append({
+                "type": "unrest",
+                "outcome": unrest_outcome,
+            })
+
+        outcome.events.extend(
+            {
+                "type": "historical",
+                "outcome": (
+                    "historical_event_active"
+                    if historical_event["status"] == "active"
+                    else "historical_event_recovering"
+                ),
+                "historical_event": historical_event,
+            }
+            for historical_event in outcome.historical_events
+        )
+
+    def _record_timeline_stage(
+        self,
+        state: _TimelineState,
+        year: int,
+        annual_state: dict[str, Any],
+        metrics: dict[str, Any],
+        current_weather_effect: dict[str, float],
+    ) -> None:
+        """Apply five-year scoring rules and append the stage report."""
+        if state.stage_forecast is not None:
+            self.forecasts.append({"year": year, **state.stage_forecast})
+        outcome = self._create_timeline_stage_outcome(
+            state,
+            year,
+            annual_state,
+            metrics,
+            current_weather_effect,
+        )
+        weakest = self._update_timeline_resilience(state, year, outcome)
+        event_type, event_outcome = self._summarize_timeline_events(
+            outcome.events
+        )
+        state.results.append({
+            "yr": year,
+            "wb": outcome.wellbeing,
+            "we": outcome.wealth,
+            "ha": outcome.happiness,
+            "R": state.resilience,
+            "pop": metrics["pop"],
+            "housing": metrics["housing"],
+            "eventType": event_type,
+            "eventOutcome": event_outcome,
+            "events": outcome.events,
+            "demographics": annual_state["demographics"],
+            "economy": annual_state["economy"],
+            "historicalEvents": outcome.historical_events,
+            "weatherEffect": (
+                current_weather_effect if state.weather_occurred else None
+            ),
+            "w": weakest,
+            "dead": state.collapse_year,
+        })
+
+    def _update_timeline_resilience(
+        self,
+        state: _TimelineState,
+        year: int,
+        outcome: _TimelineStageOutcome,
+    ) -> list[str | int | float]:
+        """Clamp stage scores and apply resilience and collapse rules."""
+        outcome.wellbeing = max(0, min(100, outcome.wellbeing))
+        outcome.wealth = max(0, min(100, outcome.wealth))
+        outcome.happiness = max(0, min(100, outcome.happiness))
+        minimum_score = min(
+            outcome.wellbeing,
+            outcome.wealth,
+            outcome.happiness,
+        )
+        resilience_change = (
+            6
+            if minimum_score >= 70
+            else -4
+            if minimum_score >= 50
+            else -15
+            if minimum_score >= 35
+            else -30
+        )
+        state.resilience = min(
+            100,
+            state.resilience + resilience_change - outcome.penalty,
+        )
+        weakest = min(
+            [
+                ["wellbeing", outcome.wellbeing],
+                ["wealth", outcome.wealth],
+                ["happiness", outcome.happiness],
+            ],
+            key=lambda pair: pair[1],
+        )
+        if state.resilience <= 0:
+            state.resilience = 0
+            state.collapse_year = year
+        return weakest
+
+    @staticmethod
+    def _summarize_timeline_events(
+        events: list[dict[str, Any]],
+    ) -> tuple[str | None, str | None]:
+        """Summarize reportable event types and outcomes for a stage."""
+        reportable_events = [
+            event for event in events
+            if event["type"] in (
+                "recession",
+                "weather",
+                "weather_recovery",
+                "unrest",
+                "historical",
+            )
+        ]
+        if len(reportable_events) == 1:
+            event = reportable_events[0]
+            return event["type"], event["outcome"]
+        if reportable_events:
+            return "multiple", None
+        return None, None
 
     def summary(self, timeline: list[dict[str, Any]]) -> dict[str, int | str]:
         """Summarize the final simulation outcome and score."""
