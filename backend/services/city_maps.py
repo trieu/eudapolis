@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -122,6 +123,20 @@ class CityMapAnnualRates(BaseModel):
         return values
 
 
+@dataclass(frozen=True, slots=True)
+class CityMapCreateRequest:
+    """Validated service inputs for creating a city map."""
+
+    name: str
+    grid: CityMapGrid
+    names: Mapping[str, str] | None = None
+    base_demographics: CityMapBaseDemographics | None = None
+    annual_rates: CityMapAnnualRates | None = None
+    housing_thresholds: HousingThresholds | None = None
+    geography: CityMapGeography | None = None
+    popular_weather_conditions: Mapping[str, str] | None = None
+
+
 def validate_city_map_configuration(
     city_map: CityMap,
 ) -> tuple[CityMapBaseDemographics, CityMapAnnualRates, HousingThresholds]:
@@ -221,34 +236,45 @@ def validate_city_map_names(names: Mapping[str, str] | None) -> dict[str, str]:
 
 def create_city_map(
     db: Session,
-    name: str,
-    grid: CityMapGrid,
-    names: Mapping[str, str] | None = None,
-    base_demographics: CityMapBaseDemographics | None = None,
-    annual_rates: CityMapAnnualRates | None = None,
-    housing_thresholds: HousingThresholds | None = None,
-    geography: CityMapGeography | None = None,
-    popular_weather_conditions: Mapping[str, str] | None = None,
+    request: CityMapCreateRequest,
 ) -> CityMap:
-    """Persist a named map with validated rendering geometry and translations."""
-    if not isinstance(name, str) or not 1 <= len(name.strip()) <= 200:
-        raise ValueError("Map name must contain 1 to 200 non-whitespace characters")
-    if not isinstance(grid, CityMapGrid):
+    """Persist a map from a named creation request.
+
+    Args:
+        db: Database session used to persist the map.
+        request: Map properties and optional simulation settings.
+
+    Returns:
+        The persisted city map with its generated database identifier.
+    """
+    if (
+        not isinstance(request.name, str)
+        or not 1 <= len(request.name.strip()) <= 200
+    ):
+        raise ValueError(
+            "Map name must contain 1 to 200 non-whitespace characters"
+        )
+    if not isinstance(request.grid, CityMapGrid):
         raise TypeError("grid must be validated city map geometry")
-    metadata = {"grid": grid.model_dump(exclude_defaults=True)}
-    translated_names = validate_city_map_names(names)
+    metadata = {"grid": request.grid.model_dump(exclude_defaults=True)}
+    translated_names = validate_city_map_names(request.names)
     if translated_names:
         metadata[CITY_MAP_NAMES_KEY] = translated_names
-    demographics = base_demographics or CityMapBaseDemographics()
-    rates = annual_rates or CityMapAnnualRates()
-    thresholds = housing_thresholds or HousingThresholds()
-    geographic_identity = geography or CityMapGeography()
-    conditions = validate_popular_weather_conditions(db, popular_weather_conditions)
+    demographics = (
+        request.base_demographics or CityMapBaseDemographics()
+    )
+    rates = request.annual_rates or CityMapAnnualRates()
+    thresholds = request.housing_thresholds or HousingThresholds()
+    geographic_identity = request.geography or CityMapGeography()
+    conditions = validate_popular_weather_conditions(
+        db,
+        request.popular_weather_conditions,
+    )
     threshold_overrides = thresholds.model_dump(exclude_defaults=True)
     if threshold_overrides:
         metadata["housing_thresholds"] = threshold_overrides
     city_map = CityMap(
-        name=name.strip(),
+        name=request.name.strip(),
         country_code=geographic_identity.country_code,
         country_name=geographic_identity.country_name,
         region=geographic_identity.region,

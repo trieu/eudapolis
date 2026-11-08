@@ -59,27 +59,24 @@ def resolve_weather_profile(
     weather_type: str,
     severity: float,
 ) -> ResolvedWeatherProfile:
-    """Select or interpolate a profile without crossing weather types."""
-    if (
-        not isinstance(weather_type, str)
-        or not weather_type.strip()
-        or not isinstance(severity, (int, float))
-        or isinstance(severity, bool)
-        or not math.isfinite(severity)
-        or not 0 <= severity <= 100
-    ):
-        raise HTTPException(503, "Weather profile selection is invalid")
+    """Select or interpolate a same-type profile at the requested severity.
 
-    candidates = sorted(
-        (profile for profile in profiles if profile.weather_type == weather_type),
-        key=lambda profile: (profile.severity, profile.id),
+    Args:
+        profiles: Candidate weather profiles.
+        weather_type: Required profile category.
+        severity: Requested severity from 0 to 100.
+
+    Returns:
+        The exact, nearest-boundary, or interpolated profile.
+    """
+    _validate_weather_selection(weather_type, severity)
+    candidates = _weather_candidates(profiles, weather_type)
+    exact_match = next(
+        (profile for profile in candidates if profile.severity == severity),
+        None,
     )
-    if not candidates:
-        raise HTTPException(503, f"No weather profiles are available for {weather_type}")
-
-    for profile in candidates:
-        if profile.severity == severity:
-            return _from_profile(profile)
+    if exact_match is not None:
+        return _from_profile(exact_match)
     if severity <= candidates[0].severity:
         return _from_profile(candidates[0])
     if severity >= candidates[-1].severity:
@@ -93,9 +90,58 @@ def resolve_weather_profile(
         (profile for profile in candidates if profile.severity > severity),
         key=lambda profile: (profile.severity, profile.id),
     )
+    return _interpolate_profile(lower, upper, weather_type, severity)
+
+
+def _validate_weather_selection(
+    weather_type: str,
+    severity: float,
+) -> None:
+    """Reject invalid weather type or severity selection values."""
+    if (
+        not isinstance(weather_type, str)
+        or not weather_type.strip()
+        or not isinstance(severity, (int, float))
+        or isinstance(severity, bool)
+        or not math.isfinite(severity)
+        or not 0 <= severity <= 100
+    ):
+        raise HTTPException(503, "Weather profile selection is invalid")
+
+
+def _weather_candidates(
+    profiles: Sequence[WeatherData],
+    weather_type: str,
+) -> list[WeatherData]:
+    """Return severity-ordered profiles matching one weather type."""
+    candidates = sorted(
+        (
+            profile for profile in profiles
+            if profile.weather_type == weather_type
+        ),
+        key=lambda profile: (profile.severity, profile.id),
+    )
+    if not candidates:
+        raise HTTPException(
+            503,
+            f"No weather profiles are available for {weather_type}",
+        )
+    return candidates
+
+
+def _interpolate_profile(
+    lower: WeatherData,
+    upper: WeatherData,
+    weather_type: str,
+    severity: float,
+) -> ResolvedWeatherProfile:
+    """Interpolate values between the neighboring profiles."""
     span = upper.severity - lower.severity
     if span <= 0:
-        raise HTTPException(503, "Weather profile severities are not strictly ordered")
+        raise HTTPException(
+            503,
+            "Weather profile severities are not strictly ordered",
+        )
     ratio = (severity - lower.severity) / span
     metadata = lower.metadata_json if ratio < 0.5 else upper.metadata_json
     nearest = lower if ratio < 0.5 else upper
@@ -104,8 +150,16 @@ def resolve_weather_profile(
         name=f"{weather_type}_severity_{severity:g}",
         weather_type=weather_type,
         severity=float(severity),
-        duration_hours=_interpolate(lower.duration_hours, upper.duration_hours, ratio),
-        recovery_days=_interpolate(lower.recovery_days, upper.recovery_days, ratio),
+        duration_hours=_interpolate(
+            lower.duration_hours,
+            upper.duration_hours,
+            ratio,
+        ),
+        recovery_days=_interpolate(
+            lower.recovery_days,
+            upper.recovery_days,
+            ratio,
+        ),
         impacts={
             indicator: _interpolate(
                 getattr(lower, _IMPACT_FIELDS[indicator]),
@@ -127,76 +181,54 @@ def calculate_weather_effect(
     population: int,
     resilience_cap: float,
 ) -> dict[str, Any]:
-    """Resolve profile impacts using effective capacity in relevant categories."""
-    if (
-        not isinstance(population, int)
-        or isinstance(population, bool)
-        or population < 0
-        or not isinstance(resilience_cap, (int, float))
-        or isinstance(resilience_cap, bool)
-        or not math.isfinite(resilience_cap)
-        or not 0 <= resilience_cap <= 1
-    ):
-        raise HTTPException(503, "Weather resilience inputs are invalid")
+    """Calculate weather impact and mitigation for a placed city.
 
-    metadata = profile.metadata
-    if not isinstance(metadata, Mapping):
-        raise HTTPException(503, "Weather profile metadata is invalid")
-    categories = metadata.get("mitigation_categories")
-    if (
-        not isinstance(categories, list)
-        or any(not isinstance(category, str) or not category.strip() for category in categories)
-    ):
-        raise HTTPException(503, "Weather mitigation categories are invalid")
-    mitigation_categories = set(categories)
+    Args:
+        profile: Resolved weather profile to apply.
+        placements: Buildings placed in the city.
+        buildings: Building definitions keyed by type.
+        mastery: Function returning a building's mastery multiplier.
+        population: Current city population.
+        resilience_cap: Maximum mitigation factor from 0 to 1.
 
-    category_capacity: dict[str, float] = {}
-    for placement in placements:
-        building = buildings[placement.type]
-        building_metadata = building.metadata_json
-        if not isinstance(building_metadata, dict):
-            raise HTTPException(503, f"Building mitigation data is invalid: {placement.type}")
-        category = building_metadata.get("category")
-        if category is not None and not isinstance(category, str):
-            raise HTTPException(503, f"Building mitigation data is invalid: {placement.type}")
-        if category not in mitigation_categories:
-            continue
-        capacity = building_metadata.get("capacity", 0)
-        if (
-            not isinstance(category, str)
-            or not isinstance(capacity, (int, float))
-            or isinstance(capacity, bool)
-            or not math.isfinite(capacity)
-            or capacity < 0
-        ):
-            raise HTTPException(503, f"Building mitigation data is invalid: {placement.type}")
-        category_capacity[category] = category_capacity.get(category, 0) + capacity * mastery(placement.type)
+    Returns:
+        Weather metadata, resilience factors, and effective impacts.
+    """
+    _validate_weather_effect_inputs(population, resilience_cap)
+    mitigation_categories = _mitigation_categories(profile.metadata)
+    category_capacity = _category_capacity(
+        placements,
+        buildings,
+        mastery,
+        mitigation_categories,
+    )
+    resilience = _resilience_factors(
+        mitigation_categories,
+        category_capacity,
+        population,
+        resilience_cap,
+    )
+    return _serialize_weather_effect(
+        profile,
+        mitigation_categories,
+        resilience,
+    )
 
-    resilience = {}
-    for indicator in INDICATORS:
-        relevant = mitigation_categories & _METRIC_MITIGATION_CATEGORIES[indicator]
-        coverage = (
-            sum(min(1.0, category_capacity.get(category, 0) / population) for category in relevant)
-            / len(relevant)
-            if relevant and population
-            else 0.0
-        )
-        resilience[indicator] = min(resilience_cap, coverage)
 
+def _serialize_weather_effect(
+    profile: ResolvedWeatherProfile,
+    mitigation_categories: set[str],
+    resilience: Mapping[str, float],
+) -> dict[str, Any]:
+    """Serialize a profile with its calculated mitigation and impacts."""
     exposure = {indicator: 1.0 for indicator in INDICATORS}
     vulnerability = {indicator: 1.0 for indicator in INDICATORS}
-    effective = {}
-    for indicator, impact in profile.impacts.items():
-        if impact > 0:
-            effective[indicator] = impact * exposure[indicator]
-        else:
-            effective[indicator] = (
-                impact
-                * exposure[indicator]
-                * vulnerability[indicator]
-                * (1 - resilience[indicator])
-            )
-
+    effective = _effective_impacts(
+        profile.impacts,
+        resilience,
+        exposure,
+        vulnerability,
+    )
     return {
         "profile_id": profile.profile_id,
         "profile_name": profile.name,
@@ -212,6 +244,126 @@ def calculate_weather_effect(
         "effective_impacts": effective,
         "mitigation_categories": sorted(mitigation_categories),
     }
+
+
+def _validate_weather_effect_inputs(
+    population: int,
+    resilience_cap: float,
+) -> None:
+    """Validate population and maximum weather mitigation."""
+    if (
+        not isinstance(population, int)
+        or isinstance(population, bool)
+        or population < 0
+        or not isinstance(resilience_cap, (int, float))
+        or isinstance(resilience_cap, bool)
+        or not math.isfinite(resilience_cap)
+        or not 0 <= resilience_cap <= 1
+    ):
+        raise HTTPException(503, "Weather resilience inputs are invalid")
+
+
+def _mitigation_categories(metadata: Mapping[str, Any]) -> set[str]:
+    """Return validated mitigation categories from profile metadata."""
+    if not isinstance(metadata, Mapping):
+        raise HTTPException(503, "Weather profile metadata is invalid")
+    categories = metadata.get("mitigation_categories")
+    if (
+        not isinstance(categories, list)
+        or any(
+            not isinstance(category, str) or not category.strip()
+            for category in categories
+        )
+    ):
+        raise HTTPException(503, "Weather mitigation categories are invalid")
+    return set(categories)
+
+
+def _category_capacity(
+    placements: Sequence[Placement],
+    buildings: Mapping[str, Building],
+    mastery: Callable[[str], float],
+    mitigation_categories: set[str],
+) -> dict[str, float]:
+    """Sum mastery-scaled capacity for relevant placed building categories."""
+    category_capacity: dict[str, float] = {}
+    for placement in placements:
+        building = buildings[placement.type]
+        building_metadata = building.metadata_json
+        if not isinstance(building_metadata, dict):
+            raise HTTPException(
+                503,
+                f"Building mitigation data is invalid: {placement.type}",
+            )
+        category = building_metadata.get("category")
+        if category is not None and not isinstance(category, str):
+            raise HTTPException(
+                503,
+                f"Building mitigation data is invalid: {placement.type}",
+            )
+        if category not in mitigation_categories:
+            continue
+        capacity = building_metadata.get("capacity", 0)
+        if (
+            not isinstance(category, str)
+            or not isinstance(capacity, (int, float))
+            or isinstance(capacity, bool)
+            or not math.isfinite(capacity)
+            or capacity < 0
+        ):
+            raise HTTPException(
+                503,
+                f"Building mitigation data is invalid: {placement.type}",
+            )
+        category_capacity[category] = (
+            category_capacity.get(category, 0)
+            + capacity * mastery(placement.type)
+        )
+    return category_capacity
+
+
+def _resilience_factors(
+    mitigation_categories: set[str],
+    category_capacity: Mapping[str, float],
+    population: int,
+    resilience_cap: float,
+) -> dict[str, float]:
+    """Calculate capped mitigation coverage for each city metric."""
+    resilience = {}
+    for indicator in INDICATORS:
+        relevant = mitigation_categories & _METRIC_MITIGATION_CATEGORIES[indicator]
+        coverage = (
+            sum(
+                min(1.0, category_capacity.get(category, 0) / population)
+                for category in relevant
+            )
+            / len(relevant)
+            if relevant and population
+            else 0.0
+        )
+        resilience[indicator] = min(resilience_cap, coverage)
+    return resilience
+
+
+def _effective_impacts(
+    impacts: Mapping[str, float],
+    resilience: Mapping[str, float],
+    exposure: Mapping[str, float],
+    vulnerability: Mapping[str, float],
+) -> dict[str, float]:
+    """Reduce negative weather impacts by resilience and preserve benefits."""
+    effective = {}
+    for indicator, impact in impacts.items():
+        if impact > 0:
+            effective[indicator] = impact * exposure[indicator]
+        else:
+            effective[indicator] = (
+                impact
+                * exposure[indicator]
+                * vulnerability[indicator]
+                * (1 - resilience[indicator])
+            )
+    return effective
 
 
 def weather_effect_at_year(

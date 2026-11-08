@@ -34,6 +34,7 @@ from backend.models.user_session import UserSession
 from backend.services.city_maps import (
     CityMapAnnualRates,
     CityMapBaseDemographics,
+    CityMapCreateRequest,
     CityMapGeography,
     CityMapGrid,
     city_map_data,
@@ -390,14 +391,16 @@ def create_map(
     _consume_admin_csrf(request, db, body.csrfToken)
     city_map = create_city_map(
         db,
-        body.name,
-        body.grid,
-        body.names,
-        body.base_demographics,
-        body.annual_rates,
-        body.housing_thresholds,
-        body.geography,
-        body.popular_weather_conditions,
+        CityMapCreateRequest(
+            name=body.name,
+            grid=body.grid,
+            names=body.names,
+            base_demographics=body.base_demographics,
+            annual_rates=body.annual_rates,
+            housing_thresholds=body.housing_thresholds,
+            geography=body.geography,
+            popular_weather_conditions=body.popular_weather_conditions,
+        ),
     )
     _log_manager_mutation(
         current,
