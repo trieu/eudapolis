@@ -1,14 +1,9 @@
 # Eudapolis - Build a City. Shape a Civilization.
 
-<div align="center">
-  <video src="media/game-trailer.mp4" controls autoplay muted loop playsinline width="100%">
-    Your browser does not support HTML5 video.
-  </video>
-</div>
 
-Eudapolis is an educational city-planning game. Players study lessons, build a city, and simulate 100 years of growth and unexpected events. The simulation calculates the city’s Health/Wellbeing, Wealth, Happiness, and Resilience scores.
+Eudapolis is an educational city-planning game. Players study lessons, build a city, and simulate a configured period of growth and unexpected events, up to 100 years. The simulation calculates the city’s Health/Wellbeing, Wealth, Happiness, and Resilience scores.
 
-![Concept illustration of a sustainable waterfront city at sunset, with transit, green buildings, bridges, and public spaces](media/eudapolis.jpeg)
+![Concept illustration of a sustainable waterfront city at sunset, with transit, green buildings, bridges, and public spaces](public/media/eudapolis.jpeg)
 
 *Eudapolis imagines a connected city shaped by thoughtful planning.*
 
@@ -16,16 +11,16 @@ Eudapolis is an educational city-planning game. Players study lessons, build a c
 
 ## 1. Product at a glance
 
-![Infographic showing all 20 building categories, with their Health, Wealth, Happiness, and energy-cost values](media/21-building-categories-en.png)
+![Infographic showing all 21 building categories, with their Health, Wealth, Happiness, and energy-cost values](public/media/21-building-categories-en.png)
 
-*The game’s 20 building categories and their impact weights and energy costs.*
+*The game’s 21 building categories and their impact weights and energy costs.*
 
 ### Player journey
 
-1. **Learn:** Choose a lesson and difficulty, review the material, then complete its one-attempt quiz.
+1. **Learn:** Choose a lesson and difficulty, review the material, then complete its quiz. Failed quizzes can be retried.
 2. **Earn and unlock:** A lesson score ranges from 0–6. A score of at least 3 meets the lesson unlock threshold; lesson mastery can also affect related building impacts.
 3. **Build:** Spend energy to place unlocked buildings on the map. A city needs at least one residential building before simulation.
-4. **Simulate:** Run the city through ten decades and review events, metrics, resilience, score, and outcome.
+4. **Simulate:** Run the city through its configured horizon, which can be up to ten decades, and review events, metrics, resilience, score, and outcome.
 5. **Improve:** Use the timeline and weakest metric to adjust the layout and run another simulation.
 
 New games assign 21 lessons in a randomized category order, progressing through seven easy, seven medium, and seven hard lessons. Passing a quiz unlocks its category and the next lesson; failed quizzes can be retried. Notes are optional.
@@ -236,7 +231,7 @@ window.EUDAPOLIS_ANALYTICS_CONFIG = {
 };
 ```
 
-These are public client settings, not secrets. LEO C360 uses its v1.0 Web SDK and requires the app origin (including `localhost:8686` during development) to be allowlisted in the data source's `data_source_hosts`. Analytics consent is separate from host progress-storage consent; host event storage requires both. Third-party event payloads exclude account details, age group, and Eudapolis-generated user/session IDs. LEO receives the current page title/URL and UTM attribution and may attach its anonymous visitor ID to external links to connect visits.
+These are public client settings, not secrets. LEO C360 and Observer are configured through the public client settings in [`public/index.html`](public/index.html), and the client gates analytics on player consent. Analytics consent is separate from host progress-storage consent; host event storage requires both. Provider SDK versions, data-source host allowlisting, and the contents or handling of third-party event payloads depend on the external provider configuration and should be verified there.
 
 ## 10. Useful references
 
@@ -244,7 +239,8 @@ Related documentation:
 
 - [`DEVOPS.md`](DEVOPS.md) — developer setup, operations, deployment, testing, and production limitations.
 - [`docs/database_schema.md`](docs/database_schema.md) — current tables, JSON contracts, foreign keys, defaults, and limitations.
-- [`docs/TECHNICAL_DESIGN_SIMULATION.md`](docs/TECHNICAL_DESIGN_SIMULATION.md) — simulation architecture and design.
+- [`docs/TECHNICAL_DESIGN_SIMULATION.md`](docs/TECHNICAL_DESIGN_SIMULATION.md) — current simulation implementation and proposed ML-assisted, multi-agent architecture.
+- [`docs/marketing/README.md`](docs/marketing/README.md) — player data, lifecycle marketing, campaigns, KPIs, and the proposed marketing-agent architecture.
 - [`docs/FORECAST_TRAINING.md`](docs/FORECAST_TRAINING.md) — offline model training with a supplied CSV.
 - [`docs/forecast_training_sample.csv`](docs/forecast_training_sample.csv) — illustrative synthetic training data.
 - [`data/game_rules/en.md`](data/game_rules/en.md) and [`data/game_rules/vi.md`](data/game_rules/vi.md) — player-facing game rules.

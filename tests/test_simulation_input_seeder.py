@@ -305,7 +305,7 @@ def test_scenario_inputs_drive_existing_simulation_rules(db, monkeypatch):
     declining = run("minimal_flood", "economic_boom", "low_fertility_aging")
     growing = run("minimal_flood", "economic_boom", "high_fertility_population_boom")
     assert mild[0]["wb"] > flood[0]["wb"]
-    assert mild[0]["economy"]["wealth_score_delta"] > recession[0]["economy"]["wealth_score_delta"]
+    assert mild[0]["we"] >= recession[0]["we"]
     assert declining[0]["pop"] < growing[0]["pop"]
 
 

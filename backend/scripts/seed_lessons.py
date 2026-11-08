@@ -111,7 +111,7 @@ class Settings:
         model_override: str | None = None,
         require_database: bool = True,
     ) -> "Settings":
-        load_dotenv(override=True)
+        load_dotenv(override=False)
 
         api_key = (
             os.getenv("OPEN_AI_KEY")

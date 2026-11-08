@@ -137,8 +137,11 @@ def _public_metadata(metadata: dict) -> dict[str, Any]:
 
 def _weather_snapshot(profile: WeatherData) -> dict[str, Any]:
     return {
-        "id": profile.id, "name": profile.name, "weather_type": profile.weather_type,
-        "severity": profile.severity, "duration_hours": profile.duration_hours,
+        "id": profile.id,
+        "name": profile.name,
+        "weather_type": profile.weather_type,
+        "severity": profile.severity,
+        "duration_hours": profile.duration_hours,
         "recovery_days": profile.recovery_days,
         "impacts": {
             "wellbeing": profile.wellbeing_impact,
@@ -161,8 +164,119 @@ def snapshot_inputs(
     scenario_plan: Sequence[tuple[int, DemographicsData, EconomicsData]],
     weather_event_plan: Sequence[tuple[int, WeatherData]] = (),
     weather_disaster_probability: float = 0.05,
-) -> dict:
-    """Create a JSON-safe snapshot of selected values and simulation timing."""
+) -> dict[str, Any]:
+    """Create a JSON-safe snapshot of selected values and simulation timing.
+
+    Args:
+        inputs: Chosen demographic, economic, and weather records.
+        rule: Simulation rule used for the run.
+        baseline_economics: Optional economic baseline profile.
+        weather_profiles: Weather severity profiles for the selected type.
+        weather_years: Years in which weather conditions are sampled.
+        weather_plan: Scheduled weather profile for each simulation year.
+        weather_catalog: All available profiles used to describe each stage.
+        scenario_plan: Demographic and economic profiles by stage.
+        weather_event_plan: Weather profiles selected for disaster events.
+        weather_disaster_probability: Probability used to sample each stage.
+
+    Returns:
+        A JSON-safe snapshot of the inputs and their simulation schedule.
+    """
+    _validate_snapshot_plans(
+        scenario_plan,
+        weather_years,
+        weather_event_plan,
+        weather_disaster_probability,
+    )
+    return {
+        **_selected_input_snapshots(
+            inputs,
+            baseline_economics,
+            weather_profiles,
+        ),
+        **_scenario_snapshots(rule, scenario_plan),
+        **_weather_schedule_snapshot(
+            weather_years,
+            weather_plan,
+            weather_catalog,
+            weather_event_plan,
+            weather_disaster_probability,
+        ),
+    }
+
+
+def _selected_input_snapshots(
+    inputs: SimulationInputs,
+    baseline_economics: EconomicsData | None,
+    weather_profiles: Sequence[WeatherData],
+) -> dict[str, Any]:
+    """Serialize the selected demographic, economic, and weather inputs."""
+    return {
+        "demographics": _demographic_snapshot(inputs.demographics),
+        "economics": _economic_snapshot(inputs.economics),
+        "economic_baseline": (
+            _economic_snapshot(baseline_economics)
+            if baseline_economics is not None
+            else None
+        ),
+        "weather": {
+            **_weather_snapshot(inputs.weather),
+            "profiles": [
+                _weather_snapshot(profile) for profile in weather_profiles
+            ],
+        },
+    }
+
+
+def _scenario_snapshots(
+    rule: SimulationRule,
+    scenario_plan: Sequence[tuple[int, DemographicsData, EconomicsData]],
+) -> dict[str, Any]:
+    """Serialize the rule and demographic/economic profiles by stage."""
+    return {
+        "engine_type": rule.engine_type,
+        "recession_year": scenario_plan[0][0],
+        "demographic_plan": _demographic_plan_snapshot(scenario_plan),
+        "economic_plan": _economic_plan_snapshot(scenario_plan),
+    }
+
+
+def _weather_schedule_snapshot(
+    weather_years: Sequence[int],
+    weather_plan: Sequence[tuple[int, WeatherData]],
+    weather_catalog: Sequence[WeatherData],
+    weather_event_plan: Sequence[tuple[int, WeatherData]],
+    weather_disaster_probability: float,
+) -> dict[str, Any]:
+    """Serialize weather schedules and selected disaster profiles."""
+    return {
+        "weather_year": weather_years[0],
+        "weather_years": list(weather_years),
+        "weather_disaster_probability": weather_disaster_probability,
+        "weather_event_years": [
+            year for year, _profile in weather_event_plan
+        ],
+        "weather_event_plan": [
+            {
+                "year": year,
+                "profile": _weather_snapshot(profile),
+            }
+            for year, profile in weather_event_plan
+        ],
+        "weather_plan": _weather_plan_snapshot(
+            weather_plan,
+            weather_catalog,
+        ),
+    }
+
+
+def _validate_snapshot_plans(
+    scenario_plan: Sequence[tuple[int, DemographicsData, EconomicsData]],
+    weather_years: Sequence[int],
+    weather_event_plan: Sequence[tuple[int, WeatherData]],
+    weather_disaster_probability: float,
+) -> None:
+    """Validate plan presence and weather-disaster schedule consistency."""
     if not scenario_plan or not weather_years:
         raise ValueError("Simulation scenario and weather plans are required")
     if (
@@ -170,65 +284,79 @@ def snapshot_inputs(
         or isinstance(weather_disaster_probability, bool)
         or not math.isfinite(weather_disaster_probability)
         or not 0 <= weather_disaster_probability <= 1
-        or any(year not in weather_years for year, _profile in weather_event_plan)
-        or len({year for year, _profile in weather_event_plan}) != len(weather_event_plan)
+        or any(
+            year not in weather_years
+            for year, _profile in weather_event_plan
+        )
+        or len(
+            {year for year, _profile in weather_event_plan}
+        ) != len(weather_event_plan)
     ):
         raise ValueError("Weather disaster plan is invalid")
+
+
+def _demographic_snapshot(profile: DemographicsData) -> dict[str, Any]:
+    """Serialize a demographic profile with public metadata."""
     return {
-        "demographics": {
-            "id": inputs.demographics.id, "name": inputs.demographics.name,
-            "growth_per_decade": inputs.demographics.growth_per_decade,
-            "people_per_home": inputs.demographics.people_per_home,
-            "metadata": _public_metadata(inputs.demographics.metadata_json),
-        },
-        "economics": {
-            "id": inputs.economics.id, "name": inputs.economics.name,
-            "recession_severity": inputs.economics.recession_severity,
-            "metadata": _public_metadata(inputs.economics.metadata_json),
-        },
-        "economic_baseline": {
-            "id": baseline_economics.id,
-            "name": baseline_economics.name,
-            "recession_severity": baseline_economics.recession_severity,
-            "metadata": _public_metadata(baseline_economics.metadata_json),
-        } if baseline_economics is not None else None,
-        "weather": {
-            **_weather_snapshot(inputs.weather),
-            "profiles": [_weather_snapshot(profile) for profile in weather_profiles],
-        },
-        "engine_type": rule.engine_type,
-        "recession_year": scenario_plan[0][0],
-        "demographic_plan": [{
-            "year": year,
-            "profile": {
-                "id": demographic.id, "name": demographic.name,
-                "growth_per_decade": demographic.growth_per_decade,
-                "people_per_home": demographic.people_per_home,
-                "metadata": _public_metadata(demographic.metadata_json),
-            },
-        } for year, demographic, _economic in scenario_plan],
-        "economic_plan": [{
-            "year": year,
-            "profile": {
-                "id": economic.id, "name": economic.name,
-                "recession_severity": economic.recession_severity,
-                "metadata": _public_metadata(economic.metadata_json),
-            },
-        } for year, _demographic, economic in scenario_plan],
-        "weather_year": weather_years[0],
-        "weather_years": list(weather_years),
-        "weather_disaster_probability": weather_disaster_probability,
-        "weather_event_years": [year for year, _profile in weather_event_plan],
-        "weather_event_plan": [{
-            "year": year,
-            "profile": _weather_snapshot(profile),
-        } for year, profile in weather_event_plan],
-        "weather_plan": [{
-            "year": year,
-            "profile": _weather_snapshot(profile),
-            "profiles": [
-                _weather_snapshot(candidate) for candidate in weather_catalog
-                if candidate.weather_type == profile.weather_type
-            ],
-        } for year, profile in weather_plan],
+        "id": profile.id,
+        "name": profile.name,
+        "growth_per_decade": profile.growth_per_decade,
+        "people_per_home": profile.people_per_home,
+        "metadata": _public_metadata(profile.metadata_json),
     }
+
+
+def _economic_snapshot(profile: EconomicsData) -> dict[str, Any]:
+    """Serialize an economic profile with public metadata."""
+    return {
+        "id": profile.id,
+        "name": profile.name,
+        "recession_severity": profile.recession_severity,
+        "metadata": _public_metadata(profile.metadata_json),
+    }
+
+
+def _demographic_plan_snapshot(
+    scenario_plan: Sequence[tuple[int, DemographicsData, EconomicsData]],
+) -> list[dict[str, Any]]:
+    """Serialize demographic profiles selected for each scenario year."""
+    return [
+        {
+            "year": year,
+            "profile": _demographic_snapshot(demographic),
+        }
+        for year, demographic, _economic in scenario_plan
+    ]
+
+
+def _economic_plan_snapshot(
+    scenario_plan: Sequence[tuple[int, DemographicsData, EconomicsData]],
+) -> list[dict[str, Any]]:
+    """Serialize economic profiles selected for each scenario year."""
+    return [
+        {
+            "year": year,
+            "profile": _economic_snapshot(economic),
+        }
+        for year, _demographic, economic in scenario_plan
+    ]
+
+
+def _weather_plan_snapshot(
+    weather_plan: Sequence[tuple[int, WeatherData]],
+    weather_catalog: Sequence[WeatherData],
+) -> list[dict[str, Any]]:
+    """Serialize scheduled weather and matching weather-type profiles."""
+    snapshots = []
+    for year, profile in weather_plan:
+        matching_profiles = [
+            _weather_snapshot(candidate)
+            for candidate in weather_catalog
+            if candidate.weather_type == profile.weather_type
+        ]
+        snapshots.append({
+            "year": year,
+            "profile": _weather_snapshot(profile),
+            "profiles": matching_profiles,
+        })
+    return snapshots
