@@ -346,15 +346,40 @@ test("summary template presents outcomes, scores, failures, and next-step guidan
   vm.runInContext(metricsCode + summaryCode, state);
 
   state.TL = [{ dead: 0, w: ["wealth", 42], wb: 58, we: 42, ha: 70, R: 63 }];
-  state.simulationSummary = { score: 61, outcome: "fragile" };
+  state.simulationSummary = {
+    score: 61, outcome: "fragile", planning_suggestion: "wealth",
+  };
   state.renderSimulationSummary();
   let summary = JSON.parse(element("rs").innerHTML);
   assert.equal(summary.outcomeLabel, "outcomeFragile");
   assert.equal(summary.tone, "amber");
   assert.equal(summary.score, 61);
   assert.equal(summary.adviceLabel, "simulationNextStep");
+  assert.equal(summary.adviceFocus, "simulationAdviceFocus:wealth");
+  assert.equal(summary.adviceIcon, "bi-coin");
+  assert.equal(summary.adviceScore, 42);
   assert.equal(summary.adviceText, "adviceWealth");
   assert.equal(summary.adviceHint, "simulationAdvice");
+
+  state.TL = [{ dead: 0, w: ["wellbeing", 85], wb: 85, we: 88, ha: 84, R: 75 }];
+  state.simulationSummary = {
+    score: 80, outcome: "fragile", planning_suggestion: "resilience",
+  };
+  state.renderSimulationSummary();
+  summary = JSON.parse(element("rs").innerHTML);
+  assert.equal(summary.adviceText, "adviceResilience");
+  assert.equal(summary.adviceIcon, "bi-shield-check");
+  assert.equal(summary.adviceScore, 75);
+
+  state.TL = [{ dead: 0, w: ["wellbeing", 70], wb: 70, we: 75, ha: 78, R: 20 }];
+  state.simulationSummary = {
+    score: 50, outcome: "fragile", planning_suggestion: "resilience",
+  };
+  state.renderSimulationSummary();
+  summary = JSON.parse(element("rs").innerHTML);
+  assert.equal(summary.adviceFocus, "simulationAdviceFocus:resilience");
+  assert.equal(summary.adviceScore, 20);
+  assert.equal(summary.adviceText, "adviceResilience");
 
   state.TL = [{ dead: 50, w: ["wellbeing", 18], wb: 18, we: 53, ha: 78, R: 0 }];
   state.simulationSummary = { score: 24, outcome: "collapsed" };
@@ -364,6 +389,16 @@ test("summary template presents outcomes, scores, failures, and next-step guidan
   assert.equal(summary.icon, "bi-flag-fill");
   assert.equal(summary.headline, "collapseAt:50");
   assert.equal(summary.failedText, "failedFirst:wellbeing");
+  assert.equal(summary.adviceIcon, "bi-heart-pulse-fill");
+  assert.equal(summary.adviceScore, 18);
+
+  state.TL = [{ dead: 0, w: ["happiness", 0], wb: 60, we: 62, ha: 0, R: 20 }];
+  state.simulationSummary = { score: 30, outcome: "fragile", planning_suggestion: "happiness" };
+  state.renderSimulationSummary();
+  summary = JSON.parse(element("rs").innerHTML);
+  assert.equal(summary.adviceFocus, "simulationAdviceFocus:happiness");
+  assert.equal(summary.adviceIcon, "bi-emoji-smile-fill");
+  assert.equal(summary.adviceScore, 0);
 
   state.TL = [{ dead: 0, w: ["wellbeing", 82], wb: 82, we: 77, ha: 79, R: 85 }];
   state.simulationSummary = { score: 82, outcome: "flourishing" };
@@ -371,10 +406,25 @@ test("summary template presents outcomes, scores, failures, and next-step guidan
   summary = JSON.parse(element("rs").innerHTML);
   assert.equal(summary.tone, "emerald");
   assert.equal(summary.adviceText, "");
+  assert.equal(summary.adviceFocus, "");
+
+  state.simulationSummary = { score: 61, outcome: "fragile", planning_suggestion: "unknown" };
+  assert.throws(() => state.renderSimulationSummary(), /Unsupported planning suggestion: unknown/);
 
   assert.match(summaryTemplate, /simulation-summary-score/);
   assert.match(summaryTemplate, /{{#if adviceText}}/);
+  assert.match(summaryTemplate, /{{adviceFocus}}/);
+  assert.match(summaryTemplate, /{{adviceScore}} \/ 100/);
+  assert.match(summaryTemplate, /bi {{adviceIcon}}" aria-hidden="true"/);
+  assert.match(summaryTemplate, /bi-arrow-repeat" aria-hidden="true"/);
   assert.doesNotMatch(summaryTemplate, /\{\{\{/);
+  for (const locale of [englishLocale, vietnameseLocale]) {
+    for (const key of ["simulationAdviceFocus", "adviceWellbeing", "adviceWealth", "adviceHappiness", "adviceResilience", "simulationAdvice"]) {
+      assert.equal(typeof locale.ui[key], "string");
+      assert.ok(locale.ui[key].trim());
+    }
+    assert.match(locale.ui.simulationAdviceFocus, /\{index\}/);
+  }
 });
 
 test("a valid simulation opens the dialog, reports progress, and can be reopened", async () => {

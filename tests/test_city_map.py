@@ -59,14 +59,16 @@ def test_legacy_grid_keeps_empty_natural_areas():
     assert grid.natural_areas == []
 
 
-def test_ports_and_ferry_terminals_require_open_land_adjacent_to_the_river():
+def test_waterfront_buildings_require_open_land_adjacent_to_the_river():
     river = [5, 5, 6, 6, 5, 4, 4, 5, 5, 5, 5, 5]
     assert is_adjacent_to_river(4, 0, river)
     assert is_adjacent_to_river(5, 2, river)
     assert not is_adjacent_to_river(2, 0, river)
     assert not is_adjacent_to_river(4, -1, river)
 
-    for building_type in ("port", "ferry_terminal"):
+    for building_type in (
+        "port", "ferry_terminal", "flood_barrier", "flood_pumping_station",
+    ):
         assert valid_placement_terrain(4, 0, building_type, river, set())
         assert valid_placement_terrain(5, 2, building_type, river, set())
         assert not valid_placement_terrain(5, 0, building_type, river, set())
@@ -75,6 +77,17 @@ def test_ports_and_ferry_terminals_require_open_land_adjacent_to_the_river():
     assert valid_placement_terrain(5, 0, "bridge", river, set())
     assert not valid_placement_terrain(4, 0, "bridge", river, set())
     assert valid_placement_terrain(4, 0, "airport", river, set())
+    assert valid_placement_terrain(2, 0, "retention_pond", river, set())
+    assert valid_placement_terrain(2, 0, "drainage_channel", river, set())
+
+
+def test_street_lighting_requires_an_unprotected_land_road():
+    river = [5] * 12
+    for x, y in ((1, 2), (2, 1), (2, 2), (13, 11)):
+        assert valid_placement_terrain(x, y, "street_lighting", river, set())
+    assert not valid_placement_terrain(1, 1, "street_lighting", river, set())
+    assert not valid_placement_terrain(5, 2, "street_lighting", river, set())
+    assert not valid_placement_terrain(2, 1, "street_lighting", river, {(2, 1)})
 
 
 def test_city_map_names_use_english_column_with_vietnamese_metadata():

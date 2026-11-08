@@ -395,6 +395,145 @@ test("transport buildings have distinct models and ferries render at an adjacent
   assert.ok(view.primitives.some(item => item.name === "Port cargo terminal"));
 });
 
+test("public safety buildings have distinct purpose-specific models", () => {
+  const { view } = harness();
+  const features = {
+    police_station: ["Police station building", "Police station badge", "Police vehicle body"],
+    security_center: ["Security center operations", "Security camera", "Security camera lens"],
+    street_lighting: ["Street light base", "Street light pole", "Street light lantern"],
+    safety_training_center: ["Safety training classroom", "Safety training cone", "Safety training crossing"]
+  };
+  const safetyTypes = catalog.buildings
+    .filter(building => building.category === "public_safety")
+    .map(building => building.id)
+    .sort();
+  assert.deepEqual(Object.keys(features).sort(), safetyTypes);
+
+  for (const [type, expectedFeatures] of Object.entries(features)) {
+    view.primitives = [];
+    view.buildingRenderer.buildModel(1, 1, type);
+    for (const feature of expectedFeatures) {
+      assert.ok(view.primitives.some(item => item.name === feature), `${type}: ${feature}`);
+    }
+    assert.ok(!view.primitives.some(item => item.name === "Building body"), type);
+    assert.ok(!view.primitives.some(item => item.name === "Building roof"), type);
+    for (const primitive of view.primitives) {
+      assert.ok(primitive.position.every(Number.isFinite), type);
+      assert.ok(primitive.size.every(value => Number.isFinite(value) && value > 0), type);
+      assert.ok(primitive.material, `${type}: missing material`);
+    }
+  }
+  view.primitives = [];
+  view.buildingRenderer.buildModel(1, 1, "custom_safety", {
+    category: "public_safety"
+  });
+  assert.ok(view.primitives.some(item => item.name === "Building body"));
+  assert.ok(view.primitives.some(item => item.name === "Safety shield sign"));
+});
+
+test("street lights fit around roads and preserve crossroads", () => {
+  const { view } = harness();
+  for (const [x, y, orientation] of [[1, 2, "horizontal"], [2, 1, "vertical"], [2, 2, "intersection"]]) {
+    assert.equal(view.getRoadOrientation(x, y), orientation);
+    view.primitives = [];
+    view.buildingRenderer.buildModel(x, y, "street_lighting");
+    assert.ok(!view.primitives.some(item => item.name.startsWith("Street lighting ")));
+    const poles = view.primitives.filter(item => item.name === "Street light pole");
+    assert.equal(poles.length, orientation === "intersection" ? 4 : 2);
+    for (const pole of poles) {
+      if (orientation !== "vertical") assert.ok(Math.abs(pole.position[2]) > .2);
+      if (orientation !== "horizontal") assert.ok(Math.abs(pole.position[0]) > .2);
+    }
+    if (orientation === "intersection") {
+      assert.equal(new Set(poles.map(pole => `${Math.sign(pole.position[0])},${Math.sign(pole.position[2])}`)).size, 4);
+    }
+  }
+  assert.equal(view.getRoadOrientation(1, 1), null);
+});
+
+test("climate-adaptation buildings have distinct purpose-specific models", () => {
+  const { view } = harness();
+  const features = {
+    cooling_center: ["Cooling center pavilion", "Cooling center fan", "Cooling center sign"],
+    green_roof: ["Green roof structure", "Climate green roof", "Green roof plants"],
+    climate_shelter: ["Climate shelter canopy", "Climate shelter support", "Climate shelter bench"],
+    early_warning_station: ["Climate warning mast", "Warning station siren", "Climate warning beacon"]
+  };
+  const climateTypes = catalog.buildings
+    .filter(building => building.category === "climate_adaptation")
+    .map(building => building.id)
+    .sort();
+  assert.deepEqual(Object.keys(features).sort(), climateTypes);
+
+  for (const [type, expectedFeatures] of Object.entries(features)) {
+    view.primitives = [];
+    view.buildingRenderer.buildModel(1, 1, type);
+    for (const feature of expectedFeatures) {
+      assert.ok(view.primitives.some(item => item.name === feature), `${type}: ${feature}`);
+    }
+    assert.ok(!view.primitives.some(item => item.name === "Building body"), type);
+    assert.ok(!view.primitives.some(item => item.name === "Building roof"), type);
+    for (const primitive of view.primitives) {
+      assert.ok(primitive.position.every(Number.isFinite), type);
+      assert.ok(primitive.size.every(value => Number.isFinite(value) && value > 0), type);
+      assert.ok(primitive.material, `${type}: missing material`);
+    }
+  }
+  view.primitives = [];
+  view.buildingRenderer.buildModel(1, 1, "custom_climate", {
+    category: "climate_adaptation"
+  });
+  assert.ok(view.primitives.some(item => item.name === "Building body"));
+  assert.ok(view.primitives.some(item => item.name === "Climate green roof"));
+});
+
+test("flood infrastructure has dedicated geometry and faces the river", () => {
+  const { view } = harness();
+  view.setGrid({ width: 15, height: 12, cell_size: 1.18, river: Array(12).fill(5) });
+  for (const [type, feature] of [
+    ["retention_pond", "Flood retention basin"],
+    ["drainage_channel", "Drainage channel"],
+    ["flood_barrier", "Flood barrier wall"],
+    ["flood_pumping_station", "Flood pump pipe"],
+  ]) {
+    view.primitives = [];
+    view.buildingRenderer.buildModel(4, 4, type);
+    assert.ok(view.primitives.some(item => item.name === feature), type);
+    assert.ok(!view.primitives.some(item => item.name === "Building body"), type);
+    assert.ok(!view.primitives.some(item => item.name === "Building roof"), type);
+  }
+  for (const [type, feature] of [
+    ["flood_barrier", "Flood barrier wall"],
+    ["flood_pumping_station", "Flood pump outlet"],
+  ]) {
+    view.primitives = [];
+    view.buildingRenderer.buildModel(4, 4, type);
+    const east = view.primitives.find(item => item.name === feature);
+    view.primitives = [];
+    view.buildingRenderer.buildModel(6, 4, type);
+    const west = view.primitives.find(item => item.name === feature);
+    assert.ok(east.position[0] > 0, type);
+    assert.ok(west.position[0] < 0, type);
+  }
+  for (const [type, feature] of [
+    ["flood_barrier", "Flood barrier wall"],
+    ["flood_pumping_station", "Flood pump outlet"],
+  ]) {
+    view.setGrid({
+      width: 15, height: 12, cell_size: 1.18,
+      river: [5, 7, 7, 5, ...Array(8).fill(7)],
+    });
+    view.primitives = [];
+    view.buildingRenderer.buildModel(5, 1, type);
+    const north = view.primitives.find(item => item.name === feature);
+    view.primitives = [];
+    view.buildingRenderer.buildModel(5, 2, type);
+    const south = view.primitives.find(item => item.name === feature);
+    assert.ok(north.position[2] < 0, type);
+    assert.ok(south.position[2] > 0, type);
+  }
+});
+
 test("river adjacency follows the configured river path", () => {
   const { view } = harness();
   view.setGrid({ width: 15, height: 12, cell_size: 1.18, river: [5, 5, 6, 6, 5, 4, 4, 5, 5, 5, 5, 5] });

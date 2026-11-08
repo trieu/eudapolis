@@ -50,6 +50,8 @@ function createHarness() {
       bridge: { name: "Bridge", icon: "B", cost: 2, category: "transport" },
       port: { name: "Port", icon: "P", cost: 7, category: "transport_networks" },
       ferry_terminal: { name: "Ferry terminal", icon: "F", cost: 7, category: "transport_networks" },
+      flood_barrier: { name: "Flood barrier", icon: "B", cost: 7, category: "flood_protection" },
+      flood_pumping_station: { name: "Flood pumping station", icon: "P", cost: 7, category: "flood_protection" },
     },
     BUILDING_CATEGORIES: { housing: "housing", commerce: "commerce" },
     BUILDING_CATEGORY_ICONS: { housing: "bi-house", commerce: "bi-shop", other: "bi-grid" },
@@ -118,9 +120,14 @@ test("locked building previews keep their energy cost and configured impact scor
 
 test("placement guidance matches the selected building's terrain", () => {
   const { state, getElementById } = createHarness();
+  state.BUILDING_DEFINITIONS.street_lighting = {
+    name: "Street lighting", icon: "L", cost: 3, category: "public_safety"
+  };
   for (const [type, message] of [
     ["home", "buildPlaceHint"], ["bridge", "buildPlaceBridgeHint"],
     ["port", "buildPlaceWaterfrontHint"], ["ferry_terminal", "buildPlaceWaterfrontHint"],
+    ["flood_barrier", "buildPlaceWaterfrontHint"], ["flood_pumping_station", "buildPlaceWaterfrontHint"],
+    ["street_lighting", "buildPlaceStreetLightingHint"],
   ]) {
     state.sel = type;
     state.renderBuildingMenu();
@@ -140,8 +147,8 @@ test("unlocked category summary shows progress and category shortcuts select the
 
   assert.equal(getElementById("building-category-summary").textContent, "unlockedCategoriesSummary:undefined");
   assert.equal(getElementById("building-category-progress").attributes["aria-valuenow"], "1");
-  assert.equal(getElementById("building-category-progress").attributes["aria-valuemax"], "4");
-  assert.equal(getElementById("building-category-progress-bar").style.width, "25%");
+  assert.equal(getElementById("building-category-progress").attributes["aria-valuemax"], "5");
+  assert.equal(getElementById("building-category-progress-bar").style.width, "20%");
   assert.equal(getElementById("building-category-badges").children.length, 1);
 
   state.selectUnlockedBuildingCategory("housing");
@@ -212,6 +219,28 @@ test("road cells reject new building placement", () => {
   assert.equal(events.at(-1).data.reason, "road_reserved");
 });
 
+test("street lighting can only be placed on empty road cells", () => {
+  const { state, events } = createHarness();
+  state.BUILDING_DEFINITIONS.street_lighting = {
+    name: "Street lighting", cost: 3, category: "public_safety"
+  };
+  state.sel = "street_lighting";
+  state.energy = 10;
+  for (const [x, y] of [[1, 1], [5, 2]]) {
+    state.handleTilePlacement(x, y);
+    assert.equal(state.map[`${x},${y}`], undefined);
+    assert.equal(state.energy, 10);
+    assert.equal(state.message, "streetLightingRoadRequired");
+    assert.equal(events.at(-1).data.reason, "street_lighting_requires_road");
+  }
+  state.handleTilePlacement(2, 1);
+  assert.equal(state.map["2,1"], "street_lighting");
+  assert.equal(state.energy, 7);
+  state.handleTilePlacement(2, 1);
+  assert.equal(state.message, "tileOccupied");
+  assert.equal(state.energy, 7);
+});
+
 test("protected natural areas reject construction without consuming energy", () => {
   const { state, events } = createHarness();
   for (const kind of ["forest", "mountain", "water", "wetland", "desert", "grassland"]) {
@@ -246,16 +275,16 @@ test("bridges remain placeable on river cells without a terrain warning", () => 
   assert.equal(events.at(-1).name, "building_placed");
 });
 
-test("ports and ferry terminals require a river-adjacent land tile", () => {
+test("waterfront buildings require a river-adjacent land tile", () => {
   const { state, events } = createHarness();
   state.energy = 10;
-  for (const type of ["port", "ferry_terminal"]) {
+  for (const type of ["port", "ferry_terminal", "flood_barrier", "flood_pumping_station"]) {
     state.sel = type;
     state.handleTilePlacement(1, 1);
     assert.equal(state.map["1,1"], undefined);
     assert.equal(state.energy, 10);
     assert.deepEqual(state.notification, {
-      message: `waterfrontBuildingRiverRequired:${type === "port" ? "Port" : "Ferry terminal"}`,
+      message: `waterfrontBuildingRiverRequired:${state.BUILDING_DEFINITIONS[type].name}`,
       title: "waterfrontBuildingRiverRequiredTitle"
     });
     assert.equal(events.at(-1).data.reason, "waterfront_requires_riverbank");

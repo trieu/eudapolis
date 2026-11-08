@@ -5,6 +5,7 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const source = readFileSync(path.join(__dirname, "../public/app.js"), "utf8");
+const pageSize = Number(source.match(/const CITY_MAP_PAGE_SIZE = (\d+);/)?.[1]);
 const selector = source.slice(source.indexOf("    function cityMapPreview("), source.indexOf("    async function historyJSON("));
 const caption = source.slice(source.indexOf("    const cityMapDisplayName ="), source.indexOf("\n\n    function configureGrid"));
 
@@ -14,7 +15,8 @@ function harness() {
   const context = {
     URL, console: { error() {} },
     selectedMapId: "first", cityMapPage: 1, cityMapRequest: 0, cityMapPageCount: 1,
-    CITY_MAP_PAGE_SIZE: 6,
+    cityMapSwitching: false, profileState: { id: "profile-1" },
+    CITY_MAP_PAGE_SIZE: pageSize,
     progressReady: true, run: false,
     translate: (key, values) => `${key}:${values?.error || ""}`,
     window: { location: { href: "https://example.test/?map=first&language=en", assign(url) { this.destination = url; } } },
@@ -99,8 +101,9 @@ test("selecting the current map only closes the dialog", async () => {
   assert.equal(context.window.location.destination, undefined);
 });
 
-test("map selection shows six choices and paginates without gaps", async () => {
+test("map selection shows at most three choices and paginates without gaps", async () => {
   const { context } = harness();
+  context.selectedMapId = "map-0";
   const grid = { width: 15, height: 12, cell_size: 1.18, river: Array(12).fill(5) };
   const list = {
     children: [],
@@ -133,8 +136,11 @@ test("map selection shows six choices and paginates without gaps", async () => {
   context.document = {
     activeElement: { id: "city-map-next" },
     createElement: makeElement,
+    createTextNode: textContent => ({ textContent }),
   };
   context.defaultGrid = grid;
+  const stateLoads = [];
+  context.loadCityMapState = async (id, _container, requestId) => { stateLoads.push({ id, requestId }); };
   context.currentLanguage = () => "vi";
   context.cityMapDisplayName = item => item.name;
   context.translate = (key, data = {}) => key === "mapPage"
@@ -160,34 +166,200 @@ test("map selection shows six choices and paginates without gaps", async () => {
       text(value) { element.textContent = value; values[selector] = value; return this; },
     };
   };
+  let total = 9;
   context.fetch = async url => {
     requests.push(new URL(url, "https://example.test"));
-    const page = requests.length;
-    const items = page === 1
-      ? Array.from({ length: 5 }, (_, index) => ({ id: `map-${index}`, name: `Map ${index}`, metadata: { grid } }))
-      : page === 2
-        ? Array.from({ length: 6 }, (_, index) => ({ id: `map-${index + 5}`, name: `Map ${index + 5}`, metadata: { grid } }))
-        : [{ id: "map-11", name: "Map 11", metadata: { grid } }];
-    return { ok: true, json: async () => ({ items, total: 12 }) };
+    const request = requests.at(-1);
+    const offset = Number(request.searchParams.get("offset"));
+    const limit = Number(request.searchParams.get("page_size"));
+    const makeMap = index => ({
+      id: `map-${index}`, name: `Map ${index}`, metadata: { grid },
+      base_demographics: { base_population: 12500 + index, base_housing_units: index },
+    });
+    const items = Array.from({ length: total }, (_, index) => makeMap(index)).slice(offset, offset + limit);
+    return { ok: true, json: async () => ({ items, total }) };
   };
 
+  assert.equal(pageSize, 3);
   await context.loadCityMaps(1);
-  assert.equal(requests[0].searchParams.get("page_size"), "5");
+  assert.equal(requests[0].searchParams.get("page_size"), "2");
   assert.equal(requests[0].searchParams.get("offset"), "0");
-  assert.equal(list.children.length, 6);
-  assert.equal(values["#city-map-page"], "Page 1 of 3");
+  assert.equal(list.children.length, 3);
+  assert.equal(values["#city-map-page"], "Page 1 of 4");
+  assert.equal(elements["#city-map-prev"].disabled, true);
   assert.equal(elements["#city-map-next"].disabled, false);
+  assert.deepEqual(stateLoads.map(item => item.id), [null, "map-0", "map-1"]);
+  assert.ok(stateLoads.every(item => item.requestId === 1));
   assert.equal(list.children[0].children[1].textContent, "Default map");
+  assert.equal(list.children[0].children[2].children[2].textContent, "mapDefaultBaseline");
+  assert.equal(list.children[1].attributes["aria-label"], undefined);
+  assert.equal(list.children[1].attributes["aria-pressed"], "true");
+  assert.equal(list.children[1].children[2].textContent, "mapCurrent");
+  assert.equal(list.children[1].children[3].children[2].children[1].textContent, "mapStartingPopulation: 12.500");
+  assert.equal(list.children[1].children[3].children[3].children[1].textContent, "mapStartingHomes: 0");
   assert.equal(list.children[0].focused, true);
 
   await context.loadCityMaps(2);
-  assert.equal(requests[1].searchParams.get("page_size"), "6");
-  assert.equal(requests[1].searchParams.get("offset"), "5");
-  assert.equal(list.children.length, 6);
-  assert.equal(values["#city-map-page"], "Page 2 of 3");
+  assert.equal(requests[1].searchParams.get("page_size"), "3");
+  assert.equal(requests[1].searchParams.get("offset"), "2");
+  assert.equal(list.children.length, 3);
+  assert.equal(values["#city-map-page"], "Page 2 of 4");
+  assert.equal(elements["#city-map-prev"].disabled, false);
+  assert.deepEqual(list.children.map(button => button.children[1].textContent), ["Map 2", "Map 3", "Map 4"]);
 
   await context.loadCityMaps(3);
-  assert.equal(requests[2].searchParams.get("offset"), "11");
+  assert.equal(requests[2].searchParams.get("offset"), "5");
+  assert.deepEqual(list.children.map(button => button.children[1].textContent), ["Map 5", "Map 6", "Map 7"]);
+  await context.loadCityMaps(4);
+  assert.equal(requests[3].searchParams.get("offset"), "8");
   assert.equal(list.children.length, 1);
+  assert.equal(list.children[0].children[1].textContent, "Map 8");
+  assert.equal(values["#city-map-page"], "Page 4 of 4");
   assert.equal(elements["#city-map-next"].disabled, true);
+
+  await context.loadCityMaps(3);
+  assert.deepEqual(list.children.map(button => button.children[1].textContent), ["Map 5", "Map 6", "Map 7"]);
+  assert.equal(elements["#city-map-next"].disabled, false);
+
+  total = 3;
+  await context.loadCityMaps(1);
+  assert.equal(list.children.length, 3);
+  assert.equal(elements["#city-map-pagination"].hidden, false);
+  assert.equal(values["#city-map-page"], "Page 1 of 2");
+  total = 2;
+  await context.loadCityMaps(1);
+  assert.equal(list.children.length, 3);
+  assert.equal(elements["#city-map-pagination"].hidden, true);
+  assert.equal(values["#city-map-page"], "Page 1 of 1");
+  total = 0;
+  await context.loadCityMaps(1);
+  assert.equal(list.children.length, 1);
+  assert.equal(elements["#city-map-pagination"].hidden, true);
+  assert.equal(values["#city-map-status"], "mapEmpty");
+});
+
+test("map metric labels are available in both supported locales", () => {
+  for (const language of ["en", "vi"]) {
+    const locale = JSON.parse(readFileSync(path.join(__dirname, `../data/locales/${language}.json`), "utf8"));
+    for (const key of ["mapGridSize", "mapProtectedTiles", "mapStartingPopulation", "mapStartingHomes", "mapDefaultBaseline",
+      "mapStateLoading", "mapStateCurrent", "mapStateSaved", "mapStateNotStarted", "mapStateError"]) {
+      assert.equal(typeof locale.ui[key], "string");
+      assert.ok(locale.ui[key].trim());
+    }
+  }
+});
+
+test("map city scores use live current input and other maps' saved layouts", async () => {
+  const { context } = harness();
+  const requests = [];
+  const currentInput = { city_map_id: "first", placements: [{ x: 1, y: 1, type: "home" }], mastery: {} };
+  const savedState = { cityMapId: "second", placements: [{ x: 2, y: 1, type: "home" }], mastery: {}, lessonPath: [] };
+  const makeElement = () => ({
+    children: [], setAttribute() {}, append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; },
+  });
+  const dialog = { open: true };
+  context.cityMapRequest = 2;
+  context.cityInput = () => currentInput;
+  context.translate = key => key;
+  context.$ = () => ({ 0: dialog });
+  context.document = { createElement: makeElement, createTextNode: textContent => ({ textContent }) };
+  context.fetch = async (url, options) => {
+    requests.push({ url, options });
+    if (url === "/api/game-state") {
+      return { ok: true, json: async () => ({ profile_id: "profile-1", state: savedState }) };
+    }
+    return { ok: true, json: async () => ({ wb: 0, we: 43, ha: 78 }) };
+  };
+  const current = makeElement();
+  await context.loadCityMapState("first", current, 2);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].options.headers["X-City-Map"], "first");
+  assert.deepEqual(JSON.parse(requests[0].options.body), currentInput);
+  assert.equal(current.children[0].textContent, "mapStateCurrent");
+  assert.equal(current.children[1].children[0].children[1].textContent, "wellbeing: 0 / 100");
+  assert.equal(current.children[1].children[1].children[1].textContent, "wealth: 43 / 100");
+  assert.equal(current.children[1].children[2].children[1].textContent, "happiness: 78 / 100");
+
+  const saved = makeElement();
+  await context.loadCityMapState("second", saved, 2);
+  assert.equal(requests[1].url, "/api/game-state");
+  assert.equal(requests[1].options.headers["X-City-Map"], "second");
+  assert.equal(requests[2].options.headers["X-City-Map"], "second");
+  assert.deepEqual(JSON.parse(requests[2].options.body), {
+    city_map_id: "second", placements: savedState.placements, mastery: {}, lesson_path: [],
+  });
+  assert.equal(saved.children[0].textContent, "mapStateSaved");
+
+  savedState.cityMapId = undefined;
+  await context.loadCityMapState(null, makeElement(), 2);
+  assert.equal(Object.keys(requests[3].options.headers).length, 0);
+  assert.equal(JSON.parse(requests[4].options.body).city_map_id, null);
+});
+
+test("map city scores distinguish unplayed, invalid, failed, and stale requests", async () => {
+  const { context } = harness();
+  const dialog = { open: true };
+  context.cityMapRequest = 1;
+  context.translate = key => key;
+  context.$ = () => ({ 0: dialog });
+  let fetchCount = 0;
+  context.fetch = async () => {
+    fetchCount++;
+    return { ok: true, json: async () => ({ profile_id: "profile-1", state: null }) };
+  };
+  const unplayed = {};
+  await context.loadCityMapState("other", unplayed, 1);
+  assert.equal(unplayed.textContent, "mapStateNotStarted");
+  assert.equal(fetchCount, 1);
+
+  context.fetch = async () => ({ ok: false, status: 503 });
+  const failed = {};
+  await context.loadCityMapState("other", failed, 1);
+  assert.equal(failed.textContent, "mapStateError");
+
+  context.fetch = async () => ({ ok: true, json: async () => ({ profile_id: "another-profile", state: null }) });
+  const wrongProfile = {};
+  await context.loadCityMapState("other", wrongProfile, 1);
+  assert.equal(wrongProfile.textContent, "mapStateError");
+
+  context.cityInput = () => ({ placements: [], mastery: {} });
+  context.fetch = async () => ({ ok: true, json: async () => ({ wb: 101, we: 0, ha: 0 }) });
+  const invalidMetrics = {};
+  await context.loadCityMapState("first", invalidMetrics, 1);
+  assert.equal(invalidMetrics.textContent, "mapStateError");
+
+  context.fetch = async () => {
+    context.cityMapRequest++;
+    return { ok: true, json: async () => ({ profile_id: "profile-1", state: null }) };
+  };
+  const stale = {};
+  await context.loadCityMapState("other", stale, 1);
+  assert.equal(stale.textContent, "mapStateLoading");
+});
+
+test("map baseline details display localized numbers and reject invalid demographics", () => {
+  const { context } = harness();
+  context.document = {
+    createElement: () => ({
+      children: [], setAttribute() {}, append(...children) { this.children.push(...children); },
+    }),
+    createTextNode: textContent => ({ textContent }),
+  };
+  context.translate = key => key;
+  const grid = { width: 15, height: 12, natural_areas: [{}, {}] };
+  const item = { id: "map", base_demographics: { base_population: 12345, base_housing_units: 0 } };
+  const details = context.cityMapDetails(item, grid, "en");
+  assert.equal(details.children[0].children[1].textContent, "mapGridSize: 15 × 12");
+  assert.equal(details.children[1].children[1].textContent, "mapProtectedTiles: 2");
+  assert.equal(details.children[2].children[1].textContent, "mapStartingPopulation: 12,345");
+  assert.equal(details.children[3].children[1].textContent, "mapStartingHomes: 0");
+  assert.throws(
+    () => context.cityMapDetails({ id: "map", base_demographics: {} }, grid, "en"),
+    /Invalid map baseline demographics/,
+  );
+  assert.throws(
+    () => context.cityMapDetails(item, { ...grid, natural_areas: {} }, "en"),
+    /Invalid map natural areas/,
+  );
 });

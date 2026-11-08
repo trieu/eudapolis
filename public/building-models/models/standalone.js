@@ -1,5 +1,4 @@
 import { BuildingModel } from "../BuildingModel.js";
-import { BUILDING_CATEGORY_COLORS } from "../palette.js";
 
 /** Family house with pitched roof and porch. */
 export class HomeModel extends BuildingModel {
@@ -103,19 +102,29 @@ export class HallModel extends BuildingModel {
   }
 }
 
-/** Row of three street lights. */
+/** Street lights positioned around the existing road or intersection. */
 export class StreetLightingModel extends BuildingModel {
   static types = ["street_lighting"];
 
   build(ctx) {
     const { add, mat, palette: { dark } } = ctx;
-    const safetyAccent = mat(
-      "catalog-public_safety", BUILDING_CATEGORY_COLORS.public_safety
-    );
-    for (const x of [-.3, 0, .3]) {
-      add("Street light pole", "cylinder", [x, .43, 0], [.045, .82, .045], dark);
-      add("Street light arm", "box", [x + .08, .82, 0], [.2, .035, .035], dark);
-      add("Street light lantern", "sphere", [x + .16, .8, 0], [.11, .08, .11], safetyAccent);
+    const orientation = ctx.view.getRoadOrientation(ctx.x, ctx.y);
+    const lamp = mat("street-light-glow", "#fff1bd", { emissive: "#c8a651" });
+    const positions = orientation === "intersection"
+      ? [[-.28, -.28, "z"], [.28, -.28, "x"], [-.28, .28, "x"], [.28, .28, "z"]]
+      : orientation === "vertical"
+        ? [[-.25, -.28, "x"], [.25, .28, "x"]]
+        : [[-.28, -.25, "z"], [.28, .25, "z"]];
+    for (const [x, z, axis] of positions) {
+      const direction = axis === "x" ? -Math.sign(x) : -Math.sign(z);
+      const armX = axis === "x" ? direction * .09 : 0;
+      const armZ = axis === "z" ? direction * .09 : 0;
+      add("Street light base", "cylinder", [x, .04, z], [.09, .08, .09], dark);
+      add("Street light pole", "cylinder", [x, .39, z], [.04, .7, .04], dark);
+      add("Street light arm", "box", [x + armX, .74, z + armZ],
+        axis === "x" ? [.2, .035, .035] : [.035, .035, .2], dark);
+      add("Street light lantern", "box", [x + armX * 2, .72, z + armZ * 2],
+        [.1, .05, .1], lamp);
     }
   }
 }

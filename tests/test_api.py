@@ -1552,6 +1552,19 @@ def test_five_year_scenario_plans_and_forecasts_are_saved(api, monkeypatch, base
     assert saved.status_code == 200
     assert saved.json()["inputs"] == result["inputs"]
     assert saved.json()["timeline"] == result["timeline"]
+    final = result["timeline"][-1]
+    target_gaps = (
+        ("wellbeing", 80 - final["wb"]),
+        ("wealth", 80 - final["we"]),
+        ("happiness", 80 - final["ha"]),
+        ("resilience", 76 - final["R"]),
+    )
+    expected_focus = (
+        None if result["summary"]["outcome"] == "flourishing"
+        else max(target_gaps, key=lambda item: item[1])[0]
+    )
+    assert result["summary"]["planning_suggestion"] == expected_focus
+    assert saved.json()["summary"] == result["summary"]
 
 
 def test_invalid_random_input_fails_without_saving_run(api, monkeypatch):
@@ -1757,13 +1770,23 @@ def test_flourishing_requires_all_objectives(api):
     with factory() as db:
         engine = CitySimulation(db, CityInput(placements=[{"x": 1, "y": 0, "type": "home"}]))
         final = {"wb": 80, "we": 80, "ha": 80, "R": 76, "dead": 0}
-        assert engine.summary([final])["outcome"] == "flourishing"
+        flourishing = engine.summary([final])
+        assert flourishing["outcome"] == "flourishing"
+        assert flourishing["planning_suggestion"] is None
         for metric in ("wb", "we", "ha"):
             below_target = {**final, metric: 79}
-            assert engine.summary([below_target])["outcome"] == "fragile"
+            summary = engine.summary([below_target])
+            assert summary["outcome"] == "fragile"
+            assert summary["planning_suggestion"] == {
+                "wb": "wellbeing",
+                "we": "wealth",
+                "ha": "happiness",
+            }[metric]
         for resilience in (75, 74):
             below_resilience_target = {**final, "R": resilience}
-            assert engine.summary([below_resilience_target])["outcome"] == "fragile"
+            summary = engine.summary([below_resilience_target])
+            assert summary["outcome"] == "fragile"
+            assert summary["planning_suggestion"] == "resilience"
 
 
 def test_weather_with_zero_projected_population(api, baseline_simulation_inputs, monkeypatch):
@@ -2029,7 +2052,7 @@ def test_protected_natural_areas_are_rejected_by_game_state_and_simulations(api)
     assert client.post("/api/simulation/run", headers=headers, json=city).status_code == 200
 
 
-def test_ports_and_ferry_terminals_must_be_on_land_next_to_the_river(api):
+def test_waterfront_buildings_must_be_on_land_next_to_the_river(api):
     from backend.models.city_map import CityMap
 
     client, factory = api
@@ -2043,9 +2066,14 @@ def test_ports_and_ferry_terminals_must_be_on_land_next_to_the_river(api):
 
     headers = {"X-City-Map": map_id}
     client.get("/api/profile")
-    waterfront_mastery = {"transport_networks-easy-001": 3}
+    waterfront_mastery = {
+        "transport_networks-easy-001": 3,
+        "flood_protection-easy-001": 3,
+    }
     revision = 0
-    for building_type in ("port", "ferry_terminal"):
+    for building_type in (
+        "port", "ferry_terminal", "flood_barrier", "flood_pumping_station",
+    ):
         valid_placements = [
             {"x": 9, "y": 1, "type": "home"},
             {"x": 8, "y": 1, "type": building_type},
@@ -2063,6 +2091,14 @@ def test_ports_and_ferry_terminals_must_be_on_land_next_to_the_river(api):
         ]
         invalid_city = {**valid_city, "placements": invalid_placements}
         assert client.post("/api/simulation/metrics", headers=headers, json=invalid_city).status_code == 422
+        river_city = {
+            **valid_city,
+            "placements": [
+                {"x": 9, "y": 1, "type": "home"},
+                {"x": 7, "y": 1, "type": building_type},
+            ],
+        }
+        assert client.post("/api/simulation/metrics", headers=headers, json=river_city).status_code == 422
 
         valid_state = {
             **sample_game_state(),
@@ -2078,10 +2114,56 @@ def test_ports_and_ferry_terminals_must_be_on_land_next_to_the_river(api):
             "revision": revision, "state": valid_state
         }).status_code == 200
         revision += 1
+        assert client.post("/api/simulation/run", headers=headers, json=valid_city).status_code == 200
         invalid_state = {**valid_state, "placements": invalid_placements}
         assert client.put("/api/game-state", headers=headers, json={
             "revision": revision, "state": invalid_state
         }).status_code == 422
+
+
+def test_street_lighting_requires_road_for_save_and_simulation(api):
+    from backend.models.city_map import CityMap
+
+    client, factory = api
+    with factory() as db:
+        city_map = CityMap(name="Street lighting validation", metadata_json={"grid": {
+            "width": 15, "height": 12, "cell_size": 1.18, "river": [7] * 12,
+            "natural_areas": [{"x": 2, "y": 2, "type": "forest"}],
+        }})
+        db.add(city_map)
+        db.commit()
+        map_id = city_map.id
+
+    headers = {"X-City-Map": map_id}
+    client.get("/api/profile")
+    mastery = {"public_safety-easy-001": 3}
+    state = {
+        **sample_game_state(), "cityMapId": map_id, "mastery": mastery,
+        "notes": [], "drafts": {}, "currentLesson": None, "quiz": None,
+    }
+    for x, y in ((1, 1), (7, 2), (2, 2)):
+        placements = [
+            {"x": 9, "y": 1, "type": "home"},
+            {"x": x, "y": y, "type": "street_lighting"},
+        ]
+        city = {"city_map_id": map_id, "placements": placements, "mastery": mastery}
+        assert client.post("/api/simulation/metrics", headers=headers, json=city).status_code == 422
+        assert client.put("/api/game-state", headers=headers, json={
+            "revision": 0, "state": {**state, "placements": placements},
+        }).status_code == 422
+
+    placements = [
+        {"x": 9, "y": 1, "type": "home"},
+        {"x": 2, "y": 1, "type": "street_lighting"},
+    ]
+    city = {"city_map_id": map_id, "placements": placements, "mastery": mastery}
+    assert client.put("/api/game-state", headers=headers, json={
+        "revision": 0, "state": {**state, "placements": placements},
+    }).status_code == 200
+    assert client.post("/api/simulation/metrics", headers=headers, json=city).status_code == 200
+    result = client.post("/api/simulation/run", headers=headers, json=city)
+    assert result.status_code == 200, result.text
+    assert client.get("/api/game-state", headers=headers).json()["state"]["placements"] == placements
 
 
 def test_selected_maps_have_independent_progress_and_geometry(api):
@@ -2137,6 +2219,46 @@ def test_selected_maps_have_independent_progress_and_geometry(api):
     client.get("/api/profile")
     assert client.get("/api/game-state", headers=east_headers).json()["state"] is None
     assert client.get(f"/api/simulation/runs/{run_id}", headers=east_headers).status_code == 404
+
+
+def test_saved_map_states_produce_independent_current_metrics(api):
+    from backend.models.city_map import CityMap
+
+    client, factory = api
+    with factory() as db:
+        maps = [CityMap(name=name, metadata_json={"grid": {
+            "width": 15, "height": 12, "cell_size": 1.18, "river": [5] * 12,
+        }}) for name in ("Market city", "Housing city")]
+        db.add_all(maps)
+        db.commit()
+        market_map, housing_map = [item.id for item in maps]
+
+    inputs = [
+        {"city_map_id": market_map, "placements": [
+            {"x": 1, "y": 0, "type": "home"},
+            {"x": 2, "y": 0, "type": "market"},
+        ], "mastery": {"local_business-easy-001": 3}},
+        {"city_map_id": housing_map, "placements": [
+            {"x": 1, "y": 0, "type": "home"},
+        ], "mastery": {}},
+    ]
+    scores = []
+    for city_input in inputs:
+        headers = {"X-City-Map": city_input["city_map_id"]}
+        save_city_for_simulation(client, city_input, headers)
+        state = client.get("/api/game-state", headers=headers).json()["state"]
+        response = client.post("/api/simulation/metrics", headers=headers, json={
+            "city_map_id": state["cityMapId"],
+            "placements": state["placements"],
+            "mastery": state["mastery"],
+            "lesson_path": state.get("lessonPath", []),
+        })
+        assert response.status_code == 200
+        scores.append(response.json())
+    assert scores[0]["we"] > scores[1]["we"]
+    client.cookies.clear()
+    client.get("/api/profile")
+    assert client.get("/api/game-state", headers={"X-City-Map": market_map}).json()["state"] is None
 
 
 def test_city_map_list_supports_offsets_and_reports_total(api):

@@ -31,9 +31,11 @@ Read each question carefully before answering. A passed lesson cannot be retaken
 
 Once you have enough energy and have unlocked buildings, you can start developing your city.
 
+- **Select map** shows up to three maps per page, including the default map. Each card shows its grid, protected tiles, starting population and housing units, plus Wellbeing, Wealth and Happiness for played cities. The current map includes unsaved edits; other maps show scores calculated from their saved cities. The default map derives population and housing from buildings; progress is saved separately for each map.
 - Open the **Build** menu, choose a building category, and select the building you want. Then click or tap an empty tile on the map. The building's energy cost will be deducted immediately.
 - **Bridges can only be placed on river tiles.** All other buildings must be placed on land. Each tile can hold only one building.
-- **Ports and ferry terminals must be placed on open land directly beside a river tile.** They cannot be placed on the river or elsewhere.
+- **Street lighting can only be placed on an empty road tile.** Other buildings cannot be placed on roads.
+- **Ports, ferry terminals, flood barriers and flood pumping stations must be placed on open land directly beside a river tile.** They cannot be placed on the river or elsewhere.
 - Forests, mountains, lakes and other water, wetlands, deserts, and grasslands marked as protected natural areas cannot be built on. Bridges remain allowed on river tiles.
 - Your city must have at least one **placed residential building** before you can run a simulation. Map base housing stock alone does not qualify.
 - Use the map controls to pan, rotate, zoom in, or zoom out.

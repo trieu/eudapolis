@@ -13,6 +13,10 @@ const picking = source.slice(
   source.indexOf("    function pickGridCellFromPointer("),
   source.indexOf("    mapView = new CityMapView(")
 );
+const roadCode = source.slice(
+  source.indexOf("    function isRoadTile("),
+  source.indexOf("    function pickGridCellFromPointer(")
+);
 const snapshots = source.slice(
   source.indexOf("    function validateStoredPlacement("),
   source.indexOf("    async function readServerProgress(")
@@ -29,7 +33,7 @@ const context = {
   selectedMapId: null,
 };
 vm.createContext(context);
-vm.runInContext(`let W, H, CELL, RX, NATURAL_AREAS = new Map();\n${configuration}\n${picking}\n${snapshots}\n${hostPersistence}
+vm.runInContext(`let W, H, CELL, RX, NATURAL_AREAS = new Map();\n${configuration}\n${roadCode}\n${picking}\n${snapshots}\n${hostPersistence}
 globalThis.getGrid = () => ({ W, H, CELL, RX });`, context);
 
 function grid(width, height) {
@@ -70,6 +74,8 @@ test("rejects malformed configuration and preserves the previous grid", () => {
 test("saved buildings cannot occupy protected areas while river bridges remain valid", () => {
   context.configureGrid({ ...grid(15, 12), natural_areas: [{ x: 0, y: 0, type: "forest" }] });
   context.mapView = {
+    isRoadTile: (x, y) => x !== context.getGrid().RX[y] &&
+      !(x === 0 && y === 0) && ([2, 5, 8, 10].includes(y) || [2, 6, 10, 13].includes(x)),
     isAdjacentToRiver: (x, y) => [y - 1, y, y + 1].some(row =>
       row >= 0 && row < context.getGrid().H &&
       [x - 1, x, x + 1].includes(context.getGrid().RX[row]) &&
@@ -82,6 +88,14 @@ test("saved buildings cannot occupy protected areas while river bridges remain v
   assert.throws(() => context.validateStoredPlacement(1, 0, "ferry_terminal"), /incompatible/);
   assert.doesNotThrow(() => context.validateStoredPlacement(4, 0, "port"));
   assert.throws(() => context.validateStoredPlacement(1, 0, "port"), /incompatible/);
+  for (const type of ["flood_barrier", "flood_pumping_station"]) {
+    assert.doesNotThrow(() => context.validateStoredPlacement(4, 0, type));
+    assert.throws(() => context.validateStoredPlacement(1, 0, type), /incompatible/);
+    assert.throws(() => context.validateStoredPlacement(5, 0, type), /incompatible/);
+  }
+  assert.doesNotThrow(() => context.validateStoredPlacement(2, 1, "street_lighting"));
+  assert.throws(() => context.validateStoredPlacement(1, 1, "street_lighting"), /incompatible/);
+  assert.throws(() => context.validateStoredPlacement(6, 2, "street_lighting"), /incompatible/);
   context.mapView = null;
 });
 

@@ -188,6 +188,10 @@ Before a run, the engine verifies (using strict type-guarded numeric checks via
 - lesson impact scale is finite and non-negative, and pollution normalizer is finite and greater than 0;
 - demographic growth is within `-0.2` to `0.3`, people per home is within `(0, 100]`, and economic recession severity is within `0` to `100`;
 - placements use known buildings, unique cells, valid map terrain, and valid coordinates;
+- ports, ferry terminals, flood barriers, and flood pumping stations occupy
+  unprotected land sharing an edge with a river cell; ponds and drainage
+  channels follow the normal land-placement rules;
+- street lighting must occupy an unprotected road tile rather than a river;
 - placed buildings are unlocked by lesson mastery (minimum score `MIN_BUILDING_UNLOCK_MASTERY = 3`) or the ordered lesson path;
 - at least one residential building exists for timeline execution;
 - a valid economic baseline exists and both initial and planned economic scenarios match the v3 `EconomicsSeed` schema.
@@ -412,6 +416,18 @@ multiplied by `dead / 100`. The outcome is:
 - `flourishing` when all three city metrics are at least `80` (`CITY_SCORE_TARGET`)
   and resilience is at least `76` (`RESILIENCE_TARGET`);
 - `fragile` otherwise.
+
+Non-flourishing summaries include `planning_suggestion`: the indicator with
+the largest absolute point deficit relative to its flourishing target (80 for
+each city metric and 76 for resilience). Ties are resolved in the order
+Wellbeing, Wealth, Happiness, then Resilience. Flourishing summaries have no
+planning suggestion. The score formula and outcome thresholds remain unchanged.
+The summary rejects missing, non-finite, or out-of-range final scores and
+invalid collapse years rather than producing misleading results. The results
+card shows the selected focus and its final score with general planning
+guidance, not a diagnosis of the cause or a guaranteed improvement. Existing
+saved suggestions remain unchanged; older runs without `planning_suggestion`
+use their final checkpoint's weakest metric.
 
 ## 9. Clean code and engineering standards
 

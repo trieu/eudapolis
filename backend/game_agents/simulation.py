@@ -2101,11 +2101,21 @@ class CitySimulation:
             return "multiple", None
         return None, None
 
-    def summary(self, timeline: list[dict[str, Any]]) -> dict[str, int | str]:
-        """Summarize the final simulation outcome and score."""
+    def summary(
+        self, timeline: list[dict[str, Any]]
+    ) -> dict[str, int | str | None]:
+        """Summarize the final outcome, score, and largest target gap.
+
+        Args:
+            timeline: Ordered five-year checkpoints from a simulation run.
+
+        Returns:
+            The score, outcome, and recommended metric to focus on.
+        """
         if not timeline:
             raise ValueError("Simulation timeline cannot be empty")
         last = timeline[-1]
+        self._validate_summary_checkpoint(last)
         mastery = list(self.city.mastery.values())
         average = (
             sum(mastery) / (MAX_LESSON_MASTERY_SCORE * len(mastery))
@@ -2122,12 +2132,51 @@ class CitySimulation:
             last["dead"] / MAX_SCORE if last["dead"] else 1.0
         )
         score = rounded(raw_score * collapse_factor)
+        minimum_city_score = min(last["wb"], last["we"], last["ha"])
         outcome = (
             "collapsed"
             if last["dead"]
             else "flourishing"
-            if min(last["wb"], last["we"], last["ha"]) >= CITY_SCORE_TARGET
+            if minimum_city_score >= CITY_SCORE_TARGET
             and last["R"] >= RESILIENCE_TARGET
             else "fragile"
         )
-        return {"score": score, "outcome": outcome}
+        return {
+            "score": score,
+            "outcome": outcome,
+            "planning_suggestion": (
+                None if outcome == "flourishing"
+                else self._suggest_planning_focus(last)
+            ),
+        }
+
+    @staticmethod
+    def _validate_summary_checkpoint(checkpoint: Mapping[str, Any]) -> None:
+        """Reject missing or invalid values used to calculate the summary."""
+        if not isinstance(checkpoint, Mapping):
+            raise ValueError("Simulation final checkpoint must be an object")
+        for field in ("wb", "we", "ha", "R"):
+            value = checkpoint.get(field)
+            if (
+                not _is_finite_number(value)
+                or not MIN_SCORE <= value <= MAX_SCORE
+            ):
+                raise ValueError(f"Invalid final checkpoint {field}")
+        collapse_year = checkpoint.get("dead")
+        if (
+            not isinstance(collapse_year, int)
+            or isinstance(collapse_year, bool)
+            or not 0 <= collapse_year <= MAX_DECADES * YEARS_PER_DECADE
+        ):
+            raise ValueError("Invalid final checkpoint dead")
+
+    @staticmethod
+    def _suggest_planning_focus(checkpoint: Mapping[str, Any]) -> str:
+        """Choose the largest absolute gap to a flourishing target."""
+        target_gaps = (
+            ("wellbeing", CITY_SCORE_TARGET - checkpoint["wb"]),
+            ("wealth", CITY_SCORE_TARGET - checkpoint["we"]),
+            ("happiness", CITY_SCORE_TARGET - checkpoint["ha"]),
+            ("resilience", RESILIENCE_TARGET - checkpoint["R"]),
+        )
+        return max(target_gaps, key=lambda metric: metric[1])[0]

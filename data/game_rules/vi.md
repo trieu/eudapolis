@@ -33,9 +33,11 @@ Năng lượng là tài nguyên bạn cần để xây dựng thành phố.
 
 Sau khi có năng lượng và mở khóa công trình, bạn có thể bắt đầu xây dựng.
 
+- **Chọn bản đồ** hiển thị tối đa ba bản đồ mỗi trang, bao gồm cả bản đồ mặc định. Mỗi thẻ hiển thị lưới, số ô được bảo vệ, dân số và nhà ở ban đầu, cùng các chỉ số Sức khỏe, Thịnh vượng và Hạnh phúc của thành phố đã chơi. Bản đồ hiện tại gồm cả chỉnh sửa chưa lưu; các bản đồ khác hiển thị chỉ số tính từ thành phố đã lưu. Ở bản đồ mặc định, dân số và nhà ở phụ thuộc vào công trình; tiến độ được lưu riêng cho từng bản đồ.
 - Mở menu **Xây dựng**, chọn nhóm công trình rồi chọn công trình muốn đặt. Sau đó, nhấp hoặc chạm vào một ô trống trên bản đồ. Năng lượng tương ứng với chi phí xây dựng sẽ được trừ ngay khi công trình được đặt.
 - **Cầu chỉ có thể xây trên ô sông.** Các công trình còn lại được đặt trên đất liền. Mỗi ô bản đồ chỉ chứa được một công trình.
-- **Cảng và bến phà phải được xây trên ô đất trống ngay cạnh ô sông.** Không đặt cảng hoặc bến phà giữa sông hay ở nơi khác.
+- **Đèn chiếu sáng chỉ được đặt trên ô đường trống.** Các công trình khác không được đặt trên đường.
+- **Cảng, bến phà, đê chắn lũ và trạm bơm chống ngập phải được xây trên ô đất trống ngay cạnh ô sông.** Không đặt trên sông hay ở nơi khác.
 - Các khu rừng, núi, hồ và vùng nước, đất ngập nước, sa mạc và đồng cỏ được đánh dấu bảo vệ không được xây dựng. Cầu vẫn được đặt trên ô sông.
 - Trước khi chạy mô phỏng, thành phố phải có **sức chứa nhà ở**. Nhà riêng, chung cư và các loại hình nhà ở khác có sức chứa khác nhau; bản đồ được chọn cũng có thể cung cấp số đơn vị nhà ở ban đầu.
 - Sử dụng các nút điều khiển để di chuyển, xoay hoặc phóng to, thu nhỏ bản đồ.

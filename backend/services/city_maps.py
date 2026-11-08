@@ -202,9 +202,18 @@ def is_adjacent_to_river(x: int, y: int, river: list[int]) -> bool:
     )
 
 
-def valid_placement_terrain(x: int, y: int, building_type: str, river: list[int],
-                            protected: set[tuple[int, int]]) -> bool:
-    """Require bridges on rivers, ports/ferries on riverbanks, and others on land."""
+WATERFRONT_BUILDING_TYPES = frozenset({
+    "port", "ferry_terminal", "flood_barrier", "flood_pumping_station",
+})
+HORIZONTAL_ROAD_ROWS = frozenset({2, 5, 8, 10})
+VERTICAL_ROAD_COLUMNS = frozenset({2, 6, 10, 13})
+
+
+def valid_placement_terrain(
+    x: int, y: int, building_type: str, river: list[int],
+    protected: set[tuple[int, int]],
+) -> bool:
+    """Validate river, road, and protected-terrain placement rules."""
     if x < 0 or (x, y) in protected or not 0 <= y < len(river):
         return False
     on_river = x == river[y]
@@ -212,7 +221,9 @@ def valid_placement_terrain(x: int, y: int, building_type: str, river: list[int]
         return on_river
     if on_river:
         return False
-    if building_type in {"port", "ferry_terminal"}:
+    if building_type == "street_lighting":
+        return y in HORIZONTAL_ROAD_ROWS or x in VERTICAL_ROAD_COLUMNS
+    if building_type in WATERFRONT_BUILDING_TYPES:
         return is_adjacent_to_river(x, y, river)
     return True
 

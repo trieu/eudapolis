@@ -248,7 +248,9 @@ export class CityMapView {
     $button.find("i").attr("class", `bi ${isPanMode ? "bi-arrows-move" : "bi-arrow-repeat"}`);
 
     const selectedBuilding = this.getSelectedBuilding();
-    const isWaterfrontBuilding = selectedBuilding === "port" || selectedBuilding === "ferry_terminal";
+    const isWaterfrontBuilding = [
+      "port", "ferry_terminal", "flood_barrier", "flood_pumping_station"
+    ].includes(selectedBuilding);
     const helpKey = isWaterfrontBuilding
     ? (isPanMode ? "mapWaterfrontPanHelp" : "mapWaterfrontRotateHelp")
     : (isPanMode ? "mapPanHelp" : "mapRotateHelp");
@@ -329,6 +331,14 @@ export class CityMapView {
     }
     if (x === this.RX[y] || this.naturalAreas.has(`${x},${y}`)) return false;
     return HORIZONTAL_ROAD_ROWS.has(y) || VERTICAL_ROAD_COLUMNS.has(x);
+  }
+
+  getRoadOrientation(x, y) {
+    if (!this.isRoadTile(x, y)) return null;
+    if (HORIZONTAL_ROAD_ROWS.has(y) && VERTICAL_ROAD_COLUMNS.has(x)) {
+      return "intersection";
+    }
+    return HORIZONTAL_ROAD_ROWS.has(y) ? "horizontal" : "vertical";
   }
 
   getAdjacentRiverDirection(x, y) {

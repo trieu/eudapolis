@@ -20,7 +20,7 @@
     let lessonPageTotal = 0;
     let lessonPageRequest = 0;
     const CATALOG_VERSION = "scenarios-v1", LESSON_PAGE_SIZE = 6;
-    const CITY_MAP_PAGE_SIZE = 6;
+    const CITY_MAP_PAGE_SIZE = 3;
     let lessonLevel = "easy", lessonPage = 0;
     let lessonPath = [];
     let buildingCategory = "housing";
@@ -575,7 +575,7 @@
     function isRoadTile(x, y) {
       if (typeof mapView !== "undefined" && mapView) return mapView.isRoadTile(x, y);
       if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || y >= H || x >= W) return false;
-      if (x === RX[y]) return false;
+      if (x === RX[y] || NATURAL_AREAS.has(`${x},${y}`)) return false;
       return [2, 5, 8, 10].includes(y) || [2, 6, 10, 13].includes(x);
     }
     // Kept as a small adapter for grid tests; production pointer picking lives in CityMapView.
@@ -788,7 +788,9 @@
     function validateStoredPlacement(x, y, type) {
       if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x >= W || y < 0 || y >= H ||
           NATURAL_AREAS.has(`${x},${y}`) || (x === RX[y]) !== (type === "bridge") ||
-          (["port", "ferry_terminal"].includes(type) && !mapView?.isAdjacentToRiver(x, y))) {
+          (type === "street_lighting" && !isRoadTile(x, y)) ||
+          (["port", "ferry_terminal", "flood_barrier", "flood_pumping_station"].includes(type) &&
+            !mapView?.isAdjacentToRiver(x, y))) {
         throw new Error("Saved city contains a placement incompatible with the configured grid.");
       }
     }
@@ -1311,14 +1313,22 @@
         }
         return setStatusMessage(translate("protectedNature"));
       }
-      if (isRoadTile(x, y)) {
+      const isRoad = isRoadTile(x, y);
+      if (sel === "street_lighting" && !isRoad) {
+        trackEvent("placement_rejected", { reason: "street_lighting_requires_road" });
+        if (typeof roadTileNotification !== "undefined" && roadTileNotification) {
+          roadTileNotification.show(translate("streetLightingRoadRequired"), translate("roadTileTitle"));
+        }
+        return setStatusMessage(translate("streetLightingRoadRequired"));
+      }
+      if (isRoad && sel !== "street_lighting") {
         trackEvent("placement_rejected", { reason: "road_reserved" });
         if (typeof roadTileNotification !== "undefined" && roadTileNotification) {
           roadTileNotification.show(translate("roadTile"), translate("roadTileTitle"));
         }
         return setStatusMessage(translate("roadTile"));
       }
-      if (["port", "ferry_terminal"].includes(sel) &&
+      if (["port", "ferry_terminal", "flood_barrier", "flood_pumping_station"].includes(sel) &&
           (isRiverTile || !mapView?.isAdjacentToRiver(x, y))) {
         trackEvent("placement_rejected", { reason: "waterfront_requires_riverbank", building: sel });
         if (typeof roadTileNotification !== "undefined" && roadTileNotification) {
@@ -1524,8 +1534,10 @@
       $("#building-selection").text(translate("buildingSelection", {
         building: BUILDING_DEFINITIONS[sel].name
       }));
-      const placementHint = sel === "bridge" ? "buildPlaceBridgeHint"
-        : ["port", "ferry_terminal"].includes(sel) ? "buildPlaceWaterfrontHint" : "buildPlaceHint";
+      const placementHint = sel === "street_lighting" ? "buildPlaceStreetLightingHint"
+        : sel === "bridge" ? "buildPlaceBridgeHint"
+        : ["port", "ferry_terminal", "flood_barrier", "flood_pumping_station"].includes(sel)
+          ? "buildPlaceWaterfrontHint" : "buildPlaceHint";
       $("#build-place-hint").text(translate(placementHint));
       renderMapMode();
 
@@ -2530,9 +2542,15 @@
         ? translate("collapseAt", { year: didCollapse })
         : simulationSummary.outcome === "flourishing" ? translate("flourishing") : translate("fragile");
       const failedText = didCollapse ? translate("failedFirst", { index: translate(last.w[0]) }) : "";
-      const adviceKey = { wellbeing: "adviceWellbeing", wealth: "adviceWealth", happiness: "adviceHappiness" }[last.w[0]];
-      if (outcome !== "flourishing" && !adviceKey) {
-        throw new Error(`Unsupported weakest simulation metric: ${last.w[0]}`);
+      const suggestionMetric = simulationSummary.planning_suggestion ?? last.w?.[0];
+      const advice = {
+        wellbeing: { key: "adviceWellbeing", icon: "bi-heart-pulse-fill", score: last.wb },
+        wealth: { key: "adviceWealth", icon: "bi-coin", score: last.we },
+        happiness: { key: "adviceHappiness", icon: "bi-emoji-smile-fill", score: last.ha },
+        resilience: { key: "adviceResilience", icon: "bi-shield-check", score: last.R }
+      }[suggestionMetric];
+      if (outcome !== "flourishing" && !advice) {
+        throw new Error(`Unsupported planning suggestion: ${suggestionMetric}`);
       }
       if (!Number.isFinite(simulationSummary.score) || simulationSummary.score < 0 || simulationSummary.score > 100) {
         throw new RangeError(`Invalid final simulation score: ${simulationSummary.score}`);
@@ -2545,7 +2563,10 @@
         score: simulationSummary.score,
         scoreLabel: translate("simulationScoreLabel"),
         adviceLabel: translate("simulationNextStep"),
-        adviceText: outcome === "flourishing" ? "" : translate(adviceKey),
+        adviceFocus: outcome === "flourishing" ? "" : translate("simulationAdviceFocus", { index: translate(suggestionMetric) }),
+        adviceIcon: advice?.icon,
+        adviceScore: advice?.score,
+        adviceText: outcome === "flourishing" ? "" : translate(advice.key),
         adviceHint: outcome === "flourishing" ? "" : translate("simulationAdvice")
       }));
       $("#final-metrics").html(metricMarkup(last));
@@ -2575,6 +2596,111 @@
             : (x + y) % 2 ? "#9dc88f" : "#acd39c";
           context.fillRect(x, y, 1, 1);
         }
+      }
+    }
+
+    function cityMapDetails(item, grid, language) {
+      const details = document.createElement("span");
+      details.className = "city-map-card-details";
+      const number = new Intl.NumberFormat(language);
+      const addMetric = (icon, label, value) => {
+        const row = document.createElement("span"), symbol = document.createElement("i");
+        row.className = "city-map-card-metric";
+        symbol.className = `bi ${icon}`;
+        symbol.setAttribute("aria-hidden", "true");
+        row.append(symbol, document.createTextNode(`${label}: ${value}`));
+        details.append(row);
+      };
+      addMetric("bi-grid-3x3", translate("mapGridSize"), `${grid.width} × ${grid.height}`);
+      if (!Array.isArray(grid.natural_areas ?? [])) throw new Error("Invalid map natural areas");
+      addMetric("bi-tree", translate("mapProtectedTiles"), number.format((grid.natural_areas ?? []).length));
+
+      if (item.id === null) {
+        const note = document.createElement("span");
+        note.className = "city-map-card-note";
+        note.textContent = translate("mapDefaultBaseline");
+        details.append(note);
+        return details;
+      }
+
+      const baseline = item.base_demographics;
+      if (!baseline || !Number.isSafeInteger(baseline.base_population) || baseline.base_population <= 0 ||
+          !Number.isSafeInteger(baseline.base_housing_units) || baseline.base_housing_units < 0) {
+        throw new Error("Invalid map baseline demographics");
+      }
+      addMetric("bi-people", translate("mapStartingPopulation"), number.format(baseline.base_population));
+      addMetric("bi-houses", translate("mapStartingHomes"), number.format(baseline.base_housing_units));
+      return details;
+    }
+
+    async function loadCityMapState(id, container, requestId) {
+      const owner = profileState?.id;
+      const dialog = $("#city-map-dialog")[0];
+      const isCurrentRequest = () => dialog.open && requestId === cityMapRequest &&
+        profileState?.id === owner;
+      container.textContent = translate("mapStateLoading");
+      try {
+        if (!owner) throw new Error("Profile is unavailable");
+        const headers = id ? { "X-City-Map": id } : {};
+        let input;
+        if (id === selectedMapId) {
+          input = cityInput();
+        } else {
+          const response = await fetch("/api/game-state", { cache: "no-store", headers });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const saved = await response.json();
+          if (!isCurrentRequest()) return;
+          if (saved.profile_id !== owner) throw new Error("Profile changed while loading map");
+          if (saved.state === null) {
+            container.textContent = translate("mapStateNotStarted");
+            return;
+          }
+          const state = saved.state;
+          if (!state || (state.cityMapId ?? null) !== id || !Array.isArray(state.placements) ||
+              !state.mastery || typeof state.mastery !== "object" || Array.isArray(state.mastery)) {
+            throw new Error("Invalid saved city state");
+          }
+          input = {
+            city_map_id: id,
+            placements: state.placements,
+            mastery: state.mastery,
+            lesson_path: state.lessonPath ?? []
+          };
+        }
+        const response = await fetch("/api/simulation/metrics", {
+          method: "POST",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json", ...headers },
+          body: JSON.stringify(input)
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const metrics = await response.json();
+        if (!isCurrentRequest()) return;
+        const values = [
+          { key: "wellbeing", score: metrics.wb, icon: "bi-heart-pulse-fill" },
+          { key: "wealth", score: metrics.we, icon: "bi-coin" },
+          { key: "happiness", score: metrics.ha, icon: "bi-emoji-smile-fill" }
+        ];
+        if (values.some(({ score }) => !Number.isInteger(score) || score < 0 || score > 100)) {
+          throw new Error("Invalid city metrics");
+        }
+        const heading = document.createElement("span"), scores = document.createElement("span");
+        heading.className = "city-map-card-state-title";
+        heading.textContent = translate(id === selectedMapId ? "mapStateCurrent" : "mapStateSaved");
+        scores.className = "city-map-card-scores";
+        values.forEach(({ key, score, icon }) => {
+          const row = document.createElement("span"), symbol = document.createElement("i");
+          row.className = `city-map-card-score city-map-card-score--${key}`;
+          symbol.className = `bi ${icon}`;
+          symbol.setAttribute("aria-hidden", "true");
+          row.append(symbol, document.createTextNode(`${translate(key)}: ${score} / 100`));
+          scores.append(row);
+        });
+        container.replaceChildren(heading, scores);
+      } catch (error) {
+        if (!isCurrentRequest()) return;
+        console.error("Map city metrics could not be loaded:", error);
+        container.textContent = translate("mapStateError");
       }
     }
 
@@ -2635,21 +2761,27 @@
           : result.items;
         maps.forEach(item => {
           const button = document.createElement("button"), canvas = document.createElement("canvas");
-          const name = document.createElement("strong"), details = document.createElement("span");
+          const name = document.createElement("strong"), status = document.createElement("span");
+          const cityState = document.createElement("span");
           const grid = item.metadata?.grid;
           cityMapPreview(canvas, grid);
           button.type = "button";
           button.className = "city-map-card";
-          button.setAttribute("aria-label", item.id === selectedMapId
-            ? `${cityMapDisplayName(item)} · ${translate("mapCurrent")}`
-            : cityMapDisplayName(item));
           button.setAttribute("aria-pressed", String(item.id === selectedMapId));
           canvas.setAttribute("aria-hidden", "true");
           name.textContent = cityMapDisplayName(item);
-          details.textContent = `${grid.width} × ${grid.height}${item.id === selectedMapId ? ` · ${translate("mapCurrent")}` : ""}`;
-          button.append(canvas, name, details);
+          button.append(canvas, name);
+          if (item.id === selectedMapId) {
+            status.className = "city-map-card-current";
+            status.textContent = translate("mapCurrent");
+            button.append(status);
+          }
+          button.append(cityMapDetails(item, grid, language));
+          cityState.className = "city-map-card-state";
+          button.append(cityState);
           button.addEventListener("click", () => { void selectCityMap(item.id); });
           list.append(button);
+          void loadCityMapState(item.id, cityState, requestId);
         });
         $("#city-map-status").text(result.total ? "" : translate("mapEmpty"));
         $("#city-map-page").text(translate("mapPage", { page, pages: cityMapPageCount }));

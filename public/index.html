@@ -509,7 +509,7 @@
         <div class="heading-with-icon"><i class="bi bi-map heading-icon" aria-hidden="true"></i><h2 id="city-map-title" data-i18n="selectMap">Select map</h2></div>
         <button type="button" id="city-map-close" class="secondary-btn icon-button"><i class="bi bi-x-lg" aria-hidden="true"></i><span data-i18n="closeHistory">Close</span></button>
       </div>
-      <p id="city-map-description" class="city-map-description" data-i18n="selectMapDescription">Choose a map. Your progress is saved separately for each city.</p>
+      <p id="city-map-description" class="city-map-description" data-i18n="selectMapDescription">Compare map starting values and city scores. The current map includes unsaved edits; other maps show saved city scores.</p>
       <p id="city-map-status" class="city-map-status" role="status" aria-live="polite"></p>
       <div id="city-map-list" class="city-map-list"></div>
       <nav id="city-map-pagination" class="city-map-pagination" aria-label="Map pages" data-i18n-aria-label="mapPagination" hidden>
@@ -720,10 +720,15 @@
         {{#if adviceText}}
         <div class="simulation-summary-advice">
           <span class="simulation-summary-advice-icon" aria-hidden="true"><i class="bi bi-lightbulb-fill"></i></span>
-          <div>
+          <div class="simulation-summary-advice-content">
             <p class="simulation-summary-advice-title">{{adviceLabel}}</p>
+            <p class="simulation-summary-advice-focus">
+              <i class="bi {{adviceIcon}}" aria-hidden="true"></i>
+              <span>{{adviceFocus}}</span>
+              <strong>{{adviceScore}} / 100</strong>
+            </p>
             <p class="simulation-summary-advice-text">{{adviceText}}</p>
-            <p class="simulation-summary-advice-hint">{{adviceHint}}</p>
+            <p class="simulation-summary-advice-hint"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>{{adviceHint}}</span></p>
           </div>
         </div>
         {{/if}}
