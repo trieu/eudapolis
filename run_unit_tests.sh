@@ -1,19 +1,44 @@
+
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
-if [[ ! -x .venv/bin/python ]]; then
-  echo "Missing .venv. Create it and install dependencies with:" >&2
-  echo "  python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt" >&2
-  exit 1
+PYTHON=".venv/bin/python"
+
+# Configuration
+WORKERS="${PYTEST_WORKERS:-auto}"
+TEST_PATH="${PYTEST_PATH:-tests}"
+
+# Validate virtual environment
+if [[ ! -x "$PYTHON" ]]; then
+    echo "ERROR: Missing .venv" >&2
+    echo "Run: python3 -m venv .venv" >&2
+    exit 1
 fi
 
-if ! .venv/bin/python -c 'import pytest' 2>/dev/null; then
-  echo "pytest is missing. Install project dependencies with:" >&2
-  echo "  .venv/bin/python -m pip install -r requirements.txt" >&2
-  exit 1
+# Validate dependencies
+if ! "$PYTHON" -c 'import pytest, xdist' 2>/dev/null; then
+    echo "ERROR: pytest or pytest-xdist is missing." >&2
+    echo "Run: $PYTHON -m pip install pytest pytest-xdist" >&2
+    exit 1
 fi
 
-exec env PYTHONPATH=. .venv/bin/python -m pytest -q tests
+echo "======================================"
+echo " Pytest Parallel Runner"
+echo "======================================"
+echo "Root:    $ROOT"
+echo "Tests:   $TEST_PATH"
+echo "Workers: $WORKERS"
+echo "======================================"
+
+# Execute tests
+exec env PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" \
+    "$PYTHON" -m pytest \
+    -q \
+    -n "$WORKERS" \
+    --dist=loadfile \
+    --tb=short \
+    "$TEST_PATH" \
+    "$@"

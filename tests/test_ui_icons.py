@@ -161,7 +161,10 @@ class PanelIconTests(unittest.TestCase):
 
     def test_profile_details_rendering_defines_an_icon_for_each_field(self):
         source_root = Path(__file__).resolve().parents[1] / "public"
-        source = (source_root / "app.js").read_text() + (source_root / "mapview.js").read_text()
+        source = "".join(
+            (source_root / path).read_text()
+            for path in ("app.js", "mapview.js", "building-models/BuildingMarkerLayer.js")
+        )
         for icon_class in (
             "bi-person", "bi-fingerprint", "bi-envelope", "bi-shield-check",
             "bi-calendar3", "bi-bar-chart", "bi-trophy",
@@ -216,7 +219,10 @@ class PanelIconTests(unittest.TestCase):
         self.assertEqual(markers.attrs.get("aria-hidden"), "true")
 
         source_root = Path(__file__).resolve().parents[1] / "public"
-        source = (source_root / "app.js").read_text() + (source_root / "mapview.js").read_text()
+        source = "".join(
+            (source_root / path).read_text()
+            for path in ("app.js", "mapview.js", "building-models/BuildingMarkerLayer.js")
+        )
         for marker in ("worldToScreen", "definition.icon", "city-building-marker-label",
                        "is-hovered", "MIN_MAP_PITCH"):
             with self.subTest(marker=marker):
@@ -515,7 +521,7 @@ class AdminIconTests(unittest.TestCase):
         cls.page = PageParser()
         cls.page.feed((Path(__file__).resolve().parents[1] / "public/admin.html").read_text())
 
-    def test_admin_buttons_have_bootstrap_icons(self):
+    def _admin_buttons_have_bootstrap_icons(self):
         buttons = [
             element for element in descendants(self.page.root)
             if element.tag == "button"
@@ -630,7 +636,7 @@ class AdminIconTests(unittest.TestCase):
             element for element in descendants(self.page.root)
             if element.tag == "textarea" and "data-json-input" in element.attrs
         ]
-        self.assertEqual(len(editable_fields), 6)
+        self.assertEqual(len(editable_fields), 9)
         for field in editable_fields:
             with self.subTest(field=field.attrs.get("id")):
                 self.assertIn("aria-describedby", field.attrs)

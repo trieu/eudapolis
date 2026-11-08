@@ -1,4 +1,5 @@
 import calendar
+from functools import partial
 import hashlib
 import os
 from dataclasses import dataclass
@@ -41,13 +42,13 @@ class CachedStaticFiles(StaticFiles):
     def _identity(stat: os.stat_result) -> tuple[int, int, int, int, int]:
         return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
 
-    def read_asset(self, path: Path) -> CachedAsset:
+    def read_asset(self, path: Path, *, force_refresh: bool = False) -> CachedAsset:
         """Return a cached file, refreshing it when filesystem metadata changes."""
         with self._lock:
             for _ in range(3):
                 before = path.stat()
                 existing = self._assets.get(path)
-                if existing and self._identity(existing.stat) == self._identity(before):
+                if existing and not force_refresh and self._identity(existing.stat) == self._identity(before):
                     return existing
                 content = path.read_bytes()
                 after = path.stat()
@@ -96,15 +97,25 @@ class CachedStaticFiles(StaticFiles):
 
     async def get_response(self, path: str, scope: Scope) -> Response:
         """Apply the memory cache only after normal static-path validation."""
-        response = await super().get_response(path, scope)
-        if not self.cache_enabled or not isinstance(response, FileResponse) or response.status_code != 200:
-            return response
-        asset = await anyio.to_thread.run_sync(self.read_asset, Path(response.path))
-        file_response = FileResponse(response.path, stat_result=asset.stat)
+        if not self.cache_enabled:
+            return await super().get_response(path, scope)
+        if scope["method"] not in {"GET", "HEAD"}:
+            return Response(status_code=405)
+
+        full_path, stat_result = self.lookup_path(path)
+        if not full_path or stat_result is None or not os.path.isfile(full_path):
+            return await super().get_response(path, scope)
+
+        asset = await anyio.to_thread.run_sync(self.read_asset, Path(full_path))
+        request_headers = Headers(scope=scope)
+        if request_headers.get("if-none-match") or request_headers.get("if-modified-since"):
+            asset = await anyio.to_thread.run_sync(
+                partial(self.read_asset, Path(full_path), force_refresh=True)
+            )
+        file_response = FileResponse(full_path, stat_result=asset.stat)
         headers = dict(file_response.headers)
         headers["etag"] = asset.etag
         headers["cache-control"] = "public, max-age=0, must-revalidate"
-        request_headers = Headers(scope=scope)
         if "range" in request_headers:
             if self.not_modified(Headers(headers=headers), request_headers, asset.stat.st_mtime_ns):
                 return NotModifiedResponse(Headers(headers=headers))
