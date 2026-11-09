@@ -2,8 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.api_routers.common import utc_timestamp
-from backend.api_routers.dependencies import current_session, require_session
+from backend.api_routers.api_common import utc_timestamp
+from backend.api_routers.dependencies_api import current_session, require_session
 from backend.models.game_state import GameStateUpdate
 from backend.utils.database import get_db
 from backend.models.game_state_archive import GameStateArchive

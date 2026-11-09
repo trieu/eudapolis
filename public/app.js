@@ -3274,7 +3274,7 @@
           icon.className = `bi ${player.result_id ? "bi-bar-chart-line" : "bi-lock"} text-slate-400`;
           icon.setAttribute("aria-hidden", "true");
           score.className = "leaderboard-score";
-          score.textContent = translate("historyScore", { score: player.score });
+          score.textContent = translate("leaderboardTotalScore", { score: player.score });
           row.append(rank, name, score, icon);
           board.append(row);
         });
@@ -3306,51 +3306,46 @@
         const result = await accountRequest(`/api/leaderboard/results/${encodeURIComponent(player.result_id)}`);
         if (requestId !== leaderboardResultRequest || !dialog.open) return;
         const header = document.createElement("div"), name = document.createElement("strong"),
-          score = document.createElement("span"), info = document.createElement("p"),
-          metrics = document.createElement("div"), section = document.createElement("section"),
+          score = document.createElement("span"), section = document.createElement("section"),
           heading = document.createElement("h3"), list = document.createElement("ul");
         header.className = "leaderboard-result-header";
         name.textContent = result.name;
-        score.textContent = translate("historyScore", { score: result.score });
+        score.textContent = translate("leaderboardTotalScore", { score: result.score });
         header.append(name, score);
-        info.textContent = `${historyDate(result.created_at)} · ${translate(`outcome${result.outcome[0].toUpperCase()}${result.outcome.slice(1)}`)} · ${translate("leaderboardFinalYear", { year: result.final.yr, population: result.final.pop })}`;
-        metrics.className = "simulation-metrics";
-        metrics.innerHTML = metricMarkup(result.final);
         section.className = "leaderboard-result-buildings";
         heading.className = "leaderboard-result-buildings-heading";
         const headingIcon = document.createElement("i");
-        headingIcon.className = "bi bi-buildings";
+        headingIcon.className = "bi bi-map";
         headingIcon.setAttribute("aria-hidden", "true");
         const headingLabel = document.createElement("span");
-        headingLabel.textContent = translate("leaderboardBuildings");
+        headingLabel.textContent = translate("leaderboardMaps");
         heading.append(headingIcon, headingLabel);
         section.append(heading);
-        if (result.buildings.length) {
-          result.buildings.forEach(building => {
-            const definition = BUILDING_DEFINITIONS[building.type];
+        if (result.maps.length) {
+          result.maps.forEach(map => {
             const item = document.createElement("li");
             const icon = document.createElement("span");
-            const buildingName = document.createElement("span");
+            const mapName = document.createElement("span");
             const count = document.createElement("span");
             item.className = "leaderboard-result-building-item";
             icon.className = "leaderboard-result-building-icon";
             icon.setAttribute("aria-hidden", "true");
-            icon.textContent = definition?.icon || "🏙️";
-            buildingName.className = "leaderboard-result-building-name";
-            buildingName.textContent = definition?.name || building.type;
+            icon.textContent = "🗺️";
+            mapName.className = "leaderboard-result-building-name";
+            mapName.textContent = map.map_id === null ? translate("mapDefault") : map.name;
             count.className = "leaderboard-result-building-count";
-            count.textContent = `× ${building.count}`;
-            item.append(icon, buildingName, count);
+            count.textContent = translate("historyScore", { score: map.score });
+            item.append(icon, mapName, count);
             list.append(item);
           });
           list.className = "leaderboard-result-building-list";
           section.append(list);
         } else {
           const empty = document.createElement("p");
-          empty.textContent = translate("leaderboardNoBuildings");
+          empty.textContent = translate("leaderboardNoMaps");
           section.append(empty);
         }
-        content.append(header, info, metrics, section);
+        content.append(header, section);
         status.text("");
       } catch (error) {
         if (requestId !== leaderboardResultRequest || !dialog.open) return;

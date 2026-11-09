@@ -24,7 +24,7 @@ from backend.models.weather_data import WeatherData
 from backend.utils.accounts import hasher
 from backend.utils.catalog import load_catalog
 from backend.utils.database import get_db
-from backend.api_routers.common import digest
+from backend.api_routers.api_common import digest
 
 
 @pytest.fixture
@@ -133,7 +133,12 @@ def system_api():
 
 
 def session_request(client, method, url, token, **kwargs):
-    return client.request(method, url, cookies={"eudapolis_session": token}, **kwargs)
+    headers = dict(kwargs.pop("headers", {}) or {})
+    for name in tuple(headers):
+        if name.lower() == "cookie":
+            del headers[name]
+    headers["Cookie"] = f"eudapolis_session={token}"
+    return client.request(method, url, headers=headers, **kwargs)
 
 
 def test_admin_route_has_local_login_modal(system_api):
@@ -151,6 +156,7 @@ def test_system_roles_are_enforced(system_api):
     assert client.get("/api/system/summary").status_code == 401
 
     assert session_request(client, "GET", "/api/system/summary", "normal-token").status_code == 403
+    assert client.get("/api/system/summary").status_code == 401
 
     assert session_request(client, "GET", "/api/system/lessons", "moderator-token").status_code == 200
     assert session_request(client, "GET", "/api/system/buildings", "moderator-token").status_code == 200
@@ -443,7 +449,7 @@ def test_manager_can_copy_lesson_and_building(system_api):
 
 def test_admin_and_moderator_mutations_are_audited_without_values(caplog, system_api):
     client, ids = system_api
-    caplog.set_level("INFO", logger="backend.api_routers.system")
+    caplog.set_level("INFO", logger="backend.api_routers.system_api")
     building = {
         "key": "audit-building",
         "name": "Audit Building",
@@ -495,7 +501,7 @@ def test_admin_and_moderator_mutations_are_audited_without_values(caplog, system
     events = [
         json.loads(record.getMessage().split(" ", 1)[1])
         for record in caplog.records
-        if record.name == "backend.api_routers.system"
+        if record.name == "backend.api_routers.system_api"
         and record.getMessage().startswith("manager_api_mutation ")
     ]
     assert any(
@@ -915,7 +921,7 @@ def test_admin_password_reset_updates_hash_revokes_sessions_and_audits(caplog, s
         db.commit()
 
     csrf = session_request(client, "GET", "/api/auth/csrf", "admin-token").json()["csrfToken"]
-    caplog.set_level("INFO", logger="backend.api_routers.system")
+    caplog.set_level("INFO", logger="backend.api_routers.system_api")
     response = session_request(
         client,
         "POST",
@@ -937,7 +943,7 @@ def test_admin_password_reset_updates_hash_revokes_sessions_and_audits(caplog, s
     assert session_request(client, "GET", "/api/system/summary", "normal-token").status_code == 401
     audit = next(
         record for record in caplog.records
-        if record.name == "backend.api_routers.system"
+        if record.name == "backend.api_routers.system_api"
         and record.getMessage().startswith("admin_password_reset ")
     )
     event = json.loads(audit.getMessage().split(" ", 1)[1])

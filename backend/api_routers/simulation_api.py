@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, Query, Request, Response, HTTPException
 from sqlalchemy.orm import Session
 
-from backend.api_routers.common import utc_timestamp
-from backend.api_routers.dependencies import require_session
+from backend.api_routers.api_common import utc_timestamp
+from backend.api_routers.dependencies_api import require_session
 from backend.game_agents.simulation import CityInput
 from backend.utils.database import get_db
 from backend.services.city_maps import selected_city_map

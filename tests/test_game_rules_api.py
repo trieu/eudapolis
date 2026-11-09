@@ -5,7 +5,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from backend.api_routers import content
+from backend.api_routers import content_api as content
 
 
 app = FastAPI()
@@ -15,22 +15,25 @@ app.include_router(content.router)
 def test_game_rules_serves_each_locale_without_caching():
     client = TestClient(app)
     rules_dir = Path(__file__).resolve().parents[1] / "data" / "game_rules"
+    content_markers = {
+        "en": (
+            "ports, ferry terminals, flood barriers, and flood pumping stations",
+            "the map's weather profile choices are representative options",
+            "not measured local weather probabilities",
+        ),
+        "vi": (
+            "cảng, bến phà, đê chắn lũ và trạm bơm chống ngập",
+            "các hồ sơ thời tiết của bản đồ chỉ là lựa chọn đại diện",
+            "không phải xác suất thời tiết địa phương được đo lường",
+        ),
+    }
     for language in ("en", "vi"):
         response = client.get("/api/game-rules", params={"language": language})
         assert response.status_code == 200
         assert response.text == (rules_dir / f"{language}.md").read_text(encoding="utf-8")
-        assert ("ports and ferry terminals must be placed" in response.text.lower()
-                if language == "en" else "cảng và bến phà phải được xây" in response.text.lower())
-        assert (
-            "how the current simulation works" in response.text.lower()
-            if language == "en"
-            else "cách mô phỏng hiện tại vận hành" in response.text.lower()
-        )
-        assert (
-            "not local weather probabilities" in response.text.lower()
-            if language == "en"
-            else "không phải xác suất thời tiết tại địa phương" in response.text.lower()
-        )
+        localized_text = response.text.casefold()
+        for marker in content_markers[language]:
+            assert marker in localized_text
         assert response.headers["content-type"].startswith("text/markdown")
         assert response.headers["cache-control"] == "no-store"
         assert response.headers["x-content-type-options"] == "nosniff"

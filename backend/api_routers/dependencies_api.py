@@ -5,7 +5,12 @@ from fastapi import HTTPException, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.api_routers.common import COOKIE_NAME, COOKIE_SECURE, digest, utc_timestamp
+from backend.api_routers.api_common import (
+    COOKIE_NAME,
+    COOKIE_SECURE,
+    digest,
+    utc_timestamp,
+)
 from backend.models.user_profile import (
     PROFILE_STATUS_ACTIVE,
     PROFILE_STATUS_BANNED,

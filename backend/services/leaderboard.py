@@ -1,15 +1,12 @@
-"""Privacy-preserving latest-result sharing for leaderboard participants."""
-
-from collections import Counter
-import math
+"""Leaderboard aggregation and privacy-preserving result sharing."""
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import Integer, cast, func, or_, select
 from sqlalchemy.orm import Session
 
+from backend.models.city_map import CityMap
 from backend.models.simulation_run import SimulationRun
 from backend.models.user_profile import PROFILE_STATUS_ACTIVE, UserProfile
-from backend.api_routers.common import utc_timestamp
 
 
 def sharing_enabled(db: Session, profile_id: str) -> bool:
@@ -27,61 +24,100 @@ def set_sharing(db: Session, profile_id: str, enabled: bool) -> None:
     db.commit()
 
 
-def latest_shared_result(db: Session, run_id: str, map_id: str | None) -> dict:
-    """Return an allowlisted snapshot only if it is still the owner's latest shared run."""
+def _best_map_scores(profile_id: str | None = None):
+    score = cast(SimulationRun.result["summary"]["score"].as_integer(), Integer)
+    query = (
+        select(
+            SimulationRun.profile_id.label("profile_id"),
+            SimulationRun.city_map_id.label("city_map_id"),
+            func.max(score).label("score"),
+        )
+        .where(score.between(0, 100))
+    )
+    if profile_id is not None:
+        query = query.where(SimulationRun.profile_id == profile_id)
+    return query.group_by(SimulationRun.profile_id, SimulationRun.city_map_id).subquery()
+
+
+def leaderboard_page(db: Session, profile_id: str, page: int, page_size: int = 10) -> dict:
+    """Rank registered players by the sum of their best score on each map."""
+    if page < 1 or page_size < 1:
+        raise ValueError("Invalid leaderboard pagination")
+    registered = or_(UserProfile.google_sub.is_not(None), UserProfile.login_email.is_not(None))
+    best = _best_map_scores()
+    totals = (
+        select(best.c.profile_id, func.sum(best.c.score).label("score"))
+        .group_by(best.c.profile_id)
+        .subquery()
+    )
+    latest_id = (
+        select(SimulationRun.id)
+        .where(SimulationRun.profile_id == UserProfile.id)
+        .order_by(SimulationRun.created_at.desc(), SimulationRun.id.desc())
+        .limit(1).correlate(UserProfile).scalar_subquery()
+    )
+    rows = db.execute(
+        select(UserProfile.id, UserProfile.display_name, totals.c.score,
+               UserProfile.leaderboard_sharing, UserProfile.profile_status, latest_id)
+        .join(totals, totals.c.profile_id == UserProfile.id)
+        .where(registered)
+        .order_by(totals.c.score.desc(), UserProfile.id)
+        .offset((page - 1) * page_size).limit(page_size)
+    ).all()
+    total = db.scalar(select(func.count()).select_from(UserProfile).where(registered))
+    ranked = db.scalar(
+        select(func.count()).select_from(UserProfile)
+        .join(totals, totals.c.profile_id == UserProfile.id).where(registered)
+    )
+    return {
+        "total_profiles": total,
+        "total_ranked": ranked,
+        "page": page,
+        "page_size": page_size,
+        "sharing_enabled": sharing_enabled(db, profile_id),
+        "players": [
+            {"name": name or "Player", "score": score, "is_you": owner == profile_id,
+             "result_id": run_id if shared and status == PROFILE_STATUS_ACTIVE else None}
+            for owner, name, score, shared, status, run_id in rows
+        ],
+    }
+
+
+def shared_player_results(db: Session, run_id: str) -> dict:
+    """Return a consenting player's best score per map and matching total."""
     row = db.execute(
-        select(SimulationRun, UserProfile.display_name)
+        select(SimulationRun.profile_id, UserProfile.display_name)
         .join(UserProfile, UserProfile.id == SimulationRun.profile_id)
         .where(
             SimulationRun.id == run_id,
-            SimulationRun.city_map_id == map_id,
             UserProfile.leaderboard_sharing.is_(True),
             UserProfile.profile_status == PROFILE_STATUS_ACTIVE,
-            (UserProfile.google_sub.is_not(None) | UserProfile.login_email.is_not(None)),
+            or_(UserProfile.google_sub.is_not(None), UserProfile.login_email.is_not(None)),
         )
     ).one_or_none()
     if row is None:
         raise HTTPException(404, "Shared result not found")
-    run, name = row
+    owner, name = row
     latest = db.scalar(
-        select(SimulationRun.id)
-        .where(
-            SimulationRun.profile_id == run.profile_id,
-            SimulationRun.city_map_id == map_id,
-        )
+        select(SimulationRun.id).where(SimulationRun.profile_id == owner)
         .order_by(SimulationRun.created_at.desc(), SimulationRun.id.desc()).limit(1)
     )
     if latest != run_id:
         raise HTTPException(404, "Shared result not found")
-    result = run.result
-    if not isinstance(result, dict):
-        raise HTTPException(503, "Shared result is invalid")
-    summary, timeline, city = result.get("summary"), result.get("timeline"), run.city_input
-    if not isinstance(summary, dict) or not isinstance(timeline, list) or not timeline or not isinstance(city, dict):
-        raise HTTPException(503, "Shared result is invalid")
-    final = timeline[-1]
-    placements = city.get("placements")
-    if (not isinstance(final, dict) or not isinstance(placements, list)
-            or any(not isinstance(item, dict) or not isinstance(item.get("type"), str) for item in placements)):
-        raise HTTPException(503, "Shared result is invalid")
-    metrics: dict[str, int | float] = {}
-    for key in ("yr", "pop", "wb", "we", "ha", "R"):
-        value = final.get(key)
-        if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value):
-            raise HTTPException(503, "Shared result metrics are invalid")
-        metrics[key] = value
-    if any(not 0 <= metrics[key] <= 100 for key in ("wb", "we", "ha", "R")) or metrics["yr"] < 0 or metrics["pop"] < 0:
-        raise HTTPException(503, "Shared result metrics are invalid")
-    score, outcome = summary.get("score"), summary.get("outcome")
-    if (not isinstance(score, (int, float)) or isinstance(score, bool) or not 0 <= score <= 100
-            or outcome not in ("flourishing", "fragile", "collapsed")):
-        raise HTTPException(503, "Shared result summary is invalid")
-    counts = Counter(item["type"] for item in placements)
+    best = _best_map_scores(owner)
+    maps = db.execute(
+        select(best.c.city_map_id, CityMap.name, best.c.score)
+        .outerjoin(CityMap, CityMap.id == best.c.city_map_id)
+        .where(best.c.profile_id == owner)
+        .order_by(best.c.score.desc(), CityMap.name, best.c.city_map_id)
+    ).all()
+    if not maps:
+        raise HTTPException(503, "Shared result has no valid scores")
     return {
         "name": name or "Player",
-        "created_at": utc_timestamp(run.created_at),
-        "score": score,
-        "outcome": outcome,
-        "final": metrics,
-        "buildings": [{"type": key, "count": count} for key, count in sorted(counts.items())],
+        "score": sum(score for _, _, score in maps),
+        "maps": [
+            {"map_id": map_id, "name": map_name, "score": score}
+            for map_id, map_name, score in maps
+        ],
     }

@@ -11,10 +11,11 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from backend.admin.profile_dao import ProfileDAO
-from backend.api_routers.auth import consume_csrf
-from backend.api_routers.dependencies import current_session
+from backend.api_routers.auth_api import consume_csrf
+from backend.api_routers.dependencies_api import current_session
 from backend.models.building import Building
 from backend.models.lesson import Lesson
+from backend.models.user_session import UserSession
 from backend.models.user_profile import (
     PROFILE_ROLE_ADMIN,
     PROFILE_ROLE_MODERATOR,
@@ -23,9 +24,7 @@ from backend.models.user_profile import (
     PROFILE_STATUS_INACTIVE,
     UserProfile,
 )
-from backend.utils.catalog import load_catalog
-from backend.utils import redis_utils
-from backend.models.user_session import UserSession
+from backend.services.building_content import validate_activities, validate_history
 from backend.services.city_maps import (
     CityMapAnnualRates,
     CityMapBaseDemographics,
@@ -37,13 +36,13 @@ from backend.services.city_maps import (
     validate_city_map_names,
 )
 from backend.services.housing import HousingThresholds
-from backend.services.building_content import validate_activities, validate_history
 from backend.services.insights_report import generate_insights_report
 from backend.services import system_management
 from backend.utils.accounts import check_password, hasher, normalize_email
+from backend.utils.catalog import load_catalog
 from backend.utils.database import get_db
 from backend.utils.logging_utils import get_logger
-
+from backend.utils import redis_utils
 
 router = APIRouter(prefix="/api/system")
 logger = get_logger(__name__)
@@ -78,10 +77,6 @@ def require_admin(request: Request, db: Session = Depends(get_db)) -> UserProfil
     return profile
 
 
-def _consume_admin_csrf(request: Request, db: Session, token: str) -> None:
-    consume_csrf(request, db, token)
-
-
 class SystemModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -90,7 +85,9 @@ class CityMapPayload(SystemModel):
     name: str = Field(min_length=1, max_length=200)
     grid: CityMapGrid
     names: dict[str, str] = Field(default_factory=dict)
-    base_demographics: CityMapBaseDemographics = Field(default_factory=CityMapBaseDemographics)
+    base_demographics: CityMapBaseDemographics = Field(
+        default_factory=CityMapBaseDemographics
+    )
     annual_rates: CityMapAnnualRates = Field(default_factory=CityMapAnnualRates)
     housing_thresholds: HousingThresholds = Field(default_factory=HousingThresholds)
     geography: CityMapGeography = Field(default_factory=CityMapGeography)
@@ -117,7 +114,9 @@ class CityMapPayload(SystemModel):
 
 class LessonPayload(SystemModel):
     key: str = Field(min_length=1, max_length=80)
-    language_code: str = Field(min_length=2, max_length=16, pattern=r"^[a-z]{2}(?:-[A-Z]{2})?$")
+    language_code: str = Field(
+        min_length=2, max_length=16, pattern=r"^[a-z]{2}(?:-[A-Z]{2})?$"
+    )
     title: str = Field(min_length=1, max_length=200)
     difficulty: Literal["easy", "medium", "hard"]
     creator_type: str = Field(default="human", min_length=1, max_length=10)
@@ -141,7 +140,9 @@ class LessonPayload(SystemModel):
         return self
 
 
-def _validate_building_translations(translations: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+def _validate_building_translations(
+    translations: dict[str, dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
     if not translations:
         raise ValueError("At least one building translation is required")
     for language, translation in translations.items():
@@ -217,7 +218,9 @@ class ProfileCreate(SystemModel):
 
 class LessonCopyPayload(SystemModel):
     key: str = Field(min_length=1, max_length=80)
-    language_code: str = Field(min_length=2, max_length=16, pattern=r"^[a-z]{2}(?:-[A-Z]{2})?$")
+    language_code: str = Field(
+        min_length=2, max_length=16, pattern=r"^[a-z]{2}(?:-[A-Z]{2})?$"
+    )
     title: str | None = Field(default=None, max_length=200)
     unlock_category_id: str | None = Field(default=None, max_length=80)
     csrfToken: str = Field(min_length=1, max_length=256)
@@ -244,7 +247,11 @@ class BuildingCopyPayload(SystemModel):
     @classmethod
     def validate_translations(cls, translations: dict[str, dict[str, Any]] | None):
         """Validate translations when copying with edited localized content."""
-        return _validate_building_translations(translations) if translations is not None else None
+        return (
+            _validate_building_translations(translations)
+            if translations is not None
+            else None
+        )
 
     @field_validator("activity_log")
     @classmethod
@@ -271,7 +278,7 @@ def create_map(
     db: Session = Depends(get_db),
 ):
     """Create a map after validating the manager's CSRF token."""
-    _consume_admin_csrf(request, db, body.csrfToken)
+    consume_csrf(request, db, body.csrfToken)
     city_map = create_city_map(
         db,
         CityMapCreateRequest(
@@ -291,8 +298,13 @@ def create_map(
         "city_map",
         city_map.id,
         (
-            "name", "grid", "geography", "base_demographics",
-            "annual_rates", "housing_thresholds", "popular_weather_conditions",
+            "name",
+            "grid",
+            "geography",
+            "base_demographics",
+            "annual_rates",
+            "housing_thresholds",
+            "popular_weather_conditions",
         ),
     )
     return city_map_data(city_map)
@@ -316,7 +328,9 @@ def insights(
 @router.get("/building-categories")
 def building_categories(_: UserProfile = Depends(require_manager)):
     """Return catalog building categories for the lesson editor."""
-    return [{"id": item["id"], "name": item["en"]} for item in load_catalog()["categories"]]
+    return [
+        {"id": item["id"], "name": item["en"]} for item in load_catalog()["categories"]
+    ]
 
 
 @router.get("/lessons")
@@ -350,18 +364,22 @@ def create_lesson(
     db: Session = Depends(get_db),
 ):
     """Create a lesson after validating the manager's CSRF token."""
-    _consume_admin_csrf(request, db, body.csrfToken)
+    consume_csrf(request, db, body.csrfToken)
     values = body.model_dump(exclude={"csrfToken", "unlock_category_id"})
     if "unlock_category_id" in body.model_fields_set:
         values["metadata_json"]["unlock_category_id"] = body.unlock_category_id
     lesson = Lesson(**values)
     lesson.creator_id = lesson.creator_id or current.id
     db.add(lesson)
-    system_management.commit_or_conflict(db, "A lesson with this key and language already exists")
+    system_management.commit_or_conflict(
+        db, "A lesson with this key and language already exists"
+    )
     fields = set(values)
     if "unlock_category_id" in body.model_fields_set:
         fields.add("unlock_category_id")
-    system_management.log_manager_mutation(current, "created", "lesson", lesson.id, fields)
+    system_management.log_manager_mutation(
+        current, "created", "lesson", lesson.id, fields
+    )
     redis_utils.invalidate_content_cache(["en", "vi"])
     return system_management.lesson_data(lesson)
 
@@ -375,7 +393,7 @@ def update_lesson(
     db: Session = Depends(get_db),
 ):
     """Update an existing lesson."""
-    _consume_admin_csrf(request, db, body.csrfToken)
+    consume_csrf(request, db, body.csrfToken)
     lesson = db.get(Lesson, lesson_id)
     if lesson is None:
         raise HTTPException(404, "Lesson not found")
@@ -384,11 +402,15 @@ def update_lesson(
         values["metadata_json"]["unlock_category_id"] = body.unlock_category_id
     for field, value in values.items():
         setattr(lesson, field, value)
-    system_management.commit_or_conflict(db, "A lesson with this key and language already exists")
+    system_management.commit_or_conflict(
+        db, "A lesson with this key and language already exists"
+    )
     fields = set(values)
     if "unlock_category_id" in body.model_fields_set:
         fields.add("unlock_category_id")
-    system_management.log_manager_mutation(current, "updated", "lesson", lesson.id, fields)
+    system_management.log_manager_mutation(
+        current, "updated", "lesson", lesson.id, fields
+    )
     redis_utils.invalidate_content_cache(["en", "vi"])
     return system_management.lesson_data(lesson)
 
@@ -402,7 +424,7 @@ def delete_lesson(
     db: Session = Depends(get_db),
 ):
     """Delete a lesson."""
-    _consume_admin_csrf(request, db, body.csrfToken)
+    consume_csrf(request, db, body.csrfToken)
     lesson = db.get(Lesson, lesson_id)
     if lesson is None:
         raise HTTPException(404, "Lesson not found")
@@ -422,7 +444,7 @@ def copy_lesson(
     db: Session = Depends(get_db),
 ):
     """Create a draft lesson by copying an existing lesson."""
-    _consume_admin_csrf(request, db, body.csrfToken)
+    consume_csrf(request, db, body.csrfToken)
     source = db.get(Lesson, lesson_id)
     if source is None:
         raise HTTPException(404, "Lesson not found")
@@ -436,24 +458,39 @@ def copy_lesson(
         impact_scores=source.impact_scores,
         content_json=source.content_json,
         answer_key_json=source.answer_key_json,
-        metadata_json={**source.metadata_json, **(
-            {"unlock_category_id": body.unlock_category_id}
-            if "unlock_category_id" in body.model_fields_set else {}
-        )},
+        metadata_json={
+            **source.metadata_json,
+            **(
+                {"unlock_category_id": body.unlock_category_id}
+                if "unlock_category_id" in body.model_fields_set
+                else {}
+            ),
+        },
         status="draft",
         sort_order=source.sort_order,
     )
     db.add(lesson)
-    system_management.commit_or_conflict(db, "A lesson with this key and language already exists")
+    system_management.commit_or_conflict(
+        db, "A lesson with this key and language already exists"
+    )
     system_management.log_manager_mutation(
         current,
         "created",
         "lesson",
         lesson.id,
         (
-            "key", "language_code", "title", "difficulty", "creator_type",
-            "creator_id", "impact_scores", "content_json", "answer_key_json",
-            "metadata_json", "status", "sort_order",
+            "key",
+            "language_code",
+            "title",
+            "difficulty",
+            "creator_type",
+            "creator_id",
+            "impact_scores",
+            "content_json",
+            "answer_key_json",
+            "metadata_json",
+            "status",
+            "sort_order",
         ),
     )
     redis_utils.invalidate_content_cache(["en", "vi"])
@@ -491,7 +528,7 @@ def create_building(
     db: Session = Depends(get_db),
 ):
     """Create a building catalog entry."""
-    _consume_admin_csrf(request, db, body.csrfToken)
+    consume_csrf(request, db, body.csrfToken)
     building = Building(**body.model_dump(exclude={"csrfToken"}))
     building.creator_id = building.creator_id or current.id
     db.add(building)
@@ -516,7 +553,7 @@ def update_building(
     db: Session = Depends(get_db),
 ):
     """Update a building catalog entry."""
-    _consume_admin_csrf(request, db, body.csrfToken)
+    consume_csrf(request, db, body.csrfToken)
     building = db.get(Building, building_key)
     if building is None:
         raise HTTPException(404, "Building not found")
@@ -527,7 +564,9 @@ def update_building(
     for field, value in values.items():
         setattr(building, field, value)
     system_management.commit_or_conflict(db, "A building with this key already exists")
-    system_management.log_manager_mutation(current, "updated", "building", building.key, values.keys())
+    system_management.log_manager_mutation(
+        current, "updated", "building", building.key, values.keys()
+    )
     redis_utils.invalidate_content_cache(["en", "vi"])
     return system_management.building_data(building)
 
@@ -541,7 +580,7 @@ def delete_building(
     db: Session = Depends(get_db),
 ):
     """Delete a building catalog entry."""
-    _consume_admin_csrf(request, db, body.csrfToken)
+    consume_csrf(request, db, body.csrfToken)
     building = db.get(Building, building_key)
     if building is None:
         raise HTTPException(404, "Building not found")
@@ -561,7 +600,7 @@ def copy_building(
     db: Session = Depends(get_db),
 ):
     """Create a building by copying an existing catalog entry."""
-    _consume_admin_csrf(request, db, body.csrfToken)
+    consume_csrf(request, db, body.csrfToken)
     source = db.get(Building, building_key)
     if source is None:
         raise HTTPException(404, "Building not found")
@@ -573,8 +612,14 @@ def copy_building(
         creator_id=current.id,
         impact_scores=source.impact_scores,
         metadata_json=source.metadata_json,
-        language_json=body.language_json if body.language_json is not None else source.language_json,
-        activity_log=body.activity_log if body.activity_log is not None else source.activity_log,
+        language_json=(
+            body.language_json
+            if body.language_json is not None
+            else source.language_json
+        ),
+        activity_log=(
+            body.activity_log if body.activity_log is not None else source.activity_log
+        ),
         history=body.history if body.history is not None else source.history,
     )
     db.add(building)
@@ -585,8 +630,16 @@ def copy_building(
         "building",
         building.key,
         (
-            "key", "name", "purpose", "creator_type",
-            "creator_id", "impact_scores", "metadata_json", "language_json", "activity_log", "history",
+            "key",
+            "name",
+            "purpose",
+            "creator_type",
+            "creator_id",
+            "impact_scores",
+            "metadata_json",
+            "language_json",
+            "activity_log",
+            "history",
         ),
     )
     redis_utils.invalidate_content_cache(["en", "vi"])
@@ -620,7 +673,7 @@ def create_profile(
     db: Session = Depends(get_db),
 ):
     """Create a local profile from the administrator workspace."""
-    _consume_admin_csrf(request, db, body.csrfToken)
+    consume_csrf(request, db, body.csrfToken)
     email = normalize_email(body.email)
     login_email = normalize_email(body.login_email)
     check_password(body.password)
@@ -637,15 +690,21 @@ def create_profile(
     if not profile.display_name:
         raise HTTPException(422, "Display name must not be empty")
     db.add(profile)
-    system_management.commit_or_conflict(db, "A profile with this login email already exists")
+    system_management.commit_or_conflict(
+        db, "A profile with this login email already exists"
+    )
     system_management.log_manager_mutation(
         current,
         "created",
         "profile",
         profile.id,
         (
-            "display_name", "email", "login_email", "profile_role",
-            "profile_status", "has_local_password",
+            "display_name",
+            "email",
+            "login_email",
+            "profile_role",
+            "profile_status",
+            "has_local_password",
         ),
     )
     return system_management.profile_data(profile)
@@ -673,7 +732,7 @@ def update_profile(
     db: Session = Depends(get_db),
 ):
     """Update administrator-managed profile fields."""
-    _consume_admin_csrf(request, db, body.csrfToken)
+    consume_csrf(request, db, body.csrfToken)
     profile = ProfileDAO(db).get_by_id(profile_id)
     if profile is None:
         raise HTTPException(404, "Profile not found")
@@ -684,8 +743,12 @@ def update_profile(
         values["login_email"] = normalize_email(values["login_email"])
     for field, value in values.items():
         setattr(profile, field, value)
-    system_management.commit_or_conflict(db, "A profile with this login email already exists")
-    system_management.log_manager_mutation(current, "updated", "profile", profile.id, values.keys())
+    system_management.commit_or_conflict(
+        db, "A profile with this login email already exists"
+    )
+    system_management.log_manager_mutation(
+        current, "updated", "profile", profile.id, values.keys()
+    )
     return system_management.profile_data(profile)
 
 
@@ -698,7 +761,7 @@ def reset_profile_password(
     db: Session = Depends(get_db),
 ):
     """Set a profile's local password, revoke sessions, and log the reset event."""
-    _consume_admin_csrf(request, db, body.csrfToken)
+    consume_csrf(request, db, body.csrfToken)
     profile = ProfileDAO(db).get_by_id(profile_id)
     if profile is None:
         raise HTTPException(404, "Profile not found")
@@ -712,11 +775,14 @@ def reset_profile_password(
     db.commit()
     logger.info(
         "admin_password_reset %s",
-        json.dumps({
-            "actor_profile_id": current.id,
-            "target_profile_id": profile.id,
-            "occurred_at": datetime.now(timezone.utc).isoformat(),
-        }, sort_keys=True),
+        json.dumps(
+            {
+                "actor_profile_id": current.id,
+                "target_profile_id": profile.id,
+                "occurred_at": datetime.now(timezone.utc).isoformat(),
+            },
+            sort_keys=True,
+        ),
     )
     return Response(status_code=204)
 
@@ -730,7 +796,7 @@ def delete_profile(
     db: Session = Depends(get_db),
 ):
     """Delete a profile unless it is the administrator making the request."""
-    _consume_admin_csrf(request, db, body.csrfToken)
+    consume_csrf(request, db, body.csrfToken)
     profile = ProfileDAO(db).get_by_id(profile_id)
     if profile is None:
         raise HTTPException(404, "Profile not found")
@@ -738,5 +804,7 @@ def delete_profile(
         raise HTTPException(409, "Administrators cannot delete their own profile")
     deleted = ProfileDAO(db).delete_by_id(profile_id)
     if deleted:
-        system_management.log_manager_mutation(current, "deleted", "profile", profile.id)
+        system_management.log_manager_mutation(
+            current, "deleted", "profile", profile.id
+        )
     return Response(status_code=204)

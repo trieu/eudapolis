@@ -22,11 +22,11 @@ from backend.models.user_profile import (
 from backend.utils import redis_utils
 from backend.utils.catalog import load_catalog
 from backend.utils.logging_utils import get_logger
-from backend.api_routers.common import utc_timestamp
+from backend.api_routers.api_common import utc_timestamp
 from backend.services.insights_report import building_language_counts
 from backend.services.lesson_progression import lesson_category
 
-logger = get_logger("backend.api_routers.system")
+logger = get_logger("backend.api_routers.system_api")
 
 
 def page_data(page: int, page_size: int, total: int) -> dict[str, int]:

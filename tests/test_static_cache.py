@@ -10,7 +10,7 @@ import pytest
 from fastapi import FastAPI, Response
 from fastapi.testclient import TestClient
 
-from backend.api_routers import frontend
+from backend.api_routers import frontend_api as frontend
 
 
 @pytest.fixture

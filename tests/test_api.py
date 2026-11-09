@@ -16,7 +16,7 @@ from sqlalchemy.pool import StaticPool
 
 from backend.utils.database import get_db
 from backend.config import config
-from backend.api_routers import auth as auth_router
+from backend.api_routers import auth_api as auth_router
 from backend.utils import redis_utils
 from backend.utils.catalog import (
     DIFFICULTIES,
@@ -53,7 +53,7 @@ def baseline_simulation_inputs(monkeypatch):
             economics=db.scalars(select(EconomicsData).where(EconomicsData.name == "baseline")).one(),
             weather=db.scalars(select(WeatherData).where(WeatherData.name == "baseline")).one(),
         )
-    monkeypatch.setattr("backend.api_routers.simulation.select_random_inputs", select_baseline)
+    monkeypatch.setattr("backend.api_routers.simulation_api.select_random_inputs", select_baseline)
 
 
 def seed_test_lessons(db):
@@ -579,8 +579,8 @@ def test_catalog_rejects_invalid_fields(section, field, value, message):
 
 def test_dev_frontend_adds_app_cache_version(api, monkeypatch):
     client, _factory = api
-    monkeypatch.setattr("backend.api_routers.frontend.DEV_MODE", True)
-    monkeypatch.setattr("backend.api_routers.frontend.static_files.cache_enabled", False)
+    monkeypatch.setattr("backend.api_routers.frontend_api.DEV_MODE", True)
+    monkeypatch.setattr("backend.api_routers.frontend_api.static_files.cache_enabled", False)
 
     response = client.get("/")
 
@@ -789,7 +789,11 @@ def test_expanded_catalog_buildings_are_seeded_and_use_existing_gameplay(api):
             assert content["lessons"][definition["unlockLesson"]]["id"] == (
                 f"{building['category']}-easy-001"
             )
-        location_x = 4 if key in {"freight_terminal", "ferry_terminal"} else 2
+        location_x = (
+            4
+            if key in {"freight_terminal", "ferry_terminal", "flood_pumping_station"}
+            else 2
+        )
         body = {"placements": [{"x": 1, "y": 0, "type": "home"},
                                {"x": location_x, "y": 0, "type": key}],
                 "mastery": {f"{building['category']}-easy-001": 6}}
@@ -1485,7 +1489,7 @@ def test_weather_schedule_and_actual_event_years_are_saved(api, monkeypatch):
             weather=db.scalars(select(WeatherData).where(WeatherData.name == "minimal_flood")).one(),
         )
 
-    monkeypatch.setattr("backend.api_routers.simulation.select_random_inputs", select_inputs)
+    monkeypatch.setattr("backend.api_routers.simulation_api.select_random_inputs", select_inputs)
     body = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
     save_city_for_simulation(client, body)
     response = client.post("/api/simulation/run", json=body)
@@ -1619,7 +1623,7 @@ def test_rule_dataset_effects_and_timeline(api, baseline_simulation_inputs):
     assert first.status_code == 200, first.text
     result = first.json()
     assert result["rule_version"] == 2
-    assert set(result["summary"]) == {"score", "outcome"}
+    assert set(result["summary"]) == {"score", "outcome", "planning_suggestion"}
     assert result["forecast"]["model_id"] == "default-synthetic-forecast-v2"
     assert result["timeline"][0]["eventType"] == "weather"
     assert result["timeline"][1]["eventType"] == "weather"
@@ -2565,6 +2569,27 @@ def test_registration_validation_duplicates_and_guest_leaderboard(api):
     assert client.get("/api/leaderboard").status_code == 403
 
 
+def test_leaderboard_routes_are_registered_once_in_their_own_router():
+    from backend.api_routers import leaderboard_api
+
+    expected = {
+        ("/api/leaderboard", "GET"),
+        ("/api/leaderboard/sharing", "POST"),
+        ("/api/leaderboard/results/{run_id}", "GET"),
+    }
+    routes = [
+        (route.path, method, route.endpoint.__module__)
+        for route in leaderboard_api.router.routes
+        for method in route.methods
+    ]
+    assert {(path, method) for path, method, _ in routes} == expected
+    assert len(routes) == len(expected)
+    assert all(module == leaderboard_api.__name__ for _, _, module in routes)
+    assert not any(route.path.startswith("/api/leaderboard") for route in auth_router.router.routes)
+    paths = app.openapi()["paths"]
+    assert all(method.lower() in paths[path] for path, method in expected)
+
+
 def test_leaderboard_best_scores_only_visible_to_registered_users(api):
     client, factory = api
     payload = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
@@ -2590,6 +2615,47 @@ def test_leaderboard_best_scores_only_visible_to_registered_users(api):
         assert db.get(UserProfile, alice).login_email == "alice@example.com"
     assert account_post(client, "/api/auth/logout").status_code == 200
     assert client.get("/api/leaderboard").status_code == 401
+
+
+def test_leaderboard_totals_best_score_per_map_including_default(api):
+    from backend.models.city_map import CityMap
+    from backend.models.user_profile import PROFILE_STATUS_ACTIVE
+
+    client, factory = api
+    assert account_post(client, "/api/auth/register", name="Bob", email="bob@example.com",
+                        password="example-test-password").status_code == 200
+    viewer_id = client.get("/api/profile").json()["id"]
+    with factory() as db:
+        rule = db.scalar(select(SimulationRule))
+        alice = UserProfile(display_name="Alice", login_email="alice@example.com",
+                            profile_status=PROFILE_STATUS_ACTIVE, leaderboard_sharing=True)
+        bob = db.get(UserProfile, viewer_id)
+        first_map = CityMap(name="Coast", metadata_json={})
+        second_map = CityMap(name="Valley", metadata_json={})
+        db.add_all([alice, first_map, second_map])
+        db.flush()
+        map_id = first_map.id
+        for owner, city_map_id, score in [
+            (alice.id, None, 45), (alice.id, None, 10),
+            (alice.id, first_map.id, 30), (alice.id, first_map.id, 25),
+            (alice.id, second_map.id, 35), (bob.id, None, 100),
+        ]:
+            db.add(SimulationRun(profile_id=owner, city_map_id=city_map_id, rule_id=rule.id,
+                                 rule_version=rule.version, city_input={"secret": "private"},
+                                 result={"summary": {"score": score}}))
+        db.commit()
+    board = client.get("/api/leaderboard").json()
+    assert [(row["name"], row["score"]) for row in board["players"]] == [
+        ("Alice", 110), ("Bob", 100),
+    ]
+    assert client.get("/api/leaderboard", headers={"X-City-Map": map_id}).json() == board
+    result = client.get(f"/api/leaderboard/results/{board['players'][0]['result_id']}").json()
+    assert result["score"] == 110
+    assert {(item["name"], item["score"]) for item in result["maps"]} == {
+        (None, 45), ("Coast", 30), ("Valley", 35),
+    }
+    assert "secret" not in str(result)
+    assert map_id in [item["map_id"] for item in result["maps"]]
 
 
 def test_leaderboard_pagination_excludes_guests_and_private_data(api):
@@ -2621,7 +2687,7 @@ def test_leaderboard_pagination_excludes_guests_and_private_data(api):
                for row in first["players"] + second["players"])
 
 
-def test_leaderboard_sharing_is_opt_in_revocable_and_limited_to_latest_map_result(api, baseline_simulation_inputs):
+def test_leaderboard_sharing_is_opt_in_revocable_and_limited_to_map_scores(api, baseline_simulation_inputs):
     from backend.models.city_map import CityMap
 
     client, factory = api
@@ -2649,10 +2715,10 @@ def test_leaderboard_sharing_is_opt_in_revocable_and_limited_to_latest_map_resul
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
     result = response.json()
-    assert set(result) == {"name", "created_at", "score", "outcome", "final", "buildings"}
+    assert set(result) == {"name", "score", "maps"}
     assert result["name"] == "Alice"
-    assert result["buildings"] == [{"type": "home", "count": 1}]
-    assert set(result["final"]) == {"yr", "pop", "wb", "we", "ha", "R"}
+    assert result["score"] == 99
+    assert result["maps"] == [{"map_id": None, "name": None, "score": 99}]
     assert "placements" not in str(result) and "mastery" not in str(result)
     with factory() as db:
         city_map = CityMap(name="Other", metadata_json={"grid": {
@@ -2662,7 +2728,7 @@ def test_leaderboard_sharing_is_opt_in_revocable_and_limited_to_latest_map_resul
         db.add(city_map)
         db.commit()
         map_id = city_map.id
-    assert client.get(f"/api/leaderboard/results/{latest}", headers={"X-City-Map": map_id}).status_code == 404
+    assert client.get(f"/api/leaderboard/results/{latest}", headers={"X-City-Map": map_id}).status_code == 200
     with factory() as db:
         from datetime import timedelta
         prior = db.get(SimulationRun, latest)

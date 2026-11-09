@@ -80,13 +80,13 @@ propagation.
 
 ### 3. API handlers and service boundaries
 
-- [`save_game_state()`](../../backend/api_routers/game_state.py#L41) spans
+- [`save_game_state()`](../../backend/api_routers/game_state_api.py#L41) spans
   about 108 lines. Consider separating request validation, persistence, and
   response construction.
-- [`content()`](../../backend/api_routers/content.py#L156) spans about 115
+- [`content()`](../../backend/api_routers/content_api.py#L156) spans about 115
   lines. Separate query/filtering from response mapping without moving business
   logic into the router.
-- [`insights()`](../../backend/api_routers/system.py#L453) spans about 139
+- [`insights()`](../../backend/api_routers/system_api.py#L453) spans about 139
   lines. Extract aggregation and serialization into service-level helpers.
 - [`create_city_map()`](../../backend/services/city_maps.py#L222) has 9
   parameters. Review whether a typed request object would make the call
@@ -123,9 +123,9 @@ propagation.
   concentrations are
   [`historical_simulation.py`](../../backend/services/historical_simulation.py),
   [`simulation.py`](../../backend/game_agents/simulation.py),
-  [`auth.py`](../../backend/api_routers/auth.py),
+  [`auth_api.py`](../../backend/api_routers/auth_api.py),
   [`seed_city_maps.py`](../../backend/scripts/seed_city_maps.py),
-  and [`system.py`](../../backend/api_routers/system.py).
+  and [`system_api.py`](../../backend/api_routers/system_api.py).
 
 ## Exception-handling findings
 

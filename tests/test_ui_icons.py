@@ -1,6 +1,7 @@
 """Verify panel and dialog icons remain decorative and survive translation."""
 
 import json
+import re
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
@@ -497,9 +498,13 @@ class PanelIconTests(unittest.TestCase):
 
     def test_content_loading_dialog_is_centered_and_fits_small_viewports(self):
         stylesheet = (Path(__file__).resolve().parents[1] / "public/app.css").read_text()
-        start = stylesheet.index(".content-loading-dialog {")
-        end = stylesheet.index("\n}", start)
-        rules = stylesheet[start:end]
+        css_rules = re.findall(r"([^{}]+)\{([^{}]*)\}", stylesheet)
+        dialog_rules = [
+            declarations
+            for selectors, declarations in css_rules
+            if ".content-loading-dialog" in {selector.strip() for selector in selectors.split(",")}
+        ]
+        rules = next(rule for rule in dialog_rules if "position: fixed;" in rule)
 
         self.assertIn("position: fixed", rules)
         self.assertIn("inset: 50% auto auto 50%", rules)
@@ -507,9 +512,12 @@ class PanelIconTests(unittest.TestCase):
         self.assertIn("width: min(calc(100vw - 2rem), 430px)", rules)
         self.assertIn("max-height: calc(100dvh - 2rem)", rules)
         self.assertIn("overflow-y: auto", rules)
-        backdrop_start = stylesheet.index(".content-loading-dialog::backdrop")
-        backdrop_end = stylesheet.index("\n}", backdrop_start)
-        backdrop = stylesheet[backdrop_start:backdrop_end]
+        backdrop = next(
+            declarations
+            for selectors, declarations in css_rules
+            if ".content-loading-dialog::backdrop"
+            in {selector.strip() for selector in selectors.split(",")}
+        )
         self.assertIn("radial-gradient(", backdrop)
         self.assertIn("linear-gradient(", backdrop)
         self.assertIn("backdrop-filter: blur(10px) saturate(140%)", backdrop)

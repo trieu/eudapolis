@@ -1,16 +1,16 @@
 import secrets
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from google.auth.exceptions import GoogleAuthError
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
 from pydantic import BaseModel, Field
-from sqlalchemy import Integer, cast, delete, func, or_, select, update
+from sqlalchemy import Integer, cast, delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from backend.utils.accounts import check_password, hasher, normalize_email, verify_password
-from backend.api_routers.common import COOKIE_NAME, COOKIE_SECURE, digest
-from backend.api_routers.dependencies import (
+from backend.api_routers.api_common import COOKIE_NAME, COOKIE_SECURE, digest
+from backend.api_routers.dependencies_api import (
     create_session,
     current_session,
     ensure_session,
@@ -32,7 +32,6 @@ from backend.models.user_session import UserSession
 from backend.utils import redis_utils
 from backend.utils.redis_utils import RedisError
 from backend.services.city_maps import selected_city_map
-from backend.services.leaderboard import latest_shared_result, set_sharing, sharing_enabled
 
 
 router = APIRouter()
@@ -127,10 +126,6 @@ class LocalLink(LocalLogin):
 
 class CsrfBody(BaseModel):
     csrfToken: str = Field(min_length=1, max_length=256)
-
-
-class LeaderboardSharingRequest(CsrfBody):
-    enabled: bool
 
 
 def configured_google_client_id():
@@ -278,86 +273,6 @@ def local_login(body: LocalLogin, request: Request, response: Response, db: Sess
     db.commit()
     response.headers["Cache-Control"] = "no-store"
     return profile_data(user)
-
-
-@router.get("/api/leaderboard")
-def leaderboard(request: Request, response: Response, page: int = Query(default=1, ge=1, le=1000000),
-                db: Session = Depends(get_db)):
-    """Return ranked scores for registered profiles."""
-    session = require_session(request, db)
-    user = db.get(UserProfile, session.profile_id)
-    if user is None or not is_registered(user):
-        raise HTTPException(403, "Sign in to view the leaderboard")
-    city_map, _ = selected_city_map(request, db)
-    map_id = city_map.id if city_map else None
-    score = cast(SimulationRun.result["summary"]["score"].as_integer(), Integer)
-    rows = db.execute(select(UserProfile.id, UserProfile.display_name, func.max(score).label("best_score"))
-                      .join(SimulationRun, SimulationRun.profile_id == UserProfile.id)
-                      .where(or_(UserProfile.google_sub.is_not(None), UserProfile.login_email.is_not(None)),
-                             SimulationRun.city_map_id == map_id)
-                      .group_by(UserProfile.id, UserProfile.display_name)
-                      .order_by(func.max(score).desc(), UserProfile.id)
-                      .offset((page - 1) * 10).limit(10)).all()
-    total = db.scalar(select(func.count()).select_from(UserProfile).where(
-        or_(UserProfile.google_sub.is_not(None), UserProfile.login_email.is_not(None))))
-    ranked = db.scalar(select(func.count(func.distinct(SimulationRun.profile_id))).select_from(SimulationRun)
-                       .join(UserProfile, SimulationRun.profile_id == UserProfile.id)
-                       .where(or_(UserProfile.google_sub.is_not(None), UserProfile.login_email.is_not(None)),
-                              SimulationRun.city_map_id == map_id))
-    shared_ids = set(db.scalars(select(UserProfile.id).where(
-        UserProfile.leaderboard_sharing.is_(True),
-        UserProfile.id.in_([row.id for row in rows]),
-    )))
-    shared_runs = {}
-    if shared_ids:
-        latest_id = (
-            select(SimulationRun.id)
-            .where(SimulationRun.profile_id == UserProfile.id, SimulationRun.city_map_id == map_id)
-            .order_by(SimulationRun.created_at.desc(), SimulationRun.id.desc())
-            .limit(1).correlate(UserProfile).scalar_subquery()
-        )
-        shared_runs = {
-            profile_id: run_id
-            for profile_id, run_id in db.execute(select(UserProfile.id, latest_id).where(
-                UserProfile.id.in_(shared_ids), UserProfile.profile_status == PROFILE_STATUS_ACTIVE,
-            ))
-        }
-    response.headers["Cache-Control"] = "no-store"
-    return {"total_profiles": total, "total_ranked": ranked, "page": page, "page_size": 10,
-            "sharing_enabled": sharing_enabled(db, user.id),
-            "players": [{"name": name or "Player", "score": best, "is_you": profile_id == user.id,
-                         "result_id": shared_runs.get(profile_id)}
-                        for profile_id, name, best in rows]}
-
-
-@router.post("/api/leaderboard/sharing")
-def update_leaderboard_sharing(
-    body: LeaderboardSharingRequest, request: Request, response: Response, db: Session = Depends(get_db),
-):
-    """Enable or withdraw the current registered player's result sharing."""
-    session = require_session(request, db)
-    user = db.get(UserProfile, session.profile_id)
-    if user is None or not is_registered(user):
-        raise HTTPException(403, "Sign in to share a result")
-    consume_csrf(request, db, body.csrfToken)
-    set_sharing(db, user.id, body.enabled)
-    response.headers["Cache-Control"] = "no-store"
-    return {"sharing_enabled": body.enabled}
-
-
-@router.get("/api/leaderboard/results/{run_id}")
-def shared_leaderboard_result(
-    run_id: str, request: Request, response: Response, db: Session = Depends(get_db),
-):
-    """Return a consented, limited latest result for the selected map."""
-    session = require_session(request, db)
-    user = db.get(UserProfile, session.profile_id)
-    if user is None or not is_registered(user):
-        raise HTTPException(403, "Sign in to view the leaderboard")
-    city_map, _ = selected_city_map(request, db)
-    result = latest_shared_result(db, run_id, city_map.id if city_map else None)
-    response.headers["Cache-Control"] = "no-store"
-    return result
 
 
 @router.post("/api/auth/google")

@@ -17,7 +17,7 @@ from starlette.staticfiles import NotModifiedResponse
 from starlette.types import Scope
 
 from backend.config import config
-from backend.api_routers.common import DEV_MODE, PUBLIC, ROOT
+from backend.api_routers.api_common import DEV_MODE, PUBLIC, ROOT
 
 
 @dataclass(frozen=True)

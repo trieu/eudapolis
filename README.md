@@ -135,9 +135,9 @@ Training is offline; inference does not retrain. The JSON artifact is checked ag
   `language` query parameter alongside `page`, `page_size` (6 by default), and
   `offset`. The list response includes the total number of maps. The City View
   selection modal shows six choices per page, including the default map on its
-  first page. Progress, simulation history, and leaderboard scores are kept
-  separate per map.
-- **Backend:** FastAPI application assembled in `backend/main.py`; endpoint handlers are grouped in `backend/api_routers/` by content, simulation, game state, authentication, and frontend serving.
+  first page. Progress and simulation history are kept separate per map; the
+  leaderboard totals each player's best score across all maps.
+- **Backend:** FastAPI application assembled in `backend/main.py`; endpoint handlers are grouped in `backend/api_routers/` by content, simulation, game state, authentication, leaderboard, and frontend serving.
 - **Frontend:** Browser-based PlayCanvas game. Tailwind, Bootstrap Icons, and Google Identity Services are loaded from CDNs, so browsers need network access.
 - **Database:** PostgreSQL stores profiles, sessions, buildings, lessons, simulation rules/data, and run history.
 - **Cache and rate limiting:** Redis is optional for localized content caching and shared authentication rate limits.
@@ -166,9 +166,9 @@ Interactive API documentation is available at `/docs`.
 | `GET /api/game-state` / `PUT /api/game-state` | Read or save current game state using revision-based conflict protection. |
 | `GET /api/game-state/archives` | List private saved-state backups from account linking. |
 | `GET /api/simulation/runs` / `GET /api/simulation/runs/{id}` | List the current profile's runs or retrieve one owned run. |
-| `GET /api/leaderboard?page=1` | Return registered players' best scores; authentication required. |
-| `POST /api/leaderboard/sharing` | Opt in or withdraw latest-result sharing; registered session and CSRF token required. |
-| `GET /api/leaderboard/results/{run_id}` | Return the limited, opted-in latest result for the selected map; authentication required. |
+| `GET /api/leaderboard?page=1` | Rank registered players by the sum of their best score on each map; authentication required. |
+| `POST /api/leaderboard/sharing` | Opt in or withdraw map-score sharing; registered session and CSRF token required. |
+| `GET /api/leaderboard/results/{run_id}` | Return the opted-in player's total and best score per map; authentication required. The run ID must identify their latest run. |
 | `GET /admin` and `/api/system/*` | Protected administration workspace and management APIs. |
 
 Simulation requests contain building placements and lesson mastery, for example:
@@ -193,7 +193,7 @@ Admin access uses local email/password login on `/admin`; Google sign-in is not 
 - Guests can play and save runs. Guest access depends on a browser session cookie that expires after **seven days**; clearing or losing it removes access to that anonymous profile.
 - A first Google login upgrades the current guest profile and retains its runs.
 - Logging in to an existing account switches to that account; guest history is not merged. If the account has saved city state, that state takes precedence. If it has no saved state, the guest city can be copied, but guest run history is still not merged.
-- Only signed-in Google or email users can view the leaderboard. It shows registered display names and best scores (10 players per page); email addresses are not exposed. Players can opt in to share their latest result per map with other signed-in players: score, outcome, final metrics, and building counts. Layouts, notes, account details, and full simulation histories remain private. Sharing is off by default and can be withdrawn at any time.
+- Only signed-in Google or email users can view the leaderboard. It ranks registered display names by the sum of their best score on each map, including the default map (10 players per page); email addresses are not exposed. Players can opt in to share their played maps and best score for each. Layouts, notes, account details, and full simulation histories remain private. Sharing is off by default and can be withdrawn at any time.
 - Completed runs are private to their owner. Run endpoints require a valid session and do not allow access to another profile's runs.
 
 ### What is saved

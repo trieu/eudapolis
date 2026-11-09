@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from backend.api_routers.common import LOCALES, ROOT
+from backend.api_routers.api_common import LOCALES, ROOT
 from backend.config import config
 from backend.game_agents.simulation import (
     GRID_CELL_SIZE,

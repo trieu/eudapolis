@@ -49,7 +49,7 @@ function harness() {
     $, document: { createElement: element }, console,
     currentLocale: () => ({}), profileState: { authenticated: true },
     leaderboardPage: 1, leaderboardPages: 1, leaderboardRequest: 0, leaderboardResultRequest: 0,
-    translate: (key, values = {}) => `${key}${values.name ? `:${values.name}` : ""}`,
+    translate: (key, values = {}) => `${key}${values.name ? `:${values.name}` : ""}${values.score !== undefined ? `:${values.score}` : ""}`,
     historyDate: value => value,
     BUILDING_DEFINITIONS: { home: { name: "Home", icon: "🏠" } },
     metricMarkup: () => "<safe-metrics>",
@@ -61,9 +61,8 @@ function harness() {
           { name: "Bob", score: 10, result_id: null, is_you: true }]
       };
       return {
-        name: "<Alice>", created_at: "2026-01-01", score: 45, outcome: "fragile",
-        final: { yr: 50, pop: 3, wb: 1, we: 2, ha: 3, R: 4 },
-        buildings: [{ type: "home", count: 2 }]
+        name: "<Alice>", score: 90,
+        maps: [{ map_id: null, name: null, score: 40 }, { map_id: "map-id", name: "<Map>", score: 50 }]
       };
     }
   };
@@ -72,7 +71,7 @@ function harness() {
   return { state, elements, requests };
 }
 
-test("leaderboard names open consented latest results or an explanatory private state", async () => {
+test("leaderboard names open consented total and map scores or a private state", async () => {
   const { state, elements, requests } = harness();
   await state.refreshLeaderboard();
   const rows = elements.get("#lb").children;
@@ -85,11 +84,13 @@ test("leaderboard names open consented latest results or an explanatory private 
   assert.equal(elements.get("#leaderboard-result-dialog").open, true);
   const content = elements.get("#leaderboard-result-content");
   assert.equal(content.children[0].children[0].textContent, "<Alice>");
-  const building = content.children[3].children[1].children[0];
-  assert.equal(building.children[0].textContent, "🏠");
-  assert.equal(building.children[0].attributes["aria-hidden"], "true");
-  assert.equal(building.children[1].textContent, "Home");
-  assert.equal(building.children[2].textContent, "× 2");
+  assert.equal(content.children[0].children[1].textContent, "leaderboardTotalScore:90");
+  const maps = content.children[1].children[1].children;
+  assert.equal(maps.length, 2);
+  assert.equal(maps[0].children[1].textContent, "mapDefault");
+  assert.equal(maps[0].children[2].textContent, "historyScore:40");
+  assert.equal(maps[1].children[1].textContent, "<Map>");
+  assert.equal(maps[1].children[2].textContent, "historyScore:50");
   await rows[1].children[1].click();
   assert.equal(elements.get("#leaderboard-result-status").textContent, "leaderboardPrivate");
   assert.equal(content.children.length, 0);
