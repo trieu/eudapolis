@@ -515,7 +515,7 @@
     const GAME_RULES_ALLOWED_TAGS = new Set([
       "p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li",
       "strong", "em", "del", "blockquote", "pre", "code", "br", "hr", "a",
-      "table", "thead", "tbody", "tr", "th", "td"
+      "table", "thead", "tbody", "tr", "th", "td", "img"
     ]);
     const GAME_RULES_HEADING_TAGS = Object.freeze({
       h1: "h3", h2: "h3", h3: "h4", h4: "h5", h5: "h6", h6: "h6"
@@ -533,6 +533,18 @@
         const tag = node.tagName.toLowerCase();
         if (!GAME_RULES_ALLOWED_TAGS.has(tag)) return null;
         const $element = $(document.createElement(GAME_RULES_HEADING_TAGS[tag] || tag));
+        if (tag === "img") {
+          const source = node.getAttribute("src") || "";
+          const match = /^screenshots\/([A-Za-z0-9][A-Za-z0-9._-]*\.(?:png|jpe?g|webp|gif))$/i.exec(source);
+          if (!match) {
+            console.warn("Unsupported image source in game rules:", source);
+            return null;
+          }
+          $element.attr("src", `/api/game-rules-assets/${encodeURIComponent(match[1])}`);
+          $element.attr("alt", node.getAttribute("alt") || "");
+          $element.attr("loading", "lazy");
+          $element.attr("decoding", "async");
+        }
         if (tag === "a" && node.hasAttribute("href")) {
           const href = node.getAttribute("href");
           try {

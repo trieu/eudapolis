@@ -36,10 +36,12 @@ function createHarness() {
             if (token.startsWith("</")) {
               stack.pop();
             } else if (token.startsWith("<")) {
-              const match = /^<(\w+)(?:\s+href="([^"]*)")?[^>]*>/.exec(token);
+              const match = /^<(\w+)([^>]*)>/.exec(token);
               if (!match) continue;
               const child = node(match[1]);
-              if (match[2] !== undefined) child.setAttribute("href", match[2]);
+              for (const attribute of match[2].matchAll(/([\w-]+)="([^"]*)"/g)) {
+                child.setAttribute(attribute[1], attribute[2]);
+              }
               stack.at(-1).append(child);
               if (!["img", "br", "hr", "input"].includes(match[1])) stack.push(child);
             } else {
@@ -90,6 +92,22 @@ test("uses marked.parse and permits formatting while stripping unsafe markup and
   assert.equal(content.children[2].children[0].getAttribute("href"), null);
   assert.equal(content.children[2].children[1].getAttribute("href"), "https://example.com/");
   assert.equal(content.textContent.includes("danger"), false);
+});
+
+test("renders local game guide screenshots and rejects external image sources", () => {
+  const { state, elements } = createHarness();
+  state.window.marked.parse = () =>
+    '<p><img src="screenshots/01-learning-library-energy-vi.png" alt="Thư viện học tập"></p>' +
+    '<img src="https://example.com/image.png" alt="External">' +
+    '<img src="screenshots/../../secret.png" alt="Traversal">';
+  state.renderGameRules("![Thư viện học tập](screenshots/01-learning-library-energy-vi.png)");
+  const content = elements.get("game-rules-content");
+  const image = content.children[0].children[0];
+  assert.equal(image.tagName, "IMG");
+  assert.equal(image.getAttribute("src"), "/api/game-rules-assets/01-learning-library-energy-vi.png");
+  assert.equal(image.getAttribute("alt"), "Thư viện học tập");
+  assert.equal(image.getAttribute("loading"), "lazy");
+  assert.equal(content.children.length, 1);
 });
 
 test("passes both real guides to marked.parse", () => {

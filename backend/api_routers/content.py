@@ -143,6 +143,20 @@ def game_rules(language: str):
     )
 
 
+@router.get("/api/game-rules-assets/{filename}", response_class=FileResponse)
+def game_rules_asset(filename: str):
+    """Serve a screenshot referenced by a game-rules Markdown guide."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*\.(?:png|jpe?g|webp|gif)", filename, re.IGNORECASE):
+        raise HTTPException(400, "Invalid game rules asset")
+    path = GAME_RULES / "screenshots" / filename
+    if not path.is_file():
+        raise HTTPException(404, "Game rules asset not found")
+    return FileResponse(
+        path,
+        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+    )
+
+
 class LessonAnswer(BaseModel):
     language_code: str = Field(min_length=2, max_length=16)
     question_id: str = Field(min_length=1, max_length=120)

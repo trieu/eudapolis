@@ -42,3 +42,21 @@ def test_game_rules_rejects_invalid_or_missing_languages(monkeypatch, tmp_path):
     assert client.get("/api/game-rules", params={"language": "zz"}).status_code == 404
     monkeypatch.setattr(content, "GAME_RULES", tmp_path)
     assert client.get("/api/game-rules", params={"language": "en"}).status_code == 404
+
+
+def test_game_rules_asset_serves_screenshots_and_rejects_invalid_paths(monkeypatch, tmp_path):
+    screenshot_dir = tmp_path / "screenshots"
+    screenshot_dir.mkdir()
+    (screenshot_dir / "guide.png").write_bytes(b"png test data")
+    monkeypatch.setattr(content, "GAME_RULES", tmp_path)
+    client = TestClient(app)
+
+    response = client.get("/api/game-rules-assets/guide.png")
+    assert response.status_code == 200
+    assert response.content == b"png test data"
+    assert response.headers["content-type"] == "image/png"
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert client.get("/api/game-rules-assets/missing.png").status_code == 404
+    assert client.get("/api/game-rules-assets/%2e%2e.png").status_code == 400
+    assert client.get("/api/game-rules-assets/subdir%2Fguide.png").status_code in {400, 404}

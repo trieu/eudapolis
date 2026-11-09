@@ -47,8 +47,8 @@ Năng lượng xây dựng là tài nguyên bạn sử dụng để đặt công
 
 **Ví dụ:** Nếu đạt 3 điểm ngay lần đầu, bạn nhận 3 điểm Năng lượng xây dựng, đồng thời mở khóa nhóm công trình của bài học đó và bài học tiếp theo.
 
-> **[Vị trí ảnh 01 — Thư viện học tập và Năng lượng]**  
-> Tệp: `screenshots/01-learning-library-energy.png`  
+![learning-library-energy](screenshots/01-learning-library-energy-vi.png) 
+
 > Nội dung ảnh: Hiển thị lộ trình bài học, điểm một bài học, các nhóm công trình đã mở khóa/chưa mở khóa và lượng Năng lượng xây dựng còn lại.
 
 ## 2. Chọn bản đồ và xây dựng thành phố
@@ -64,9 +64,9 @@ Nhạc nền tự động phát khi bản đồ sẵn sàng. Nếu trình duyệ
 Mục **Chọn bản đồ** hiển thị tối đa ba thẻ bản đồ trên mỗi trang, bao gồm cả bản đồ mặc định. Mỗi thẻ hiển thị lưới bản đồ, số ô được bảo vệ, dân số và số đơn vị nhà ở ban đầu; nếu thành phố đã được chơi, thẻ còn hiển thị ba chỉ số Sức khỏe, Thịnh vượng và Hạnh phúc.
 
 Bản đồ đang được chọn có thể hiển thị các chỉnh sửa mới nhất trên trình duyệt, kể cả chỉnh sửa chưa được lưu. Các bản đồ khác hiển thị chỉ số được tính từ thành phố đã lưu. Tiến trình được lưu riêng cho từng bản đồ. Với bản đồ mặc định, dân số và nhà ở được xác định từ các công trình thay vì lấy từ dữ liệu cơ sở của một bản đồ thành phố.
+ 
+![map-selection](screenshots/02-map-selection-vi.png) 
 
-> **[Vị trí ảnh 02 — Chọn bản đồ]**  
-> Tệp: `screenshots/02-map-selection.png`  
 > Nội dung ảnh: Hiển thị các thẻ bản đồ, lưới, số ô được bảo vệ, dân số và nhà ở ban đầu, cùng ba chỉ số của một thành phố đã chơi.
 
 ### Đặt công trình
@@ -88,7 +88,7 @@ Sử dụng các nút điều khiển bản đồ để di chuyển, xoay, phón
 Các quy tắc vị trí đặc biệt ở trên được ưu tiên áp dụng thay cho quy tắc đặt công trình thông thường trên đất liền.
 
 > **[Vị trí ảnh 03 — Menu xây dựng và quy tắc đặt công trình]**  
-> Tệp: `screenshots/03-building-menu-and-placement.png`  
+> Tệp: `screenshots/03-building-menu-and-placement-vi.png`  
 > Nội dung ảnh: Hiển thị menu Xây dựng, một công trình đang được chọn cùng chi phí, và ví dụ về ô đất, ô đường, ô sông và ô đất cạnh sông hợp lệ.
 
 ### Xóa công trình
@@ -127,7 +127,7 @@ Bạn cũng có thể sử dụng phần chú giải bản đồ để nhận bi
 **Hãy cân bằng cả ba chỉ số.** Xây thêm nhà làm tăng nguồn cung nhà ở, nhưng không tự động tạo thêm cư dân trong thành phố có bản đồ. Dân số thay đổi theo tỷ lệ nhân khẩu học và các kịch bản. Nhà ở dư thừa có thể làm tăng số nhà trống, trong khi dịch vụ không theo kịp tốc độ tăng dân số có thể làm giảm chất lượng sống.
 
 > **[Vị trí ảnh 04 — Chỉ số thành phố và chú giải bản đồ]**  
-> Tệp: `screenshots/04-city-indicators-and-map-legend.png`  
+> Tệp: `screenshots/04-city-indicators-and-map-legend-vi.png`  
 > Nội dung ảnh: Hiển thị ba chỉ số trực tiếp, phần chú giải bản đồ và một số công trình đã đặt như nhà ở, công viên, nhà máy hoặc cầu.
 
 ## 4. Chạy mô phỏng
@@ -139,7 +139,7 @@ Khi thành phố có ít nhất một công trình nhà ở đã đặt, chọn 
 Lượt mô phỏng sử dụng **thành phố được lưu gần nhất trên máy chủ** của bản đồ đang chọn, bao gồm vị trí các công trình và mức độ thành thạo bài học đã lưu. Những chỉnh sửa chưa lưu trên trình duyệt sẽ không được đưa vào lượt chạy. Hãy kiểm tra trạng thái lưu trước khi bắt đầu. Phần xem trước chỉ số trực tiếp vẫn có thể phản ánh các chỉnh sửa chưa lưu, vì vậy dữ liệu xem trước có thể khác dữ liệu đầu vào của lượt mô phỏng.
 
 > **[Vị trí ảnh 05 — Trạng thái lưu và Hoàn thành thành phố]**  
-> Tệp: `screenshots/05-save-status-and-complete-city.png`  
+> Tệp: `screenshots/05-save-status-and-complete-city-vi.png`  
 > Nội dung ảnh: Hiển thị trạng thái lưu, bản đồ đang chọn và thao tác Hoàn thành thành phố trước khi bắt đầu lượt mô phỏng.
 
 ### Kết quả mô phỏng hiển thị những gì?
@@ -158,7 +158,7 @@ Mỗi lượt chạy chọn hồ sơ dân số và kinh tế ban đầu. Sau đ�
 6. **Lưu kết quả.** Lượt chạy lưu dữ liệu đầu vào đã chọn, các kịch bản dự kiến và thông tin thành phố, cùng với lịch sử hằng năm, các mốc 5 năm, biến cố và phần tổng kết cuối cùng. Biểu đồ và nhật ký tiến trình hiển thị theo mốc 5 năm, dù tác động của biến cố có thể tiếp tục giữa các mốc.
 
 > **[Vị trí ảnh 06 — Tiến trình mô phỏng và kịch bản đã chọn]**  
-> Tệp: `screenshots/06-simulation-progress-and-scenarios.png`  
+> Tệp: `screenshots/06-simulation-progress-and-scenarios-vi.png`  
 > Nội dung ảnh: Hiển thị dòng thời gian theo mốc 5 năm, dữ liệu dân số/kinh tế/thời tiết đã chọn và mô tả một biến cố.
 
 ## 5. Quy tắc mô phỏng chi tiết
@@ -284,7 +284,7 @@ Quá trình khởi tạo chỉ bổ sung các mã mẫu còn thiếu và giữ n
 - Kế hoạch đã lưu ghi nhận cả các cơ hội thời tiết mỗi 5 năm và những năm thực tế được chọn thiên tai theo xác suất 5%. Nếu thành phố sụp đổ sớm, các năm dự kiến sau đó sẽ không được chạy tới.
 
 > **[Vị trí ảnh 07 — Kết quả mô phỏng và lịch sử lượt chơi]**  
-> Tệp: `screenshots/07-simulation-results-and-history.png`  
+> Tệp: `screenshots/07-simulation-results-and-history-vi.png`  
 > Nội dung ảnh: Hiển thị biểu đồ kết quả, các mốc 5 năm, dân số, ba chỉ số thành phố, Khả năng chống chịu và màn hình lịch sử các lượt mô phỏng.
 
 ### Khả năng chống chịu thay đổi như thế nào?
