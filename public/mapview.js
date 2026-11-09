@@ -491,19 +491,37 @@ export class CityMapView {
       }
 
       case "mountain": {
-        const rock = this.createMaterial("natural-rock", "#788686");
-        const darkRock = this.createMaterial("natural-rock-dark", "#596b6a");
-        const snow = this.createMaterial("natural-snow", "#f0f3ef");
+        const grass = this.createMaterial("natural-mountain-grass", "#83b83d");
+        const grassEdge = this.createMaterial("natural-mountain-grass-edge", "#477b30");
+        const rock = this.createMaterial("natural-rock", "#49685f");
+        const rockLight = this.createMaterial("natural-rock-light", "#718b78");
+        const darkRock = this.createMaterial("natural-rock-dark", "#304b46");
+        const snow = this.createMaterial("natural-snow", "#eef4e9");
         const spanX = mountainDirection === "x" ? 1.9 : .9;
         const spanZ = mountainDirection === "z" ? 1.9 : .9;
         const centerX = mountainDirection === "x" ? .5 : 0;
         const centerZ = mountainDirection === "z" ? .5 : 0;
         const height = mountainDirection ? 1.5 : 1.08;
-        add("Mountain", "cone", [centerX, height / 2, centerZ], [spanX, height, spanZ], rock);
-        add("Mountain peak", "cone", [centerX, height * .88 + .003, centerZ],
-          [spanX * .26, height * .24, spanZ * .26], snow);
-        add("Mountain foothill", "cone", [centerX - spanX * .3, .34, centerZ + spanZ * .12],
-          [spanX * .38, .68, spanZ * .43], darkRock);
+        const baseY = .06;
+        add("Mountain grass edge", "box", [centerX, .025, centerZ],
+          [spanX * 1.02, .05, spanZ * 1.02], grassEdge);
+        add("Mountain grass platform", "box", [centerX, .065, centerZ], [spanX, .06, spanZ], grass);
+        add("Mountain", "cone", [centerX, baseY + height / 2, centerZ], [spanX, height, spanZ], rock);
+        add("Mountain ridge shoulder", "cone",
+          [centerX + spanX * .22, baseY + height * .3, centerZ + spanZ * .08],
+          [spanX * .56, height * .62, spanZ * .58], rockLight, [0, 0, -8]);
+        add("Mountain shadow facet", "cone",
+          [centerX - spanX * .22, baseY + height * .28, centerZ + spanZ * .18],
+          [spanX * .5, height * .57, spanZ * .5], darkRock, [0, 0, 12]);
+        add("Mountain peak", "cone",
+          [centerX - spanX * .035, baseY + height * .84, centerZ - spanZ * .04],
+          [spanX * .29, height * .3, spanZ * .29], snow);
+        add("Mountain snow ridge", "cone",
+          [centerX + spanX * .23, baseY + height * .68, centerZ - spanZ * .05],
+          [spanX * .16, height * .19, spanZ * .17], snow, [0, 0, -12]);
+        add("Mountain foothill", "cone",
+          [centerX - spanX * .3, baseY + .28, centerZ + spanZ * .12],
+          [spanX * .38, .62, spanZ * .43], darkRock);
         return group;
       }
 
@@ -649,7 +667,7 @@ export class CityMapView {
     const leaf = this.createMaterial("landscape-leaf", "#32834b", { gloss: 42 });
     const naturalColors = {
       forest: "#6d9d65",
-      mountain: "#a1aaa0",
+      mountain: "#83b83d",
       water: "#3b95b5",
       wetland: "#80a88b",
       desert: "#e1c18b",

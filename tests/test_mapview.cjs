@@ -905,12 +905,21 @@ test("mountain ridges span only adjacent protected mountain cells", () => {
   const mountains = view.primitives.filter(item => item.name === "Mountain");
   assert.equal(mountains.length, 5);
   const ridge = (x, y) => mountains.find(item => item.parent.name === `Protected mountain ${x}-${y}`);
+  const platform = (x, y) => view.primitives.find(item =>
+    item.name === "Mountain grass platform" && item.parent.name === `Protected mountain ${x}-${y}`);
   assert.ok(ridge(0, 0).size[0] > 1);
   assert.equal(ridge(0, 0).size[2], .9);
+  assert.equal(platform(0, 0).size[0], 1.9);
+  assert.equal(platform(0, 0).material, "natural-mountain-grass");
   assert.ok(ridge(3, 0).size[2] > 1);
   assert.equal(ridge(3, 0).size[0], .9);
+  assert.equal(platform(3, 0).size[2], 1.9);
   assert.deepEqual(Array.from(ridge(5, 1).size), [.9, 1.08, .9]);
   assert.deepEqual(Array.from(ridge(2, 2).size), [.9, 1.08, .9]);
+  for (const feature of ["Mountain grass edge", "Mountain shadow facet", "Mountain snow ridge"]) {
+    assert.equal(view.primitives.filter(item => item.name === feature).length, 5, feature);
+  }
+  assert.equal(view.primitives.find(item => item.name === "Tile 5-1").material, "natural-mountain");
   assert.equal(view.naturalAreas.size, areas.length);
   assert.equal(view.naturalAreas.get("1,0"), "mountain");
   assert.equal(view.naturalAreas.get("3,1"), "mountain");
