@@ -194,6 +194,110 @@ test("each catalog category has a registered color and a dedicated model feature
   }
 });
 
+test("industry and logistics buildings each render a distinct purpose-built design", () => {
+  const { view } = harness();
+  const distinctiveFeatures = {
+    factory: ["Factory hall", "Chimney"],
+    warehouse: ["Warehouse roll-up door", "Warehouse pallet cargo"],
+    distribution_center: ["Distribution parcel conveyor", "Distribution loading shutter"],
+    workshop: ["Workshop lathe", "Workshop canopy"],
+    repair_workshop: ["Repair workshop vehicle lift", "Repair workshop vehicle chassis"]
+  };
+  const buildings = catalog.buildings.filter(building => building.category === "industry_logistics");
+  assert.deepEqual(buildings.map(building => building.id).sort(), Object.keys(distinctiveFeatures).sort());
+
+  for (const building of buildings) {
+    view.primitives = [];
+    view.buildingRenderer.buildModel(0, 0, building.id);
+    for (const feature of distinctiveFeatures[building.id]) {
+      assert.ok(view.primitives.some(item => item.name === feature), `${building.id}: missing ${feature}`);
+    }
+    assert.ok(!view.primitives.some(item => item.name === "Building body"), building.id);
+    for (const primitive of view.primitives) {
+      assert.ok(primitive.position.every(Number.isFinite), `${building.id}: invalid position`);
+      assert.ok(primitive.size.every(value => Number.isFinite(value) && value > 0),
+        `${building.id}: invalid size`);
+    }
+  }
+});
+
+test("civic governance buildings each render a distinct public-service design", () => {
+  const { view } = harness();
+  const distinctiveFeatures = {
+    city_hall: ["City hall clock tower", "City hall portico column", "City hall flag"],
+    post_office: ["Post office letter slot", "Post office parcel cart", "Post office postal band"],
+    courthouse: ["Courthouse justice scale beam", "Courthouse pediment", "Courthouse hearing wing"],
+    municipal_service_center: ["Municipal service counter", "Municipal service access ramp"],
+    civil_registry_office: ["Civil registry archive shelf", "Civil registry document emblem"]
+  };
+  const buildings = catalog.buildings.filter(building => building.category === "civic_governance");
+  assert.deepEqual(buildings.map(building => building.id).sort(), Object.keys(distinctiveFeatures).sort());
+
+  for (const building of buildings) {
+    view.primitives = [];
+    view.buildingRenderer.buildModel(0, 0, building.id);
+    for (const feature of distinctiveFeatures[building.id]) {
+      assert.ok(view.primitives.some(item => item.name === feature), `${building.id}: missing ${feature}`);
+    }
+    assert.ok(!view.primitives.some(item => item.name === "Building body"), building.id);
+    for (const primitive of view.primitives) {
+      assert.ok(primitive.position.every(Number.isFinite), `${building.id}: invalid position`);
+      assert.ok(primitive.size.every(value => Number.isFinite(value) && value > 0),
+        `${building.id}: invalid size`);
+    }
+  }
+});
+
+test("local business types have distinct storefront, restaurant, and bank architecture", () => {
+  const { view } = harness();
+  const render = type => {
+    view.primitives = [];
+    view.buildingRenderer.buildModel(0, 0, type);
+    return [...view.primitives];
+  };
+  const hasFeature = (primitives, feature) => primitives.some(item => item.name === feature);
+  const shop = render("shop");
+  for (const feature of [
+    "Storefront display window",
+    "Storefront window divider",
+    "Storefront entrance step",
+    "Storefront sign mark"
+  ]) {
+    assert.ok(hasFeature(shop, feature), `shop: missing ${feature}`);
+  }
+  assert.equal(shop.filter(item => item.name === "Storefront awning stripe").length, 5);
+
+  const restaurant = render("restaurant");
+  for (const feature of [
+    "Restaurant glazed dining facade",
+    "Restaurant entrance canopy",
+    "Restaurant patio table",
+    "Restaurant patio umbrella"
+  ]) {
+    assert.ok(hasFeature(restaurant, feature), `restaurant: missing ${feature}`);
+  }
+  assert.ok(!restaurant.some(item => item.name.startsWith("Bank ")));
+  assert.ok(!hasFeature(restaurant, "Storefront awning"));
+
+  const bank = render("bank");
+  for (const feature of ["Bank pediment", "Bank column", "Bank seal", "Bank ATM display"]) {
+    assert.ok(hasFeature(bank, feature), `bank: missing ${feature}`);
+  }
+  assert.ok(!bank.some(item => item.name.startsWith("Restaurant ")));
+  assert.ok(!hasFeature(bank, "Storefront awning"));
+
+  for (const [type, features] of [
+    ["hotel", ["Hotel guest-room window", "Hotel sign marker"]],
+    ["office", ["Office tower", "Office floor window"]],
+    ["supermarket", ["Supermarket front glazing", "Supermarket cart basket", "Supermarket cart wheel"]]
+  ]) {
+    const primitives = render(type);
+    for (const feature of features) {
+      assert.ok(hasFeature(primitives, feature), `${type}: missing ${feature}`);
+    }
+  }
+});
+
 test("culture, recreation, and transit catalog items use recognizable dedicated models", () => {
   const { view } = harness();
   const featuredBuildings = {

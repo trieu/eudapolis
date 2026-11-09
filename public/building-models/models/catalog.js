@@ -73,53 +73,231 @@ export class HousingModel extends CatalogModel {
 /** Warehouses, workshops and other low industrial buildings. */
 export class IndustryLogisticsModel extends CatalogModel {
   static categories = ["industry_logistics"];
-  static low = true;
-  static variants = { warehouse: "storage", distribution_center: "storage", workshop: "workshop", repair_workshop: "workshop" };
+  static variants = {
+    warehouse: "warehouse",
+    distribution_center: "distributionCenter",
+    workshop: "workshop",
+    repair_workshop: "repairWorkshop"
+  };
 
-  addDefault(ctx, shell) {
-    const { add, palette: { dark } } = ctx;
-    const { height } = shell;
-    add("Industrial stack", "cylinder", [.25, .1 + height + .25, -.18], [.13, .45, .13], dark);
+  build(ctx) {
+    const variant = BuildingModel.pick(IndustryLogisticsModel.variants, ctx.type);
+    if (!variant) throw new Error(`Unknown industrial building type: ${ctx.type}`);
+    this[variant](ctx);
   }
 
-  storage(ctx, shell) {
-    const { add, accent, palette: { dark } } = ctx;
-    add("Loading bay", "box", [0, .29, .39], [.4, .36, .04], dark);
-    for (const x of [-.3, .3]) add("Shipping crate", "box", [x, .17, -.28], [.25, .24, .25], accent);
+  warehouse(ctx) {
+    const { add, accent, palette: { dark, stone, white } } = ctx;
+    const metal = ctx.mat("warehouse-metal", "#94a3a8", { metalness: .2, gloss: 55 });
+    add("Warehouse concrete yard", "box", [0, .045, 0], [.98, .07, .94], stone);
+    add("Warehouse storage hall", "box", [0, .32, -.08], [.78, .48, .68], white);
+    add("Warehouse roof", "box", [0, .59, -.08], [.88, .08, .76], accent);
+    add("Warehouse roof ridge", "box", [0, .64, -.08], [.1, .06, .72], dark);
+    add("Warehouse roll-up door", "box", [0, .3, .27], [.42, .34, .035], metal);
+    add("Loading bay", "box", [0, .49, .3], [.48, .045, .05], dark);
+    for (const y of [.19, .25, .31, .37, .43]) {
+      add("Warehouse door slat", "box", [0, y, .294], [.39, .012, .012], dark);
+    }
+    add("Warehouse loading dock", "box", [0, .12, .39], [.56, .12, .16], dark);
+    for (const x of [-.3, .3]) {
+      add("Warehouse pallet", "box", [x, .13, .37], [.2, .06, .15], ctx.palette.wood);
+      add("Warehouse pallet cargo", "box", [x, .23, .37], [.17, .14, .13], accent);
+      add("Warehouse dock bumper", "box", [x * .72, .19, .31], [.07, .13, .035], dark);
+    }
   }
 
-  workshop(ctx, shell) {
-    const { add, accent, palette: { wood } } = ctx;
-    this.addDefault(ctx, shell);
-    add("Workshop workbench", "box", [0, .18, .39], [.52, .12, .12], wood);
-    add("Workshop tool cabinet", "box", [-.28, .34, .2], [.14, .32, .18], accent);
+  distributionCenter(ctx) {
+    const { add, accent, palette: { dark, glass, stone, white } } = ctx;
+    const conveyor = ctx.mat("distribution-conveyor", "#53636a", { metalness: .25, gloss: 60 });
+    add("Distribution center apron", "box", [0, .045, 0], [.98, .07, .94], stone);
+    add("Distribution sorting hall", "box", [0, .36, -.12], [.9, .56, .62], white);
+    add("Distribution center roof", "box", [0, .68, -.12], [.98, .08, .72], accent);
+    for (const x of [-.28, 0, .28]) {
+      add("Distribution loading shutter", "box", [x, .25, .2], [.19, .29, .035], dark);
+      add("Distribution shutter window", "box", [x, .37, .225], [.1, .05, .02], glass);
+      add("Distribution dock shelter", "box", [x, .26, .24], [.23, .36, .055], accent);
+    }
+    add("Distribution parcel conveyor", "box", [0, .16, .43], [.78, .08, .18], conveyor);
+    for (const x of [-.29, -.1, .1, .29]) {
+      add("Distribution conveyor roller", "cylinder", [x, .205, .43], [.025, .1, .19], dark, [0, 0, 90]);
+    }
+    for (const x of [-.2, .2]) {
+      add("Distribution parcel", "box", [x, .27, .43], [.13, .12, .12], x < 0 ? ctx.palette.gold : accent);
+    }
+    add("Distribution office tower", "box", [.37, .58, -.32], [.13, .72, .14], stone);
+    add("Distribution office glazing", "box", [.37, .72, -.24], [.1, .15, .025], glass);
+  }
+
+  workshop(ctx) {
+    const { add, accent, palette: { dark, gold, stone, wood } } = ctx;
+    const machine = ctx.mat("workshop-machine", "#5b6972", { metalness: .28, gloss: 58 });
+    add("Workshop workyard", "box", [0, .045, 0], [.96, .07, .92], stone);
+    add("Workshop rear wall", "box", [0, .3, -.29], [.78, .46, .09], dark);
+    for (const x of [-.34, .34]) {
+      add("Workshop canopy post", "cylinder", [x, .31, .22], [.045, .55, .045], accent);
+    }
+    add("Workshop canopy", "box", [0, .59, -.01], [.86, .09, .66], accent);
+    add("Workshop canopy beam", "box", [0, .52, .26], [.86, .07, .08], dark);
+    add("Workshop workbench", "box", [-.19, .18, .22], [.46, .1, .17], wood);
+    for (const x of [-.36, -.02]) {
+      add("Workshop bench leg", "box", [x, .11, .22], [.045, .14, .14], dark);
+    }
+    add("Workshop lathe", "cylinder", [.23, .23, -.12], [.12, .3, .12], machine);
+    add("Workshop lathe bed", "box", [.23, .16, -.12], [.34, .07, .14], machine);
+    add("Workshop lathe chuck", "cylinder", [.23, .25, -.02], [.1, .035, .1], gold, [90, 0, 0]);
+    add("Workshop tool cabinet", "box", [-.32, .31, -.12], [.16, .34, .2], accent);
+    add("Workshop cabinet handle", "box", [-.32, .32, -.005], [.02, .12, .015], gold);
+    add("Workshop extraction vent", "cylinder", [.28, .78, -.18], [.08, .42, .08], dark);
+  }
+
+  repairWorkshop(ctx) {
+    const { add, accent, palette: { dark, gold, stone, white } } = ctx;
+    const vehicle = ctx.mat("repair-workshop-vehicle", "#3d7c8b", { gloss: 55 });
+    const warning = ctx.mat("repair-workshop-warning", "#f2b84b");
+    add("Repair workshop forecourt", "box", [0, .045, 0], [.98, .07, .94], stone);
+    add("Repair workshop garage", "box", [0, .35, -.15], [.84, .54, .58], white);
+    add("Repair workshop roof", "box", [0, .65, -.15], [.92, .08, .68], dark);
+    add("Repair workshop service bay", "box", [0, .31, .15], [.58, .38, .035], dark);
+    for (const x of [-.34, .34]) {
+      add("Repair workshop vehicle lift", "box", [x, .39, .19], [.055, .58, .07], accent);
+      add("Repair workshop lift arm", "box", [x * .68, .28, .2], [.19, .045, .09], warning);
+      add("Repair workshop hazard stripe", "box", [x, .12, .23], [.06, .08, .02], gold);
+    }
+    add("Repair workshop vehicle chassis", "box", [0, .34, .29], [.4, .12, .22], vehicle);
+    add("Repair workshop vehicle cabin", "box", [0, .44, .27], [.22, .1, .16], white);
+    for (const x of [-.15, .15]) {
+      add("Repair workshop vehicle wheel", "cylinder", [x, .28, .38], [.09, .06, .09], dark, [90, 0, 0]);
+    }
+    add("Repair workshop service sign", "box", [0, .74, .22], [.42, .13, .05], accent);
+    add("Repair workshop service mark", "cylinder", [0, .74, .255], [.07, .025, .07], gold);
   }
 }
 
 /** Shops, restaurants, banks, hotels. */
 export class LocalBusinessModel extends CatalogModel {
   static categories = ["local_business"];
-  static variants = { restaurant: "restaurant", bank: "bank", hotel: "hotel" };
+  static variants = {
+    shop: "shop",
+    restaurant: "restaurant",
+    bank: "bank",
+    hotel: "hotel",
+    office: "office",
+    supermarket: "supermarket"
+  };
 
-  addCommon(ctx, shell) {
-    const { add, accent, palette: { white } } = ctx;
-    add("Storefront awning", "box", [0, .58, .48], [.88, .1, .14], accent);
-    add("Storefront sign", "box", [0, .72, .4], [.48, .13, .05], white);
+  build(ctx) {
+    const variant = BuildingModel.pick(LocalBusinessModel.variants, ctx.type);
+    this[variant ?? "shop"](ctx);
   }
 
-  restaurant(ctx, shell) {
-    const { add, palette: { wood } } = ctx;
-    for (const x of [-.25, .25]) add("Restaurant patio table", "cylinder", [x, .12, .5], [.19, .035, .19], wood);
+  shop(ctx) {
+    const { add, accent, palette: { dark, gold, glass, stone, white, wood } } = ctx;
+    add("Shop foundation", "box", [0, .055, 0], [.96, .11, .9], dark);
+    add("Shop building", "box", [0, .37, 0], [.82, .54, .76], stone);
+    add("Shop flat roof", "box", [0, .67, 0], [.9, .08, .84], accent);
+    add("Shop entrance", "box", [0, .26, .4], [.16, .33, .04], wood);
+    for (const x of [-.23, .23]) {
+      add("Storefront display window", "box", [x, .37, .39], [.24, .26, .035], glass);
+      add("Storefront window divider", "box", [x, .37, .418], [.02, .24, .025], dark);
+      add("Storefront window sill", "box", [x, .23, .415], [.26, .025, .04], stone);
+    }
+    add("Storefront entrance step", "box", [0, .085, .46], [.3, .07, .16], stone);
+    add("Storefront door handle", "sphere", [.055, .25, .426], [.035, .035, .035], gold);
+    add("Storefront awning", "box", [0, .56, .48], [.88, .1, .14], accent);
+    for (const x of [-.32, -.16, 0, .16, .32]) {
+      add("Storefront awning stripe", "box", [x, .56, .556], [.08, .085, .015], white);
+    }
+    add("Storefront sign trim", "box", [0, .74, .4], [.58, .17, .06], accent);
+    add("Storefront sign", "box", [0, .74, .435], [.48, .11, .02], white);
+    add("Storefront sign mark", "box", [-.15, .74, .449], [.055, .055, .012], accent);
+    add("Storefront sign lettering", "box", [.055, .74, .449], [.16, .018, .012], dark);
   }
 
-  bank(ctx, shell) {
-    const { add, palette: { gold } } = ctx;
-    for (const x of [-.25, .25]) add("Bank column", "cylinder", [x, .37, .42], [.075, .58, .075], gold);
+  restaurant(ctx) {
+    const { add, palette: { dark, glass, red, stone, white, wood } } = ctx;
+    add("Restaurant terrace foundation", "box", [0, .055, 0], [.98, .11, .94], dark);
+    add("Restaurant dining room", "box", [0, .36, -.1], [.78, .52, .58], stone);
+    add("Restaurant roof", "box", [0, .64, -.1], [.88, .08, .68], red);
+    add("Restaurant glazed dining facade", "box", [0, .36, .2], [.62, .34, .035], glass);
+    add("Restaurant entrance", "box", [0, .25, .23], [.16, .32, .045], wood);
+    add("Restaurant entrance canopy", "box", [0, .55, .31], [.72, .08, .2], red);
+    add("Restaurant sign", "box", [0, .74, .2], [.48, .13, .05], white);
+    add("Restaurant sign mark", "box", [0, .74, .232], [.09, .07, .02], red);
+    for (const x of [-.25, .25]) {
+      add("Restaurant patio table", "cylinder", [x, .13, .54], [.19, .035, .19], wood);
+      add("Restaurant patio chair", "box", [x, .1, .34], [.14, .07, .12], wood);
+      add("Restaurant patio umbrella pole", "cylinder", [x, .3, .54], [.025, .3, .025], dark);
+      add("Restaurant patio umbrella", "cone", [x, .47, .54], [.25, .18, .25], red);
+    }
   }
 
-  hotel(ctx, shell) {
-    const { add, accent } = ctx;
-    add("Hotel sign", "box", [.43, .82, .1], [.08, .48, .14], accent);
+  bank(ctx) {
+    const { add, palette: { dark, gold, glass, stone, white } } = ctx;
+    add("Bank steps", "box", [0, .095, .35], [.48, .08, .2], stone);
+    add("Bank upper step", "box", [0, .16, .28], [.34, .07, .16], white);
+    add("Bank foundation", "box", [0, .055, -.02], [.96, .11, .9], dark);
+    add("Bank hall", "box", [0, .43, -.12], [.74, .66, .58], stone);
+    add("Bank roof", "box", [0, .78, -.12], [.86, .08, .68], white);
+    add("Bank pediment", "cone", [0, .9, .22], [.9, .22, .16], gold);
+    for (const x of [-.27, .27]) {
+      add("Bank column base", "box", [x, .14, .24], [.13, .07, .12], white);
+      add("Bank column", "cylinder", [x, .4, .24], [.075, .52, .075], gold);
+      add("Bank column capital", "box", [x, .67, .24], [.14, .07, .13], white);
+      add("Bank front window", "box", [x * .52, .38, .19], [.13, .24, .035], glass);
+    }
+    add("Bank entrance", "box", [0, .28, .22], [.18, .36, .04], dark);
+    add("Bank seal", "cylinder", [0, .68, .22], [.13, .045, .13], gold);
+    add("Bank ATM", "box", [.38, .25, .32], [.12, .27, .07], dark);
+    add("Bank ATM display", "box", [.38, .31, .36], [.075, .07, .015], glass);
+    add("Bank ATM keypad", "box", [.38, .22, .36], [.065, .065, .015], gold);
+  }
+
+  hotel(ctx) {
+    const { add, accent, palette: { dark, glass, stone, white, wood } } = ctx;
+    add("Hotel foundation", "box", [0, .055, -.02], [.96, .11, .9], dark);
+    add("Hotel tower", "box", [0, .72, -.08], [.66, 1.18, .6], stone);
+    add("Hotel rooftop", "box", [0, 1.34, -.08], [.74, .08, .68], accent);
+    for (let floor = 0; floor < 4; floor++) {
+      for (const x of [-.2, .2]) {
+        add("Hotel guest-room window", "box", [x, .39 + floor * .25, .23], [.13, .15, .035], glass);
+      }
+    }
+    add("Hotel lobby canopy", "box", [0, .45, .31], [.44, .08, .2], accent);
+    add("Hotel entrance", "box", [0, .25, .25], [.18, .32, .04], wood);
+    add("Hotel sign", "box", [.41, .83, .08], [.08, .46, .14], accent);
+    add("Hotel sign marker", "box", [.41, .83, .155], [.035, .08, .02], white);
+  }
+
+  office(ctx) {
+    const { add, accent, palette: { dark, glass, stone, white } } = ctx;
+    add("Office foundation", "box", [0, .055, -.02], [.96, .11, .9], dark);
+    add("Office tower", "box", [0, .76, -.08], [.66, 1.28, .6], glass);
+    add("Office rooftop", "box", [0, 1.43, -.08], [.74, .08, .68], accent);
+    for (let floor = 0; floor < 4; floor++) {
+      for (const x of [-.2, .2]) {
+        add("Office floor window", "box", [x, .34 + floor * .28, .23], [.13, .17, .035], white);
+      }
+      add("Office floor band", "box", [0, .48 + floor * .28, .235], [.62, .025, .025], stone);
+    }
+    add("Office lobby", "box", [0, .22, .25], [.2, .3, .045], dark);
+    add("Office lobby canopy", "box", [0, .4, .31], [.42, .07, .18], accent);
+  }
+
+  supermarket(ctx) {
+    const { add, accent, palette: { dark, glass, stone, white, wood } } = ctx;
+    add("Supermarket foundation", "box", [0, .055, 0], [.98, .11, .94], dark);
+    add("Supermarket store", "box", [0, .33, -.08], [.88, .5, .7], stone);
+    add("Supermarket roof band", "box", [0, .6, -.08], [.96, .08, .78], accent);
+    add("Supermarket front glazing", "box", [0, .31, .29], [.6, .32, .035], glass);
+    add("Supermarket entrance", "box", [0, .24, .32], [.17, .3, .045], wood);
+    add("Supermarket sign", "box", [0, .69, .25], [.58, .13, .05], white);
+    add("Supermarket entrance canopy", "box", [0, .51, .37], [.48, .07, .16], accent);
+    add("Supermarket cart basket", "box", [-.36, .25, .52], [.17, .12, .12], glass);
+    add("Supermarket cart frame", "box", [-.36, .17, .52], [.025, .2, .025], dark);
+    add("Supermarket cart handle", "box", [-.36, .34, .58], [.13, .025, .025], dark);
+    for (const x of [-.42, -.3]) {
+      add("Supermarket cart wheel", "sphere", [x, .13, .53], [.045, .045, .045], dark);
+    }
   }
 }
 
@@ -265,31 +443,117 @@ export class EnergyUtilitiesModel extends CatalogModel {
   }
 }
 
-/** Columns plus city hall / post office / courthouse extras. */
+/** Distinct civic landmarks and public-service buildings. */
 export class CivicGovernanceModel extends CatalogModel {
   static categories = ["civic_governance"];
-  static variants = { city_hall: "cityHall", post_office: "postOffice", courthouse: "courthouse" };
+  static variants = {
+    city_hall: "cityHall",
+    post_office: "postOffice",
+    courthouse: "courthouse",
+    municipal_service_center: "municipalServiceCenter",
+    civil_registry_office: "civilRegistryOffice"
+  };
 
-  addCommon(ctx, shell) {
-    const { add, palette: { white } } = ctx;
-    for (const x of [-.28, 0, .28]) add("Civic column", "cylinder", [x, .42, .42], [.07, .68, .07], white);
+  build(ctx) {
+    const variant = BuildingModel.pick(CivicGovernanceModel.variants, ctx.type);
+    if (!variant) throw new Error(`Unknown civic building type: ${ctx.type}`);
+    this[variant](ctx);
   }
 
-  cityHall(ctx, shell) {
-    const { add, accent, palette: { gold } } = ctx;
-    add("City hall clock tower", "box", [0, .92, -.2], [.2, .66, .2], accent);
-    add("City hall clock", "cylinder", [0, 1.28, -.08], [.18, .18, .18], gold);
+  cityHall(ctx) {
+    const { add, accent, palette: { dark, gold, stone, white } } = ctx;
+    add("City hall forecourt", "box", [0, .045, 0], [.98, .07, .94], stone);
+    add("City hall grand steps", "box", [0, .12, .36], [.76, .09, .24], white);
+    add("City hall upper steps", "box", [0, .19, .29], [.62, .07, .16], stone);
+    add("City hall main facade", "box", [0, .42, -.08], [.78, .48, .58], white);
+    add("City hall roof", "box", [0, .69, -.08], [.88, .08, .68], accent);
+    for (const x of [-.3, -.1, .1, .3]) {
+      add("City hall portico column", "cylinder", [x, .4, .26], [.055, .47, .055], white);
+    }
+    add("City hall clock tower", "box", [0, .94, -.18], [.24, .52, .24], accent);
+    add("City hall clock", "cylinder", [0, 1.2, -.045], [.17, .17, .17], gold);
+    add("City hall cupola", "cone", [0, 1.32, -.18], [.31, .2, .31], dark);
+    add("City hall flagpole", "cylinder", [0, 1.52, -.18], [.025, .24, .025], gold);
+    add("City hall flag", "box", [.08, 1.59, -.18], [.16, .08, .025], accent);
   }
 
-  postOffice(ctx, shell) {
-    const { add, palette: { white, red } } = ctx;
-    add("Post office box", "box", [.32, .28, .42], [.14, .28, .12], red);
-    add("Post office flag", "box", [.39, .42, .42], [.08, .08, .025], white);
+  postOffice(ctx) {
+    const { add, accent, palette: { dark, red, stone, white } } = ctx;
+    const postalBlue = ctx.mat("post-office-blue", "#3478b9");
+    add("Post office pavement", "box", [0, .045, 0], [.98, .07, .94], stone);
+    add("Post office sorting hall", "box", [0, .3, -.1], [.78, .42, .62], white);
+    add("Post office roof", "box", [0, .54, -.1], [.86, .08, .7], accent);
+    add("Post office postal band", "box", [0, .43, .22], [.8, .07, .035], red);
+    add("Post office front window", "box", [-.21, .3, .22], [.2, .2, .035], postalBlue);
+    add("Post office entrance", "box", [.06, .25, .23], [.15, .31, .04], dark);
+    add("Post office parcel hatch", "box", [.29, .3, .22], [.16, .22, .04], postalBlue);
+    add("Post office box", "box", [.39, .25, .4], [.15, .28, .13], red);
+    add("Post office letter slot", "box", [.39, .31, .47], [.08, .025, .015], dark);
+    add("Post office flag", "box", [.47, .42, .4], [.08, .08, .025], white);
+    add("Post office parcel cart", "box", [-.28, .13, .43], [.22, .1, .13], accent);
+    for (const x of [-.36, -.2]) {
+      add("Post office cart wheel", "cylinder", [x, .09, .47], [.055, .035, .055], dark, [90, 0, 0]);
+    }
   }
 
-  courthouse(ctx, shell) {
-    const { add, palette: { white } } = ctx;
-    add("Courthouse pediment", "cone", [0, .95, .4], [.62, .24, .25], white);
+  courthouse(ctx) {
+    const { add, accent, palette: { dark, gold, stone, white } } = ctx;
+    add("Courthouse stone plaza", "box", [0, .045, 0], [.98, .07, .94], stone);
+    add("Courthouse broad stair", "box", [0, .12, .35], [.82, .09, .22], white);
+    add("Courthouse upper stair", "box", [0, .19, .29], [.68, .07, .14], stone);
+    add("Courthouse hearing wing", "box", [0, .4, -.1], [.88, .48, .62], white);
+    add("Courthouse roof", "box", [0, .67, -.1], [.98, .08, .72], accent);
+    for (const x of [-.28, .28]) {
+      add("Courthouse portico column", "cylinder", [x, .42, .27], [.075, .52, .075], stone);
+      add("Courthouse column capital", "box", [x, .69, .27], [.15, .055, .12], gold);
+    }
+    add("Courthouse pediment", "cone", [0, .79, .29], [.78, .24, .22], white);
+    add("Courthouse justice scale upright", "cylinder", [0, .93, .3], [.025, .22, .025], gold);
+    add("Courthouse justice scale beam", "box", [0, 1.01, .3], [.31, .025, .025], gold);
+    for (const x of [-.13, .13]) {
+      add("Courthouse justice scale chain", "cylinder", [x, .94, .3], [.012, .12, .012], dark);
+      add("Courthouse justice scale pan", "cylinder", [x, .87, .3], [.1, .025, .1], gold);
+    }
+  }
+
+  municipalServiceCenter(ctx) {
+    const { add, accent, palette: { dark, glass, stone, white } } = ctx;
+    const serviceBlue = ctx.mat("municipal-service-blue", "#3478b9");
+    add("Municipal service plaza", "box", [0, .045, 0], [.98, .07, .94], stone);
+    add("Municipal service center", "box", [0, .4, -.1], [.82, .62, .62], glass);
+    add("Municipal service roof", "box", [0, .74, -.1], [.92, .08, .72], accent);
+    add("Municipal service canopy", "box", [0, .47, .31], [.76, .08, .22], serviceBlue);
+    add("Municipal service entrance", "box", [0, .28, .23], [.18, .34, .04], dark);
+    for (const x of [-.3, -.1, .1, .3]) {
+      add("Municipal service counter", "box", [x, .34, .24], [.12, .18, .025], white);
+      add("Municipal service window", "box", [x, .51, .22], [.14, .1, .025], serviceBlue);
+    }
+    add("Municipal service information sign", "box", [0, .86, -.05], [.42, .16, .06], white);
+    add("Municipal service sign stripe", "box", [0, .86, -.015], [.27, .025, .015], serviceBlue);
+    add("Municipal service access ramp", "box", [.34, .11, .38], [.16, .07, .24], stone, [0, 0, -8]);
+    add("Municipal service ramp rail", "box", [.34, .2, .38], [.025, .18, .24], dark, [0, 0, -8]);
+  }
+
+  civilRegistryOffice(ctx) {
+    const { add, accent, palette: { dark, gold, stone, white } } = ctx;
+    const archive = ctx.mat("civil-registry-archive", "#9a6b43");
+    add("Civil registry foundation", "box", [0, .045, 0], [.94, .07, .9], dark);
+    add("Civil registry office", "box", [0, .32, -.06], [.72, .46, .64], stone);
+    add("Civil registry roof", "box", [0, .59, -.06], [.82, .08, .72], accent);
+    add("Civil registry entrance", "box", [0, .24, .28], [.16, .3, .04], dark);
+    for (const x of [-.25, .25]) {
+      add("Civil registry window", "box", [x, .34, .27], [.18, .2, .035], white);
+      add("Civil registry window divider", "box", [x, .34, .295], [.02, .2, .02], dark);
+    }
+    add("Civil registry archive shelf", "box", [-.28, .28, -.16], [.18, .34, .22], archive);
+    for (const y of [.2, .29, .38]) {
+      add("Civil registry file drawer", "box", [-.28, y, -.035], [.15, .06, .025], gold);
+    }
+    add("Civil registry document emblem", "box", [0, .75, .16], [.3, .2, .045], white);
+    add("Civil registry document fold", "box", [.08, .79, .19], [.08, .04, .015], accent);
+    for (const y of [.72, .76]) {
+      add("Civil registry document lines", "box", [-.025, y, .19], [.12, .012, .015], archive);
+    }
   }
 }
 

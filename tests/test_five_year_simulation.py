@@ -1,8 +1,11 @@
 """Verify five-year event schedules and persisted simulation inputs."""
 
+from types import SimpleNamespace
+
+import pytest
+from fastapi import HTTPException
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
-from types import SimpleNamespace
 
 from backend.game_agents.simulation import (
     CityInput,
@@ -34,7 +37,7 @@ def test_weather_disaster_probability_is_independent_per_five_year_slot():
     assert _sample_weather_disaster_years([5, 10], 0) == []
 
 
-def test_seeded_map_initial_resilience_is_used_by_timeline_state():
+def test_seeded_map_initial_resilience_flows_into_timeline_checkpoints(monkeypatch):
     database = create_engine("sqlite://")
     Base.metadata.create_all(database)
     with Session(database, expire_on_commit=False) as db:
@@ -43,13 +46,31 @@ def test_seeded_map_initial_resilience_is_used_by_timeline_state():
         city_map = db.scalar(select(CityMap).where(CityMap.name == "Ho Chi Minh City"))
         assert city_map is not None
         rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+        rule.hyperparameters = {
+            **rule.hyperparameters,
+            "decades": 1,
+            "unrest_year": 10,
+            "weather_disaster_probability": 0.0,
+        }
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_demographic_event",
+            lambda profiles: next(
+                profile for profile in profiles if profile.name == "baseline_historical"
+            ),
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_economic_event",
+            lambda profiles: next(
+                profile for profile in profiles if profile.name == "baseline"
+            ),
+        )
         grid = CityMapGrid.model_validate(city_map.metadata_json["grid"])
         engine = CitySimulation(
             db,
             CityInput(
                 rule_id=rule.id,
                 city_map_id=city_map.id,
-                placements=[],
+                placements=[{"x": 3, "y": 0, "type": "home"}],
             ),
             grid=grid,
         )
@@ -60,6 +81,38 @@ def test_seeded_map_initial_resilience_is_used_by_timeline_state():
 
         assert state.resilience == city_map.metadata_json["initial_resilience"]
         assert state.resilience != INITIAL_RESILIENCE
+
+        engine.metrics = lambda _growth=1: {
+            "pop": 100,
+            "wb": 80,
+            "we": 80,
+            "ha": 80,
+            "housing": {"status": "adequate"},
+        }
+        timeline = engine.timeline()
+        assert timeline[0]["R"] == city_map.metadata_json["initial_resilience"] + 6
+    database.dispose()
+
+
+def test_city_map_rejects_invalid_initial_resilience_metadata():
+    database = create_engine("sqlite://")
+    Base.metadata.create_all(database)
+    with Session(database, expire_on_commit=False) as db:
+        seed_database(db)
+        city_map = CityMap(
+            name="Invalid resilience map",
+            metadata_json={"grid": CityMapGrid(width=15, height=12, cell_size=1.18, river=[7] * 12).model_dump(),
+                           "initial_resilience": True},
+        )
+        db.add(city_map)
+        db.commit()
+        rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+        with pytest.raises(HTTPException, match="initial resilience is invalid"):
+            CitySimulation(
+                db,
+                CityInput(rule_id=rule.id, city_map_id=city_map.id, placements=[]),
+                grid=CityMapGrid.model_validate(city_map.metadata_json["grid"]),
+            )
     database.dispose()
 
 

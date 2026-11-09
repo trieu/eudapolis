@@ -1452,6 +1452,7 @@ def test_demographic_event_timing_is_saved_in_input_snapshot(api, monkeypatch):
 def test_weather_schedule_and_actual_event_years_are_saved(api, monkeypatch):
     from backend.game_agents.forecast import DefaultForecaster
 
+    monkeypatch.setattr("backend.game_agents.simulation.INITIAL_RESILIENCE", 100)
     client, factory = api
     from itertools import cycle
     planned_names = cycle(["minimal_flood", "heatwave_moderate", "drought_mild", "cold_wave_mild"])
@@ -1524,6 +1525,7 @@ def test_weather_schedule_and_actual_event_years_are_saved(api, monkeypatch):
 def test_five_year_scenario_plans_and_forecasts_are_saved(api, monkeypatch, baseline_simulation_inputs):
     from itertools import cycle
 
+    monkeypatch.setattr("backend.game_agents.simulation.INITIAL_RESILIENCE", 100)
     client, _ = api
     demographic_names = cycle(["black_death_plague", "refugee_influx"])
     economic_names = cycle(["great_depression", "economic_boom"])
