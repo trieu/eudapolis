@@ -280,15 +280,25 @@ test("local business types have distinct storefront, restaurant, and bank archit
   assert.ok(!hasFeature(restaurant, "Storefront awning"));
 
   const bank = render("bank");
-  for (const feature of ["Bank pediment", "Bank column", "Bank seal", "Bank ATM display"]) {
+  for (const feature of [
+    "Bank pediment",
+    "Bank column",
+    "Bank seal",
+    "Bank ATM display",
+    "Bank entablature",
+    "Bank nameplate"
+  ]) {
     assert.ok(hasFeature(bank, feature), `bank: missing ${feature}`);
   }
+  assert.equal(bank.filter(item => item.name === "Bank column").length, 4);
+  assert.equal(bank.filter(item => item.name === "Bank upper arched window").length, 3);
+  assert.equal(bank.filter(item => item.name === "Bank front window").length, 2);
+  assert.equal(bank.filter(item => item.name === "Bank frieze detail").length, 9);
   assert.ok(!bank.some(item => item.name.startsWith("Restaurant ")));
   assert.ok(!hasFeature(bank, "Storefront awning"));
 
   for (const [type, features] of [
     ["hotel", ["Hotel guest-room window", "Hotel sign marker"]],
-    ["office", ["Office tower", "Office floor window"]],
     ["supermarket", ["Supermarket front glazing", "Supermarket cart basket", "Supermarket cart wheel"]]
   ]) {
     const primitives = render(type);
@@ -296,6 +306,21 @@ test("local business types have distinct storefront, restaurant, and bank archit
       assert.ok(hasFeature(primitives, feature), `${type}: missing ${feature}`);
     }
   }
+
+  const office = render("office");
+  assert.ok(hasFeature(office, "Office tower spire"));
+  assert.ok(hasFeature(office, "Office west tower wing"));
+  assert.ok(hasFeature(office, "Office stepped crown"));
+  assert.ok(office.filter(item => item.name === "Office floor window").length >= 30);
+  assert.ok(Math.max(...office.map(item => item.position[1] + item.size[1] / 2)) > 3.3);
+
+  const market = render("market");
+  assert.ok(hasFeature(market, "Market hall glass facade"));
+  assert.ok(hasFeature(market, "Market canopy post"));
+  assert.ok(hasFeature(market, "Market stall sign"));
+  assert.equal(market.filter(item => item.name === "Market produce stall").length, 3);
+  assert.equal(market.filter(item => item.name.startsWith("Canopy stripe")).length, 5);
+  assert.ok(Math.max(...market.map(item => item.position[1] + item.size[1] / 2)) < 1);
 });
 
 test("culture, recreation, and transit catalog items use recognizable dedicated models", () => {

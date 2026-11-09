@@ -41,16 +41,42 @@ export class FactoryModel extends BuildingModel {
   }
 }
 
-/** Striped-canopy market. */
+/** Covered neighborhood market with a glass hall and individual produce stalls. */
 export class MarketModel extends BuildingModel {
   static types = ["market"];
 
   build(ctx) {
-    const { add, palette: { roof, wood, white, red, gold } } = ctx;
-    add("Market base", "box", [0, .32, 0], [.86, .58, .76], gold);
-    add("Market canopy", "box", [0, .7, 0], [1, .16, .9], roof);
-    for (let i = -2; i <= 2; i++) add(`Canopy stripe ${i}`, "box", [i * .17, .71, .02], [.055, .17, .92], i % 2 ? white : red);
-    add("Counter", "box", [0, .19, .4], [.78, .2, .12], wood);
+    const { add, accent, palette: { dark, glass, leaf, roof, wood, white, red, gold } } = ctx;
+    const marketGlass = ctx.mat("market-glass", "#8dd3e8", { metalness: .12, gloss: 72 });
+    add("Market base", "box", [0, .07, 0], [.98, .1, .94], gold);
+    add("Market hall", "box", [0, .3, -.08], [.76, .42, .62], white);
+    add("Market hall glass facade", "box", [0, .31, .24], [.62, .28, .035], marketGlass);
+    add("Market hall entrance", "box", [0, .25, .27], [.15, .3, .04], dark);
+    add("Market side window", "box", [.39, .32, -.08], [.025, .24, .38], marketGlass);
+    add("Market canopy", "box", [0, .58, -.02], [1, .14, .9], roof);
+    for (let i = -2; i <= 2; i++) {
+      add(`Canopy stripe ${i}`, "box", [i * .17, .59, -.02], [.065, .145, .88], i % 2 ? white : red);
+    }
+    for (const x of [-.43, .43]) {
+      for (const z of [-.34, .3]) {
+        add("Market canopy post", "cylinder", [x, .31, z], [.045, .54, .045], accent);
+      }
+    }
+    add("Market signboard", "box", [0, .76, -.1], [.42, .13, .045], white);
+    add("Market sign stripe", "box", [0, .76, -.072], [.24, .025, .015], accent);
+    add("Market counter", "box", [0, .17, .39], [.78, .16, .12], wood);
+    for (const [x, color] of [[-.27, red], [0, leaf], [.27, gold]]) {
+      add("Market produce stall", "box", [x, .27, .12], [.22, .19, .2], color);
+      add("Market produce display", "box", [x, .39, .13], [.18, .06, .16], leaf);
+      for (const dx of [-.05, .05]) {
+        add("Market produce", "sphere", [x + dx, .44, .14], [.055, .055, .055],
+          color === leaf ? gold : color);
+      }
+      add("Market stall sign", "box", [x, .5, .18], [.18, .06, .025], white);
+    }
+    for (const x of [-.37, .37]) {
+      add("Market lantern", "sphere", [x, .49, .31], [.07, .07, .07], gold);
+    }
   }
 }
 

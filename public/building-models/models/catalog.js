@@ -232,24 +232,66 @@ export class LocalBusinessModel extends CatalogModel {
   }
 
   bank(ctx) {
-    const { add, palette: { dark, gold, glass, stone, white } } = ctx;
-    add("Bank steps", "box", [0, .095, .35], [.48, .08, .2], stone);
-    add("Bank upper step", "box", [0, .16, .28], [.34, .07, .16], white);
-    add("Bank foundation", "box", [0, .055, -.02], [.96, .11, .9], dark);
-    add("Bank hall", "box", [0, .43, -.12], [.74, .66, .58], stone);
-    add("Bank roof", "box", [0, .78, -.12], [.86, .08, .68], white);
-    add("Bank pediment", "cone", [0, .9, .22], [.9, .22, .16], gold);
-    for (const x of [-.27, .27]) {
-      add("Bank column base", "box", [x, .14, .24], [.13, .07, .12], white);
-      add("Bank column", "cylinder", [x, .4, .24], [.075, .52, .075], gold);
-      add("Bank column capital", "box", [x, .67, .24], [.14, .07, .13], white);
-      add("Bank front window", "box", [x * .52, .38, .19], [.13, .24, .035], glass);
+    const { add, palette: { dark, gold, stone, white } } = ctx;
+    const facade = ctx.mat("bank-facade", "#c89f8c");
+    const marble = ctx.mat("bank-marble", "#f2dfcf");
+    const bankGlass = ctx.mat("bank-glass", "#1682b7", { metalness: .2, gloss: 82 });
+    const shadow = ctx.mat("bank-shadow", "#785b4b");
+    add("Bank foundation", "box", [0, .055, -.02], [.98, .11, .92], dark);
+    add("Bank hall", "box", [0, .52, -.04], [.88, .66, .58], facade);
+    add("Bank lower plinth", "box", [0, .2, -.025], [.94, .12, .64], marble);
+    add("Bank steps", "box", [0, .1, .41], [.92, .09, .16], marble);
+    add("Bank upper step", "box", [0, .16, .32], [.74, .07, .16], white);
+    add("Bank entrance step", "box", [0, .21, .26], [.48, .045, .12], stone);
+
+    for (const x of [-.41, -.14, .14, .41]) {
+      add("Bank column base", "box", [x, .25, .31], [.12, .08, .12], marble);
+      add("Bank column", "cylinder", [x, .55, .31], [.075, .58, .075], marble);
+      for (const offset of [-.025, .025]) {
+        add("Bank column flute", "box", [x + offset, .55, .35], [.012, .49, .012], white);
+      }
+      add("Bank column capital", "cylinder", [x, .85, .31], [.13, .07, .13], marble);
+      add("Bank column abacus", "box", [x, .9, .31], [.16, .045, .14], white);
     }
-    add("Bank entrance", "box", [0, .28, .22], [.18, .36, .04], dark);
-    add("Bank seal", "cylinder", [0, .68, .22], [.13, .045, .13], gold);
-    add("Bank ATM", "box", [.38, .25, .32], [.12, .27, .07], dark);
-    add("Bank ATM display", "box", [.38, .31, .36], [.075, .07, .015], glass);
-    add("Bank ATM keypad", "box", [.38, .22, .36], [.065, .065, .015], gold);
+
+    for (const x of [-.28, 0, .28]) {
+      add("Bank upper window frame", "box", [x, .62, .27], [.17, .27, .04], marble);
+      add("Bank upper arched window", "box", [x, .61, .295], [.13, .22, .02], bankGlass);
+      add("Bank upper window arch frame", "sphere", [x, .735, .28], [.17, .15, .035], marble);
+      add("Bank upper window arch glass", "sphere", [x, .735, .302], [.13, .12, .02], bankGlass);
+      add("Bank upper window mullion", "box", [x, .64, .315], [.018, .27, .012], gold);
+      add("Bank upper window crossbar", "box", [x, .61, .315], [.13, .018, .012], gold);
+    }
+    for (const x of [-.28, .28]) {
+      add("Bank lower window frame", "box", [x, .34, .27], [.17, .23, .04], marble);
+      add("Bank front window", "box", [x, .34, .295], [.13, .18, .02], bankGlass);
+      add("Bank lower window mullion", "box", [x, .34, .315], [.018, .18, .012], gold);
+      add("Bank lower window crossbar", "box", [x, .34, .315], [.13, .018, .012], gold);
+    }
+
+    add("Bank entrance frame", "box", [0, .38, .29], [.21, .37, .045], marble);
+    add("Bank entrance", "box", [0, .36, .32], [.15, .32, .025], dark);
+    add("Bank entrance glass", "box", [0, .4, .34], [.11, .19, .015], bankGlass);
+    add("Bank entrance handle", "sphere", [.045, .35, .35], [.025, .035, .025], gold);
+    add("Bank entablature", "box", [0, .94, .29], [.97, .09, .2], marble);
+    add("Bank frieze shadow", "box", [0, .895, .32], [.9, .025, .08], shadow);
+    for (let i = -4; i <= 4; i++) {
+      add("Bank frieze detail", "sphere", [i * .095, .91, .37], [.055, .055, .035], gold);
+    }
+    add("Bank pediment", "box", [0, 1.02, .29], [.82, .12, .18], marble);
+    add("Bank pediment left rake", "box", [-.21, 1.1, .34], [.56, .065, .08], marble, [0, 0, 25]);
+    add("Bank pediment right rake", "box", [.21, 1.1, .34], [.56, .065, .08], marble, [0, 0, -25]);
+    add("Bank pediment inset", "box", [0, 1.065, .37], [.36, .095, .025], facade);
+    add("Bank seal", "cylinder", [0, 1.09, .395], [.1, .025, .1], gold, [90, 0, 0]);
+    add("Bank nameplate", "box", [0, 1.0, .4], [.32, .055, .025], shadow);
+    for (const x of [-.09, -.03, .03, .09]) {
+      add("Bank nameplate lettering", "box", [x, 1.0, .417], [.012, .025, .008], gold);
+    }
+    add("Bank roof", "box", [0, .98, -.04], [.96, .07, .68], white);
+
+    add("Bank ATM", "box", [.42, .3, .08], [.1, .26, .12], dark);
+    add("Bank ATM display", "box", [.42, .35, .15], [.065, .065, .015], bankGlass);
+    add("Bank ATM keypad", "box", [.42, .25, .15], [.06, .06, .015], gold);
   }
 
   hotel(ctx) {
@@ -270,17 +312,56 @@ export class LocalBusinessModel extends CatalogModel {
 
   office(ctx) {
     const { add, accent, palette: { dark, glass, stone, white } } = ctx;
-    add("Office foundation", "box", [0, .055, -.02], [.96, .11, .9], dark);
-    add("Office tower", "box", [0, .76, -.08], [.66, 1.28, .6], glass);
-    add("Office rooftop", "box", [0, 1.43, -.08], [.74, .08, .68], accent);
-    for (let floor = 0; floor < 4; floor++) {
-      for (const x of [-.2, .2]) {
-        add("Office floor window", "box", [x, .34 + floor * .28, .23], [.13, .17, .035], white);
+    const towerGlass = ctx.mat("office-tower-glass", "#3c91b0", { metalness: .25, gloss: 78 });
+    const towerHighlight = ctx.mat("office-tower-highlight", "#a7dce8", { metalness: .16, gloss: 85 });
+    const towerFrame = ctx.mat("office-tower-frame", "#334b5b", { metalness: .3, gloss: 65 });
+    add("Office foundation", "box", [0, .055, -.02], [.98, .11, .94], dark);
+    add("Office podium", "box", [0, .27, -.04], [.86, .36, .78], stone);
+    add("Office podium glass lobby", "box", [0, .28, .36], [.7, .23, .035], glass);
+    add("Office lobby", "box", [0, .22, .39], [.18, .27, .025], dark);
+    add("Office lobby canopy", "box", [0, .43, .39], [.46, .06, .16], accent);
+    add("Office plaza steps", "box", [0, .12, .43], [.62, .07, .16], white);
+    add("Office tower", "box", [0, .91, -.08], [.48, 1.02, .48], towerGlass);
+    add("Office west tower wing", "box", [-.29, .75, -.08], [.19, .68, .43], glass);
+    add("Office east tower wing", "box", [.29, .67, -.08], [.17, .52, .39], towerGlass);
+    add("Office tower setback", "box", [0, 1.64, -.1], [.4, .48, .41], towerGlass);
+    add("Office upper tower setback", "box", [0, 2.09, -.12], [.32, .42, .34], towerGlass);
+    add("Office stepped crown", "box", [0, 2.34, -.12], [.27, .12, .29], accent);
+    add("Office crown cap", "box", [0, 2.42, -.12], [.21, .05, .23], towerFrame);
+    add("Office tower spire", "cylinder", [0, 2.92, -.12], [.035, .96, .035], towerFrame);
+    add("Office spire beacon", "sphere", [0, 3.41, -.12], [.065, .065, .065], towerHighlight);
+
+    for (let floor = 0; floor < 7; floor++) {
+      const y = .49 + floor * .13;
+      add("Office floor band", "box", [0, y, .17], [.46, .018, .018], towerFrame);
+      for (const x of [-.15, 0, .15]) {
+        add("Office floor window", "box", [x, y + .045, .184], [.075, .065, .018],
+          floor % 2 ? towerHighlight : white);
       }
-      add("Office floor band", "box", [0, .48 + floor * .28, .235], [.62, .025, .025], stone);
     }
-    add("Office lobby", "box", [0, .22, .25], [.2, .3, .045], dark);
-    add("Office lobby canopy", "box", [0, .4, .31], [.42, .07, .18], accent);
+    for (const [bottom, floors, width, depth, front] of [
+      [1.43, 3, .38, .41, .11],
+      [1.91, 3, .3, .34, .05]
+    ]) {
+      for (let floor = 0; floor < floors; floor++) {
+        const y = bottom + .07 + floor * .13;
+        add("Office floor band", "box", [0, y, front], [width * .94, .016, .018], towerFrame);
+        for (const x of [-width * .28, 0, width * .28]) {
+          add("Office floor window", "box", [x, y + .04, front + .014],
+            [width * .24, .06, .016], floor % 2 ? towerHighlight : white);
+        }
+      }
+      for (const x of [-width * .34, width * .34]) {
+        add("Office facade mullion", "box", [x, bottom + floors * .065, front + .012],
+          [.014, floors * .13, .018], towerFrame);
+      }
+    }
+    for (const x of [-.34, .34]) {
+      add("Office lower wing window", "box", [x, .71, .15], [.095, .1, .018], towerHighlight);
+      add("Office lower wing window", "box", [x, .91, .15], [.095, .1, .018], white);
+    }
+    add("Office tower vertical fin", "box", [.22, .9, -.08], [.025, .96, .45], towerFrame);
+    add("Office rooftop mechanical penthouse", "box", [.1, 2.36, -.12], [.08, .14, .12], dark);
   }
 
   supermarket(ctx) {
