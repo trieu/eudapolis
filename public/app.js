@@ -2555,9 +2555,9 @@
       return simulationMetricTemplate({ metrics: localizedMetrics });
     }
 
-    function renderSimulationSummary() {
-      if (!TL.length) return;
-      const last = TL[TL.length - 1], didCollapse = last.dead;
+    function simulationSummaryMarkup(timeline, simulationSummary) {
+      if (!timeline.length) throw new Error("Simulation summary requires a timeline.");
+      const last = timeline[timeline.length - 1], didCollapse = last.dead;
       const outcome = didCollapse
         ? "collapsed"
         : simulationSummary.outcome === "flourishing" ? "flourishing" : "fragile";
@@ -2583,20 +2583,56 @@
       if (!Number.isFinite(simulationSummary.score) || simulationSummary.score < 0 || simulationSummary.score > 100) {
         throw new RangeError(`Invalid final simulation score: ${simulationSummary.score}`);
       }
-      $("#rs").html(simulationSummaryTemplate({
+      const impacts = (simulationSummary.resilience_impacts || []).map(impact => {
+        const typeLabel = {
+          weather: "simulationImpactWeather",
+          economic: "simulationImpactEconomic",
+          demographic: "simulationImpactDemographic",
+          unrest: "simulationImpactUnrest"
+        }[impact.type];
+        if (!typeLabel || typeof impact.name !== "string" ||
+            !Number.isInteger(impact.year) || !Number.isFinite(impact.penalty) || impact.penalty <= 0) {
+          throw new Error("Invalid resilience impact in simulation summary.");
+        }
+        let name;
+        if (impact.type === "weather") {
+          const key = `weatherType_${impact.name}`;
+          const localized = translate(key);
+          name = localized === key ? localizedSimulationScenarioName(impact.name) : localized;
+        } else {
+          name = impact.type === "unrest" ? translate(typeLabel) : localizedSimulationScenarioName(impact.name);
+        }
+        return {
+          label: translate(typeLabel),
+          detail: translate("simulationImpactDetail", {
+            name, year: impact.year, penalty: impact.penalty
+          })
+        };
+      });
+      return simulationSummaryTemplate({
         ...presentation,
         outcomeLabel: translate(presentation.label),
         headline,
         failedText,
         score: simulationSummary.score,
         scoreLabel: translate("simulationScoreLabel"),
+        scoreExplanation: translate(didCollapse ? "simulationScoreExplanationCollapsed" : "simulationScoreExplanation"),
+        impacts,
+        impactsLabel: translate("simulationImpactTitle"),
+        impactsHint: translate("simulationImpactHint"),
         adviceLabel: translate("simulationNextStep"),
         adviceFocus: outcome === "flourishing" ? "" : translate("simulationAdviceFocus", { index: translate(suggestionMetric) }),
         adviceIcon: advice?.icon,
         adviceScore: advice?.score,
         adviceText: outcome === "flourishing" ? "" : translate(advice.key),
         adviceHint: outcome === "flourishing" ? "" : translate("simulationAdvice")
-      }));
+      });
+    }
+
+    function renderSimulationSummary() {
+      if (!TL.length) return;
+      const last = TL[TL.length - 1];
+      $("#rs").html(simulationSummaryMarkup(TL, simulationSummary));
       $("#final-metrics").html(metricMarkup(last));
     }
 
@@ -2895,7 +2931,7 @@
         const heading = `${historyDate(result.created_at)} · ${historyOutcome(result.summary.outcome)}`;
         const metadata = `${translate("historyScore", { score: result.summary.score })} · ${translate("historyYear", { year: last.yr })} · ${translate("historyRule", { id: result.rule_id, version: result.rule_version })}`;
         $("#history-detail-content").html(
-          `<p class="mt-2 text-sm"><b>${escapeHTML(heading)}</b><br>${escapeHTML(metadata)}</p>${simulationInputMarkup(result.inputs ?? null, result.forecast ?? null, last.yr)}<div class="simulation-metrics">${metricMarkup(last)}</div><div class="history-detail-log">${simulationLogMarkup(result.timeline)}</div>`
+          `<p class="mt-2 text-sm"><b>${escapeHTML(heading)}</b><br>${escapeHTML(metadata)}</p>${simulationSummaryMarkup(result.timeline, result.summary)}${simulationInputMarkup(result.inputs ?? null, result.forecast ?? null, last.yr)}<div class="simulation-metrics">${metricMarkup(last)}</div><div class="history-detail-log">${simulationLogMarkup(result.timeline)}</div>`
         );
         $("#history-status").text(translate("historyLoaded"));
         $("#history-detail").prop("hidden", false);

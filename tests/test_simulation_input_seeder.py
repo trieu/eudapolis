@@ -335,6 +335,7 @@ def test_economic_scenario_is_reported_once_without_legacy_recession(db, monkeyp
 
 
 def test_repeated_weather_shocks_use_five_year_stages(db, monkeypatch):
+    monkeypatch.setattr("backend.game_agents.simulation.INITIAL_RESILIENCE", 100)
     seed_database(db)
     rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
     rule.hyperparameters = {**rule.hyperparameters, "weather_disaster_probability": 1.0}
@@ -420,6 +421,7 @@ def test_sanitation_capacity_changes_simulated_flood_effect(db, monkeypatch):
 
 
 def test_weather_opportunities_use_different_selected_types(db, monkeypatch):
+    monkeypatch.setattr("backend.game_agents.simulation.INITIAL_RESILIENCE", 100)
     seed_database(db)
     rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
     rule.hyperparameters = {**rule.hyperparameters, "weather_disaster_probability": 1.0}
@@ -487,6 +489,7 @@ def test_weather_picker_handles_single_type_and_missing_scenarios(db):
 
 
 def test_weather_recovery_overlaps_later_event_without_reapplying_first(db, monkeypatch):
+    monkeypatch.setattr("backend.game_agents.simulation.INITIAL_RESILIENCE", 100)
     seed_database(db)
     monkeypatch.setattr(
         "backend.game_agents.simulation._choose_weather_profile",
@@ -706,6 +709,7 @@ def test_every_seeded_hazard_type_can_generate_a_typed_weather_event(db, monkeyp
 
 
 def test_neutral_weather_profile_does_not_create_hazard_or_extra_penalty(db, monkeypatch):
+    monkeypatch.setattr("backend.game_agents.simulation.INITIAL_RESILIENCE", 100)
     seed_database(db)
     monkeypatch.setattr(
         "backend.game_agents.simulation._choose_weather_profile",

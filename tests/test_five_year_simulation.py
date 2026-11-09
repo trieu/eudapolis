@@ -2,10 +2,12 @@
 
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
+from types import SimpleNamespace
 
 from backend.game_agents.simulation import (
     CityInput,
     CitySimulation,
+    INITIAL_RESILIENCE,
     _sample_weather_disaster_years,
 )
 from backend.models.base import Base
@@ -15,6 +17,7 @@ from backend.models.economics_data import EconomicsData
 from backend.models.simulation_rule import SimulationRule
 from backend.models.weather_data import WeatherData
 from backend.scripts.seed import seed_database
+from backend.scripts.seed_city_maps import upsert_sample_city_maps
 from backend.services.historical_simulation import HistoricalSimulationEngine
 from backend.services.simulation_inputs import SimulationInputs, snapshot_inputs
 from backend.services.city_maps import CityMapGrid
@@ -31,7 +34,106 @@ def test_weather_disaster_probability_is_independent_per_five_year_slot():
     assert _sample_weather_disaster_years([5, 10], 0) == []
 
 
+def test_seeded_map_initial_resilience_is_used_by_timeline_state():
+    database = create_engine("sqlite://")
+    Base.metadata.create_all(database)
+    with Session(database, expire_on_commit=False) as db:
+        seed_database(db)
+        upsert_sample_city_maps(db)
+        city_map = db.scalar(select(CityMap).where(CityMap.name == "Ho Chi Minh City"))
+        assert city_map is not None
+        rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+        grid = CityMapGrid.model_validate(city_map.metadata_json["grid"])
+        engine = CitySimulation(
+            db,
+            CityInput(
+                rule_id=rule.id,
+                city_map_id=city_map.id,
+                placements=[],
+            ),
+            grid=grid,
+        )
+
+        state = engine._initialize_timeline_state(
+            engine.metrics_calculator.initial_population
+        )
+
+        assert state.resilience == city_map.metadata_json["initial_resilience"]
+        assert state.resilience != INITIAL_RESILIENCE
+    database.dispose()
+
+
+def test_weather_penalty_uses_database_profile_severity():
+    database = create_engine("sqlite://")
+    Base.metadata.create_all(database)
+    with Session(database, expire_on_commit=False) as db:
+        seed_database(db)
+        profile = db.scalar(select(WeatherData).where(WeatherData.name == "minimal_flood"))
+        assert profile is not None
+        state = SimpleNamespace(pending_weather_penalty=0, pending_resilience_impacts=[])
+        metrics = {"wb": 40, "we": 40, "ha": 40}
+        economy = {"wellbeing_score_delta": 0, "wealth_score_delta": 0, "happiness_score_delta": 0}
+        impact = {
+            "wellbeing": profile.wellbeing_impact,
+            "wealth": profile.wealth_impact,
+            "happiness": profile.happiness_impact,
+        }
+        effect = {"severity": profile.severity, "effective_impacts": impact}
+        effect["weather_type"] = profile.weather_type
+        CitySimulation._apply_weather_safety_penalty(state, metrics, economy, effect, impact, 5)
+        assert state.pending_weather_penalty == 5
+        effect["severity"] = 50
+        CitySimulation._apply_weather_safety_penalty(state, metrics, economy, effect, impact, 10)
+        assert state.pending_weather_penalty == 15
+    database.dispose()
+
+
+def test_economic_and_demographic_shocks_reduce_checkpoint_resilience(monkeypatch):
+    database = create_engine("sqlite://")
+    Base.metadata.create_all(database)
+    with Session(database, expire_on_commit=False) as db:
+        seed_database(db)
+        rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
+        rule.hyperparameters = {**rule.hyperparameters, "weather_disaster_probability": 0.0}
+        db.commit()
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_demographic_event",
+            lambda profiles: next(profile for profile in profiles if profile.name == "black_death_plague"),
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_economic_event",
+            lambda profiles: next(profile for profile in profiles if profile.name == "global_financial_crisis"),
+        )
+        monkeypatch.setattr(
+            "backend.game_agents.simulation._choose_weather_profile",
+            lambda profiles, _previous: next(profile for profile in profiles if profile.name == "baseline"),
+        )
+
+        def checkpoint(ignore_historical_penalties):
+            engine = CitySimulation(
+                db, CityInput(rule_id=rule.id, placements=[{"x": 1, "y": 0, "type": "home"}])
+            )
+            if ignore_historical_penalties:
+                engine._apply_historical_event_penalties = lambda *_args: None
+            state = engine._initialize_timeline_state(engine.metrics_calculator.initial_population)
+            state.resilience = 100
+            for year in range(1, 6):
+                engine._step_timeline_year(state, year)
+            return state.results[0]
+
+        with_penalties = checkpoint(False)
+        without_penalties = checkpoint(True)
+        assert with_penalties["wb"] < 35
+        assert with_penalties["we"] < 35
+        assert with_penalties["R"] == without_penalties["R"] - 20
+        assert {event["type"] for event in with_penalties["resilience_impacts"]} == {
+            "economic", "demographic",
+        }
+    database.dispose()
+
+
 def test_five_year_stages_schedule_fresh_events_and_preserve_history(monkeypatch):
+    monkeypatch.setattr("backend.game_agents.simulation.INITIAL_RESILIENCE", 100)
     database = create_engine("sqlite://")
     Base.metadata.create_all(database)
     with Session(database, expire_on_commit=False) as db:
@@ -449,6 +551,7 @@ def test_five_year_plan_uses_non_baseline_scenarios(monkeypatch):
 
 
 def test_resilience_updates_at_each_five_year_stage(monkeypatch):
+    monkeypatch.setattr("backend.game_agents.simulation.INITIAL_RESILIENCE", 100)
     database = create_engine("sqlite://")
     Base.metadata.create_all(database)
     with Session(database, expire_on_commit=False) as db:

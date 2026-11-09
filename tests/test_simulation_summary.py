@@ -45,7 +45,18 @@ def test_summary_preserves_existing_score_formula(simulation):
         "score": 8,
         "outcome": "collapsed",
         "planning_suggestion": "resilience",
+        "resilience_impacts": [],
     }
+
+
+def test_summary_reports_only_recorded_resilience_impacts(simulation):
+    impact = {"type": "weather", "name": "heatwave", "year": 5, "penalty": 5}
+    timeline = [
+        {"resilience_impacts": [impact]},
+        {"wb": 60, "we": 60, "ha": 60, "R": 0, "dead": 10, "resilience_impacts": []},
+    ]
+
+    assert simulation.summary(timeline)["resilience_impacts"] == [impact]
 
 
 @pytest.mark.parametrize(

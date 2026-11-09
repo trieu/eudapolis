@@ -92,6 +92,7 @@ def _city_context(
         }
     return {
         "game_state_revision": revision,
+        "initial_resilience": engine.initial_resilience,
         "map": map_snapshot,
         "rule": {
             "id": engine.rule.id,

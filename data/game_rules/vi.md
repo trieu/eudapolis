@@ -225,7 +225,7 @@ Tác động chung của từng công trình được cộng theo mỗi lần đ
 
 Một kịch bản kinh tế mới bắt đầu sau mỗi 5 năm. Các tác động kinh tế vĩ mô hằng năm của kịch bản mới được pha trộn trong giới hạn nhất định với các kịch bản trước đó vẫn đang diễn ra hoặc phục hồi. Mô hình **không áp thêm một mức phạt Thịnh vượng cố định lần thứ hai** ngoài các tác động này.
 
-Khi một biến cố kinh tế khác mức cơ sở bắt đầu trong lúc Thịnh vượng dưới **50**, Khả năng chống chịu giảm **5 điểm**. Thời lượng biến cố được cấu hình theo tháng và ảnh hưởng đến tác động hằng năm, bao gồm cả số doanh nghiệp đóng cửa tích lũy.
+Khi một biến cố kinh tế tiêu cực bắt đầu, Khả năng chống chịu giảm **10 điểm** nếu mức độ suy thoái được cấu hình từ 70 trở lên và Thịnh vượng dưới **35**, hoặc giảm **5 điểm** khi Thịnh vượng từ **35** đến dưới **50**. Biến cố được xem là tiêu cực khi mức độ suy thoái lớn hơn 0 và có tác động kinh tế âm hoặc tỷ lệ kinh tế bất lợi so với mức cơ sở. Biến cố tích cực hoặc trung tính không bị phạt. Thời lượng biến cố được cấu hình theo tháng và ảnh hưởng đến tác động hằng năm, bao gồm cả số doanh nghiệp đóng cửa tích lũy.
 
 ### Chọn kịch bản thời tiết
 
@@ -289,7 +289,11 @@ Quá trình khởi tạo chỉ bổ sung các mã mẫu còn thiếu và giữ n
 
 ### Khả năng chống chịu thay đổi như thế nào?
 
-Thành phố bắt đầu với **100 điểm Khả năng chống chịu**. Ở mỗi mốc đánh giá 5 năm, chỉ số này thay đổi dựa trên chỉ số thấp nhất trong ba chỉ số thành phố, đồng thời có thể chịu thêm mức phạt từ một số biến cố.
+Các bản đồ mẫu bắt đầu với điểm ổn định từ **1 đến 30**, được tạo dựa trên vị trí địa lý. Bản đồ mặc định và bản đồ chưa cấu hình điểm khởi đầu bắt đầu với **20 điểm**. Đây là giá trị giả lập của trò chơi, không phải đánh giá rủi ro thực tế. Ở mỗi mốc đánh giá 5 năm, Khả năng chống chịu thay đổi dựa trên chỉ số thấp nhất trong ba chỉ số thành phố và có thể chịu thêm mức phạt từ biến cố.
+
+Khi bắt đầu, biến cố thời tiết có tác động âm lên một chỉ số dưới 50 làm giảm **10 điểm** nếu mức độ nghiêm trọng được cấu hình từ 50 trở lên, hoặc **5 điểm** nếu thấp hơn. Giai đoạn phục hồi và thời tiết có lợi không bị phạt. Suy giảm dân số hoặc tăng trưởng nhanh khi thiếu nhà ở làm giảm **10 điểm** nếu cú sốc dân số trực tiếp có độ lớn từ 10% và Sức khỏe hoặc Hạnh phúc dưới 35; mức phạt là **5 điểm** khi chỉ số thấp hơn từ 35 đến dưới 50. Tăng trưởng nhanh nghĩa là tỷ lệ được cấu hình ít nhất 10% mỗi thập kỷ hoặc mức tăng trực tiếp ít nhất 10%. Mỗi biến cố chỉ bị phạt khi bắt đầu, không lặp lại trong giai đoạn phục hồi.
+
+Phần tổng kết liệt kê các biến cố gây phạt khả năng chống chịu, giải thích cách tính điểm cuối cùng và gợi ý chỉ số cần cải thiện. Các mức phạt được liệt kê trước khi điều chỉnh tại mốc đánh giá và giới hạn điểm.
 
 Theo quy tắc mặc định:
 

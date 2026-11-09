@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from backend.models.city_map import CityMap
 from backend.services.city_maps import (
+    CITY_MAP_INITIAL_RESILIENCE_KEY,
     CITY_MAP_NAMES_KEY,
     CityMapGrid,
     NaturalArea,
@@ -547,6 +548,14 @@ def city_map_geography(key: str) -> dict[str, str | float]:
     }
 
 
+def initial_resilience_for_geography(latitude: float, longitude: float) -> int:
+    """Return a reproducible map-specific initial resilience score from coordinates."""
+    location_seed = hashlib.sha256(
+        f"eudapolis:initial-resilience:v1:{latitude:.6f},{longitude:.6f}".encode("utf-8")
+    ).digest()
+    return random.Random(int.from_bytes(location_seed, "big")).randint(1, 30)
+
+
 def create_world_grid(key: str, dominant: NaturalAreaType) -> CityMapGrid:
     """Generate a stable, varied grid for one named landscape."""
     if not isinstance(key, str) or not key.strip() or dominant not in TERRAIN_TYPES:
@@ -634,6 +643,9 @@ def upsert_sample_city_maps(db: Session) -> None:
             "popular_weather_conditions": CITY_POPULAR_WEATHER_CONDITIONS[key],
             "metadata_json": {
                 "grid": grid.model_dump(),
+                CITY_MAP_INITIAL_RESILIENCE_KEY: initial_resilience_for_geography(
+                    CITY_GEOGRAPHY[key][3], CITY_GEOGRAPHY[key][4]
+                ),
                 CITY_MAP_NAMES_KEY: validate_city_map_names({"vi": SAMPLE_MAP_VI_NAMES[key]}),
                 "baseline_data_kind": "synthetic_game_scale",
                 "weather_conditions_note": (
@@ -651,6 +663,9 @@ def upsert_sample_city_maps(db: Session) -> None:
             "popular_weather_conditions": CITY_POPULAR_WEATHER_CONDITIONS[key],
             "metadata_json": {
                 "grid": grid.model_dump(),
+                CITY_MAP_INITIAL_RESILIENCE_KEY: initial_resilience_for_geography(
+                    CITY_GEOGRAPHY[key][3], CITY_GEOGRAPHY[key][4]
+                ),
                 CITY_MAP_NAMES_KEY: validate_city_map_names({"vi": WORLD_MAP_VI_NAMES[key]}),
                 "baseline_data_kind": "synthetic_game_scale",
                 "weather_conditions_note": (
@@ -665,13 +680,19 @@ def upsert_sample_city_maps(db: Session) -> None:
         existing = db.get(CityMap, record["id"])
         if existing is None or not isinstance(existing.metadata_json, dict):
             continue
+        metadata_updates = {}
+        if CITY_MAP_INITIAL_RESILIENCE_KEY not in existing.metadata_json:
+            metadata_updates[CITY_MAP_INITIAL_RESILIENCE_KEY] = record["metadata_json"][
+                CITY_MAP_INITIAL_RESILIENCE_KEY
+            ]
         existing_names = existing.metadata_json.get(CITY_MAP_NAMES_KEY)
-        if isinstance(existing_names, dict) and "vi" in existing_names:
-            continue
-        existing.metadata_json = {
-            **existing.metadata_json,
-            CITY_MAP_NAMES_KEY: record["metadata_json"][CITY_MAP_NAMES_KEY],
-        }
+        if not isinstance(existing_names, dict) or "vi" not in existing_names:
+            metadata_updates[CITY_MAP_NAMES_KEY] = {
+                **(existing_names if isinstance(existing_names, dict) else {}),
+                **record["metadata_json"][CITY_MAP_NAMES_KEY],
+            }
+        if any(existing.metadata_json.get(key) != value for key, value in metadata_updates.items()):
+            existing.metadata_json = {**existing.metadata_json, **metadata_updates}
 
 
 def main() -> None:

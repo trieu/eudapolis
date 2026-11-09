@@ -17,6 +17,7 @@ from backend.services.housing import HousingThresholds
 
 NaturalAreaType = Literal["forest", "mountain", "water", "wetland", "desert", "grassland"]
 CITY_MAP_NAMES_KEY = "names"
+CITY_MAP_INITIAL_RESILIENCE_KEY = "initial_resilience"
 CITY_MAP_TRANSLATION_LANGUAGES = frozenset({"vi"})
 LANGUAGE_CODE_PATTERN = re.compile(r"[a-z]{2}(?:-[A-Z]{2})?")
 

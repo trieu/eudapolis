@@ -335,8 +335,8 @@ disaster probability is sampled independently for each opportunity:
 - negative impacts are reduced by mitigation up to `weather_resilience_cap`;
 - if a weather event has a negative impact on an indicator and the resulting
   combined score (`metric + economy_delta + current_weather_effect`) falls below
-  `50` (`CRITICAL_METRIC_THRESHOLD`), `pending_weather_penalty` increases by `10`
-  (`WEATHER_CRITICAL_PENALTY`);
+  `50` (`CRITICAL_METRIC_THRESHOLD`), the onset penalty is `10` for resolved
+  severity at least 50 and `5` for lower severity;
 - effects can persist into later years (`weather_effect_at_year`) and are
   reported at subsequent five-year checkpoints as `weather_recovery` events.
 
@@ -348,9 +348,17 @@ the weather service.
 
 At each five-year checkpoint (`_create_timeline_stage_outcome`):
 
-- **Economic low-wealth penalty:** when an economic event starts at `year` and
-  `wealth < 50` (`CRITICAL_METRIC_THRESHOLD`), penalty increases by `5`
-  (`ECONOMIC_LOW_WEALTH_PENALTY`).
+- **Economic and demographic event penalties:** negative shocks are assessed
+  once at onset, accumulated for the next checkpoint, and are not repeated for
+  recovery. Economic scenarios qualify when their database severity is positive
+  and a configured economic effect is negative or an economic rate is adverse
+  relative to the stored baseline. Severity at least 70 costs 10
+  when Wealth is below 35; qualifying negative shocks cost 5 when Wealth is
+  35–49. Demographic decline or rapid growth under housing shortage costs 10
+  when the immediate shock has magnitude at least 0.1 and Wellbeing or
+  Happiness is below 35, or 5 when the weaker indicator is 35–49. Rapid growth
+  means configured growth of at least 0.1 per decade or a positive immediate
+  shock of at least 0.1. Positive and neutral events have no direct penalty.
 - **Weather stage effects:** if any weather event has occurred during the run,
   current rounded lingering weather effects are added to Wellbeing, Wealth, and
   Happiness, and active weather effects from prior stages are appended as
@@ -360,7 +368,10 @@ At each five-year checkpoint (`_create_timeline_stage_outcome`):
   (`UNREST_PENALTY`), and records `unrest_after_low_happiness` (otherwise
   `city_remained_calm`).
 
-Resilience and collapse (`_update_timeline_resilience`) are then updated:
+Seeded maps use a deterministic coordinate-derived initial resilience from 1 to
+30, stored as `metadata.initial_resilience`; the default map and maps without
+that field use 20. These are synthetic game values. Resilience and collapse
+(`_update_timeline_resilience`) are then updated:
 
 - Wellbeing, Wealth, and Happiness are clamped to `0–100` (`MIN_SCORE` to `MAX_SCORE`);
 - based on `minimum_score = min(wellbeing, wealth, happiness)`:
@@ -378,6 +389,8 @@ Each checkpoint contains:
 
 - `yr`, `pop`, `wb`, `we`, `ha`, `R`;
 - `housing` indicators;
+- `resilience_impacts` containing event types, profile names, onset years, and
+  pre-clamp resilience penalties. The summary collects these for the result UI;
 - `w` (weakest metric `[name, score]`) and `dead` (collapse year, or `0`);
 - `eventType` and `eventOutcome` (summarized across `REPORTABLE_EVENT_TYPES`:
   single event's `(type, outcome)`, `("multiple", None)` when multiple reportable

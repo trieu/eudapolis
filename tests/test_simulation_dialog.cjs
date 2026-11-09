@@ -131,6 +131,7 @@ function createHarness({ residences = 1, result, error } = {}) {
     analytics: { setAttemptNo() {} }, getCitySnapshot: () => ({}),
     scheduleProgressSave() {}, renderSimulationLog() {}, renderSimulationSummary() {},
     currentLanguage: () => "en", escapeHTML: value => String(value),
+    localizedSimulationScenarioName: value => `scenario:${value}`,
     simulationInputsTemplate: data => JSON.stringify(data),
     historyJSON: async () => result,
     setInterval: callback => { state.tick = callback; return 1; },
@@ -348,6 +349,10 @@ test("summary template presents outcomes, scores, failures, and next-step guidan
   state.TL = [{ dead: 0, w: ["wealth", 42], wb: 58, we: 42, ha: 70, R: 63 }];
   state.simulationSummary = {
     score: 61, outcome: "fragile", planning_suggestion: "wealth",
+    resilience_impacts: [
+      { type: "economic", name: "market_shock", year: 5, penalty: 5 },
+      { type: "weather", name: "heatwave", year: 10, penalty: 5 },
+    ],
   };
   state.renderSimulationSummary();
   let summary = JSON.parse(element("rs").innerHTML);
@@ -360,6 +365,10 @@ test("summary template presents outcomes, scores, failures, and next-step guidan
   assert.equal(summary.adviceScore, 42);
   assert.equal(summary.adviceText, "adviceWealth");
   assert.equal(summary.adviceHint, "simulationAdvice");
+  assert.equal(summary.scoreExplanation, "simulationScoreExplanation");
+  assert.equal(summary.impacts.length, 2);
+  assert.equal(summary.impacts[0].label, "simulationImpactEconomic");
+  assert.equal(summary.impacts[0].detail, "simulationImpactDetail:5");
 
   state.TL = [{ dead: 0, w: ["wellbeing", 85], wb: 85, we: 88, ha: 84, R: 75 }];
   state.simulationSummary = {
@@ -391,6 +400,7 @@ test("summary template presents outcomes, scores, failures, and next-step guidan
   assert.equal(summary.failedText, "failedFirst:wellbeing");
   assert.equal(summary.adviceIcon, "bi-heart-pulse-fill");
   assert.equal(summary.adviceScore, 18);
+  assert.equal(summary.scoreExplanation, "simulationScoreExplanationCollapsed");
 
   state.TL = [{ dead: 0, w: ["happiness", 0], wb: 60, we: 62, ha: 0, R: 20 }];
   state.simulationSummary = { score: 30, outcome: "fragile", planning_suggestion: "happiness" };
@@ -413,13 +423,14 @@ test("summary template presents outcomes, scores, failures, and next-step guidan
 
   assert.match(summaryTemplate, /simulation-summary-score/);
   assert.match(summaryTemplate, /{{#if adviceText}}/);
+  assert.match(summaryTemplate, /{{#each impacts}}/);
   assert.match(summaryTemplate, /{{adviceFocus}}/);
   assert.match(summaryTemplate, /{{adviceScore}} \/ 100/);
   assert.match(summaryTemplate, /bi {{adviceIcon}}" aria-hidden="true"/);
   assert.match(summaryTemplate, /bi-arrow-repeat" aria-hidden="true"/);
   assert.doesNotMatch(summaryTemplate, /\{\{\{/);
   for (const locale of [englishLocale, vietnameseLocale]) {
-    for (const key of ["simulationAdviceFocus", "adviceWellbeing", "adviceWealth", "adviceHappiness", "adviceResilience", "simulationAdvice"]) {
+    for (const key of ["simulationAdviceFocus", "adviceWellbeing", "adviceWealth", "adviceHappiness", "adviceResilience", "simulationAdvice", "simulationImpactTitle", "simulationImpactDetail", "simulationScoreExplanation"]) {
       assert.equal(typeof locale.ui[key], "string");
       assert.ok(locale.ui[key].trim());
     }
@@ -639,6 +650,7 @@ test("saved inputs are shown in restored and historical run details", async () =
   state.historyDate = () => "date";
   state.historyOutcome = () => "outcome";
   state.metricMarkup = () => "metrics";
+  state.simulationSummaryMarkup = () => "summary";
   state.simulationLogMarkup = () => "timeline";
   vm.runInContext(historyDetailCode, state);
   await state.loadHistoryDetail("run-1");

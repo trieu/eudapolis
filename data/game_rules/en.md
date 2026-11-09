@@ -225,7 +225,7 @@ Generic building impacts are added for each placement using the catalog's game-b
 
 A new economic scenario starts every five years. Its annual macroeconomic effects are blended, within limits, with earlier scenarios that are still active or recovering. The model does **not** apply a second flat Wealth penalty on top of those effects.
 
-When a non-baseline economic event begins while Wealth is below **50**, Resilience loses **5 points**. Event durations are configured in months and affect annual impacts, including cumulative business closures.
+At the start of a negative economic event, Resilience loses **10 points** when its configured recession severity is at least 70 and Wealth is below **35**, or **5 points** when Wealth is from **35** to below **50**. An event qualifies as negative when its severity is positive and its economic effects are negative or its economic rates show stress compared with the baseline. Positive and neutral economic events do not incur this penalty. Event durations are configured in months and affect annual impacts, including cumulative business closures.
 
 ### Weather scenario selection
 
@@ -289,7 +289,11 @@ Seeding adds missing sample IDs and leaves existing map baselines unchanged.
 
 ### How Resilience changes
 
-Your city starts with **100 Resilience**. At every five-year checkpoint, Resilience changes according to the weakest of the three city indicators, with additional penalties for certain events.
+Seeded maps start with a stable location-derived score from **1 to 30**. The default map and maps without a configured starting score start with **20**. These scores are synthetic game values, not real-world risk assessments. At every five-year checkpoint, Resilience changes according to the weakest of the three city indicators, with additional penalties for certain events.
+
+At onset, a weather event with a negative impact on an indicator below 50 costs **10** Resilience if its configured severity is at least 50, or **5** otherwise. Weather recovery and beneficial weather add no penalty. A population decline or rapid growth under housing shortage costs **10** if the immediate population shock is at least 10% and Wellbeing or Happiness is below 35, or **5** when the weaker indicator is from 35 to below 50. Rapid growth means a configured growth rate of at least 10% per decade or an immediate increase of at least 10%. Event penalties are applied once at onset, not repeatedly during recovery.
+
+The result summary lists the events that incurred resilience penalties, explains how the final score is calculated, and suggests an indicator to improve. The amounts listed are penalties before the checkpoint adjustment and score limits.
 
 Under the default rule:
 

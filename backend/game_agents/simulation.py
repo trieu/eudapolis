@@ -26,6 +26,7 @@ from backend.services.city_maps import (
     CityMapBaseDemographics,
     CityMapGeography,
     CityMapGrid,
+    CITY_MAP_INITIAL_RESILIENCE_KEY,
     validate_city_map_configuration,
     validate_city_map_geography,
     valid_placement_terrain,
@@ -64,7 +65,7 @@ MIN_DECADES = 1
 MAX_DECADES = 10
 MIN_SCORE = 0
 MAX_SCORE = 100
-INITIAL_RESILIENCE = 100
+INITIAL_RESILIENCE = 20
 INITIAL_INVESTMENT_INDEX = 100.0
 MAX_LESSON_MASTERY_SCORE = 6
 MIN_BUILDING_UNLOCK_MASTERY = 3
@@ -83,7 +84,14 @@ MAX_DEMOGRAPHIC_GROWTH = 0.3
 MAX_PEOPLE_PER_HOME = 100
 CRITICAL_METRIC_THRESHOLD = 50
 WEATHER_CRITICAL_PENALTY = 10
+WEATHER_MODERATE_PENALTY = 5
 ECONOMIC_LOW_WEALTH_PENALTY = 5
+EVENT_SEVERE_PENALTY = 10
+EVENT_SEVERE_THRESHOLD = 35
+SEVERE_WEATHER_SEVERITY = 50
+MAJOR_ECONOMIC_SEVERITY = 70
+SEVERE_POPULATION_SHOCK = 0.1
+RAPID_POPULATION_GROWTH = 0.1
 UNREST_PENALTY = 10
 RESILIENCE_THRIVING_THRESHOLD = 70
 RESILIENCE_STABLE_THRESHOLD = 50
@@ -357,14 +365,16 @@ class _TimelineState:
     scheduled_weather_events: Mapping[int, WeatherData]
     active_annual_inputs: dict[str, float]
     active_household_size: float
+    resilience: int
     results: list[dict[str, Any]] = field(default_factory=list)
     active_weather: list[tuple[int, dict[str, Any]]] = field(
         default_factory=list
     )
     pending_weather_events: list[dict[str, Any]] = field(default_factory=list)
     pending_weather_penalty: int = 0
+    pending_historical_penalty: int = 0
+    pending_resilience_impacts: list[dict[str, Any]] = field(default_factory=list)
     weather_occurred: bool = False
-    resilience: int = INITIAL_RESILIENCE
     collapse_year: int = 0
     stage_inputs: dict[str, float] = field(default_factory=dict)
     stage_forecast: dict[str, dict[str, float]] | None = None
@@ -393,6 +403,7 @@ class _TimelineStageOutcome:
     events: list[dict[str, Any]]
     historical_events: list[dict[str, Any]]
     penalty: int
+    resilience_impacts: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1081,12 +1092,24 @@ class CitySimulation:
         if city_map_id and self.city_map is None:
             raise HTTPException(404, "City map not found")
         if self.city_map is None:
+            self.initial_resilience = INITIAL_RESILIENCE
             self.base_demographics: CityMapBaseDemographics | None = None
             self.city_annual_rates: CityMapAnnualRates | None = None
             self.housing_thresholds = HousingThresholds()
             self.geography: CityMapGeography | None = None
             self.popular_weather_conditions: dict[str, str] = {}
             return
+
+        self.initial_resilience = INITIAL_RESILIENCE
+        metadata = self.city_map.metadata_json
+        if isinstance(metadata, dict) and CITY_MAP_INITIAL_RESILIENCE_KEY in metadata:
+            initial_resilience = metadata[CITY_MAP_INITIAL_RESILIENCE_KEY]
+            if (
+                type(initial_resilience) is not int
+                or not 1 <= initial_resilience <= 30
+            ):
+                raise HTTPException(503, "City map initial resilience is invalid")
+            self.initial_resilience = initial_resilience
 
         (
             self.base_demographics,
@@ -1581,6 +1604,9 @@ class CitySimulation:
         metrics, weather_events, weather_effect = self._process_weather_year(
             state, step
         )
+        self._apply_historical_event_penalties(
+            state, current_year, metrics, annual_state["economy"], weather_effect
+        )
         annual_state["housing"] = metrics["housing"]
         annual_state["weather_events"] = weather_events
         annual_state["weatherEffect"] = (
@@ -1634,6 +1660,7 @@ class CitySimulation:
             active_household_size=(
                 self.metrics_calculator.average_household_size
             ),
+            resilience=self.initial_resilience,
         )
 
     def _create_historical_engine(
@@ -1846,8 +1873,9 @@ class CitySimulation:
                 state,
                 metrics,
                 step.annual_state["economy"],
-                weather_events[0]["weather"]["effective_impacts"],
+                weather_events[0]["weather"],
                 current_weather_effect,
+                step.current_year,
             )
         if metrics is None:
             metrics = self.metrics(step.population_scale)
@@ -1879,10 +1907,17 @@ class CitySimulation:
         state: _TimelineState,
         metrics: Mapping[str, Any],
         economy_state: Mapping[str, Any],
-        weather_impacts: Mapping[str, float],
+        weather: Mapping[str, Any],
         current_weather_effect: Mapping[str, float],
+        year: int,
     ) -> None:
-        """Add a resilience penalty when weather drops a metric below 50."""
+        """Penalize a qualifying harmful weather event once at its onset."""
+        penalty = (
+            WEATHER_CRITICAL_PENALTY
+            if weather["severity"] >= SEVERE_WEATHER_SEVERITY
+            else WEATHER_MODERATE_PENALTY
+        )
+        weather_impacts = weather["effective_impacts"]
         base_scores = {
             "wellbeing": (
                 metrics["wb"] + rounded(economy_state["wellbeing_score_delta"])
@@ -1898,8 +1933,101 @@ class CitySimulation:
             weather_impact = weather_impacts[indicator]
             base_score = base_scores[indicator] + rounded(current_effect)
             if weather_impact < 0 and base_score < CRITICAL_METRIC_THRESHOLD:
-                state.pending_weather_penalty += WEATHER_CRITICAL_PENALTY
+                state.pending_weather_penalty += penalty
+                state.pending_resilience_impacts.append({
+                    "type": "weather",
+                    "name": weather["weather_type"],
+                    "year": year,
+                    "penalty": penalty,
+                })
                 break
+
+    def _apply_historical_event_penalties(
+        self,
+        state: _TimelineState,
+        year: int,
+        metrics: Mapping[str, Any],
+        economy: Mapping[str, Any],
+        weather_effect: Mapping[str, float],
+    ) -> None:
+        """Accumulate qualifying demographic and economic penalties at onset."""
+        wellbeing = (
+            metrics["wb"] + rounded(economy["wellbeing_score_delta"])
+            + rounded(weather_effect["wellbeing"])
+        )
+        wealth = (
+            metrics["we"] + rounded(economy["wealth_score_delta"])
+            + rounded(weather_effect["wealth"])
+        )
+        happiness = (
+            metrics["ha"] + rounded(economy["happiness_score_delta"])
+            + rounded(weather_effect["happiness"])
+        )
+        for event in state.historical_engine.events.events:
+            if event.start_year != year:
+                continue
+            profile = state.historical_engine.events.event_profiles[event.event_id]
+            if event.event_id.startswith("economic:"):
+                if not isinstance(profile, EconomicsData):
+                    raise HTTPException(503, "Economic event profile is invalid")
+                effects = profile.metadata_json["impact_effects"]["economic"]
+                if self.baseline_economics is None:
+                    raise HTTPException(503, "Economic baseline scenario is unavailable")
+                baseline = self.baseline_economics.metadata_json
+                current = profile.metadata_json
+                economic_stress = (
+                    current["gdp_growth_pct"] < baseline["gdp_growth_pct"]
+                    or current["wage_growth_pct"] < baseline["wage_growth_pct"]
+                    or current["investment_change_pct"] < baseline["investment_change_pct"]
+                    or current["unemployment_pct"] > baseline["unemployment_pct"]
+                    or current["business_closure_pct"] > baseline["business_closure_pct"]
+                    or current["inflation_pct"] > baseline["inflation_pct"]
+                )
+                negative = (
+                    profile.recession_severity > 0
+                    and (economic_stress or any(value < 0 for value in effects.values()))
+                )
+                major = negative and profile.recession_severity >= MAJOR_ECONOMIC_SEVERITY
+                penalty = 0
+                if major and wealth < EVENT_SEVERE_THRESHOLD:
+                    penalty = EVENT_SEVERE_PENALTY
+                elif negative and EVENT_SEVERE_THRESHOLD <= wealth < CRITICAL_METRIC_THRESHOLD:
+                    penalty = ECONOMIC_LOW_WEALTH_PENALTY
+                if penalty:
+                    state.pending_historical_penalty += penalty
+                    state.pending_resilience_impacts.append({
+                        "type": "economic", "name": event.name,
+                        "year": year, "penalty": penalty,
+                    })
+                continue
+            if not event.event_id.startswith("demographic:"):
+                continue
+            if not isinstance(profile, DemographicsData):
+                raise HTTPException(503, "Demographic event profile is invalid")
+            weakest = min(wellbeing, happiness)
+            if weakest >= CRITICAL_METRIC_THRESHOLD:
+                continue
+            shock = event.direct_demographic_impacts["event_shock_fraction"]
+            pressure = (
+                (shock >= SEVERE_POPULATION_SHOCK
+                 or profile.growth_per_decade >= RAPID_POPULATION_GROWTH)
+                and metrics["housing"]["status"] == "shortage"
+            )
+            severe = abs(shock) >= SEVERE_POPULATION_SHOCK and (shock < 0 or pressure)
+            moderate = shock < 0 or profile.growth_per_decade < 0 or pressure
+            if not moderate:
+                continue
+            penalty = 0
+            if weakest < EVENT_SEVERE_THRESHOLD and severe:
+                penalty = EVENT_SEVERE_PENALTY
+            elif EVENT_SEVERE_THRESHOLD <= weakest < CRITICAL_METRIC_THRESHOLD:
+                penalty = ECONOMIC_LOW_WEALTH_PENALTY
+            if penalty:
+                state.pending_historical_penalty += penalty
+                state.pending_resilience_impacts.append({
+                    "type": "demographic", "name": event.name,
+                    "year": year, "penalty": penalty,
+                })
 
     def _create_timeline_stage_outcome(
         self,
@@ -1923,35 +2051,19 @@ class CitySimulation:
             ),
             events=state.pending_weather_events,
             historical_events=step.annual_state["historicalEvents"],
-            penalty=state.pending_weather_penalty,
+            penalty=state.pending_weather_penalty + state.pending_historical_penalty,
+            resilience_impacts=state.pending_resilience_impacts,
         )
         state.pending_weather_events = []
         state.pending_weather_penalty = 0
+        state.pending_historical_penalty = 0
+        state.pending_resilience_impacts = []
 
-        self._apply_economic_event_penalty(state, step.stage_year, outcome)
         self._apply_weather_stage_effects(
             state, step.stage_year, step.weather_effect, outcome
         )
         self._append_unrest_and_historical_events(step.stage_year, outcome)
         return outcome
-
-    def _apply_economic_event_penalty(
-        self,
-        state: _TimelineState,
-        year: int,
-        outcome: _TimelineStageOutcome,
-    ) -> None:
-        """Apply the low-wealth penalty when an economic event starts."""
-        economic_event_started = any(
-            event.start_year == year
-            and event.event_id.startswith("economic:")
-            for event in state.historical_engine.events.events
-        )
-        if (
-            economic_event_started
-            and outcome.wealth < CRITICAL_METRIC_THRESHOLD
-        ):
-            outcome.penalty += ECONOMIC_LOW_WEALTH_PENALTY
 
     def _apply_weather_stage_effects(
         self,
@@ -1987,6 +2099,10 @@ class CitySimulation:
             if outcome.happiness < self.p["unrest_threshold"]:
                 outcome.happiness -= self.p["unrest_loss"]
                 outcome.penalty += UNREST_PENALTY
+                outcome.resilience_impacts.append({
+                    "type": "unrest", "name": "unrest",
+                    "year": year, "penalty": UNREST_PENALTY,
+                })
                 unrest_outcome = "unrest_after_low_happiness"
             else:
                 unrest_outcome = "city_remained_calm"
@@ -2036,6 +2152,7 @@ class CitySimulation:
             "demographics": step.annual_state["demographics"],
             "economy": step.annual_state["economy"],
             "historicalEvents": outcome.historical_events,
+            "resilience_impacts": outcome.resilience_impacts,
             "weatherEffect": (
                 step.weather_effect if state.weather_occurred else None
             ),
@@ -2103,7 +2220,7 @@ class CitySimulation:
 
     def summary(
         self, timeline: list[dict[str, Any]]
-    ) -> dict[str, int | str | None]:
+    ) -> dict[str, Any]:
         """Summarize the final outcome, score, and largest target gap.
 
         Args:
@@ -2148,6 +2265,11 @@ class CitySimulation:
                 None if outcome == "flourishing"
                 else self._suggest_planning_focus(last)
             ),
+            "resilience_impacts": [
+                impact
+                for checkpoint in timeline
+                for impact in checkpoint.get("resilience_impacts", [])
+            ],
         }
 
     @staticmethod

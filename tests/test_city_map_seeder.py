@@ -13,8 +13,14 @@ from sqlalchemy.orm import Session
 
 from backend.models.city_map import CityMap
 from backend.scripts.seed_city_maps import (
-    SAMPLE_MAPS, TERRAIN_TYPES, WORLD_MAPS, create_world_grid, upsert_sample_city_maps,
+    SAMPLE_MAPS,
+    TERRAIN_TYPES,
+    WORLD_MAPS,
+    create_world_grid,
+    initial_resilience_for_geography,
+    upsert_sample_city_maps,
 )
+from backend.services.city_maps import CITY_MAP_INITIAL_RESILIENCE_KEY
 from backend.services.city_maps import CityMapGrid
 
 
@@ -53,6 +59,7 @@ def test_seed_inserts_nature_maps_without_changing_existing_maps():
             }
             assert len({item.name for item in maps}) == 35
             assert len({tuple(item.metadata_json["grid"]["river"]) for item in maps}) == 35
+            resilience_scores = []
             with (ROOT / "data/seed/edp_weather_data.csv").open(
                 encoding="utf-8", newline=""
             ) as source:
@@ -72,6 +79,12 @@ def test_seed_inserts_nature_maps_without_changing_existing_maps():
                 assert -180 <= item.longitude <= 180
                 assert item.area_km2 > 0
                 assert -500 <= item.elevation_m <= 9_000
+                resilience = item.metadata_json[CITY_MAP_INITIAL_RESILIENCE_KEY]
+                assert type(resilience) is int and 1 <= resilience <= 30
+                assert resilience == initial_resilience_for_geography(
+                    item.latitude, item.longitude
+                )
+                resilience_scores.append(resilience)
                 assert item.popular_weather_conditions
                 assert set(item.popular_weather_conditions.values()) <= weather_names
                 assert item.base_population_growth_rate == pytest.approx(
@@ -88,6 +101,7 @@ def test_seed_inserts_nature_maps_without_changing_existing_maps():
                 }
                 assert all(area.y not in (2, 5, 8, 10) and area.x not in (2, 6, 10, 13)
                            for area in grid.natural_areas)
+            assert len(set(resilience_scores)) > 1
             original = {item.id: (item.name, item.metadata_json) for item in maps}
             edited_id, deleted_id = maps[0].id, maps[1].id
             maps[0].name = "Edited sample"
@@ -110,6 +124,9 @@ def test_seed_inserts_nature_maps_without_changing_existing_maps():
             edited = db.get(CityMap, edited_id)
             assert edited is not None
             assert edited.name == "Edited sample"
+            assert edited.metadata_json[CITY_MAP_INITIAL_RESILIENCE_KEY] == (
+                original[edited_id][1][CITY_MAP_INITIAL_RESILIENCE_KEY]
+            )
             assert db.get(CityMap, deleted_id) is not None
             legacy = db.get(CityMap, legacy_id)
             assert legacy is not None
@@ -149,12 +166,14 @@ def test_seed_assigns_coherent_baselines_and_preserves_custom_values():
             assert standard.base_population == 100
 
             standard.base_population = 45_000
+            standard.metadata_json = {**standard.metadata_json, "initial_resilience": 17}
             db.commit()
 
             upsert_sample_city_maps(db)
             db.commit()
             db.refresh(standard)
             assert standard.base_population == 45_000
+            assert standard.metadata_json["initial_resilience"] == 17
     finally:
         engine.dispose()
 

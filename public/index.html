@@ -723,6 +723,16 @@
             <p><strong>{{score}}</strong><span>/ 100</span></p>
           </div>
         </div>
+        <p class="simulation-summary-score-explanation">{{scoreExplanation}}</p>
+        {{#if impacts.length}}
+        <div class="simulation-summary-impacts">
+          <p class="simulation-summary-advice-title">{{impactsLabel}}</p>
+          <ul>
+            {{#each impacts}}<li><strong>{{label}}</strong>: {{detail}}</li>{{/each}}
+          </ul>
+          <p>{{impactsHint}}</p>
+        </div>
+        {{/if}}
         {{#if adviceText}}
         <div class="simulation-summary-advice">
           <span class="simulation-summary-advice-icon" aria-hidden="true"><i class="bi bi-lightbulb-fill"></i></span>

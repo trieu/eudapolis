@@ -1340,6 +1340,7 @@ def test_simulation_uses_saved_city_and_snapshots_map_and_buildings(api, baselin
     result = response.json()
     assert result["initial_metrics"]["pop"] == 6
     assert result["city_context"]["game_state_revision"] == 1
+    assert result["city_context"]["initial_resilience"] == 20
     assert result["city_context"]["map"]["metadata"]["grid"]["river"] == [7] * 12
     assert result["city_context"]["buildings"]["home"]["metadata"]["residentMultiplier"] == 1
     assert set(result["city_context"]["buildings"]) == {"home", "market"}
@@ -1589,8 +1590,9 @@ def test_invalid_random_input_fails_without_saving_run(api, monkeypatch):
         assert not list(db.scalars(select(SimulationRun)))
 
 
-def test_rule_dataset_effects_and_timeline(api, baseline_simulation_inputs):
+def test_rule_dataset_effects_and_timeline(api, baseline_simulation_inputs, monkeypatch):
     client, factory = api
+    monkeypatch.setattr("backend.game_agents.simulation.INITIAL_RESILIENCE", 100)
     payload = city()
     payload["placements"] = [p for p in payload["placements"] if p["type"] not in ("school", "clinic", "park")]
     with factory() as db:
@@ -1623,7 +1625,9 @@ def test_rule_dataset_effects_and_timeline(api, baseline_simulation_inputs):
     assert first.status_code == 200, first.text
     result = first.json()
     assert result["rule_version"] == 2
-    assert set(result["summary"]) == {"score", "outcome", "planning_suggestion"}
+    assert set(result["summary"]) == {
+        "score", "outcome", "planning_suggestion", "resilience_impacts",
+    }
     assert result["forecast"]["model_id"] == "default-synthetic-forecast-v2"
     assert result["timeline"][0]["eventType"] == "weather"
     assert result["timeline"][1]["eventType"] == "weather"
