@@ -10,7 +10,11 @@ const catalog = JSON.parse(readFileSync(path.join(root, "data/seed/catalog.json"
 class Entity {
   constructor(name) { this.name = name; this.children = []; this.enabled = true; }
   addChild(child) { this.children.push(child); child.parent = this; }
-  setPosition() {}
+  setPosition(...position) { this.position = position; }
+  setLocalScale(...scale) { this.scale = scale; }
+  findComponents(type) {
+    return [...(this[type] ? [this[type]] : []), ...this.children.flatMap(child => child.findComponents(type))];
+  }
   destroy() {
     if (this.parent) this.parent.children.splice(this.parent.children.indexOf(this), 1);
   }
@@ -112,6 +116,7 @@ function harness(isMobile = false) {
   view.addScenePrimitive = (parent, name, shape, position, size, material, rotation) => {
     view.primitives.push({ parent, name, shape, position, size, material, rotation });
     const entity = new Entity(name);
+    entity.render = {};
     parent.addChild(entity);
     return entity;
   };
@@ -738,17 +743,90 @@ test("protected terrain renders distinct natural features and avoids roads", () 
   assert.equal(view.naturalAreas.get("0,0"), "forest");
 });
 
+test("natural-area features scale with the configured cell size", () => {
+  const { view } = harness();
+  view.setGrid({ width: 8, height: 8, cell_size: 2, river: Array(8).fill(7) });
+  view.terrainRoot = new Entity("terrain");
+  for (const type of ["forest", "mountain", "water", "wetland", "desert", "grassland"]) {
+    view.primitives = [];
+    view.addNaturalArea(0, 0, type);
+    const group = view.terrainRoot.children.at(-1);
+    assert.deepEqual(group.scale, [2, 2, 2]);
+    assert.ok(view.primitives.length >= 3, `${type} needs visual detail`);
+    for (const primitive of view.primitives) {
+      assert.ok(primitive.position.every(Number.isFinite), `${type}: invalid position`);
+      assert.ok(primitive.size.every(value => Number.isFinite(value) && value > 0), `${type}: invalid size`);
+    }
+  }
+});
+
+test("mountain ridges span only adjacent protected mountain cells", () => {
+  const { view } = harness();
+  const areas = [
+    { x: 0, y: 0, type: "mountain" }, { x: 1, y: 0, type: "mountain" },
+    { x: 3, y: 0, type: "mountain" }, { x: 3, y: 1, type: "mountain" },
+    { x: 5, y: 1, type: "mountain" }, { x: 6, y: 1, type: "forest" },
+    { x: 0, y: 2, type: "mountain" }, { x: 1, y: 2, type: "mountain" },
+    { x: 2, y: 2, type: "mountain" }
+  ];
+  view.setGrid({ width: 8, height: 4, cell_size: 1.18, river: Array(4).fill(7), natural_areas: areas });
+  view.terrainRoot = new Entity("terrain");
+  view.hoverRoot = new Entity("hover");
+  view.initializeTerrain();
+  const mountains = view.primitives.filter(item => item.name === "Mountain");
+  assert.equal(mountains.length, 5);
+  const ridge = (x, y) => mountains.find(item => item.parent.name === `Protected mountain ${x}-${y}`);
+  assert.ok(ridge(0, 0).size[0] > 1);
+  assert.equal(ridge(0, 0).size[2], .9);
+  assert.ok(ridge(3, 0).size[2] > 1);
+  assert.equal(ridge(3, 0).size[0], .9);
+  assert.deepEqual(Array.from(ridge(5, 1).size), [.9, 1.08, .9]);
+  assert.deepEqual(Array.from(ridge(2, 2).size), [.9, 1.08, .9]);
+  assert.equal(view.naturalAreas.size, areas.length);
+  assert.equal(view.naturalAreas.get("1,0"), "mountain");
+  assert.equal(view.naturalAreas.get("3,1"), "mountain");
+  assert.equal(view.naturalAreas.has("4,0"), false);
+});
+
+test("natural-area meshes use static spatial batches when available", () => {
+  const { view } = harness();
+  const groups = [];
+  view.app = { batcher: { addGroup(name, dynamic, maxSize) {
+    const group = { name, dynamic, maxSize, id: groups.length };
+    groups.push(group);
+    return group;
+  } } };
+  view.setGrid({ width: 12, height: 2, cell_size: 1.18, river: [11, 11],
+    natural_areas: [
+      { x: 0, y: 0, type: "forest" }, { x: 1, y: 0, type: "water" },
+      { x: 6, y: 0, type: "desert" }
+    ] });
+  view.terrainRoot = new Entity("terrain");
+  view.hoverRoot = new Entity("hover");
+  view.initializeTerrain();
+  assert.equal(groups.length, 2);
+  assert.ok(groups.every(group => !group.dynamic && group.maxSize === 1.18 * 8));
+  for (const entity of view.terrainRoot.children.filter(child => child.name.startsWith("Protected"))) {
+    const expectedId = entity.name.endsWith("6-0") ? 1 : 0;
+    assert.ok(entity.findComponents("render").length > 0);
+    assert.ok(entity.findComponents("render").every(render => render.batchGroupId === expectedId));
+  }
+});
+
 test("clicking protected terrain reports its type instead of invoking placement", () => {
   const { view, selected } = harness();
   const natural = [];
   view.onNaturalAreaSelected = (x, y, type) => natural.push([x, y, type]);
   view.setGrid({ width: 15, height: 12, cell_size: 1.18, river: Array(12).fill(7),
-    natural_areas: [{ x: 1, y: 1, type: "forest" }] });
-  view.pickMapTarget = () => [1, 1];
+    natural_areas: [{ x: 1, y: 1, type: "forest" }, { x: 2, y: 1, type: "mountain" },
+      { x: 3, y: 1, type: "mountain" }] });
   const event = { pointerId: 1, isPrimary: true, button: 0, clientX: 100, clientY: 100 };
-  view.handleMapPointerDown(event);
-  view.handleMapPointerUp(event);
-  assert.deepEqual(natural, [[1, 1, "forest"]]);
+  for (const cell of [[1, 1], [2, 1], [3, 1]]) {
+    view.pickMapTarget = () => cell;
+    view.handleMapPointerDown(event);
+    view.handleMapPointerUp(event);
+  }
+  assert.deepEqual(natural, [[1, 1, "forest"], [2, 1, "mountain"], [3, 1, "mountain"]]);
   assert.deepEqual(selected, []);
 });
 

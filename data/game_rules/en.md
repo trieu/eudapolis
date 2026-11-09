@@ -2,183 +2,347 @@
 
 **Build a City. Shape a Civilization.**
 
-## Game Objective
+> **Screenshot placeholders:** Replace each placeholder below with the matching in-game screenshot before publication. Keep the numbered filenames aligned with the Vietnamese guide.
 
-Welcome to **Eudapolis** — where you learn to build a city and shape a civilization.
+## Welcome to Eudapolis
 
-Your mission is to plan, develop, and manage a city, then test its ability to grow, adapt, and survive across 100 years of economic shifts, demographic changes, environmental challenges, and unexpected crises.
+Eudapolis is an educational city-building and civilization simulation game. You plan, build, and manage a city, then test how it grows, adapts, and survives through a default simulation of **100 years**.
 
-Every decision matters. Where you place buildings, how you allocate resources, and how you balance economic growth, public wellbeing, and happiness will shape the future of your city and the generations who live in it.
+During the simulation, your city faces changing population and economic conditions, environmental challenges, and unexpected events. Your building choices, their locations, and the way you balance public wellbeing, wealth, and happiness shape the city's future.
 
-Eudapolis is an educational city-building and civilization simulation game. It is designed to help you understand the interconnected systems that shape cities and societies. It is not a real-world urban forecasting tool, and its simulation outcomes should not be interpreted as predictions of actual future events.
+Eudapolis helps you explore how urban systems interact. It is **not** a real-world urban planning or forecasting tool. Its results are outcomes of the game's rules and scenario data, not predictions of what will happen in an actual city.
 
-Your results depend on your planning decisions, building placement, simulation rules, and the underlying data used in each scenario. There is no guaranteed path to success. Experiment, learn from the consequences, adapt your strategy, and discover what it takes to build a thriving civilization that lasts.
+There is no single guaranteed winning strategy. Experiment, review the consequences, learn from setbacks, and adjust your plan.
 
-## 1. Learn and Earn Energy
+### Your play loop
 
-Energy is the resource you need to construct buildings and develop your city.
+1. **Learn:** Complete lessons to earn Building Energy and unlock building categories.
+2. **Plan and build:** Select a map, choose buildings, and place them where they are allowed.
+3. **Prepare:** Make sure at least one residential building is placed and your latest changes are saved.
+4. **Simulate:** Select **Complete City** and let the city run through the simulation.
+5. **Review and improve:** Study the five-year checkpoints, strengthen weak indicators, and try another run.
 
-- Every new city starts with **6 points building energy**. The energy indicator shows how much you have left.
-- New games receive a random path of **21 lessons**, one per building category: seven easy, seven medium, then seven hard. Complete them in order in the **Learning Library**. Taking notes is optional.
-- Scoring **at least 3 points** unlocks the lesson's building category and the next lesson. Higher mastery scores may also improve the effectiveness of related buildings.
-- If you score below 3, you may retry that lesson. Energy earned on a retry is only the increase over your previous best score.
+### The key terms
 
-**Example:** A first-attempt score of 3 earns 3 energy and unlocks the lesson's building category.
+| Game term | Meaning in this guide |
+|---|---|
+| **Wellbeing** | A combined indicator of residents' living conditions and wellbeing. |
+| **Wealth** | The city's economic indicator. |
+| **Happiness** | The city's social and quality-of-life indicator. |
+| **Resilience** | The city's ability to withstand setbacks in the simulation. |
+| **Building Energy** | The resource spent to place buildings. |
+| **Lesson mastery** | Your recorded performance in the Learning Library. |
+| **Flourishing** | The highest end-of-run outcome. |
+| **Fragile** | An end-of-run outcome when the city survives but does not meet every Flourishing threshold. |
 
-Read each question carefully before answering. A passed lesson cannot be retaken. Older saved games retain their original unlock and attempt rules.
+## 1. Learn and earn Building Energy
 
-## 2. Build Your City
+Building Energy is the resource you spend to construct buildings.
 
-Once you have enough energy and have unlocked buildings, you can start developing your city.
+- Every new city starts with **6 Building Energy points**. The energy indicator shows your remaining balance.
+- A new game receives a randomized sequence of **21 lessons**, with one lesson for each building category: **7 Easy, 7 Medium, and 7 Hard**. Complete the lessons in order in the **Learning Library**. Taking notes is optional.
+- A score of **at least 3 points** passes the lesson, unlocks its building category, and makes the next lesson available. Higher lesson-mastery scores may also improve the effectiveness of related buildings.
+- Read each question carefully. A score below 3 does not pass the lesson. You may retry it. On a retry, you receive Building Energy only for the increase above your previous best score.
+- Once you pass a lesson, you cannot take it again. Older saved games keep the unlock and attempt rules that applied when they were created.
 
-- Background music starts automatically when the map is ready. If your browser blocks autoplay, tap the music button or interact with the page to start it. Use the music button in the header to turn it on or off; your choice is saved in this browser. Music pauses when the page is hidden.
-- **Select map** shows up to three maps per page, including the default map. Each card shows its grid, protected tiles, starting population and housing units, plus Wellbeing, Wealth and Happiness for played cities. The current map includes unsaved edits; other maps show scores calculated from their saved cities. The default map derives population and housing from buildings; progress is saved separately for each map.
-- Open the **Build** menu, choose a building category, and select the building you want. Then click or tap an empty tile on the map. The building's energy cost will be deducted immediately.
-- **Bridges can only be placed on river tiles.** All other buildings must be placed on land. Each tile can hold only one building.
-- **Street lighting can only be placed on an empty road tile.** Other buildings cannot be placed on roads.
-- **Ports, ferry terminals, flood barriers and flood pumping stations must be placed on open land directly beside a river tile.** They cannot be placed on the river or elsewhere.
-- Forests, mountains, lakes and other water, wetlands, deserts, and grasslands marked as protected natural areas cannot be built on. Bridges remain allowed on river tiles.
-- Your city must have at least one **placed residential building** before you can run a simulation. Map base housing stock alone does not qualify.
-- Use the map controls to pan, rotate, zoom in, or zoom out.
-- To remove a building, click or tap it to open **Building details**. Review the displayed energy refund, then select **Remove building** and confirm. The refund is half the original building cost, rounded down.
+**Example:** A first-attempt score of 3 earns 3 Building Energy points and unlocks that lesson's building category and the next lesson.
 
-**Example:** Removing a building that originally cost 3 energy gives you 1 energy back.
+> **[Screenshot placeholder — 01: Learning Library and Energy]**  
+> File: `screenshots/01-learning-library-energy.png`  
+> Capture: Show the lesson sequence, a lesson score, unlocked and locked categories, and the remaining Building Energy balance.
 
-Always check the displayed building costs and unlock requirements before construction.
+## 2. Select a map and build your city
 
-## 3. Understand Your City's Indicators
+Once you have enough Building Energy and have unlocked a building category, you can start building.
 
-Your city is evaluated across three main dimensions: **Wellbeing, Wealth, and Happiness**.
+### Music controls
 
-These indicators are influenced by building types, their placement, and your lesson mastery. As your population grows, demand for jobs and public services grows as well.
+Background music starts automatically when the map is ready. If your browser blocks autoplay, select the music button or interact with the page to start playback. Use the music button in the header to turn music on or off. Your choice is saved in the current browser, and music pauses when the page is hidden.
 
-The live indicators recalculate as you place buildings and are rounded to whole points. **A new city starts at 0 Wellbeing, 0 Wealth, and 0 Happiness.** Map population, housing stock, and real-city statistics do not give score points; placed buildings do. Building type, count, capacity, placement, and lesson mastery determine each contribution. Weather and economic events can still change scores during a run. A simulation requires at least one placed residential building. The results panel shows the last completed run and its recorded buildings; run the simulation again to include later edits.
+### Choose a map
 
-Here are some examples of how buildings affect your city:
+**Select map** displays up to three map cards per page, including the default map. Each card shows its grid, protected tiles, starting population and housing units, and—when the city has been played—its Wellbeing, Wealth, and Happiness indicators.
 
-- **Parks and Markets:** Placing them near residential areas can improve access to local amenities.
-- **Factories:** Create jobs and support the economy, but may also increase pollution around nearby residential areas.
-- **Clinics and Schools:** Provide essential public services, but each building has a limited service capacity.
-- **Bridges:** Connect areas on opposite sides of a river and help prevent isolation penalties when your city develops on both banks.
+The currently selected map can show your latest browser edits, including edits that have not yet been saved. Other maps show indicators calculated from their saved cities. Progress is stored separately for each map. On the default map, population and housing are derived from buildings rather than supplied as mapped-city baseline values.
 
-You can also use the map legend to identify rivers and areas affected by different buildings.
+> **[Screenshot placeholder — 02: Map Selection]**  
+> File: `screenshots/02-map-selection.png`  
+> Capture: Show the map cards, map grid, protected-tile count, starting population and housing, and the three city indicators for a played map.
 
-**Keep all three indicators in balance.** Focusing on just one can create problems elsewhere. For a mapped city, adding housing increases supply but does not create residents; population changes through demographic rates and scenarios. Excess supply can create vacancies, while insufficient services can still reduce residents' quality of life.
+### Place buildings
 
-## 4. Run the Simulation and Review Results
+1. Open the **Build** menu.
+2. Choose a building category, then select the building you want.
+3. Click or tap a valid tile on the map. The building's energy cost is deducted immediately when it is placed.
 
-Once your city has at least one residential building, select **Complete City** to start the simulation.
+Use the map controls to pan, rotate, zoom in, or zoom out. Check the displayed building cost and unlock requirement before placing a building.
 
-The run uses the last server-saved city for the selected map, including all
-saved buildings and lesson mastery. Unsaved browser edits are not included;
-check that progress is saved before running. The live metrics preview may
-still reflect unsaved edits.
+### Placement rules
 
-The simulation advances demographic and economic systems each year. The default rule covers 100 years; results show population, Wellbeing, Wealth, Happiness, Resilience, and recorded events at five-year checkpoints.
+- **Bridges** can only be placed on river tiles.
+- **Street lighting** can only be placed on an empty road tile. Other buildings cannot be placed on roads.
+- **Ports, ferry terminals, flood barriers, and flood pumping stations** must be placed on open land directly beside a river tile. They cannot be placed on the river or elsewhere.
+- Other buildings must be placed on valid land tiles. Each tile can hold only one building.
+- Forests, mountains, lakes and other water, wetlands, deserts, and grasslands cannot be built on when they are marked as protected natural areas. Bridges are still allowed on river tiles.
 
-Each run selects initial demographic and economic profiles, plus a new demographic, economic and weather scenario every five years. The progress panel shows the selected values and explains their effects. The live city preview uses the rule's configured inputs and may differ. Historical runs retain their selected input details.
+The special placement rules above take priority over the general land-placement rule.
 
-### What happens in a run
+> **[Screenshot placeholder — 03: Building Menu and Placement Rules]**  
+> File: `screenshots/03-building-menu-and-placement.png`  
+> Capture: Show the Build menu, a selected building with its cost, and examples of valid land, road, river, and river-adjacent placement tiles.
 
-1. **Load your saved city.** The simulation reads the selected map, saved building placements and lesson mastery. The map determines valid land, river and protected-area placements and may define preferred weather profiles; it does not provide local exposure maps or measured hazard probabilities. A city must have at least one placed residential building; map base housing stock alone is not enough.
-2. **Choose scenarios.** Each run selects initial demographic and economic profiles and a fresh demographic, economic and weather scenario for each five-year stage. For a mapped city, weather profiles are selected from its `popular_weather_conditions` when configured; otherwise the general non-reference catalog is used. Another run may receive different inputs even if you have not changed your city. The planned scenarios are saved with the run.
-3. **Set the initial population and housing stock.** A selected city map supplies its base population, existing housing units, average household size and annual demographic rates. Placed residential buildings add housing units but do not add residents. For cities without a selected map, the legacy estimate still derives initial population from residential capacity and the selected people-per-home input.
-4. **Advance one year at a time.** The model uses the previous year's population and economic conditions to calculate feedback, then updates the economy and population. Scheduled demographic, economic and weather effects are resolved in their respective years. The model tracks population as fractional values internally and rounds the displayed population.
-5. **Evaluate every five years.** The city layout and current population determine service coverage and building effects. Economic adjustments and any weather effect still present at that checkpoint modify the three city indicators. The model checks scheduled unrest, updates Resilience from the weakest indicator and relevant penalties, and stops if Resilience reaches 0.
-6. **Save the outcome.** Results retain the selected inputs, planned scenarios and city context, along with annual history, five-year checkpoints, events and final summary. The results chart and progress log show five-year checkpoints; an effect can continue between them.
+### Remove a building
 
-### How the current simulation works
+Click or tap a placed building to open **Building details**. Review the displayed energy refund, select **Remove building**, and confirm. The refund is **half of the building's original cost, rounded down**.
 
-- **Population:** For mapped cities, initial population comes from the map's base demographics, not the number of placed homes. Annual birth, death, immigration and emigration rates are applied to that population; the selected demographic scenario adjusts the map's annual growth baseline. Five age cohorts, domestic and international migration, working-age population, dependency ratio and a synthetic life-expectancy estimate are tracked. Housing pressure can constrain fertility and migration, while adding housing alone never creates population.
-- **Housing:** Total housing units equal map base housing stock plus the capacity of placed residential buildings. Estimated households are the population divided by the current average household size, rounded to the nearest whole household. Occupied units are the lesser of estimated households and available units; vacant units are the remainder. Average people per occupied unit is population divided by occupied units, occupancy is occupied units divided by total units, and the supply-demand ratio is total units divided by estimated households. If there are no occupied units, average people per occupied unit is zero.
-- **Housing market:** Map-level `housing_thresholds` configure healthy occupancy and supply-demand ranges, as well as vacancy and oversupply warnings. Housing availability contributes to Wellbeing, overcrowding pressures Happiness, and excessive vacancy reduces Wealth and residential investment attractiveness. Housing surplus gradually lowers property values and improves affordability; shortages reduce affordability and discourage migration. The simulation reports construction incentives, but physical building placement remains player-driven.
-- **Economic and demographic scenarios:** Each run uses annual economic rates for GDP growth, inflation, unemployment, wages, business closures, and investment. These are separate measures: recession severity is a 0–100 scenario stress score, not a GDP decline percentage. The model derives purchasing power, consumption, interest rates, business survival, public finances, and other bounded indices. Previous-year economic conditions affect later fertility and migration, while population and dependency ratios affect housing pressure, productivity, and public spending.
-- **Historical events:** A selected demographic or economic scenario can trigger a citywide event with a start, duration, affected groups, and recovery period. Its direct demographic shock is applied once; recovery flows are bounded, and economic rates return toward their baseline as the event recovers. Economic and demographic events can overlap. Event names and active or recovery status appear in the simulation log. Historical references identify scenario inspiration; all model rates and impacts are illustrative synthetic assumptions, not measured historical observations.
-- **City indicators:** Scores start at zero and are built from placed buildings, their capacity, access to nearby amenities, factory pollution, river connections, housing availability and relevant lesson mastery. Generic building impacts are added per placement using the catalog's game-balance scale. Core buildings use dedicated employment, service-capacity and placement formulas; an absent factory gives no free Wellbeing or Happiness. Each indicator is rounded and kept between 0 and 100. Services can become insufficient as population grows.
-- **Economic shock:** A new economic scenario starts every five years. Its annual macroeconomic impacts are blended with earlier active or recovering scenarios; there is no second flat Wealth penalty. When a non-baseline economic event starts and Wealth is below 50, Resilience loses 5 points. Month durations influence annual effects, including cumulative business closures.
-- **Weather scenario:** Each five-year opportunity has a default **5% chance** of producing a disaster. If no disaster is selected, no weather effect is applied at that opportunity. On a hit, the simulation chooses a non-reference, non-benign `WeatherData` hazard profile; mapped cities draw from their `popular_weather_conditions`, while other cities use the general hazard catalog. Consecutive disaster types differ when more than one type is available. Hybrid severity forecasts are applied when the forecast stage's weather type matches the selected disaster; otherwise the profile's severity is used. City profile sets are representative choices, not local weather probabilities, hazard return periods, or a climate forecast. Over 20 five-year trials, a 5% chance gives about a 64% chance of at least one disaster.
-- **Weather effects:** A profile's severity is a game scale, not a physical measurement. Its Wellbeing, Wealth, and Happiness values are illustrative score-point changes for the profile, not percentages or measured real-world impacts. If a hybrid forecast falls between profile tiers, the engine interpolates only between profiles of the selected weather type. Profile impacts already include their severity tier and reference duration, so neither is applied a second time. Relevant placed building capacity and lesson mastery can reduce negative effects, subject to a resilience cap. Positive effects are not reduced by hazard protection. Maps do not define weather footprints, so the engine applies citywide exposure rather than tile-by-tile effects. A neutral reference profile creates no event.
-- **Duration and recovery:** Each event is resolved in its actual simulation year. Its duration and recovery period determine the effect remaining at later snapshots; each new occurrence is applied once. The annual history records event years, while the five-year log reports events since the previous checkpoint. A weather-related resilience penalty, when applicable, is carried to the next checkpoint. Short-lived impacts can recover before that checkpoint.
-- **Hybrid forecasts:** Hybrid rules forecast weather severity, recession severity, and population growth at every five-year stage using that stage's selected weather, economic, and demographic scenarios. A weather-severity forecast is applied to a disaster only when its type matches the stage's selected weather; otherwise the selected hazard profile's severity is used. The model's horizon input is measured in decades, so a stage maps to `ceil(stage year / 10)`; the 5- and 10-year stages both use horizon 1 but get forecasts from their own scenario inputs. The model is derived from development scenarios, not observed local weather, so it should not be used to predict real-world conditions.
-- **Social unrest:** Under the default rule, unrest is checked in year 70 after weather effects. If Happiness is below 55, it loses 15 points and Resilience receives a further 10-point penalty. Otherwise, the city remains calm.
+**Example:** Removing a building that originally cost 3 Building Energy points returns 1 point.
 
-Demographic, economic and weather events start at five-year stages. Weather events use their individual selected profiles; related hazards are not automatically added as independent losses.
+### Before you can run a simulation
 
-### How to interpret the simulation
+Your city must contain at least **one placed residential building**. The map's existing or base housing stock alone does not satisfy this requirement.
 
-**Population and households**
+## 3. Understand your city's indicators
 
-- Population is accounted for as **previous population + births − deaths + net domestic migration + net international migration**. People also move between the five age groups as they age; that transition alone does not add or remove residents. For mapped cities, base population and annual rates come from the selected city map.
-- Fertility and mortality assumptions are annual rates per 1,000 people in the modeled age group. The game uses aggregate cohorts, not individual families or a complete breakdown by sex or occupation.
-- City-map annual growth, birth, death, immigration and emigration fields are proportions per year (`0.01` means 1%). Seeded population, economy and infrastructure values are game-scale synthetic baselines, not city census statistics; birth, death and migration assumptions balance to the configured growth rate.
-- The 35 seeded maps use real city names, country codes, regions and approximate city-center geography; their generated grids are still stylized game maps, not real street maps. `popular_weather_conditions` maps season labels to exact `WeatherData.name` profiles. Those profile choices are representative, not measured local hazard probabilities. Seeding adds missing sample IDs and leaves existing map baselines unchanged.
-- The growth-per-decade value is a target, not a guarantee. For example, `0.06` means a **6% target over a decade**, not 6% per year. Births, deaths, migration, economic conditions, housing pressure and events determine the realized result.
-- Housing demand is estimated from population and average household size, not from building count. When households exceed available units, housing pressure can lower fertility, discourage net migration and reduce productivity. When units exceed demand, vacancy rises and investment signals weaken without generating residents. Regular and recovery migration flows are bounded; a direct event shock is handled separately.
+Your city is evaluated using three main indicators: **Wellbeing, Wealth, and Happiness**. They are influenced by building type, building count and capacity, placement, and your mastery of related lessons. As the population grows, demand for jobs and public services grows as well.
 
-**Economy and public services**
+### How building choices affect the indicators
 
-- GDP growth, inflation, unemployment and wage growth are different economic measures. Unemployment is a rate level; recession severity is a game stress index. A higher inflation rate can weaken purchasing power when wages do not keep up.
-- The model also tracks synthetic indices for income, consumption, businesses, investment, property values and productive capital. Income or higher property prices are not added directly to one combined measure of city wealth. These indices are illustrative, not currency amounts.
-- The selected economic scenario can change GDP growth, prices, employment and other rates for its active period and recovery. Building service capacity, education and infrastructure feed into city metrics and modeled productivity; demographic and economic feedback uses earlier state rather than a simultaneous instant loop.
-- A historical scenario name describes its inspiration. The game does not claim that its shock values reproduce that event's historical statistics. Demographic recovery is represented by simplified flows; it is not a reconstruction of actual individual lives.
+- **Parks and markets:** Placing them near residential areas can improve access to local amenities.
+- **Factories:** They create jobs and support the economy, but may also increase pollution around nearby residential areas.
+- **Clinics and schools:** They provide essential public services, but each building has a limited service capacity.
+- **Bridges:** When your city develops on both sides of a river, bridges connect the areas and help prevent isolation penalties.
 
-**Weather, events and the chart**
+Use the map legend to identify rivers and areas affected by different buildings.
 
-- Weather opportunities occur in years **5, 10, 15, and so on**. The saved plan records both the five-year opportunities and the disaster years actually selected by the 5% trials. If the city collapses early, later planned years are not reached.
-- Neutral reference and benign weather profiles are excluded from disaster selection. The schedule is a game probability, not measured local disaster frequency.
-- A weather event is calculated using the city's relevant protective capacity and population at the event year. Negative effects can be reduced by protection; positive effects are not. Repeated events have separate recovery periods, and remaining effects can overlap.
-- The annual history records each event's actual year. A short-lived impact can recover before a later five-year checkpoint, so that later checkpoint need not show the full earlier shock.
-- At the event year, if a negatively affected indicator is below 50 after the weather effect, **10 Resilience points** are deducted at the next checkpoint. Multiple events and their penalties can be recorded in the same checkpoint period.
+### How the live indicators are calculated
 
-**Reading a run**
+- A new city starts at **0 Wellbeing, 0 Wealth, and 0 Happiness**.
+- The live indicators recalculate when you place buildings and are rounded to whole points.
+- Map population, base housing stock, and real-city statistics do **not** directly award indicator points. Placed buildings generate the points.
+- Building type, count, capacity, placement, and related lesson mastery determine each building's contribution.
+- During a simulation, weather and economic events can also change the indicators.
+- Each indicator is kept within the range **0–100**.
+- The results panel shows the most recently completed run and the buildings recorded for that run. Run the simulation again to include later city edits.
 
-- Expand the selected-input details to see the demographic, economic and weather profiles, their assumptions, and planned event years. In hybrid mode the panel also shows the reference forecast median used for the selected stage.
-- Compare the weakest indicator, population, Resilience and event descriptions at each checkpoint. A historical demographic or economic event can be active or recovering at the same time as a weather event.
-- A saved run preserves its own selected inputs and results. The live preview can differ because it uses the rule's configured profiles and the current browser layout, whereas a run uses the last server-saved city and independently selected scenarios.
+**Keep all three indicators in balance.** Adding housing increases the housing supply; it does not automatically create residents in a mapped city. Population changes through demographic rates and scenarios. Too much housing can create vacancies, while services that do not keep pace with population growth can reduce quality of life.
 
-### Resilience and Victory Conditions
+> **[Screenshot placeholder — 04: City Indicators and Map Legend]**  
+> File: `screenshots/04-city-indicators-and-map-legend.png`  
+> Capture: Show the three live indicators, the map legend, and placed examples such as housing, a park, a factory, or a bridge.
 
-Your city starts with **100 Resilience**. Every five years, Resilience changes according to its weakest indicator, with additional penalties for certain shocks. Under the default rule it rises by 6 when all indicators are at least 70; otherwise it falls by 4, 15, or 30 depending on whether the weakest indicator is at least 50, at least 35, or below 35. Resilience cannot rise above 100. Event penalties can reduce it further.
+## 4. Run the simulation
 
-For example, if the weakest indicator is 64 and Resilience was 90, the stage adjustment reduces it to 86. A 10-point weather penalty at that checkpoint would reduce it further to 76.
+When your city has at least one placed residential building, select **Complete City** to start a simulation.
 
-If Resilience drops to **0**, your city collapses and the simulation run ends.
+### Check your saved city first
 
-To achieve a **Flourishing** result, your city must meet all four conditions at the end of the simulation:
+A simulation uses the **most recently saved city on the server** for the selected map, including its saved building placements and lesson mastery. Unsaved browser edits are not included. Check the save status before running. The live indicator preview may still reflect unsaved edits, so it can differ from the simulation input.
 
-- Wellbeing must be at least **80**.
-- Wealth must be at least **80**.
-- Happiness must be at least **80**.
-- Final Resilience must be **greater than 75** (at least **76** on the game's integer scale).
+> **[Screenshot placeholder — 05: Save Status and Complete City]**  
+> File: `screenshots/05-save-status-and-complete-city.png`  
+> Capture: Show the save-status indicator, the selected map, and the Complete City action before starting a run.
 
-If your city survives until the end but fails to meet all four conditions, it will be classified as **Fragile**.
+### What the simulation shows
 
-Your final score combines the average of your three main indicators, your final resilience, and your average lesson mastery. An early city collapse will reduce your score.
+The default rule simulates **100 years**. The demographic and economic systems advance each year. The results chart and progress log report population, Wellbeing, Wealth, Happiness, Resilience, and recorded events at **five-year checkpoints**.
 
-More precisely, before rounding, the score is **50% of the average of Wellbeing, Wealth and Happiness, plus 30% of Resilience, plus up to 20 points for average recorded lesson mastery**. If the city collapses, that total is multiplied by the collapse year divided by 100. Resilience and the outcome are evaluated at five-year checkpoints, not every year.
+Each run selects initial demographic and economic profiles. It then selects new demographic, economic, and weather scenarios at every five-year stage. The progress panel shows the selected inputs and explains their effects. The live city preview uses the profiles configured in the rules and may therefore differ from a run. Each saved run retains its own selected inputs.
 
-After a simulation is complete, select **View Results** or **View History** to review your completed runs.
+### The six steps in a simulation run
 
-## 5. Strategies Worth Trying
+1. **Load your saved city.** The simulation reads the selected map, saved building placements, and saved lesson mastery. The map defines valid land, river, and protected-area placements and may specify preferred weather profiles. It does not provide local weather-exposure maps or measured hazard probabilities. The city must have at least one placed residential building; base map housing alone is not enough.
+2. **Select scenarios.** The run selects initial demographic and economic profiles, then a demographic, economic, and weather scenario for each five-year stage. If a map defines `popular_weather_conditions`, weather profiles are selected from that list using the corresponding `WeatherData.name` values. Otherwise, the general non-reference catalog is used. A later run can select different inputs even when the city has not changed. The planned scenarios are saved with the run.
+3. **Set starting population and housing.** A selected city map supplies its base population, existing housing units, average household size, and annual demographic rates. Placed residential buildings add housing units; they do not add residents. For a city without a selected map, the legacy estimate derives starting population from residential capacity and the selected people-per-home input.
+4. **Advance one year at a time.** The model uses the previous year's population and economic conditions to calculate feedback, then updates the economy and population. Scheduled demographic, economic, and weather effects are applied in their designated years. Population can be fractional inside the model; displayed values are rounded.
+5. **Evaluate every five years.** The current city layout and population determine service coverage and building effects. Economic adjustments and weather effects that remain active at the checkpoint change the three city indicators. The model checks scheduled social unrest, updates Resilience using the weakest indicator and relevant event penalties, and stops the run if Resilience reaches 0.
+6. **Save the outcome.** The run stores its selected inputs, planned scenarios, and city context, together with annual history, five-year checkpoints, events, and a final summary. The chart and progress log show five-year checkpoints, although an event's effects can continue between them.
 
-There is no single perfect way to build a city. Experiment with different layouts, observe the results, and adjust your strategy as you play.
+> **[Screenshot placeholder — 06: Simulation Progress and Selected Scenarios]**  
+> File: `screenshots/06-simulation-progress-and-scenarios.png`  
+> Capture: Show the five-year progress timeline, selected demographic/economic/weather inputs, and an event description.
 
-1. **Start with the basics.** Check the selected map's existing housing stock, then add housing if demand requires it. Complete lessons to earn energy and unlock additional buildings. Always check construction costs before placing a building.
+## 5. Detailed simulation rules
 
-2. **Think carefully about building placement.** Try placing parks near residential areas and factories farther away. Compare how your indicators change instead of assuming every placement will have a positive effect.
+This section explains the model behind the player-facing results. It is a reference for players who want to understand why population, housing, the economy, and city indicators change during a run.
 
-3. **Balance jobs and public services.** Factories, markets, and schools can help create a more diverse economy and improve your city's ability to handle economic downturns. For weather scenarios, consider the relevant systems: green space and healthcare for heat, water and food systems for drought, or flood protection and emergency response for flooding.
+### Population and age groups
 
-4. **Focus on your weakest indicator.** If Wellbeing is low, consider clinics, parks and housing availability. If Wealth is low, look at buildings that support employment and education. If Happiness is low, consider improving local amenities and connections between neighborhoods.
+- For mapped cities, starting population comes from the map's base demographic data, not from the number of homes you place. The selected demographic scenario adjusts the map's baseline annual growth target.
+- Population changes through **births, deaths, net domestic migration, and net international migration**. In formula form: previous population + births − deaths + net domestic migration + net international migration.
+- The model tracks five age cohorts, domestic and international migration, working-age population, the dependency ratio, and a synthetic life-expectancy estimate. Moving from one age cohort to another does not itself add or remove residents.
+- Fertility and mortality assumptions are annual rates per 1,000 people in the modeled age group. The game uses aggregate population cohorts; it does not simulate individual families or a complete population breakdown by sex or occupation.
+- For mapped cities, annual growth, birth, death, immigration, and emigration fields are proportions per year. For example, `0.01` means **1% per year**. Seeded birth, death, and migration assumptions are balanced to the configured growth rate.
+- The growth-per-decade value is a target, not a guaranteed outcome. For example, `0.06` means a **6% target over one decade**, not 6% every year. Births, deaths, migration, economic conditions, housing pressure, and events determine the actual result.
 
-5. **Simulate, review, and improve.** Study the events that occur in each five-year stage to understand why your city becomes weaker. Then focus on the weakest indicator and run another simulation. Remember that as your population grows, services that were sufficient at the beginning may no longer meet demand.
+### Housing supply and demand
 
-## 6. Save Your Progress and Manage Your Account
+- Total housing units equal the map's base housing stock plus the capacity of placed residential buildings. Residential building types, such as houses and apartments, can have different capacities.
+- Estimated households equal population divided by the current average household size, rounded to the nearest whole household.
+- Occupied units are the smaller of estimated households and available housing units. Vacant units are the remaining units.
+- Average people per occupied unit equals population divided by occupied units. If there are no occupied units, this value is 0.
+- Occupancy equals occupied units divided by total housing units. The supply-demand ratio equals total housing units divided by estimated households.
+- Housing demand is estimated from population and average household size, not from the number of buildings. When households exceed available homes, housing pressure can reduce fertility, discourage net migration, and reduce productivity. When supply exceeds demand, vacancies rise and investment signals weaken; extra homes do not create residents.
+- Ordinary migration and recovery migration flows are bounded. A direct demographic shock caused by an event is handled separately.
 
-Eudapolis automatically saves your progress while you play. Check the save status to make sure your data has been recorded successfully and to identify potential saving errors or conflicts.
+### Housing market effects
 
-Registering converts the current guest profile to a local account and preserves its progress. When signing in to a different existing account, guest progress is copied only when that account has no saved city for the selected map; otherwise the two profiles are not automatically merged. Linking accounts has a separate confirmation step and can preserve conflicting city snapshots in an archive.
+Maps can configure `housing_thresholds` for healthy occupancy and supply-demand ranges, along with vacancy and oversupply warnings.
 
-To access the leaderboard, you need to register or sign in to an account.
+Housing availability contributes to Wellbeing. Overcrowding creates pressure on Happiness. Excessive vacancies reduce Wealth and the attractiveness of residential investment. A housing surplus gradually lowers property values and improves affordability; a shortage reduces affordability and can discourage migration. The simulation may show signals that encourage construction, but **the player decides whether to place buildings**.
 
-When playing as a guest, your progress and simulation history are tied to the active guest session. Save or register before switching accounts if you want to keep using that profile.
+### Economic and demographic scenarios
+
+Each run uses annual economic rates for GDP growth, inflation, unemployment, wages, business closures, and investment. These measures describe different things:
+
+- GDP growth is not the same as inflation, unemployment, or wage growth.
+- Unemployment is a rate level.
+- Recession severity is a **0–100 scenario stress score**, not a percentage decline in GDP.
+- Higher inflation can weaken purchasing power when wages do not keep up.
+
+The model also derives synthetic indices for purchasing power, consumption, interest rates, business survival, public finances, income, investment, property values, and productive capital. These are illustrative indices, **not currency amounts**. Income or higher property values are not added directly into a single combined city-wealth measure.
+
+The selected economic scenario can change GDP growth, prices, employment, and other rates during its active period and recovery. Economic conditions in the previous year affect fertility and migration in later years. Population and dependency ratios affect housing pressure, productivity, and public spending. Building service capacity, education, and infrastructure affect city indicators and modeled productivity. Demographic and economic feedback uses the previous state; it is not calculated as one simultaneous instant loop.
+
+### Historical demographic and economic events
+
+A selected demographic or economic scenario can trigger a citywide event. Each event has a start time, duration, affected groups, and recovery period.
+
+- A direct demographic shock is applied once.
+- Recovery flows are bounded.
+- Economic rates move back toward their baseline as an event recovers.
+- Demographic and economic events can overlap.
+- The simulation log shows event names and whether they are active or recovering.
+
+Historical event names indicate the source of inspiration. The game's rates and impacts are **illustrative synthetic assumptions**, not measured historical observations. Demographic recovery uses simplified flows; it does not reconstruct individual lives.
+
+### City indicator calculations
+
+City indicators start at 0. Their contributions come from placed buildings, building capacity, access to nearby amenities, factory pollution, river connections, housing availability, and relevant lesson mastery.
+
+Generic building impacts are added for each placement using the catalog's game-balance scale. Core buildings use dedicated formulas for employment, service capacity, and placement. A factory contributes only when one is actually placed; the model does not award factory-related Wellbeing or Happiness in the absence of a factory. Each indicator is rounded and kept between **0 and 100**. Services that meet demand early in a run may become insufficient as the population grows.
+
+### Economic shocks and Resilience penalties
+
+A new economic scenario starts every five years. Its annual macroeconomic effects are blended, within limits, with earlier scenarios that are still active or recovering. The model does **not** apply a second flat Wealth penalty on top of those effects.
+
+When a non-baseline economic event begins while Wealth is below **50**, Resilience loses **5 points**. Event durations are configured in months and affect annual impacts, including cumulative business closures.
+
+### Weather scenario selection
+
+- Every five-year stage is a weather opportunity with a default **5% chance** of producing a disaster. If no disaster is selected, that opportunity has no weather effect.
+- When a disaster is selected, the model chooses a `WeatherData` hazard profile that is neither a neutral reference nor a benign-weather profile.
+- Mapped cities draw from their configured `popular_weather_conditions`; other cities use the general hazard catalog.
+- Consecutive disaster types differ when more than one type is available.
+- A hybrid severity forecast is used only when its weather type matches the selected disaster. Otherwise, the severity in the selected hazard profile is used.
+- The map's weather profile choices are representative options. They are not measured local weather probabilities, hazard return periods, or climate forecasts.
+- Across 20 five-year opportunities in a 100-year run, a 5% chance at each opportunity gives approximately a **64% chance of at least one disaster**.
+
+### Weather effects, protection, and recovery
+
+- A weather profile's severity is a game scale, not a physical measurement.
+- Its Wellbeing, Wealth, and Happiness values are illustrative **score-point changes**, not percentages or measured real-world impacts.
+- If a hybrid forecast falls between profile tiers, the engine interpolates only between profiles of the selected weather type.
+- Profile impacts already include the severity tier and reference duration. The model does not apply either factor a second time.
+- Weather effects are calculated using the population and relevant protective capacity in place in the event year. Relevant placed-building capacity and lesson mastery can reduce negative effects, subject to a resilience cap. Protection does not reduce positive effects.
+- Maps do not define weather footprints. The model applies exposure citywide rather than calculating a different effect for each tile.
+- A neutral reference profile does not create an event.
+- Each event is applied in its actual simulation year and only once per occurrence. Its duration and recovery period determine how much of its effect remains at later checkpoints. Repeated events have separate recovery periods, and their remaining effects can overlap.
+- Annual history records the actual year of each event. The five-year progress log reports events since the previous checkpoint. A short-lived impact may have recovered before the next checkpoint.
+- If a negatively affected indicator is below **50 after a weather effect** in the event year, **10 Resilience points** are deducted at the next checkpoint. Multiple events and penalties can be recorded in the same checkpoint period.
+
+### Hybrid forecasts
+
+Hybrid rules forecast weather severity, recession severity, and population growth at every five-year stage. Forecasts use that stage's selected weather, economic, and demographic scenarios.
+
+The model's forecast horizon is measured in decades. A stage is mapped to `ceil(stage year / 10)`, so the 5-year and 10-year stages both use horizon 1, but each receives a forecast from its own scenario inputs.
+
+These forecasts are derived from development scenarios, not observed local weather. They must not be used to predict actual local conditions.
+
+### Social unrest
+
+Under the default rule, social unrest is checked in **year 70**, after weather effects. If Happiness is below **55**, Happiness loses **15 points** and Resilience receives a further **10-point penalty**. Otherwise, the city remains calm.
+
+Demographic, economic, and weather events begin at five-year stages. Each weather event uses its selected profile; related hazards are not automatically added as separate losses.
+
+### City-map data and its limitations
+
+The **35 seeded maps** use real city names, country codes, regions, and approximate city-center geography. Their generated grids are stylized game maps, not real street maps.
+
+Population, economy, and infrastructure values in the seeded maps are synthetic game-scale baselines, not city census or measured infrastructure statistics. `popular_weather_conditions` maps season labels to exact `WeatherData.name` profiles. These profile choices are representative and do not express measured local hazard probabilities.
+
+Seeding adds missing sample IDs and leaves existing map baselines unchanged.
+
+## 6. Review results, Resilience, and end-of-run outcomes
+
+### Read a simulation result
+
+- Expand the selected-input details to review demographic, economic, and weather profiles, their assumptions, and planned weather-event years.
+- In hybrid mode, the panel also shows the reference forecast median used for the selected stage.
+- Compare the weakest indicator, population, Resilience, and event descriptions at each five-year checkpoint.
+- A demographic or economic event can still be active or recovering when a weather event occurs.
+- A saved run retains its own selected inputs and results. The live preview can differ because it uses configured rule profiles and the current browser layout, while a run uses the last server-saved city and independently selected scenarios.
+- The saved plan records five-year weather opportunities and the disaster years actually selected by the 5% trials. If the city collapses early, later planned years are not reached.
+
+> **[Screenshot placeholder — 07: Simulation Results and Run History]**  
+> File: `screenshots/07-simulation-results-and-history.png`  
+> Capture: Show the results chart, five-year checkpoints, population, the three indicators, Resilience, and the run-history view.
+
+### How Resilience changes
+
+Your city starts with **100 Resilience**. At every five-year checkpoint, Resilience changes according to the weakest of the three city indicators, with additional penalties for certain events.
+
+Under the default rule:
+
+| Checkpoint condition | Resilience change |
+|---|---:|
+| All three indicators are at least 70 | **+6** |
+| The weakest indicator is at least 50, but not all three are at least 70 | **−4** |
+| The weakest indicator is at least 35 but below 50 | **−15** |
+| The weakest indicator is below 35 | **−30** |
+
+Resilience cannot rise above **100**. Event penalties can reduce it further.
+
+**Example:** If the weakest indicator is 64 and Resilience is 90, the checkpoint adjustment reduces Resilience to 86. If a 10-point weather penalty also applies at that checkpoint, Resilience falls to 76.
+
+If Resilience reaches **0**, the city collapses and the simulation run ends.
+
+### End-of-run outcomes
+
+To achieve a **Flourishing** result, the city must meet **all four** conditions at the end of the simulation:
+
+- Wellbeing is at least **80**.
+- Wealth is at least **80**.
+- Happiness is at least **80**.
+- Final Resilience is **greater than 75**—at least **76** on the game's integer scale.
+
+If the city survives to the end but does not meet all four conditions, its result is **Fragile**.
+
+### Final score
+
+The final score combines the average of the three main indicators, final Resilience, and average recorded lesson mastery. Before rounding, it is calculated as:
+
+**50% × average(Wellbeing, Wealth, Happiness) + 30% × final Resilience + up to 20 points for average recorded lesson mastery.**
+
+If the city collapses, this total is multiplied by **the collapse year ÷ 100**. Resilience and the outcome are evaluated at five-year checkpoints, not every year.
+
+After a run, select **View Results** or **View History** to review completed simulations.
+
+## 7. Strategies worth trying
+
+There is no single perfect city layout. Try different approaches, review the results, and adjust your plan.
+
+1. **Start with the basics.** Check the map's existing housing stock, then add housing if demand requires it. Complete lessons to earn Building Energy and unlock new building categories. Check the cost before each placement.
+2. **Think about location.** Try placing parks near residential areas and factories farther away. Compare the resulting indicators instead of assuming every placement is beneficial.
+3. **Balance jobs and public services.** Factories, markets, and schools can support a more varied economy and help the city handle downturns. For weather scenarios, consider the relevant systems: green space and healthcare for heat, water and food systems for drought, and flood protection and emergency response for flooding.
+4. **Work on the weakest indicator.** If Wellbeing is low, consider clinics, parks, and housing availability. If Wealth is low, consider buildings that support employment and education. If Happiness is low, consider local amenities and connections between neighborhoods.
+5. **Simulate, review, and improve.** Study the events at each five-year checkpoint to understand why the city weakens. Improve the weakest indicator and run another simulation. As population grows, services that were sufficient early in the run may no longer meet demand.
+
+## 8. Save your progress and manage your account
+
+Eudapolis automatically saves your progress while you play. Check the save status to confirm that your data was recorded successfully and to spot possible save errors or conflicts.
+
+Registering converts the current guest profile into a local account and preserves its progress. When you sign in to a different existing account, guest progress is copied only if that account has no saved city for the selected map. If it already has a saved city for that map, the two profiles are **not** merged automatically.
+
+Account linking has a separate confirmation step and may archive conflicting city snapshots.
+
+You must register or sign in to use the leaderboard. When you play as a guest, your progress and simulation history are tied to the active guest session. Save or register before switching accounts if you want to continue using that profile.

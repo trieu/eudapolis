@@ -18,7 +18,6 @@ from backend.game_agents.simulation import (
 )
 from backend.utils.database import get_db
 from backend.models.city_map import CityMap
-from backend.models.lesson import Lesson
 from backend.services.building_content import (
     ContentPageRequest,
     LESSON_PAGE_SIZE,
@@ -26,7 +25,7 @@ from backend.services.building_content import (
     get_content_page,
 )
 from backend.services.city_maps import city_map_data, list_city_maps
-from backend.services.lesson_progression import create_lesson_path
+from backend.services import lesson_progression
 
 
 router = APIRouter()
@@ -126,7 +125,7 @@ def content(
 def lesson_path(response: Response, db: Session = Depends(get_db)):
     """Generate a randomized bilingual category-unlock path."""
     response.headers["Cache-Control"] = "no-store"
-    return {"lessons": create_lesson_path(db)}
+    return {"lessons": lesson_progression.create_lesson_path(db)}
 
 
 @router.get("/api/game-rules", response_class=FileResponse)
@@ -157,62 +156,10 @@ def answer_lesson_question(
     db: Session = Depends(get_db),
 ):
     """Validate a lesson answer and return localized feedback."""
-    if not re.fullmatch(r"[a-z]{2}(?:-[A-Z]{2})?", body.language_code):
-        raise HTTPException(400, "Invalid language code")
-    lesson = db.scalar(select(Lesson).where(
-        Lesson.key == lesson_key,
-        Lesson.language_code == body.language_code,
-        Lesson.status == "published",
-    ))
-    if lesson is None:
-        raise HTTPException(404, "Lesson not found")
-
-    content_questions = lesson.content_json.get("questions")
-    answer_questions = lesson.answer_key_json.get("questions")
-    if not isinstance(content_questions, list) or not isinstance(answer_questions, list):
-        raise HTTPException(500, "Lesson question data is invalid")
-
-    question = next(
-        (item for item in content_questions
-         if isinstance(item, dict) and item.get("id") == body.question_id),
-        None,
+    return lesson_progression.answer_lesson_question(
+        db,
+        lesson_key=lesson_key,
+        language_code=body.language_code,
+        question_id=body.question_id,
+        option_id=body.option_id,
     )
-    answer = next(
-        (item for item in answer_questions
-         if isinstance(item, dict) and item.get("id") == body.question_id),
-        None,
-    )
-    if question is None or answer is None:
-        raise HTTPException(422, "Question does not belong to this lesson")
-
-    options = question.get("options")
-    correct_option_id = answer.get("correct_option_id")
-    feedback = answer.get("option_feedback")
-    points = answer.get("correct_answer_score")
-    if (
-        not isinstance(options, list)
-        or not isinstance(correct_option_id, str)
-        or not isinstance(feedback, dict)
-        or not isinstance(points, int)
-        or isinstance(points, bool)
-        or points < 0
-    ):
-        raise HTTPException(500, "Lesson answer data is invalid")
-    option_ids = {
-        option.get("id")
-        for option in options
-        if isinstance(option, dict) and isinstance(option.get("id"), str)
-    }
-    if correct_option_id not in option_ids or body.option_id not in option_ids:
-        raise HTTPException(422, "Option does not belong to this question")
-    option_feedback = feedback.get(body.option_id)
-    if not isinstance(option_feedback, str):
-        raise HTTPException(500, "Lesson feedback data is invalid")
-
-    is_correct = body.option_id == correct_option_id
-    return {
-        "is_correct": is_correct,
-        "points": points if is_correct else 0,
-        "correct_option_id": correct_option_id,
-        "feedback": option_feedback,
-    }

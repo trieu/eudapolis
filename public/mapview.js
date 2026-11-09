@@ -465,84 +465,91 @@ export class CityMapView {
     });
   }
 
-  /** Add decorative features for one protected natural cell. */
-  addNaturalArea(x, y, type) {
+  /** Add decorative features within protected natural cells and return their scene group. */
+  addNaturalArea(x, y, type, mountainDirection = null) {
     const group = new pc.Entity(`Protected ${type} ${x}-${y}`);
     this.terrainRoot.addChild(group);
     group.setPosition(this.gridXToWorld(x), .075, this.gridYToWorld(y));
+    group.setLocalScale(this.CELL, this.CELL, this.CELL);
 
     const add = (name, shape, position, size, material, rotation) =>
-    this.addScenePrimitive(
-      group,
-      name,
-      shape,
-      position,
-      size,
-      material,
-      rotation
-    );
+      this.addScenePrimitive(group, name, shape, position, size, material, rotation);
 
     switch (type) {
       case "forest": {
         const trunk = this.createMaterial("natural-trunk", "#76543a");
         const foliage = this.createMaterial("natural-foliage", "#286a40");
-        for (const [treeX, treeZ, height] of [[-.25, -.2, .62], [.22, -.15, .76], [0, .24, .68]]) {
-          add("Forest trunk", "cylinder", [treeX, .2, treeZ], [.08, .4, .08], trunk);
-          add("Forest canopy", "cone", [treeX, height / 2 + .27, treeZ], [.4, height, .4], foliage);
+        const foliageLight = this.createMaterial("natural-foliage-light", "#438b50");
+        for (const [treeX, treeZ, height, crown] of [
+          [-.25, -.22, .58, foliage], [.22, -.15, .72, foliageLight], [-.02, .25, .65, foliage]
+        ]) {
+          add("Forest trunk", "cylinder", [treeX, .2, treeZ], [.075, .4, .075], trunk);
+          add("Forest canopy", "cone", [treeX, .26 + height / 2, treeZ], [.38, height, .38], crown);
         }
-        return;
+        add("Forest understory", "sphere", [.27, .08, .27], [.24, .16, .2], foliageLight);
+        return group;
       }
 
       case "mountain": {
         const rock = this.createMaterial("natural-rock", "#788686");
+        const darkRock = this.createMaterial("natural-rock-dark", "#596b6a");
         const snow = this.createMaterial("natural-snow", "#f0f3ef");
-        add("Mountain", "cone", [0, .5, 0], [.98, 1, .95], rock);
-        add("Mountain peak", "cone", [0, .89, 0], [.22, .22, .22], snow);
-        return;
+        const spanX = mountainDirection === "x" ? 1.9 : .9;
+        const spanZ = mountainDirection === "z" ? 1.9 : .9;
+        const centerX = mountainDirection === "x" ? .5 : 0;
+        const centerZ = mountainDirection === "z" ? .5 : 0;
+        const height = mountainDirection ? 1.5 : 1.08;
+        add("Mountain", "cone", [centerX, height / 2, centerZ], [spanX, height, spanZ], rock);
+        add("Mountain peak", "cone", [centerX, height * .88 + .003, centerZ],
+          [spanX * .26, height * .24, spanZ * .26], snow);
+        add("Mountain foothill", "cone", [centerX - spanX * .3, .34, centerZ + spanZ * .12],
+          [spanX * .38, .68, spanZ * .43], darkRock);
+        return group;
       }
 
       case "water": {
-        add(
-          "Lake surface",
-          "box",
-          [0, .02, 0],
-          [this.CELL * .94, .025, this.CELL * .94],
-          this.createMaterial("natural-water", "#3b95b5", { gloss: 80 })
-        );
-        return;
+        const surface = this.createMaterial("natural-water", "#3b95b5", { gloss: 80 });
+        const ripple = this.createMaterial("natural-water-ripple", "#89cfdb", { gloss: 75 });
+        add("Lake surface", "box", [0, .02, 0], [.94, .025, .94], surface);
+        add("Lake ripple", "box", [-.17, .036, -.18], [.3, .006, .018], ripple);
+        add("Lake ripple", "box", [.16, .036, .17], [.22, .006, .018], ripple);
+        return group;
       }
 
       case "wetland": {
         const reed = this.createMaterial("natural-reed", "#71834c");
-        add("Wetland water", "box", [0, .02, 0], [this.CELL * .75, .02, this.CELL * .7],
-          this.createMaterial("natural-wet-water", "#609f94"));
-        for (const [reedX, reedZ] of [[-.3, -.25], [.28, .12], [-.15, .3]]) {
-          add("Wetland reeds", "cylinder", [reedX, .18, reedZ], [.05, .32, .05], reed);
+        const reedHead = this.createMaterial("natural-reed-head", "#755a3c");
+        add("Wetland water", "sphere", [0, .015, 0], [.83, .035, .72],
+          this.createMaterial("natural-wet-water", "#609f94", { gloss: 65 }));
+        for (const [reedX, reedZ, height] of [[-.3, -.25, .31], [.28, .12, .38], [-.15, .3, .27]]) {
+          add("Wetland reeds", "cylinder", [reedX, height / 2, reedZ], [.035, height, .035], reed);
+          add("Wetland reed head", "cylinder", [reedX, height, reedZ], [.06, .12, .06], reedHead);
         }
-        return;
+        return group;
       }
 
       case "desert": {
-        add(
-          "Sand dune",
-          "sphere",
-          [0, .12, 0],
-          [.8, .25, .6],
-          this.createMaterial("natural-dune", "#d4aa6b")
-        );
-        return;
+        const dune = this.createMaterial("natural-dune", "#d4aa6b");
+        const duneLight = this.createMaterial("natural-dune-light", "#eacb91");
+        add("Sand dune", "sphere", [-.1, .08, -.06], [.78, .22, .54], dune, [0, 25, 0]);
+        add("Sand dune ridge", "sphere", [.2, .055, .23], [.45, .13, .27], duneLight, [0, -20, 0]);
+        add("Desert stone", "sphere", [-.34, .035, .29], [.12, .07, .1],
+          this.createMaterial("natural-desert-stone", "#aa8a62"));
+        return group;
       }
 
       case "grassland": {
         const grass = this.createMaterial("natural-grass", "#6e9a47");
-        for (const [grassX, grassZ] of [[-.25, -.2], [.22, .17], [-.1, .3]]) {
-          add("Meadow grass", "cone", [grassX, .13, grassZ], [.18, .24, .18], grass);
+        const grassLight = this.createMaterial("natural-grass-light", "#90ad58");
+        for (const [grassX, grassZ, height] of [[-.25, -.2, .2], [.22, .17, .25], [-.1, .3, .17], [.28, -.3, .19]]) {
+          add("Meadow grass", "cone", [grassX, height / 2, grassZ], [.16, height, .16], grass);
         }
-        return;
+        add("Meadow patch", "sphere", [0, .018, -.03], [.36, .035, .25], grassLight);
+        return group;
       }
 
       default: {
-      return;
+      return group;
       }
     }
   }
@@ -649,6 +656,19 @@ export class CityMapView {
       grassland: "#a7bd78"
     };
 
+    const pairedMountains = new Set();
+    const naturalBatchGroups = new Map();
+    const batchNaturalArea = (group, x, y) => {
+      const batcher = this.app?.batcher;
+      if (typeof batcher?.addGroup !== "function") return;
+      const chunk = `${Math.floor(x / 5)},${Math.floor(y / 5)}`;
+      if (!naturalBatchGroups.has(chunk)) {
+        naturalBatchGroups.set(chunk, batcher.addGroup(`Natural areas ${chunk}`, false, this.CELL * 8).id);
+      }
+      for (const render of group.findComponents("render")) {
+        render.batchGroupId = naturalBatchGroups.get(chunk);
+      }
+    };
     for (let y = 0; y < this.H; y++) {
       for (let x = 0; x < this.W; x++) {
         const river = x === this.RX[y];
@@ -690,7 +710,21 @@ export class CityMapView {
           );
         }
 
-        if (nature) this.addNaturalArea(x, y, nature);
+        if (nature === "mountain" && !pairedMountains.has(`${x},${y}`)) {
+          let direction = null;
+          if (this.naturalAreas.get(`${x + 1},${y}`) === "mountain" &&
+              !pairedMountains.has(`${x + 1},${y}`)) {
+            direction = "x";
+            pairedMountains.add(`${x + 1},${y}`);
+          } else if (this.naturalAreas.get(`${x},${y + 1}`) === "mountain" &&
+              !pairedMountains.has(`${x},${y + 1}`)) {
+            direction = "z";
+            pairedMountains.add(`${x},${y + 1}`);
+          }
+          batchNaturalArea(this.addNaturalArea(x, y, nature, direction), x, y);
+        } else if (nature && nature !== "mountain") {
+          batchNaturalArea(this.addNaturalArea(x, y, nature), x, y);
+        }
       }
     }
 

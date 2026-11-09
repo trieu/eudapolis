@@ -1,6 +1,7 @@
 """Assign and validate category-unlocking lesson paths."""
 
 import random
+import re
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 
@@ -120,3 +121,102 @@ def category_scores(path: Sequence[str], mastery: Mapping[str, int],
             raise HTTPException(422, "Lesson path must be completed in order")
         unlocked[category] = score
     return unlocked
+
+
+def answer_lesson_question(
+    db: Session,
+    *,
+    lesson_key: str,
+    language_code: str,
+    question_id: str,
+    option_id: str,
+) -> dict[str, bool | int | str]:
+    """Grade a published lesson answer and return localized feedback.
+
+    Args:
+        db: Database session used to load the published lesson.
+        lesson_key: Stable key of the lesson being answered.
+        language_code: Locale for the requested lesson translation.
+        question_id: Identifier of the question being answered.
+        option_id: Identifier of the selected option.
+
+    Returns:
+        Grading result with correctness, points, correct option, and feedback.
+
+    Raises:
+        HTTPException: If the locale, lesson, question, option, or stored data
+            is invalid.
+    """
+    if not re.fullmatch(r"[a-z]{2}(?:-[A-Z]{2})?", language_code):
+        raise HTTPException(400, "Invalid language code")
+
+    lesson = db.scalar(
+        select(Lesson).where(
+            Lesson.key == lesson_key,
+            Lesson.language_code == language_code,
+            Lesson.status == "published",
+        )
+    )
+    if lesson is None:
+        raise HTTPException(404, "Lesson not found")
+
+    content_questions = lesson.content_json.get("questions")
+    answer_questions = lesson.answer_key_json.get("questions")
+    if (
+        not isinstance(content_questions, list)
+        or not isinstance(answer_questions, list)
+    ):
+        raise HTTPException(500, "Lesson question data is invalid")
+
+    question = next(
+        (
+            item
+            for item in content_questions
+            if isinstance(item, dict) and item.get("id") == question_id
+        ),
+        None,
+    )
+    answer = next(
+        (
+            item
+            for item in answer_questions
+            if isinstance(item, dict) and item.get("id") == question_id
+        ),
+        None,
+    )
+    if question is None or answer is None:
+        raise HTTPException(422, "Question does not belong to this lesson")
+
+    options = question.get("options")
+    correct_option_id = answer.get("correct_option_id")
+    feedback = answer.get("option_feedback")
+    points = answer.get("correct_answer_score")
+    if (
+        not isinstance(options, list)
+        or not isinstance(correct_option_id, str)
+        or not isinstance(feedback, dict)
+        or not isinstance(points, int)
+        or isinstance(points, bool)
+        or points < 0
+    ):
+        raise HTTPException(500, "Lesson answer data is invalid")
+
+    option_ids = {
+        option.get("id")
+        for option in options
+        if isinstance(option, dict) and isinstance(option.get("id"), str)
+    }
+    if correct_option_id not in option_ids or option_id not in option_ids:
+        raise HTTPException(422, "Option does not belong to this question")
+
+    option_feedback = feedback.get(option_id)
+    if not isinstance(option_feedback, str):
+        raise HTTPException(500, "Lesson feedback data is invalid")
+
+    is_correct = option_id == correct_option_id
+    return {
+        "is_correct": is_correct,
+        "points": points if is_correct else 0,
+        "correct_option_id": correct_option_id,
+        "feedback": option_feedback,
+    }

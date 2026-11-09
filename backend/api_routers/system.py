@@ -3,20 +3,15 @@
 import json
 import re
 from datetime import datetime, timezone
-from functools import lru_cache
-from math import ceil
-from collections.abc import Iterable
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from sqlalchemy import delete, func, or_, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from backend.admin.profile_dao import ProfileDAO
 from backend.api_routers.auth import consume_csrf
-from backend.api_routers.common import utc_timestamp
 from backend.api_routers.dependencies import current_session
 from backend.models.building import Building
 from backend.models.lesson import Lesson
@@ -43,11 +38,8 @@ from backend.services.city_maps import (
 )
 from backend.services.housing import HousingThresholds
 from backend.services.building_content import validate_activities, validate_history
-from backend.services.insights_report import (
-    building_language_counts,
-    generate_insights_report,
-)
-from backend.services.lesson_progression import lesson_category
+from backend.services.insights_report import generate_insights_report
+from backend.services import system_management
 from backend.utils.accounts import check_password, hasher, normalize_email
 from backend.utils.database import get_db
 from backend.utils.logging_utils import get_logger
@@ -88,115 +80,6 @@ def require_admin(request: Request, db: Session = Depends(get_db)) -> UserProfil
 
 def _consume_admin_csrf(request: Request, db: Session, token: str) -> None:
     consume_csrf(request, db, token)
-
-
-def _page_data(page: int, page_size: int, total: int) -> dict[str, int]:
-    return {
-        "page": page,
-        "page_size": page_size,
-        "total": total,
-        "pages": max(1, ceil(total / page_size)),
-    }
-
-
-@lru_cache(maxsize=1)
-def _category_purpose_codes() -> tuple[str, ...]:
-    """Return canonical building category IDs for the catalog filter."""
-    catalog = load_catalog()
-    return tuple(category["id"] for category in catalog["categories"])
-
-
-def _commit_or_conflict(db: Session, detail: str) -> None:
-    try:
-        db.commit()
-    except IntegrityError as error:
-        db.rollback()
-        raise HTTPException(409, detail) from error
-
-
-def _log_manager_mutation(
-    actor: UserProfile,
-    action: Literal["created", "updated", "deleted"],
-    resource: Literal["city_map", "lesson", "building", "profile"],
-    resource_id: int | str,
-    fields: Iterable[str] = (),
-) -> None:
-    """Write a value-free audit event after a manager mutation succeeds."""
-    logger.info(
-        "manager_api_mutation %s",
-        json.dumps(
-            {
-                "actor_profile_id": actor.id,
-                "actor_role": (
-                    "administrator"
-                    if actor.profile_role == PROFILE_ROLE_ADMIN
-                    else "moderator"
-                ),
-                "action": action,
-                "resource": resource,
-                "resource_id": resource_id,
-                "fields": sorted(fields),
-                "occurred_at": datetime.now(timezone.utc).isoformat(),
-            },
-            sort_keys=True,
-        ),
-    )
-
-
-def _lesson_data(lesson: Lesson) -> dict[str, Any]:
-    return {
-        "id": lesson.id,
-        "key": lesson.key,
-        "language_code": lesson.language_code,
-        "title": lesson.title,
-        "difficulty": lesson.difficulty,
-        "creator_type": lesson.creator_type,
-        "creator_id": lesson.creator_id,
-        "impact_scores": lesson.impact_scores,
-        "content_json": lesson.content_json,
-        "answer_key_json": lesson.answer_key_json,
-        "metadata_json": lesson.metadata_json,
-        "unlock_category_id": lesson_category(lesson, {item["id"] for item in load_catalog()["categories"]}),
-        "status": lesson.status,
-        "sort_order": lesson.sort_order,
-    }
-
-
-def _building_data(building: Building) -> dict[str, Any]:
-    return {
-        "key": building.key,
-        "name": building.name,
-        "purpose": building.purpose,
-        "creator_type": building.creator_type,
-        "creator_id": building.creator_id,
-        "impact_scores": building.impact_scores,
-        "metadata_json": building.metadata_json,
-        "language_json": building.language_json,
-        "activity_log": building.activity_log,
-        "history": building.history,
-        "created_at": utc_timestamp(building.created_at),
-        "updated_at": utc_timestamp(building.updated_at),
-    }
-
-
-def _profile_data(profile: UserProfile, *, include_game_state: bool = False) -> dict[str, Any]:
-    data = {
-        "id": profile.id,
-        "display_name": profile.display_name,
-        "email": profile.email,
-        "login_email": profile.login_email,
-        "google_sub": profile.google_sub,
-        "profile_role": profile.profile_role,
-        "profile_status": profile.profile_status,
-        "has_local_password": profile.password_hash is not None,
-        "game_state_revision": profile.game_state_revision,
-        "created_at": utc_timestamp(profile.created_at),
-        "updated_at": utc_timestamp(profile.updated_at),
-        "last_login_at": utc_timestamp(profile.last_login_at) if profile.last_login_at else None,
-    }
-    if include_game_state:
-        data["game_state"] = profile.game_state
-    return data
 
 
 class SystemModel(BaseModel):
@@ -402,7 +285,7 @@ def create_map(
             popular_weather_conditions=body.popular_weather_conditions,
         ),
     )
-    _log_manager_mutation(
+    system_management.log_manager_mutation(
         current,
         "created",
         "city_map",
@@ -418,30 +301,7 @@ def create_map(
 @router.get("/summary")
 def summary(_: UserProfile = Depends(require_manager), db: Session = Depends(get_db)):
     """Return counts used by the administration overview."""
-    lessons = db.execute(select(Lesson.status, func.count()).group_by(Lesson.status)).all()
-    buildings = building_language_counts(db)
-    building_total = db.scalar(select(func.count()).select_from(Building)) or 0
-    creators = db.execute(select(Building.creator_type, func.count()).group_by(Building.creator_type)).all()
-    profiles = db.execute(select(UserProfile.profile_role, func.count()).group_by(UserProfile.profile_role)).all()
-    return {
-        "lessons": {
-            "total": sum(count for _, count in lessons),
-            "draft": next((count for status, count in lessons if status == "draft"), 0),
-            "published": next((count for status, count in lessons if status == "published"), 0),
-            "archived": next((count for status, count in lessons if status == "archived"), 0),
-        },
-        "buildings": {
-            "total": building_total,
-            "languages": len(buildings),
-            "creator_types": len(creators),
-        },
-        "profiles": {
-            "total": sum(count for _, count in profiles),
-            "normal": next((count for role, count in profiles if role == 1), 0),
-            "moderator": next((count for role, count in profiles if role == 2), 0),
-            "admin": next((count for role, count in profiles if role == 3), 0),
-        },
-    }
+    return system_management.build_summary(db)
 
 
 @router.get("/insights")
@@ -471,26 +331,15 @@ def list_lessons(
     db: Session = Depends(get_db),
 ):
     """List lessons ordered by sort order, language, and stable ID."""
-    filters = []
-    if status:
-        filters.append(Lesson.status == status)
-    if difficulty:
-        filters.append(Lesson.difficulty == difficulty)
-    if language_code:
-        filters.append(Lesson.language_code == language_code)
-    if search:
-        term = f"%{search.strip()}%"
-        filters.append(or_(Lesson.key.ilike(term), Lesson.title.ilike(term)))
-    total = db.scalar(select(func.count()).select_from(Lesson).where(*filters)) or 0
-    items = db.scalars(
-        select(Lesson).where(*filters).order_by(
-            Lesson.sort_order.asc(),
-            Lesson.language_code.asc(),
-            Lesson.id.asc(),
-        )
-        .offset((page - 1) * page_size).limit(page_size)
-    ).all()
-    return {"items": [_lesson_data(item) for item in items], **_page_data(page, page_size, total)}
+    return system_management.list_lessons(
+        db,
+        status=status,
+        difficulty=difficulty,
+        language_code=language_code,
+        search=search,
+        page=page,
+        page_size=page_size,
+    )
 
 
 @router.post("/lessons")
@@ -508,13 +357,13 @@ def create_lesson(
     lesson = Lesson(**values)
     lesson.creator_id = lesson.creator_id or current.id
     db.add(lesson)
-    _commit_or_conflict(db, "A lesson with this key and language already exists")
+    system_management.commit_or_conflict(db, "A lesson with this key and language already exists")
     fields = set(values)
     if "unlock_category_id" in body.model_fields_set:
         fields.add("unlock_category_id")
-    _log_manager_mutation(current, "created", "lesson", lesson.id, fields)
+    system_management.log_manager_mutation(current, "created", "lesson", lesson.id, fields)
     redis_utils.invalidate_content_cache(["en", "vi"])
-    return _lesson_data(lesson)
+    return system_management.lesson_data(lesson)
 
 
 @router.put("/lessons/{lesson_id}")
@@ -535,13 +384,13 @@ def update_lesson(
         values["metadata_json"]["unlock_category_id"] = body.unlock_category_id
     for field, value in values.items():
         setattr(lesson, field, value)
-    _commit_or_conflict(db, "A lesson with this key and language already exists")
+    system_management.commit_or_conflict(db, "A lesson with this key and language already exists")
     fields = set(values)
     if "unlock_category_id" in body.model_fields_set:
         fields.add("unlock_category_id")
-    _log_manager_mutation(current, "updated", "lesson", lesson.id, fields)
+    system_management.log_manager_mutation(current, "updated", "lesson", lesson.id, fields)
     redis_utils.invalidate_content_cache(["en", "vi"])
-    return _lesson_data(lesson)
+    return system_management.lesson_data(lesson)
 
 
 @router.delete("/lessons/{lesson_id}")
@@ -559,7 +408,7 @@ def delete_lesson(
         raise HTTPException(404, "Lesson not found")
     db.delete(lesson)
     db.commit()
-    _log_manager_mutation(current, "deleted", "lesson", lesson_id)
+    system_management.log_manager_mutation(current, "deleted", "lesson", lesson_id)
     redis_utils.invalidate_content_cache(["en", "vi"])
     return Response(status_code=204)
 
@@ -595,8 +444,8 @@ def copy_lesson(
         sort_order=source.sort_order,
     )
     db.add(lesson)
-    _commit_or_conflict(db, "A lesson with this key and language already exists")
-    _log_manager_mutation(
+    system_management.commit_or_conflict(db, "A lesson with this key and language already exists")
+    system_management.log_manager_mutation(
         current,
         "created",
         "lesson",
@@ -608,7 +457,7 @@ def copy_lesson(
         ),
     )
     redis_utils.invalidate_content_cache(["en", "vi"])
-    return _lesson_data(lesson)
+    return system_management.lesson_data(lesson)
 
 
 @router.get("/buildings")
@@ -623,39 +472,15 @@ def list_buildings(
     db: Session = Depends(get_db),
 ):
     """List the building catalog for moderators and administrators."""
-    filters = []
-    if language_code:
-        if not re.fullmatch(r"[a-z]{2}(?:-[A-Z]{2})?", language_code):
-            raise HTTPException(422, "Invalid language code")
-        filters.append(Building.language_json[language_code]["name"].as_string().is_not(None))
-    if category_purpose_code:
-        category = func.coalesce(
-            Building.metadata_json["category"].as_string(),
-            Building.purpose,
-        )
-        filters.append(category == category_purpose_code)
-    if creator_type:
-        filters.append(Building.creator_type == creator_type)
-    if search:
-        term = f"%{search.strip()}%"
-        name_filters = [
-            Building.key.ilike(term), Building.name.ilike(term),
-            Building.language_json["en"]["name"].as_string().ilike(term),
-            Building.language_json["vi"]["name"].as_string().ilike(term),
-        ]
-        if language_code and language_code not in ("en", "vi"):
-            name_filters.append(Building.language_json[language_code]["name"].as_string().ilike(term))
-        filters.append(or_(*name_filters))
-    total = db.scalar(select(func.count()).select_from(Building).where(*filters)) or 0
-    items = db.scalars(
-        select(Building).where(*filters).order_by(Building.key.asc())
-        .offset((page - 1) * page_size).limit(page_size)
-    ).all()
-    return {
-        "items": [_building_data(item) for item in items],
-        **_page_data(page, page_size, total),
-        "category_purpose_codes": list(_category_purpose_codes()),
-    }
+    return system_management.list_buildings(
+        db,
+        language_code=language_code,
+        category_purpose_code=category_purpose_code,
+        creator_type=creator_type,
+        search=search,
+        page=page,
+        page_size=page_size,
+    )
 
 
 @router.post("/buildings")
@@ -670,8 +495,8 @@ def create_building(
     building = Building(**body.model_dump(exclude={"csrfToken"}))
     building.creator_id = building.creator_id or current.id
     db.add(building)
-    _commit_or_conflict(db, "A building with this key already exists")
-    _log_manager_mutation(
+    system_management.commit_or_conflict(db, "A building with this key already exists")
+    system_management.log_manager_mutation(
         current,
         "created",
         "building",
@@ -679,7 +504,7 @@ def create_building(
         body.model_dump(exclude={"csrfToken"}).keys(),
     )
     redis_utils.invalidate_content_cache(["en", "vi"])
-    return _building_data(building)
+    return system_management.building_data(building)
 
 
 @router.put("/buildings/{building_key}")
@@ -701,10 +526,10 @@ def update_building(
             values.pop(field)
     for field, value in values.items():
         setattr(building, field, value)
-    _commit_or_conflict(db, "A building with this key already exists")
-    _log_manager_mutation(current, "updated", "building", building.key, values.keys())
+    system_management.commit_or_conflict(db, "A building with this key already exists")
+    system_management.log_manager_mutation(current, "updated", "building", building.key, values.keys())
     redis_utils.invalidate_content_cache(["en", "vi"])
-    return _building_data(building)
+    return system_management.building_data(building)
 
 
 @router.delete("/buildings/{building_key}")
@@ -722,7 +547,7 @@ def delete_building(
         raise HTTPException(404, "Building not found")
     db.delete(building)
     db.commit()
-    _log_manager_mutation(current, "deleted", "building", building_key)
+    system_management.log_manager_mutation(current, "deleted", "building", building_key)
     redis_utils.invalidate_content_cache(["en", "vi"])
     return Response(status_code=204)
 
@@ -753,8 +578,8 @@ def copy_building(
         history=body.history if body.history is not None else source.history,
     )
     db.add(building)
-    _commit_or_conflict(db, "A building with this key already exists")
-    _log_manager_mutation(
+    system_management.commit_or_conflict(db, "A building with this key already exists")
+    system_management.log_manager_mutation(
         current,
         "created",
         "building",
@@ -765,7 +590,7 @@ def copy_building(
         ),
     )
     redis_utils.invalidate_content_cache(["en", "vi"])
-    return _building_data(building)
+    return system_management.building_data(building)
 
 
 @router.get("/profiles")
@@ -778,25 +603,13 @@ def list_profiles(
     db: Session = Depends(get_db),
 ):
     """List profiles without password hashes or private game state."""
-    filters = []
-    if profile_role is not None:
-        filters.append(UserProfile.profile_role == profile_role)
-    if search:
-        term = f"%{search.strip()}%"
-        filters.append(or_(
-            UserProfile.display_name.ilike(term),
-            UserProfile.email.ilike(term),
-            UserProfile.login_email.ilike(term),
-        ))
-    total = db.scalar(select(func.count()).select_from(UserProfile).where(*filters)) or 0
-    items = db.scalars(
-        select(UserProfile).where(*filters).order_by(
-            UserProfile.created_at.desc(),
-            UserProfile.id.asc(),
-        )
-        .offset((page - 1) * page_size).limit(page_size)
-    ).all()
-    return {"items": [_profile_data(item) for item in items], **_page_data(page, page_size, total)}
+    return system_management.list_profiles(
+        db,
+        search=search,
+        profile_role=profile_role,
+        page=page,
+        page_size=page_size,
+    )
 
 
 @router.post("/profiles")
@@ -824,8 +637,8 @@ def create_profile(
     if not profile.display_name:
         raise HTTPException(422, "Display name must not be empty")
     db.add(profile)
-    _commit_or_conflict(db, "A profile with this login email already exists")
-    _log_manager_mutation(
+    system_management.commit_or_conflict(db, "A profile with this login email already exists")
+    system_management.log_manager_mutation(
         current,
         "created",
         "profile",
@@ -835,7 +648,7 @@ def create_profile(
             "profile_status", "has_local_password",
         ),
     )
-    return _profile_data(profile)
+    return system_management.profile_data(profile)
 
 
 @router.get("/profiles/{profile_id}")
@@ -848,7 +661,7 @@ def get_profile(
     profile = ProfileDAO(db).get_by_id(profile_id)
     if profile is None:
         raise HTTPException(404, "Profile not found")
-    return _profile_data(profile, include_game_state=True)
+    return system_management.profile_data(profile, include_game_state=True)
 
 
 @router.patch("/profiles/{profile_id}")
@@ -871,9 +684,9 @@ def update_profile(
         values["login_email"] = normalize_email(values["login_email"])
     for field, value in values.items():
         setattr(profile, field, value)
-    _commit_or_conflict(db, "A profile with this login email already exists")
-    _log_manager_mutation(current, "updated", "profile", profile.id, values.keys())
-    return _profile_data(profile)
+    system_management.commit_or_conflict(db, "A profile with this login email already exists")
+    system_management.log_manager_mutation(current, "updated", "profile", profile.id, values.keys())
+    return system_management.profile_data(profile)
 
 
 @router.post("/profiles/{profile_id}/reset-password", status_code=204)
@@ -925,5 +738,5 @@ def delete_profile(
         raise HTTPException(409, "Administrators cannot delete their own profile")
     deleted = ProfileDAO(db).delete_by_id(profile_id)
     if deleted:
-        _log_manager_mutation(current, "deleted", "profile", profile.id)
+        system_management.log_manager_mutation(current, "deleted", "profile", profile.id)
     return Response(status_code=204)
