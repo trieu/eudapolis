@@ -1,0 +1,506 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "water_supply",
+  "language_code": "vi",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_081f87c99a486751006af42a422e1087d2a8baa41505196595",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "Đưa nước đến những hộ ở rìa khu dân cư",
+      "summary": "Nhà máy xử lý nước đáp ứng nhu cầu thường ngày, nhưng một số hộ ở rìa khu dân cư vẫn phải dùng nguồn nước không ổn định. Bài học giúp phân biệt thiếu nước đã xử lý với thiếu kết nối đưa nước đến nơi người dân sinh sống.",
+      "learning_objectives": [
+        "Xác định khâu có khả năng gây gián đoạn dịch vụ từ các thông tin về nguồn, xử lý và phân phối.",
+        "Ưu tiên một hành động phù hợp với khoảng trống dịch vụ đã nhận diện."
+      ],
+      "facts": [
+        "Nước sạch đến được hộ dân cần cả nguồn nước, xử lý phù hợp và mạng lưới phân phối; một khâu yếu có thể làm dịch vụ không ổn định.",
+        "Nhà máy xử lý nước hoạt động tốt không đảm bảo mọi hộ đều được kết nối đến mạng lưới.",
+        "Mở rộng đường ống có ích khi đã kiểm tra nguồn và khả năng xử lý có thể đáp ứng nhu cầu; nếu không, điểm nghẽn có thể chỉ chuyển sang khâu khác.",
+        "Số hộ được ghi nhận trong phạm vi phục vụ không nhất thiết cho biết họ có nước đều đặn tại nơi ở."
+      ],
+      "scenario": {
+        "context": "Trong Eudapolis, một khu dân cư đang mở rộng có nhà máy xử lý nước đáp ứng nhu cầu thông thường. Các hộ gần trung tâm nhận nước ổn định, còn một số hộ ở rìa khu vực chưa nối với đường ống và phải dựa vào nguồn nước thất thường.",
+        "planning_challenge": "Thành phố cần quyết định nên tập trung vào nguồn và xử lý nước hay khắc phục khoảng trống phân phối đến các hộ chưa được kết nối.",
+        "player_task": "Xác định khâu cần ưu tiên kiểm tra và chọn hành động đầu tiên để cải thiện khả năng tiếp cận nước của các hộ ở rìa khu dân cư.",
+        "constraints": [
+          "Nguồn nước và nhà máy hiện đáp ứng nhu cầu thông thường theo hồ sơ của thành phố.",
+          "Một số hộ ở rìa chưa được nối với mạng lưới phân phối.",
+          "Nhân lực khảo sát trong đợt này có hạn."
+        ],
+        "reflection_question": "Nếu khu dân cư tiếp tục mở rộng, thành phố nên theo dõi điều gì để biết việc mở rộng kết nối có theo kịp nhu cầu không?"
+      },
+      "questions": [
+        {
+          "prompt": "Nhà máy vẫn đáp ứng nhu cầu thông thường, nhưng các hộ ở rìa chưa nối đường ống thường thiếu nước. Nguyên nhân nào phù hợp nhất với thông tin này?",
+          "explanation": "Thông tin cho thấy khoảng trống nằm ở khả năng đưa nước từ mạng lưới đến các hộ chưa kết nối, chứ chưa chỉ ra thiếu năng lực xử lý nước.",
+          "options": [
+            {
+              "text": "Mạng lưới phân phối chưa vươn tới một số hộ",
+              "is_correct": true,
+              "feedback": "Đúng. Nước có thể được xử lý nhưng vẫn không đến được những hộ chưa nối với mạng lưới."
+            },
+            {
+              "text": "Mọi hộ đều đã được kết nối nhưng nhu cầu chắc chắn vượt nguồn",
+              "is_correct": false,
+              "feedback": "Chưa phù hợp: tình huống nêu rõ một số hộ chưa được kết nối và nhà máy đáp ứng nhu cầu thông thường."
+            },
+            {
+              "text": "Vị trí các hộ ở rìa làm nguồn nước tự nhiên không thể xử lý",
+              "is_correct": false,
+              "feedback": "Thông tin không cho thấy vấn đề nằm ở chất lượng nguồn nước; khoảng trống được mô tả là thiếu kết nối."
+            },
+            {
+              "text": "Thêm tháp nước sẽ tự động nối các hộ vào mạng lưới",
+              "is_correct": false,
+              "feedback": "Tháp nước không thay thế việc nối đường ống đến các hộ; cần giải quyết khâu phân phối."
+            }
+          ]
+        },
+        {
+          "prompt": "Với thông tin hiện có, thành phố nên ưu tiên việc nào để giúp các hộ ở rìa có nước ổn định hơn?",
+          "explanation": "Kiểm tra và mở rộng kết nối phân phối là lựa chọn bám sát khoảng trống đã nhận diện, đồng thời vẫn cần xác nhận tuyến ống phù hợp với nguồn và khâu xử lý hiện có.",
+          "options": [
+            {
+              "text": "Khảo sát và mở rộng kết nối đường ống đến các hộ chưa được phục vụ",
+              "is_correct": true,
+              "feedback": "Đúng. Việc này tập trung vào nhóm đang thiếu kết nối và có thể được phối hợp với kiểm tra nguồn cấp."
+            },
+            {
+              "text": "Xây thêm nhà máy xử lý dù chưa có dấu hiệu thiếu năng lực xử lý",
+              "is_correct": false,
+              "feedback": "Lựa chọn này nhắm vào một điểm nghẽn chưa được chứng minh và có thể bỏ sót các hộ chưa nối mạng."
+            },
+            {
+              "text": "Chỉ tăng lượng nước cấp cho khu vực trung tâm vốn đã nhận nước ổn định",
+              "is_correct": false,
+              "feedback": "Cách này không giải quyết khoảng trống tiếp cận của các hộ ở rìa."
+            },
+            {
+              "text": "Chờ mọi hộ tự tìm một nguồn nước riêng trước khi khảo sát",
+              "is_correct": false,
+              "feedback": "Cách này trì hoãn việc xác định và khắc phục thiếu kết nối, trong khi một số hộ đang dùng nguồn thất thường."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Tiếp cận nước không chỉ là khoảng cách",
+      "summary": "Một điểm lấy nước ở gần trên bản đồ vẫn có thể khó sử dụng với người cao tuổi hoặc người khó mang vác. Bài học phân biệt việc có điểm cấp nước với khả năng tiếp cận an toàn, thuận tiện trong đời sống hằng ngày.",
+      "learning_objectives": [
+        "Giải thích vì sao khoảng cách đến điểm cấp nước không phản ánh đầy đủ khả năng tiếp cận.",
+        "So sánh kết nối tại hộ với điểm dùng chung theo nhu cầu của cư dân."
+      ],
+      "facts": [
+        "Tiếp cận dịch vụ là khả năng lấy và sử dụng nước một cách thực tế; chỉ có điểm cấp nước trong khu vực không đảm bảo mọi người đều tiếp cận được.",
+        "Điểm dùng chung có thể giúp nhiều hộ, nhưng người dùng vẫn phải đi đến đó và mang nước về.",
+        "Kết nối đến từng hộ có thể giảm gánh nặng đi lại, nhưng lựa chọn này cần xét phạm vi phục vụ và điều kiện triển khai.",
+        "Hỏi ý kiến những người thường gặp trở ngại khi đi lấy nước giúp phát hiện rào cản mà bản đồ khoảng cách không thể hiện."
+      ],
+      "scenario": {
+        "context": "Trong Eudapolis, một khu dân cư có điểm lấy nước chung gần trục đường chính. Một nhóm người cao tuổi sống ở các ngõ phía trong có thể đi bộ chậm nhưng khó mang nước trên quãng đường dài; các hộ khác cũng sử dụng điểm này.",
+        "planning_challenge": "Thành phố cần chọn giữa việc bổ sung điểm lấy nước chung ở vị trí thuận tiện hơn và mở rộng kết nối đường ống đến các hộ trong những ngõ đó.",
+        "player_task": "So sánh hai cách tiếp cận theo mục tiêu giảm gánh nặng lấy nước cho các hộ khó mang vác, rồi chọn hướng ưu tiên.",
+        "constraints": [
+          "Điểm lấy nước hiện tại vẫn phục vụ nhiều hộ.",
+          "Một số ngõ phía trong khó tiếp cận bằng phương tiện chở vật liệu.",
+          "Nguồn lực đợt này không đủ để triển khai cả hai phương án cùng lúc."
+        ],
+        "reflection_question": "Nếu ưu tiên điểm dùng chung trước, thành phố có thể làm gì để biết nhóm gặp khó khăn vẫn thực sự lấy được nước?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao việc điểm lấy nước nằm gần khu dân cư chưa đủ để kết luận rằng mọi hộ đều tiếp cận nước dễ dàng?",
+          "explanation": "Khoảng cách chỉ là một phần. Khả năng đi đến điểm lấy nước và mang nước về cũng quyết định việc người dân có sử dụng được dịch vụ hay không.",
+          "options": [
+            {
+              "text": "Một số người có thể gặp khó khăn khi đi lại hoặc mang nước về",
+              "is_correct": true,
+              "feedback": "Đúng. Rào cản di chuyển và mang vác có thể khiến một điểm gần trên bản đồ vẫn khó sử dụng."
+            },
+            {
+              "text": "Mọi điểm lấy nước chung đều chỉ phục vụ một hộ",
+              "is_correct": false,
+              "feedback": "Không có thông tin nào cho thấy điểm chung chỉ phục vụ một hộ; vấn đề là khả năng sử dụng thực tế."
+            },
+            {
+              "text": "Chỉ cần có nguồn nước thì khoảng cách và lối đi không còn quan trọng",
+              "is_correct": false,
+              "feedback": "Nguồn nước là cần thiết, nhưng người dân vẫn phải tiếp cận được điểm lấy nước."
+            },
+            {
+              "text": "Các hộ ở gần điểm lấy nước chắc chắn đã có kết nối riêng tại nhà",
+              "is_correct": false,
+              "feedback": "Ở gần điểm chung không cho biết hộ có đường ống kết nối riêng hay không."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu mục tiêu ưu tiên là giảm việc người cao tuổi phải mang nước qua quãng đường dài, phương án nào phù hợp hơn để xem xét trước?",
+          "explanation": "Kết nối đến hộ có thể giảm việc phải đi lấy và mang nước. Thành phố vẫn cần kiểm tra tính khả thi của tuyến kết nối; điểm chung gần hơn có thể là phương án thay thế nếu chưa thể kết nối tại hộ.",
+          "options": [
+            {
+              "text": "Khảo sát khả năng mở rộng kết nối đến các hộ gặp khó khăn",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án này trực tiếp xét cách giảm gánh nặng mang nước tại nhóm được ưu tiên."
+            },
+            {
+              "text": "Giữ nguyên điểm hiện tại vì khu dân cư đã nằm gần điểm đó",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua khó khăn đi lại và mang vác đã được nêu trong tình huống."
+            },
+            {
+              "text": "Chọn một vị trí mới chỉ thuận tiện cho các hộ ở gần trục đường chính",
+              "is_correct": false,
+              "feedback": "Điểm mới có thể hữu ích, nhưng vị trí chỉ thuận lợi cho nhóm đã dễ tiếp cận sẽ không đáp ứng mục tiêu đã đặt ra."
+            },
+            {
+              "text": "Đặt thêm điểm chung ở một nơi bất kỳ để tăng số điểm trên bản đồ",
+              "is_correct": false,
+              "feedback": "Số điểm tăng không đảm bảo nhóm khó mang nước có thể tiếp cận; cần chọn vị trí dựa trên rào cản thực tế."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Nhu cầu tăng nhanh hơn vùng phục vụ",
+      "summary": "Một khu dân cư mới đang phát triển trong khi mạng lưới cấp nước chủ yếu phục vụ khu vực cũ. Các đợt gián đoạn ở rìa khu dân cư là dấu hiệu cần xem xét cả nhu cầu theo thời điểm lẫn độ phủ và khả năng của mạng lưới, thay vì mặc định phải xây thêm nhà máy.",
+      "learning_objectives": [
+        "Nhận diện rủi ro khi dân cư tăng nhanh hơn phạm vi phục vụ.",
+        "Ưu tiên thu thập thông tin giúp phân biệt thiếu năng lực nguồn với hạn chế phân phối."
+      ],
+      "facts": [
+        "Nhu cầu nước có thể thay đổi theo số hộ và thời điểm; mức phục vụ trung bình không cho biết mọi khu vực đều được phục vụ ổn định.",
+        "Gián đoạn ở khu vực mới phát triển có thể liên quan đến độ phủ hoặc mạng lưới, nhưng cần kiểm tra trước khi kết luận.",
+        "So sánh vị trí và thời điểm xảy ra gián đoạn với hồ sơ nguồn, xử lý và phân phối giúp xác định điểm nghẽn cần xử lý.",
+        "Đầu tư thêm năng lực xử lý không nhất thiết cải thiện dịch vụ nếu các hộ đang thiếu kết nối hoặc mạng lưới chưa đáp ứng nhu cầu tại chỗ."
+      ],
+      "scenario": {
+        "context": "Trong Eudapolis, một khu dân cư mới đang mở rộng ở rìa thành phố. Hồ sơ cho thấy nhà máy xử lý nước đáp ứng nhu cầu thường ngày, nhưng các hộ ở khu mới thỉnh thoảng bị gián đoạn, nhất là vào thời điểm nhiều hộ cùng sử dụng nước.",
+        "planning_challenge": "Thành phố có một đợt khảo sát ưu tiên và phải phân biệt liệu vấn đề chính là nhu cầu tăng, phạm vi kết nối chưa đủ hay nguồn cấp không ổn định.",
+        "player_task": "Chọn nơi và thông tin cần ưu tiên khảo sát để đề xuất bước tiếp theo dựa trên nhu cầu và độ phủ dịch vụ.",
+        "constraints": [
+          "Hồ sơ nhà máy phản ánh nhu cầu thông thường, không mô tả đầy đủ từng khu vực vào mọi thời điểm.",
+          "Khu dân cư mới đang tiếp tục có thêm hộ.",
+          "Nhân lực chỉ đủ khảo sát trước một phần của hệ thống."
+        ],
+        "reflection_question": "Khi khu dân cư tiếp tục tăng, làm thế nào để tránh dùng số liệu trung bình che khuất những nơi thường xuyên thiếu dịch vụ?"
+      },
+      "questions": [
+        {
+          "prompt": "Các hộ ở khu mới bị gián đoạn vào lúc nhiều người cùng dùng nước, trong khi nhà máy đáp ứng nhu cầu thường ngày. Rủi ro nào cần được chẩn đoán trước?",
+          "explanation": "Dấu hiệu theo thời điểm và vị trí cho thấy cần kiểm tra liệu phạm vi kết nối hoặc mạng lưới có theo kịp nhu cầu khu mới hay không; chưa đủ căn cứ để kết luận nhà máy thiếu năng lực.",
+          "options": [
+            {
+              "text": "Mạng lưới hoặc phạm vi phục vụ có thể chưa theo kịp nhu cầu khu mới",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là rủi ro phù hợp với việc gián đoạn tập trung ở khu mới và vào thời điểm nhu cầu cao."
+            },
+            {
+              "text": "Nhà máy chắc chắn không thể xử lý đủ nước cho toàn thành phố",
+              "is_correct": false,
+              "feedback": "Tình huống không cho thấy thiếu năng lực xử lý; hồ sơ nêu nhà máy đáp ứng nhu cầu thường ngày."
+            },
+            {
+              "text": "Các hộ mới không có nhu cầu nước vì khu vực còn đang phát triển",
+              "is_correct": false,
+              "feedback": "Việc khu vực đang phát triển không làm mất nhu cầu của các hộ đã sinh sống ở đó."
+            },
+            {
+              "text": "Gián đoạn ở một khu vực chứng minh mọi nơi đều nhận nước không ổn định",
+              "is_correct": false,
+              "feedback": "Thông tin chỉ ghi nhận gián đoạn ở khu mới, không thể suy rộng thành tình trạng của toàn thành phố."
+            }
+          ]
+        },
+        {
+          "prompt": "Đợt khảo sát đầu tiên chỉ có thể tập trung vào một phần hệ thống. Nên ưu tiên lựa chọn nào để hỗ trợ quyết định tiếp theo?",
+          "explanation": "Khảo sát khu mới vào các thời điểm xảy ra gián đoạn, đồng thời đối chiếu kết nối và hồ sơ cấp nước, giúp kiểm tra liệu điểm nghẽn nằm ở độ phủ, mạng lưới hay nguồn cấp.",
+          "options": [
+            {
+              "text": "Khảo sát các nhánh mạng lưới và hộ chưa được phục vụ ổn định ở khu mới",
+              "is_correct": true,
+              "feedback": "Đúng. Việc này tập trung vào nơi nhu cầu tăng và gián đoạn đã được ghi nhận, đồng thời cung cấp thông tin để chọn giải pháp phù hợp."
+            },
+            {
+              "text": "Khảo sát riêng khu trung tâm vì nơi đó đã có dịch vụ ổn định",
+              "is_correct": false,
+              "feedback": "Khu trung tâm ít có dấu hiệu của vấn đề đang cần chẩn đoán hơn khu mới."
+            },
+            {
+              "text": "Đề xuất thêm nhà máy ngay mà không kiểm tra mạng lưới hoặc thời điểm gián đoạn",
+              "is_correct": false,
+              "feedback": "Quyết định này đi trước bằng chứng và có thể không khắc phục được hạn chế về độ phủ hoặc phân phối."
+            },
+            {
+              "text": "Chỉ đếm tổng số hộ toàn thành phố rồi xem như mọi hộ được phục vụ giống nhau",
+              "is_correct": false,
+              "feedback": "Tổng số hộ không cho biết khu vực nào bị gián đoạn hoặc hộ nào chưa được kết nối."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Chọn vị trí cấp nước, cân nhắc khu vườn",
+      "summary": "Một tháp nước có thể hỗ trợ kế hoạch cấp nước, nhưng vị trí của nó cũng ảnh hưởng đến không gian sinh hoạt và nhóm dân cư được ưu tiên. Bài học yêu cầu nhìn cả lợi ích dịch vụ, gánh nặng sử dụng đất và hướng phát triển của khu dân cư.",
+      "learning_objectives": [
+        "Đánh giá tính công bằng của vị trí hạ tầng dựa trên nhóm nhận lợi ích và nhóm chịu ảnh hưởng.",
+        "Nêu một hệ quả dài hạn có thể xảy ra khi chọn vị trí theo nhu cầu hiện tại mà bỏ qua hướng phát triển."
+      ],
+      "facts": [
+        "Công bằng không chỉ là đặt hạ tầng ở vị trí có vẻ trung tâm; cần xem lợi ích có đến được các nhóm đang thiếu dịch vụ hay không.",
+        "Vị trí công trình cần được cân nhắc cùng khả năng kết nối vào mạng lưới; vị trí gần một nhóm hộ không tự đảm bảo họ sẽ được phục vụ.",
+        "Đất dành cho hạ tầng có thể cạnh tranh với không gian cộng đồng, nên việc nhận diện người sử dụng khu đất và lắng nghe họ giúp làm rõ chi phí xã hội.",
+        "Quyết định dựa hoàn toàn vào nhu cầu hiện tại có thể khiến thành phố phải xem xét lại mạng lưới nếu dân cư phát triển theo hướng khác."
+      ],
+      "scenario": {
+        "context": "Trong Eudapolis, thành phố đang cân nhắc vị trí cho một tháp nước. Khu đất A nằm cạnh một khu vườn cộng đồng và gần các dãy nhà đang thiếu dịch vụ; khu đất B là một lô đất công chưa sử dụng, gần mạng lưới hiện hữu hơn nhưng xa các dãy nhà đó. Kế hoạch của thành phố dự kiến nhà ở tiếp tục mở rộng về phía các dãy nhà đang thiếu dịch vụ.",
+        "planning_challenge": "Chọn vị trí cần cân bằng khả năng kết nối, nhu cầu của cư dân chưa được phục vụ và giá trị của khu vườn đối với cộng đồng.",
+        "player_task": "So sánh hai vị trí theo nhóm dân cư có thể hưởng lợi, người chịu ảnh hưởng về sử dụng đất và hướng phát triển dự kiến; xác định điều cần kiểm tra trước khi quyết định.",
+        "constraints": [
+          "Khu vườn tại vị trí A được các gia đình lân cận sử dụng.",
+          "Vị trí B gần mạng lưới hiện hữu nhưng xa hơn các dãy nhà đang thiếu dịch vụ.",
+          "Cả hai vị trí đều cần được đánh giá về khả năng kết nối vào mạng lưới.",
+          "Khu dân cư dự kiến tiếp tục phát triển về phía các dãy nhà đang thiếu dịch vụ."
+        ],
+        "reflection_question": "Nếu chọn một vị trí giúp kết nối thuận lợi hiện nay nhưng làm giảm không gian sinh hoạt hoặc khó phục vụ khu vực phát triển mới, thành phố nên cân nhắc những gì?"
+      },
+      "questions": [
+        {
+          "prompt": "Để đánh giá công bằng giữa hai vị trí, thành phố nên dựa chủ yếu vào điều gì?",
+          "explanation": "Đánh giá công bằng cần xem ai có khả năng nhận được dịch vụ và ai chịu mất mát về đất cộng đồng; chỉ nhìn vị trí trung tâm hay đất trống sẽ bỏ sót những tác động đó.",
+          "options": [
+            {
+              "text": "Khả năng kết nối dịch vụ đến các hộ thiếu nước và ảnh hưởng đến người sử dụng khu đất",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này cùng lúc xem xét nhóm nhận lợi ích và nhóm chịu ảnh hưởng từ việc chọn vị trí."
+            },
+            {
+              "text": "Chọn vị trí nằm gần trung tâm địa lý nhất, bất kể hộ nào đang thiếu dịch vụ",
+              "is_correct": false,
+              "feedback": "Vị trí trung tâm không tự cho biết nhóm đang thiếu nước có được phục vụ hay không."
+            },
+            {
+              "text": "Chọn khu đất có vẻ ít được sử dụng mà không hỏi người dân xung quanh",
+              "is_correct": false,
+              "feedback": "Một khu đất có thể có giá trị sử dụng cộng đồng dù không phải lúc nào cũng đông người; cần tìm hiểu người bị ảnh hưởng."
+            },
+            {
+              "text": "Chỉ chọn vị trí gần mạng lưới hiện hữu nhất và bỏ qua hướng phát triển",
+              "is_correct": false,
+              "feedback": "Khả năng kết nối hiện nay quan trọng, nhưng đây chưa phải đánh giá đầy đủ về công bằng và nhu cầu sắp tới."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố chọn khu đất B chỉ vì gần mạng lưới hiện hữu, hệ quả dài hạn nào cần lưu ý nhất?",
+          "explanation": "Vì khu dân cư dự kiến mở rộng về phía các hộ đang thiếu dịch vụ, chọn vị trí xa khu đó có thể khiến thành phố phải xem xét lại cách kết nối và phục vụ khi phát triển tiếp diễn; đây là rủi ro cần đánh giá, không phải kết quả chắc chắn.",
+          "options": [
+            {
+              "text": "Mạng lưới có thể cần được xem xét lại khi dân cư tiếp tục mở rộng về phía các hộ thiếu dịch vụ",
+              "is_correct": true,
+              "feedback": "Đúng. Hướng phát triển dự kiến có thể làm lộ rõ hạn chế của quyết định chỉ dựa vào mạng lưới hiện tại."
+            },
+            {
+              "text": "Khu vườn chắc chắn sẽ được giữ nguyên và mọi hộ sẽ nhận nước như nhau",
+              "is_correct": false,
+              "feedback": "Chọn khu đất B có thể tránh sử dụng khu vườn, nhưng không đảm bảo mọi hộ đều được phục vụ như nhau."
+            },
+            {
+              "text": "Việc chọn B sẽ khiến nhu cầu nước ở khu mới biến mất",
+              "is_correct": false,
+              "feedback": "Vị trí công trình không làm mất nhu cầu nước của các hộ đang sinh sống hoặc sẽ đến khu vực đó."
+            },
+            {
+              "text": "Thành phố không cần theo dõi hướng phát triển sau khi đã chọn vị trí",
+              "is_correct": false,
+              "feedback": "Kế hoạch phát triển có thể thay đổi nhu cầu và mạng lưới cần thiết, nên vẫn cần theo dõi."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Tính cả việc bảo trì sau khi xây dựng",
+      "summary": "Thành phố muốn mở rộng xử lý nước nhưng đội ngũ hiện tại đã phải dành thời gian cho bảo trì thiết bị đang dùng. Bài học nhấn mạnh rằng một công trình mới chỉ là một phần của dịch vụ: nguồn nước, nhân lực vận hành và mạng lưới phân phối cũng cần được tính đến.",
+      "learning_objectives": [
+        "Mô tả các khâu phụ thuộc lẫn nhau để nước đến được hộ dân.",
+        "Phân tích rủi ro của quyết định xây thêm công trình khi năng lực bảo trì còn hạn chế."
+      ],
+      "facts": [
+        "Dịch vụ cấp nước phụ thuộc vào nguồn, xử lý, phân phối và việc duy trì các khâu đó; có thêm một công trình không tự giải quyết các hạn chế ở khâu khác.",
+        "Bảo trì cần được tính trong kế hoạch dài hạn, không chỉ sau khi thiết bị gặp trục trặc.",
+        "Năng lực vận hành của đội ngũ là một phần của năng lực phục vụ; nếu nhân lực phải chia cho nhiều nhiệm vụ, công việc hiện có có thể cần được sắp xếp lại.",
+        "Trước khi mở rộng công trình, cần xem xét nguồn nước phù hợp, cách đưa nước đến các khu dân cư và khả năng duy trì hoạt động."
+      ],
+      "scenario": {
+        "context": "Trong Eudapolis, nhà máy xử lý nước của một thành phố vẫn hoạt động, nhưng một số hạng mục cần được bảo trì định kỳ. Thành phố đang cân nhắc mở rộng xử lý; đội ngũ vận hành quen với hệ thống hiện tại và chỉ có khả năng tập trung vào một ưu tiên trong đợt kế hoạch này.",
+        "planning_challenge": "Mở rộng công trình có thể hỗ trợ nhu cầu tương lai, nhưng nếu thiếu kế hoạch vận hành và bảo trì, việc chăm sóc hệ thống hiện có cũng có thể bị ảnh hưởng.",
+        "player_task": "Đánh giá các khâu cần có để dịch vụ hoạt động ổn định và chọn ưu tiên kế hoạch có tính đến bảo trì, nhân lực và phân phối.",
+        "constraints": [
+          "Một số hạng mục hiện tại cần được bảo trì định kỳ.",
+          "Đội ngũ có kinh nghiệm với hệ thống đang vận hành.",
+          "Thành phố chưa đánh giá đầy đủ nhu cầu nước ở các khu vực sắp phát triển.",
+          "Trong đợt này, thành phố phải ưu tiên một kế hoạch chính."
+        ],
+        "reflection_question": "Thành phố nên điều chỉnh quyết định ra sao nếu đánh giá cho thấy nhu cầu mở rộng tăng nhưng năng lực bảo trì chưa theo kịp?"
+      },
+      "questions": [
+        {
+          "prompt": "Để nước được xử lý đến hộ dân một cách ổn định, thành phố cần xem xét mối liên hệ nào?",
+          "explanation": "Xử lý nước chỉ là một khâu. Nguồn cấp, phân phối đến hộ và khả năng duy trì hoạt động đều ảnh hưởng đến dịch vụ thực tế.",
+          "options": [
+            {
+              "text": "Nguồn nước, khâu xử lý, mạng lưới phân phối và bảo trì",
+              "is_correct": true,
+              "feedback": "Đúng. Các khâu này phụ thuộc lẫn nhau; thiếu một khâu có thể làm dịch vụ không đến được hộ dân ổn định."
+            },
+            {
+              "text": "Chỉ công trình xử lý, vì nước đã xử lý sẽ tự đến mọi hộ",
+              "is_correct": false,
+              "feedback": "Nước cần mạng lưới phân phối và hệ thống được duy trì để đến nơi người dân sử dụng."
+            },
+            {
+              "text": "Chỉ số hộ dự kiến trong tương lai, không cần xét nguồn hoặc vận hành",
+              "is_correct": false,
+              "feedback": "Dự báo nhu cầu hữu ích nhưng không thay thế việc đánh giá nguồn, vận hành và phân phối."
+            },
+            {
+              "text": "Chỉ việc xây dựng, vì bảo trì chỉ cần tính đến nếu có hỏng hóc",
+              "is_correct": false,
+              "feedback": "Bảo trì định kỳ cần được đưa vào kế hoạch trước khi sự cố xảy ra."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố mở rộng nhà máy mà chưa xem xét năng lực bảo trì của đội ngũ, hệ quả ngoài dự kiến nào có thể xảy ra?",
+          "explanation": "Khi năng lực vận hành có hạn, một công trình mới có thể làm tăng nhu cầu công việc bảo trì hoặc khiến nhân lực phải chia thời gian, ảnh hưởng đến việc chăm sóc hệ thống hiện có.",
+          "options": [
+            {
+              "text": "Việc bảo trì có thể bị dàn trải và hệ thống hiện tại ít được chú ý hơn",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là rủi ro cần tính đến khi thêm công trình trong lúc đội ngũ đã có việc bảo trì hiện hữu."
+            },
+            {
+              "text": "Các hạng mục cũ chắc chắn không còn cần bảo trì",
+              "is_correct": false,
+              "feedback": "Mở rộng không làm mất nhu cầu bảo trì của các hạng mục đang vận hành."
+            },
+            {
+              "text": "Đường ống sẽ tự đưa nước đến mọi hộ mà không cần nhân lực vận hành",
+              "is_correct": false,
+              "feedback": "Mạng lưới và công trình vẫn cần được vận hành, kiểm tra và duy trì."
+            },
+            {
+              "text": "Nhu cầu nước của khu dân cư sẽ tự giảm khi nhà máy được mở rộng",
+              "is_correct": false,
+              "feedback": "Mở rộng công trình không làm thay đổi nhu cầu sinh hoạt của cư dân."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Ưu tiên người khó tiếp cận nước khi gián đoạn",
+      "summary": "Khi nguồn nước giảm, chia lượng nước ngang nhau theo khu vực chưa chắc giúp mọi người tiếp cận công bằng. Bài học tập trung vào cách bảo vệ người gặp khó khăn khi đi lấy nước và cách theo dõi xem chính sách có thực sự giảm thiếu hụt hay không.",
+      "learning_objectives": [
+        "Đánh giá chính sách cấp nước dựa trên khả năng tiếp cận thực tế của các nhóm dân cư.",
+        "Chọn chỉ số theo dõi có thể làm lộ ra chênh lệch giữa các nhóm và khu vực."
+      ],
+      "facts": [
+        "Phân bổ lượng nước như nhau giữa các khu vực không đảm bảo mọi người có khả năng tiếp cận như nhau.",
+        "Người cao tuổi hoặc người khó di chuyển có thể cần điểm nhận nước dễ tiếp cận hay hỗ trợ đưa nước đến nơi ở.",
+        "Chính sách ưu tiên cần dựa trên nhu cầu thực tế và được rà soát để tránh bỏ sót người chưa có tên trong danh sách.",
+        "Chỉ số tổng lượng nước cấp không cho biết nhóm nào vẫn bị gián đoạn; dữ liệu phân theo khu vực và nhu cầu giúp nhìn rõ chênh lệch.",
+        "Thông tin về nhóm dễ tổn thương cần được thu thập và sử dụng cẩn trọng để việc hỗ trợ không làm lộ dữ liệu cá nhân không cần thiết."
+      ],
+      "scenario": {
+        "context": "Trong Eudapolis, một thành phố đang gặp gián đoạn nguồn nước và chia nước theo lượt giữa các khu vực. Một số người cao tuổi và người khó di chuyển không thể đến điểm nhận nước ở xa; hồ sơ hiện có chưa ghi nhận đầy đủ những hộ này.",
+        "planning_challenge": "Thành phố muốn điều chỉnh chính sách hỗ trợ mà không bỏ sót hộ cần giúp đỡ, đồng thời cần biết liệu điều chỉnh đó có cải thiện khả năng tiếp cận hay không.",
+        "player_task": "Đánh giá cách phân phối hiện tại và chọn một chỉ số theo dõi giúp phát hiện nhóm vẫn thường xuyên không tiếp cận được nước an toàn.",
+        "constraints": [
+          "Nguồn nước đang bị gián đoạn.",
+          "Điểm nhận nước hiện tại không thuận tiện cho một số người khó di chuyển.",
+          "Hồ sơ về các hộ cần hỗ trợ chưa đầy đủ.",
+          "Thành phố cần sử dụng thông tin cá nhân một cách thận trọng."
+        ],
+        "reflection_question": "Làm thế nào để hỗ trợ đúng người mà vẫn bảo vệ quyền riêng tư và không bỏ sót những hộ chưa có trong hồ sơ?"
+      },
+      "questions": [
+        {
+          "prompt": "Chính sách chia nước ngang nhau theo khu vực có thể chưa công bằng trong tình huống này vì sao?",
+          "explanation": "Phân bổ theo khu vực không tính đến việc một số người không thể đến điểm nhận nước ở xa. Công bằng cần xét cả khả năng tiếp cận thực tế, không chỉ lượng nước được phân bổ.",
+          "options": [
+            {
+              "text": "Một số người khó di chuyển có thể không đến được điểm nhận nước",
+              "is_correct": true,
+              "feedback": "Đúng. Lượng nước được phân bổ không giúp ích đầy đủ nếu người cần nước không thể tiếp cận điểm nhận."
+            },
+            {
+              "text": "Mọi khu vực đều có cùng số người cao tuổi và người khó di chuyển",
+              "is_correct": false,
+              "feedback": "Tình huống không nói các khu vực có nhu cầu giống nhau; việc chia đều có thể bỏ qua khác biệt đó."
+            },
+            {
+              "text": "Chia nước theo khu vực luôn đảm bảo từng hộ nhận được nước tại nhà",
+              "is_correct": false,
+              "feedback": "Chia theo khu vực không đồng nghĩa với giao nước đến từng hộ."
+            },
+            {
+              "text": "Hồ sơ chưa đầy đủ chứng minh không có hộ nào cần ưu tiên",
+              "is_correct": false,
+              "feedback": "Hồ sơ thiếu thông tin có thể khiến hộ cần hỗ trợ bị bỏ sót, chứ không chứng minh rằng họ không tồn tại."
+            }
+          ]
+        },
+        {
+          "prompt": "Chỉ số nào hữu ích nhất để đánh giá liệu chính sách mới có giúp người dễ bị bỏ sót tiếp cận nước an toàn tốt hơn không?",
+          "explanation": "Theo dõi tình trạng gián đoạn ở các nhóm và khu vực cụ thể giúp phát hiện chênh lệch mà tổng lượng nước cấp có thể che khuất.",
+          "options": [
+            {
+              "text": "Tình trạng các hộ dễ bị tổn thương không tiếp cận được nước an toàn, phân theo khu vực",
+              "is_correct": true,
+              "feedback": "Đúng. Chỉ số này tập trung vào khả năng tiếp cận thực tế của nhóm có nguy cơ bị bỏ sót và cho phép nhận diện khác biệt giữa các khu vực."
+            },
+            {
+              "text": "Tổng lượng nước được cấp cho toàn thành phố, không phân theo nơi nhận",
+              "is_correct": false,
+              "feedback": "Tổng lượng cấp không cho biết nước có đến được các hộ khó tiếp cận hay không."
+            },
+            {
+              "text": "Số điểm nhận nước đang có, không xét ai sử dụng được",
+              "is_correct": false,
+              "feedback": "Số điểm không phản ánh vị trí có thuận tiện hay người cần hỗ trợ có thể đến đó không."
+            },
+            {
+              "text": "Số hộ đã có tên trong hồ sơ hỗ trợ, không kiểm tra tình trạng thực tế",
+              "is_correct": false,
+              "feedback": "Danh sách có thể chưa đầy đủ; cần theo dõi kết quả tiếp cận, không chỉ số hộ đã đăng ký."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

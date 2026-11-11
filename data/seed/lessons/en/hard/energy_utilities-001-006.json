@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "energy_utilities",
+  "language_code": "en",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0ef0a83b31f468e3006af42377904887d2871fe0ca66a08567",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "When the Grid Cannot Reach the Clinic",
+      "summary": "A growing city has enough regional electricity, yet homes and a clinic at the end of an aging local feeder still face interruptions. The planning question is whether the main gap lies in producing electricity or delivering it where people need it—a distinction that changes where scarce investment should go.",
+      "learning_objectives": [
+        "Distinguish a local delivery bottleneck from a shortage of regional generation.",
+        "Use outage patterns and infrastructure condition to identify a likely service gap.",
+        "Prioritize an investigation or intervention that addresses the diagnosed gap."
+      ],
+      "facts": [
+        "Electricity can be available to a region but fail to reach particular streets reliably if local distribution equipment is constrained or deteriorating.",
+        "A pattern of interruptions concentrated along one feeder is evidence to investigate that part of the network; it does not by itself prove which component is failing.",
+        "Adding generation may not fix outages caused by local delivery limits. The connection between generation, the wider network, and neighbourhoods matters.",
+        "A clinic's critical needs may justify prioritizing continuity of service there, while planners still assess how an intervention affects other users on the same feeder."
+      ],
+      "scenario": {
+        "context": "In a growing city, regional supply is reported to be adequate, but households and a clinic at the far end of an aging local feeder experience repeated interruptions. The clinic needs dependable electricity for essential services, and residents want to know whether new investment will improve their everyday service.",
+        "planning_challenge": "The city must decide whether to invest first in more generation or address a possible weakness in local electricity delivery. The exact failing component has not yet been confirmed.",
+        "player_task": "Identify the most important service gap from the evidence, then choose what the city should investigate and prioritize before committing to a large expansion.",
+        "constraints": [
+          "The interruptions are concentrated in one part of the local network, but the precise cause is uncertain.",
+          "A narrow street corridor limits where network work can be carried out without disrupting residents and businesses.",
+          "The clinic needs continuity of service during investigation and any eventual works.",
+          "The city has limited near-term investment and cannot address every network concern at once."
+        ],
+        "reflection_question": "How would you balance the clinic's need for reliable service with the risk that focusing investment on one feeder could leave other residents waiting longer?"
+      },
+      "questions": [
+        {
+          "prompt": "Regional electricity is available, but interruptions repeatedly affect homes and a clinic along one aging local feeder. What is the strongest cause-and-effect diagnosis to investigate first?",
+          "explanation": "Because the reported problem is concentrated along a local feeder while regional supply is adequate, a local delivery constraint is more plausible than a general shortage of generation. It still needs investigation before the city chooses a specific fix.",
+          "options": [
+            {
+              "text": "A local network constraint may be preventing available electricity from reaching these users reliably.",
+              "is_correct": true,
+              "feedback": "Correct. The location-specific pattern points toward local delivery as the first issue to investigate, without claiming the exact component is already known."
+            },
+            {
+              "text": "Regional generation must be inadequate because any outage means too little electricity was produced.",
+              "is_correct": false,
+              "feedback": "This treats every outage as a generation shortage and overlooks the evidence that the interruptions cluster on one local feeder."
+            },
+            {
+              "text": "The clinic's demand is the sole cause because essential services use electricity throughout the day.",
+              "is_correct": false,
+              "feedback": "The clinic may affect local demand, but the evidence also identifies affected households and does not establish that clinic use caused the interruptions."
+            },
+            {
+              "text": "The city has too few electricity users to justify examining the local feeder.",
+              "is_correct": false,
+              "feedback": "The number of users does not explain repeated interruptions or remove the need to diagnose a service problem affecting a clinic and households."
+            }
+          ]
+        },
+        {
+          "prompt": "Which first step best matches the evidence and protects essential service while the city decides what to build or upgrade?",
+          "explanation": "Investigating the affected feeder and its connection to the wider network targets the likely gap and helps determine whether measures such as an electrical substation or other network work are relevant. More generation alone may leave the local bottleneck untouched.",
+          "options": [
+            {
+              "text": "Inspect and map the affected feeder, assess its network connections, and plan continuity for the clinic before selecting a targeted upgrade.",
+              "is_correct": true,
+              "feedback": "Correct. This confirms the cause, considers the clinic's need during work, and avoids choosing an intervention before understanding the delivery gap."
+            },
+            {
+              "text": "Build a new power station immediately, assuming additional generation will resolve the localized interruptions.",
+              "is_correct": false,
+              "feedback": "This could add supply without addressing a local delivery constraint, and it commits resources before the cause is confirmed."
+            },
+            {
+              "text": "Wait for regional demand to rise further before examining the feeder or the clinic's service needs.",
+              "is_correct": false,
+              "feedback": "Waiting does not resolve repeated interruptions or reduce uncertainty about the existing local problem."
+            },
+            {
+              "text": "Move the clinic away from the affected area before assessing the network.",
+              "is_correct": false,
+              "feedback": "Relocation is a major response that does not diagnose the feeder and could impose substantial disruption on patients and staff."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Nearby Wires, Unequal Access",
+      "summary": "Electricity access is uneven for different reasons: some residents live near the network but cannot use it safely or affordably, while others live beyond its reach. The city must decide how to sequence improvements without treating proximity as proof that everyone is served.",
+      "learning_objectives": [
+        "Distinguish physical proximity to infrastructure from practical access to service.",
+        "Compare approaches for groups facing different connection barriers.",
+        "Apply a transparent priority rule while recognizing who may remain underserved."
+      ],
+      "facts": [
+        "A power line nearby does not guarantee usable access: building wiring, a safe connection, reliability, and the cost of service can all matter.",
+        "Extending a network can address distance for remote households, while connection and wiring improvements can address barriers in buildings already near the network.",
+        "A citywide count of connected premises can conceal groups that remain unable to use electricity safely or affordably.",
+        "A fair sequence should state who benefits first, why, and how the needs of groups deferred to a later phase will be revisited."
+      ],
+      "scenario": {
+        "context": "In a growing city, many households in older rental blocks are close to the electricity network, but outdated building wiring and limited tenant influence make a safe, usable connection difficult. A smaller group of households at the urban edge has no nearby connection at all. Tenants, edge residents, and local service providers each want their needs recognized.",
+        "planning_challenge": "The city has resources for only one major access initiative in the first phase: improve connections and building wiring in the dense rental area, or extend the network toward the edge. Each approach addresses a real barrier, but the groups not served first may continue to face hardship.",
+        "player_task": "Compare the two approaches using the stated priority of reaching the largest currently underserved group whose barrier can be addressed through nearby infrastructure, and propose how the other group remains in the plan.",
+        "constraints": [
+          "The rental blocks are close to the network, but building work requires coordination with property owners and tenants.",
+          "Edge households face a longer connection gap, and a new route would need a separate assessment.",
+          "Some tenants have difficulty paying for electricity even when a physical connection becomes possible.",
+          "Limited first-phase resources mean the city cannot deliver both major initiatives at once."
+        ],
+        "reflection_question": "What transparent criteria and follow-up commitments would help ensure that serving the larger group first does not make the more remote households permanently invisible?"
+      },
+      "questions": [
+        {
+          "prompt": "Why is living near an electricity line not enough to conclude that a household has practical access to electricity?",
+          "explanation": "Proximity describes physical distance, while practical access also depends on whether a household can obtain a safe, usable, reliable connection and manage its cost. The rental blocks illustrate why those conditions matter.",
+          "options": [
+            {
+              "text": "Because safe building connections, reliable service, and affordability can still prevent residents from using nearby infrastructure.",
+              "is_correct": true,
+              "feedback": "Correct. Nearby infrastructure is only one part of access; the scenario identifies wiring, service, and cost barriers as well."
+            },
+            {
+              "text": "Because households can use electricity only when a power station is located on their own street.",
+              "is_correct": false,
+              "feedback": "This confuses local access with the location of generation and ignores the network that connects supply to users."
+            },
+            {
+              "text": "Because distance from the city centre is the only reliable measure of whether a household is served.",
+              "is_correct": false,
+              "feedback": "Distance can matter, as it does for edge households, but it does not explain the wiring and affordability barriers in nearby rental blocks."
+            },
+            {
+              "text": "Because a household is considered served whenever the city reports adequate regional electricity supply.",
+              "is_correct": false,
+              "feedback": "Regional supply does not establish that a particular household has a safe connection, reliable service, or affordable use."
+            }
+          ]
+        },
+        {
+          "prompt": "The city must choose one first-phase approach. Its stated priority is to reach the largest currently underserved group whose barrier can be addressed through nearby infrastructure, while keeping other needs in view. Which approach best fits?",
+          "explanation": "The dense rental area is the largest group described, and its nearby-network barrier may be addressed through coordinated building and connection improvements. A clear later commitment is still needed for edge households, whose distance barrier is different.",
+          "options": [
+            {
+              "text": "Start with safe connection and wiring improvements in the rental blocks, while setting out a review and next-step plan for edge households.",
+              "is_correct": true,
+              "feedback": "Correct. This follows the stated priority and makes the deferred group visible through a planned follow-up rather than treating the first phase as the whole solution."
+            },
+            {
+              "text": "Extend the network toward the edge first, without setting a process to revisit the rental blocks' connection barriers.",
+              "is_correct": false,
+              "feedback": "This addresses distance for edge households but does not match the stated first-phase priority or resolve the rental blocks' unsafe or unusable connections."
+            },
+            {
+              "text": "Build a solar power plant first, assuming new generation will remove both groups' connection barriers.",
+              "is_correct": false,
+              "feedback": "More generation does not by itself fix building wiring, local connection gaps, or affordability."
+            },
+            {
+              "text": "Treat both groups as served because electricity is available somewhere in the city.",
+              "is_correct": false,
+              "feedback": "This mistakes citywide supply for household access and overlooks the distinct barriers described for both groups."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Demand at the End of the Feeder",
+      "summary": "New housing and a clinic are increasing demand in a district already affected by voltage drops during hot periods. Citywide generation totals cannot show whether electricity can reach this particular area at the times it is needed, so the city must match population growth with local service conditions.",
+      "learning_objectives": [
+        "Compare changing demand with the location and condition of local service infrastructure.",
+        "Identify why peak-period risk can be hidden by citywide or annual averages.",
+        "Prioritize a response using critical users, observed service problems, and uncertainty."
+      ],
+      "facts": [
+        "Population growth alone does not reveal the load a network must serve; the type, timing, and location of electricity use also matter.",
+        "An area may appear adequately served in a citywide average while a particular feeder faces pressure during periods of high demand.",
+        "Nominal generation available to the region is not the same as effective service at the end user: local network condition and connection also matter.",
+        "When demand forecasts are uncertain, a focused assessment of observed problem areas can help target investment and reduce the risk of expanding the wrong part of the system."
+      ],
+      "scenario": {
+        "context": "A growing district has added housing and a clinic. During hot periods, residents report voltage drops along one feeder, and the clinic is served by the same local network. Regional generation appears adequate, but forecasts for the district are uncertain and the city cannot fund every proposed improvement at once.",
+        "planning_challenge": "The city must respond to a specific local service risk while deciding how much to invest in network reinforcement, further assessment, or additional generation. A broad citywide supply measure may not address the pressure where demand is growing.",
+        "player_task": "Diagnose the risk using both demand location and service evidence, then prioritize a first use of resources that protects critical users and can be revised as forecasts improve.",
+        "constraints": [
+          "The reported voltage drops occur during high-demand periods, but their precise cause and extent need confirmation.",
+          "New housing is being occupied in stages, so future demand is not known with certainty.",
+          "The clinic and households share the affected feeder, creating competing service priorities.",
+          "The near-term budget cannot cover every district-wide generation and network proposal."
+        ],
+        "reflection_question": "How should the city adjust its priorities if actual demand grows faster—or more slowly—than forecasts while the clinic and households continue to rely on the same feeder?"
+      },
+      "questions": [
+        {
+          "prompt": "What risk should planners diagnose first when a growing district has hot-period voltage drops, even though regional generation appears adequate?",
+          "explanation": "The evidence points to possible peak-time pressure on the local network serving new housing and the clinic. A citywide supply total cannot establish that local service is adequate at the time and place of demand.",
+          "options": [
+            {
+              "text": "A localized, peak-period delivery problem may be emerging as demand grows along the affected feeder.",
+              "is_correct": true,
+              "feedback": "Correct. This diagnosis links the reported timing and location of the problem with growing local demand, while leaving the precise cause open to confirmation."
+            },
+            {
+              "text": "The district has no service risk because adequate regional generation guarantees reliable electricity at every connection.",
+              "is_correct": false,
+              "feedback": "Regional generation does not guarantee that a local feeder can deliver electricity reliably during periods of high demand."
+            },
+            {
+              "text": "The clinic must be the only source of the problem because it is a critical user on the feeder.",
+              "is_correct": false,
+              "feedback": "The clinic is important, but the scenario also describes new housing and does not show that clinic use caused the voltage drops."
+            },
+            {
+              "text": "The city should assume the problem is insufficient generation because the district's population is growing.",
+              "is_correct": false,
+              "feedback": "Population growth does not establish a regional generation shortage, especially when the reported problem is localized and regional supply appears adequate."
+            }
+          ]
+        },
+        {
+          "prompt": "With resources for one initial action, which choice best reduces the stated risk to the clinic and households while addressing uncertainty about future demand?",
+          "explanation": "A focused assessment of the affected feeder and demand, followed by targeted reinforcement if confirmed, responds to the observed risk and avoids spending first on generation that may not solve a local delivery problem.",
+          "options": [
+            {
+              "text": "Assess demand and feeder condition in the affected area, then prioritize a targeted network response that protects the clinic and nearby homes.",
+              "is_correct": true,
+              "feedback": "Correct. This action focuses on the documented risk, checks its cause, and links any investment to the local users who depend on the feeder."
+            },
+            {
+              "text": "Direct the first investment to a citywide power station expansion without examining the affected feeder.",
+              "is_correct": false,
+              "feedback": "This may increase regional generation but could leave the local bottleneck and the clinic's service risk unchanged."
+            },
+            {
+              "text": "Use the district's average annual demand to declare the feeder adequate and defer further assessment.",
+              "is_correct": false,
+              "feedback": "An average can conceal the high-demand periods when voltage drops are reported, so it is not enough to dismiss the risk."
+            },
+            {
+              "text": "Give the entire first response to the clinic and leave the shared feeder and nearby households out of the assessment.",
+              "is_correct": false,
+              "feedback": "Protecting the clinic matters, but the feeder serves households too; excluding them may miss shared causes and distribute benefits unfairly."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "A Power Station on Contested Ground",
+      "summary": "A proposed power station could support economic activity, but its most convenient site is beside lower-income homes and one of the few parcels being considered for housing. The decision must weigh connection needs against who bears nearby impacts and which future land uses may be closed off.",
+      "learning_objectives": [
+        "Assess how the location of energy infrastructure distributes benefits and burdens across neighbourhoods.",
+        "Compare a site's connection advantages with cumulative exposure and competing land uses.",
+        "Evaluate long-term consequences before committing to a difficult-to-reverse site choice."
+      ],
+      "facts": [
+        "Infrastructure siting can concentrate local burdens in one area even when its service benefits are shared across a wider city.",
+        "A site's distance from a network connection is only one planning consideration; nearby residents, existing land uses, and feasible alternatives also matter.",
+        "Where a community already experiences several sources of disruption or pollution, assessing cumulative exposure can reveal burdens that a single-project review might miss.",
+        "A long-lived fossil-fuel-based facility may support activity and reliability, but it can also make future transition and alternative land use more difficult; the size of those effects depends on local choices and conditions."
+      ],
+      "scenario": {
+        "context": "A city is considering a power station to support growing economic activity. The easiest site to connect is a parcel beside a lower-income residential neighbourhood, where residents already live near busy freight routes. The parcel is also among the few areas being considered for future housing; a more distant industrial parcel is an alternative but may need a longer network connection.",
+        "planning_challenge": "The city must weigh the connection advantage of the nearby site against residents' cumulative exposure, the unequal distribution of local burdens, and the future value of land that could otherwise serve housing. The alternative site also has costs and uncertainties.",
+        "player_task": "Compare the sites using both distributional fairness and long-term land-use consequences, and decide what evidence and community input should be required before a commitment.",
+        "constraints": [
+          "The near-network parcel would be easier to connect, but the adjacent neighbourhood already experiences freight-related disruption.",
+          "The parcel has potential for housing, while the city's longer-term housing needs remain under review.",
+          "The alternative industrial site is farther from the existing connection and has not been fully assessed.",
+          "Residents most directly affected have raised concerns, while businesses emphasize dependable energy and continued economic activity."
+        ],
+        "reflection_question": "How should the city weigh a potentially easier connection now against cumulative exposure and the loss of future land-use options for nearby residents?"
+      },
+      "questions": [
+        {
+          "prompt": "Which assessment best addresses spatial and social equity before the city selects a site for the power station?",
+          "explanation": "Equity requires examining who receives the wider service benefits and who bears the local impacts, including existing burdens and residents' perspectives. Connection convenience alone cannot answer that question.",
+          "options": [
+            {
+              "text": "Compare who bears cumulative local impacts and who benefits from service at each site, with affected residents meaningfully involved.",
+              "is_correct": true,
+              "feedback": "Correct. This examines the distribution of both burdens and benefits and includes the people most directly affected in the decision."
+            },
+            {
+              "text": "Select the site with the easiest network connection because equal citywide service means the local burden is automatically fair.",
+              "is_correct": false,
+              "feedback": "This treats a shared benefit as proof of a fair burden and overlooks the nearby neighbourhood's existing exposure."
+            },
+            {
+              "text": "Choose the site with the fewest nearby homes, without considering who lives near the alternative or what land uses are displaced.",
+              "is_correct": false,
+              "feedback": "Counting homes alone can miss cumulative impacts, affected groups, and the consequences of displacing another important land use."
+            },
+            {
+              "text": "Avoid gathering resident input because technical connection conditions are the only relevant siting factor.",
+              "is_correct": false,
+              "feedback": "Connection conditions matter, but excluding affected residents ignores essential evidence about local impacts and community priorities."
+            }
+          ]
+        },
+        {
+          "prompt": "What is an important long-term consequence to examine before committing the near-network parcel to the power station?",
+          "explanation": "The site decision could both concentrate long-term impacts beside an already burdened neighbourhood and foreclose a scarce housing option. These consequences should be weighed alongside the potential advantage of an easier connection, rather than assumed to outweigh it automatically.",
+          "options": [
+            {
+              "text": "The commitment could make future housing harder to provide there and entrench local exposure, even if the connection is simpler.",
+              "is_correct": true,
+              "feedback": "Correct. This recognizes the possible land-use and exposure consequences while leaving room to weigh them against the site's connection advantage."
+            },
+            {
+              "text": "The connection advantage guarantees that the site will remain the best choice throughout the facility's lifetime.",
+              "is_correct": false,
+              "feedback": "A connection advantage does not settle future housing needs, community impacts, or changing energy priorities."
+            },
+            {
+              "text": "Choosing the distant site would eliminate all local impacts and land-use trade-offs from the project.",
+              "is_correct": false,
+              "feedback": "A different site may shift or change impacts, but it does not guarantee that they disappear or that no other land use is affected."
+            },
+            {
+              "text": "The city can assess future land use only after construction, because the site can always be returned to housing without consequence.",
+              "is_correct": false,
+              "feedback": "A long-term commitment can constrain later choices, so postponing land-use assessment may make alternatives harder to pursue."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "New Generation, Old Maintenance Backlog",
+      "summary": "A city plans to add a solar power plant and wind turbine, but its operators are already stretched and parts of the local network need attention. Building new generation without planning for maintenance and connection may not translate into dependable service, while diverting all effort from existing assets can create other risks.",
+      "learning_objectives": [
+        "Explain how generation, network connections, and ongoing operations depend on one another.",
+        "Distinguish initial construction from the resources needed to maintain service over time.",
+        "Identify an unintended consequence of neglecting existing infrastructure while adding new assets."
+      ],
+      "facts": [
+        "Generation assets require ongoing operation and maintenance; completing construction does not ensure that an asset will continue to function as intended.",
+        "Electricity reaches users through connected infrastructure, so the condition and operation of network equipment affect whether available generation becomes usable service.",
+        "Solar and wind output can vary with local conditions. Planning their contribution therefore benefits from considering the wider system and service needs rather than assuming constant output.",
+        "If limited staff and maintenance resources are redirected entirely to new assets, existing network problems may persist or worsen; neglect can undermine both current service and the usefulness of new supply."
+      ],
+      "scenario": {
+        "context": "A city plans to add a solar power plant and a wind turbine to reduce reliance on an older fossil-fuel-based power station. At the same time, some network equipment needs inspection, and the small operations team is already stretched. Residents want cleaner energy but also depend on reliable service.",
+        "planning_challenge": "The city must decide how to phase construction, network work, and ongoing maintenance. Focusing only on new generation could leave connection and staffing needs unresolved; focusing only on existing equipment could delay a transition in the energy mix.",
+        "player_task": "Set a lifecycle-aware priority that accounts for the people, network connections, and maintenance needed to turn new generation into dependable service without abandoning existing needs.",
+        "constraints": [
+          "Operations staff are limited and cannot monitor every new and existing asset at once.",
+          "Some local network equipment needs inspection, but the condition and urgency of each item are not yet fully known.",
+          "The solar and wind projects are planned, but their output will depend on local conditions.",
+          "Residents and local businesses value both dependable electricity and reduced reliance on fossil-fuel-based supply."
+        ],
+        "reflection_question": "How would you revise the sequence if inspection reveals that a connection problem is more urgent than expected, or if the new assets need more operational attention than the city can provide?"
+      },
+      "questions": [
+        {
+          "prompt": "Which planning principle best captures the dependencies involved in making the planned solar and wind projects useful to residents?",
+          "explanation": "New generation contributes to service only when it can be operated and connected through functioning network infrastructure. Staffing and maintenance therefore need to be considered alongside construction.",
+          "options": [
+            {
+              "text": "Plan generation, network connection, and ongoing operation together because each affects whether electricity can reach users reliably.",
+              "is_correct": true,
+              "feedback": "Correct. This recognizes the system dependencies between producing electricity, connecting it, and maintaining the assets and network."
+            },
+            {
+              "text": "Complete construction first because network condition and operator availability cannot affect whether generation serves residents.",
+              "is_correct": false,
+              "feedback": "This separates generation from the connections and operations that are necessary to make it useful to users."
+            },
+            {
+              "text": "Treat planned solar and wind output as constant, so maintenance and local conditions need not shape the plan.",
+              "is_correct": false,
+              "feedback": "Output can vary with local conditions, and the assets still need operation and maintenance."
+            },
+            {
+              "text": "Focus only on maintaining the older power station because new generation does not depend on the rest of the electricity system.",
+              "is_correct": false,
+              "feedback": "Existing assets matter, but this overlooks the maintenance and network connections needed for the planned projects as well."
+            }
+          ]
+        },
+        {
+          "prompt": "What unintended consequence is most likely if the city directs its limited operations and maintenance effort entirely toward the new projects?",
+          "explanation": "Ignoring existing network needs may leave delivery problems unresolved, which can limit service to users and reduce the usefulness of new generation. The city should compare and phase needs rather than assume that construction alone resolves them.",
+          "options": [
+            {
+              "text": "Existing network problems could persist and prevent some new generation from translating into dependable service for users.",
+              "is_correct": true,
+              "feedback": "Correct. This links neglected maintenance to delivery risk and recognizes that new assets do not automatically resolve weaknesses elsewhere in the system."
+            },
+            {
+              "text": "The new projects would automatically eliminate every maintenance need in the electricity network.",
+              "is_correct": false,
+              "feedback": "New generation does not make existing network equipment maintenance-free or repair local connection problems."
+            },
+            {
+              "text": "Residents would necessarily receive more reliable service because any new generation guarantees steady output at every time.",
+              "is_correct": false,
+              "feedback": "New generation does not guarantee constant output or overcome local network and operating constraints."
+            },
+            {
+              "text": "The city would avoid all trade-offs because construction requires no ongoing staff or operational attention.",
+              "is_correct": false,
+              "feedback": "This overlooks the scenario's limited operations team and the continuing work needed for new and existing assets."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "A Fair Transition Near the Power Station",
+      "summary": "A fossil-fuel-based power station supports local employment and electricity service, while nearby residents—many of them older people and outdoor workers—are concerned about pollution exposure. A fair transition must reduce unequal risk without assuming that abrupt closure is harmless or that citywide averages reveal neighbourhood conditions.",
+      "learning_objectives": [
+        "Evaluate a transition policy against both unequal exposure and continuity of essential service.",
+        "Identify why vulnerable groups may face different risks from the same infrastructure.",
+        "Select a monitoring indicator that can reveal neighbourhood-level change rather than hide it in a citywide average."
+      ],
+      "facts": [
+        "Pollution burdens can be unevenly distributed; the same citywide total may conceal higher exposure for people living or working near a source.",
+        "Older residents and people who work outdoors may have different abilities to avoid local exposure, so planning should consider who is affected and how.",
+        "Reducing reliance on a fossil-fuel-based power source can support pollution goals, but continuity of service and impacts on workers and local livelihoods also require attention.",
+        "Monitoring should match the policy goal: neighbourhood-level exposure trends can reveal unequal change that a citywide average may mask. Reliability should also be checked if the transition changes how service is supplied."
+      ],
+      "scenario": {
+        "context": "A city relies on a fossil-fuel-based power station that provides electricity and supports local jobs. The station is near a lower-income neighbourhood where older residents and outdoor workers have raised concerns about pollution; the city does not yet have a complete picture of how exposure varies across neighbourhoods. Nearby residents also depend on reliable service.",
+        "planning_challenge": "The city is considering a transition that would reduce reliance on the station, but an abrupt change could disrupt service and affect workers. A citywide policy must address unequal exposure without shifting burdens to another vulnerable community or overlooking people who depend on the station's economic role.",
+        "player_task": "Evaluate a transition policy against two criteria—reducing unequal exposure and maintaining dependable service—then choose an indicator that can show whether conditions are improving for the most affected neighbourhoods.",
+        "constraints": [
+          "The station currently contributes to electricity service and local employment.",
+          "Exposure conditions are not yet fully mapped, and citywide summaries may conceal neighbourhood differences.",
+          "Older residents and outdoor workers may have fewer ways to avoid local exposure.",
+          "The city needs to plan service continuity and worker impacts as it considers reducing reliance on the station."
+        ],
+        "reflection_question": "How should the city respond if monitoring shows that average exposure is falling but the neighbourhood closest to the station continues to bear a disproportionate burden?"
+      },
+      "questions": [
+        {
+          "prompt": "Which policy is the strongest fit for reducing unequal exposure while respecting the need for dependable electricity and attention to workers?",
+          "explanation": "A phased transition can address exposure while explicitly planning for service continuity and affected workers. It also allows the city to use better local evidence, rather than relying on abrupt closure or treating current conditions as acceptable.",
+          "options": [
+            {
+              "text": "Plan a phased reduction in reliance on the station, assess neighbourhood exposure, protect service continuity, and involve affected residents and workers.",
+              "is_correct": true,
+              "feedback": "Correct. This addresses unequal exposure while taking account of reliable service and the people whose health or livelihoods may be affected."
+            },
+            {
+              "text": "Close the station immediately without a service-continuity plan or assessment of worker impacts.",
+              "is_correct": false,
+              "feedback": "This may reduce reliance on the station but overlooks the stated risks to dependable service and local workers."
+            },
+            {
+              "text": "Keep the station unchanged and use only citywide averages to decide whether nearby residents are affected.",
+              "is_correct": false,
+              "feedback": "This preserves current reliance and may conceal the neighbourhood-level differences that the policy needs to address."
+            },
+            {
+              "text": "Move the station's impacts to another low-income neighbourhood without comparing exposure or involving affected residents.",
+              "is_correct": false,
+              "feedback": "This shifts rather than resolves unequal burdens and excludes the people who would be affected by the new decision."
+            }
+          ]
+        },
+        {
+          "prompt": "If the policy goal is to detect whether the neighbourhood closest to the station remains disproportionately exposed, which indicator is most useful?",
+          "explanation": "Tracking relevant pollution exposure by neighbourhood over time can reveal whether conditions near the station are improving at the same pace as elsewhere. A citywide total or average can obscure persistent unequal exposure.",
+          "options": [
+            {
+              "text": "Trends in relevant pollution exposure for neighbourhoods near the station, compared across neighbourhoods over time.",
+              "is_correct": true,
+              "feedback": "Correct. This indicator directly tests whether exposure is changing for the most affected area relative to other neighbourhoods."
+            },
+            {
+              "text": "The city's total installed electricity generation, without information about location or exposure.",
+              "is_correct": false,
+              "feedback": "Installed generation does not show whether nearby residents' exposure is falling or remaining unequal."
+            },
+            {
+              "text": "The citywide average exposure level, with no neighbourhood breakdown.",
+              "is_correct": false,
+              "feedback": "An average can improve while the neighbourhood closest to the station continues to face a disproportionate burden."
+            },
+            {
+              "text": "The number of jobs associated with the station, without tracking pollution exposure.",
+              "is_correct": false,
+              "feedback": "Employment is relevant to transition planning, but it does not measure the policy goal of reducing unequal exposure."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,512 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "public_transit",
+  "language_code": "en",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_08d6d1e9634ea0ef006af41894ae3487d2a2acc35c7b7775bc",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "The Missing Link After the Shift",
+      "summary": "A growing city has a bus station and a busy daytime route, yet workers finishing late shifts still struggle to get home. The main gap may be when and where service runs, not a shortage of stations. Matching service to residents’ journeys can make existing transit more useful while avoiding investment in infrastructure that does not solve the problem.",
+      "learning_objectives": [
+        "Distinguish a route or timetable gap from a shortage of transit facilities.",
+        "Explain how service hours and transfer connections affect access to work.",
+        "Choose a first planning action that addresses the stated travel need."
+      ],
+      "facts": [
+        "A nearby station does not ensure useful access if routes do not reach residents’ destinations or service ends before their journeys begin.",
+        "Timetables that do not align with work shifts can leave workers with long waits or no practical transit option, even when daytime service is available.",
+        "A transfer is only useful when the connecting service runs at a compatible time; otherwise, a nominal connection may add delay or fail altogether.",
+        "Before adding infrastructure, planners can compare residents’ origin-and-destination patterns and travel times with the service currently provided. The best response depends on which gap that comparison reveals."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, a bus station connects the central district to a large work area. Daytime buses are well used, but workers finishing late shifts say the last service often leaves before they can reach it. Some rely on costly rides from coworkers or family.",
+        "planning_challenge": "The city must decide whether its key gap is a lack of transit infrastructure or a mismatch between the route and the hours people need to travel. Funding and staff time are limited, and daytime riders also depend on the existing service.",
+        "player_task": "Identify the most important gap from the workers’ travel needs, then recommend a first step that tests or addresses it without assuming a new station is necessary.",
+        "constraints": [
+          "Many workers finish at different times, so one departure time may not serve every shift.",
+          "The existing route is important to daytime riders and cannot simply be withdrawn.",
+          "Operating resources are limited, and extending service has ongoing staffing and maintenance implications."
+        ],
+        "reflection_question": "How could the city balance late-shift access with dependable daytime service if workers’ schedules continue to change?"
+      },
+      "questions": [
+        {
+          "prompt": "Why can workers remain cut off from transit even though the city already has a bus station?",
+          "explanation": "A station provides a place to connect with transit, but it cannot serve journeys outside the route or operating hours. The reported mismatch between shift end times and the last service points to a timetable or route gap.",
+          "options": [
+            {
+              "text": "The last service may leave before workers finish their shifts.",
+              "is_correct": true,
+              "feedback": "Correct. A service-hours mismatch can make a nearby station unusable for a particular journey."
+            },
+            {
+              "text": "The station must be too small whenever daytime buses are well used.",
+              "is_correct": false,
+              "feedback": "Daytime use alone does not show that station space is the problem; the stated difficulty is that service ends too early."
+            },
+            {
+              "text": "Workers must be choosing destinations that transit cannot serve in any city.",
+              "is_correct": false,
+              "feedback": "The scenario gives no reason to assume their destinations are inherently unreachable; it identifies a possible service-hours gap."
+            },
+            {
+              "text": "Adding another station would automatically make the last bus wait for every shift.",
+              "is_correct": false,
+              "feedback": "A new facility does not by itself change route schedules or ensure connections match shift times."
+            }
+          ]
+        },
+        {
+          "prompt": "What is the most suitable first planning action for the late-shift workers?",
+          "explanation": "The reported problem is that the last bus may depart before workers can use it. Reviewing shift times and testing a schedule or connection adjustment directly addresses that cause; a new station is not yet shown to be needed.",
+          "options": [
+            {
+              "text": "Compare shift end times with the current timetable and assess a compatible service adjustment.",
+              "is_correct": true,
+              "feedback": "Correct. This investigates the suspected cause and targets the actual timing problem before committing to new infrastructure."
+            },
+            {
+              "text": "Build another station near the work area without reviewing routes or operating hours.",
+              "is_correct": false,
+              "feedback": "A station may be useful in some contexts, but it would not resolve an early last departure unless service also changes."
+            },
+            {
+              "text": "Reduce daytime service immediately to fund a late route, without checking who depends on it.",
+              "is_correct": false,
+              "feedback": "This could harm existing riders before the city understands the needs or alternatives on the daytime route."
+            },
+            {
+              "text": "Assume workers should arrange private rides because the daytime route already exists.",
+              "is_correct": false,
+              "feedback": "This overlooks that transit access depends on service at the times residents need it, not merely on daytime availability."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "A Short Walk That Is Not Accessible",
+      "summary": "A bus station appears close to a residential area, but a difficult road crossing and limited evening service prevent some residents from using it. Access depends on the whole journey, including reaching the service and travelling at a useful time. The city must distinguish a physical barrier from a timetable gap before choosing between plausible improvements.",
+      "learning_objectives": [
+        "Explain why distance to a transit stop is not the same as usable access.",
+        "Identify how physical barriers and service hours can affect different riders.",
+        "Compare a feeder service with an operating-hours adjustment using residents’ stated needs."
+      ],
+      "facts": [
+        "Proximity describes how near a stop or station is; access also depends on whether people can reach it safely and use a service that fits their travel time.",
+        "A road crossing or route without a step-free path can affect older people, disabled people, and caregivers differently from other residents.",
+        "A feeder service can bring transit closer to residents, but it does not solve a problem caused by the main service ending too early.",
+        "Planning decisions should separate barriers by type: physical access, service coverage, and operating hours may require different responses."
+      ],
+      "scenario": {
+        "context": "In a residential neighbourhood in Eudapolis, a bus station sits just across a busy road from homes where many older residents and caregivers live. The crossing is difficult for some people, and the last evening service leaves before several care and cleaning shifts end. Residents report both concerns, but city funds can support only one first intervention this planning period.",
+        "planning_challenge": "The city must decide whether to focus first on safer, more usable access to the station or on later service hours. A feeder route could reduce the distance for some residents, but would require ongoing operations and might not help workers whose trips end after the last bus.",
+        "player_task": "Compare the two problems and prioritize the first intervention using the needs of residents who currently cannot complete their journeys.",
+        "constraints": [
+          "The road crossing is a real barrier for residents who walk slowly, use mobility aids, or accompany children.",
+          "Evening service currently ends before some shifts finish.",
+          "Operating resources are limited, while changes to the crossing require coordination with the road authority."
+        ],
+        "reflection_question": "If the city addresses the most urgent barrier first, how should it make sure the other group of residents is not left waiting indefinitely?"
+      },
+      "questions": [
+        {
+          "prompt": "Which statement best explains why the station’s closeness does not guarantee that residents can use it?",
+          "explanation": "Usable access requires both a practical way to reach the station and service at a time that fits the journey. Distance alone leaves out the crossing barrier and the early end of evening service.",
+          "options": [
+            {
+              "text": "Access depends on a usable route to the station as well as service at a useful time.",
+              "is_correct": true,
+              "feedback": "Correct. This accounts for both the difficult crossing and the limited evening timetable."
+            },
+            {
+              "text": "A station is accessible to everyone whenever it is within walking distance.",
+              "is_correct": false,
+              "feedback": "This treats distance as the only factor and overlooks crossing conditions, mobility needs, and service hours."
+            },
+            {
+              "text": "The crossing is the only relevant issue because transit schedules do not affect access.",
+              "is_correct": false,
+              "feedback": "A safe crossing cannot help a worker whose needed service has already ended."
+            },
+            {
+              "text": "Residents can use the station only if a feeder route replaces the existing bus service.",
+              "is_correct": false,
+              "feedback": "The scenario does not show that the existing service must be replaced; it identifies barriers that should be assessed separately."
+            }
+          ]
+        },
+        {
+          "prompt": "The city must choose one first intervention, and its immediate priority is to help workers whose shifts end after the last evening bus. Which approach best fits that criterion?",
+          "explanation": "Later service hours directly address the stated timing problem. A feeder route could help residents reach transit more easily, but would not by itself provide a bus after the current service ends.",
+          "options": [
+            {
+              "text": "Assess a later evening departure that workers can use after their shifts.",
+              "is_correct": true,
+              "feedback": "Correct. This directly matches the city’s stated priority, while the crossing issue remains a separate need to address."
+            },
+            {
+              "text": "Add a feeder route but keep the current last-bus time unchanged.",
+              "is_correct": false,
+              "feedback": "A feeder may reduce distance to transit, but it does not serve workers after the last bus has left."
+            },
+            {
+              "text": "Build a second station without changing the evening timetable or access routes.",
+              "is_correct": false,
+              "feedback": "Another station would not meet the stated timing criterion and may leave the crossing barrier unchanged."
+            },
+            {
+              "text": "Make the crossing the sole priority because it affects older residents.",
+              "is_correct": false,
+              "feedback": "The crossing is important, but this choice does not address the city’s explicitly stated first priority: post-shift service."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Coverage Before the Crowded Peak",
+      "summary": "A growing residential area has no convenient transit route, while a central corridor becomes crowded at peak times. Population totals alone cannot show whether the greater problem is missing coverage or insufficient service where people already travel. The city must compare unmet journeys with existing alternatives before deciding how to direct limited operating resources.",
+      "learning_objectives": [
+        "Distinguish a service-coverage gap from a capacity or crowding problem.",
+        "Identify the risk of planning from population totals without considering travel times and alternatives.",
+        "Prioritize a first service improvement using unmet access needs as a decision criterion."
+      ],
+      "facts": [
+        "Coverage indicates whether people can reach transit for their journeys; capacity concerns whether service can accommodate demand at the times people need it.",
+        "A route that exists on a map may still provide limited practical access if it does not run at relevant times or connect to important destinations.",
+        "Peak crowding can be obscured by averages across the whole day, while an area with no route may be overlooked if planners focus only on current ridership.",
+        "Where resources are limited, comparing the severity of unmet journeys and the availability of alternatives can help explain whether to extend coverage or improve service on an existing corridor."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, households on the outer edge of a residential district have no convenient transit connection to a clinic and nearby jobs. At the same time, a central corridor has crowded trips at the start and end of the workday. Riders on that corridor have another route available for many, though not all, of their trips.",
+        "planning_challenge": "The city has limited operating resources and cannot address every concern at once. It must weigh a coverage gap affecting residents with few alternatives against peak crowding on an established corridor.",
+        "player_task": "Diagnose the different risks in the two areas and prioritize a first improvement using the extent of unmet essential journeys and available alternatives as the decision criteria.",
+        "constraints": [
+          "The outer neighbourhood currently lacks convenient transit to the clinic and nearby jobs.",
+          "Crowding on the central corridor occurs at particular travel peaks rather than evenly throughout the day.",
+          "The alternative route available to some central-corridor riders may not serve every destination or travel time.",
+          "Additional service would require continuing staff and maintenance capacity."
+        ],
+        "reflection_question": "What evidence would persuade you to shift resources from expanding coverage to relieving peak crowding, or the other way around?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the main risk of treating the whole district’s population total as a sufficient guide to transit needs?",
+          "explanation": "A total population figure does not reveal where people are outside service coverage, which trips are crowded at peak times, or whether riders have alternatives. Those differences matter for diagnosing the actual service risk.",
+          "options": [
+            {
+              "text": "It can hide both unmet access in the outer area and peak crowding on the central corridor.",
+              "is_correct": true,
+              "feedback": "Correct. Aggregate population does not show where access is missing or when existing service is strained."
+            },
+            {
+              "text": "It proves that every neighbourhood has the same service need throughout the day.",
+              "is_correct": false,
+              "feedback": "The scenario describes distinct locations and peak periods, so needs are not uniform."
+            },
+            {
+              "text": "It shows that the central corridor should always receive every available service resource.",
+              "is_correct": false,
+              "feedback": "Population totals do not establish that priority; planners also need to consider access gaps and alternative routes."
+            },
+            {
+              "text": "It confirms that the outer neighbourhood has no demand because few residents currently ride transit there.",
+              "is_correct": false,
+              "feedback": "Low current ridership may reflect the lack of convenient service, not an absence of need."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city’s first priority is to address essential journeys for residents with the fewest alternatives, where should it focus first?",
+          "explanation": "The outer neighbourhood lacks convenient transit to a clinic and jobs, while some central-corridor riders have another route. Given the stated criterion, improving outer-area coverage is the stronger first priority, while the city should continue assessing peak crowding.",
+          "options": [
+            {
+              "text": "Develop a transit connection for the outer neighbourhood and then reassess remaining peak crowding.",
+              "is_correct": true,
+              "feedback": "Correct. This addresses the group with the clearest lack of alternatives while keeping the central corridor’s crowding on the planning agenda."
+            },
+            {
+              "text": "Add service only to the central corridor because it already has the most visible riders.",
+              "is_correct": false,
+              "feedback": "Visibility or current ridership alone does not meet the stated priority of serving essential journeys with few alternatives."
+            },
+            {
+              "text": "Withdraw the central corridor’s existing service to create an outer-area connection.",
+              "is_correct": false,
+              "feedback": "This would risk harming existing riders, and the scenario does not require removing current service to address coverage."
+            },
+            {
+              "text": "Wait until both areas show equal current ridership before making any service decision.",
+              "is_correct": false,
+              "feedback": "This treats current use as the only evidence and could keep an underserved neighbourhood without a useful connection."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "A Station Between Homes and the Market",
+      "summary": "A proposed rail station could improve access to homes and a busy market, but the available sites compete with loading space and housing needs. A location that serves one group well may make everyday trips harder for another. The decision can shape who benefits from transit and how neighbourhood land uses change over time.",
+      "learning_objectives": [
+        "Compare station-site choices by considering access for different groups and activities.",
+        "Explain how transit access and competing land uses can create uneven benefits.",
+        "Identify a possible long-term land-use consequence and a way to monitor it."
+      ],
+      "facts": [
+        "A station location that is convenient for the most visible destination may still leave nearby residents or workers with a longer, less usable trip.",
+        "Access is shaped by routes on foot and by the destinations people need, not just by a site’s distance to a neighbourhood centre.",
+        "Transit investment can make an area more attractive for some activities, but changes in land pressure or local business conditions are not guaranteed and depend on wider circumstances.",
+        "Considering loading, emergency access, homes, and daily market activity early can reduce conflicts that would be harder to resolve after a site is chosen."
+      ],
+      "scenario": {
+        "context": "A growing city in Eudapolis is considering a rail station near a residential neighbourhood and a busy market. One possible site is close to both homes and market entrances, but it would use space now needed for deliveries and pedestrian movement. A second site preserves the market’s loading area but is farther from many homes and requires a longer walk for some residents.",
+        "planning_challenge": "The city must choose a site that supports fair access without undermining market operations, nearby homes, or safe movement through the area. Each option distributes its benefits and burdens differently.",
+        "player_task": "Compare the sites using access for residents, market workers, and visitors alongside the space needed for deliveries and safe movement; recommend a location or further condition for the choice.",
+        "constraints": [
+          "Only the two described sites are under consideration in this planning period.",
+          "The closer site competes with market delivery space and pedestrian movement.",
+          "The site that preserves loading requires a longer walk for some residents.",
+          "Market operations and housing needs will continue while the station is planned and built."
+        ],
+        "reflection_question": "If a station improves access but increases pressure on nearby homes or market businesses, what should the city watch for and how could it respond?"
+      },
+      "questions": [
+        {
+          "prompt": "Which site-selection approach best supports spatial equity in this neighbourhood?",
+          "explanation": "Equity means considering who can practically reach the station and who bears the costs of the site, rather than choosing only for one prominent destination. Comparing residents’ and market users’ access alongside safe movement and deliveries makes those trade-offs visible.",
+          "options": [
+            {
+              "text": "Compare usable access for residents and market users while accounting for delivery and pedestrian needs.",
+              "is_correct": true,
+              "feedback": "Correct. This weighs who benefits and who bears burdens instead of treating one group’s convenience as the whole measure."
+            },
+            {
+              "text": "Choose whichever site is closest to the market, regardless of the effects on homes or deliveries.",
+              "is_correct": false,
+              "feedback": "This may help some market trips but overlooks residents and the operational space needed for deliveries."
+            },
+            {
+              "text": "Choose the site that preserves deliveries without assessing the extra walk for residents.",
+              "is_correct": false,
+              "feedback": "Protecting market operations matters, but ignoring residents’ additional travel would leave an important equity effect unexamined."
+            },
+            {
+              "text": "Select the site that looks most central on a map, without comparing routes people can actually use.",
+              "is_correct": false,
+              "feedback": "Map-centre proximity does not establish safe or practical access for residents, workers, and visitors."
+            }
+          ]
+        },
+        {
+          "prompt": "Which is a plausible long-term consequence the city should consider after choosing a station site?",
+          "explanation": "Improved transit access may affect local demand for land and the conditions facing housing and businesses. Those effects are possible, not certain, so monitoring local changes can help the city respond if burdens emerge.",
+          "options": [
+            {
+              "text": "Better access could change pressure on nearby housing or market businesses, so the city should monitor those conditions.",
+              "is_correct": true,
+              "feedback": "Correct. It recognizes a possible longer-term change without treating it as guaranteed."
+            },
+            {
+              "text": "Choosing a station site guarantees that every nearby household and business will benefit equally.",
+              "is_correct": false,
+              "feedback": "Benefits can vary among residents and businesses, and the scenario gives no basis for promising equal outcomes."
+            },
+            {
+              "text": "The station will remove the need for market deliveries because visitors will arrive by rail.",
+              "is_correct": false,
+              "feedback": "Transit access does not eliminate the market’s stated delivery needs."
+            },
+            {
+              "text": "The site choice will have no lasting effect once construction is complete.",
+              "is_correct": false,
+              "feedback": "Land use and access patterns can continue to matter after construction, so longer-term effects should not be dismissed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "The Service Behind the New Station",
+      "summary": "A community wants a new bus station to support growth, but existing transit service is already unreliable because maintenance and staffing needs are not consistently met. Building new infrastructure does not automatically provide dependable journeys. The city must plan for the full lifecycle of service, including what it can operate and maintain after construction.",
+      "learning_objectives": [
+        "Identify operational and maintenance dependencies that support reliable transit.",
+        "Distinguish construction of a facility from ongoing delivery of transit service.",
+        "Assess how an expansion could unintentionally affect existing service when operating capacity is limited."
+      ],
+      "facts": [
+        "A transit facility can support access, but reliable journeys also depend on operations such as staffing, maintenance, and workable schedules.",
+        "Construction and ongoing operations are different commitments: a project can be completed even when the resources needed to use and maintain it are uncertain.",
+        "Expanding the service area without planning for staffing and upkeep may strain existing operations; whether that occurs depends on how the city allocates resources.",
+        "Lifecycle planning considers what will be needed after opening, including upkeep and the capacity to provide service over time, rather than judging a project only by its construction."
+      ],
+      "scenario": {
+        "context": "A community in Eudapolis relies on buses for trips to jobs and services. Riders report unpredictable service, and the transit agency says maintenance needs and available staff already make scheduling difficult. City leaders are considering a new bus station for a growing district, while the agency cannot yet confirm how it would staff and maintain expanded operations.",
+        "planning_challenge": "The city wants to improve future access but risks adding a facility without the operational capacity to provide dependable service. It must weigh a visible expansion against the needs of the existing network and uncertainty about continuing resources.",
+        "player_task": "Recommend what the city should require or assess before committing to the new station, including how the project would affect existing service over its lifecycle.",
+        "constraints": [
+          "Existing riders already experience inconsistent service.",
+          "Maintenance work and staffing needs compete for limited operational capacity.",
+          "The proposed facility is intended to serve a growing district, but its future service plan is not confirmed.",
+          "Construction funding and ongoing operating resources are separate planning considerations."
+        ],
+        "reflection_question": "How should the city respond if future growth makes the station more important, but the resources needed to operate it remain uncertain?"
+      },
+      "questions": [
+        {
+          "prompt": "Which system dependency should the city address before treating the new bus station as a complete service improvement?",
+          "explanation": "The station’s usefulness depends on the transit agency being able to staff, maintain, and schedule service that uses it. Assessing those operations connects the facility to the wider system that delivers journeys.",
+          "options": [
+            {
+              "text": "Confirm a workable plan for staffing, maintenance, and service alongside the facility plan.",
+              "is_correct": true,
+              "feedback": "Correct. This recognizes that infrastructure and ongoing transit operations must work together."
+            },
+            {
+              "text": "Assume that completing construction will resolve the agency’s existing staffing and maintenance needs.",
+              "is_correct": false,
+              "feedback": "Construction does not automatically provide staff or resolve upkeep pressures in the existing network."
+            },
+            {
+              "text": "Assess only how the station looks and how much space it occupies.",
+              "is_correct": false,
+              "feedback": "The site’s physical features matter, but they do not establish whether the agency can operate dependable service."
+            },
+            {
+              "text": "Wait to consider service schedules until after the station has opened.",
+              "is_correct": false,
+              "feedback": "Deferring the operating plan could leave the city without a clear way to deliver the service the facility is meant to support."
+            }
+          ]
+        },
+        {
+          "prompt": "What is a plausible unintended consequence of opening the station without a plan for staffing and maintenance?",
+          "explanation": "If operational capacity does not grow with the facility, resources may be stretched across more service needs, potentially making existing journeys less reliable. This is a risk to assess, not a guaranteed outcome.",
+          "options": [
+            {
+              "text": "The agency could spread limited staff and maintenance capacity more thinly, affecting existing service.",
+              "is_correct": true,
+              "feedback": "Correct. It identifies how an expansion could place new demands on an already constrained operating system."
+            },
+            {
+              "text": "The new station would automatically make existing journeys more reliable without any operational changes.",
+              "is_correct": false,
+              "feedback": "A new facility does not by itself resolve existing maintenance or staffing constraints."
+            },
+            {
+              "text": "The existing network would no longer need maintenance once the new station is in use.",
+              "is_correct": false,
+              "feedback": "The rest of the network would still require upkeep and staff."
+            },
+            {
+              "text": "The agency could guarantee dependable service simply by changing the station’s name.",
+              "is_correct": false,
+              "feedback": "A name change does not address the operational capacity required to deliver service."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Counting Riders Who Cannot Yet Ride",
+      "summary": "A proposed policy would direct transit improvements toward places with the most current riders, but some residents face unsafe walks, long waits, or mobility barriers that suppress current use. Those with fewer travel alternatives may also face greater exposure to heat while reaching or waiting for transit. The city needs to assess the policy by who can actually use the service, not only by recorded boardings.",
+      "learning_objectives": [
+        "Evaluate how a ridership-only allocation policy can overlook underserved groups.",
+        "Explain why current transit use may not represent unmet need or unequal exposure to risk.",
+        "Choose an indicator that tracks usable access for vulnerable residents over time."
+      ],
+      "facts": [
+        "Current ridership reflects both demand and the service people can reach; low use can signal an access barrier rather than low need.",
+        "A policy based only on existing boardings may reinforce unequal service if residents who face mobility, safety, or timing barriers are less able to ride in the first place.",
+        "Average access can conceal differences between neighbourhoods and between residents with different mobility needs, so monitoring should examine those groups separately.",
+        "An indicator focused on usable service access at relevant times can reveal barriers that a count of facilities or total riders alone would miss."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, residents in a low-income neighbourhood often walk along exposed, unshaded streets to reach transit. Older adults and people with limited mobility describe the route as difficult, and evening service is infrequent. The city is considering a policy that directs improvements to the places with the highest current ridership, while residents with few alternatives say the existing measure does not reflect their needs.",
+        "planning_challenge": "The city must decide whether a ridership-only policy fairly directs improvements when barriers may keep vulnerable residents from using transit. It also needs a way to check whether changes improve practical access without overlooking people who remain at risk.",
+        "player_task": "Evaluate the proposed allocation policy and select a monitoring indicator that can show whether residents with greater access barriers are gaining usable transit options.",
+        "constraints": [
+          "Current ridership is lower in the neighbourhood where residents report difficulty reaching transit.",
+          "Older adults and people with limited mobility face different walking barriers from other riders.",
+          "Evening service is infrequent, while some residents need to travel outside busy periods.",
+          "The city needs indicators that can be compared across neighbourhoods and resident groups."
+        ],
+        "reflection_question": "How should the city balance current ridership with unmet need when it cannot improve every neighbourhood at once?"
+      },
+      "questions": [
+        {
+          "prompt": "How should the city evaluate its proposed policy of directing improvements only to places with the highest current ridership?",
+          "explanation": "A ridership-only rule can miss residents whose access barriers prevent them from becoming riders. Evaluating needs, safe and usable approaches, and service at relevant times alongside current boardings gives a fairer picture of who is underserved.",
+          "options": [
+            {
+              "text": "Assess current use alongside barriers and unmet needs among residents with few travel alternatives.",
+              "is_correct": true,
+              "feedback": "Correct. This avoids treating low ridership as proof of low need when access barriers may suppress use."
+            },
+            {
+              "text": "Keep the policy unchanged because current boardings fully measure every resident’s travel need.",
+              "is_correct": false,
+              "feedback": "Boardings record existing use, not journeys people cannot make or barriers that keep them from transit."
+            },
+            {
+              "text": "Direct all improvements to the neighbourhood with the fewest current riders, without examining its needs.",
+              "is_correct": false,
+              "feedback": "This reverses the ridership-only rule but still fails to evaluate what barriers or needs an intervention should address."
+            },
+            {
+              "text": "Assess only the total number of transit facilities in each neighbourhood.",
+              "is_correct": false,
+              "feedback": "Facility counts do not show whether residents can safely reach service or use it at needed times."
+            }
+          ]
+        },
+        {
+          "prompt": "Which indicator would best help the city monitor whether vulnerable residents are gaining practical transit access?",
+          "explanation": "Tracking whether residents with mobility or other access barriers can reach and use service at relevant times reveals more than total boardings or construction counts. Comparing results across groups and neighbourhoods also helps expose unequal outcomes.",
+          "options": [
+            {
+              "text": "The share of residents with access barriers who can reach usable service at the times they need it, reported by neighbourhood.",
+              "is_correct": true,
+              "feedback": "Correct. This focuses on practical access for the people most likely to be missed and allows comparisons between neighbourhoods."
+            },
+            {
+              "text": "The total number of people boarding across the whole city, without separating neighbourhoods or groups.",
+              "is_correct": false,
+              "feedback": "A citywide total can rise while access remains poor for vulnerable residents in a particular neighbourhood."
+            },
+            {
+              "text": "The number of transit facilities constructed, regardless of who can reach or use them.",
+              "is_correct": false,
+              "feedback": "Construction is not the same as usable access, and it does not show who benefits."
+            },
+            {
+              "text": "The average distance between all homes and the nearest transit facility, with no information about routes or schedules.",
+              "is_correct": false,
+              "feedback": "An average distance can hide mobility and safety barriers and does not show whether service runs when residents need it."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

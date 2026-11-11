@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "digital_connectivity",
+  "language_code": "en",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_06a66df39dc1f3a2006af4259fb55887d2881842c2a274b9ca",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "When Every Connection Fails Together",
+      "summary": "A city’s outer neighbourhoods lose service at the same time, including a public internet center that otherwise works well. The shared failures point toward a common connection upstream, so expanding local Wi-Fi before diagnosing that link could leave the main problem untouched.",
+      "learning_objectives": [
+        "Distinguish a shared upstream failure from a gap in local Wi-Fi coverage.",
+        "Use outage patterns and resident reports to identify a likely infrastructure bottleneck.",
+        "Prioritize a diagnostic and resilience plan before adding local access points."
+      ],
+      "facts": [
+        "A backhaul connection carries data between local access points and the wider network. If several sites depend on the same backhaul route, a fault there can disrupt all of them at once.",
+        "A public internet center or Wi-Fi access point can help people connect locally, but it cannot by itself restore a failed upstream connection.",
+        "Outages that coincide across different neighbourhood sites are useful evidence of a shared dependency, though planners should confirm the failure point before choosing a remedy.",
+        "A second route may reduce dependence on one vulnerable connection, but its usefulness depends on its own reliability, agreements, and maintenance arrangements."
+      ],
+      "scenario": {
+        "context": "In a fast-growing city within Eudapolis, households in several outer neighbourhoods report recurring internet outages. Residents say they have devices and affordable subscriptions, and a nearby public internet center also loses its connection during the same periods. Service records show the outages coincide with interruptions on the single upstream fiber route serving those sites.",
+        "planning_challenge": "The city has one engineering team available for its next planning phase. It can investigate the shared route and plan for greater resilience, or it can expand local Community Wi-Fi in neighbourhoods where residents already have local signal but still lose service during the outages.",
+        "player_task": "Identify the most likely service gap and decide what the engineering team should investigate first, using the shared outage pattern as evidence.",
+        "constraints": [
+          "The affected sites currently depend on one upstream fiber route.",
+          "The engineering team can investigate only one corridor in this phase.",
+          "Street works on the route require coordination with other utility work.",
+          "Residents need access to remain as dependable as possible while the cause is investigated."
+        ],
+        "reflection_question": "If the city invests in a second route, how should it weigh the additional resilience against the maintenance and coordination it may require over time?"
+      },
+      "questions": [
+        {
+          "prompt": "Several neighbourhood sites and the public internet center lose service at the same time, while residents still report local signal. Which cause best fits this pattern?",
+          "explanation": "A simultaneous loss across separate local sites points toward a shared dependency. Since the sites rely on one upstream route, investigating that backhaul link is more relevant than assuming each local access point failed independently.",
+          "options": [
+            {
+              "text": "A lack of local Wi-Fi coverage at each affected site",
+              "is_correct": false,
+              "feedback": "This overlooks that residents already report local signal and that the sites fail together. A shared upstream connection is a stronger explanation to investigate."
+            },
+            {
+              "text": "A failure on the shared upstream connection serving the sites",
+              "is_correct": true,
+              "feedback": "Correct. A fault on a common backhaul route can interrupt otherwise separate local services at the same time."
+            },
+            {
+              "text": "A shortage of devices among residents in the outer neighbourhoods",
+              "is_correct": false,
+              "feedback": "Device access can affect who benefits from service, but it does not explain why several sites lose their connection simultaneously."
+            },
+            {
+              "text": "A need to add more public internet centers before checking the route",
+              "is_correct": false,
+              "feedback": "More local access points would not necessarily help if they depend on the same interrupted upstream route."
+            }
+          ]
+        },
+        {
+          "prompt": "The team can investigate only one issue first. Which choice best addresses the evidence while avoiding an unverified fix?",
+          "explanation": "The synchronized outages and single shared route make the upstream link the clearest first diagnostic priority. Confirming the fault before planning a resilience measure avoids spending effort on local Wi-Fi that may not address the cause.",
+          "options": [
+            {
+              "text": "Install Community Wi-Fi at additional sites before examining the route",
+              "is_correct": false,
+              "feedback": "This expands local access but leaves the shared failure unexplained; new sites might depend on the same route."
+            },
+            {
+              "text": "Replace equipment at the public internet center without comparing outage records",
+              "is_correct": false,
+              "feedback": "The center is affected alongside other sites, so treating it as an isolated fault does not fit the available evidence."
+            },
+            {
+              "text": "Investigate the shared route and confirm where service is being interrupted",
+              "is_correct": true,
+              "feedback": "Correct. This tests the most plausible common cause before the city selects a remedy or commits to another route."
+            },
+            {
+              "text": "Wait until residents report that the outages have become more frequent",
+              "is_correct": false,
+              "feedback": "Waiting may prolong a known service problem and provides no better diagnosis than examining the outage pattern already available."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Access Is More Than a Signal",
+      "summary": "A reliable signal near a transit plaza helps some residents, but it does not meet the needs of everyone who is least connected. The city must decide whether to extend Wi-Fi or make a staffed public internet center more usable for residents who lack devices or need help.",
+      "learning_objectives": [
+        "Identify barriers to digital access beyond signal coverage.",
+        "Compare a public Wi-Fi expansion with improved access to a staffed internet center.",
+        "Prioritize an approach using the needs of the least-served residents."
+      ],
+      "facts": [
+        "Access depends on more than whether a signal is nearby: affordability, a suitable device, usable hours, accessibility, language support, and confidence using services can all matter.",
+        "Community Wi-Fi can help people with compatible devices connect in public places, but it does not necessarily provide a device or support for completing a task.",
+        "A staffed public internet center may help people who need shared equipment or assistance, but its location and opening hours affect who can use it.",
+        "A citywide average for coverage can hide groups who remain excluded; planners should look at barriers and outcomes for different residents."
+      ],
+      "scenario": {
+        "context": "In a city within Eudapolis, the connection at a busy transit plaza is reliable. Shift workers say public Wi-Fi there would help them avoid expensive mobile data, but interviews with older residents find that many lack a suitable device and want help with online forms. An existing public internet center has shared computers and staff, sits on an accessible bus route, and closes before many shift workers finish work.",
+        "planning_challenge": "The city can either extend the center’s staffed evening hours or establish Community Wi-Fi at the transit plaza. The plaza is convenient for many commuters, while the center is better suited to people who need equipment or guidance; staff availability limits how much the center’s hours can change.",
+        "player_task": "Compare the two approaches and prioritize the one that best addresses the barriers facing the residents currently least served, while acknowledging who may still be left out.",
+        "constraints": [
+          "The city can support only one of the two approaches in this phase.",
+          "The public internet center already has shared computers and staff, but its current hours exclude many workers.",
+          "The transit plaza is convenient for commuters but does not provide the devices or personal assistance some residents need.",
+          "Staff availability limits the amount of evening access the center can offer."
+        ],
+        "reflection_question": "How could the city sequence future improvements so that helping residents who need devices or support does not leave shift workers with unaffordable access?"
+      },
+      "questions": [
+        {
+          "prompt": "Why does reliable Wi-Fi near the transit plaza not, by itself, mean that all residents can access online services?",
+          "explanation": "Signal availability is only one part of access. People may still lack a suitable device, affordable service, usable hours, or the support needed to complete a task.",
+          "options": [
+            {
+              "text": "Because access also depends on devices, affordability, and whether people can use the service",
+              "is_correct": true,
+              "feedback": "Correct. A signal can be available while important practical barriers still prevent residents from completing online tasks."
+            },
+            {
+              "text": "Because a reliable signal always requires a public internet center nearby",
+              "is_correct": false,
+              "feedback": "A center can support some users, but it is not a universal requirement for Wi-Fi access and does not explain other barriers such as device access."
+            },
+            {
+              "text": "Because transit plazas cannot serve people who use online services",
+              "is_correct": false,
+              "feedback": "The plaza can help commuters with compatible devices; the limitation is that it will not meet every resident’s needs."
+            },
+            {
+              "text": "Because extending Wi-Fi automatically makes service unaffordable",
+              "is_correct": false,
+              "feedback": "The scenario gives no basis for that conclusion. The concern is that Wi-Fi alone does not resolve device and assistance barriers."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city’s first priority is to help residents who currently cannot use online services without a device or guidance, which approach is the better fit?",
+          "explanation": "Extending staffed access at the center directly addresses the stated needs for shared equipment and help. It would not solve every worker’s access problem, but it better matches the explicit priority than a signal expansion alone.",
+          "options": [
+            {
+              "text": "Establish Community Wi-Fi at the plaza, because a nearby signal supplies devices and guidance",
+              "is_correct": false,
+              "feedback": "Wi-Fi can improve connection for people with compatible devices, but it does not supply the equipment or assistance that these residents need."
+            },
+            {
+              "text": "Keep the center’s hours unchanged, because the plaza is convenient for commuters",
+              "is_correct": false,
+              "feedback": "This may suit some commuters but does not address the identified barriers facing residents who lack devices or guidance."
+            },
+            {
+              "text": "Extend the center’s staffed access as far as staffing allows, and review who remains excluded",
+              "is_correct": true,
+              "feedback": "Correct. Shared computers and staff match the stated needs, while reviewing remaining gaps recognizes that limited hours still leave some people out."
+            },
+            {
+              "text": "Move the center to the plaza, because one location can meet every group’s needs",
+              "is_correct": false,
+              "feedback": "The scenario does not establish that moving it is feasible, and one location would not automatically resolve differences in devices, support, or schedules."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Coverage Maps Meet Evening Demand",
+      "summary": "A growing apartment corridor appears covered on the city’s maps, yet residents report slow service during the busiest hours. Meanwhile, a less populated edge area has a genuine coverage gap. The city must distinguish nominal coverage from effective service and direct its limited diagnostic work using evidence of both demand and unmet need.",
+      "learning_objectives": [
+        "Distinguish mapped coverage from reliable service under local demand.",
+        "Diagnose risks when population growth coincides with reported slowdowns.",
+        "Prioritize a focused service assessment using both demand evidence and equity criteria."
+      ],
+      "facts": [
+        "A coverage map can indicate where a network is intended to be available without showing whether service is reliable at busy times or usable inside every building.",
+        "Population growth can increase demand on shared infrastructure, but reported slowdowns alone do not identify the exact bottleneck; planners should investigate before selecting an upgrade.",
+        "A service’s nominal reach is not the same as effective access. Reliability, building conditions, affordability, and users’ ability to connect also matter.",
+        "Prioritization should consider both the number of people affected and the severity of exclusion elsewhere, rather than using population density as the only criterion."
+      ],
+      "scenario": {
+        "context": "In a city within Eudapolis, new apartment buildings are filling a corridor shown as covered on the city’s digital service map. Residents in several buildings report slow connections during evening hours, while reports are less common at other times. A more sparsely settled area at the city’s edge has no mapped coverage. The planning team can conduct one focused service assessment this phase.",
+        "planning_challenge": "Assessing the apartment corridor could reveal whether a shared service constraint is affecting many residents, but directing the team there delays work on the edge-area coverage gap. The city’s stated first-phase aim is to investigate the clearest evidence of poor effective service without treating less-populated areas as unimportant.",
+        "player_task": "Choose where to direct the focused assessment and state what evidence should guide a later investment decision.",
+        "constraints": [
+          "The team can assess only one area in this phase.",
+          "The apartment corridor has growing occupancy and reports of evening slowdowns, but the cause is not yet confirmed.",
+          "The edge area has a coverage gap but fewer reported households seeking service so far.",
+          "The coverage map does not provide information about reliability at peak times or conditions inside individual buildings."
+        ],
+        "reflection_question": "How should the city balance evidence of service strain for many existing residents against a smaller community’s lack of coverage when it sets later investment priorities?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the main risk in treating the apartment corridor’s mapped coverage as proof that residents receive adequate service?",
+          "explanation": "A coverage map describes intended reach, not necessarily service quality during peak demand or conditions inside buildings. The reported evening slowdowns therefore warrant investigation even where the map shows coverage.",
+          "options": [
+            {
+              "text": "The map may show intended reach without revealing reliability during busy hours",
+              "is_correct": true,
+              "feedback": "Correct. Mapped coverage does not establish that service remains usable when demand is high or inside each building."
+            },
+            {
+              "text": "The reports prove that every household in the corridor has the same service problem",
+              "is_correct": false,
+              "feedback": "The reports are a warning worth investigating, but they do not establish identical experiences for every household."
+            },
+            {
+              "text": "The map shows that the edge area already has reliable service",
+              "is_correct": false,
+              "feedback": "The scenario explicitly states that the edge area has no mapped coverage; the apartment map says nothing that reverses that gap."
+            },
+            {
+              "text": "The slowdowns must be caused by a lack of devices in the apartments",
+              "is_correct": false,
+              "feedback": "The scenario does not identify device access as the cause. The source of evening slowdowns remains to be assessed."
+            }
+          ]
+        },
+        {
+          "prompt": "Given the city’s stated first-phase aim, where should the team conduct its one focused assessment?",
+          "explanation": "The apartment corridor has a growing population and specific reports of time-linked slow service, making it the clearest evidence of degraded effective service to investigate first. The edge gap still requires a later plan; the assessment should not be mistaken for a judgment that its residents do not matter.",
+          "options": [
+            {
+              "text": "Assess the apartment corridor’s evening service conditions and identify the bottleneck before choosing an upgrade",
+              "is_correct": true,
+              "feedback": "Correct. This uses the strongest current evidence of poor effective service and avoids assuming the cause before investing."
+            },
+            {
+              "text": "Assess only the edge area, because a coverage gap always affects more people than slow service",
+              "is_correct": false,
+              "feedback": "The scenario provides no basis for that claim, and it conflicts with the city’s stated aim to investigate the clearest evidence of poor effective service."
+            },
+            {
+              "text": "Skip both areas and use the coverage map as the complete measure of service",
+              "is_correct": false,
+              "feedback": "The map does not show peak-time reliability or conditions inside buildings, so it cannot answer the reported problem."
+            },
+            {
+              "text": "Direct the team to whichever area has the higher population, without reviewing service reports",
+              "is_correct": false,
+              "feedback": "Population is relevant, but this ignores evidence about the kind and severity of the service problem and would not diagnose a bottleneck."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Choosing a Site Without Excluding Neighbours",
+      "summary": "A proposed public internet center could be placed near transit and homes, but the convenient site is also a working market space. An alternative parcel has a nearby fiber connection but is harder to reach, especially in the evening. The city must weigh practical access against the livelihoods and shared uses that a site decision can disrupt.",
+      "learning_objectives": [
+        "Evaluate site equity using travel conditions and the needs of different groups.",
+        "Compare convenient access with land-use impacts and connection constraints.",
+        "Explain how a siting choice can shape service use and neighbourhood opportunities over time."
+      ],
+      "facts": [
+        "A site’s straight-line distance from residents is not the same as practical access; routes, transit schedules, safety, opening hours, and mobility needs can change who can use it.",
+        "A conveniently located public facility may still impose costs on existing users of the land, so equity assessment should include people whose activities could be displaced.",
+        "Proximity to an existing network connection may simplify some planning tasks, but it does not by itself make a site accessible to residents.",
+        "Siting decisions can shape travel habits and who benefits for years. If a facility is difficult to reach at relevant times, its potential public value may not be realized equally."
+      ],
+      "scenario": {
+        "context": "In a city within Eudapolis, planners are choosing one site for a public internet center. One civic parcel is beside a bus interchange and affordable housing, but local vendors use part of it for a weekly market. A second city-owned parcel is near an existing fiber connection and an operations depot, but it is farther from housing and evening bus service ends before many shift workers finish work. The city can explore a shared-use arrangement at the first parcel, but that requires discussion with vendors and site planning.",
+        "planning_challenge": "The transit-side parcel offers more practical access for residents who rely on buses, while using it could disrupt vendor livelihoods. The remote parcel is closer to an existing connection but harder to reach at the times some residents need service.",
+        "player_task": "Compare both sites using access, land-use impacts, and connection needs. Recommend a site and identify a step that would reduce the main equity cost of that choice.",
+        "constraints": [
+          "The city can select only one parcel for this phase.",
+          "The transit-side parcel is actively used by weekly market vendors.",
+          "A shared-use arrangement at the transit-side parcel requires negotiation and may affect how the site is organized.",
+          "The remote parcel is near an existing fiber connection but has limited evening transit access."
+        ],
+        "reflection_question": "If the transit-side site is chosen, how could the city protect market livelihoods while ensuring that access improvements remain useful to residents over the long term?"
+      },
+      "questions": [
+        {
+          "prompt": "Which assessment would best judge whether the two possible sites are equitable for both residents and existing land users?",
+          "explanation": "Equity depends on who can practically reach and use the center as well as who bears the cost of changing a site’s current use. Considering routes, work schedules, mobility, and vendors’ livelihoods reveals more than distance or network proximity alone.",
+          "options": [
+            {
+              "text": "Compare residents’ practical travel at relevant times and include the effects on market vendors",
+              "is_correct": true,
+              "feedback": "Correct. This considers both who can use the service and who may lose from the site decision."
+            },
+            {
+              "text": "Choose the parcel nearest the existing fiber connection, because network proximity measures public access",
+              "is_correct": false,
+              "feedback": "Network proximity is a planning consideration, but it does not show whether residents can reach the site or what land uses may be displaced."
+            },
+            {
+              "text": "Choose the parcel with the shortest straight-line distance to the largest group of residents",
+              "is_correct": false,
+              "feedback": "This overlooks transit schedules, mobility and work-hour needs, and the vendors who currently use the convenient parcel."
+            },
+            {
+              "text": "Compare only the number of people who live beside each parcel",
+              "is_correct": false,
+              "feedback": "Nearby population alone misses practical travel conditions and the livelihoods affected by changing the market site."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city chooses the remote parcel mainly because it is near fiber, what is a plausible longer-term risk?",
+          "explanation": "The remote location may be harder for residents to reach when they need the service, particularly when evening buses are unavailable. The facility’s public benefit could therefore be uneven even if its network connection is convenient; this is a risk to assess, not a guaranteed outcome.",
+          "options": [
+            {
+              "text": "The center could be difficult for some residents to use regularly, so benefits may remain uneven",
+              "is_correct": true,
+              "feedback": "Correct. The stated distance and evening transit limits could make practical access harder for shift workers and other residents without convenient transport."
+            },
+            {
+              "text": "The center will necessarily have unreliable internet because it is far from housing",
+              "is_correct": false,
+              "feedback": "The scenario says the parcel is near an existing fiber connection; distance from housing does not establish network reliability."
+            },
+            {
+              "text": "The weekly market will automatically move to the remote parcel and lose no activity",
+              "is_correct": false,
+              "feedback": "No such relocation is described. Choosing the remote site does not resolve or guarantee the market’s future."
+            },
+            {
+              "text": "The transit-side parcel will become equally accessible without any discussion with vendors",
+              "is_correct": false,
+              "feedback": "This does not follow from choosing the remote parcel and ignores the land-use conflict that needs attention at the other site."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Plan for the Network After Installation",
+      "summary": "A city can install more Community Wi-Fi, but existing sites already wait for repairs because maintenance staff and service agreements are stretched. Digital infrastructure depends on more than construction: ongoing power, backhaul, support, and clear responsibility all affect whether residents can rely on it.",
+      "learning_objectives": [
+        "Identify operational dependencies that affect digital service reliability.",
+        "Compare expansion plans with available maintenance and support capacity.",
+        "Analyze how an unfunded lifecycle plan could create unintended service losses."
+      ],
+      "facts": [
+        "Digital infrastructure depends on connected systems: local access needs power, a path to the wider network, equipment maintenance, and people or agreements that keep these elements working.",
+        "Construction is a one-time step, while operation and repair continue. A plan that funds installation but not ongoing support can create assets that are difficult to keep dependable.",
+        "Nominal availability is not effective service when faults remain unresolved; repeated or long-lasting interruptions can especially burden residents who rely on a small number of access options.",
+        "Before expanding, planners can assign maintenance responsibility, identify recurring needs, and phase work to match the capacity of staff and service partners."
+      ],
+      "scenario": {
+        "context": "In a city within Eudapolis, existing Community Wi-Fi sites serve several neighbourhoods where many residents rely on shared public access. Repairs have been delayed because the small maintenance team has no continuing support agreement for some equipment. A one-time grant could fund more installations, but the grant does not cover ongoing operations, and the team also handles service issues at existing sites.",
+        "planning_challenge": "Expanding now could reach additional residents, but the city has not identified who will maintain new equipment or how recurring support will be arranged. Focusing first on a maintenance plan could improve reliability of existing access but delay expansion into an area without nearby public connectivity.",
+        "player_task": "Choose whether to expand immediately or phase the work around operational readiness. Explain which service dependencies and responsibilities must be settled before committing to the next installation.",
+        "constraints": [
+          "The grant covers installation but not ongoing operations.",
+          "The existing maintenance team is small and already has delayed repairs.",
+          "Some current equipment lacks a continuing support agreement.",
+          "Residents in an area without nearby public access are asking for service, so delaying expansion also has a cost."
+        ],
+        "reflection_question": "How would you decide when the city has enough operational capacity to expand without making current service less dependable?"
+      },
+      "questions": [
+        {
+          "prompt": "Which planning step best addresses the system dependencies behind both new and existing digital access?",
+          "explanation": "Access depends on functioning equipment, power, a route to the wider network, and ongoing support. Assigning responsibility and planning for those dependencies before expansion is more reliable than treating installation as the whole service.",
+          "options": [
+            {
+              "text": "Identify who will maintain the equipment and how power, backhaul, and ongoing support will be handled",
+              "is_correct": true,
+              "feedback": "Correct. This addresses the operational chain needed to keep access working, not just the construction step."
+            },
+            {
+              "text": "Count planned installation sites and treat that total as evidence of reliable service",
+              "is_correct": false,
+              "feedback": "A site count says little about whether equipment is powered, connected, maintained, or usable over time."
+            },
+            {
+              "text": "Install the new equipment first and decide later who will repair it",
+              "is_correct": false,
+              "feedback": "This repeats the gap affecting existing sites and risks adding equipment without a responsible support arrangement."
+            },
+            {
+              "text": "Focus only on the network connection and assume power and maintenance will follow",
+              "is_correct": false,
+              "feedback": "Backhaul matters, but it is only one dependency; power and repair arrangements also affect dependable service."
+            }
+          ]
+        },
+        {
+          "prompt": "What is a plausible unintended consequence of spending the grant on new installations before arranging ongoing support?",
+          "explanation": "Because the maintenance team already has delayed repairs, adding equipment without support arrangements could increase unresolved faults or divide the team’s attention. That could weaken existing access while the new sites also remain difficult to maintain.",
+          "options": [
+            {
+              "text": "The city may add sites while repair delays grow and existing service becomes less dependable",
+              "is_correct": true,
+              "feedback": "Correct. With a small team and unresolved maintenance needs, expansion without support could strain the service residents already rely on."
+            },
+            {
+              "text": "The grant will automatically provide continuing staff and repair agreements",
+              "is_correct": false,
+              "feedback": "The scenario states that the grant covers installation, not ongoing operations or support."
+            },
+            {
+              "text": "New installations will remove the need to maintain older equipment",
+              "is_correct": false,
+              "feedback": "The scenario gives no reason to expect new sites to replace existing ones or eliminate their maintenance needs."
+            },
+            {
+              "text": "Delaying all expansion will immediately provide nearby access to the unserved area",
+              "is_correct": false,
+              "feedback": "A maintenance plan may help existing service, but it does not itself extend access to the area requesting it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Keep Essential Services Reachable",
+      "summary": "A city plans to require residents to use an online portal for essential support, but some people depend on shared access and others face barriers involving disability, language, privacy, or outages. Evaluating the policy means testing whether residents can complete important tasks safely and reliably, not just whether a network signal exists.",
+      "learning_objectives": [
+        "Evaluate an online-service policy for its effects on residents with different access needs.",
+        "Identify privacy and reliability risks associated with shared or public access.",
+        "Select a privacy-conscious indicator that reveals unequal service outcomes."
+      ],
+      "facts": [
+        "Making a service online-only can exclude residents who lack an affordable connection, a suitable device, accessible software, language support, or help completing the task.",
+        "Shared or public access can be useful, but sensitive tasks may require privacy and a safe way to get assistance; planners should not assume every public setting is suitable.",
+        "A connection point count or total login count measures infrastructure or activity, not whether residents successfully complete essential services.",
+        "Outcome monitoring is more informative when it examines completion and access failures for different groups, while protecting personal information and avoiding unnecessary collection of sensitive data."
+      ],
+      "scenario": {
+        "context": "In a city within Eudapolis, officials propose making applications for essential housing support available only through an online portal. Some residents use public Wi-Fi or shared computers; residents with disabilities and people who need language assistance say they may need help to complete the application. The current public internet center has limited hours, and some applicants are concerned about completing sensitive forms in shared spaces. Service interruptions also occur occasionally.",
+        "planning_challenge": "An online portal could make the process more convenient for residents with reliable, private access, but an online-only rule could block or expose others. The city must protect access to essential support while improving digital service and monitoring who is being left behind.",
+        "player_task": "Evaluate the online-only proposal and select a monitoring measure that can reveal unequal ability to complete applications without collecting unnecessary personal information.",
+        "constraints": [
+          "The public internet center has limited opening hours.",
+          "Some applicants rely on shared devices or public Wi-Fi for sensitive forms.",
+          "Residents have different accessibility and language-support needs.",
+          "Service interruptions occur, and the city must protect applicants’ private information."
+        ],
+        "reflection_question": "How can the city expand digital access while ensuring that residents who cannot safely or reliably use the portal still receive essential support?"
+      },
+      "questions": [
+        {
+          "prompt": "Which policy best protects access to essential housing support while the city improves its online portal?",
+          "explanation": "An online-only rule makes successful access depend on every applicant having a suitable, reliable, private, and accessible way to connect. Keeping assisted and non-digital routes available avoids making those conditions a barrier to essential support.",
+          "options": [
+            {
+              "text": "Require online applications and direct anyone who cannot connect to use public Wi-Fi",
+              "is_correct": false,
+              "feedback": "This assumes that a public signal resolves device, accessibility, language, reliability, and privacy barriers."
+            },
+            {
+              "text": "Keep assisted and non-digital application routes while improving the portal’s accessibility and support",
+              "is_correct": true,
+              "feedback": "Correct. This allows the city to improve digital service without making reliable private access a condition for receiving essential support."
+            },
+            {
+              "text": "Pause all online services until every applicant has a private device",
+              "is_correct": false,
+              "feedback": "This could withhold a useful route from residents who can use it and sets a condition the city has not shown it can meet."
+            },
+            {
+              "text": "Make the online portal optional only for residents who already use the public internet center",
+              "is_correct": false,
+              "feedback": "This ties access to one facility and its limited hours, excluding residents who can use other routes or need different support."
+            }
+          ]
+        },
+        {
+          "prompt": "Which indicator would best show whether the policy is working fairly, while limiting unnecessary exposure of applicants’ information?",
+          "explanation": "A privacy-conscious review of successful completion and access-related failures, broken down by relevant access needs where safe, can show who is struggling to use the service. Counts of access points or logins cannot show whether applications were completed equitably.",
+          "options": [
+            {
+              "text": "The total number of Community Wi-Fi locations in the city",
+              "is_correct": false,
+              "feedback": "This measures the presence of infrastructure, not whether different residents can complete an essential application."
+            },
+            {
+              "text": "The total number of portal visits, without checking whether applications were completed",
+              "is_correct": false,
+              "feedback": "Visits can include failed or abandoned attempts and reveal little about unequal barriers."
+            },
+            {
+              "text": "Privacy-protected completion and access-failure rates, reviewed across relevant access needs without identifying individuals",
+              "is_correct": true,
+              "feedback": "Correct. This focuses on the outcome that matters and can reveal unequal barriers while avoiding unnecessary personal data collection."
+            },
+            {
+              "text": "The number of applications submitted online, regardless of how many people could not use the portal",
+              "is_correct": false,
+              "feedback": "Online submissions alone omit residents who were unable to start or finish an application, so they can conceal exclusion."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,513 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "water_supply",
+  "language_code": "en",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0123a3e1d008c7a7006af41ac53f1c87d2908e5d1f3fc20c3b",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "When Treated Water Cannot Reach Home",
+      "summary": "In a growing city in Eudapolis, a treatment plant supplies treated water, yet older homes uphill face frequent interruptions. The planning challenge is to find whether the main gap is water treatment or the network that carries water to residents before choosing where to act.",
+      "learning_objectives": [
+        "Distinguish a treatment problem from a distribution problem using service evidence.",
+        "Identify how aging or constrained pipes can disrupt household access.",
+        "Prioritize an initial investigation or improvement that addresses the likely bottleneck."
+      ],
+      "facts": [
+        "A treatment plant can produce treated water without ensuring it reaches every neighbourhood reliably; pipes, pumping, and local network conditions also matter.",
+        "If interruptions cluster in a particular part of the network while treatment output is steady, distribution problems deserve investigation before assuming the city needs more treatment capacity.",
+        "Pipe maintenance can require excavation and coordination with other street work, so timing repairs alongside planned road works may reduce disruption.",
+        "A citywide average can conceal neighbourhood-level service gaps; reports from affected households help reveal where service is failing."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, the water treatment plant's records show steady treated-water output. Residents in an older uphill neighbourhood report frequent interruptions, and a nearby clinic says it needs more dependable service. New homes are also being added at the city's edge.",
+        "planning_challenge": "The city must decide whether the main gap is inadequate treatment or unreliable delivery through the older neighbourhood's water network. Residents need a prompt response, while the city wants to avoid building capacity that does not address the cause of interruptions.",
+        "player_task": "Use the difference between plant records and neighbourhood reports to identify the most likely service gap, then choose a first planning action that can test or address it.",
+        "constraints": [
+          "The older neighbourhood's pipes have not been assessed recently.",
+          "Excavation would disrupt a narrow street used by residents and the clinic.",
+          "New housing may raise demand, but its effect on the existing network is not yet known."
+        ],
+        "reflection_question": "How would you balance urgent repairs for current residents with planning for demand from new homes?"
+      },
+      "questions": [
+        {
+          "prompt": "The treatment plant reports steady output, but interruptions are concentrated in one older neighbourhood. Which cause-and-effect explanation is most consistent with this evidence?",
+          "explanation": "Steady treatment output alongside localized interruptions points toward a delivery problem in the distribution network, though inspection is needed to confirm the cause.",
+          "options": [
+            {
+              "text": "A local distribution bottleneck may be preventing reliable delivery.",
+              "is_correct": true,
+              "feedback": "Correct. A localized pattern with steady plant output makes the pipes or other parts of the local network a reasonable first place to investigate."
+            },
+            {
+              "text": "The city must be treating too much water for the neighbourhood.",
+              "is_correct": false,
+              "feedback": "This assumes that higher treatment output causes interruptions, which the evidence does not support; it overlooks the localized service pattern."
+            },
+            {
+              "text": "The clinic's water use must be causing all household interruptions.",
+              "is_correct": false,
+              "feedback": "The clinic may be affected too, but the scenario gives no evidence that it is causing other residents' interruptions."
+            },
+            {
+              "text": "New housing is already the confirmed cause of the interruptions.",
+              "is_correct": false,
+              "feedback": "New housing could affect future demand, but its effect is unknown and does not explain why problems are concentrated in this older neighbourhood."
+            }
+          ]
+        },
+        {
+          "prompt": "What is the strongest first action given the plant's steady output and the neighbourhood's repeated interruptions?",
+          "explanation": "Inspecting the local network tests the likely bottleneck and can guide targeted repairs. It is more directly connected to the evidence than expanding treatment capacity immediately.",
+          "options": [
+            {
+              "text": "Inspect the affected network and coordinate any needed repairs with street work.",
+              "is_correct": true,
+              "feedback": "Correct. This targets the likely delivery gap, checks the cause, and considers how to limit disruption during repairs."
+            },
+            {
+              "text": "Expand the treatment plant before checking the neighbourhood pipes.",
+              "is_correct": false,
+              "feedback": "This could add treatment capacity without fixing the localized delivery problem indicated by the evidence."
+            },
+            {
+              "text": "Wait until the new homes are occupied before investigating current interruptions.",
+              "is_correct": false,
+              "feedback": "This delays a response to residents and a clinic already experiencing unreliable service."
+            },
+            {
+              "text": "Use the citywide average service level to close the complaint review.",
+              "is_correct": false,
+              "feedback": "A citywide average can hide a concentrated local problem, so it is not enough to judge this neighbourhood's service."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Near the Network, Still Out of Reach",
+      "summary": "A residential settlement in Eudapolis lies near a water tower, but many households still rely on a shared collection point. Physical distance alone does not guarantee practical access, so the city must compare a network extension with household rainwater harvesting in light of local conditions.",
+      "learning_objectives": [
+        "Explain why proximity to water infrastructure does not necessarily mean reliable household access.",
+        "Compare network connections with rainwater harvesting as approaches with different strengths and limits.",
+        "Identify information about affordability, weather, and household needs that should guide a service decision."
+      ],
+      "facts": [
+        "A nearby water tower or main does not by itself show that households are connected, can afford a connection, or can reliably collect water.",
+        "Access includes practical factors such as walking distance, service continuity, affordability, and whether residents can safely use the available supply.",
+        "Rainwater harvesting can supplement other sources where roofs and storage are suitable, but its contribution depends on rainfall patterns, storage, and appropriate handling.",
+        "A network extension may provide a more dependable shared service when a treated supply is available, but connection costs and construction routes can affect who benefits."
+      ],
+      "scenario": {
+        "context": "On the edge of a growing city in Eudapolis, a residential settlement is close to a water tower but is not fully connected to the water network. Many residents, including older adults, walk to a shared collection point. Rain is common in one part of the year, while dry spells also occur.",
+        "planning_challenge": "The city can begin planning a network extension or support household rainwater harvesting. Residents need easier access, but the approaches have different limits: connections require street work and household participation, while rainfall and available storage vary.",
+        "player_task": "Compare the two approaches and recommend a first step that improves practical access while accounting for seasonal conditions and households with limited ability to pay or store water.",
+        "constraints": [
+          "Narrow streets make network construction disruptive.",
+          "Some households cannot readily afford connection work or suitable storage.",
+          "Rainfall is seasonal, and dry spells occur.",
+          "The city has not yet mapped which households are connected or how long residents travel to collect water."
+        ],
+        "reflection_question": "How could the city make access more equitable without treating a seasonal supply as a dependable replacement for a network?"
+      },
+      "questions": [
+        {
+          "prompt": "Why does being close to the water tower not prove that residents have adequate access to water?",
+          "explanation": "Proximity describes location, not whether a household is connected, can afford service, or can obtain water reliably and conveniently.",
+          "options": [
+            {
+              "text": "Households may still lack connections or face barriers to collecting and paying for water.",
+              "is_correct": true,
+              "feedback": "Correct. Practical access depends on connections, affordability, reliability, and collection conditions, not just distance to infrastructure."
+            },
+            {
+              "text": "A tower guarantees that every nearby household receives water continuously.",
+              "is_correct": false,
+              "feedback": "This treats proximity as proof of service and overlooks connections and the wider network."
+            },
+            {
+              "text": "Only the amount of rain determines whether residents can use the tower.",
+              "is_correct": false,
+              "feedback": "Rainfall may affect some water options, but it does not explain whether households can connect to or collect water from the network."
+            },
+            {
+              "text": "Access can be judged from the city's total water supply alone.",
+              "is_correct": false,
+              "feedback": "A citywide supply figure can conceal households who remain unconnected or face long collection trips."
+            }
+          ]
+        },
+        {
+          "prompt": "The city wants a more dependable improvement for households currently walking to a shared point. Rain is seasonal, and some households have limited storage. Which approach is the strongest first priority?",
+          "explanation": "Planning a staged network extension, while addressing affordability and construction disruption, is more likely to provide dependable access than relying on seasonal rainfall alone. Rainwater harvesting may still supplement service where conditions suit it.",
+          "options": [
+            {
+              "text": "Plan a network extension and address connection affordability and construction impacts.",
+              "is_correct": true,
+              "feedback": "Correct. This directly responds to the access gap while recognizing that connections and street work can create barriers that need planning."
+            },
+            {
+              "text": "Rely only on household rainwater harvesting throughout the year.",
+              "is_correct": false,
+              "feedback": "This overlooks dry spells and the limited storage some households can afford."
+            },
+            {
+              "text": "Build another water tower before checking which homes lack connections.",
+              "is_correct": false,
+              "feedback": "The settlement is already near a tower; another one would not necessarily resolve missing connections or collection barriers."
+            },
+            {
+              "text": "Keep the shared collection point as the only option because it already exists.",
+              "is_correct": false,
+              "feedback": "This leaves the long collection trips in place and does not compare ways to improve household access."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Growth Beyond the Reliable Service Area",
+      "summary": "A district in Eudapolis appears covered by the water network, but new homes and evening service complaints raise questions about whether supply is reaching people when they need it. The city must distinguish treatment capacity from effective service and spend its next improvement budget where evidence points to the greatest risk.",
+      "learning_objectives": [
+        "Distinguish network coverage from reliable service at times of high demand.",
+        "Identify how growth and peak use can expose a system bottleneck.",
+        "Prioritize an improvement using service evidence while preserving options for future demand."
+      ],
+      "facts": [
+        "A map showing that a neighbourhood is within a service area does not show whether households receive reliable water at every time of day.",
+        "Typical or average demand can conceal periods when many users need water at once; peaks can reveal limits in distribution or treatment.",
+        "Treatment capacity and effective service are different: a system may have adequate treatment output but still fail to deliver water consistently to distant or constrained parts of the network.",
+        "Planned growth should be considered alongside current service complaints, but investment should be tied to evidence about the actual bottleneck."
+      ],
+      "scenario": {
+        "context": "A growing district in Eudapolis is marked as covered by the water network. The treatment plant's records show that its usual output meets current demand, but residents in distant blocks report low service during evening peaks. New homes are planned, and the city can fund either targeted pipe renewal in areas with repeated complaints or a treatment plant expansion in this phase.",
+        "planning_challenge": "The city must address current unreliability without overlooking future growth. Choosing a plant expansion may not help if delivery through the network is the immediate problem, while focusing only on pipes could leave future treatment needs unresolved.",
+        "player_task": "Use the pattern of complaints and plant records to choose which investment to prioritize this phase, and state what evidence should inform the next capacity decision.",
+        "constraints": [
+          "The improvement budget cannot cover both options in this phase.",
+          "Evening complaints are concentrated in distant blocks, but the pipes have not been fully assessed.",
+          "New homes are planned, but their timing and water demand are uncertain.",
+          "The city needs to maintain service during any pipe work."
+        ],
+        "reflection_question": "What new evidence would convince you to shift priority from network improvements to additional treatment capacity as the district grows?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the clearest risk indicated by adequate usual plant output alongside evening complaints in distant blocks?",
+          "explanation": "The evidence suggests a gap between nominal treatment capacity and reliable delivery at peak times in parts of the network. The pipes should be assessed before assuming that treatment capacity is the main problem.",
+          "options": [
+            {
+              "text": "Network coverage may overstate the reliability of service at peak times.",
+              "is_correct": true,
+              "feedback": "Correct. Being within the mapped service area does not establish that distant households receive reliable service during periods of high demand."
+            },
+            {
+              "text": "The treatment plant's usual output proves that every household has enough water.",
+              "is_correct": false,
+              "feedback": "This confuses usual output with household-level reliability and ignores the evening complaints."
+            },
+            {
+              "text": "Planned new homes have already caused the current complaints.",
+              "is_correct": false,
+              "feedback": "The new homes are planned, so the scenario does not show that they caused current service problems."
+            },
+            {
+              "text": "The city has no service gap because the district is mapped as covered.",
+              "is_correct": false,
+              "feedback": "A coverage map does not capture whether service is dependable at specific locations and times."
+            }
+          ]
+        },
+        {
+          "prompt": "Given the current evidence and the limited budget, what should the city prioritize this phase?",
+          "explanation": "Targeted pipe assessment and renewal best match the localized complaints and steady usual plant output. The city should still track growth and reconsider treatment capacity if evidence shows that source or treatment limits are emerging.",
+          "options": [
+            {
+              "text": "Prioritize targeted pipe assessment and renewal in areas with repeated complaints.",
+              "is_correct": true,
+              "feedback": "Correct. This addresses the strongest current evidence while leaving room to reassess treatment capacity as growth becomes clearer."
+            },
+            {
+              "text": "Prioritize treatment plant expansion without assessing the distant blocks.",
+              "is_correct": false,
+              "feedback": "This may not fix a localized delivery problem, which the complaint pattern makes important to investigate."
+            },
+            {
+              "text": "Spend the full budget on extending service to the planned homes first.",
+              "is_correct": false,
+              "feedback": "This gives future development priority over current residents with repeated complaints and does not resolve the known uncertainty."
+            },
+            {
+              "text": "Delay all improvements until the planned homes are occupied.",
+              "is_correct": false,
+              "feedback": "Waiting leaves current service problems unaddressed even though the city already has evidence about where complaints occur."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Choosing a Site Without Shifting the Burden",
+      "summary": "An existing water treatment plant in Eudapolis needs more space, but its expansion competes with a community garden and nearby housing. The city must weigh a reliable water service against the local costs of land use and decide how to avoid leaving the same residents to bear the burdens of essential infrastructure.",
+      "learning_objectives": [
+        "Compare who benefits from water infrastructure with who may bear its local land-use costs.",
+        "Identify information and participation needed before choosing a site.",
+        "Evaluate longer-term consequences of a site decision and its alternatives."
+      ],
+      "facts": [
+        "Water infrastructure can serve people across a wide area while placing construction, traffic, or land-use burdens near a particular site.",
+        "Fair planning considers both the distribution of service benefits and the distribution of local costs, rather than relying only on citywide totals.",
+        "A site decision should account for the uses displaced and for practical alternatives, including whether another location would complicate service connections or delay improvements.",
+        "Involving nearby residents and users of the affected land can reveal impacts and needs that a citywide planning view might miss."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, an existing water treatment plant needs additional space to serve a growing population. The adjacent parcel is a community garden used by nearby residents, including families in lower-income housing. A farther parcel could also be considered, but it is used for another planned neighbourhood purpose and would require a different project layout.",
+        "planning_challenge": "Expanding beside the existing plant could support water service but remove a valued shared space and concentrate construction activity near nearby homes. Choosing the farther parcel could preserve the garden but affect another planned use and make project coordination more complex.",
+        "player_task": "Compare the parcels by considering service needs, land uses displaced, nearby residents' concerns, and the distribution of benefits and burdens. Recommend what the city should assess before selecting a site.",
+        "constraints": [
+          "The community garden is actively used and cannot simply be replaced without affecting its users.",
+          "Nearby residents already experience construction activity from other street projects.",
+          "The farther parcel is reserved for another planned neighbourhood use.",
+          "The city needs to plan for additional water service without assuming either site is impact-free."
+        ],
+        "reflection_question": "If one location makes the water project easier but places more costs on nearby residents, what would make that trade-off fair over the long term?"
+      },
+      "questions": [
+        {
+          "prompt": "Which approach best addresses spatial and social equity before the city chooses an expansion site?",
+          "explanation": "A fair comparison identifies who will receive improved service and who will lose land or experience local disruption, then includes affected users in assessing alternatives and mitigation.",
+          "options": [
+            {
+              "text": "Compare service benefits and local burdens at both sites, with input from affected residents and garden users.",
+              "is_correct": true,
+              "feedback": "Correct. This considers both the wider public benefit and the people who may bear concentrated costs."
+            },
+            {
+              "text": "Choose the parcel closest to the existing plant without consulting nearby residents.",
+              "is_correct": false,
+              "feedback": "Proximity may be relevant, but this overlooks the garden's users and the local burdens of expansion."
+            },
+            {
+              "text": "Choose the farther parcel solely because it is not beside homes.",
+              "is_correct": false,
+              "feedback": "This may shift impacts to another planned use and assumes distance from homes settles the equity question."
+            },
+            {
+              "text": "Keep the garden unchanged and dismiss the need for additional water service.",
+              "is_correct": false,
+              "feedback": "This protects one valued use but fails to address the stated need to plan for additional water service."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city expands beside the plant without addressing the garden's loss or nearby disruption, what is a plausible long-term consequence?",
+          "explanation": "The project could improve water service while leaving nearby residents with a lasting loss of shared space and a concentrated burden. Considering mitigation and alternatives can help prevent the costs from falling unfairly on the same community.",
+          "options": [
+            {
+              "text": "The water benefit may be widely shared while local land-use costs remain concentrated nearby.",
+              "is_correct": true,
+              "feedback": "Correct. Infrastructure benefits can reach many residents even as some local costs persist for the people closest to the site."
+            },
+            {
+              "text": "The garden will necessarily return once construction is complete.",
+              "is_correct": false,
+              "feedback": "The scenario says the parcel would be used for expansion; it provides no basis for assuming the garden will return."
+            },
+            {
+              "text": "The project will remove all future pressure on water infrastructure.",
+              "is_correct": false,
+              "feedback": "Additional space does not guarantee that future water needs or infrastructure challenges will disappear."
+            },
+            {
+              "text": "The farther parcel will automatically become available for the garden.",
+              "is_correct": false,
+              "feedback": "The farther parcel has another planned use, so it cannot be treated as an available replacement without further assessment."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Capacity Is More Than Construction",
+      "summary": "A city in Eudapolis is considering a new water treatment plant, but its maintenance team is already stretched and the source can vary during dry periods. A lifecycle plan must connect reliable sources, trained operators, routine maintenance, and the distribution network instead of treating construction as the whole solution.",
+      "learning_objectives": [
+        "Identify the source, treatment, staffing, and distribution dependencies behind reliable water service.",
+        "Compare a construction proposal with the operating and maintenance capacity needed to sustain it.",
+        "Anticipate how adding infrastructure without lifecycle planning could affect existing services."
+      ],
+      "facts": [
+        "Water service depends on a linked system: a suitable source, treatment, operation, and distribution all need to function together.",
+        "A new water treatment plant does not by itself ensure reliable supply if source availability, trained staff, maintenance, or connections to the distribution system are inadequate.",
+        "Construction and ongoing operation are different commitments; maintenance planning includes the people, time, and resources needed to keep infrastructure working.",
+        "Adding infrastructure without strengthening operations can place more demands on an already stretched maintenance team, potentially affecting attention to existing assets."
+      ],
+      "scenario": {
+        "context": "A growing city in Eudapolis is considering a new water treatment plant. Its existing maintenance team is struggling to keep up with repairs, and the water source can vary during dry periods. Residents want more dependable service, while city staff warn that operating and maintaining new infrastructure will require planning.",
+        "planning_challenge": "The city must decide whether to advance construction now or first strengthen the conditions that make water service reliable. Delaying a capacity project could leave future needs unresolved, but building without staff, source, and maintenance planning may not deliver the expected service.",
+        "player_task": "Recommend a lifecycle planning sequence that checks the source, staffing, maintenance, and network connections before the city commits to additional treatment infrastructure.",
+        "constraints": [
+          "The maintenance team has limited time for both existing repairs and new responsibilities.",
+          "Source availability varies during dry periods.",
+          "The city has not yet confirmed how the proposed plant would connect to the distribution network.",
+          "Residents are already asking for more reliable service."
+        ],
+        "reflection_question": "How should the city balance the urgency of adding capacity with the risk of creating infrastructure it cannot reliably operate and maintain?"
+      },
+      "questions": [
+        {
+          "prompt": "Which set of dependencies should the city assess together when deciding whether a new water treatment plant can improve service?",
+          "explanation": "Reliable service requires more than a facility: source availability, capable operation, maintenance, and a workable connection to the distribution network all matter.",
+          "options": [
+            {
+              "text": "Source reliability, trained operators, maintenance capacity, and network connections.",
+              "is_correct": true,
+              "feedback": "Correct. These linked conditions determine whether additional treatment infrastructure can contribute to dependable service."
+            },
+            {
+              "text": "Construction readiness and the plant's location alone.",
+              "is_correct": false,
+              "feedback": "This overlooks source variation, ongoing operation, maintenance, and how treated water would reach residents."
+            },
+            {
+              "text": "The current number of service complaints alone.",
+              "is_correct": false,
+              "feedback": "Complaints matter, but they do not establish whether source, operation, maintenance, or network limits would constrain a new plant."
+            },
+            {
+              "text": "The expected demand from future homes alone.",
+              "is_correct": false,
+              "feedback": "Future demand is relevant but cannot show whether the city can source, operate, maintain, and distribute the additional water."
+            }
+          ]
+        },
+        {
+          "prompt": "What unintended consequence is plausible if the city builds a new plant while leaving its already stretched maintenance team unchanged?",
+          "explanation": "New infrastructure can add operating and maintenance demands. Without more capacity to manage those demands, attention to existing assets may suffer and the new facility may not provide dependable service.",
+          "options": [
+            {
+              "text": "Maintenance demands may grow, leaving less attention for existing assets.",
+              "is_correct": true,
+              "feedback": "Correct. This is a plausible risk when new responsibilities are added without addressing limited maintenance capacity."
+            },
+            {
+              "text": "The source will become more reliable because the plant is larger.",
+              "is_correct": false,
+              "feedback": "A new plant does not remove the stated variation in source availability."
+            },
+            {
+              "text": "The existing network will automatically connect to the new plant.",
+              "is_correct": false,
+              "feedback": "The city has not confirmed the connection, so it cannot be assumed to happen automatically."
+            },
+            {
+              "text": "All current repairs will become unnecessary after construction.",
+              "is_correct": false,
+              "feedback": "A new facility does not eliminate the need to maintain existing infrastructure."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Protecting Access During a Dry Spell",
+      "summary": "During a dry spell in a city in Eudapolis, households with private storage cope differently from tenants who rely on shared collection points. A fair response should protect essential access while checking whether restrictions and support reach the residents most exposed to interruptions.",
+      "learning_objectives": [
+        "Evaluate how a water-use policy may affect residents with different housing and storage options.",
+        "Identify protections that reduce unequal exposure during a dry spell.",
+        "Select a monitoring indicator that reveals differences in service between communities."
+      ],
+      "facts": [
+        "A policy that looks equal on paper can affect residents differently when some have private storage and others rely on shared collection points.",
+        "Protecting essential household access while limiting less essential uses can reduce hardship, but policy design should account for how residents obtain water.",
+        "Support is more equitable when residents with fewer alternatives can understand and use it without unreasonable travel or other barriers.",
+        "Citywide averages can conceal unequal interruptions; monitoring service reports by neighbourhood and housing type can reveal who is bearing the greatest burden."
+      ],
+      "scenario": {
+        "context": "A dry spell is affecting a city in Eudapolis. Some homeowners have private storage, while tenants in apartment buildings depend on shared collection points and have less ability to save water. Older residents and people with limited mobility say that interruptions make collecting water especially difficult.",
+        "planning_challenge": "The city is considering restrictions to preserve available water. A policy that treats every household the same may not reflect unequal access to storage or collection, but exemptions or support must be practical and fair.",
+        "player_task": "Evaluate a restriction policy that protects essential access, considers residents' different water options, and identifies a service measure the city can monitor across neighbourhoods.",
+        "constraints": [
+          "Water availability is uncertain while the dry spell continues.",
+          "Some households have storage and others depend on shared collection points.",
+          "Older residents and people with limited mobility may face greater difficulty collecting water.",
+          "The city has limited information about interruptions by neighbourhood and housing type."
+        ],
+        "reflection_question": "How can the city preserve water during an uncertain dry spell without placing the greatest burden on people with the fewest alternatives?"
+      },
+      "questions": [
+        {
+          "prompt": "Which policy approach best accounts for unequal exposure to a dry spell?",
+          "explanation": "A fair approach considers how residents actually access water, protects essential needs, and avoids assuming that households with fewer storage or mobility options can manage the same restrictions in the same way.",
+          "options": [
+            {
+              "text": "Protect essential access and tailor support to households with fewer storage or collection options.",
+              "is_correct": true,
+              "feedback": "Correct. This aims to conserve water while recognizing that residents have unequal ability to cope with interruptions."
+            },
+            {
+              "text": "Apply identical restrictions without considering how households collect water.",
+              "is_correct": false,
+              "feedback": "Equal wording can still create unequal hardship when some residents rely on shared points or have limited mobility."
+            },
+            {
+              "text": "Give priority only to households that already have private storage.",
+              "is_correct": false,
+              "feedback": "This directs help toward residents with an existing alternative and overlooks people who may be more exposed."
+            },
+            {
+              "text": "Suspend all restrictions until the dry spell has ended.",
+              "is_correct": false,
+              "feedback": "This avoids difficult policy choices but does not respond to uncertain water availability during the dry spell."
+            }
+          ]
+        },
+        {
+          "prompt": "Which indicator would best help the city see whether interruptions are affecting some residents more than others?",
+          "explanation": "Tracking household-reported interruptions by neighbourhood and housing type makes unequal patterns visible, unlike a single citywide total or average.",
+          "options": [
+            {
+              "text": "The share of households reporting interruptions, broken down by neighbourhood and housing type.",
+              "is_correct": true,
+              "feedback": "Correct. This indicator can reveal whether service problems are concentrated among particular communities or housing situations."
+            },
+            {
+              "text": "The city's total treated-water output, reported only as a citywide figure.",
+              "is_correct": false,
+              "feedback": "Total output does not show which households experience interruptions or whether impacts are unequal."
+            },
+            {
+              "text": "The number of private storage containers in the city, without household service reports.",
+              "is_correct": false,
+              "feedback": "Storage counts do not show whether residents actually receive reliable service or face interruptions."
+            },
+            {
+              "text": "The average number of water complaints across all neighbourhoods.",
+              "is_correct": false,
+              "feedback": "A citywide average can hide concentrated problems and does not show whether housing type is linked to unequal exposure."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

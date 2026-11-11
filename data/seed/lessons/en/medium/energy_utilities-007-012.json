@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "energy_utilities",
+  "language_code": "en",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0268c1f8a2b79862006af41b88edfc87d2b879e218b2695406",
+  "lessons": [
+    {
+      "scenario_number": 7,
+      "title": "Powering the Places Where People Earn",
+      "summary": "Reliable electricity helps workshops, food businesses, and other local employers serve customers and keep work going. The planning challenge is to close gaps in service without treating a utility building’s presence as proof that every livelihood is adequately served.",
+      "learning_objectives": [
+        "Identify work areas where unreliable electricity constrains local livelihoods.",
+        "Compare service coverage across central and outlying employment areas.",
+        "Prioritize a continuity measure for businesses affected by interruptions."
+      ],
+      "facts": [
+        "Service coverage is about who can reliably use electricity, not simply where infrastructure appears on a map. A nearby connection may still leave a business underserved if its service is unreliable or unsuitable for its needs.",
+        "Workplaces differ in how interruptions affect them: a brief outage may delay a workshop, while a food business may risk losing goods that need refrigeration. Planning should consider these different dependencies.",
+        "A service map becomes more useful when paired with residents’ and business owners’ accounts of interruption patterns; averages can conceal gaps affecting a particular street or type of work.",
+        "Resilience improves when essential users have realistic continuity arrangements, but adding infrastructure does not by itself guarantee that a separate supply or route will remain available during a disruption."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, a central market and several small workshops support many household incomes. Business owners in an outlying work area report more frequent interruptions than those near the center, while the city is considering an Electrical substation as part of its utility planning.",
+        "planning_challenge": "The city must decide whether to prioritize the outlying work area, where service gaps are reported, or reinforce a busier central area. It also needs to consider which businesses would struggle most if service were interrupted.",
+        "player_task": "Compare the reported service gaps and businesses’ dependence on electricity, then recommend where to prioritize improved coverage and what continuity need to address alongside it.",
+        "constraints": [
+          "The reports describe different places and types of businesses, so one citywide average would hide meaningful variation.",
+          "Available land for utility infrastructure is limited near both work areas.",
+          "Small businesses have limited ability to absorb lost work or spoiled goods during interruptions."
+        ],
+        "reflection_question": "How would you balance improving service for currently underserved businesses against protecting the larger number of jobs that depend on the central market?"
+      },
+      "questions": [
+        {
+          "prompt": "Which approach best assesses whether the outlying work area has adequate service coverage?",
+          "explanation": "Coverage should be judged by whether businesses can reliably use the service, not by infrastructure presence alone. Comparing interruption reports and business needs across locations can reveal where the gap is greatest.",
+          "options": [
+            {
+              "text": "Count utility buildings and assume nearby businesses receive adequate service.",
+              "is_correct": false,
+              "feedback": "A building’s presence does not show whether service reaches each business reliably or meets its needs."
+            },
+            {
+              "text": "Compare reported interruptions and electricity-dependent work across both areas.",
+              "is_correct": true,
+              "feedback": "This combines where service is unreliable with how interruptions affect livelihoods, giving a more meaningful picture of coverage."
+            },
+            {
+              "text": "Prioritize the area with the most businesses without checking service quality.",
+              "is_correct": false,
+              "feedback": "The number of businesses matters, but it does not reveal whether they already have reliable service or face greater harm."
+            },
+            {
+              "text": "Use one citywide estimate of service reliability for every workplace.",
+              "is_correct": false,
+              "feedback": "A citywide average can conceal the reported differences between the central and outlying work areas."
+            }
+          ]
+        },
+        {
+          "prompt": "If an interruption affects the outlying work area, which planning judgment best supports livelihood continuity?",
+          "explanation": "Continuity planning starts by identifying which businesses are most affected and what service they depend on. A proposed measure should address those needs and be checked for whether it can operate independently during the disruption.",
+          "options": [
+            {
+              "text": "Assume that improving ordinary service coverage will prevent every future interruption.",
+              "is_correct": false,
+              "feedback": "Better coverage may help during normal conditions, but it does not ensure service will continue through a disruption."
+            },
+            {
+              "text": "Prioritize the most interruption-sensitive businesses and assess feasible independent continuity options.",
+              "is_correct": true,
+              "feedback": "This links continuity planning to the businesses most at risk and checks whether an option can actually help when usual service fails."
+            },
+            {
+              "text": "Focus only on the number of businesses, since their interruption needs are likely to be alike.",
+              "is_correct": false,
+              "feedback": "Workplaces can have very different dependencies; for example, loss of refrigeration may matter differently from a delayed workshop task."
+            },
+            {
+              "text": "Move all businesses to the central area before considering service reliability.",
+              "is_correct": false,
+              "feedback": "Relocation could disrupt livelihoods and does not establish that the central area would remain supplied during an interruption."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 8,
+      "title": "Who Weighs the Costs of New Power?",
+      "summary": "A proposed power facility could support growing activity, while its land, resource, and emissions effects depend on its design and location. Coordinated review and meaningful community participation can expose those effects before a decision becomes difficult to change.",
+      "learning_objectives": [
+        "Identify environmental questions that require evidence rather than assumption.",
+        "Explain why utility, land-use, and environmental agencies need to coordinate.",
+        "Recommend an inclusive process for gathering community input before a siting decision."
+      ],
+      "facts": [
+        "Environmental effects are not limited to the facility site: emissions, resource use, access routes, or other pressures may affect people and places beyond it, depending on the technology and local conditions.",
+        "A power facility’s name alone does not establish its fuel, emissions, water use, or overall impact. Decision-makers need project-specific information before comparing alternatives.",
+        "Utility agencies can assess service needs, while land-use and environmental staff can examine location conflicts and potential impacts. Coordination helps prevent one agency’s decision from overlooking another’s responsibilities.",
+        "Community participation is most useful while alternatives are still open. Residents can identify exposure, livelihood, and resource concerns that a technical review may not capture on its own."
+      ],
+      "scenario": {
+        "context": "A growing community in Eudapolis is considering a Power station near a river corridor used by nearby households and growers. The proposal is intended to support local economic activity, but residents do not yet know what resources the facility would require or how its emissions might affect them.",
+        "planning_challenge": "The city must assess the proposed site and its alternatives without assuming that every impact is certain or that economic benefits erase environmental concerns. Utility planners, land-use staff, environmental reviewers, and affected residents each hold relevant information.",
+        "player_task": "Recommend how the city should coordinate its review and involve nearby residents before comparing the proposed site with alternatives.",
+        "constraints": [
+          "The facility’s technology and resource requirements have not yet been fully assessed.",
+          "The river corridor supports livelihoods and uses that may not be visible in a citywide land-use map.",
+          "The utility team is under pressure to plan for service needs, while environmental review and public meetings require time."
+        ],
+        "reflection_question": "How should the city weigh local economic opportunity against possible impacts on people who depend on the river corridor, especially while some effects remain uncertain?"
+      },
+      "questions": [
+        {
+          "prompt": "Which process best coordinates institutions before the city selects a site?",
+          "explanation": "A joint review lets utility planners explain service needs while land-use and environmental staff assess location and resource concerns. Bringing these perspectives together before a decision helps reveal conflicts and information gaps.",
+          "options": [
+            {
+              "text": "Let the utility team select a site first and ask other agencies to review it afterward.",
+              "is_correct": false,
+              "feedback": "Reviewing only after selection can make alternatives harder to consider and may miss concerns that affect the initial choice."
+            },
+            {
+              "text": "Have utility, land-use, and environmental staff compare service needs and site impacts together.",
+              "is_correct": true,
+              "feedback": "This coordinates the relevant responsibilities while the city can still compare locations and identify what evidence is missing."
+            },
+            {
+              "text": "Ask environmental staff to decide whether the city needs more electricity.",
+              "is_correct": false,
+              "feedback": "Environmental staff can assess impacts, but service needs and site suitability require other institutional perspectives too."
+            },
+            {
+              "text": "Choose the site with the fewest nearby residents without reviewing resource use.",
+              "is_correct": false,
+              "feedback": "Fewer nearby residents do not establish that resource pressures or effects on the river corridor are acceptable."
+            }
+          ]
+        },
+        {
+          "prompt": "When should nearby residents have a meaningful opportunity to comment on the siting decision?",
+          "explanation": "Residents should be able to influence the comparison of sites and alternatives, before the city commits to a location. Their knowledge can identify local uses and concerns that technical reviews may miss.",
+          "options": [
+            {
+              "text": "After construction, when residents can report whether the facility causes problems.",
+              "is_correct": false,
+              "feedback": "This is too late for residents to help shape the site choice or compare alternatives."
+            },
+            {
+              "text": "Before alternatives are closed, with clear information about uncertainties and ways to respond.",
+              "is_correct": true,
+              "feedback": "Early participation lets residents contribute local knowledge while the decision is still open and helps make uncertainty visible."
+            },
+            {
+              "text": "Only after technical reviewers have selected a preferred site.",
+              "is_correct": false,
+              "feedback": "A preferred site may already constrain the debate; participation is more influential while options remain open."
+            },
+            {
+              "text": "Only through a general citywide notice that does not identify the affected area.",
+              "is_correct": false,
+              "feedback": "A broad notice may fail to reach people who use or depend on the river corridor and gives them little context to respond."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 9,
+      "title": "Connecting Workshops Without Exporting Harm",
+      "summary": "Better electricity connections can help workshops and nearby homes participate in a growing local economy, but the location of supporting infrastructure matters. A site that solves one access problem may create land-use or environmental burdens for another community.",
+      "learning_objectives": [
+        "Compare utility site options against nearby land uses and service needs.",
+        "Identify how an infrastructure decision could shift environmental burdens.",
+        "Prioritize a location using both connection needs and impact avoidance."
+      ],
+      "facts": [
+        "Land-use compatibility depends on the surrounding activities and the facility’s actual characteristics; a label such as substation does not by itself establish which locations are suitable.",
+        "Improving a connection between places should be evaluated from both ends: who gains more dependable service, and who may bear the effects of the supporting infrastructure?",
+        "Avoiding harm in one neighborhood by placing infrastructure in another does not eliminate the burden. Comparing alternative sites and affected groups helps reveal whether impacts are being displaced.",
+        "Environmental trade-offs depend on local conditions. A location with less conflict for residents may still affect open land, habitat, or another resource, so planners need to assess more than distance from homes."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, workshops on the edge of a residential district report unreliable electricity, while nearby households also depend on local businesses for jobs. The city is considering an Electrical substation at either a site near the workshops or a more distant open area used by residents for outdoor activities.",
+        "planning_challenge": "The closer site may better match the location of the reported service gap but sits near homes. The distant site may reduce some residential concerns yet disturb open land and shift the burden to people who use that area.",
+        "player_task": "Compare the two sites using service needs, surrounding land uses, and possible environmental burdens, then recommend what evidence is needed before choosing.",
+        "constraints": [
+          "The workshops need improved service, but the city has not established that either site alone will resolve every reliability problem.",
+          "The near site is close to homes, while the distant site is used for recreation and may have environmental value.",
+          "The city has limited room to avoid all conflicts and must not treat a less visible burden as an eliminated one."
+        ],
+        "reflection_question": "What evidence would help you decide whether the closer connection justifies its neighborhood impacts, rather than shifting those impacts to users of the open area?"
+      },
+      "questions": [
+        {
+          "prompt": "Which method best evaluates land-use compatibility for the two proposed sites?",
+          "explanation": "Compatibility should be judged against the actual nearby uses and the utility need, not by assuming that one type of land is automatically suitable. Comparing impacts at both sites makes potential burden shifting visible.",
+          "options": [
+            {
+              "text": "Choose the open-area site because it is farther from homes.",
+              "is_correct": false,
+              "feedback": "Distance from homes may reduce one concern but does not account for recreation, environmental value, or other impacts at that site."
+            },
+            {
+              "text": "Compare service needs and affected uses at both sites, including homes and the open area.",
+              "is_correct": true,
+              "feedback": "This assesses compatibility in context and recognizes that each location may affect different people and land uses."
+            },
+            {
+              "text": "Choose the site closest to the workshops without reviewing nearby land uses.",
+              "is_correct": false,
+              "feedback": "Proximity to the service gap matters, but it does not show whether the site conflicts with homes or other uses."
+            },
+            {
+              "text": "Treat the two sites as equivalent because both can host utility infrastructure.",
+              "is_correct": false,
+              "feedback": "The surrounding uses differ, so the same facility can create different conflicts at each site."
+            }
+          ]
+        },
+        {
+          "prompt": "What is the best way to evaluate the environmental trade-off between the sites?",
+          "explanation": "A sound comparison asks what each site may affect and who uses those places. Moving infrastructure away from homes may shift rather than remove environmental or community burdens.",
+          "options": [
+            {
+              "text": "Count only effects on the closest homes, since other land uses are less relevant.",
+              "is_correct": false,
+              "feedback": "People using the open area and any affected environmental resources also matter to the comparison."
+            },
+            {
+              "text": "Compare likely effects on homes, recreation, and environmental resources at each site.",
+              "is_correct": true,
+              "feedback": "This considers multiple affected groups and tests whether one site merely transfers impacts to a less visible place."
+            },
+            {
+              "text": "Assume the open-area site has no environmental cost because it has fewer homes.",
+              "is_correct": false,
+              "feedback": "Fewer nearby homes do not establish that open land or its users would experience no impact."
+            },
+            {
+              "text": "Prioritize the site with the shortest connection, regardless of surrounding conditions.",
+              "is_correct": false,
+              "feedback": "A shorter connection may be relevant, but it cannot substitute for assessing land-use and environmental consequences."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 10,
+      "title": "A Fair, Phased Path to Flood-Ready Power",
+      "summary": "Flooding can interrupt electricity and make recovery harder for households and essential services. Preparing the system over time means deciding what to address first, while considering both today’s needs and the costs and risks future residents may inherit.",
+      "learning_objectives": [
+        "Identify which electricity-dependent services are most exposed to flooding.",
+        "Evaluate how timing and distribution of costs affect intergenerational fairness.",
+        "Recommend a phased plan that uses evidence to adjust later actions."
+      ],
+      "facts": [
+        "Hazard preparation begins by identifying which parts of a utility system and which users are exposed; a citywide description of flood risk may conceal important differences between locations.",
+        "Intergenerational fairness includes who receives protection now, who pays for it, and whether future residents inherit avoidable risks or inflexible decisions.",
+        "Phasing can spread effort and allow later decisions to use new information, but delaying action at a highly exposed location may leave people vulnerable in the meantime.",
+        "A plan should include review points so that changing conditions or new evidence can alter later stages; a sequence of projects without reassessment is not adaptive planning.",
+        "Upgrading infrastructure and maintaining its operation are different tasks. A plan that funds construction but overlooks ongoing upkeep may not deliver durable protection."
+      ],
+      "scenario": {
+        "context": "A flood-prone district in a city in Eudapolis contains homes, workshops, and a utility site that supports electricity service for nearby essential services. Residents recall past interruptions, but the city has limited capacity to address every exposed location at once and expects the area’s needs to change over time.",
+        "planning_challenge": "The city must decide how to begin preparations without leaving the most exposed users waiting too long or committing future residents to a costly plan that cannot adapt to new information.",
+        "player_task": "Propose a first phase that prioritizes urgent exposure, explains how costs and benefits are shared across generations, and sets a basis for revising later phases.",
+        "constraints": [
+          "Flood exposure differs across the district, and the city’s current information does not resolve every local uncertainty.",
+          "Residents with fewer resources may have less ability to cope with prolonged service interruption.",
+          "The city cannot address all exposed locations at once and must plan for ongoing maintenance as well as initial work.",
+          "Delaying action may leave current users exposed, while a rigid long-term commitment may not suit future conditions."
+        ],
+        "reflection_question": "How can the city protect people facing immediate risk while avoiding a plan that unfairly transfers costs or unresolved hazards to future residents?"
+      },
+      "questions": [
+        {
+          "prompt": "Which choice best applies intergenerational fairness to the flood-preparation decision?",
+          "explanation": "Fairness across generations considers immediate protection, who bears current costs, and the risks or obligations passed on. Prioritizing urgent exposure while making the plan reviewable addresses these concerns better than ignoring either present or future users.",
+          "options": [
+            {
+              "text": "Delay all work so current residents do not contribute to benefits future residents may receive.",
+              "is_correct": false,
+              "feedback": "This avoids one kind of cost sharing but leaves people facing current flood exposure without protection."
+            },
+            {
+              "text": "Prioritize the most exposed users and review costs, maintenance, and future risk as the plan advances.",
+              "is_correct": true,
+              "feedback": "This addresses urgent needs while making future obligations and changing conditions part of the decision."
+            },
+            {
+              "text": "Complete the most visible project first, regardless of who is exposed or who benefits.",
+              "is_correct": false,
+              "feedback": "Visibility does not show whether the project protects those at greatest risk or distributes benefits fairly."
+            },
+            {
+              "text": "Choose a fixed plan for the full period and avoid later review to keep decisions consistent.",
+              "is_correct": false,
+              "feedback": "Consistency can be valuable, but refusing to review a plan can pass avoidable risks or unsuitable commitments to future residents."
+            }
+          ]
+        },
+        {
+          "prompt": "Which phased approach best responds to limited capacity and uncertain local flood exposure?",
+          "explanation": "A useful first phase addresses well-supported urgent needs, then uses monitoring and review to guide later work. This avoids both indefinite delay and an inflexible sequence based on incomplete information.",
+          "options": [
+            {
+              "text": "Start with the most exposed locations, then reassess evidence and maintenance needs before later phases.",
+              "is_correct": true,
+              "feedback": "This gives priority to urgent risk while allowing later actions to reflect new information and operational needs."
+            },
+            {
+              "text": "Wait until every location has complete information before taking any action.",
+              "is_correct": false,
+              "feedback": "More information can help, but waiting for certainty may leave clearly exposed users unprotected."
+            },
+            {
+              "text": "Choose all phases now and keep the sequence unchanged even if conditions shift.",
+              "is_correct": false,
+              "feedback": "A fixed sequence does not respond to new evidence or changing exposure."
+            },
+            {
+              "text": "Begin where construction is easiest, without comparing risk or affected users.",
+              "is_correct": false,
+              "feedback": "Ease of implementation alone may direct effort away from locations where interruption would cause greater harm."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 11,
+      "title": "From Heat Preparedness to Power Recovery",
+      "summary": "A prolonged heat spell can increase reliance on electricity just as interruptions threaten cooling and essential services. Planning across prevention, preparedness, response, and recovery helps reduce harm before an event, coordinate action during it, and learn afterward.",
+      "learning_objectives": [
+        "Distinguish prevention, preparedness, response, and recovery measures for electricity service.",
+        "Explain how higher demand and an interruption can combine to increase harm.",
+        "Select a planning action suited to a stated stage of a heat-related disruption."
+      ],
+      "facts": [
+        "Prevention reduces conditions that make harm more likely; for utility planning, this can include identifying and addressing known system vulnerabilities before a heat event.",
+        "Preparedness organizes people and procedures in advance, such as clarifying which services are most critical and how information will reach affected users.",
+        "Response is action during an interruption, while recovery restores service and reviews what failed. Treating these stages as interchangeable can leave gaps before or after the immediate event.",
+        "Heat can raise electricity needs for cooling, while an interruption can remove access to that cooling. This combination can affect people unevenly, especially those with limited alternatives.",
+        "A single repair measure cannot replace prevention, preparedness, response, and recovery; each addresses a different part of the cause-and-effect chain."
+      ],
+      "scenario": {
+        "context": "A residential district in Eudapolis experiences a prolonged heat spell, and electricity interruptions affect homes, a clinic, and businesses storing perishable goods. Some residents have few ways to stay cool without electricity, and utility crews need clear priorities if service is disrupted.",
+        "planning_challenge": "The city and utility team must prepare before the next heat event, decide how to act during an interruption, and restore service in a way that reduces the chance of repeated harm.",
+        "player_task": "Sort proposed actions into prevention, preparedness, response, or recovery, then prioritize one action for the stage most relevant to the current planning gap.",
+        "constraints": [
+          "Cooling needs rise during heat, but service interruption can reduce access to it.",
+          "The clinic, households, and businesses have different consequences when electricity is unavailable.",
+          "The city cannot assume that infrastructure changes alone will tell residents what to do during an interruption.",
+          "Information about the most vulnerable users and the causes of prior interruptions is incomplete."
+        ],
+        "reflection_question": "If the city can improve only one part of its heat-and-power plan first, how would you weigh reducing the chance of an interruption against preparing to limit harm if one occurs?"
+      },
+      "questions": [
+        {
+          "prompt": "Why can a heat spell make an electricity interruption more harmful?",
+          "explanation": "Heat can increase reliance on electricity for cooling, so an interruption removes a service that people may need more urgently at that time. The combined effect can be especially serious for residents with few alternatives.",
+          "options": [
+            {
+              "text": "Heat can increase cooling needs just as an interruption limits access to cooling.",
+              "is_correct": true,
+              "feedback": "This explains how increased need and reduced service can compound harm, particularly for people with limited alternatives."
+            },
+            {
+              "text": "Heat automatically causes every electricity system to fail at the same time.",
+              "is_correct": false,
+              "feedback": "Heat may raise demand and stress systems, but it does not establish that every system will fail."
+            },
+            {
+              "text": "An interruption reduces cooling needs because residents use fewer appliances.",
+              "is_correct": false,
+              "feedback": "Reduced electricity use does not remove the need for cooling during dangerous heat."
+            },
+            {
+              "text": "The clinic and households experience identical effects, so only total demand matters.",
+              "is_correct": false,
+              "feedback": "Different users can face different consequences, so planning should not rely on total demand alone."
+            }
+          ]
+        },
+        {
+          "prompt": "The city has not agreed how crews should prioritize service during a heat-related interruption. Which action best addresses this planning gap?",
+          "explanation": "Setting priorities and communication procedures before an event is preparedness. It helps teams act more coherently during the response, while recognizing that different users may face different consequences.",
+          "options": [
+            {
+              "text": "Repair known vulnerabilities in the utility system before the next heat event.",
+              "is_correct": false,
+              "feedback": "This is a preventive action, but it does not establish how crews should prioritize service during an interruption."
+            },
+            {
+              "text": "Agree in advance on critical service priorities and how affected users will be informed.",
+              "is_correct": true,
+              "feedback": "This is preparedness: it sets out procedures before the event so response decisions and communication are clearer."
+            },
+            {
+              "text": "Restore service after the interruption and review what failed.",
+              "is_correct": false,
+              "feedback": "This describes recovery and learning after an event, not advance planning for priorities during one."
+            },
+            {
+              "text": "Wait for an interruption, then decide priorities without using existing information.",
+              "is_correct": false,
+              "feedback": "Making plans only after an interruption begins can delay action and overlooks the value of advance preparation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "Keeping Essential Services Running Through Failure",
+      "summary": "A single failure point can interrupt electricity for services that residents depend on. Redundancy means having an alternate way to maintain service, but an alternative that fails for the same reason as the original may offer little protection.",
+      "learning_objectives": [
+        "Explain how redundancy differs from simply adding more infrastructure.",
+        "Identify shared failure risks in proposed continuity approaches.",
+        "Compare an alternate supply path with strengthening a single critical point."
+      ],
+      "facts": [
+        "Redundancy is an alternate way to provide a critical service when the usual route or component fails; additional infrastructure alone does not prove that an independent alternative exists.",
+        "Two supply arrangements may share a vulnerability. If both depend on the same exposed location or component, one disruption may disable both.",
+        "Strengthening a single critical point can reduce the chance or consequences of its failure, while an independent alternative can provide another path if it fails; the best fit depends on local risks and service needs.",
+        "Continuity planning should identify which users depend on the service and how long an interruption would matter to them, rather than treating every service as equally critical.",
+        "An Electrical substation may be part of a utility plan, but its name alone does not establish its capacity, reliability, or performance in a disruption."
+      ],
+      "scenario": {
+        "context": "A city in Eudapolis relies on one electrical substation for service to a clinic and a water-pumping service. A disruption at the substation has interrupted both in the past. The city is comparing strengthening the existing arrangement with creating an alternate way to supply these critical users.",
+        "planning_challenge": "Strengthening the existing point may address known weaknesses, while an alternate arrangement could offer continuity if the usual point fails. The city has limited resources and does not yet know whether a proposed alternative would share the same exposure.",
+        "player_task": "Compare the two approaches against the goal of maintaining service during a disruption, and identify what must be checked before treating an alternative as genuine redundancy.",
+        "constraints": [
+          "The clinic and water-pumping service depend on the same critical point but have different service needs.",
+          "The city has limited resources and cannot assume it can pursue every possible improvement at once.",
+          "The exposure of a proposed alternate arrangement has not been established.",
+          "Improving normal service does not necessarily ensure continuity during the failure being planned for."
+        ],
+        "reflection_question": "How would you decide whether to prioritize strengthening the existing point or developing an alternate arrangement, given that the two critical users may face different consequences?"
+      },
+      "questions": [
+        {
+          "prompt": "Which statement best describes redundancy in this scenario?",
+          "explanation": "Redundancy requires an alternate way to maintain service when the usual supply point fails. It is meaningful only if the alternative is not disabled by the same failure.",
+          "options": [
+            {
+              "text": "Redundancy means adding infrastructure, even if all of it depends on the same critical point.",
+              "is_correct": false,
+              "feedback": "More infrastructure is not a true alternative if one failure at the shared point can interrupt all of it."
+            },
+            {
+              "text": "Redundancy means having an independent way to maintain service if the usual point fails.",
+              "is_correct": true,
+              "feedback": "This captures the purpose of redundancy and the importance of checking that the alternative is independent."
+            },
+            {
+              "text": "Redundancy means improving ordinary service without considering interruptions.",
+              "is_correct": false,
+              "feedback": "Better ordinary service may be useful, but it does not establish an alternate means of continuity."
+            },
+            {
+              "text": "Redundancy means treating the clinic and water service as having identical priorities.",
+              "is_correct": false,
+              "feedback": "Redundancy concerns alternate service paths; prioritization also needs to reflect each user’s distinct needs."
+            }
+          ]
+        },
+        {
+          "prompt": "Given limited resources, which comparison best guides the city’s choice between strengthening the existing point and creating an alternative?",
+          "explanation": "The city should compare how each approach addresses the known failure and whether the alternative is genuinely independent. The decision should also account for the different service consequences for the clinic and water-pumping service.",
+          "options": [
+            {
+              "text": "Choose the alternative immediately because a second arrangement always prevents interruption.",
+              "is_correct": false,
+              "feedback": "An alternate arrangement may share the same exposure, so its independence and likely contribution to continuity need checking."
+            },
+            {
+              "text": "Compare the existing point’s known weaknesses with the alternative’s independence and users’ service needs.",
+              "is_correct": true,
+              "feedback": "This tests both plausible approaches against the actual failure risk and the consequences for critical users."
+            },
+            {
+              "text": "Strengthen the existing point without considering whether the same disruption could still disable it.",
+              "is_correct": false,
+              "feedback": "Strengthening may help, but the city needs to assess whether it addresses the failure mode that interrupted service."
+            },
+            {
+              "text": "Choose the option with the most visible infrastructure, regardless of its failure pathway.",
+              "is_correct": false,
+              "feedback": "Visibility does not show whether the option improves continuity or remains vulnerable to the same failure."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,520 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "emergency_response",
+  "language_code": "en",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0f56d736919e42db006af423d0925087d2b5274e15405cbd3d",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "When the Only Crossing Closes",
+      "summary": "A district can be close to emergency responders on a map yet hard to reach when its only reliable crossing is blocked. The key planning gap is not necessarily the number of facilities, but whether people and responders can still reach one another during disruption.",
+      "learning_objectives": [
+        "Distinguish straight-line proximity from reliable access during a disruption.",
+        "Trace how a blocked route can delay response even when facilities are nearby.",
+        "Prioritize a response measure that addresses the district’s most important access gap."
+      ],
+      "facts": [
+        "Proximity describes how near a facility appears to be; access depends on whether people and responders can use a route at the time it is needed.",
+        "A single bridge or underpass can become a bottleneck: closure or congestion may lengthen trips for multiple response services at once.",
+        "A second usable route can reduce dependence on one crossing, but its value depends on whether it remains passable and can support emergency vehicles.",
+        "Pre-positioned emergency supplies can help residents manage a period of isolation, but supplies do not replace medical or rescue response.",
+        "Planning for a route disruption should include coordination, communications, and upkeep, not just a map of facilities."
+      ],
+      "scenario": {
+        "context": "A growing city has homes and a market in a low-lying district across a river. An ambulance depot and a rescue station are on the other side. During heavy rain, the district’s underpass can close and traffic backs up at its only other crossing. Residents without cars worry that help may not reach them quickly.",
+        "planning_challenge": "The city must decide whether to add another response facility near the existing ones or address the district’s dependence on a vulnerable crossing. A facility could improve coverage in some conditions, while disrupted access could still delay a response.",
+        "player_task": "Identify the most important gap and choose a near-term priority: add a facility beside the existing services, or plan for alternate access and local emergency supply staging in the cut-off district.",
+        "constraints": [
+          "The underpass is vulnerable to flooding, and the other crossing can become congested.",
+          "The longer alternate route is shared with ordinary traffic and may not remain usable in every disruption.",
+          "Residents without cars cannot rely on self-evacuation or on traveling across the river to reach help.",
+          "A local supply depot could support residents during isolation, but it cannot substitute for trained response teams."
+        ],
+        "reflection_question": "How would you balance the cost and upkeep of alternate access with the limits of relying on local supplies when the district is isolated?"
+      },
+      "questions": [
+        {
+          "prompt": "Why might residents still face delayed help even though response facilities are on the opposite bank nearby?",
+          "explanation": "A nearby facility is useful only if responders can reach the district. Dependence on a crossing that can close or become congested makes actual access less reliable than map distance suggests.",
+          "options": [
+            {
+              "text": "The crossing can fail as a route, increasing travel time or preventing access.",
+              "is_correct": true,
+              "feedback": "Correct. This connects the vulnerable crossing to the response delay, the central cause-and-effect problem."
+            },
+            {
+              "text": "A facility on the opposite bank cannot serve any residents across a river.",
+              "is_correct": false,
+              "feedback": "This treats the river as an absolute barrier. The scenario’s concern is that access can be disrupted, not that cross-river response is always impossible."
+            },
+            {
+              "text": "Nearby facilities automatically become unavailable whenever residents receive a warning.",
+              "is_correct": false,
+              "feedback": "Warnings do not themselves disable facilities. The relevant risk is whether routes remain usable during the disruption."
+            },
+            {
+              "text": "The district’s residents are too close to the facilities to need emergency response.",
+              "is_correct": false,
+              "feedback": "This confuses geographic closeness with low need. A vulnerable crossing can delay response regardless of distance."
+            }
+          ]
+        },
+        {
+          "prompt": "Which near-term choice best addresses the district’s main gap while recognizing that supplies cannot replace responders?",
+          "explanation": "Planning alternate access and staging some supplies locally addresses both responder access and residents’ needs during temporary isolation. Adding another facility beside the existing services leaves the same crossing dependency in place.",
+          "options": [
+            {
+              "text": "Add a facility beside the existing services and leave the crossing plan unchanged.",
+              "is_correct": false,
+              "feedback": "This may add a response resource, but it does not resolve the shared route vulnerability that can prevent access."
+            },
+            {
+              "text": "Plan a usable alternate access route and coordinate local supply staging for periods of isolation.",
+              "is_correct": true,
+              "feedback": "Correct. This targets the access bottleneck and provides limited local support without mistaking supplies for a substitute for response teams."
+            },
+            {
+              "text": "Rely on residents to cross the river before severe weather begins.",
+              "is_correct": false,
+              "feedback": "This overlooks residents without cars and the possibility that crossing conditions change. It shifts the burden to the people least able to manage it."
+            },
+            {
+              "text": "Place all emergency supplies beside the existing facilities on the opposite bank.",
+              "is_correct": false,
+              "feedback": "Supplies stored with the facilities may also become inaccessible when the crossing is disrupted, leaving the district without local support."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Access Is More Than Distance",
+      "summary": "A response service may be geographically close but practically out of reach for people facing steep paths, rail barriers, or inaccessible information. This lesson compares moving a service with improving the routes and communication that connect residents to help.",
+      "learning_objectives": [
+        "Explain how physical and communication barriers can limit access to emergency services.",
+        "Compare facility relocation with improvements to routes and public-facing access.",
+        "Select an approach that accounts for residents with different mobility and communication needs."
+      ],
+      "facts": [
+        "A map’s distance measure does not show whether routes include stairs, steep slopes, crossings, or other barriers.",
+        "Access includes more than a responder’s travel: people also need to receive warnings, request help, and reach any designated assistance point.",
+        "Relocating a facility may shorten some trips but lengthen others; its distributional effect depends on which neighborhoods gain or lose access.",
+        "Improving a route or communication channel can help more people use existing services, although it may not overcome every physical or operational constraint.",
+        "A plan that relies on residents traveling independently can exclude people with mobility limitations, caring responsibilities, or no access to a vehicle."
+      ],
+      "scenario": {
+        "context": "A hillside neighborhood in a growing city is separated from the rest of the urban area by a rail corridor. An ambulance depot is nearby in straight-line distance, but the direct paths include steep stairs and the road crossing is some distance away. Older residents, people using mobility aids, and caregivers say they may not be able to reach an advertised meeting point. Some residents also have difficulty receiving alerts in the formats currently used.",
+        "planning_challenge": "The city can consider moving the ambulance depot closer to the hillside or improving accessible connections and emergency communication. Relocation might improve access for some residents while reducing it elsewhere; route and communication improvements would address specific barriers but might not solve every response delay.",
+        "player_task": "Compare the two approaches and choose which to prioritize first, using reliable access for residents with the greatest barriers as the decision criterion.",
+        "constraints": [
+          "The rail corridor has a limited number of crossings, and not all paths are accessible.",
+          "A new location closer to the hillside may be less convenient for other neighborhoods currently served.",
+          "The city cannot assume that every resident can travel independently or use the same alert format.",
+          "Improving routes and communications does not by itself guarantee that responders are available or can reach every location."
+        ],
+        "reflection_question": "If relocation would shorten access for one neighborhood but lengthen it for another, whose needs and barriers should shape the final decision?"
+      },
+      "questions": [
+        {
+          "prompt": "Which statement best explains why the depot’s short straight-line distance does not establish that hillside residents can access help?",
+          "explanation": "Distance alone does not reveal whether a route is usable. The stairs, distant crossing, and alert barriers can limit both movement to assistance and the ability to request or act on help.",
+          "options": [
+            {
+              "text": "Access depends on usable routes and communication, not distance alone.",
+              "is_correct": true,
+              "feedback": "Correct. This recognizes both the physical and information barriers described in the scenario."
+            },
+            {
+              "text": "A nearby depot guarantees that every resident can reach an emergency meeting point.",
+              "is_correct": false,
+              "feedback": "This overlooks the stairs, crossing distance, and differing mobility needs that can make a nearby service inaccessible."
+            },
+            {
+              "text": "Only the number of response buildings determines whether residents can get help.",
+              "is_correct": false,
+              "feedback": "Facility count does not show whether residents can use routes, receive alerts, or contact responders."
+            },
+            {
+              "text": "Communication barriers matter only after a responder has arrived.",
+              "is_correct": false,
+              "feedback": "Information can affect whether people receive a warning, request help, or reach assistance, so it matters before arrival too."
+            }
+          ]
+        },
+        {
+          "prompt": "If the first priority is to improve reliable access for residents with the greatest barriers without worsening service elsewhere, which approach is stronger?",
+          "explanation": "Addressing the documented route and alert barriers can improve access for residents who cannot use the current paths or formats, while retaining the existing depot’s service role. Relocation remains worth evaluating, but its effects on other neighborhoods must first be understood.",
+          "options": [
+            {
+              "text": "Move the depot immediately and assume the new location will serve every neighborhood equally.",
+              "is_correct": false,
+              "feedback": "This assumes equal benefits without checking who gains or loses access from relocation."
+            },
+            {
+              "text": "Improve accessible connections and communication, then assess whether relocation is still needed.",
+              "is_correct": true,
+              "feedback": "Correct. This directly addresses known barriers and keeps the possible effects of relocation open for comparison."
+            },
+            {
+              "text": "Keep routes and alerts unchanged because the depot is close on the map.",
+              "is_correct": false,
+              "feedback": "This treats map distance as proof of access and leaves the stated barriers unaddressed."
+            },
+            {
+              "text": "Ask residents with mobility limitations to use the stairs with assistance.",
+              "is_correct": false,
+              "feedback": "This relies on an inaccessible route and places the burden on residents rather than making access more dependable."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Coverage During the Busiest Period",
+      "summary": "Citywide coverage can look adequate while peak demand and weak access routes overlap in one neighborhood. The planning judgment is to prioritize the area where demand, route vulnerability, and limited response options combine—not simply the largest population or the longest distance alone.",
+      "learning_objectives": [
+        "Identify how peak demand and route reliability affect effective service coverage.",
+        "Diagnose risk using both population needs and access constraints.",
+        "Prioritize an improvement using an explicit, equitable decision criterion."
+      ],
+      "facts": [
+        "Population demand changes over time; a district may be busiest during work shifts or other periods that differ from the citywide average.",
+        "Nominal coverage describes which areas a service is intended to reach, while effective coverage also depends on whether routes and response operations work when demand occurs.",
+        "A high-demand area with more than one usable route may face a different access risk from a smaller area dependent on a single vulnerable corridor.",
+        "Adding a response facility may help address a coverage gap, but its practical value depends on its location, staffing, routes, and coordination.",
+        "Comparing peak conditions and disruption scenarios can reveal gaps hidden by average population or routine travel assumptions."
+      ],
+      "scenario": {
+        "context": "A growing city’s emergency response center coordinates services across a dense eastern district and a lower-density logistics area. The eastern district has apartment blocks, a care home, and a narrow access corridor that is sometimes obstructed by shift-change traffic. The logistics area has fewer residents but many workers at certain times and several routes. Planners can advance one near-term response improvement.",
+        "planning_challenge": "The city needs to decide which area has the more consequential service gap. A decision based only on resident totals could overlook workers and peak periods; one based only on distance could miss the eastern district’s dependence on a constrained route.",
+        "player_task": "Choose where to focus the first improvement by comparing peak demand, vulnerable residents, route reliability, and existing alternatives. State what information should be checked before selecting a specific facility location.",
+        "constraints": [
+          "The eastern district’s access corridor can become obstructed during a predictable busy period.",
+          "The logistics area has fewer residents but its daytime workforce changes its demand pattern.",
+          "No single population or distance measure captures route reliability and response availability.",
+          "The city can advance only one near-term improvement, and any new facility would still require workable routes and operations."
+        ],
+        "reflection_question": "How might your priority change if the city’s busiest period or the locations of vulnerable residents shift over time?"
+      },
+      "questions": [
+        {
+          "prompt": "Which finding would provide the strongest evidence of a high-priority risk in this scenario?",
+          "explanation": "The strongest risk signal is where substantial demand, residents needing support, and constrained access coincide, especially during a busy period. Considering only one factor can misidentify where effective coverage is weakest.",
+          "options": [
+            {
+              "text": "The eastern district has demand during a busy period and depends on an easily obstructed corridor.",
+              "is_correct": true,
+              "feedback": "Correct. This combines demand timing with a route vulnerability that can undermine effective coverage."
+            },
+            {
+              "text": "The logistics area has fewer residents than the eastern district.",
+              "is_correct": false,
+              "feedback": "Resident totals alone omit workers, peak demand, routes, and the presence of alternative access."
+            },
+            {
+              "text": "The response center is responsible for both areas.",
+              "is_correct": false,
+              "feedback": "A shared service area does not show whether each neighborhood can be reached reliably when needed."
+            },
+            {
+              "text": "The eastern district is denser, so it must always have the greatest risk.",
+              "is_correct": false,
+              "feedback": "Density matters, but the scenario calls for comparing demand, vulnerable residents, and route conditions rather than assuming density decides the question."
+            }
+          ]
+        },
+        {
+          "prompt": "With one near-term improvement available, which prioritization rule is most defensible?",
+          "explanation": "Prioritizing the overlap of peak demand, vulnerable residents, and weak route alternatives focuses attention on the most consequential access gap. Checking those conditions before choosing a specific site avoids assuming that a facility alone will resolve it.",
+          "options": [
+            {
+              "text": "Choose the area with the largest resident population, without considering route conditions.",
+              "is_correct": false,
+              "feedback": "This may overlook a smaller area with greater route vulnerability or demand at critical times."
+            },
+            {
+              "text": "Choose the area farthest from the response center, regardless of demand or alternatives.",
+              "is_correct": false,
+              "feedback": "Distance is relevant but does not establish how many people need service or whether other routes are available."
+            },
+            {
+              "text": "Prioritize the area where peak demand, vulnerable residents, and unreliable access overlap, then verify site and operating needs.",
+              "is_correct": true,
+              "feedback": "Correct. This uses a clear risk-based criterion and recognizes that location must be matched with workable operations."
+            },
+            {
+              "text": "Split the improvement equally between both areas before comparing their needs.",
+              "is_correct": false,
+              "feedback": "An equal split may sound fair but does not follow the stated limit or target the most consequential gap."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "A Response Station Among Neighbours",
+      "summary": "Choosing a site for emergency response involves both who can reach it and how its neighboring land uses may be affected. A location that serves underserved households well may still need safeguards for nearby residents and a plan that remains useful as the city grows.",
+      "learning_objectives": [
+        "Evaluate a facility site for spatial equity as well as operational access.",
+        "Compare the effects of locating a response facility near homes or near an arterial road.",
+        "Identify a long-term consequence of a siting choice and a way to reduce its harm."
+      ],
+      "facts": [
+        "A facility’s location distributes access: placing it near one group of residents can improve their proximity while leaving other areas farther away.",
+        "Straightforward vehicle access can support response operations, but the site also needs routes that connect to the people and places it is meant to serve.",
+        "Neighboring homes, schools, and businesses may experience different effects from response traffic and activity; the scale of those effects depends on design and local conditions.",
+        "A location that seems convenient today may serve future growth poorly if new development is directed elsewhere or connecting routes become constrained.",
+        "Equity requires considering who receives improved access and who bears local burdens, rather than relying only on citywide averages."
+      ],
+      "scenario": {
+        "context": "A city is considering a site for a rescue station. One vacant parcel is near a transit-dependent neighborhood with many renters, a school, and narrow local streets. Another is beside an arterial road on the urban edge, with easier vehicle access but longer trips to the central neighborhood. Residents at both locations have raised concerns: central neighbors want dependable help without added disruption, while edge-area workers want better coverage.",
+        "planning_challenge": "The city must balance reliable access for underserved households, response routes, and the effects of station activity on nearby uses. Choosing the arterial site may ease vehicle access but preserve a longer journey to the central neighborhood; choosing the central site may improve access but requires careful attention to local impacts.",
+        "player_task": "Compare the sites using reliable access for underserved residents and the ability to manage neighborhood effects as explicit criteria. Recommend a location or further planning condition, and explain how the decision should account for future growth.",
+        "constraints": [
+          "The central parcel is close to underserved households but its local streets are narrow and include a school.",
+          "The arterial parcel has more direct vehicle access but is farther from the central neighborhood.",
+          "Residents in both locations have legitimate interests in response access and in managing nearby activity.",
+          "Future development direction is uncertain, so a site that serves current needs may not serve later growth as well."
+        ],
+        "reflection_question": "What safeguards would help ensure that improved emergency access does not come at the expense of the residents living closest to the chosen site?"
+      },
+      "questions": [
+        {
+          "prompt": "Which assessment best applies spatial equity to the two proposed sites?",
+          "explanation": "Spatial equity asks who gains reliable access and who bears local impacts. Looking at underserved residents and neighboring communities together is more informative than counting facilities or favoring the easiest vehicle approach alone.",
+          "options": [
+            {
+              "text": "Compare which site improves access for underserved households while accounting for burdens on its neighbors.",
+              "is_correct": true,
+              "feedback": "Correct. This considers both the distribution of service benefits and the local effects of siting."
+            },
+            {
+              "text": "Choose the arterial parcel because direct vehicle access makes the benefits equal for everyone.",
+              "is_correct": false,
+              "feedback": "Direct access for vehicles does not ensure equal access for residents farther away or address neighborhood differences."
+            },
+            {
+              "text": "Choose the central parcel because serving the closest residents makes local impacts irrelevant.",
+              "is_correct": false,
+              "feedback": "Improved access does not erase concerns about effects on nearby homes, the school, or local streets."
+            },
+            {
+              "text": "Treat both sites as equally fair because each has residents who support better service.",
+              "is_correct": false,
+              "feedback": "Support for better service does not reveal who gains access, who remains underserved, or who experiences local burdens."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city chooses the arterial site mainly for its direct vehicle access, what longer-term consequence deserves particular attention?",
+          "explanation": "If growth occurs around the central neighborhood while the station remains at the edge, the longer trip and uneven access may persist or become more consequential. This is a risk to test in planning, not a certain outcome.",
+          "options": [
+            {
+              "text": "The central neighborhood could remain underserved if growth and response needs concentrate there.",
+              "is_correct": true,
+              "feedback": "Correct. This identifies how an edge location could preserve a gap as demand or development changes."
+            },
+            {
+              "text": "The arterial location guarantees that all future response trips will be shorter.",
+              "is_correct": false,
+              "feedback": "A direct road connection does not guarantee shorter trips to every location, especially if growth patterns change."
+            },
+            {
+              "text": "The central neighborhood will no longer need route improvements once a station exists elsewhere.",
+              "is_correct": false,
+              "feedback": "A station at the edge does not resolve access constraints within or to the central neighborhood."
+            },
+            {
+              "text": "The station’s location cannot affect future access because routes never change.",
+              "is_correct": false,
+              "feedback": "Routes and development patterns can change, so long-term access is worth considering rather than assuming it is fixed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "A Depot Must Work After Opening",
+      "summary": "A new emergency supply depot can appear to strengthen preparedness, but its supplies are useful only if they are maintained and reachable when needed. Lifecycle planning connects facilities to staffing, communications, inventory, and routes, and tests whether a new resource introduces a new weak point.",
+      "learning_objectives": [
+        "Describe the operational dependencies that make an emergency facility useful.",
+        "Compare adding a facility with maintaining the systems that support existing services.",
+        "Identify how a proposed improvement could create an unintended vulnerability."
+      ],
+      "facts": [
+        "Construction creates a facility, not a complete response capability; staff, maintained equipment, communications, and coordination are also needed.",
+        "Emergency supplies require inspection and appropriate replacement over time; stored materials cannot be assumed to remain usable indefinitely.",
+        "A depot’s location matters only if routes can reach it and distribute its supplies when conditions are disrupted.",
+        "Concentrating equipment and supplies can simplify coordination, but it can also expose more resources to one shared hazard or access failure.",
+        "Lifecycle planning considers ongoing operation and upkeep alongside the initial decision to build, so a facility does not become a nominal resource without dependable support."
+      ],
+      "scenario": {
+        "context": "A city’s emergency response center coordinates a fire station and an existing emergency supply depot in an industrial district. The city is considering another depot near a growing outer neighborhood. However, the proposed site would share a flood-prone access road with nearby businesses, while the existing depot has had difficulty keeping inventory records and communications current. Staff time for maintenance and exercises is limited.",
+        "planning_challenge": "The city must decide whether to establish the outer depot now or first improve the reliability of existing supplies, communications, and access arrangements. A second depot might improve distribution options, but an unmaintained or isolated location could create confidence without dependable service.",
+        "player_task": "Recommend a sequence for improving emergency readiness. Identify the operating dependencies that must be secured and decide whether the proposed depot should proceed, be redesigned, or wait until those needs are addressed.",
+        "constraints": [
+          "Staff time for ongoing maintenance and exercises is limited.",
+          "The proposed site shares an access road that can be affected by flooding.",
+          "Inventory records and communications at the existing depot need attention.",
+          "The city cannot assume a new building will be staffed, supplied, maintained, or reachable during a disruption."
+        ],
+        "reflection_question": "How should the city balance the benefit of a second supply location against the risk of spreading limited maintenance effort across more facilities?"
+      },
+      "questions": [
+        {
+          "prompt": "Which set of dependencies most directly determines whether the proposed depot can support response during a disruption?",
+          "explanation": "A depot is useful only as part of an operating system: supplies must be usable, people must maintain and distribute them, communications must coordinate action, and routes must remain accessible or have alternatives.",
+          "options": [
+            {
+              "text": "Maintained inventory, trained staff, workable communications, and usable access routes.",
+              "is_correct": true,
+              "feedback": "Correct. These are the linked operational requirements that turn a building and its contents into a usable response resource."
+            },
+            {
+              "text": "A completed building and a location visible on the city’s facility map.",
+              "is_correct": false,
+              "feedback": "A mapped building does not show whether supplies are usable, staff are ready, or routes and communications work."
+            },
+            {
+              "text": "A large inventory alone, regardless of staffing or route access.",
+              "is_correct": false,
+              "feedback": "Supplies that cannot be maintained, coordinated, or reached may not support people when needed."
+            },
+            {
+              "text": "A direct road connection alone, regardless of inventory or communication.",
+              "is_correct": false,
+              "feedback": "Access is important but cannot compensate for unusable supplies or a lack of coordination and operational support."
+            }
+          ]
+        },
+        {
+          "prompt": "What is the most important unintended consequence to assess before opening a second depot at the proposed site?",
+          "explanation": "The proposed depot could appear to add resilience while sharing a flood-prone access road and drawing on limited maintenance capacity. If it is isolated or poorly maintained, the new resource may be less dependable than planners expect.",
+          "options": [
+            {
+              "text": "The depot could be inaccessible during a flood while adding to the city’s maintenance burden.",
+              "is_correct": true,
+              "feedback": "Correct. This identifies both the shared route vulnerability and the risk that limited upkeep could weaken the new resource."
+            },
+            {
+              "text": "A second depot will necessarily make all existing supplies obsolete.",
+              "is_correct": false,
+              "feedback": "The scenario gives no reason to assume a new location would make existing supplies obsolete."
+            },
+            {
+              "text": "Any additional facility will automatically reduce the quality of emergency response.",
+              "is_correct": false,
+              "feedback": "The effect depends on location, operation, and upkeep; an additional facility is not inherently harmful."
+            },
+            {
+              "text": "The depot’s opening will remove the need to maintain communications and routes.",
+              "is_correct": false,
+              "feedback": "A new facility still depends on communications, access, and maintenance; it does not remove those needs."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Warnings That Reach Those Most at Risk",
+      "summary": "A response policy can treat everyone the same on paper yet leave people with mobility, language, or transportation barriers at greater risk. Evaluating policy means asking whether people can receive and act on warnings and help, then monitoring results in a way that does not hide unequal access in a citywide average.",
+      "learning_objectives": [
+        "Evaluate an emergency policy for how well it addresses unequal exposure and barriers to action.",
+        "Distinguish equal treatment from equitable access to warnings and assistance.",
+        "Choose a monitoring indicator that reveals gaps across neighborhoods and resident needs."
+      ],
+      "facts": [
+        "Equal distribution of alerts does not ensure equal access if some residents cannot receive the format or act on the instruction.",
+        "Risk depends not only on exposure to a hazard but also on people’s ability to get information, request help, and reach safety.",
+        "A policy based mainly on incoming calls can miss people who cannot call, do not know how to report a problem, or face communication barriers.",
+        "Monitoring averages can conceal neighborhoods or groups that consistently receive warnings or assistance later; disaggregated review can reveal these differences.",
+        "Indicators should measure whether the policy works for people with different needs while protecting privacy and avoiding assumptions about individual residents."
+      ],
+      "scenario": {
+        "context": "A low-lying neighborhood in a growing city includes older residents, people with mobility limitations, households without cars, and residents who use different languages. The city’s current emergency policy sends a general alert and prioritizes assistance based largely on incoming calls. Some residents may not receive the alert in a usable form or be able to leave without help. Community organizations have offered to advise on accessible communication and assistance planning.",
+        "planning_challenge": "The city must decide whether its existing policy is adequate or whether it should add accessible, multilingual warnings and coordinated assistance for residents who cannot evacuate independently. The city also needs a way to check whether changes improve access without relying only on an overall response average or intrusive personal records.",
+        "player_task": "Evaluate the current policy against the ability of different residents to receive and act on warnings. Recommend one policy improvement and choose an indicator that can show whether access gaps are narrowing across neighborhoods and needs.",
+        "constraints": [
+          "A general alert may not be usable for residents with different language, hearing, vision, or mobility needs.",
+          "A call-based priority system may overlook people who cannot call or do not know how to report a need.",
+          "The neighborhood includes people without cars and residents who may need assistance to leave safely.",
+          "Monitoring should identify unequal access while respecting residents’ privacy and avoiding unsupported assumptions about individuals."
+        ],
+        "reflection_question": "How can the city learn whether its policy reaches people who need help without collecting more personal information than necessary?"
+      },
+      "questions": [
+        {
+          "prompt": "Which judgment best evaluates the city’s current policy for fairness and protection?",
+          "explanation": "A policy that depends mainly on incoming calls and a general alert can miss residents who cannot use those channels. Evaluating it by whether different people can receive and act on warnings addresses unequal barriers, not just whether the same message was sent.",
+          "options": [
+            {
+              "text": "The policy may leave people at greater risk if they cannot receive the alert or make a call for help.",
+              "is_correct": true,
+              "feedback": "Correct. This evaluates the policy by its practical accessibility and recognizes who may be missed."
+            },
+            {
+              "text": "The policy is fair because every household receives the same general alert.",
+              "is_correct": false,
+              "feedback": "Sending the same alert does not ensure that everyone can understand it, receive it, or act on it."
+            },
+            {
+              "text": "The policy is adequate because incoming calls reveal every household that needs assistance.",
+              "is_correct": false,
+              "feedback": "Some people may be unable to call or may not know how to report a need, so calls alone can leave gaps."
+            },
+            {
+              "text": "The policy should focus only on people who can evacuate without assistance.",
+              "is_correct": false,
+              "feedback": "This would exclude residents who face the greatest barriers and would not address the policy’s unequal effects."
+            }
+          ]
+        },
+        {
+          "prompt": "Which indicator would best help the city determine whether its revised policy is reducing unequal access?",
+          "explanation": "Reviewing whether warnings and assistance are reaching different neighborhoods and residents with different access needs can reveal gaps that an overall average conceals. It can be done through privacy-conscious community review rather than assuming individual needs from identity alone.",
+          "options": [
+            {
+              "text": "The citywide average time between sending an alert and receiving a call.",
+              "is_correct": false,
+              "feedback": "A citywide average can conceal people who never receive an alert or cannot call, so it does not show whether access is equitable."
+            },
+            {
+              "text": "Whether priority neighborhoods can receive usable warnings and access assistance, reviewed across different needs and locations.",
+              "is_correct": true,
+              "feedback": "Correct. This focuses on whether the policy works for people facing different barriers while allowing gaps to be compared across neighborhoods."
+            },
+            {
+              "text": "The number of general alerts sent, without checking who could use them.",
+              "is_correct": false,
+              "feedback": "Counting messages sent measures distribution, not whether residents received or could act on them."
+            },
+            {
+              "text": "A list of every resident’s personal circumstances stored indefinitely.",
+              "is_correct": false,
+              "feedback": "This creates privacy risks and is not necessary to assess whether accessible warnings and assistance are reaching communities."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "energy_utilities",
+  "language_code": "en",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_09784e805fdb240e006af41bd56f8087d2851f4271234a1f20",
+  "lessons": [
+    {
+      "scenario_number": 25,
+      "title": "Residents Trace the Outage Before Building",
+      "summary": "Residents and small businesses report frequent outages, but those reports alone do not show whether the problem lies in local distribution or farther upstream. Listening to people’s experiences and checking how the electricity system connects can help the city compare a substation project with other responses. The choice also matters for who benefits from rooftop programs and who may be left out.",
+      "learning_objectives": [
+        "Identify how resident reports can help diagnose differences in service problems.",
+        "Compare a substation proposal with alternatives while accounting for system dependencies.",
+        "Recognize how an energy program may distribute benefits unevenly among residents."
+      ],
+      "facts": [
+        "An electrical substation helps route electricity through the network; it does not generate electricity. Its usefulness depends on adequate supply and connections elsewhere in the system.",
+        "Outage reports from residents can reveal patterns that a citywide average conceals, but planners should check whether the cause is local equipment, upstream supply, or another part of the network.",
+        "Rooftop solar can offer another source of electricity, but access may depend on roof suitability and who controls the building. A program aimed only at homeowners may leave renters with fewer benefits.",
+        "Infrastructure decisions can create unintended effects: a project may improve service for some people while placing construction disruption or other burdens on nearby residents."
+      ],
+      "scenario": {
+        "context": "In a growing city, residents in several blocks report repeated interruptions to electricity, while nearby businesses say outages disrupt their work. The city is considering an electrical substation project and a rooftop solar program. Renters, homeowners, and utility staff have different information about where problems occur and which buildings could take part.",
+        "planning_challenge": "The city must identify the source and reach of the service problem before choosing among a substation proposal, other network improvements, or support for rooftop solar. It also wants to avoid a response that improves options for homeowners but overlooks renters.",
+        "player_task": "Choose how to involve residents in mapping service problems, then compare the proposed substation with alternatives by checking what each depends on and who it would serve.",
+        "constraints": [
+          "The utility, rather than the city, controls much of the electricity network and its operating information.",
+          "Residents describe different outage experiences, and a citywide average may not show which blocks are affected.",
+          "Some buildings may not have suitable roofs, and renters may not control decisions about their buildings.",
+          "The proposed substation site is near homes where residents are concerned about construction disruption."
+        ],
+        "reflection_question": "How would you weigh faster service improvements against the risk that benefits or construction burdens fall unevenly across neighbourhoods?"
+      },
+      "questions": [
+        {
+          "prompt": "Before deciding whether a new substation addresses the reported outages, which system dependency should the city check?",
+          "explanation": "A substation routes electricity through the network but does not produce it. Planners need to check whether adequate upstream supply and network connections are available, as well as whether the local issue is actually related to the substation.",
+          "options": [
+            {
+              "text": "Whether upstream supply and network connections can provide electricity to the substation",
+              "is_correct": true,
+              "feedback": "Correct. A substation can only help route electricity that reaches it through the wider network."
+            },
+            {
+              "text": "Whether the substation can generate enough electricity on its own",
+              "is_correct": false,
+              "feedback": "A substation is not a generating plant, so this overlooks its dependence on supply elsewhere in the network."
+            },
+            {
+              "text": "Whether nearby residents prefer rooftop solar to any network improvement",
+              "is_correct": false,
+              "feedback": "Resident preferences matter, but they do not establish whether the proposed substation can address the underlying technical problem."
+            },
+            {
+              "text": "Whether the city can approve the project without asking the utility about connections",
+              "is_correct": false,
+              "feedback": "This overlooks the utility’s network role and the connections the substation would need."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city offers rooftop solar support as an alternative, what unintended consequence should it examine?",
+          "explanation": "A rooftop program may expand energy options for participating buildings but still miss renters or people in buildings with unsuitable roofs. Checking who can participate helps the city identify and address an uneven distribution of benefits.",
+          "options": [
+            {
+              "text": "Homeowners may receive more of the benefits than renters who cannot decide what happens to their roofs",
+              "is_correct": true,
+              "feedback": "Correct. Building control and roof suitability can affect who can participate, so a program may leave renters behind."
+            },
+            {
+              "text": "Residents may learn more about how electricity reaches their homes",
+              "is_correct": false,
+              "feedback": "That may be a useful result, but it is not the main unintended distributional effect to examine."
+            },
+            {
+              "text": "The utility may need to explain how rooftop systems connect to the network",
+              "is_correct": false,
+              "feedback": "Coordination is relevant, but this does not identify how participation benefits could be unevenly distributed."
+            },
+            {
+              "text": "The city may receive more reports about outages from participating blocks",
+              "is_correct": false,
+              "feedback": "More reports could help diagnosis; the option does not address who has access to the program’s benefits."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 26,
+      "title": "Today’s Power, Tomorrow’s Obligations",
+      "summary": "A growing city is weighing near-term electricity needs and economic activity against the pollution and long-term commitments that a fossil-fuel-based power station could bring. A policy can acknowledge immediate needs without treating approval as an open-ended promise. Monitoring real conditions over time helps residents and decision-makers assess whether the choice is meeting its aims and who bears its effects.",
+      "learning_objectives": [
+        "Evaluate a policy that balances near-term energy needs with obligations to future residents.",
+        "Distinguish stated intentions from measurable evidence of environmental effects.",
+        "Select a monitoring indicator relevant to local impacts over time."
+      ],
+      "facts": [
+        "Fossil-fuel-based electricity can support economic activity, but producing it can also release emissions and contribute to pollution; the scale and location of effects depend on circumstances.",
+        "A policy that allows a facility to operate without review can make it harder for future decision-makers to reconsider its role. Review points can keep alternatives and changing needs in view, though they do not guarantee a particular outcome.",
+        "Construction is only one part of a facility’s obligations. Operation, maintenance, pollution monitoring, and eventual changes to or retirement of infrastructure also matter over time.",
+        "Monitoring actual conditions is more informative than relying only on promised benefits or installed capacity. Local measurements can help reveal whether nearby residents experience effects that a broader average misses."
+      ],
+      "scenario": {
+        "context": "A growing city is considering a proposed fossil-fuel-based power station to support electricity supply and local economic activity. Some residents value the jobs and service it may support; people living near the proposed site worry about air pollution and about leaving future residents with a long-lived commitment.",
+        "planning_challenge": "City leaders must decide whether and under what review conditions to proceed, balancing near-term needs with the possibility of ongoing local pollution and fewer choices for future generations.",
+        "player_task": "Compare policy approaches and select one that keeps immediate needs in view while requiring public review of actual operation and local environmental effects.",
+        "constraints": [
+          "The city has a present need for dependable electricity, but the scale and timing of future demand are uncertain.",
+          "The proposed site is close to homes, so citywide measures alone may not reflect nearby residents’ experience.",
+          "The city can request information and review the proposal, but it does not control every aspect of facility operation.",
+          "Residents differ in how they weigh economic activity, service needs, pollution concerns, and future obligations."
+        ],
+        "reflection_question": "What evidence and review process would help future residents reconsider this decision if local conditions or energy needs change?"
+      },
+      "questions": [
+        {
+          "prompt": "Which policy best balances the city’s near-term electricity needs with its obligations to future residents?",
+          "explanation": "A conditional approach can address current needs while preserving opportunities to reassess the facility’s role. Public review of actual performance and local effects is more informative than an open-ended approval, though it cannot guarantee that impacts will be avoided.",
+          "options": [
+            {
+              "text": "Allow consideration of the proposal with scheduled public reviews of operation, local effects, and alternatives",
+              "is_correct": true,
+              "feedback": "Correct. This approach considers present needs while keeping evidence and future choices part of the decision."
+            },
+            {
+              "text": "Approve the facility without later review because current demand is the only relevant concern",
+              "is_correct": false,
+              "feedback": "This overlooks changing conditions and the obligations future residents may inherit."
+            },
+            {
+              "text": "Reject every energy proposal immediately, without assessing the city’s present service needs",
+              "is_correct": false,
+              "feedback": "This gives no consideration to the immediate need for electricity or to comparing possible responses."
+            },
+            {
+              "text": "Approve the facility based only on expected jobs and its stated operating plans",
+              "is_correct": false,
+              "feedback": "Expected benefits and promises do not replace review of actual operation and local effects."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city wants to monitor whether nearby residents experience air-pollution effects, which indicator would be most useful?",
+          "explanation": "Measurements of air pollution at locations near homes can help show changes where residents may be affected. They are more directly relevant to local exposure than job totals or electricity production alone, although interpreting causes may require additional information.",
+          "options": [
+            {
+              "text": "The trend in measured air pollution at monitoring locations near homes",
+              "is_correct": true,
+              "feedback": "Correct. This tracks conditions in places relevant to nearby residents rather than relying only on facility activity or citywide averages."
+            },
+            {
+              "text": "The number of jobs the facility expects to support",
+              "is_correct": false,
+              "feedback": "Jobs may describe an economic outcome, but they do not indicate local air-pollution conditions."
+            },
+            {
+              "text": "The amount of electricity the facility is designed to produce",
+              "is_correct": false,
+              "feedback": "Production information does not show what pollution nearby residents experience."
+            },
+            {
+              "text": "The number of public meetings held before the facility opens",
+              "is_correct": false,
+              "feedback": "Meetings measure engagement activity, not whether local air-pollution conditions change."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 27,
+      "title": "Keeping Essential Services Powered",
+      "summary": "A severe storm can interrupt electricity just when clinics, water services, and residents who rely on powered medical devices need it most. Planning for emergency service means asking who can actually rely on backup arrangements, not simply counting energy projects. The city must also consider how critical services can continue when part of the wider network is unavailable.",
+      "learning_objectives": [
+        "Assess whether emergency energy planning reaches critical services and vulnerable residents.",
+        "Distinguish service coverage from the number of energy installations.",
+        "Compare measures that support continuity when the wider network is disrupted."
+      ],
+      "facts": [
+        "Service coverage concerns who and what can reliably receive a service; the number of facilities or installations alone does not show whether essential needs are reached.",
+        "A plan for clinics or water services should consider the people who depend on them, including residents who rely on powered medical equipment or need help accessing another location.",
+        "Backup arrangements can fail if they depend on the same disrupted supply or lack maintenance, operating procedures, or necessary support during an emergency.",
+        "Resilience is strengthened by planning for multiple stages: preparing before an interruption, maintaining essential service during it, and coordinating repair and recovery afterward. No single measure guarantees continuity."
+      ],
+      "scenario": {
+        "context": "A city’s low-lying neighbourhoods face possible storm-related power interruptions. A clinic, water-pumping service, and residents who use powered medical equipment depend on electricity, while some residents have difficulty reaching services elsewhere. The city is reviewing emergency energy arrangements before the next storm season.",
+        "planning_challenge": "The city must decide how to prioritize limited emergency planning so essential services and the people relying on them remain supported during an interruption and recovery.",
+        "player_task": "Compare proposals by identifying which critical services and residents they reach, then prioritize arrangements that can continue to support them if the wider grid is disrupted.",
+        "constraints": [
+          "Storm-related interruptions could affect more than one part of the electricity network at once.",
+          "The clinic and water service have different operating needs and cannot be treated as interchangeable.",
+          "Some residents cannot readily travel to another neighbourhood for help.",
+          "Emergency supplies, staff, and maintenance support may be harder to access during a storm."
+        ],
+        "reflection_question": "How should the city balance investment in backup for facilities with outreach to residents who may not be able to reach those facilities?"
+      },
+      "questions": [
+        {
+          "prompt": "Which approach best assesses emergency service coverage before the city chooses where to prioritize support?",
+          "explanation": "Coverage is about whether essential services and the people who depend on them can actually be reached. Mapping critical facilities alongside residents’ access needs is more informative than simply counting installations.",
+          "options": [
+            {
+              "text": "Map critical services and residents who depend on them, including those with limited ability to travel",
+              "is_correct": true,
+              "feedback": "Correct. This helps reveal who is reached by the plan and who may still lack access during an interruption."
+            },
+            {
+              "text": "Count proposed energy installations without checking which services or residents they reach",
+              "is_correct": false,
+              "feedback": "An installation count does not show whether essential services or vulnerable residents are covered."
+            },
+            {
+              "text": "Prioritize the largest facility and assume its service reaches the whole neighbourhood",
+              "is_correct": false,
+              "feedback": "A facility’s size does not establish that everyone can access its services or that it meets every critical need."
+            },
+            {
+              "text": "Use citywide outage reports without identifying which critical services depend on electricity",
+              "is_correct": false,
+              "feedback": "Broad reports can hide specific service dependencies and the people affected by them."
+            }
+          ]
+        },
+        {
+          "prompt": "If a storm disrupts the wider electricity network, which plan best supports continuity of essential services?",
+          "explanation": "Arrangements that can function despite a wider network interruption, together with testing, maintenance, and recovery coordination, address more than the initial loss of power. Relying on one connection leaves essential services exposed to the same disruption.",
+          "options": [
+            {
+              "text": "Prepare and test suitable backup arrangements for critical services, with maintenance and recovery coordination",
+              "is_correct": true,
+              "feedback": "Correct. Preparation, testing, upkeep, and coordination support continuity through both interruption and recovery."
+            },
+            {
+              "text": "Depend on the usual network connection and wait for it to be restored",
+              "is_correct": false,
+              "feedback": "This leaves essential services dependent on the same network that may be disrupted."
+            },
+            {
+              "text": "Provide backup to one facility and assume nearby services can rely on it without coordination",
+              "is_correct": false,
+              "feedback": "Nearby services may have different needs, and uncoordinated arrangements do not ensure they can use that backup."
+            },
+            {
+              "text": "Focus on restoring electricity after the storm and postpone planning for service during it",
+              "is_correct": false,
+              "feedback": "Recovery matters, but this leaves clinics, water services, and residents without a continuity plan during the interruption."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 28,
+      "title": "Make Service Measures Useful to Residents",
+      "summary": "The city and its utility disagree about whether electricity service is improving because they track different information. Agreeing on meaningful indicators and responsibilities can make monitoring more useful, but the measures should also reflect what residents experience. Involving the community before decisions are final can reveal gaps that administrative data miss.",
+      "learning_objectives": [
+        "Identify how institutions can coordinate definitions, responsibilities, and service information.",
+        "Choose indicators that reveal unequal service experiences rather than only citywide averages.",
+        "Evaluate how early community participation can improve an infrastructure decision."
+      ],
+      "facts": [
+        "An indicator is a measure used to track a condition over time. It is useful only when institutions agree on what it means, how it is gathered, and who is responsible for reviewing it.",
+        "A citywide average can conceal neighbourhoods with frequent or prolonged interruptions. Breaking information down by location can make uneven service more visible, when reliable information is available.",
+        "The city and a utility may hold different parts of the information needed to understand service. Clear roles and regular information-sharing can reduce gaps, but coordination does not replace the need to check data quality.",
+        "Community participation is more meaningful when residents can help identify concerns and shape alternatives before a decision is settled, rather than only being told about a finished plan."
+      ],
+      "scenario": {
+        "context": "In a city with a mix of apartment blocks and small businesses, the municipal planning office and the local utility report different views of electricity service. Residents in some areas describe repeated interruptions, but the available summaries do not consistently distinguish neighbourhoods or types of service issue.",
+        "planning_challenge": "The city needs a shared way to monitor service while deciding whether energy infrastructure improvements should be prioritized in particular areas. Residents want their experience considered before choices are finalized.",
+        "player_task": "Propose how the city and utility should coordinate service information and decide when and how residents should help shape the indicators and improvement priorities.",
+        "constraints": [
+          "The utility and the city collect different information and have different responsibilities.",
+          "Existing summaries use inconsistent definitions, making comparisons difficult.",
+          "Residents have detailed local experience but may not have access to utility records.",
+          "Time is limited, so the city must choose indicators that help guide decisions rather than collect information without a clear purpose."
+        ],
+        "reflection_question": "How can the city make a shared indicator useful to residents whose experience differs from the citywide average?"
+      },
+      "questions": [
+        {
+          "prompt": "Which step would best help the city and utility produce service indicators that can guide a shared decision?",
+          "explanation": "Shared definitions, agreed responsibilities, and regular information exchange help institutions compare information consistently. This makes indicators more useful while leaving room to examine gaps in the underlying data.",
+          "options": [
+            {
+              "text": "Agree on indicator definitions, data responsibilities, and a routine for sharing and reviewing information",
+              "is_correct": true,
+              "feedback": "Correct. Shared definitions and clear roles make it easier to interpret and act on service information together."
+            },
+            {
+              "text": "Let each institution use its own definitions and compare the resulting figures at the end",
+              "is_correct": false,
+              "feedback": "Different definitions can make the figures incomparable, so this does not resolve the coordination problem."
+            },
+            {
+              "text": "Ask residents to replace the utility’s service records with personal accounts alone",
+              "is_correct": false,
+              "feedback": "Resident experience is important, but it cannot by itself replace coordinated service information from the institutions."
+            },
+            {
+              "text": "Publish a single citywide average without agreeing how interruptions are counted",
+              "is_correct": false,
+              "feedback": "An average built from inconsistent definitions may mislead and can conceal differences between areas."
+            }
+          ]
+        },
+        {
+          "prompt": "The city is choosing where to focus an infrastructure review. When should residents help shape that decision?",
+          "explanation": "Involving residents while concerns, indicators, and alternatives are still being considered can add local knowledge and influence the decision. A notice after priorities are settled cannot provide the same opportunity to shape them.",
+          "options": [
+            {
+              "text": "Before priorities are finalized, so residents can identify concerns and help assess alternatives",
+              "is_correct": true,
+              "feedback": "Correct. Early participation gives residents a meaningful chance to inform both the evidence and the options."
+            },
+            {
+              "text": "After the city has selected a location, so residents can only receive the final explanation",
+              "is_correct": false,
+              "feedback": "This informs residents but gives them little opportunity to affect the decision."
+            },
+            {
+              "text": "Only after construction, when residents can describe effects the city did not consider",
+              "is_correct": false,
+              "feedback": "Post-construction feedback may be useful, but it comes too late to shape the initial choice."
+            },
+            {
+              "text": "Only through a citywide average of service reports, without hearing from affected communities",
+              "is_correct": false,
+              "feedback": "An average does not provide the local experience or influence that community participation can contribute."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 29,
+      "title": "Compare Energy Sites by Their Whole Footprint",
+      "summary": "A city is comparing rooftop solar with a solar power plant on open land that is part of a habitat corridor. Each approach has different land-use and coordination considerations, and neither is impact-free by definition. Explicit criteria can help planners weigh electricity goals alongside land protection and the effects on nearby communities.",
+      "learning_objectives": [
+        "Compare energy siting alternatives using stated land-use criteria.",
+        "Identify dependencies that affect the suitability of rooftop installations.",
+        "Evaluate environmental trade-offs without assuming that a technology has no impacts."
+      ],
+      "facts": [
+        "Energy infrastructure competes with other land uses. Using existing built space may avoid converting open land, but roofs still need to be suitable and connected to the electricity network.",
+        "A solar power plant may use substantial open land, so the suitability of a site depends on what is there already and what would be affected. A technology label alone does not establish that a location is appropriate.",
+        "Environmental comparisons should consider both potential benefits, such as avoiding some emissions from other electricity sources, and possible local effects, such as changes to habitat. The balance depends on the site and the alternatives.",
+        "A strategy based on rooftops can avoid some land-use conflicts but may require coordination among many building owners and checks of roof condition and network connections. A single larger site has different trade-offs."
+      ],
+      "scenario": {
+        "context": "A growing city wants to expand electricity supply and is comparing rooftop solar installations on existing buildings with a solar power plant on an open parcel that forms part of a habitat corridor. Some roofs may be suitable, but they have different owners; the open parcel is easier to plan as one site but its conversion could affect habitat.",
+        "planning_challenge": "The city must compare the alternatives against its stated priorities: expand energy options, protect the habitat corridor where possible, and avoid choosing a strategy whose practical dependencies have been overlooked.",
+        "player_task": "Use land-use compatibility and environmental effects as explicit criteria to compare the rooftop strategy with the proposed open-land site, including the conditions that could change your judgment.",
+        "constraints": [
+          "The open parcel is part of a habitat corridor, but the extent of effects from development has not yet been assessed.",
+          "Only some rooftops may be structurally suitable, and many are controlled by different owners.",
+          "Both strategies require consideration of connections to the electricity network.",
+          "The city must explain its trade-offs to residents who value both energy supply and habitat protection."
+        ],
+        "reflection_question": "If suitable rooftops cannot meet every planning goal, what additional evidence would you want before accepting impacts on the open-land parcel?"
+      },
+      "questions": [
+        {
+          "prompt": "Given the city’s goal of avoiding habitat loss where practical, which initial siting approach best fits the land-use criterion?",
+          "explanation": "Reviewing existing roofs for suitability can make use of built space and avoid immediately converting the habitat parcel. This is a screening approach, not a guarantee that rooftop installations will be feasible or sufficient.",
+          "options": [
+            {
+              "text": "Assess structurally suitable roofs and their network connections before deciding whether open land is needed",
+              "is_correct": true,
+              "feedback": "Correct. This tests the potential of existing built space while retaining the need to check suitability and connections."
+            },
+            {
+              "text": "Choose the open parcel because one large site is simpler to plan than many roofs",
+              "is_correct": false,
+              "feedback": "Planning convenience does not address the stated goal of avoiding habitat loss where practical."
+            },
+            {
+              "text": "Assume every roof can host an installation and commit to that strategy without checking conditions",
+              "is_correct": false,
+              "feedback": "This overlooks roof suitability, ownership, and network connections."
+            },
+            {
+              "text": "Reject every energy site because both alternatives involve some planning work",
+              "is_correct": false,
+              "feedback": "This avoids comparing the options against the city’s stated energy and land-use goals."
+            }
+          ]
+        },
+        {
+          "prompt": "How should the city evaluate the environmental trade-off between rooftop installations and the open-land solar power plant?",
+          "explanation": "A sound comparison considers potential emissions benefits alongside site-specific effects on land and habitat, as well as the practical conditions of each alternative. Neither the technology nor the site label alone proves that impacts are absent or acceptable.",
+          "options": [
+            {
+              "text": "Compare potential emissions benefits with site-specific habitat and land effects for each feasible alternative",
+              "is_correct": true,
+              "feedback": "Correct. This weighs both potential benefits and local environmental effects without assuming either option is impact-free."
+            },
+            {
+              "text": "Treat the solar power plant as environmentally harmless because it produces solar electricity",
+              "is_correct": false,
+              "feedback": "This overlooks possible land conversion and habitat effects at the proposed site."
+            },
+            {
+              "text": "Reject rooftop installations because building owners would need to coordinate",
+              "is_correct": false,
+              "feedback": "Coordination is a practical challenge, not a complete assessment of environmental effects."
+            },
+            {
+              "text": "Choose whichever option has the largest planned electricity output, regardless of location",
+              "is_correct": false,
+              "feedback": "This ignores the stated environmental criteria and the different land effects of the sites."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 30,
+      "title": "Plan Energy Upgrades Fairly Across Generations",
+      "summary": "New housing, water services, and transport plans will all shape the city’s future electricity needs, while current residents also need reliable service. A long-term energy strategy should connect these systems without shifting avoidable pollution, maintenance burdens, or inflexible choices onto future residents. Phasing work against observed needs and clear review points can help the city adapt as conditions change.",
+      "learning_objectives": [
+        "Evaluate how an energy strategy distributes benefits and burdens across generations.",
+        "Connect energy planning with the needs of other city systems.",
+        "Prioritize a phased approach that can respond to observed needs and changing conditions."
+      ],
+      "facts": [
+        "Energy planning is connected to other systems: new homes, water services, and transport choices can change when and where electricity is needed. Coordinating plans can reveal dependencies before infrastructure decisions are fixed.",
+        "Intergenerational fairness involves considering who receives near-term benefits and who may inherit pollution, maintenance obligations, or limited choices later. It does not mean ignoring current service needs.",
+        "Phasing investments can let a city respond to observed conditions and revise later steps, but delay can also leave current residents with inadequate service. Clear priorities and review points help make the trade-off visible.",
+        "A long-term strategy should not treat uncertain future demand as a precise forecast. Monitoring actual service needs and checking who benefits can inform adjustments without promising a particular simulation outcome."
+      ],
+      "scenario": {
+        "context": "A growing city is planning new housing, water services, and changes to transport, all of which will affect electricity needs. Existing distribution equipment also needs attention. Current residents want dependable service, while younger residents and future households are concerned about inheriting pollution and long-term infrastructure obligations.",
+        "planning_challenge": "The city must coordinate energy decisions with development plans, address urgent service concerns, and avoid locking future residents into choices that may no longer fit their needs or environmental priorities.",
+        "player_task": "Set priorities for an energy strategy that addresses essential current needs, distributes benefits and burdens fairly across generations, and phases further work with opportunities to review actual conditions.",
+        "constraints": [
+          "Some existing network needs are urgent, while the timing and location of future electricity demand are uncertain.",
+          "Housing, water, and transport planners make decisions on different schedules and need coordination with energy planners.",
+          "Available staff and resources cannot support every improvement at once.",
+          "Residents differ in how they weigh immediate reliability against future pollution and long-term obligations."
+        ],
+        "reflection_question": "Which current needs should take priority, and what commitments would make later generations able to revise the strategy fairly?"
+      },
+      "questions": [
+        {
+          "prompt": "Which decision principle best addresses fairness between current residents and future generations?",
+          "explanation": "A fair strategy addresses essential current service needs while examining who benefits now and who may inherit pollution, upkeep, or limited choices. Considering both time periods avoids treating either present demand or future concerns as the only priority.",
+          "options": [
+            {
+              "text": "Meet essential current needs while reviewing who receives benefits and who inherits long-term burdens",
+              "is_correct": true,
+              "feedback": "Correct. This considers present service and makes future obligations part of the same decision."
+            },
+            {
+              "text": "Prioritize only current electricity demand because future residents are not yet part of the city",
+              "is_correct": false,
+              "feedback": "This leaves future residents’ possible pollution and infrastructure obligations out of the decision."
+            },
+            {
+              "text": "Avoid all current improvements so future residents can make every energy choice themselves",
+              "is_correct": false,
+              "feedback": "This disregards the essential service needs of people living in the city now."
+            },
+            {
+              "text": "Assume future needs will match today’s plans and commit to one strategy without review",
+              "is_correct": false,
+              "feedback": "This treats uncertain future conditions as fixed and limits later residents’ ability to adapt."
+            }
+          ]
+        },
+        {
+          "prompt": "Given limited staff and uncertain future demand, which approach best phases the city’s energy work?",
+          "explanation": "Addressing essential current needs first, then using observed service conditions and review points to guide later steps, balances urgency with adaptability. Coordination with housing, water, and transport plans helps the city respond to connected needs without assuming a precise future.",
+          "options": [
+            {
+              "text": "Address urgent service needs first, then review actual conditions and coordinate later steps with other systems",
+              "is_correct": true,
+              "feedback": "Correct. This responds to current needs while allowing later decisions to adapt to evidence and connected plans."
+            },
+            {
+              "text": "Build every proposed improvement at once based on a single long-term demand assumption",
+              "is_correct": false,
+              "feedback": "This uses resources without allowing the city to learn from changing or observed conditions."
+            },
+            {
+              "text": "Postpone all energy work until future demand is completely certain",
+              "is_correct": false,
+              "feedback": "Future demand may remain uncertain, and postponement can leave current service needs unaddressed."
+            },
+            {
+              "text": "Choose each project independently as requests arise, without shared review or coordination",
+              "is_correct": false,
+              "feedback": "This may miss dependencies among energy, housing, water, and transport decisions."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,513 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "transport_networks",
+  "language_code": "en",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0efd25121a9e1149006af410de570887d293ee4a1fb4e3a625",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "A Missing Crossing Behind Everyday Detours",
+      "summary": "Residents across the river can reach jobs and a clinic, but only by taking a long route to the existing bridge. A new crossing could make trips more direct, yet its approaches may bring traffic close to homes, so the location matters as much as the link itself.",
+      "learning_objectives": [
+        "Identify how a gap in a transport network creates detours.",
+        "Compare improved connectivity with possible effects on nearby residents.",
+        "Choose a planning step that addresses access while considering the route's impacts."
+      ],
+      "facts": [
+        "A river or other barrier can make two nearby neighbourhoods poorly connected when usable crossings are far apart.",
+        "A shorter route can improve access for people using it, but only if its approaches connect safely and conveniently to homes and destinations.",
+        "A new road link may attract or redirect traffic; the amount and location of that effect depend on local conditions.",
+        "Improving a connection does not by itself ensure that every resident can use it or reach the services they need."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, residents on one side of a river travel to jobs and a clinic on the other side. The only nearby crossing is the existing Bridge, which requires a long detour. A proposed crossing would have an approach road near homes.",
+        "planning_challenge": "The city wants to reduce the detour without creating an avoidable traffic burden for people living near the proposed approach.",
+        "player_task": "Decide whether the main gap is a lack of destinations or a lack of a convenient crossing, then identify what the city should check before choosing a crossing location.",
+        "constraints": [
+          "The river limits where a direct route can cross.",
+          "The existing Bridge remains usable but is far from many residents.",
+          "Homes are close to the proposed approach road."
+        ],
+        "reflection_question": "How would you weigh a shorter trip for many residents against increased traffic near a smaller group of homes?"
+      },
+      "questions": [
+        {
+          "prompt": "Why do residents face a long trip to reach the clinic across the river?",
+          "explanation": "The river and the distance to the usable crossing create a network gap. The clinic is reachable, but the indirect route makes access less convenient.",
+          "options": [
+            {
+              "text": "The only nearby usable crossing is far from many residents.",
+              "is_correct": true,
+              "feedback": "Correct. The distant crossing forces residents to take a detour even though the clinic is across the river."
+            },
+            {
+              "text": "The clinic is too small to serve any residents across the river.",
+              "is_correct": false,
+              "feedback": "The scenario describes a route problem, not a shortage of clinic service capacity."
+            },
+            {
+              "text": "Residents already have a direct route, but choose not to use it.",
+              "is_correct": false,
+              "feedback": "The scenario says the existing crossing requires a long detour; it does not describe a direct route."
+            },
+            {
+              "text": "The river makes the clinic inaccessible by every possible route.",
+              "is_correct": false,
+              "feedback": "Residents can reach the clinic using the existing Bridge route, although it is inconvenient."
+            }
+          ]
+        },
+        {
+          "prompt": "What is the most useful next planning judgment about the proposed crossing?",
+          "explanation": "A crossing could address the missing connection, but its value depends on usable approaches and the effects on nearby homes. Comparing those factors is more useful than assuming that any new link will solve the problem.",
+          "options": [
+            {
+              "text": "Compare a crossing with convenient approaches to homes and destinations against the traffic it could bring near nearby homes.",
+              "is_correct": true,
+              "feedback": "Correct. This tests whether the link would improve access while making its local trade-off visible."
+            },
+            {
+              "text": "Widen the distant route without checking whether residents would still face the river detour.",
+              "is_correct": false,
+              "feedback": "Widening may not address the main gap: the distance to a usable crossing."
+            },
+            {
+              "text": "Add destinations on the riverbank and assume residents can reach them easily.",
+              "is_correct": false,
+              "feedback": "More destinations do not resolve the indirect route between the neighbourhoods."
+            },
+            {
+              "text": "Choose the shortest possible crossing route without considering its approach roads.",
+              "is_correct": false,
+              "feedback": "A crossing is only useful if its approaches connect people to places they need and account for nearby residents."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Near the Bridge, but Not Within Reach",
+      "summary": "A neighbourhood lies close to a Bridge, but people without cars must walk beside fast-moving traffic because local streets do not connect safely to its pedestrian path. This illustrates why map distance alone is not the same as practical access. The city must decide whether to improve a walking connection or prioritize vehicle movement.",
+      "learning_objectives": [
+        "Explain why physical proximity does not always provide practical access.",
+        "Identify how route safety and available travel modes affect who can use infrastructure.",
+        "Compare a walking connection with an approach focused mainly on vehicles."
+      ],
+      "facts": [
+        "Proximity describes how near a place is; access also depends on whether people can reach it by a usable route.",
+        "A route that works for drivers may not serve people who walk, use mobility aids, or do not have access to a car.",
+        "Continuous, safe connections can matter as much as the main transport structure itself.",
+        "Road space is shared: changes that prioritize one travel mode may leave other users' access problems unresolved."
+      ],
+      "scenario": {
+        "context": "In a residential neighbourhood in Eudapolis, many older adults and households without cars live near an existing Bridge. The Bridge has a pedestrian path, but the local street connection ends beside moving traffic, making the walk to it uncomfortable and difficult for some residents.",
+        "planning_challenge": "The city has limited street space and must choose between improving a safe walking connection to the Bridge or widening the vehicle approach.",
+        "player_task": "Judge which option would better improve access for residents who cannot or do not drive, and explain who might benefit less from the other option.",
+        "constraints": [
+          "The neighbourhood is physically close to the Bridge.",
+          "The walking connection is incomplete where local streets meet the approach.",
+          "Street space is limited.",
+          "Some residents depend on walking or mobility aids."
+        ],
+        "reflection_question": "How should the city decide whose access needs take priority when street space cannot easily serve every travel mode at once?"
+      },
+      "questions": [
+        {
+          "prompt": "What best explains why being close to the Bridge does not guarantee that residents can use it easily?",
+          "explanation": "Access depends on a usable route, not just distance. The incomplete and uncomfortable walking connection can prevent some nearby residents from reaching the Bridge in practice.",
+          "options": [
+            {
+              "text": "The local walking route does not connect comfortably and safely to the Bridge's pedestrian path.",
+              "is_correct": true,
+              "feedback": "Correct. The gap in the walking connection limits practical access even though the Bridge is nearby."
+            },
+            {
+              "text": "The Bridge is too far away for any resident to reach.",
+              "is_correct": false,
+              "feedback": "The neighbourhood is close to the Bridge; the problem is the route connecting residents to it."
+            },
+            {
+              "text": "Residents without cars cannot benefit from any transport infrastructure.",
+              "is_correct": false,
+              "feedback": "A safe walking connection could help residents reach and use the Bridge without a car."
+            },
+            {
+              "text": "The Bridge needs more vehicle space before walking access can improve.",
+              "is_correct": false,
+              "feedback": "Vehicle capacity does not resolve the missing connection for people walking to the Bridge."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city wants to improve access specifically for people who walk or use mobility aids, which approach better fits that goal?",
+          "explanation": "Completing a safe walking connection addresses the obstacle described in the scenario. Widening the vehicle approach may help drivers but does not directly fix the walking route.",
+          "options": [
+            {
+              "text": "Complete a safe walking connection from the neighbourhood to the Bridge's pedestrian path.",
+              "is_correct": true,
+              "feedback": "Correct. This directly addresses the route barrier faced by people who walk or use mobility aids."
+            },
+            {
+              "text": "Widen the vehicle approach and leave the walking connection unchanged.",
+              "is_correct": false,
+              "feedback": "This focuses on drivers and leaves the stated walking-access problem in place."
+            },
+            {
+              "text": "Build more homes beside the Bridge without changing how residents reach it.",
+              "is_correct": false,
+              "feedback": "More nearby residents could face the same difficult connection."
+            },
+            {
+              "text": "Keep the current approach because the Bridge is already close on a map.",
+              "is_correct": false,
+              "feedback": "Map distance does not show whether residents can reach the Bridge safely and comfortably."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "One Busy Route for a Growing Neighbourhood",
+      "summary": "New homes are adding trips to a corridor already used to reach a clinic and a freight terminal. Although both destinations appear connected on a map, demand concentrated on one busy route may make access less dependable. With one improvement to plan, the city must prioritize where service coverage is weakest and reliance on a single route is greatest.",
+      "learning_objectives": [
+        "Identify risks created when growing travel demand relies on one route.",
+        "Distinguish a destination being on the network from reliable access to it.",
+        "Prioritize a transport improvement using population growth and existing route options."
+      ],
+      "facts": [
+        "Population growth can increase demand on a corridor even when the road network itself has not changed.",
+        "A destination's presence on a map does not guarantee convenient or dependable access if the route is frequently crowded.",
+        "When many trips depend on one corridor, delays or disruption on that corridor can affect a wide range of journeys.",
+        "Adding another connection may provide an alternative, but its usefulness depends on where it leads and whether people can use it."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, new homes have been built in a neighbourhood with one road connection to the rest of the city. That road is also used to reach a clinic and a freight terminal, and residents report that it is busy at the same times they travel to work or school. An older neighbourhood has two routes to the same city services.",
+        "planning_challenge": "The planning team can prepare one transport improvement first. It must decide whether to address the growing neighbourhood's single-route dependence or improve a route in the already better-connected area.",
+        "player_task": "Identify the main access risk and prioritize the area where a new or improved connection would address both growing demand and limited route choice.",
+        "constraints": [
+          "The newer neighbourhood has only one road connection.",
+          "The shared road serves residents and freight trips.",
+          "The older neighbourhood has two routes to city services.",
+          "The planning team can prepare only one improvement first."
+        ],
+        "reflection_question": "What evidence would help you judge whether the new connection is improving reliable access for residents rather than simply shifting congestion elsewhere?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the main access risk as the newer neighbourhood grows?",
+          "explanation": "More residents are relying on a single road that also carries freight trips. If that corridor becomes less dependable, access to several destinations may be affected at once.",
+          "options": [
+            {
+              "text": "Growing demand is concentrated on one shared road, so delays there could affect many trips.",
+              "is_correct": true,
+              "feedback": "Correct. The combination of growth, freight use, and a single route creates reliance on one busy corridor."
+            },
+            {
+              "text": "The clinic and freight terminal are not connected to any road.",
+              "is_correct": false,
+              "feedback": "Both destinations are reachable using the shared road; the concern is its limited route choice and rising demand."
+            },
+            {
+              "text": "The older neighbourhood has too many routes to receive any transport service.",
+              "is_correct": false,
+              "feedback": "Having two routes does not create the main risk described for the growing neighbourhood."
+            },
+            {
+              "text": "New residents will necessarily stop using the road once it becomes busy.",
+              "is_correct": false,
+              "feedback": "The scenario gives no reason to expect demand to disappear; the planning concern is how to serve it."
+            }
+          ]
+        },
+        {
+          "prompt": "Which area should the team prioritize for its first improvement?",
+          "explanation": "The growing neighbourhood has rising demand and only one connection, while the older neighbourhood already has two routes. Addressing the single-route dependence is the stronger priority under the stated conditions.",
+          "options": [
+            {
+              "text": "The growing neighbourhood, where added demand depends on one shared connection.",
+              "is_correct": true,
+              "feedback": "Correct. This choice responds to both population growth and the area's limited route options."
+            },
+            {
+              "text": "The older neighbourhood, because having two routes means it has no access at all.",
+              "is_correct": false,
+              "feedback": "The scenario states that the older neighbourhood already has two routes; this option misreads its access."
+            },
+            {
+              "text": "The freight terminal alone, without considering the residents using the same road.",
+              "is_correct": false,
+              "feedback": "The corridor serves residents as well as freight, so a priority should consider both groups' access."
+            },
+            {
+              "text": "Neither area, because a busy road cannot be improved through planning.",
+              "is_correct": false,
+              "feedback": "The scenario asks the team to prioritize one improvement; congestion is a reason to assess options, not a reason to assume planning cannot help."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "A Freight Route Beside Shared Green Space",
+      "summary": "A freight connection could take trucks away from a busy main street, but the shortest alignment would cross a neighbourhood's only shared play space. A longer option runs beside warehouses and avoids homes and the green. Comparing who bears each route's costs helps the city consider fairness as well as travel convenience.",
+      "learning_objectives": [
+        "Identify which residents and shared places would be affected by competing route alignments.",
+        "Compare spatial equity considerations across residential and warehouse-side routes.",
+        "Explain a possible long-term consequence of placing transport infrastructure through shared green space."
+      ],
+      "facts": [
+        "A route can improve connectivity while concentrating noise, traffic, or land-use impacts beside particular homes and public spaces.",
+        "Spatial equity asks who receives the benefits of a transport change and who bears its local burdens.",
+        "A shorter route is not automatically the fairest choice if it removes a shared amenity or places impacts on residents.",
+        "Preserving open space can protect its ongoing community use, while a longer route may involve other trade-offs such as less direct travel."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, trucks travelling to a freight terminal use a busy main street. The city is considering a separate freight connection to reduce that pressure. The shortest alignment crosses the neighbourhood's only shared play space; a longer alignment runs beside warehouses and avoids homes and the green.",
+        "planning_challenge": "The city must weigh a more direct freight route against preserving a shared neighbourhood space, while considering who experiences the route's impacts.",
+        "player_task": "Compare the two alignments by identifying who benefits and who bears the costs, then make a recommendation that gives weight to fair distribution of impacts.",
+        "constraints": [
+          "The main street carries both local trips and freight traffic.",
+          "The shortest alignment crosses the neighbourhood's only shared play space.",
+          "The longer alignment runs beside warehouses and avoids homes and the green.",
+          "Either route would connect the freight terminal to the wider road network."
+        ],
+        "reflection_question": "Would you accept a longer freight route to preserve a shared local space, and what other impacts would you want to check before deciding?"
+      },
+      "questions": [
+        {
+          "prompt": "Which comparison best applies a spatial-equity lens to the two route options?",
+          "explanation": "A fair comparison considers both the benefits of reducing pressure on the main street and the local burdens each alignment places on people and shared spaces. The warehouse-side route avoids the homes and green space identified in the scenario.",
+          "options": [
+            {
+              "text": "Compare the relief from freight traffic with the loss of shared green space and the location of each route's impacts.",
+              "is_correct": true,
+              "feedback": "Correct. This considers who benefits and which residents or shared places bear the costs."
+            },
+            {
+              "text": "Choose the shortest alignment because travel distance is the only fair measure.",
+              "is_correct": false,
+              "feedback": "Distance alone overlooks the play space and the people who use it."
+            },
+            {
+              "text": "Choose the route crossing the green because public spaces have no transport-planning value.",
+              "is_correct": false,
+              "feedback": "The play space is a shared community resource and its loss matters to residents."
+            },
+            {
+              "text": "Compare only the freight terminal's travel needs and ignore nearby residents.",
+              "is_correct": false,
+              "feedback": "This leaves out the people and shared places most directly affected by the alignments."
+            }
+          ]
+        },
+        {
+          "prompt": "If the shortest alignment crosses the play space, what is a plausible long-term consequence to consider?",
+          "explanation": "Using the neighbourhood's only shared play space for a freight connection could remove a place residents rely on over time. The longer warehouse-side route has a travel-distance trade-off, but avoids that particular loss.",
+          "options": [
+            {
+              "text": "Residents may lose a valued shared place even after the initial route decision is made.",
+              "is_correct": true,
+              "feedback": "Correct. The ongoing loss of a community space is a lasting consequence of the shorter alignment."
+            },
+            {
+              "text": "The play space will automatically become more useful because trucks pass nearby.",
+              "is_correct": false,
+              "feedback": "The scenario gives no reason to expect freight traffic to improve the play space."
+            },
+            {
+              "text": "The longer warehouse-side route will necessarily eliminate all freight traffic on the main street.",
+              "is_correct": false,
+              "feedback": "A connection may offer another route, but the scenario does not guarantee how all freight trips will be used."
+            },
+            {
+              "text": "The city will no longer need to consider residents after building either route.",
+              "is_correct": false,
+              "feedback": "Residents may continue to experience benefits or impacts after construction."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "A New Bridge Needs More Than a Ribbon Cutting",
+      "summary": "The city is considering another Bridge to connect a freight terminal with the rest of the network, while its existing crossing and road approaches need routine upkeep. A new structure is not a complete service by itself: approaches, inspection, and maintenance all matter. The city must also consider whether the new route would shift trucks onto a residential street.",
+      "learning_objectives": [
+        "Identify road and maintenance dependencies that support a transport connection.",
+        "Distinguish constructing infrastructure from sustaining its service over time.",
+        "Recognize how a new route could create unintended traffic impacts."
+      ],
+      "facts": [
+        "A bridge depends on usable approach roads; a structure without maintained connections may not provide a practical route.",
+        "Construction is an initial step, while inspection and routine maintenance are ongoing responsibilities.",
+        "Maintenance capacity is a planning dependency: adding infrastructure can add work for the staff responsible for keeping it usable.",
+        "A new connection can redirect traffic to streets that were not designed or intended to carry the same kinds of trips; local routing effects should be checked."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, an existing Bridge connects neighbourhoods and freight routes. Its road approaches need routine upkeep. The city is considering a second Bridge between a freight terminal and a residential street, but its maintenance team has no additional staff available during the current planning period.",
+        "planning_challenge": "The city wants a useful freight connection but must consider whether it can maintain the existing and proposed network and whether the proposed approach would bring truck traffic past homes.",
+        "player_task": "Decide what operational dependencies the city should check before proceeding, and identify one possible unintended effect of the proposed approach.",
+        "constraints": [
+          "The existing Bridge and its road approaches need routine upkeep.",
+          "The maintenance team has no additional staff during the current planning period.",
+          "The proposed Bridge would connect the freight terminal to a residential street.",
+          "The city wants to keep existing connections usable while considering the new one."
+        ],
+        "reflection_question": "How should the city balance a new connection's potential benefits against the ongoing work and neighbourhood impacts it may create?"
+      },
+      "questions": [
+        {
+          "prompt": "Which set of dependencies should the city check before treating the proposed Bridge as a complete transport solution?",
+          "explanation": "A usable connection depends on more than constructing the Bridge. Its approaches need to work, and the city needs a realistic plan for ongoing inspection and maintenance.",
+          "options": [
+            {
+              "text": "The approach roads, inspection needs, and available capacity for ongoing maintenance.",
+              "is_correct": true,
+              "feedback": "Correct. These dependencies determine whether the connection can remain usable over time."
+            },
+            {
+              "text": "The Bridge's appearance and opening event, without reviewing how it will be maintained.",
+              "is_correct": false,
+              "feedback": "Appearance and an opening do not address the ongoing work needed to keep the connection usable."
+            },
+            {
+              "text": "The freight terminal's location alone, without checking how trips reach or leave the Bridge.",
+              "is_correct": false,
+              "feedback": "The Bridge also depends on practical road approaches and ongoing upkeep."
+            },
+            {
+              "text": "The number of new structures, on the assumption that more structures always improve service.",
+              "is_correct": false,
+              "feedback": "Adding infrastructure can add maintenance responsibilities and does not guarantee better service."
+            }
+          ]
+        },
+        {
+          "prompt": "What unintended effect is most important to consider for the proposed Bridge's approach?",
+          "explanation": "The proposed approach connects to a residential street, so it could redirect freight traffic past homes. Checking this effect helps the city avoid improving one connection by creating a new local burden.",
+          "options": [
+            {
+              "text": "Truck traffic could increase on the residential street serving as the approach.",
+              "is_correct": true,
+              "feedback": "Correct. The approach location creates a plausible risk of shifting freight impacts to nearby homes."
+            },
+            {
+              "text": "The existing Bridge will automatically become unnecessary as soon as another is built.",
+              "is_correct": false,
+              "feedback": "The scenario does not say the new Bridge can replace the existing crossing or its uses."
+            },
+            {
+              "text": "Routine maintenance will stop being necessary once construction is complete.",
+              "is_correct": false,
+              "feedback": "Transport structures and their approaches still require ongoing attention after construction."
+            },
+            {
+              "text": "The freight terminal will become inaccessible because the city has considered another route.",
+              "is_correct": false,
+              "feedback": "Considering a second connection does not by itself remove access to the freight terminal."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Protecting School Streets from Freight Exposure",
+      "summary": "Heavy trucks pass a school street during student arrival, while an alternative route would pass homes where older adults live. A simple ban could shift exposure rather than reduce it. A targeted routing policy and careful monitoring can help the city assess whether it is protecting vulnerable residents fairly.",
+      "learning_objectives": [
+        "Evaluate a freight-routing policy against a stated goal of reducing unequal exposure.",
+        "Identify how a policy could shift traffic impacts between vulnerable groups.",
+        "Choose a monitoring indicator that checks for both intended and unintended route changes."
+      ],
+      "facts": [
+        "Policies can reduce exposure in one place while shifting it to another, so the full set of affected streets matters.",
+        "The timing of heavy vehicle trips can matter to people who gather or travel at particular times, such as students arriving at school.",
+        "A useful monitoring measure should relate directly to the policy goal and include places that might receive diverted traffic.",
+        "Comparing conditions before and after a policy can help reveal change, but does not by itself explain every cause or capture every resident experience."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, heavy trucks use a street beside a school during student arrival. An alternate route passes an apartment block where many older adults live. The city is considering a local routing policy to reduce truck exposure at the school without simply shifting it to the other residential street.",
+        "planning_challenge": "The city must protect students during arrival while avoiding an increase in heavy truck traffic beside another group of residents.",
+        "player_task": "Choose a policy approach that fits both goals, then select a monitoring indicator that would reveal whether exposure has shifted between the two streets.",
+        "constraints": [
+          "The current route passes the school street during student arrival.",
+          "The alternate route passes an apartment block where older adults live.",
+          "Freight access to the terminal needs to continue.",
+          "The city has not yet observed how either proposed routing approach would affect traffic."
+        ],
+        "reflection_question": "How would you respond if monitoring showed fewer trucks by the school but more trucks beside the apartment block?"
+      },
+      "questions": [
+        {
+          "prompt": "Which policy best matches the goal of reducing truck exposure at school arrival without transferring it to the other residential street?",
+          "explanation": "Scheduling truck trips outside the arrival period on the established route addresses the stated time-specific concern while avoiding a straightforward diversion to the street beside older residents. The city would still need to review the policy's wider effects.",
+          "options": [
+            {
+              "text": "Schedule freight trips outside school arrival and keep trucks off the alternate residential street.",
+              "is_correct": true,
+              "feedback": "Correct. This targets the school-arrival concern while avoiding a policy that shifts trucks onto the other residential street."
+            },
+            {
+              "text": "Send all trucks onto the alternate route because it avoids the school frontage.",
+              "is_correct": false,
+              "feedback": "This could increase exposure for the older adults living beside that route."
+            },
+            {
+              "text": "Keep the current routing and take no action because freight access must continue.",
+              "is_correct": false,
+              "feedback": "Freight access can continue while the city considers ways to reduce exposure at the school."
+            },
+            {
+              "text": "Ban all freight trips to the terminal without considering access needs or alternative arrangements.",
+              "is_correct": false,
+              "feedback": "This ignores the need to maintain freight access and does not assess whether a targeted approach could address the problem."
+            }
+          ]
+        },
+        {
+          "prompt": "Which indicator would best show whether a routing policy has reduced school-arrival exposure without shifting trucks to the apartment block?",
+          "explanation": "Repeated counts of heavy trucks on both streets during the relevant periods can show whether traffic changed at the school and whether it increased on the alternate residential route.",
+          "options": [
+            {
+              "text": "Compare heavy-truck counts on both streets during school arrival before and after the policy.",
+              "is_correct": true,
+              "feedback": "Correct. Measuring both locations can reveal improvement at the school and possible diversion to the apartment block."
+            },
+            {
+              "text": "Count all vehicles citywide once after the policy begins.",
+              "is_correct": false,
+              "feedback": "A citywide total may not show what happened on either affected street or during school arrival."
+            },
+            {
+              "text": "Record how many freight trips the terminal requests, without observing the street routes.",
+              "is_correct": false,
+              "feedback": "Requests do not show where trucks actually travel or whether exposure shifted between the two streets."
+            },
+            {
+              "text": "Measure the length of the school street without tracking truck movements.",
+              "is_correct": false,
+              "feedback": "Street length does not indicate whether the policy changed heavy truck traffic."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

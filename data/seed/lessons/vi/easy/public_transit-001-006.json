@@ -1,0 +1,508 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "public_transit",
+  "language_code": "vi",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0819937f791f54ef006af428203a0087d2b88f4aab071bf878",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "Quãng đường cuối cùng còn thiếu",
+      "summary": "Một khu dân cư đang phát triển có nhiều người đi làm nhưng cách xa điểm lên xe buýt gần nhất. Nhận ra khoảng trống trong tiếp cận có thể giúp thành phố ưu tiên đúng nơi, thay vì chỉ bổ sung phương tiện ở khu vực vốn đã được phục vụ.",
+      "learning_objectives": [
+        "Xác định khoảng trống tiếp cận giao thông công cộng trong một khu dân cư.",
+        "Giải thích vì sao đường đi đến điểm lên xe ảnh hưởng đến lựa chọn phương tiện.",
+        "Ưu tiên một vị trí cải thiện phục vụ dựa trên nhu cầu và khả năng tiếp cận."
+      ],
+      "facts": [
+        "Có tuyến xe buýt gần nơi làm việc không đồng nghĩa mọi khu dân cư đều dễ sử dụng tuyến đó; người dân còn phải tiếp cận được điểm lên xe.",
+        "Quãng đi bộ dài hoặc khó đi đến điểm lên xe có thể khiến một số người chọn phương tiện cá nhân, nhất là khi họ cần đi lại thường xuyên.",
+        "Một Bến xe buýt gần cụm nhà ở có thể thu hẹp khoảng trống tiếp cận, nhưng lợi ích còn tùy vào đường đi bộ an toàn và dịch vụ thực sự đi qua đó.",
+        "Khi chẩn đoán thiếu hụt, hãy phân biệt nơi chưa có điểm tiếp cận thuận tiện với nơi đã có dịch vụ nhưng cần cải thiện hoạt động."
+      ],
+      "scenario": {
+        "context": "Ở một thành phố thuộc thế giới Eudapolis, nhiều gia đình chuyển đến khu nhà ở phía đông để gần chỗ làm. Xe buýt đi qua khu việc làm, nhưng điểm lên xe gần nhất cách khu dân cư một quãng đi bộ dài và phải băng qua đường đông; người không có xe riêng thường mất nhiều thời gian để bắt đầu chuyến đi.",
+        "planning_challenge": "Thành phố cần xác định liệu vấn đề chính là thiếu điểm tiếp cận gần khu nhà ở hay thiếu thêm phương tiện trên đoạn đường vốn đã có dịch vụ. Nguồn lực đầu tư có hạn nên không thể giải quyết mọi thiếu hụt cùng lúc.",
+        "player_task": "Chọn khoảng trống cần ưu tiên xử lý trước và đề xuất vị trí phù hợp cho một Bến xe buýt, cân nhắc nhu cầu đi lại và lối đi bộ tới điểm lên xe.",
+        "constraints": [
+          "Khu dân cư cách xa điểm lên xe hiện có.",
+          "Đường đông xe khiến lối đi bộ tới điểm hiện tại kém thuận tiện.",
+          "Nguồn lực đầu tư không đủ để cải thiện mọi khu vực cùng lúc."
+        ],
+        "reflection_question": "Nếu đặt điểm lên xe gần nhà hơn nhưng lối đi bộ vẫn khó sử dụng, những cư dân nào có thể vẫn không được phục vụ tốt?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao khoảng cách xa đến điểm lên xe buýt có thể làm cư dân khu phía đông phụ thuộc hơn vào phương tiện cá nhân?",
+          "explanation": "Nếu người dân khó đi bộ tới điểm lên xe, chuyến đi bằng xe buýt trở nên kém thuận tiện ngay từ đầu. Cải thiện đường tiếp cận hoặc đưa điểm lên xe gần khu dân cư hơn có thể xử lý nguyên nhân đó.",
+          "options": [
+            {
+              "text": "Vì quãng đi bộ khó khăn có thể khiến việc bắt đầu chuyến xe buýt trở nên bất tiện.",
+              "is_correct": true,
+              "feedback": "Đúng. Khả năng tiếp cận điểm lên xe là một phần của toàn bộ chuyến đi, không chỉ là vị trí của tuyến xe."
+            },
+            {
+              "text": "Vì khu dân cư mới luôn cần một ga tàu điện ngầm thay cho xe buýt.",
+              "is_correct": false,
+              "feedback": "Kết luận này không dựa trên thông tin về nhu cầu hay bối cảnh. Vấn đề được nêu là đường tiếp cận điểm xe buýt xa và khó đi."
+            },
+            {
+              "text": "Vì thêm phương tiện cá nhân sẽ giúp người dân đến điểm lên xe nhanh hơn.",
+              "is_correct": false,
+              "feedback": "Điều đó không giải quyết khoảng trống tiếp cận cho người không có phương tiện riêng, cũng không lý giải vì sao họ khó sử dụng dịch vụ hiện có."
+            },
+            {
+              "text": "Vì điểm xe buýt gần chỗ làm có thể khiến khu nhà ở không cần dịch vụ.",
+              "is_correct": false,
+              "feedback": "Điểm gần nơi làm việc không giúp cư dân tiếp cận thuận tiện từ nơi họ sinh sống."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu cần ưu tiên một bước để phục vụ khu phía đông, lựa chọn nào phù hợp nhất với vấn đề đã nêu?",
+          "explanation": "Một Bến xe buýt gần khu nhà ở, nối với lối đi bộ an toàn và có dịch vụ phù hợp, nhắm trực tiếp vào khoảng trống tiếp cận được mô tả. Vị trí và khả năng phục vụ cần được xem xét cùng nhau.",
+          "options": [
+            {
+              "text": "Xem xét đặt Bến xe buýt gần cụm nhà ở và bảo đảm có lối đi bộ thuận tiện tới đó.",
+              "is_correct": true,
+              "feedback": "Đúng. Lựa chọn này xử lý cả vị trí điểm lên xe lẫn chặng đi bộ mà cư dân đang gặp khó khăn."
+            },
+            {
+              "text": "Đặt thêm một điểm lên xe ngay cạnh chỗ làm, dù cư dân vẫn phải đi xa từ nhà.",
+              "is_correct": false,
+              "feedback": "Điểm mới ở nơi đã được phục vụ không khắc phục khoảng cách mà cư dân khu phía đông phải đi."
+            },
+            {
+              "text": "Chỉ tăng chỗ đỗ xe cá nhân ở khu việc làm.",
+              "is_correct": false,
+              "feedback": "Cách này không cải thiện khả năng tiếp cận giao thông công cộng của khu dân cư."
+            },
+            {
+              "text": "Chọn vị trí bến mà không cần xem xét lối đi bộ hoặc nhu cầu đi lại.",
+              "is_correct": false,
+              "feedback": "Một điểm lên xe có thể không hữu ích nếu cư dân khó đến đó hoặc dịch vụ không phù hợp với nhu cầu."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Gần bến chưa chắc đã dễ đi",
+      "summary": "Một Bến xe buýt nằm gần khu nhà ở, nhưng một số cư dân vẫn khó sử dụng vì lối đi bộ thiếu an toàn và thuận tiện. Bài học này phân biệt vị trí gần với khả năng tiếp cận thực tế, để thành phố chọn đúng giữa xây thêm điểm dừng và cải thiện đường đến điểm hiện có.",
+      "learning_objectives": [
+        "Phân biệt khoảng cách đến điểm xe buýt với khả năng tiếp cận dịch vụ.",
+        "So sánh việc xây thêm điểm lên xe với việc cải thiện lối đi đến điểm hiện có.",
+        "Nhận diện nhóm cư dân có thể bị bỏ lại khi chỉ đánh giá vị trí trên bản đồ."
+      ],
+      "facts": [
+        "Khoảng cách ngắn trên bản đồ không bảo đảm một tuyến đi bộ an toàn, liên tục hoặc dễ sử dụng.",
+        "Lối đi có bậc, mặt đường khó đi hoặc phải băng qua đường đông có thể gây trở ngại đặc biệt cho người lớn tuổi, người dùng xe lăn và người đẩy xe trẻ em.",
+        "Xây thêm điểm lên xe có thể hữu ích nếu khoảng cách thực sự là rào cản; nếu đường đến điểm hiện có mới là vấn đề, cải thiện lối đi có thể trực tiếp hơn.",
+        "Đánh giá khả năng tiếp cận nên xem xét trải nghiệm của những người đi lại khó khăn, thay vì chỉ dùng khoảng cách trung bình."
+      ],
+      "scenario": {
+        "context": "Ở một khu dân cư thuộc một thành phố trong Eudapolis, Bến xe buýt hiện có chỉ cách nhiều căn hộ một quãng ngắn. Tuy vậy, người lớn tuổi, người dùng xe lăn và phụ huynh đẩy xe trẻ em cho biết họ phải đi trên vỉa hè hẹp rồi băng qua một con đường đông xe để tới bến.",
+        "planning_challenge": "Thành phố có thể xây thêm một Bến xe buýt gần các căn hộ hơn hoặc ưu tiên cải thiện lối đi an toàn tới bến hiện tại. Cả hai hướng đều có thể giúp cư dân, nhưng nguồn lực không đủ để thực hiện đồng thời.",
+        "player_task": "So sánh hai hướng trên và chọn bước đầu phù hợp nhất với nhóm đang gặp trở ngại, dựa trên nguyên nhân cản trở việc sử dụng dịch vụ.",
+        "constraints": [
+          "Điểm lên xe hiện có ở gần nhưng lối đi bộ có đoạn hẹp và phải băng qua đường đông.",
+          "Không gian đường phố hạn chế, nên thay đổi lối đi cần được cân nhắc cùng các hoạt động lân cận.",
+          "Nguồn lực chỉ đủ ưu tiên một cải thiện trước."
+        ],
+        "reflection_question": "Làm thế nào để thành phố biết rằng việc cải thiện lối đi đã giúp ích cho những cư dân vốn gặp trở ngại nhất?"
+      },
+      "questions": [
+        {
+          "prompt": "Điều gì cho thấy cư dân có thể chưa thật sự tiếp cận được Bến xe buýt, dù bến nằm gần nhà?",
+          "explanation": "Tiếp cận không chỉ là khoảng cách. Lối đi hẹp và phải băng qua đường đông có thể khiến một số người không thể hoặc không muốn sử dụng điểm lên xe gần đó.",
+          "options": [
+            {
+              "text": "Một số cư dân phải đi qua lối đi khó sử dụng và băng qua đường đông để đến bến.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là trở ngại trên hành trình thực tế, dù khoảng cách đến bến có vẻ ngắn."
+            },
+            {
+              "text": "Bến xe buýt nằm gần các căn hộ nên mọi cư dân đều có thể sử dụng thuận tiện.",
+              "is_correct": false,
+              "feedback": "Vị trí gần không xóa bỏ các trở ngại về lối đi bộ và việc băng qua đường."
+            },
+            {
+              "text": "Chỉ những người đi xe cá nhân mới cần một lối đi bộ tới bến.",
+              "is_correct": false,
+              "feedback": "Người đi bộ, người dùng xe lăn và người đẩy xe trẻ em đều cần lối tiếp cận phù hợp."
+            },
+            {
+              "text": "Có thêm điểm lên xe luôn quan trọng hơn chất lượng đường đi bộ.",
+              "is_correct": false,
+              "feedback": "Lựa chọn này bỏ qua nguyên nhân cụ thể: người dân đang gặp khó trên đường tới điểm hiện có."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu mục tiêu trước mắt là giúp người lớn tuổi và người dùng xe lăn tới dịch vụ hiện có thuận tiện hơn, hướng nào nên được ưu tiên?",
+          "explanation": "Cải thiện lối đi và điểm băng qua đường xử lý trực tiếp rào cản đã được nêu. Xây thêm bến có thể phù hợp nếu vẫn còn khoảng cách quá xa, nhưng bản thân nó không nhất thiết giải quyết đoạn đường khó đi.",
+          "options": [
+            {
+              "text": "Cải thiện lối đi và chỗ băng qua đường để kết nối khu nhà ở với bến hiện có.",
+              "is_correct": true,
+              "feedback": "Đúng. Hướng này tập trung vào rào cản thực tế trên hành trình của nhóm cư dân được nhắc đến."
+            },
+            {
+              "text": "Xây thêm một bến nhưng giữ nguyên lối đi hẹp và chỗ băng qua đường hiện nay.",
+              "is_correct": false,
+              "feedback": "Thêm điểm lên xe không chắc giúp ích nếu người dân vẫn phải đi qua các đoạn đường khó sử dụng."
+            },
+            {
+              "text": "Chỉ đo khoảng cách giữa căn hộ và bến rồi kết luận rằng tiếp cận đã tốt.",
+              "is_correct": false,
+              "feedback": "Khoảng cách không phản ánh mức độ an toàn và khả năng sử dụng của lối đi."
+            },
+            {
+              "text": "Chuyển toàn bộ nguồn lực sang mở rộng chỗ đỗ xe cá nhân.",
+              "is_correct": false,
+              "feedback": "Cách này không giải quyết vấn đề tiếp cận giao thông công cộng của những cư dân đang gặp trở ngại."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Đông khách hay thiếu phủ tuyến?",
+      "summary": "Một tuyến xe buýt trung tâm có lượng người chờ cao vào giờ đi làm, trong khi khu nhà ở mới ở rìa thành phố chưa có dịch vụ thuận tiện. Thành phố cần tách biệt nhu cầu hiện tại với nhu cầu dự kiến để ưu tiên nơi đang có thiếu hụt rõ nhất mà không quên khoảng trống về độ phủ.",
+      "learning_objectives": [
+        "Phân biệt độ phủ dịch vụ với khả năng đáp ứng nhu cầu của người đi lại.",
+        "Nhận diện rủi ro khi lượng hành khách vượt quá khả năng phục vụ tại thời điểm cao điểm.",
+        "Ưu tiên một cải thiện dựa trên mức độ cấp thiết và bằng chứng hiện có."
+      ],
+      "facts": [
+        "Độ phủ cho biết khu vực nào có thể tiếp cận dịch vụ; nó không cho biết dịch vụ có đáp ứng đủ nhu cầu vào giờ đông người hay không.",
+        "Người phải chờ lâu hoặc không lên được xe là dấu hiệu cần xem xét khả năng phục vụ tại thời điểm nhu cầu cao.",
+        "Khu dân cư mới có thể tạo thêm nhu cầu trong tương lai, nhưng mức độ và thời điểm nhu cầu thực tế còn chưa chắc chắn.",
+        "Ưu tiên xử lý vấn đề đã được ghi nhận rõ có thể giảm thiếu hụt trước mắt; đồng thời cần theo dõi nhu cầu để không bỏ quên khu vực chưa được phục vụ."
+      ],
+      "scenario": {
+        "context": "Ở một thành phố trong Eudapolis, người đi làm thường xếp hàng dài tại Bến xe buýt trên tuyến nối trung tâm việc làm với các khu dân cư. Một số người phải đợi chuyến sau. Ở rìa thành phố, khu nhà ở mới đang được đề xuất nhưng hiện chưa có điểm lên xe thuận tiện và chưa rõ cư dân sẽ chuyển đến khi nào.",
+        "planning_challenge": "Thành phố chỉ có thể ưu tiên một cải thiện giao thông công cộng trước mắt: xử lý tình trạng đông người trên tuyến đang hoạt động hoặc mở rộng tiếp cận tới khu nhà ở mới. Cả nhu cầu hiện tại lẫn nhu cầu tương lai đều đáng xem xét, nhưng mức độ chắc chắn khác nhau.",
+        "player_task": "Chẩn đoán rủi ro trước mắt và chọn nơi ưu tiên nguồn lực theo tiêu chí giải quyết thiếu hụt hiện tại có bằng chứng rõ, đồng thời nêu nhu cầu cần tiếp tục theo dõi.",
+        "constraints": [
+          "Tình trạng phải chờ chuyến sau ở tuyến hiện có được ghi nhận vào giờ đi làm.",
+          "Nhu cầu của khu nhà ở mới còn phụ thuộc vào việc khu vực đó có phát triển và thu hút cư dân hay không.",
+          "Nguồn lực trước mắt không đủ để giải quyết cả tình trạng đông người lẫn thiếu độ phủ."
+        ],
+        "reflection_question": "Nếu ưu tiên tuyến đang quá đông, cần theo dõi điều gì để khu nhà ở mới không bị bỏ quên khi nhu cầu bắt đầu hình thành?"
+      },
+      "questions": [
+        {
+          "prompt": "Rủi ro nào được chứng minh rõ nhất bởi tình trạng người đi làm phải đợi chuyến sau?",
+          "explanation": "Việc người đi lại không lên được chuyến đang đến cho thấy dịch vụ có thể chưa đáp ứng nhu cầu vào giờ cao điểm. Đây là vấn đề về khả năng phục vụ tại thời điểm cụ thể, khác với việc khu vực có hay không có tuyến.",
+          "options": [
+            {
+              "text": "Nhu cầu giờ cao điểm có thể vượt quá khả năng phục vụ trên tuyến hiện có.",
+              "is_correct": true,
+              "feedback": "Đúng. Hàng người phải đợi chuyến sau là bằng chứng trực tiếp về thiếu hụt khả năng phục vụ lúc đông khách."
+            },
+            {
+              "text": "Khu nhà ở mới chắc chắn đã có quá nhiều hành khách.",
+              "is_correct": false,
+              "feedback": "Nhu cầu ở khu nhà ở mới chưa rõ và chưa có dữ liệu cho thấy nơi đó đã đông hành khách."
+            },
+            {
+              "text": "Toàn bộ thành phố đã có độ phủ giao thông công cộng đầy đủ.",
+              "is_correct": false,
+              "feedback": "Tình trạng đông trên một tuyến không chứng minh rằng các khu vực khác đều được phục vụ."
+            },
+            {
+              "text": "Nguyên nhân chắc chắn là người dân không muốn sử dụng xe buýt.",
+              "is_correct": false,
+              "feedback": "Người dân đang chờ xe và có người phải đợi chuyến sau; tình huống không cho thấy họ không muốn sử dụng dịch vụ."
+            }
+          ]
+        },
+        {
+          "prompt": "Theo tiêu chí ưu tiên thiếu hụt hiện tại có bằng chứng rõ, thành phố nên làm gì trước?",
+          "explanation": "Tuyến hiện tại đã có người phải đợi chuyến sau, nên nhu cầu chưa được đáp ứng được ghi nhận trực tiếp. Khu nhà ở mới vẫn cần được theo dõi, nhưng nhu cầu ở đó còn chưa chắc chắn.",
+          "options": [
+            {
+              "text": "Ưu tiên cải thiện khả năng phục vụ trên tuyến đang có người phải đợi chuyến sau.",
+              "is_correct": true,
+              "feedback": "Đúng. Lựa chọn này phù hợp với tiêu chí xử lý nhu cầu hiện tại được ghi nhận rõ."
+            },
+            {
+              "text": "Dồn toàn bộ nguồn lực cho khu nhà ở mới vì nơi đó chắc chắn sẽ đông khách.",
+              "is_correct": false,
+              "feedback": "Nhu cầu tương lai của khu vực này chưa chắc chắn; không nên xem dự báo chưa được xác nhận là nhu cầu hiện tại."
+            },
+            {
+              "text": "Bỏ qua hàng người chờ vì khu vực trung tâm đã có tuyến xe buýt.",
+              "is_correct": false,
+              "feedback": "Có tuyến không đồng nghĩa tuyến đó đáp ứng đủ nhu cầu vào giờ cao điểm."
+            },
+            {
+              "text": "Chỉ xây thêm điểm lên xe ở nơi đông người mà không xem xét hoạt động của dịch vụ.",
+              "is_correct": false,
+              "feedback": "Thêm điểm lên xe không tự nó cho biết liệu khả năng phục vụ trên tuyến có đáp ứng được lượng người đi lại hay không."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Bến xe buýt bên khu chợ",
+      "summary": "Một khu đất cạnh chợ có thể kết nối người mua bán với giao thông công cộng, nhưng cũng được dùng để giao hàng và nằm sát nhà ở. Quyết định tốt cần xem xét ai được hưởng lợi, ai chịu ảnh hưởng tại chỗ và cách bố trí không gian có thể tác động đến sinh kế về lâu dài.",
+      "learning_objectives": [
+        "So sánh lợi ích tiếp cận giao thông với nhu cầu sử dụng đất của khu vực lân cận.",
+        "Nhận diện nhóm người có lợi ích hoặc gánh chịu ảnh hưởng khác nhau từ vị trí một bến xe.",
+        "Đánh giá một hậu quả dài hạn có thể phát sinh từ cách bố trí không gian."
+      ],
+      "facts": [
+        "Vị trí một điểm giao thông công cộng có thể giúp một số người tiếp cận việc làm và dịch vụ dễ hơn, đồng thời làm thay đổi cách sử dụng không gian lân cận.",
+        "Người bán hàng và người giao nhận cần không gian hoạt động; nếu kế hoạch bỏ qua nhu cầu đó, việc tiếp cận chợ và sinh kế có thể bị ảnh hưởng.",
+        "Đặt điểm lên xe gần khu dân cư có thể thuận tiện, nhưng cần cân nhắc tiếng ồn, lưu thông và lối đi của cư dân xung quanh.",
+        "Bố trí lối đi bộ, khu giao nhận và vị trí phục vụ ngay từ đầu có thể giúp giảm xung đột sử dụng đất; kết quả vẫn tùy thuộc cách tổ chức và hoạt động thực tế."
+      ],
+      "scenario": {
+        "context": "Ở một thành phố thuộc thế giới Eudapolis, người bán hàng và khách của một khu chợ thường đến bằng nhiều cách khác nhau. Một khu đất bên cạnh chợ được đề xuất để đặt Bến xe buýt; khu đất này hiện cũng là nơi xe giao hàng dừng lại và giáp với các căn hộ, nơi nhiều cư dân cần đường đi yên tĩnh, an toàn.",
+        "planning_challenge": "Một bến gần chợ có thể giúp người không có xe riêng đến nơi buôn bán, nhưng việc sử dụng toàn bộ khu đất làm bến có thể gây xung đột với giao nhận hàng và sinh hoạt của cư dân. Thành phố cần cân bằng các nhu cầu thay vì chỉ chọn vị trí gần nhất.",
+        "player_task": "Đề xuất cách ưu tiên vị trí và tổ chức không gian cho Bến xe buýt sao cho người đi chợ tiếp cận thuận tiện, đồng thời xem xét lối đi của cư dân và hoạt động giao nhận.",
+        "constraints": [
+          "Khu đất cạnh chợ cũng đang được dùng để giao nhận hàng.",
+          "Các căn hộ gần khu đất cần lối đi an toàn và ít bị ảnh hưởng bởi hoạt động tại bến.",
+          "Chỉ có một khu đất phù hợp ở gần chợ."
+        ],
+        "reflection_question": "Nếu bến thu hút thêm khách đến chợ nhưng làm hoạt động giao nhận khó khăn hơn, thành phố nên cân nhắc những nhóm nào và hệ quả nào về lâu dài?"
+      },
+      "questions": [
+        {
+          "prompt": "Cách xem xét nào thể hiện công bằng không gian tốt nhất khi cân nhắc đặt bến cạnh chợ?",
+          "explanation": "Công bằng không chỉ là đưa dịch vụ đến gần một nhóm người. Cần xem xét người đi chợ được lợi ra sao và cư dân, người bán hàng, người giao nhận có thể bị ảnh hưởng như thế nào.",
+          "options": [
+            {
+              "text": "Đánh giá lối tiếp cận cho người đi chợ cùng nhu cầu giao nhận và lối đi của cư dân.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này xem xét nhiều nhóm cùng sử dụng khu vực và tránh coi một lợi ích là ưu tiên duy nhất."
+            },
+            {
+              "text": "Chọn vị trí gần chợ nhất mà không xét hoạt động giao nhận hoặc nhà ở kế bên.",
+              "is_correct": false,
+              "feedback": "Vị trí gần có thể thuận tiện cho khách chợ, nhưng cách chọn này bỏ qua những người đang sử dụng đất và sinh sống tại đó."
+            },
+            {
+              "text": "Giữ khu đất chỉ cho xe giao hàng để không cần cân nhắc người đi xe buýt.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua nhu cầu tiếp cận chợ của những người không có xe riêng."
+            },
+            {
+              "text": "Đánh giá phương án chỉ theo số lượng người có thể đến chợ thuận tiện hơn.",
+              "is_correct": false,
+              "feedback": "Số người hưởng lợi là điều cần xem xét, nhưng không phản ánh ai phải chịu ảnh hưởng từ xung đột không gian."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu khu đất được bố trí cho bến mà không dành lối giao nhận và lối đi cho cư dân, hệ quả lâu dài nào có thể xảy ra?",
+          "explanation": "Bến có thể cải thiện khả năng đến chợ, nhưng nếu giao nhận hàng và lối đi của cư dân bị cản trở, hoạt động buôn bán hoặc sinh hoạt quanh bến có thể gặp khó khăn theo thời gian.",
+          "options": [
+            {
+              "text": "Hoạt động giao nhận hoặc đi lại của cư dân có thể bị cản trở, dù khả năng đến chợ được cải thiện.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là hậu quả có thể phát sinh khi chỉ tính lợi ích của bến mà bỏ qua các hoạt động lân cận."
+            },
+            {
+              "text": "Mọi người bán hàng chắc chắn sẽ có thu nhập cao hơn nhờ có bến.",
+              "is_correct": false,
+              "feedback": "Bến có thể giúp khách đến chợ, nhưng không bảo đảm thu nhập của người bán tăng, nhất là nếu giao nhận bị khó khăn."
+            },
+            {
+              "text": "Cư dân gần đó sẽ không còn cần lối đi bộ.",
+              "is_correct": false,
+              "feedback": "Cư dân vẫn cần lối đi an toàn, và hoạt động của bến có thể khiến việc tổ chức lối đi càng quan trọng hơn."
+            },
+            {
+              "text": "Vị trí bến sẽ không thể ảnh hưởng đến hoạt động quanh chợ.",
+              "is_correct": false,
+              "feedback": "Cùng sử dụng một khu đất có thể tạo ra xung đột hoặc đòi hỏi phối hợp giữa các hoạt động."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Xây bến thôi chưa đủ",
+      "summary": "Một thành phố có thể xây thêm Bến xe buýt, nhưng dịch vụ chỉ hữu ích khi có nguồn lực duy trì hoạt động và chăm sóc cơ sở vật chất theo thời gian. Bài học này nhấn mạnh việc cân nhắc toàn bộ vòng đời của một quyết định, thay vì chỉ tập trung vào ngày công trình hoàn thành.",
+      "learning_objectives": [
+        "Nêu các yếu tố hoạt động và bảo trì cần có để một bến xe buýt phục vụ hiệu quả.",
+        "Phân biệt nguồn lực xây dựng ban đầu với nguồn lực vận hành và duy trì lâu dài.",
+        "Dự đoán một hệ quả không mong muốn khi đầu tư công trình mà thiếu kế hoạch hoạt động."
+      ],
+      "facts": [
+        "Công trình hoàn thành không đồng nghĩa dịch vụ sẽ hữu ích; người dân còn cần phương tiện, nhân lực và hoạt động thường xuyên để sử dụng bến.",
+        "Bảo trì giúp duy trì tình trạng của cơ sở vật chất và lối tiếp cận; nếu bị trì hoãn, trải nghiệm và độ tin cậy có thể suy giảm.",
+        "Nguồn lực xây dựng ban đầu và nguồn lực vận hành định kỳ là những nhu cầu khác nhau, cần được tính đến trong cùng một kế hoạch.",
+        "Đưa một công trình mới vào sử dụng khi tổ chức vận hành đang quá tải có thể làm căng thêm khả năng phục vụ các tuyến hiện có."
+      ],
+      "scenario": {
+        "context": "Ở một thành phố trong Eudapolis, cơ quan vận tải đề xuất xây một Bến xe buýt mới cho khu dân cư đang lớn lên. Đơn vị này hiện đã gặp khó trong việc bố trí nhân lực và duy trì dịch vụ ổn định ở các tuyến đang hoạt động; lối tiếp cận tới khu đất mới cũng cần được chăm sóc thường xuyên.",
+        "planning_challenge": "Thành phố cần cân nhắc lợi ích của công trình mới với khả năng vận hành và bảo trì lâu dài. Nếu chỉ tập trung vào xây dựng, bến có thể không được hỗ trợ bằng dịch vụ thường xuyên; nếu trì hoãn mọi cải thiện, cư dân khu mới có thể tiếp tục thiếu tiếp cận.",
+        "player_task": "Đề xuất bước quyết định ưu tiên: xây ngay hay gắn việc xây dựng với kế hoạch vận hành và bảo trì khả thi, căn cứ vào năng lực hiện có của đơn vị vận tải.",
+        "constraints": [
+          "Nhân lực vận hành hiện có đang chịu áp lực từ các tuyến đang hoạt động.",
+          "Bến mới cần có dịch vụ thường xuyên và lối tiếp cận được duy trì sau khi xây dựng.",
+          "Cư dân khu mới vẫn cần được cải thiện khả năng tiếp cận giao thông công cộng."
+        ],
+        "reflection_question": "Nếu thành phố dành phần lớn nguồn lực cho xây dựng, những nhu cầu vận hành nào có thể bị thiếu hụt trong những năm tiếp theo?"
+      },
+      "questions": [
+        {
+          "prompt": "Điều gì cần đi cùng kế hoạch xây Bến xe buýt để bến có thể phục vụ người dân sau khi hoàn thành?",
+          "explanation": "Bến chỉ là một phần của dịch vụ. Cần có kế hoạch vận hành thường xuyên, nhân lực và bảo trì lối tiếp cận, nhất là khi đơn vị vận tải đã chịu áp lực.",
+          "options": [
+            {
+              "text": "Kế hoạch vận hành dịch vụ và duy trì cơ sở vật chất, phù hợp với năng lực của đơn vị vận tải.",
+              "is_correct": true,
+              "feedback": "Đúng. Lựa chọn này gắn công trình với các nguồn lực cần thiết để bến tiếp tục sử dụng được."
+            },
+            {
+              "text": "Chỉ cần hoàn tất xây dựng, vì hoạt động của dịch vụ sẽ tự hình thành sau đó.",
+              "is_correct": false,
+              "feedback": "Công trình không tự tạo ra nhân lực, phương tiện hay công việc bảo trì cần thiết."
+            },
+            {
+              "text": "Chỉ cần đặt tên bến và thông báo ngày mở cửa.",
+              "is_correct": false,
+              "feedback": "Thông tin về bến không thay thế được dịch vụ thường xuyên hoặc việc duy trì lối tiếp cận."
+            },
+            {
+              "text": "Ngừng duy trì các tuyến hiện có để tập trung cho công trình mới.",
+              "is_correct": false,
+              "feedback": "Cách này có thể làm suy yếu các dịch vụ đang phục vụ cư dân mà không giải quyết được nhu cầu vận hành của bến mới."
+            }
+          ]
+        },
+        {
+          "prompt": "Hệ quả ngoài ý muốn nào có thể xảy ra nếu thành phố xây bến mới nhưng không tính đến năng lực vận hành đang bị căng?",
+          "explanation": "Nếu nhân lực và hoạt động thường xuyên không theo kịp công trình mới, dịch vụ ở bến có thể không ổn định và nguồn lực dành cho các tuyến hiện có cũng có thể bị căng thêm.",
+          "options": [
+            {
+              "text": "Bến mới có thể ít hữu ích hơn dự kiến và gây thêm áp lực cho các tuyến hiện có.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là rủi ro khi mở rộng cơ sở vật chất mà chưa bảo đảm năng lực vận hành đi kèm."
+            },
+            {
+              "text": "Bến mới chắc chắn sẽ tự làm giảm nhu cầu về nhân lực.",
+              "is_correct": false,
+              "feedback": "Không có gì cho thấy công trình mới tự giải quyết được tình trạng thiếu nhân lực."
+            },
+            {
+              "text": "Các tuyến hiện có sẽ không bị ảnh hưởng dù nhân lực được dùng cho dịch vụ mới.",
+              "is_correct": false,
+              "feedback": "Khi năng lực vận hành đã căng, phân bổ thêm nhiệm vụ có thể ảnh hưởng tới dịch vụ khác."
+            },
+            {
+              "text": "Việc bảo trì lối tiếp cận sẽ không còn cần thiết sau ngày khai trương.",
+              "is_correct": false,
+              "feedback": "Lối tiếp cận và cơ sở vật chất vẫn cần được duy trì khi được sử dụng."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Lối đến an toàn cho mọi người",
+      "summary": "Người lớn tuổi và người khuyết tật trong một khu dân cư phải đi qua đoạn đường khó sử dụng để đến Bến xe buýt. Chính sách ưu tiên lối tiếp cận an toàn có thể giảm bất bình đẳng, nhưng thành phố cần theo dõi kết quả ở đúng những nhóm đang chịu rủi ro cao hơn.",
+      "learning_objectives": [
+        "Đánh giá một chính sách giao thông công cộng theo mức độ hỗ trợ nhóm dễ gặp rủi ro.",
+        "Xác định vì sao tiếp cận an toàn quan trọng bên cạnh khoảng cách đến bến.",
+        "Chọn chỉ báo theo dõi kết quả có thể so sánh giữa các nhóm cư dân."
+      ],
+      "facts": [
+        "Một điểm lên xe gần nhà vẫn có thể khó sử dụng nếu đường tới đó không an toàn hoặc không phù hợp với người có hạn chế về vận động.",
+        "Ưu tiên cải thiện nơi có rào cản nghiêm trọng cho nhóm dễ bị tổn thương có thể công bằng hơn việc phân bổ đồng đều mà không xét nhu cầu.",
+        "Chỉ báo hữu ích cần phản ánh khả năng tiếp cận thực tế của nhóm được nhắm tới, không chỉ tổng số bến hoặc số người đi lại toàn thành phố.",
+        "So sánh kết quả giữa các nhóm cư dân giúp phát hiện khi mức cải thiện chung che khuất việc một số người vẫn gặp trở ngại."
+      ],
+      "scenario": {
+        "context": "Ở một khu dân cư thuộc một thành phố trong thế giới Eudapolis, người lớn tuổi và người khuyết tật sống gần một Bến xe buýt nhưng phải đi qua đoạn đường thiếu chỗ sang an toàn và lối đi khó sử dụng. Thành phố đang cân nhắc ưu tiên cải thiện tiếp cận tại những nơi cư dân gặp rủi ro như vậy.",
+        "planning_challenge": "Thành phố muốn giảm rủi ro và bất bình đẳng trong việc tiếp cận giao thông công cộng, nhưng không gian đường phố có hạn và các khu vực khác cũng cần cải thiện. Sau khi chọn chính sách, thành phố cần biết liệu những người gặp khó khăn ban đầu có thực sự được giúp đỡ hay không.",
+        "player_task": "Đánh giá cách ưu tiên cải thiện lối đến bến tại khu vực có rào cản an toàn, rồi chọn chỉ báo phù hợp để theo dõi kết quả cho người lớn tuổi và người khuyết tật.",
+        "constraints": [
+          "Nhóm cư dân gặp rủi ro cần đến bến qua một lối đi khó sử dụng.",
+          "Không gian đường phố hạn chế và cần được cân nhắc cùng các hoạt động lân cận.",
+          "Các khu vực khác cũng cần cải thiện, nên việc ưu tiên phải dựa trên nhu cầu cụ thể."
+        ],
+        "reflection_question": "Làm thế nào để bảo đảm rằng cải thiện trung bình của toàn thành phố không che khuất những người vẫn chưa thể đến bến an toàn?"
+      },
+      "questions": [
+        {
+          "prompt": "Chính sách nào phù hợp nhất với mục tiêu giảm rủi ro cho nhóm cư dân đang gặp trở ngại nghiêm trọng?",
+          "explanation": "Ưu tiên cải thiện lối tiếp cận an toàn tại nơi người lớn tuổi và người khuyết tật đang gặp khó xử lý trực tiếp rào cản đã được nêu. Việc này cần cân nhắc nhu cầu của khu vực khác, nhưng không nên bỏ qua mức độ rủi ro khác nhau.",
+          "options": [
+            {
+              "text": "Ưu tiên cải thiện lối đến bến ở nơi nhóm dễ gặp rủi ro đang phải đi qua đoạn đường khó sử dụng.",
+              "is_correct": true,
+              "feedback": "Đúng. Chính sách này nhắm vào rào cản an toàn cụ thể mà nhóm cư dân đang gặp."
+            },
+            {
+              "text": "Chia đều mọi cải thiện mà không xem xét nơi nào có rào cản nghiêm trọng hơn.",
+              "is_correct": false,
+              "feedback": "Phân bổ đồng đều có thể bỏ qua khác biệt về mức độ rủi ro và nhu cầu giữa các khu vực."
+            },
+            {
+              "text": "Chỉ xây thêm bến ở khu khác vì nơi đó có nhiều người đi lại hơn.",
+              "is_correct": false,
+              "feedback": "Lượng người đi lại là một yếu tố, nhưng lựa chọn này bỏ qua trở ngại an toàn mà nhóm dễ bị tổn thương đang chịu."
+            },
+            {
+              "text": "Chỉ đo khoảng cách đến bến và coi khoảng cách ngắn là đủ an toàn.",
+              "is_correct": false,
+              "feedback": "Khoảng cách không phản ánh chất lượng lối đi hoặc mức độ an toàn khi tiếp cận bến."
+            }
+          ]
+        },
+        {
+          "prompt": "Chỉ báo nào giúp thành phố biết rõ nhất liệu người lớn tuổi và người khuyết tật có tiếp cận bến an toàn hơn hay không?",
+          "explanation": "Chỉ báo về cư dân thuộc nhóm được quan tâm có lối đi an toàn, liên tục và có thể sử dụng sẽ phản ánh trực tiếp mục tiêu của chính sách. Tách kết quả theo nhóm giúp nhận ra nếu cải thiện chung chưa đến được những người cần nhất.",
+          "options": [
+            {
+              "text": "Tỷ lệ cư dân thuộc các nhóm này có lối đi an toàn và có thể sử dụng tới bến.",
+              "is_correct": true,
+              "feedback": "Đúng. Chỉ báo này tập trung vào khả năng tiếp cận thực tế của đúng những người mà chính sách muốn hỗ trợ."
+            },
+            {
+              "text": "Tổng số Bến xe buýt trong toàn thành phố.",
+              "is_correct": false,
+              "feedback": "Số bến không cho biết người lớn tuổi và người khuyết tật có thể đến các bến đó an toàn hay không."
+            },
+            {
+              "text": "Tổng số lượt người đi xe buýt mà không phân biệt nhóm cư dân.",
+              "is_correct": false,
+              "feedback": "Lượng người đi lại chung có thể tăng mà nhóm đang gặp rào cản vẫn chưa được phục vụ tốt."
+            },
+            {
+              "text": "Khoảng cách trung bình từ mọi căn hộ đến bến gần nhất.",
+              "is_correct": false,
+              "feedback": "Trung bình toàn khu vực có thể che khuất những lối đi không an toàn và trải nghiệm của nhóm dễ gặp rủi ro."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

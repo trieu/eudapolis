@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "civic_governance",
+  "language_code": "en",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0e83162942367554006af42606d46087d29483226a0d026ae6",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "When Requests Lose Their Owner",
+      "summary": "Residents are repeating visits because several public offices handle connected requests without a clear handoff or shared understanding of progress. The central planning question is whether the city’s main gap is a missing facility or a coordination process that leaves people responsible for joining the pieces together.",
+      "learning_objectives": [
+        "Trace how unclear responsibility can create repeat visits and unresolved requests.",
+        "Distinguish a coordination gap from a shortage of service locations.",
+        "Prioritize a practical first step while accounting for privacy and staff capacity."
+      ],
+      "facts": [
+        "When offices use different intake requirements, residents may have to provide the same information more than once; a clear referral process can reduce that burden without guaranteeing that every case is resolved quickly.",
+        "A request can be formally accepted but still receive poor service if no office is responsible for the next action or for telling the resident what happens next.",
+        "Shared case information can improve handoffs, but it needs clear access rules and reliable updating; otherwise, errors or inappropriate disclosure can undermine trust.",
+        "Adding a service location may improve convenience in some places, but it will not by itself fix conflicting procedures or unclear responsibility."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, residents visit the municipal service center for repair requests and permits, then are sometimes sent to other public offices for related decisions. Staff at the receiving offices say they cannot always tell what has already been submitted. Residents with hourly jobs describe losing work time to repeat visits.",
+        "planning_challenge": "The city must decide whether to prioritize another public-facing location or improve how existing offices receive, route, and update requests. Staff are already handling urgent cases, and residents want both faster follow-up and careful treatment of personal information.",
+        "player_task": "Identify the most important service gap and choose a first planning action that improves handoffs without assuming that a new building will solve the problem.",
+        "constraints": [
+          "Different offices use separate forms and do not consistently record referral status.",
+          "Staff cannot pause urgent services for a major process change.",
+          "Some residents have limited internet access and need a way to check progress in person or by phone.",
+          "Requests can contain personal information, so wider information-sharing needs defined access and update practices."
+        ],
+        "reflection_question": "How would you balance making case progress visible to residents with limiting access to sensitive information?"
+      },
+      "questions": [
+        {
+          "prompt": "Residents repeat visits because one office does not know what another has already requested, and no office clearly owns the next step. What most directly explains this pattern?",
+          "explanation": "Unclear responsibility and weak handoffs can make residents carry information between offices and repeat tasks. A new location or faster intake alone would not resolve that underlying coordination failure.",
+          "options": [
+            {
+              "text": "The city has too few service locations, so every request must travel farther.",
+              "is_correct": false,
+              "feedback": "Distance can be a barrier, but the described problem is that offices lose track of related requests and next steps."
+            },
+            {
+              "text": "Offices lack a reliable handoff and clear responsibility for following requests.",
+              "is_correct": true,
+              "feedback": "This connects the separate intake practices to repeat visits and explains why residents become the link between offices."
+            },
+            {
+              "text": "Residents are submitting more requests because follow-up is already too fast.",
+              "is_correct": false,
+              "feedback": "The scenario describes poor follow-up, not a problem caused by follow-up happening too quickly."
+            },
+            {
+              "text": "Personal information should be shared freely so every office can act independently.",
+              "is_correct": false,
+              "feedback": "More information access without defined responsibility or safeguards could create privacy risks and still leave handoffs unclear."
+            }
+          ]
+        },
+        {
+          "prompt": "The city wants to reduce repeat visits before deciding whether it needs another service location. Which first action best fits that goal and the stated privacy constraint?",
+          "explanation": "A defined referral and case-update process addresses the handoff problem directly. It can establish who owns the next action and what residents can be told, while setting limits on which staff may see personal details.",
+          "options": [
+            {
+              "text": "Open another public counter and leave each office's intake process unchanged.",
+              "is_correct": false,
+              "feedback": "A new counter may help some residents travel less, but unchanged handoffs can reproduce the same repeat-visit problem."
+            },
+            {
+              "text": "Create a shared referral process with a named next-step owner and controlled access to case updates.",
+              "is_correct": true,
+              "feedback": "This directly addresses unclear ownership and makes privacy safeguards part of the coordination plan."
+            },
+            {
+              "text": "Require residents to carry every record between offices and explain the case again.",
+              "is_correct": false,
+              "feedback": "This places more coordination work on residents, including those already losing work time to repeat visits."
+            },
+            {
+              "text": "Move all request information into a public online list so residents can track every case.",
+              "is_correct": false,
+              "feedback": "Publicly exposing case information would ignore the stated privacy concern, and an online-only tool would exclude some residents."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Access Is More Than a Nearby Door",
+      "summary": "A central public office is easy to locate on a map, yet its hours and travel connections prevent some residents from using it. Good access planning looks at whether people can complete a service in practice, not just how close the building appears to be.",
+      "learning_objectives": [
+        "Distinguish physical proximity from practical access to a public service.",
+        "Compare service-hour and location responses against specific resident barriers.",
+        "Identify what an access pilot should monitor before it is expanded."
+      ],
+      "facts": [
+        "Proximity describes distance, while access also depends on travel options, opening hours, physical accessibility, language support, and whether the service can be completed in one visit.",
+        "A nearby office does not provide effective access if its hours conflict with residents’ work or caregiving schedules.",
+        "A satellite counter can reduce travel for some people but may divide staff and expertise; extending hours at an existing site can help people constrained by time while leaving long journeys unresolved.",
+        "Pilots are more informative when they measure who can complete a service and who still faces barriers, rather than counting visits alone."
+      ],
+      "scenario": {
+        "context": "A municipal service center sits near frequent daytime transit in a growing city in Eudapolis. Residents who work shifts say they often cannot arrive before it closes. People in an outer residential area, including residents with limited mobility, report difficult trips because their local bus service is infrequent. Interviews suggest missed visits among current applicants most often result from the office’s hours.",
+        "planning_challenge": "The city can first pilot extended hours at the existing center or create a small satellite counter in the outer area. It has one experienced service team, so staffing both locations at the same time would weaken coverage; neither approach is likely to remove every access barrier.",
+        "player_task": "Compare the two approaches and choose a first step that addresses the most frequently reported barrier without creating an unreliable service. Identify who could remain underserved.",
+        "constraints": [
+          "The service team cannot provide full staffing at two sites at once.",
+          "Most reported missed visits among current applicants relate to opening hours, but outer-area travel remains difficult.",
+          "The existing center is accessible from frequent daytime transit, while the outer area's bus service is infrequent.",
+          "Some residents need in-person help, so a digital-only alternative would not be sufficient."
+        ],
+        "reflection_question": "If an hours pilot helps shift workers but leaves outer-area residents with long trips, what evidence would justify changing or adding to the approach?"
+      },
+      "questions": [
+        {
+          "prompt": "Which statement best distinguishes access from proximity in this scenario?",
+          "explanation": "Proximity concerns distance, while practical access depends on whether people can reach and use the service at a workable time and in a usable way. Both the shift workers and outer-area residents face access barriers, but of different kinds.",
+          "options": [
+            {
+              "text": "A service is accessible whenever its building is inside the city boundary.",
+              "is_correct": false,
+              "feedback": "Being inside the boundary says little about travel time, opening hours, mobility access, or whether people can complete the service."
+            },
+            {
+              "text": "A nearby service may still be inaccessible if its hours, transport links, or facilities do not work for residents.",
+              "is_correct": true,
+              "feedback": "This captures why the central location can be near some residents yet unusable for people with scheduling or travel barriers."
+            },
+            {
+              "text": "A service is accessible only when every resident can use it online.",
+              "is_correct": false,
+              "feedback": "Online access can help some residents, but the scenario makes clear that some people need in-person support."
+            },
+            {
+              "text": "Travel distance is the only useful measure because service hours affect all residents equally.",
+              "is_correct": false,
+              "feedback": "The scenario identifies different barriers, and work schedules and travel options do not affect every resident in the same way."
+            }
+          ]
+        },
+        {
+          "prompt": "For a first step, the city prioritizes reducing missed visits among current applicants while keeping service reliable. Which approach best matches the evidence and staffing constraint?",
+          "explanation": "A monitored extended-hours pilot at the existing center targets the most frequently reported barrier while keeping the experienced team together. It should not be treated as a complete solution for outer-area residents, whose travel barriers still need follow-up.",
+          "options": [
+            {
+              "text": "Open the satellite counter immediately and split the experienced team between both sites.",
+              "is_correct": false,
+              "feedback": "This may reduce some trips, but it could weaken reliable service at both locations and does not target the most commonly reported missed-visit cause."
+            },
+            {
+              "text": "Pilot extended hours at the existing center and monitor which groups still cannot reach it.",
+              "is_correct": true,
+              "feedback": "This responds to the stated leading barrier without splitting the team and keeps unmet outer-area travel needs visible."
+            },
+            {
+              "text": "Keep the current hours and direct all residents to submit requests online.",
+              "is_correct": false,
+              "feedback": "This leaves the most frequently reported barrier unchanged and excludes people who need in-person help."
+            },
+            {
+              "text": "Move the entire service to the outer area without checking the effects on other residents.",
+              "is_correct": false,
+              "feedback": "That may help some outer-area residents but could make access worse for current users and does not test the reported scheduling barrier."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Growth Can Hide Uneven Service Pressure",
+      "summary": "The city’s overall service counts do not show whether demand is concentrated in the places growing fastest or whether particular requests are becoming hard to complete. Before choosing where to add capacity, planners need to distinguish a citywide rise in demand from a local mismatch between demand, travel, and the way services are delivered.",
+      "learning_objectives": [
+        "Identify risks that aggregate service totals can conceal.",
+        "Compare demand, coverage, and unresolved requests by location and service type.",
+        "Prioritize a resource decision using evidence rather than population totals alone."
+      ],
+      "facts": [
+        "Population growth can increase demand, but the location and type of requests determine where service pressure is greatest.",
+        "A citywide average can conceal neighbourhoods with long trips or many unresolved cases; disaggregated information helps reveal uneven coverage.",
+        "A long queue may reflect limited staff time, complicated procedures, or a mismatch between service location and demand, not simply too few buildings.",
+        "New capacity is more likely to address the actual problem when planners first identify where demand is concentrated and where cases fail to progress."
+      ],
+      "scenario": {
+        "context": "New housing is expanding toward the edge of a city in Eudapolis. The municipal service center remains near the older center, where residents describe queues. The city’s total requests have risen, but its records do not consistently show the neighbourhood, request type, or whether the resident completed the process. Staff time for a planning review is limited.",
+        "planning_challenge": "The city could plan another service location based on overall growth, or first find out whether congestion is caused by a particular service, location, or operating process. A mistaken choice could leave the most affected residents with the same delays and travel burden.",
+        "player_task": "Diagnose what evidence is missing and decide how to use the limited planning capacity before committing to a larger service response.",
+        "constraints": [
+          "Request records are incomplete and are not consistently organized by neighbourhood or service type.",
+          "Queues are reported at the central service center, but their causes have not been separated.",
+          "New housing is concentrated toward the edge of the city, while the current center remains central to older neighbourhoods.",
+          "The city has limited planning time for both analysis and service changes."
+        ],
+        "reflection_question": "What should the city do if its review finds that long trips and unresolved requests are concentrated in different neighbourhoods?"
+      },
+      "questions": [
+        {
+          "prompt": "Given rising total requests and reports of queues, what is the most important risk to diagnose before assuming the city needs another service location?",
+          "explanation": "The information does not yet show where demand occurs, which services cause the queues, or which cases remain unresolved. Without those distinctions, the city could expand in the wrong place or fail to address an operating bottleneck.",
+          "options": [
+            {
+              "text": "That every neighbourhood is experiencing the same service pressure.",
+              "is_correct": false,
+              "feedback": "The records are too incomplete to support an assumption of equal pressure, especially as new housing is concentrated in one part of the city."
+            },
+            {
+              "text": "That overall growth may conceal a local or service-specific mismatch between demand and effective service.",
+              "is_correct": true,
+              "feedback": "This recognizes that aggregate requests and queues cannot identify where or why residents are experiencing difficulty."
+            },
+            {
+              "text": "That queues prove the current building is the only cause of delay.",
+              "is_correct": false,
+              "feedback": "Queues are evidence of pressure, but the scenario leaves staffing, procedures, service types, and location as possible causes."
+            },
+            {
+              "text": "That residents in new housing no longer need public services near their homes.",
+              "is_correct": false,
+              "feedback": "The location of new housing makes access and demand important to investigate; it does not show that residents have no need."
+            }
+          ]
+        },
+        {
+          "prompt": "The city can assign its limited planning team either to draft a site plan from citywide population totals or to review requests and unresolved cases by neighbourhood and service type. Which use best supports a well-targeted capacity decision?",
+          "explanation": "A disaggregated review can show whether the main issue is concentrated demand, difficult travel, or a process bottleneck. That evidence gives the city a better basis for deciding whether to change operations, improve access, or plan a new location.",
+          "options": [
+            {
+              "text": "Draft the site plan using total population growth as the sole measure of need.",
+              "is_correct": false,
+              "feedback": "Population growth matters, but total figures alone cannot show which service is strained or who cannot complete it."
+            },
+            {
+              "text": "Review request locations, service types, and completion or unresolved patterns before assigning the next response.",
+              "is_correct": true,
+              "feedback": "This uses the scarce planning effort to identify the actual coverage and capacity gaps before committing to a solution."
+            },
+            {
+              "text": "Send more residents to the existing center without checking which requests are delayed.",
+              "is_correct": false,
+              "feedback": "This could increase pressure without resolving the cause or reaching residents facing long trips."
+            },
+            {
+              "text": "Plan a citywide service expansion before examining the incomplete records.",
+              "is_correct": false,
+              "feedback": "A broad expansion may be poorly targeted if the pressure is concentrated in a particular service or operating process."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "A Courthouse Between Neighbours",
+      "summary": "A proposed courthouse site offers good transit access but sits beside homes, a school, and a busy market. Choosing a location means weighing fair access to public services against the needs of nearby neighbours and other everyday uses of the street, with consequences that can persist as the city grows.",
+      "learning_objectives": [
+        "Compare how alternative civic facility locations distribute access and burdens.",
+        "Evaluate spatial equity using more than average travel distance.",
+        "Explain a possible long-term consequence of locating a public service far from frequent transit."
+      ],
+      "facts": [
+        "A central location can make a public service easier to reach for many people, but nearby residents and businesses may also experience added activity and changes to how shared streets are used.",
+        "Average travel distance can hide unequal burdens; transit availability, mobility needs, and the location of affected groups matter to an equity assessment.",
+        "Security and privacy needs around a courthouse should be considered alongside public access and the everyday use of neighbouring streets, rather than treated as reasons to disregard all neighbours.",
+        "A peripheral site may reduce some conflicts at the immediate location but can make access harder for people who rely on transit, and that travel pattern may persist as development changes."
+      ],
+      "scenario": {
+        "context": "A city in Eudapolis is considering a courthouse on a central parcel beside homes, a school, and a market. The parcel is close to frequent transit and is reachable on foot from several neighbourhoods. Market deliveries use a narrow nearby street, and residents want safe, predictable access around school times. A peripheral alternative has more separation from homes but infrequent transit.",
+        "planning_challenge": "The city must weigh public access and privacy at the courthouse against effects on neighbours, school travel, and market activity. The peripheral alternative could reduce some immediate land-use conflicts but may shift travel burdens onto people who cannot easily drive.",
+        "player_task": "Compare the two sites using a distributional equity criterion and identify a long-term consequence that should inform the decision.",
+        "constraints": [
+          "The central parcel is the strongest of the available options for frequent transit and walking access.",
+          "The central site neighbours homes, a school, and a market whose deliveries use a narrow street.",
+          "The peripheral alternative has infrequent transit, and some courthouse users may have limited travel options.",
+          "The city must plan for public access and courthouse privacy while preserving workable neighbouring activities."
+        ],
+        "reflection_question": "Which burdens should the city address at the central site, and which would be unfair to shift to residents who rely on transit?"
+      },
+      "questions": [
+        {
+          "prompt": "Which assessment would best test whether the courthouse location distributes access fairly?",
+          "explanation": "Equity depends on who can reach and use the service, not only on an average distance. Comparing travel options and burdens for different neighbourhoods and mobility needs can reveal who benefits or loses under either site.",
+          "options": [
+            {
+              "text": "Compare average travel distance for all courthouse users and choose the lower figure.",
+              "is_correct": false,
+              "feedback": "An average can conceal groups with much longer or less accessible trips, especially people who rely on transit."
+            },
+            {
+              "text": "Compare travel time and usable travel options for different neighbourhoods and people with limited mobility under both sites.",
+              "is_correct": true,
+              "feedback": "This examines how access is distributed, rather than assuming one average represents every user."
+            },
+            {
+              "text": "Choose the site with the fewest nearby residents, regardless of its transit connections.",
+              "is_correct": false,
+              "feedback": "Fewer immediate neighbours may reduce some local conflicts but does not show whether the courthouse is fairly accessible."
+            },
+            {
+              "text": "Count how many services are already located near the central parcel.",
+              "is_correct": false,
+              "feedback": "Nearby services may be relevant context, but their count does not show who can reach the courthouse or who bears the travel burden."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city selects the peripheral site mainly to reduce immediate conflicts with neighbours, what longer-term consequence deserves particular attention?",
+          "explanation": "The peripheral site’s infrequent transit could make courthouse access harder for people who cannot drive. If the city builds its civic service pattern around that location, the access burden may remain even as the surrounding city changes.",
+          "options": [
+            {
+              "text": "The courthouse will automatically gain more frequent transit as the city grows.",
+              "is_correct": false,
+              "feedback": "Future transit service is uncertain; the city should not assume growth will resolve the stated access limitation."
+            },
+            {
+              "text": "People with limited travel options may face a lasting access disadvantage, even if the site reduces nearby conflicts.",
+              "is_correct": true,
+              "feedback": "This identifies a potential long-term distributional cost of shifting the facility away from frequent transit."
+            },
+            {
+              "text": "The market’s delivery needs will disappear once the courthouse is outside the central area.",
+              "is_correct": false,
+              "feedback": "Moving the courthouse may change one nearby conflict, but it does not establish that market deliveries or their needs will disappear."
+            },
+            {
+              "text": "A peripheral location guarantees lower operating demands for the courthouse.",
+              "is_correct": false,
+              "feedback": "The scenario provides no basis for that guarantee, and location alone does not settle operating needs."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "A Building Needs a Service Life Plan",
+      "summary": "Consolidating public services in one municipal service center could make handoffs easier, but a facility cannot deliver reliable service through construction or renovation alone. The city must plan for maintenance, staff capability, records continuity, and the risk that a single building becomes a point of failure.",
+      "learning_objectives": [
+        "Identify operational dependencies that support a civic facility over time.",
+        "Distinguish construction or renovation from ongoing service and maintenance needs.",
+        "Assess an unintended risk created by consolidating services in one location."
+      ],
+      "facts": [
+        "A renovated or newly built facility still needs routine maintenance, trained staff, and functioning procedures; construction does not ensure dependable service over its full life.",
+        "When services depend on one location, a building disruption can affect many functions at once unless records and continuity arrangements are considered.",
+        "Consolidating offices can make coordination easier, but may also increase travel burdens for residents who previously used more dispersed service points.",
+        "Lifecycle planning considers the continuing needs of a facility and its services, not only the decision to build or renovate it."
+      ],
+      "scenario": {
+        "context": "One municipal service center in a city in Eudapolis handles several resident-facing services. The building needs repairs, staff have difficulty covering all service desks, and some paper records have no tested backup process. A proposal would renovate the center and bring additional services into it. Residents value having connected services together but worry that a disruption could leave them with nowhere to go.",
+        "planning_challenge": "The city must decide whether to proceed with consolidation as proposed or phase it alongside maintenance, staff planning, and service continuity measures. Limited administrative attention must also support other civic services.",
+        "player_task": "Identify the operational dependencies that should be addressed before consolidation and assess one unintended consequence of putting more services in one place.",
+        "constraints": [
+          "The existing center needs ongoing repairs, not just a one-time renovation.",
+          "Staff coverage is already difficult across current service desks.",
+          "Some paper records have no tested backup process.",
+          "Residents in outlying areas already face longer journeys to the center, while administrative attention is limited."
+        ],
+        "reflection_question": "What should the city preserve locally or make available through an alternative route if the center cannot operate for a time?"
+      },
+      "questions": [
+        {
+          "prompt": "Which planning dependency is most important to resolve for the consolidated center to provide dependable service over time?",
+          "explanation": "The facility’s ongoing service depends on more than its physical condition. Maintenance, workable staff coverage, and records continuity need to be planned together so that renovation does not create the appearance of readiness without operational support.",
+          "options": [
+            {
+              "text": "Completing the renovation before considering staffing or records arrangements.",
+              "is_correct": false,
+              "feedback": "A renovated building does not ensure that residents can get service if staff coverage and records continuity remain unresolved."
+            },
+            {
+              "text": "Linking the maintenance plan with staff coverage and tested arrangements for records continuity.",
+              "is_correct": true,
+              "feedback": "This addresses the physical and operational dependencies needed for services to remain usable over time."
+            },
+            {
+              "text": "Adding more services to the building before checking whether current desks can be staffed.",
+              "is_correct": false,
+              "feedback": "More services could increase pressure on already difficult staff coverage."
+            },
+            {
+              "text": "Assuming paper records can be recreated whenever the center reopens.",
+              "is_correct": false,
+              "feedback": "The scenario says backups have not been tested; assuming records can be recreated risks interruption and loss of information."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city moves more services into the center without a tested continuity plan, what unintended consequence should it consider?",
+          "explanation": "Consolidation may make routine coordination easier, but it also concentrates service dependence. A disruption could affect more residents and more types of service at once, particularly when records have no tested backup process.",
+          "options": [
+            {
+              "text": "Residents may have less need for reliable staff because services share a building.",
+              "is_correct": false,
+              "feedback": "Sharing a building does not remove the need for staff to operate each service."
+            },
+            {
+              "text": "A single disruption could interrupt several services and leave residents with fewer alternatives.",
+              "is_correct": true,
+              "feedback": "This is the direct concentration risk of placing more services in a center without continuity arrangements."
+            },
+            {
+              "text": "Outlying residents will necessarily have shorter journeys after consolidation.",
+              "is_correct": false,
+              "feedback": "The scenario says those residents already travel farther; consolidating more services there does not guarantee easier access."
+            },
+            {
+              "text": "Maintenance will no longer be needed once the renovation is finished.",
+              "is_correct": false,
+              "feedback": "Facilities require ongoing maintenance, so a completed renovation does not remove lifecycle needs."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Keeping Civic Services Reachable During Floods",
+      "summary": "A flood-prone civil registry office presents risks both to residents trying to reach services and to the records those services depend on. Moving all transactions online may reduce some exposure, but could leave out people who lack reliable internet or need in-person assistance; the city needs to judge policy by both continuity and equitable access.",
+      "learning_objectives": [
+        "Evaluate whether a proposed service-continuity policy reduces risk without excluding residents.",
+        "Identify how unequal travel, mobility, and digital access can shape exposure to disruption.",
+        "Select a privacy-conscious indicator that reveals differences in service completion between groups."
+      ],
+      "facts": [
+        "Protecting records helps preserve administrative continuity, but does not by itself ensure that residents can reach or complete a service during a disruption.",
+        "Online service options can reduce travel for some residents, but a digital-only policy may exclude people without reliable connections, accessible devices, or confidence using the service.",
+        "Risk-reduction policies should consider both exposure to hazards and the ability to access an alternative service; the effects may differ across neighbourhoods and groups.",
+        "Monitoring only total applications or overall wait time can hide unequal outcomes. Comparing completion or repeat-trip patterns across groups can reveal barriers, provided personal information is handled carefully."
+      ],
+      "scenario": {
+        "context": "A civil registry office in a low-lying part of a city in Eudapolis sometimes becomes difficult to reach during heavy flooding. Older residents, people with mobility limitations, and residents who need in-person help depend on it for records. The city is considering moving all filings online during disruptions. Some residents have limited internet access, and officials also want to protect paper records.",
+        "planning_challenge": "The proposed online-only policy could reduce some trips through a flood-affected area, but may prevent people with limited digital access from completing essential requests. The city must consider resident safety, service continuity, and unequal access together.",
+        "player_task": "Evaluate the online-only proposal against those aims and choose an indicator that would reveal whether a revised approach serves vulnerable groups equitably.",
+        "constraints": [
+          "Flood conditions can affect both travel to the office and the office’s ability to operate.",
+          "Some residents have limited internet access or need in-person assistance.",
+          "Paper records need protection, but record protection alone cannot complete residents’ requests.",
+          "The city should avoid collecting or sharing more personal information than is needed to monitor service access."
+        ],
+        "reflection_question": "How might the city offer a safer alternative during flooding without making residents prove vulnerability in ways that expose private information?"
+      },
+      "questions": [
+        {
+          "prompt": "The city’s goal is to reduce flood-related exposure without preventing residents from completing registry requests. Which evaluation best tests whether the online-only proposal meets that goal?",
+          "explanation": "A policy that reduces trips can still fail if residents who lack digital access cannot complete their requests. The city should assess both the reduction in exposure and whether different groups retain a workable way to use the service.",
+          "options": [
+            {
+              "text": "Check only whether the number of visits to the office falls during floods.",
+              "is_correct": false,
+              "feedback": "Fewer visits might indicate reduced exposure, but it cannot show whether residents completed their requests or were excluded."
+            },
+            {
+              "text": "Compare service completion and unmet requests across residents with different access needs, alongside changes in travel during floods.",
+              "is_correct": true,
+              "feedback": "This checks both aims: reducing exposure and maintaining usable service for groups who may not be able to file online."
+            },
+            {
+              "text": "Treat all requests submitted online as completed, even if residents cannot finish the process.",
+              "is_correct": false,
+              "feedback": "Starting an online request does not show that a resident successfully completed the service."
+            },
+            {
+              "text": "Judge success only by whether paper records remain undamaged.",
+              "is_correct": false,
+              "feedback": "Protecting records matters, but it does not show whether residents can reach or complete the service."
+            }
+          ]
+        },
+        {
+          "prompt": "Which monitoring indicator would best reveal whether a revised flood-service approach is working equitably?",
+          "explanation": "Completion and repeat-trip patterns, reviewed across relevant neighbourhoods and access needs, can show who still faces barriers. Data should be collected and reported with safeguards so monitoring does not expose individual residents’ sensitive information.",
+          "options": [
+            {
+              "text": "The total number of online requests started during each flood disruption.",
+              "is_correct": false,
+              "feedback": "This counts attempts, not completed service, and can hide whether residents without digital access are left out."
+            },
+            {
+              "text": "The share of requests completed without repeat trips, compared across neighbourhoods and access needs using privacy safeguards.",
+              "is_correct": true,
+              "feedback": "This focuses on successful access and can reveal unequal burdens while recognizing the need to protect personal information."
+            },
+            {
+              "text": "The number of paper files moved away from the low-lying office.",
+              "is_correct": false,
+              "feedback": "That can indicate records protection, but not whether residents receive services equitably."
+            },
+            {
+              "text": "The overall average time to process requests, without separating results by group or location.",
+              "is_correct": false,
+              "feedback": "An overall average can improve while some residents continue to face long delays or repeated trips."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

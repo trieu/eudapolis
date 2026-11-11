@@ -1,0 +1,512 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "water_supply",
+  "language_code": "en",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0c9fe9548339042e006af41321c88087d282d414506a0301f9",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "The Water Is Clean, but the Pipes Leak",
+      "summary": "A growing city has a working treatment plant, but aging pipes lose water before it reaches homes at the edge of the network. The planning priority is to find the gap between producing safe water and reliably delivering it to residents.",
+      "learning_objectives": [
+        "Distinguish a water-treatment problem from a distribution problem.",
+        "Explain how leaks can reduce reliable household access.",
+        "Prioritize a planning action based on the diagnosed service gap."
+      ],
+      "facts": [
+        "A water treatment plant makes water safer to use; a distribution network—the pipes carrying water to homes—must still deliver it reliably.",
+        "Leaks can waste treated water and weaken service for households farther along a pipe, even when the treatment plant is working.",
+        "Low or interrupted service in one area can point to a local network problem rather than a shortage of treated water across the whole city.",
+        "Repairing pipes can disrupt nearby travel and activities, so planners should consider how work is scheduled as well as where it is needed."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, the water treatment plant meets routine demand and central blocks receive steady service. Homes near the end of an old distribution line experience interruptions, and inspections have found leaks on that line. Residents say they cannot count on water being available at home.",
+        "planning_challenge": "The city must decide whether to focus on the known leaking line or expand treatment capacity, while keeping water service reliable for residents who are already affected.",
+        "player_task": "Choose which gap to address first, using the known cause and the area experiencing interruptions to guide your decision.",
+        "constraints": [
+          "The treatment plant meets the city's current routine demand.",
+          "Repair work on the affected street would disrupt a bus route and nearby shops.",
+          "The central blocks have steadier service than the homes at the end of the line."
+        ],
+        "reflection_question": "How would you balance quick relief for affected households with the disruption caused by repairing the street's water line?"
+      },
+      "questions": [
+        {
+          "prompt": "The plant meets routine demand, but homes at the end of a pipe with known leaks lose service. What best explains the difference in service?",
+          "explanation": "The evidence points to a distribution problem: leaks in the pipe can prevent reliable delivery even when the plant is producing enough treated water for routine demand.",
+          "options": [
+            {
+              "text": "Leaking pipes can reduce the water reliably reaching homes downstream.",
+              "is_correct": true,
+              "feedback": "Correct. The plant can treat water while leaks in the route to homes still interrupt delivery."
+            },
+            {
+              "text": "The treatment plant must be too small because some homes have interruptions.",
+              "is_correct": false,
+              "feedback": "This overlooks the known leaks and the fact that the plant meets routine demand; interruptions do not by themselves prove a treatment-capacity problem."
+            },
+            {
+              "text": "Homes at the end of the line use water that has not been treated.",
+              "is_correct": false,
+              "feedback": "A location at the end of a line does not show that water skipped treatment; the known distribution leaks are the stronger clue."
+            },
+            {
+              "text": "The bus route prevents the plant from treating enough water.",
+              "is_correct": false,
+              "feedback": "The bus route affects repair work, not the treatment process described in this scenario."
+            }
+          ]
+        },
+        {
+          "prompt": "Given the known leaks and the plant's current routine output, which action should the city prioritize to address the interruptions?",
+          "explanation": "Repairing the affected distribution line directly addresses the identified cause of unreliable delivery; expanding treatment capacity would not fix those leaks by itself.",
+          "options": [
+            {
+              "text": "Repair the leaking line serving the affected homes.",
+              "is_correct": true,
+              "feedback": "Correct. This action targets the known point where reliable delivery is being lost."
+            },
+            {
+              "text": "Expand the treatment plant before checking the line again.",
+              "is_correct": false,
+              "feedback": "This adds treatment capacity without addressing the known leaks in the route to the homes."
+            },
+            {
+              "text": "Focus repair work on the central blocks, where service is already steady.",
+              "is_correct": false,
+              "feedback": "This directs attention away from the households experiencing the interruptions."
+            },
+            {
+              "text": "Delay pipe repairs until the bus route no longer needs to operate.",
+              "is_correct": false,
+              "feedback": "This treats disruption as a reason to postpone the problem rather than plan work around the route."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Near the Tower, Beyond the Connection",
+      "summary": "Some residents live close to a water tower but still have to collect water from a shared point because distribution lines do not reach their homes. The lesson is that being near infrastructure is not the same as having practical access to its service.",
+      "learning_objectives": [
+        "Explain why proximity to water infrastructure does not guarantee household access.",
+        "Identify the connection needed to serve homes beyond a network's reach.",
+        "Compare a network extension with added storage using a stated access goal."
+      ],
+      "facts": [
+        "Proximity describes how close a place is to infrastructure; access depends on whether a usable connection delivers service to people who need it.",
+        "A water tower can support water storage in a supply system, but it does not by itself connect homes that lack distribution pipes.",
+        "Extending a distribution line can improve access for unconnected homes when a suitable route and reliable supply are available.",
+        "Shared collection points may be useful, but they can impose extra effort on people who must carry water or have difficulty travelling."
+      ],
+      "scenario": {
+        "context": "In a residential neighbourhood in Eudapolis, a water tower is visible from a group of homes, but the distribution network stops short of them. Residents, including older people, collect water from a shared point near the last connected homes.",
+        "planning_challenge": "The city can extend the distribution line toward the homes or add storage near the existing network. It has resources for one major water project, and residents need more direct access.",
+        "player_task": "Compare the two approaches and choose which one most directly addresses the fact that these homes are not connected.",
+        "constraints": [
+          "The available project resources can support one major water project at a time.",
+          "A narrow road limits the route available for construction toward the homes.",
+          "The shared collection point requires residents to carry water back to their homes."
+        ],
+        "reflection_question": "If the city extends the line, how might it make construction manageable while ensuring residents who still rely on the shared point are not overlooked?"
+      },
+      "questions": [
+        {
+          "prompt": "Why does the nearby water tower not, on its own, mean that the homes have water service?",
+          "explanation": "Being close to a tower is not the same as having a connection. These homes remain without direct service because the distribution network stops short of them.",
+          "options": [
+            {
+              "text": "The homes need a distribution connection that reaches them.",
+              "is_correct": true,
+              "feedback": "Correct. The missing link is a usable route from the network to the homes, not physical closeness to the tower."
+            },
+            {
+              "text": "The homes need a second tower beside the first one.",
+              "is_correct": false,
+              "feedback": "This overlooks that the existing network does not reach the homes; another tower would not automatically create those connections."
+            },
+            {
+              "text": "Residents need to move closer to the water treatment process.",
+              "is_correct": false,
+              "feedback": "This confuses water treatment with household access and would shift the burden onto residents."
+            },
+            {
+              "text": "The shared collection point proves that each home already has direct service.",
+              "is_correct": false,
+              "feedback": "Collecting water at a shared point is not the same as a household connection."
+            }
+          ]
+        },
+        {
+          "prompt": "If the goal is to provide direct service to these unconnected homes, which approach is the better fit?",
+          "explanation": "Extending the distribution line addresses the stated gap in connection. Added storage may support the existing network, but it does not by itself reach these homes.",
+          "options": [
+            {
+              "text": "Extend the distribution line toward the homes, using a workable route.",
+              "is_correct": true,
+              "feedback": "Correct. This approach targets the missing connection while recognizing that the narrow road affects route planning."
+            },
+            {
+              "text": "Add storage near the existing network without extending it.",
+              "is_correct": false,
+              "feedback": "This could add storage but leaves the homes beyond the network without a direct connection."
+            },
+            {
+              "text": "Keep the shared collection point as the only service approach.",
+              "is_correct": false,
+              "feedback": "This leaves residents with the travel and carrying burden the city is trying to address."
+            },
+            {
+              "text": "Build another water tower and assume the homes will then be connected.",
+              "is_correct": false,
+              "feedback": "A tower does not substitute for planning the distribution route and connections to the homes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Connected Homes, Uneven Peak Service",
+      "summary": "A growing district is connected to the water network, yet homes at its far end experience weak flow during the hottest days, when demand rises. Planners should treat this as a warning about peak service, then prioritize the known bottleneck before assuming the whole treatment plant needs expansion.",
+      "learning_objectives": [
+        "Recognize why connections do not guarantee reliable service at peak demand.",
+        "Identify the service risk signalled by weak flow during demand peaks.",
+        "Prioritize a known network repair while keeping demand and service conditions under review."
+      ],
+      "facts": [
+        "Population growth can increase water demand, and hot periods may add pressure on service as more people need water at similar times.",
+        "A district can be shown as connected while some homes still receive weak or unreliable service; coverage and effective service are not identical.",
+        "Weak flow during peak periods is a warning to examine delivery and demand at those times, but it does not alone establish the cause across the whole system.",
+        "Addressing a known leak may improve delivery in the affected area, while observations during later peak periods can help show whether further action is needed."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, a residential district has distribution connections, but homes at the far end report weak flow on the hottest days. More households have moved into the district, and inspections have found a leak on the line serving the area. The treatment plant meets routine demand.",
+        "planning_challenge": "The city has a limited maintenance crew and must decide whether to repair the known leak first or direct its effort toward expanding treatment capacity. Residents need dependable service during peak demand, not just a connection on a map.",
+        "player_task": "Identify the risk shown by weak flow and choose which action to prioritize first, given the known leak and the limits of the available crew.",
+        "constraints": [
+          "The maintenance crew can focus on only one major task at a time.",
+          "Repairing the affected line would require a temporary interruption for nearby households.",
+          "The plant meets routine demand, but service at the far end weakens during hot periods.",
+          "The district's growing population may continue to affect demand."
+        ],
+        "reflection_question": "After the repair, what would you observe during later hot periods before deciding whether the city needs additional treatment capacity?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the most useful risk diagnosis when connected homes have weak flow mainly during hot periods?",
+          "explanation": "The reports signal a risk that demand and delivery may not align during peak periods. Connections and adequate routine output do not prove that every home receives dependable service at those times.",
+          "options": [
+            {
+              "text": "Some connected homes may not receive dependable service when demand peaks.",
+              "is_correct": true,
+              "feedback": "Correct. This identifies the service risk without assuming that the whole plant is inadequate."
+            },
+            {
+              "text": "Every connected home must have reliable service because the district is on the network.",
+              "is_correct": false,
+              "feedback": "This confuses nominal coverage with the actual service residents experience during peak periods."
+            },
+            {
+              "text": "The plant is proven too small because flow weakens at the far end.",
+              "is_correct": false,
+              "feedback": "Weak flow is a warning, but the scenario also identifies a leak and does not prove a system-wide treatment shortage."
+            },
+            {
+              "text": "The district's population growth cannot affect water service once homes are connected.",
+              "is_correct": false,
+              "feedback": "More households can change demand even when they have network connections."
+            }
+          ]
+        },
+        {
+          "prompt": "With one maintenance crew and a known leak on the line serving the low-flow area, what should the city prioritize first?",
+          "explanation": "Repairing the known leak addresses a specific delivery problem affecting the area. The city can then observe service during later peak periods before judging whether treatment capacity also needs attention.",
+          "options": [
+            {
+              "text": "Repair the known leak, then review service during later hot periods.",
+              "is_correct": true,
+              "feedback": "Correct. This addresses the identified network problem and keeps the remaining peak-service question open for observation."
+            },
+            {
+              "text": "Expand treatment capacity immediately and leave the known leak for later.",
+              "is_correct": false,
+              "feedback": "This overlooks a confirmed local problem and assumes that treatment expansion will fix the leaking line."
+            },
+            {
+              "text": "Use the crew to extend connections elsewhere before addressing this district.",
+              "is_correct": false,
+              "feedback": "This does not respond to the weak service already reported in the affected area."
+            },
+            {
+              "text": "Wait until the next hot period before taking any action on the leak.",
+              "is_correct": false,
+              "feedback": "This delays repair of a known problem even though residents already experience weak flow."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "A Water Plant Beside the Shared Garden",
+      "summary": "A proposed water treatment plant could sit beside underserved homes on land used as a community garden, while a paved alternative site lies farther away. An equitable decision must consider who gains access, who bears the land-use burden, and how the connection to the more distant site would be maintained over time.",
+      "learning_objectives": [
+        "Identify whose access and whose land-use interests are affected by a proposed facility site.",
+        "Compare a nearby site with a paved alternative using both service and community impacts.",
+        "Explain a possible long-term maintenance consequence of a longer connection."
+      ],
+      "facts": [
+        "A facility's location can affect who benefits from improved service and who experiences construction or land-use impacts.",
+        "Spatial equity is not simply placing infrastructure at equal distances; it includes considering whether underserved residents gain access and whether burdens fall disproportionately on a particular group.",
+        "Using a nearby site may shorten a connection to some homes, but that benefit should be weighed against the existing uses of the land and the needs of its users.",
+        "A longer pipe route can require more network to inspect and maintain; whether that creates a practical burden depends on local design and operations."
+      ],
+      "scenario": {
+        "context": "A city in Eudapolis is considering a site for a water treatment plant. One parcel beside underserved homes is used as a community garden. A paved utility parcel is farther away and would require a new pipe route under a busy avenue. Garden users rely on the space, while nearby households need better water service.",
+        "planning_challenge": "The city must weigh more direct access for underserved homes against the loss of a shared space, while considering the construction and ongoing care needed for the more distant route.",
+        "player_task": "Compare the sites using a criterion that accounts for service to underserved homes, the effects on garden users, and the demands of maintaining the connection.",
+        "constraints": [
+          "The garden is a valued shared space used by local residents.",
+          "The paved alternative site is farther from the underserved homes.",
+          "Reaching the paved site would require a pipe route under a busy avenue.",
+          "The city has no other available parcel identified for the plant."
+        ],
+        "reflection_question": "How could the city reduce unequal burdens if neither site fully protects both direct access and the community garden?"
+      },
+      "questions": [
+        {
+          "prompt": "Which review would best help the city judge whether the site choice is socially equitable?",
+          "explanation": "An equitable review asks who gains reliable access and who bears the loss or disruption, including garden users, rather than relying on distance alone.",
+          "options": [
+            {
+              "text": "Compare access gains for underserved homes with the effects on garden users at each site.",
+              "is_correct": true,
+              "feedback": "Correct. This considers both who benefits and who bears the land-use burden."
+            },
+            {
+              "text": "Choose the site closest to the plant's future operators and ignore current land users.",
+              "is_correct": false,
+              "feedback": "This overlooks residents who use the garden and the households whose service is the reason for considering the site."
+            },
+            {
+              "text": "Treat the sites as equally fair because both are within the same city.",
+              "is_correct": false,
+              "feedback": "A shared city boundary says nothing about how benefits and burdens are distributed between local groups."
+            },
+            {
+              "text": "Choose the paved site solely because it is already paved.",
+              "is_correct": false,
+              "feedback": "Existing paving matters, but this criterion alone overlooks the longer connection and the needs of underserved households."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city selects the farther paved parcel, what longer-term issue should it include in planning?",
+          "explanation": "The longer connection would add network that needs inspection and maintenance. The city should consider that ongoing responsibility alongside the benefit of preserving the garden.",
+          "options": [
+            {
+              "text": "How to inspect and maintain the longer pipe route over time.",
+              "is_correct": true,
+              "feedback": "Correct. The route adds infrastructure to care for, so ongoing maintenance belongs in the siting decision."
+            },
+            {
+              "text": "How to make the garden grow without any water access.",
+              "is_correct": false,
+              "feedback": "This does not address the longer route's effects on the water system or the garden users' needs."
+            },
+            {
+              "text": "How to guarantee that a longer route can never interrupt service.",
+              "is_correct": false,
+              "feedback": "No route can be guaranteed never to have an interruption; planning should address maintenance and possible service risks."
+            },
+            {
+              "text": "How to avoid considering the busy avenue once construction is complete.",
+              "is_correct": false,
+              "feedback": "The route remains part of the network after construction, so its ongoing care cannot simply be set aside."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "New Storage Needs a Maintenance Plan",
+      "summary": "A city is considering a water tower as its district grows, but its treatment plant already needs scheduled attention and the maintenance team is limited. Planning for the full water system means checking that treated water, staff, distribution, and ongoing care can support any new infrastructure.",
+      "learning_objectives": [
+        "Describe how water storage depends on treatment and distribution elsewhere in the system.",
+        "Compare a proposed expansion with maintaining existing infrastructure.",
+        "Explain how an unfunded maintenance burden could undermine service goals."
+      ],
+      "facts": [
+        "Water supply depends on linked stages: a dependable source, appropriate treatment, distribution to users, and continued operation and maintenance.",
+        "A water tower can support storage in a supply system, but it does not treat water or replace a functioning source and distribution network.",
+        "Construction is only one part of an asset's life; inspection, repair, and capable staff are also needed to keep infrastructure useful.",
+        "Adding infrastructure without planning for its upkeep may stretch limited staff and leave other maintenance needs unattended; the outcome depends on the system and its operations."
+      ],
+      "scenario": {
+        "context": "A growing city in Eudapolis is considering a water tower to support its expanding residential district. The existing water treatment plant needs scheduled maintenance, and the city has a small maintenance team responsible for current infrastructure. Residents want reliable safe water as the district grows.",
+        "planning_challenge": "The city must decide how to balance a visible expansion with the less visible work of maintaining the system that treats and delivers water.",
+        "player_task": "Before choosing whether to proceed with the tower, identify the system dependencies and decide what operating and maintenance plan must be in place.",
+        "constraints": [
+          "The maintenance team has limited time for major tasks.",
+          "The treatment plant needs scheduled maintenance.",
+          "The proposed tower would be an additional asset to operate and maintain.",
+          "Residents need both safe water and dependable delivery as the district grows."
+        ],
+        "reflection_question": "What could the city learn from tracking maintenance needs and service reliability before deciding whether to expand storage further?"
+      },
+      "questions": [
+        {
+          "prompt": "Before relying on a new water tower for the growing district, which system dependency is most important to check?",
+          "explanation": "Storage supports a water supply system but does not replace treatment or distribution. The city should check that those connected parts can operate and be maintained together.",
+          "options": [
+            {
+              "text": "Whether treated water can reach the tower and the linked system can be maintained.",
+              "is_correct": true,
+              "feedback": "Correct. The tower depends on treated water and a functioning, maintainable system to deliver service."
+            },
+            {
+              "text": "Whether the tower can replace the treatment plant whenever maintenance is needed.",
+              "is_correct": false,
+              "feedback": "A tower can store water, but it does not perform the treatment plant's role."
+            },
+            {
+              "text": "Whether construction can finish before the city plans any ongoing care.",
+              "is_correct": false,
+              "feedback": "This treats construction as the whole project and overlooks the maintenance the new asset will need."
+            },
+            {
+              "text": "Whether residents can rely on the tower without any distribution network.",
+              "is_correct": false,
+              "feedback": "Storage alone does not deliver water to homes; distribution remains part of the system."
+            }
+          ]
+        },
+        {
+          "prompt": "What unintended consequence should the city consider if it builds the tower without planning for additional maintenance work?",
+          "explanation": "With a limited team and existing plant maintenance needs, an added asset could stretch staff attention and leave some upkeep delayed. That could undermine the reliability the expansion is meant to support.",
+          "options": [
+            {
+              "text": "The team may have less time for the plant and other existing maintenance needs.",
+              "is_correct": true,
+              "feedback": "Correct. The scenario's limited staff makes competing maintenance demands a relevant risk to consider."
+            },
+            {
+              "text": "The tower will automatically remove the need for plant maintenance.",
+              "is_correct": false,
+              "feedback": "A tower does not replace treatment equipment or the plant's scheduled care."
+            },
+            {
+              "text": "The city will no longer need to check whether treated water reaches residents.",
+              "is_correct": false,
+              "feedback": "Service still depends on distribution and ongoing attention to the system."
+            },
+            {
+              "text": "The new asset will guarantee uninterrupted service throughout the district.",
+              "is_correct": false,
+              "feedback": "Adding storage cannot guarantee uninterrupted service, especially without a plan for operation and maintenance."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Make Emergency Water Reach Everyone",
+      "summary": "When a pipe repair interrupts service, a general notice may not help residents who cannot travel to a collection point or carry water home. A fair response combines information with practical support, then checks whether people who face the greatest barriers can actually obtain safe water.",
+      "learning_objectives": [
+        "Evaluate an emergency water policy by considering residents with different access needs.",
+        "Distinguish sending a notice from ensuring that people can obtain water.",
+        "Select a monitoring indicator that reveals unequal access during interruptions."
+      ],
+      "facts": [
+        "A general alert shares information, but residents may differ in their ability to travel, carry water, or use a digital notice.",
+        "Providing accessible collection or delivery support can address barriers that information alone does not remove.",
+        "A policy should maintain broad information for all residents while adding support for people who cannot use the standard response.",
+        "Counting facilities or notices does not show whether affected households obtained safe water; monitoring should examine residents' experience, including differences between neighbourhoods and access needs."
+      ],
+      "scenario": {
+        "context": "In a residential neighbourhood in Eudapolis, a pipe repair will interrupt water service for nearby homes. Some residents have mobility limitations or provide care at home and cannot easily reach a collection point or carry water back. The city can send general notices and arrange additional support during the interruption.",
+        "planning_challenge": "The city must protect residents who may be unable to use the usual collection approach without leaving other affected households uninformed.",
+        "player_task": "Choose a response policy and a monitoring indicator that together show whether residents with different access needs can obtain safe water.",
+        "constraints": [
+          "The repair will affect more than one household.",
+          "Some residents cannot travel easily or carry containers.",
+          "A notice alone does not deliver water to a household.",
+          "The city needs to protect personal information when identifying residents who may need support."
+        ],
+        "reflection_question": "How could the city offer targeted help without making residents disclose more personal information than is needed?"
+      },
+      "questions": [
+        {
+          "prompt": "Which policy best addresses both broad communication and the barriers faced by residents who cannot reach a collection point?",
+          "explanation": "General alerts help everyone learn about the interruption, while accessible outreach and delivery support can help residents who cannot use a collection point. The policy addresses both information and practical access.",
+          "options": [
+            {
+              "text": "Send general alerts and offer accessible outreach and delivery support to residents who need it.",
+              "is_correct": true,
+              "feedback": "Correct. This keeps information broad while addressing the practical barriers described in the scenario."
+            },
+            {
+              "text": "Post notices online and expect every household to collect water in the usual way.",
+              "is_correct": false,
+              "feedback": "This overlooks residents who cannot easily use a digital notice, travel to a point, or carry water."
+            },
+            {
+              "text": "Deliver water only to residents who can prove they have no other source.",
+              "is_correct": false,
+              "feedback": "This may create a difficult barrier to help and does not explain how residents with mobility or care needs can request support."
+            },
+            {
+              "text": "Close the collection point and wait for the repair to finish before informing residents.",
+              "is_correct": false,
+              "feedback": "This withholds timely information and removes a possible source of support during the interruption."
+            }
+          ]
+        },
+        {
+          "prompt": "Which indicator would best show whether the response is reaching residents who face the greatest access barriers?",
+          "explanation": "Tracking whether affected households can obtain safe water, with results reviewed by neighbourhood and access need, measures the outcome of the policy rather than merely counting notices or facilities.",
+          "options": [
+            {
+              "text": "Whether affected households, reviewed by neighbourhood and access need, report obtaining safe water.",
+              "is_correct": true,
+              "feedback": "Correct. This focuses on the outcome residents need and can reveal whether some groups are still being missed."
+            },
+            {
+              "text": "How many notices the city sends, without checking who can obtain water.",
+              "is_correct": false,
+              "feedback": "A notice count measures communication activity, not whether residents can access safe water."
+            },
+            {
+              "text": "How many collection points exist in the city, without checking who can use them.",
+              "is_correct": false,
+              "feedback": "The number of points does not show whether their location or access arrangements work for affected residents."
+            },
+            {
+              "text": "How quickly the repair crew completes its work, without recording household access.",
+              "is_correct": false,
+              "feedback": "Repair timing matters, but it does not show whether vulnerable residents had water during the interruption."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

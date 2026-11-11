@@ -1,0 +1,516 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "civic_governance",
+  "language_code": "en",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_015f09ead4fc312b006af42653b9f087d292865cc0e81aa214",
+  "lessons": [
+    {
+      "scenario_number": 25,
+      "title": "Ask Residents Before Redesigning the Service Desk",
+      "summary": "A proposed municipal service center could simplify visits, but a new front counter cannot fix slow or confusing work behind it. Residents can help identify where the process fails and compare options, while planners must guard against shifting travel and access burdens onto people least able to absorb them.",
+      "learning_objectives": [
+        "Identify which back-office functions a public-facing service change depends on.",
+        "Compare service alternatives using residents’ experiences as well as administrative information.",
+        "Anticipate how a change intended to simplify access could create new burdens."
+      ],
+      "facts": [
+        "A single service counter can make it easier to find where to start, but it can only resolve requests that staff are trained and authorized to handle; otherwise, it may add another referral step.",
+        "A service center’s performance can depend on reliable links to records, clear responsibility for handoffs, and procedures for protecting private information.",
+        "Consulting residents about actual journeys through a service can reveal barriers that office-level averages miss, but meeting participants may not represent people who cannot attend.",
+        "Centralizing in-person services may simplify administration while increasing travel time or making access harder for residents with limited mobility, care duties, or inflexible work."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, residents report visiting several offices to complete related requests. Some older residents and people with care responsibilities say repeat trips are especially difficult. The city is considering a municipal service center, while neighborhood groups suggest testing outreach sessions closer to where residents live.",
+        "planning_challenge": "The city must decide whether to centralize services, test local outreach, or redesign the existing process. Residents want fewer repeat visits; administrators need secure records and clear responsibility for resolving requests.",
+        "player_task": "Plan a resident-involved diagnosis and comparison of the alternatives. Identify who should be consulted, what parts of the service journey to examine, and which dependencies must work before choosing a preferred approach.",
+        "constraints": [
+          "Staff time is limited, so extensive consultation and service redesign cannot happen everywhere at once.",
+          "Some residents cannot easily travel to a central office or attend standard public meetings.",
+          "Sensitive records must remain protected when requests move between offices.",
+          "The responsible department for completing a request is not always the department that first receives it."
+        ],
+        "reflection_question": "If centralizing services reduced repeat visits for many residents but increased travel burdens for some, how should the city weigh those effects and decide what additional access is needed?"
+      },
+      "questions": [
+        {
+          "prompt": "Before opening a one-stop service counter, which dependency is most important to examine if residents are to receive completed services rather than simply new referrals?",
+          "explanation": "A front counter is useful only when staff can access the necessary records, understand their authority, and hand requests to a clearly responsible team. Otherwise, centralizing the point of contact may leave the underlying service chain unchanged.",
+          "options": [
+            {
+              "text": "Whether departments can securely share relevant records and assign responsibility for completing each request",
+              "is_correct": true,
+              "feedback": "Correct. Secure information-sharing and clear ownership connect the public-facing counter to the work needed to resolve a request."
+            },
+            {
+              "text": "Whether the new counter can display the same public notices as the existing offices",
+              "is_correct": false,
+              "feedback": "Public notices can help residents find information, but they do not ensure that staff can access records or complete requests."
+            },
+            {
+              "text": "Whether residents prefer the service center’s proposed name to the names of current offices",
+              "is_correct": false,
+              "feedback": "A clear name may reduce confusion, but it does not address the handoffs and permissions that determine whether a request gets resolved."
+            },
+            {
+              "text": "Whether every department can move to the same building before any process is reviewed",
+              "is_correct": false,
+              "feedback": "Sharing a building does not automatically coordinate work; reviewing records access, staff roles, and handoffs is more directly relevant."
+            }
+          ]
+        },
+        {
+          "prompt": "The city centralizes walk-in services, and the average visit becomes shorter. Which unintended consequence should planners still check?",
+          "explanation": "An improved average can conceal uneven effects. Residents farther from the center or with limited ability to travel may face a greater burden even if visits are quicker for those who can reach it.",
+          "options": [
+            {
+              "text": "Whether residents who have difficulty traveling now face longer journeys or more missed appointments",
+              "is_correct": true,
+              "feedback": "Correct. Centralization can reduce steps inside the office while making the trip to the office harder for some residents."
+            },
+            {
+              "text": "Whether the central office has fewer public notices than the former offices",
+              "is_correct": false,
+              "feedback": "Notices may affect how well people find information, but this does not directly test the access burden created by centralization."
+            },
+            {
+              "text": "Whether residents who already live nearby complete their visits more quickly",
+              "is_correct": false,
+              "feedback": "That is useful information, but it could miss residents who face the greatest increase in travel difficulty."
+            },
+            {
+              "text": "Whether departments can stop reviewing how residents move between service steps",
+              "is_correct": false,
+              "feedback": "Stopping review would hide possible new barriers; planners should continue examining the full journey, including travel and referrals."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 26,
+      "title": "Relieve Today’s Queue Without Hiding Tomorrow’s Work",
+      "summary": "A temporary staffing change could shorten waits for current applicants, but taking capacity from records work may leave obligations for future residents. The decision should be judged by who benefits, what essential work is delayed, and whether the improvement lasts beyond the immediate queue.",
+      "learning_objectives": [
+        "Evaluate a service policy against both immediate benefits and longer-term obligations.",
+        "Identify groups who may bear delayed costs from a short-term administrative change.",
+        "Select a monitoring indicator that reveals unequal or accumulating service delays."
+      ],
+      "facts": [
+        "A policy that reallocates staff can improve one service while reducing capacity elsewhere; the net effect depends on which tasks are delayed and how important they are.",
+        "A short-term reduction in a visible queue does not show whether other work has accumulated or whether the improvement can be sustained.",
+        "Accurate, maintained public records support future services, so postponing records work can create burdens that appear after the immediate policy period.",
+        "An overall average can conceal which service types or neighborhoods are waiting longest; disaggregated measures help planners detect uneven effects."
+      ],
+      "scenario": {
+        "context": "In a growing city, applicants are waiting for permit-related services. Officials are considering temporarily reassigning experienced staff from civil-record reviews to the permit queue. Those staff also handle corrections and checks on records used by residents seeking services now and in the future.",
+        "planning_challenge": "The city must decide whether immediate relief for permit applicants justifies delaying other records work. Staff capacity is limited, and the volume of incoming requests may change.",
+        "player_task": "Evaluate the proposed temporary reassignment against service benefits, delayed work, and future obligations. Recommend whether to proceed, revise, or reject it, and specify what evidence should be monitored.",
+        "constraints": [
+          "The city cannot add permanent staff during the policy period.",
+          "Permit applicants are experiencing delays, but records requests also include time-sensitive needs.",
+          "Some records tasks can be postponed more safely than others, but the city has not yet distinguished them clearly.",
+          "Future request volumes and the length of the permit backlog are uncertain."
+        ],
+        "reflection_question": "How should the city balance relief for people waiting now against the risk of passing an accumulating records backlog to future residents?"
+      },
+      "questions": [
+        {
+          "prompt": "Which approach best evaluates the proposed staff reassignment against both immediate benefits and future obligations?",
+          "explanation": "A limited, reviewable policy can test whether the permit queue improves without assuming that records work can be delayed indefinitely. Protecting essential records tasks and reviewing effects across services accounts for people who may otherwise bear the costs later.",
+          "options": [
+            {
+              "text": "Use a time-limited reassignment, protect essential records work, and review effects across both services before continuing",
+              "is_correct": true,
+              "feedback": "Correct. This approach tests the immediate benefit while making delayed work and future service obligations part of the decision."
+            },
+            {
+              "text": "Reassign staff indefinitely because the permit queue is the most visible problem",
+              "is_correct": false,
+              "feedback": "Visibility does not establish that other work can be postponed safely or that the queue improvement will last."
+            },
+            {
+              "text": "Reject any temporary change because every shift of staff creates an unacceptable future burden",
+              "is_correct": false,
+              "feedback": "This treats all delay as equally harmful and rules out a monitored response even if some work can safely be rescheduled."
+            },
+            {
+              "text": "Continue the reassignment as long as permit waits fall, without reviewing records service",
+              "is_correct": false,
+              "feedback": "A shorter permit queue alone cannot show whether records delays are accumulating or essential tasks are being missed."
+            }
+          ]
+        },
+        {
+          "prompt": "Which indicator would best help the city detect whether the staffing policy is shifting burdens from permit applicants to other residents?",
+          "explanation": "Tracking the age of unresolved requests by service type and neighborhood can reveal whether records delays are accumulating and whether the burden is uneven. A single overall wait-time average could conceal those patterns.",
+          "options": [
+            {
+              "text": "The number and age of unresolved requests, separated by service type and neighborhood",
+              "is_correct": true,
+              "feedback": "Correct. This indicator can show whether delays are growing in records services and whether particular communities are affected more."
+            },
+            {
+              "text": "The number of staff assigned to the permit queue at the end of each week",
+              "is_correct": false,
+              "feedback": "Staffing levels describe the reassignment, but not whether residents’ requests are being resolved or delayed elsewhere."
+            },
+            {
+              "text": "The average time to complete permit requests, with all other services excluded",
+              "is_correct": false,
+              "feedback": "This can show permit performance but cannot reveal whether the policy shifted delays onto records services."
+            },
+            {
+              "text": "The number of residents who say the new staffing arrangement sounds promising",
+              "is_correct": false,
+              "feedback": "Initial impressions matter, but they do not measure actual unresolved work or its distribution."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 27,
+      "title": "Keep Civic Services Reachable During Recovery",
+      "summary": "A storm has made the city’s main public-service office and a key crossing difficult to reach. Counting facilities alone would not show whether residents can still complete essential tasks. The city needs a continuity plan that combines reachable service options with secure ways to keep work moving when staff, transport, or records access are disrupted.",
+      "learning_objectives": [
+        "Assess service coverage by considering residents’ ability to reach and use services.",
+        "Compare continuity measures for different kinds of disruption.",
+        "Prioritize recovery arrangements that protect essential services and secure information."
+      ],
+      "facts": [
+        "Service coverage is more than the presence of an office: it depends on whether residents can reach it, whether it can provide the needed service, and whether staff and records are available.",
+        "An alternate location may not provide meaningful backup if the same road, power supply, staff group, or records system is also unavailable.",
+        "Pre-agreed fallback procedures can help essential work continue during disruption, but paper or offline processes need safeguards and a plan for reconciling records later.",
+        "Recovery needs can change over time; residents may need different services during the disruption than during the return to ordinary operations."
+      ],
+      "scenario": {
+        "context": "After a severe storm in a river-adjacent city in Eudapolis, the main municipal service center is closed for repairs and a crossing used by residents from several neighborhoods is unsafe. Some residents need to replace or correct documents, while others need help with recovery-related applications.",
+        "planning_challenge": "The city must preserve essential services while limiting risks to staff, residents, and sensitive records. A proposed alternate office is reachable from some neighborhoods but depends on the same records connection as the closed center.",
+        "player_task": "Compare the proposed alternate office with other continuity arrangements. Prioritize a plan that provides usable coverage during disruption and supports a secure return to normal service.",
+        "constraints": [
+          "The closed center cannot reopen until its safety and repair needs are assessed.",
+          "The crossing is unavailable, and other travel routes may take longer.",
+          "The alternate office has limited staff and shares a records connection with the closed center.",
+          "Some residents cannot reliably use online services, while sensitive requests require privacy."
+        ],
+        "reflection_question": "Which residents might still be left without usable service under your plan, and how could the city address that gap without creating new safety or privacy risks?"
+      },
+      "questions": [
+        {
+          "prompt": "Which plan provides the strongest basis for judging whether essential services are covered during the disruption?",
+          "explanation": "Coverage should be checked against residents’ actual ability to reach and use services, as well as staff and records availability. A map of office locations alone would not account for the closed crossing or shared records connection.",
+          "options": [
+            {
+              "text": "Map affected residents’ access routes and service needs, then check whether each option has available staff and records",
+              "is_correct": true,
+              "feedback": "Correct. This tests practical access and the operational conditions needed for services to be usable."
+            },
+            {
+              "text": "Count the offices that remain open and treat each open office as full coverage",
+              "is_correct": false,
+              "feedback": "An open office may still be unreachable or unable to provide a service if staff or records access is missing."
+            },
+            {
+              "text": "Measure how close the alternate office is to the city’s largest neighborhood",
+              "is_correct": false,
+              "feedback": "Proximity to one area does not show whether residents elsewhere can reach services or whether the office can deliver them."
+            },
+            {
+              "text": "Assume online access provides coverage for every resident while the main center is closed",
+              "is_correct": false,
+              "feedback": "The scenario notes that some residents cannot reliably use online services, and not every request may be suitable for remote handling."
+            }
+          ]
+        },
+        {
+          "prompt": "The alternate office loses its connection to the shared records system. Which preparation would best help essential work continue without sacrificing records security?",
+          "explanation": "A tested, secure fallback process can preserve selected essential services during a system outage, provided staff know what they may process and how to reconcile records when systems return.",
+          "options": [
+            {
+              "text": "Use a pre-agreed secure offline process for essential cases and reconcile records when access returns",
+              "is_correct": true,
+              "feedback": "Correct. It provides a controlled way to continue priority work and a clear step for restoring accurate records."
+            },
+            {
+              "text": "Allow each staff member to create an informal record-keeping method for incoming requests",
+              "is_correct": false,
+              "feedback": "Uncoordinated methods can expose private information and make later reconciliation unreliable."
+            },
+            {
+              "text": "Suspend every service until the shared records system is restored",
+              "is_correct": false,
+              "feedback": "Some services may be safely continued through a prepared fallback, so a full suspension could extend avoidable hardship."
+            },
+            {
+              "text": "Send residents to the closed center so staff can try to access its records directly",
+              "is_correct": false,
+              "feedback": "This disregards the center’s closure and safety needs, and it does not solve the loss of the shared system."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 28,
+      "title": "Measure the Handoffs Residents Actually Experience",
+      "summary": "Several departments handle related requests, but their reports use different definitions of completion. A shared indicator can support coordination only if it reflects residents’ experience and the departments agree on what counts. Residents should also have a meaningful role in deciding which service problems the city addresses first.",
+      "learning_objectives": [
+        "Identify how inconsistent definitions can undermine coordination between public offices.",
+        "Choose a service indicator that captures completed work and uneven delays.",
+        "Design a participation process that includes residents who are often missed."
+      ],
+      "facts": [
+        "Departments cannot reliably compare performance if they count referrals, partial steps, and resolved requests as the same outcome.",
+        "A shared case definition and named responsibility for handoffs can help departments locate where requests stall, though they do not by themselves provide enough staff or authority to resolve every delay.",
+        "A useful indicator should match the service goal; measuring first response alone may conceal requests that remain unresolved after contact.",
+        "Participation is more informative when residents with different schedules, languages, access needs, and service experiences can contribute, rather than relying only on those who attend a standard meeting."
+      ],
+      "scenario": {
+        "context": "In a growing city, residents report being sent between the municipal service center and the civil registry office for related requests. Each office reports its own response times, but one counts referrals as completed contacts while the other counts only resolved cases. The city must choose which problems to address first.",
+        "planning_challenge": "Officials want a shared way to monitor service performance and better coordination, but staff worry about added reporting work. Residents are concerned that a decision based only on office data will overlook repeated visits and unresolved cases.",
+        "player_task": "Propose a coordination approach and a meaningful indicator for the service chain. Then specify how residents should help the city decide which delays or access barriers to prioritize.",
+        "constraints": [
+          "The offices use different definitions and record some service steps in separate systems.",
+          "Staff time for new reporting is limited.",
+          "Some requests involve sensitive personal records that should not be exposed in public reporting.",
+          "Residents who work irregular hours or need language or accessibility support are less likely to attend standard meetings."
+        ],
+        "reflection_question": "How could the city make its performance measures transparent enough to build trust while protecting privacy and avoiding unfair comparisons between offices?"
+      },
+      "questions": [
+        {
+          "prompt": "Which first step would best help the two offices coordinate and produce comparable service information?",
+          "explanation": "Agreeing on what counts as a resolved request and who owns each handoff makes the offices’ information comparable and helps identify where service stalls. This can be done while keeping personal details out of public reporting.",
+          "options": [
+            {
+              "text": "Agree on a shared definition of resolution and assign responsibility for each handoff",
+              "is_correct": true,
+              "feedback": "Correct. Shared definitions and handoff ownership help staff compare outcomes and locate delays across the service chain."
+            },
+            {
+              "text": "Publish each office’s existing response-time figure without changing how either office counts work",
+              "is_correct": false,
+              "feedback": "Different definitions would make the figures difficult to compare and could disguise unresolved requests."
+            },
+            {
+              "text": "Ask each office to report more measures before agreeing on what a completed request means",
+              "is_correct": false,
+              "feedback": "More data can add workload without improving coordination if the offices still count different outcomes."
+            },
+            {
+              "text": "Move all responsibility for related requests to the office that first receives them",
+              "is_correct": false,
+              "feedback": "A single point of responsibility may help in some designs, but assigning it without checking authority, records access, and capacity may not resolve the handoffs."
+            }
+          ]
+        },
+        {
+          "prompt": "How should the city involve residents when choosing which service barriers to address first?",
+          "explanation": "Accessible participation that reaches residents with different experiences can reveal which barriers matter and to whom. It informs the decision without assuming that one meeting or a single group represents everyone.",
+          "options": [
+            {
+              "text": "Offer several accessible ways to contribute and compare feedback across affected groups",
+              "is_correct": true,
+              "feedback": "Correct. Multiple routes can include residents missed by standard meetings and reveal differences in how service barriers affect people."
+            },
+            {
+              "text": "Let the most frequently attending meeting participants set priorities for all residents",
+              "is_correct": false,
+              "feedback": "Frequent attendance does not show that participants represent residents with different schedules or access needs."
+            },
+            {
+              "text": "Choose priorities using office reports alone to avoid disagreement among residents",
+              "is_correct": false,
+              "feedback": "Office data may miss repeat visits and barriers that residents can describe from their experience."
+            },
+            {
+              "text": "Ask residents to approve a completed plan after officials have selected all priorities",
+              "is_correct": false,
+              "feedback": "A final approval request offers little opportunity for residents to shape the decision or explain unmet needs."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 29,
+      "title": "Choose a Civic Site by More Than Convenience",
+      "summary": "A proposed municipal service center could be placed on a paved site near homes and transit or on open land farther from established neighborhoods. The first option may disturb less undeveloped land but still face drainage limits; the second may offer space while increasing travel and environmental pressure. A defensible choice depends on explicit criteria and local checks, not a simple assumption that one site is always better.",
+      "learning_objectives": [
+        "Compare civic facility sites using access, neighborhood compatibility, and environmental conditions.",
+        "Distinguish the effect of existing development from a site’s actual drainage or ecological sensitivity.",
+        "Explain how environmental trade-offs can affect residents differently over time."
+      ],
+      "facts": [
+        "A site near residents and transit may make a public service easier to reach, but nearby homes can also experience more visitor activity, traffic, or concerns about privacy and safety.",
+        "Previously paved land may avoid some disturbance to open land, but its drainage condition and exposure to flooding still require assessment.",
+        "An undeveloped site can provide room for a facility while also affecting habitat, open space, or existing water flows; the degree of impact depends on local conditions.",
+        "Comparing alternatives against shared criteria—such as access, safety, drainage, and effects on surrounding land—makes trade-offs clearer than choosing by convenience alone."
+      ],
+      "scenario": {
+        "context": "A growing city is considering a municipal service center. One candidate is a paved parcel near homes and a transit route, where residents could reach services more easily but drainage is already a concern. Another is open land farther from established neighborhoods, with more room but potential habitat and travel impacts that have not been assessed.",
+        "planning_challenge": "The city must compare public access and neighborhood fit with drainage, open-space, and environmental concerns. Neither site is known to be free of trade-offs, and the city needs a clear basis for deciding whether to proceed, investigate further, or revise the proposal.",
+        "player_task": "Set explicit criteria for comparing the two sites and recommend which uncertainties to investigate before making a final location decision. Explain how the city should weigh access and environmental effects.",
+        "constraints": [
+          "The paved parcel is more accessible to current residents but has unresolved drainage concerns.",
+          "The open parcel is farther from established neighborhoods and may contain ecologically sensitive areas.",
+          "Nearby residents want convenient services but are concerned about added activity near their homes.",
+          "The city must preserve access to essential services during any construction or transition."
+        ],
+        "reflection_question": "If further assessment showed that the more accessible site needed substantial drainage improvements while the open site would affect sensitive land, how should the city make that trade-off fair and transparent?"
+      },
+      "questions": [
+        {
+          "prompt": "Which method best addresses land-use compatibility when comparing the two proposed sites?",
+          "explanation": "Using the same criteria for both sites—including access, effects on nearby residents, drainage, and environmental sensitivity—allows the city to compare actual trade-offs. Proximity by itself cannot show whether a site is suitable.",
+          "options": [
+            {
+              "text": "Compare both sites against shared access, neighborhood, drainage, and environmental criteria before selecting one",
+              "is_correct": true,
+              "feedback": "Correct. Shared criteria make the competing land-use effects visible and allow unresolved risks to be investigated."
+            },
+            {
+              "text": "Choose the paved parcel because developed land is always compatible with a civic facility",
+              "is_correct": false,
+              "feedback": "Existing paving does not resolve drainage concerns or establish that nearby residents will be unaffected."
+            },
+            {
+              "text": "Choose the open parcel because more space guarantees fewer conflicts with the surrounding community",
+              "is_correct": false,
+              "feedback": "More space does not guarantee compatibility; distance, travel, habitat, and changes to land use still matter."
+            },
+            {
+              "text": "Choose the site nearest the largest group of current residents without assessing other effects",
+              "is_correct": false,
+              "feedback": "Proximity supports access, but it does not account for drainage, neighborhood impacts, or environmental conditions."
+            }
+          ]
+        },
+        {
+          "prompt": "Which environmental conclusion is most defensible before the city has completed site assessments?",
+          "explanation": "Neither existing paving nor open land proves that a site has no environmental cost. Checking drainage, habitat, and water-flow conditions at both sites supports a better-informed comparison and avoids treating one land type as automatically harmless.",
+          "options": [
+            {
+              "text": "Assess drainage and ecological conditions at both sites, then compare ways to avoid or reduce harm",
+              "is_correct": true,
+              "feedback": "Correct. Site-specific assessment recognizes that each option may have different environmental effects and uncertainties."
+            },
+            {
+              "text": "Assume the paved site has no environmental impact because it is already developed",
+              "is_correct": false,
+              "feedback": "A paved site may still have drainage or other environmental concerns that need assessment."
+            },
+            {
+              "text": "Assume the open site has no environmental value because no facility currently occupies it",
+              "is_correct": false,
+              "feedback": "Open land may support habitat or water functions even without buildings, so its condition should be examined."
+            },
+            {
+              "text": "Choose whichever site needs less construction without checking its effect on nearby land or water",
+              "is_correct": false,
+              "feedback": "Construction extent alone does not reveal effects on drainage, habitat, or the surrounding community."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 30,
+      "title": "Build Civic Capacity Without Leaving Others Behind",
+      "summary": "A city’s long-term growth strategy must connect service locations with transport, staffing, records, and ongoing upkeep. Investing only where growth is expected could leave current underserved neighborhoods behind, while building all planned capacity immediately could create obligations before needs are clear. In Eudapolis, compare development paths as game scenarios for learning, not as real-world forecasts.",
+      "learning_objectives": [
+        "Evaluate a long-term civic strategy for fairness to current and future residents.",
+        "Identify dependencies between civic services, transport, records, staffing, and maintenance.",
+        "Design a phased approach with evidence-based review points and service-continuity safeguards."
+      ],
+      "facts": [
+        "A public facility is part of a service system: its usefulness can depend on transport access, staff, secure information, and ongoing operating capacity.",
+        "Prioritizing only projected growth areas can leave current residents with unmet needs; prioritizing only current demand can also make future access difficult if conditions change.",
+        "Intergenerational fairness involves considering who receives benefits, who carries long-term operating and maintenance obligations, and whether future residents retain meaningful choices.",
+        "Phased implementation can limit premature commitments, but only if review points use relevant evidence and do not allow already underserved communities to be repeatedly deferred.",
+        "Game simulations are tools for exploring possible consequences of choices, not reliable predictions of what a real city will experience."
+      ],
+      "scenario": {
+        "context": "A growing city plans civic services for established neighborhoods and a developing corridor. Residents in established areas report difficult trips to the current office, while planners expect future demand near the corridor but are uncertain about when it will appear. A long-term strategy could expand one municipal service center now or strengthen current access and review future expansion in stages.",
+        "planning_challenge": "The city must connect civic services with transit access, trained staff, secure records, and continuing upkeep. It needs to respond to current access gaps without committing future residents to facilities and operating obligations that may not match eventual needs.",
+        "player_task": "Develop a long-term strategy that balances current and future access. Identify the systems that must be coordinated, explain how benefits and obligations should be shared across generations, and set fair conditions for phasing any expansion.",
+        "constraints": [
+          "Current residents in established neighborhoods already face difficult trips to the existing office.",
+          "Future demand in the developing corridor is uncertain and may emerge gradually.",
+          "Staffing and ongoing upkeep must be planned alongside any physical expansion.",
+          "Records and service processes need secure coordination across locations.",
+          "Changes to transit access may not happen on the same schedule as civic-service investments."
+        ],
+        "reflection_question": "How can the city avoid making future residents pay for a plan that no longer fits while also ensuring that today’s underserved residents are not continually asked to wait?"
+      },
+      "questions": [
+        {
+          "prompt": "Which strategy best reflects intergenerational fairness when deciding where and when to expand civic services?",
+          "explanation": "A fair strategy responds to current access gaps while considering future demand and long-term obligations. It should not assume projections are certain or shift all benefits toward one group and all costs toward another.",
+          "options": [
+            {
+              "text": "Address current access gaps while reviewing future expansion against service needs, access, and ongoing obligations",
+              "is_correct": true,
+              "feedback": "Correct. This approach considers residents with unmet needs now and future residents who will inherit the benefits and costs."
+            },
+            {
+              "text": "Direct all investment to the developing corridor because projected future demand should override current access problems",
+              "is_correct": false,
+              "feedback": "Future demand is uncertain, and this choice would leave existing access problems unaddressed."
+            },
+            {
+              "text": "Use all available capacity to serve current demand and avoid planning for residents who have not yet arrived",
+              "is_correct": false,
+              "feedback": "This responds to current needs but ignores the city’s responsibility to consider future access and inherited service capacity."
+            },
+            {
+              "text": "Build every facility under consideration now so future residents will not need to make decisions",
+              "is_correct": false,
+              "feedback": "Building in advance can create long-term operating and upkeep obligations without knowing whether the facilities will fit future needs."
+            }
+          ]
+        },
+        {
+          "prompt": "Which phasing approach best manages uncertain future demand while protecting current residents from indefinite delay?",
+          "explanation": "A phased plan should pair near-term action on existing access gaps with transparent review points for later expansion. Relevant evidence can guide decisions, while clear commitments prevent future stages from being postponed without explanation.",
+          "options": [
+            {
+              "text": "Improve current access first and review later expansion at stated points using service and access evidence",
+              "is_correct": true,
+              "feedback": "Correct. This responds to present needs and makes future stages accountable to evidence rather than assumption."
+            },
+            {
+              "text": "Wait until future demand is certain before changing any current service arrangements",
+              "is_correct": false,
+              "feedback": "Waiting for certainty may leave known access problems unresolved even though they can be addressed now."
+            },
+            {
+              "text": "Commit to all future facilities immediately so that later review cannot change the plan",
+              "is_correct": false,
+              "feedback": "This removes the ability to adapt if demand, access, or operating conditions differ from expectations."
+            },
+            {
+              "text": "Expand only when officials feel that the developing corridor looks busy enough",
+              "is_correct": false,
+              "feedback": "An informal impression is not a transparent review criterion and may overlook service needs or unequal access."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "transport_networks",
+  "language_code": "vi",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_03797564c517f596006af42f748d6487d28c1a233b5d1fbf52",
+  "lessons": [
+    {
+      "scenario_number": 25,
+      "title": "Cây cầu chỉ hữu ích khi hai đầu kết nối",
+      "summary": "Một cây cầu mới có thể rút ngắn hành trình qua sông, nhưng lợi ích phụ thuộc vào cách người dân đến cầu và đi tiếp sau khi qua sông. Thành phố cần nghe trải nghiệm của cư dân để so sánh khả năng kết nối với nguy cơ dồn xe vào những con phố nhỏ.",
+      "learning_objectives": [
+        "Xác định các tuyến đường và điểm đến phụ thuộc vào một kết nối mới.",
+        "So sánh phương án giao thông dựa trên hành trình thực tế của các nhóm cư dân.",
+        "Dự đoán một tác động ngoài dự kiến và nêu cách kiểm tra tác động đó."
+      ],
+      "facts": [
+        "Một cây cầu không hoạt động như một kết nối độc lập: đường dẫn ở cả hai bờ và lối tiếp cận các điểm đến quyết định người dân có thể dùng nó thuận tiện hay không.",
+        "Nếu một tuyến mới đưa nhiều xe đến một đoạn đường hẹp, đoạn đó có thể trở thành nút thắt; mở thêm kết nối không nhất thiết giải quyết được sự chậm trễ ở nơi khác.",
+        "Cư dân đi học, đi làm, chăm sóc người thân hoặc di chuyển bằng các phương tiện khác nhau có thể trải nghiệm cùng một tuyến đường rất khác nhau.",
+        "Tuyến đi ngắn hơn có thể làm tăng xe cộ qua khu dân cư, từ đó gây thêm tiếng ồn hoặc làm người đi bộ thấy khó qua đường hơn; mức độ tác động tùy thuộc vào cách bố trí và sử dụng tuyến."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, một con sông chia khu dân cư thành hai phía. Người ở bờ xa trung tâm phải đi vòng để đến trường học và cơ sở y tế; thành phố đang cân nhắc xây Cầu mới. Một số cư dân muốn đi lại thuận tiện hơn, trong khi các gia đình sống cạnh đường nhỏ ở đầu cầu lo xe sẽ chạy qua khu phố của họ.",
+        "planning_challenge": "Thành phố cần cải thiện kết nối giữa hai bờ mà không chuyển phần lớn gánh nặng giao thông sang các con phố dân cư hẹp.",
+        "player_task": "Đề xuất cách người lập kế hoạch cùng cư dân xác định nhu cầu đi lại và so sánh phương án xây Cầu với việc cải thiện các tuyến tiếp cận hiện có.",
+        "constraints": [
+          "Chỉ có một vài vị trí phù hợp để vượt sông.",
+          "Đường ở một đầu cầu đi qua khu dân cư và có đoạn hẹp.",
+          "Người dân hai bờ có các điểm đến và giờ đi lại khác nhau.",
+          "Việc mở thêm đất cho đường dẫn có thể ảnh hưởng đến nhà ở gần bờ."
+        ],
+        "reflection_question": "Nếu kết nối mới giúp nhiều người đi lại thuận tiện hơn nhưng làm một khu phố chịu thêm xe cộ, thành phố nên cân nhắc lợi ích và gánh nặng ấy như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi quyết định xây Cầu, thành phố cần kiểm tra mối phụ thuộc nào của toàn mạng lưới giao thông?",
+          "explanation": "Cầu chỉ tạo kết nối hữu ích khi các tuyến ở cả hai bờ dẫn đến được những nơi người dân cần đi. Kiểm tra các đường tiếp cận cũng giúp nhận ra sớm nguy cơ dồn xe vào đoạn hẹp.",
+          "options": [
+            {
+              "text": "Chọn vị trí có khoảng vượt sông ngắn nhất, không cần xem đường hai đầu.",
+              "is_correct": false,
+              "feedback": "Khoảng vượt ngắn không cho biết người dân có đường thuận tiện đến cầu hay không, cũng không chỉ ra các đoạn đường có thể thành nút thắt."
+            },
+            {
+              "text": "Kiểm tra đường dẫn ở cả hai bờ và cách chúng nối với các điểm đến của cư dân.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là cách xem xét Cầu như một phần của mạng lưới, đồng thời nhận diện những tuyến tiếp cận có thể cần được cải thiện."
+            },
+            {
+              "text": "Chỉ đếm số tuyến hiện có quanh bờ sông để chọn nơi có nhiều đường nhất.",
+              "is_correct": false,
+              "feedback": "Số lượng tuyến chưa cho biết chúng có thông đến điểm đến cần thiết hay có đoạn hẹp gây cản trở hay không."
+            },
+            {
+              "text": "Chọn phương án được nhiều người ủng hộ nhất mà không hỏi họ thường đi đâu.",
+              "is_correct": false,
+              "feedback": "Ý kiến ủng hộ quan trọng, nhưng thiếu thông tin về hành trình thực tế có thể bỏ sót nhóm cư dân gặp trở ngại."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu sau khi xây Cầu, xe bắt đầu đi xuyên qua các phố nhỏ gần đó, thành phố nên nhận diện đây là nguy cơ nào?",
+          "explanation": "Một kết nối mới có thể thay đổi đường đi mà người lái xe lựa chọn. Theo dõi trải nghiệm của khu dân cư giúp thành phố nhận ra tác động như tiếng ồn hoặc khó khăn khi qua đường, thay vì chỉ nhìn vào lợi ích đi lại tổng thể.",
+          "options": [
+            {
+              "text": "Là dấu hiệu chắc chắn rằng cây cầu không giúp được bất kỳ cư dân nào.",
+              "is_correct": false,
+              "feedback": "Tác động bất lợi tại một khu phố không chứng minh rằng tất cả người dùng đều không được lợi; cần đánh giá cả lợi ích lẫn gánh nặng."
+            },
+            {
+              "text": "Là thay đổi không đáng kể nếu thời gian đi qua sông ngắn hơn.",
+              "is_correct": false,
+              "feedback": "Thời gian đi lại của một số người không phản ánh đầy đủ ảnh hưởng đến an toàn và đời sống của cư dân dọc phố."
+            },
+            {
+              "text": "Là tác động ngoài dự kiến cần được kiểm tra cùng cư dân sống dọc các phố đó.",
+              "is_correct": true,
+              "feedback": "Đúng. Thông tin từ người sống và đi bộ tại khu vực có thể cho biết xe cộ đang ảnh hưởng ra sao và liệu cần điều chỉnh cách kết nối hay không."
+            },
+            {
+              "text": "Là lý do để cấm mọi hành trình qua cầu mà không tìm hiểu nguyên nhân.",
+              "is_correct": false,
+              "feedback": "Cấm mọi hành trình bỏ qua nhu cầu kết nối và chưa xác định liệu vấn đề đến từ tuyến dẫn, cách tổ chức đường hay nguyên nhân khác."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 26,
+      "title": "Kết nối hôm nay, trách nhiệm ngày mai",
+      "summary": "Một tuyến tiếp cận Cảng có thể giúp người lao động và hoạt động vận chuyển thuận tiện hơn, nhưng việc xây dựng chỉ là phần đầu của nghĩa vụ lâu dài. Thành phố cần cân nhắc ai nhận lợi ích, ai chịu ảnh hưởng và liệu các thế hệ sau có phải gánh một tuyến đường xuống cấp mà chưa có kế hoạch duy trì hay không.",
+      "learning_objectives": [
+        "Đánh giá chính sách giao thông dựa trên lợi ích trước mắt và nghĩa vụ duy trì lâu dài.",
+        "Phân biệt việc hoàn thành xây dựng với việc giữ cho tuyến đường sử dụng được theo thời gian.",
+        "Chọn một chỉ báo theo dõi phù hợp với trách nhiệm bảo trì."
+      ],
+      "facts": [
+        "Việc xây một tuyến mới không kết thúc trách nhiệm của thành phố: kiểm tra, sửa chữa và duy trì khả năng sử dụng có thể tiếp tục trong thời gian dài.",
+        "Một chính sách chỉ xét lợi ích trước mắt có thể chuyển nghĩa vụ sửa chữa hoặc tác động lên cư dân sang những người sống ở thành phố sau này.",
+        "Kết nối giao thông có thể ảnh hưởng đến cách đất quanh tuyến được sử dụng; lựa chọn hôm nay có thể làm các phương án sử dụng đất trong tương lai dễ hoặc khó hơn.",
+        "Chỉ báo về tình trạng bảo trì bị trì hoãn giúp nhận ra nghĩa vụ đang tích tụ, nhưng cần được xem cùng thông tin về khả năng tiếp cận và các nhóm chịu ảnh hưởng."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, nhiều người mong có tuyến đường thuận tiện hơn đến Cảng và các nơi làm việc gần đó. Thành phố cân nhắc một kết nối mới, nhưng cư dân ở dọc tuyến lo ngại ảnh hưởng kéo dài và người đóng thuế trong tương lai có thể phải gánh việc sửa chữa nếu kế hoạch chỉ tập trung vào xây dựng ban đầu.",
+        "planning_challenge": "Thành phố muốn cải thiện khả năng tiếp cận Cảng mà không bỏ qua chi phí duy trì lâu dài, ảnh hưởng lên cư dân và nhu cầu của các thế hệ sau.",
+        "player_task": "Đánh giá một chính sách yêu cầu dự án giao thông mới phải có kế hoạch duy trì và được rà soát định kỳ; chọn một chỉ báo giúp theo dõi việc thực hiện trách nhiệm đó.",
+        "constraints": [
+          "Nhu cầu đi lại và vận chuyển hiện tại là có thật, nhưng mức sử dụng tuyến trong tương lai chưa chắc chắn.",
+          "Tuyến dự kiến đi gần khu dân cư.",
+          "Nguồn lực dành cho sửa chữa cũng cần phục vụ các tuyến hiện có.",
+          "Khi tuyến đường đã hình thành, việc thay đổi hướng tuyến hoặc mục đích sử dụng đất có thể khó hơn."
+        ],
+        "reflection_question": "Thành phố nên làm gì để người đang hưởng lợi từ kết nối mới không chuyển toàn bộ nghĩa vụ duy trì và tác động của tuyến đường cho các thế hệ sau?"
+      },
+      "questions": [
+        {
+          "prompt": "Chính sách nào cân bằng tốt nhất lợi ích đi lại hiện tại với trách nhiệm của thành phố trong tương lai?",
+          "explanation": "Yêu cầu kế hoạch duy trì và rà soát định kỳ không mặc nhiên chấp thuận hay bác bỏ dự án. Chính sách này giúp đánh giá cả lợi ích hiện tại lẫn nghĩa vụ và ảnh hưởng sẽ kéo dài.",
+          "options": [
+            {
+              "text": "Chấp thuận mọi tuyến mới nếu chúng giúp một số người đi lại thuận tiện hơn ngay lập tức.",
+              "is_correct": false,
+              "feedback": "Cách này chỉ xét lợi ích trước mắt, bỏ qua việc duy trì tuyến và những người có thể chịu ảnh hưởng lâu dài."
+            },
+            {
+              "text": "Từ chối mọi kết nối mới để tránh phát sinh trách nhiệm trong tương lai.",
+              "is_correct": false,
+              "feedback": "Từ chối tất cả dự án bỏ qua nhu cầu kết nối hiện tại và không giúp thành phố so sánh các phương án khác nhau."
+            },
+            {
+              "text": "Yêu cầu kế hoạch duy trì và rà soát định kỳ lợi ích, nghĩa vụ cùng ảnh hưởng lên cư dân.",
+              "is_correct": true,
+              "feedback": "Đúng. Chính sách này xem xét cả quyết định xây dựng lẫn trách nhiệm tiếp tục sử dụng, sửa chữa và đánh giá tuyến đường."
+            },
+            {
+              "text": "Chỉ xem xét việc duy trì sau khi tuyến đường đã được xây xong.",
+              "is_correct": false,
+              "feedback": "Đợi đến sau khi xây mới tính việc duy trì có thể khiến thành phố cam kết với một tuyến mà chưa đánh giá đầy đủ nghĩa vụ lâu dài."
+            }
+          ]
+        },
+        {
+          "prompt": "Chỉ báo nào hữu ích nhất để theo dõi liệu nghĩa vụ duy trì tuyến đường có đang bị dồn sang tương lai?",
+          "explanation": "Theo dõi tình trạng sửa chữa bị trì hoãn qua các kỳ rà soát cho thấy liệu công việc cần thiết có đang tích tụ hay không. Số lượt xe hoặc tiến độ xây dựng không trực tiếp trả lời câu hỏi về nghĩa vụ bảo trì.",
+          "options": [
+            {
+              "text": "Xu hướng khối lượng sửa chữa cần thiết nhưng bị trì hoãn trên tuyến qua các kỳ rà soát.",
+              "is_correct": true,
+              "feedback": "Đúng. Chỉ báo này theo dõi trực tiếp việc sửa chữa có bị để lại cho các kỳ sau hay không."
+            },
+            {
+              "text": "Số lượt xe qua tuyến trong một thời điểm, không phân biệt tình trạng đường.",
+              "is_correct": false,
+              "feedback": "Lưu lượng xe cho biết mức sử dụng, nhưng không cho biết công việc bảo trì đang bị trì hoãn hay tích tụ."
+            },
+            {
+              "text": "Mức độ hoàn thành xây dựng trong giai đoạn đầu của dự án.",
+              "is_correct": false,
+              "feedback": "Tiến độ xây dựng phản ánh việc hình thành tuyến, không phản ánh trách nhiệm duy trì sau khi tuyến đi vào sử dụng."
+            },
+            {
+              "text": "Mức độ hài lòng chung của cư dân về khả năng đến Cảng.",
+              "is_correct": false,
+              "feedback": "Mức hài lòng giúp đánh giá tiếp cận, nhưng không trực tiếp cho thấy tình trạng sửa chữa bị dồn lại."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 27,
+      "title": "Giữ đường đến dịch vụ thiết yếu khi khẩn cấp",
+      "summary": "Một tuyến giao thông thường ngày có thể trở thành đường duy nhất đến dịch vụ thiết yếu khi có sự cố. Thành phố cần xem xét ai có thể tiếp cận phòng khám và nơi cung cấp nhu yếu phẩm khi tuyến chính bị gián đoạn, chứ không chỉ đánh giá khả năng đi lại trong điều kiện bình thường.",
+      "learning_objectives": [
+        "Đánh giá mức độ tiếp cận dịch vụ thiết yếu của các khu dân cư.",
+        "Xác định điểm yếu chung giữa tuyến chính và phương án dự phòng.",
+        "Đề xuất cách duy trì kết nối trong ứng phó và phục hồi sau sự cố."
+      ],
+      "facts": [
+        "Đếm số tuyến trên bản đồ chưa đủ để đánh giá mức độ bao phủ dịch vụ: cần xem liệu cư dân có thể đi từ khu vực của mình đến nơi cần thiết bằng tuyến thực sự khả dụng hay không.",
+        "Một tuyến dự phòng chỉ giúp ích khi người dân và phương tiện cứu hộ có thể dùng được trong tình huống gián đoạn.",
+        "Nếu tuyến chính và đường thay thế cùng phụ thuộc vào một đoạn thấp dễ bị ảnh hưởng, một sự cố tại đoạn đó có thể làm cả hai tuyến mất tác dụng.",
+        "Kế hoạch phục hồi cần tính đến việc duy trì lối tiếp cận trong lúc sửa chữa, không chỉ việc khôi phục kết nối sau khi sự cố kết thúc."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, nhiều cư dân ở một phía con sông dựa vào một cây Cầu để đến phòng khám và điểm tiếp nhận hàng thiết yếu. Khi nước dâng, đường dẫn thấp đến cầu có thể bị đóng. Một tuyến đường cao hơn cũng dẫn đến phòng khám, nhưng hẹp và thường được dùng để vận chuyển hàng hóa.",
+        "planning_challenge": "Thành phố phải duy trì khả năng tiếp cận dịch vụ trong lúc tuyến chính bị gián đoạn, đồng thời tránh để tuyến thay thế trở thành một điểm nghẽn hoặc cùng chịu một rủi ro.",
+        "player_task": "Đánh giá mức độ bao phủ dịch vụ của các khu dân cư và đề xuất cách tổ chức tuyến dự phòng, ứng phó và sửa chữa khi đường dẫn đến Cầu bị đóng.",
+        "constraints": [
+          "Đường dẫn thấp đến Cầu có thể bị đóng khi nước dâng.",
+          "Tuyến đường cao hơn hẹp và đang phục vụ hoạt động vận chuyển.",
+          "Một số cư dân cần tiếp cận phòng khám ngay cả khi việc đi lại thông thường bị gián đoạn.",
+          "Việc sửa chữa tuyến chính có thể kéo dài trong khi nhu cầu đi lại vẫn tiếp tục."
+        ],
+        "reflection_question": "Khi phải ưu tiên lối đi cho cứu hộ, cư dân và vận chuyển hàng hóa trong một đợt gián đoạn, thành phố nên dựa vào tiêu chí công bằng nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Để đánh giá mức độ bao phủ của phòng khám khi tuyến chính có thể bị đóng, thành phố nên kiểm tra điều gì?",
+          "explanation": "Mức độ bao phủ phụ thuộc vào việc từng khu dân cư, nhất là nơi có người cần dịch vụ thiết yếu, có tuyến thực sự dùng được đến phòng khám trong tình huống bị gián đoạn hay không.",
+          "options": [
+            {
+              "text": "Số tuyến được vẽ trên bản đồ quanh khu vực, bất kể chúng có đi được khi nước dâng hay không.",
+              "is_correct": false,
+              "feedback": "Một tuyến có trên bản đồ nhưng bị ngập hoặc không thể sử dụng khi khẩn cấp không tạo ra khả năng tiếp cận thực tế."
+            },
+            {
+              "text": "Khả năng đi từ từng khu dân cư đến phòng khám bằng tuyến dùng được khi tuyến chính bị đóng.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách kiểm tra này tập trung vào khả năng tiếp cận dịch vụ của người dân trong đúng tình huống cần được đánh giá."
+            },
+            {
+              "text": "Khoảng cách của phòng khám đến trung tâm thành phố, không xét nơi cư dân sinh sống.",
+              "is_correct": false,
+              "feedback": "Vị trí so với trung tâm không cho biết cư dân ở phía bên kia sông có thể đến phòng khám khi tuyến bị gián đoạn hay không."
+            },
+            {
+              "text": "Mức độ sử dụng Cầu trong ngày đi lại bình thường.",
+              "is_correct": false,
+              "feedback": "Việc Cầu được dùng thường ngày không cho biết còn lối đi khả dụng khi đường dẫn đến cầu bị đóng."
+            }
+          ]
+        },
+        {
+          "prompt": "Cách nào giúp thành phố duy trì khả năng ứng phó tốt hơn nếu đường dẫn đến Cầu bị đóng?",
+          "explanation": "Tuyến thay thế chỉ tăng khả năng chống chịu nếu không phụ thuộc vào cùng điểm dễ bị gián đoạn và có thể phục vụ nhu cầu thiết yếu. Phối hợp sử dụng tuyến trong lúc sửa chữa cũng giúp duy trì kết nối.",
+          "options": [
+            {
+              "text": "Dùng tuyến đường cao hơn mà không kiểm tra đoạn chung với đường dẫn thấp.",
+              "is_correct": false,
+              "feedback": "Nếu hai tuyến phụ thuộc vào cùng một đoạn dễ bị ảnh hưởng, chúng có thể cùng mất tác dụng khi có sự cố."
+            },
+            {
+              "text": "Chờ Cầu mở lại rồi mới lập kế hoạch đưa cư dân đến phòng khám.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ trống nhu cầu đi lại thiết yếu trong suốt thời gian tuyến chính bị đóng."
+            },
+            {
+              "text": "Tập trung mọi phương tiện cứu hộ và vận chuyển vào tuyến hẹp mà không thống nhất cách sử dụng.",
+              "is_correct": false,
+              "feedback": "Tuyến hẹp vốn đã phục vụ vận chuyển; sử dụng dồn dập mà không phối hợp có thể làm khó việc tiếp cận."
+            },
+            {
+              "text": "Kiểm tra tuyến thay thế có tránh được điểm rủi ro chung, rồi thống nhất cách giữ lối đi thiết yếu trong lúc sửa chữa.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án này vừa kiểm tra tính độc lập của tuyến dự phòng, vừa tính đến duy trì dịch vụ trong giai đoạn phục hồi."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 28,
+      "title": "Đo điều người dân thật sự trải nghiệm",
+      "summary": "Một tuyến đường có thể trông hiệu quả trên bản đồ nhưng vẫn gây khó khăn cho người đi chợ, học sinh và người cần qua đường an toàn. Để đánh giá thay đổi giao thông, các cơ quan cần thống nhất cách đo lường và cư dân cần có cơ hội góp ý trước khi quyết định được chốt.",
+      "learning_objectives": [
+        "Chọn chỉ báo phản ánh chất lượng tiếp cận thay vì chỉ mức sử dụng tuyến.",
+        "Xác định các bên cần phối hợp để theo dõi một thay đổi giao thông.",
+        "Đề xuất cách đưa trải nghiệm của cộng đồng vào quyết định."
+      ],
+      "facts": [
+        "Số phương tiện đi qua một tuyến không cho biết mọi người đến điểm cần thiết dễ dàng hay an toàn hơn.",
+        "Một chỉ báo hữu ích nên gắn với câu hỏi lập kế hoạch cụ thể và được theo dõi theo thời gian, thay vì chỉ ghi nhận một lần.",
+        "Nếu các cơ quan quy hoạch, vận hành đường và an toàn giao thông dùng những cách đo khác nhau, họ có thể đưa ra kết luận không khớp về cùng một tuyến.",
+        "Số liệu trung bình có thể che khuất trải nghiệm của từng khu phố hoặc nhóm người; ý kiến cư dân giúp nhận ra vấn đề mà chỉ báo chung bỏ sót."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, thành phố đang cân nhắc thay đổi một tuyến kết nối đi qua khu chợ và gần trường học. Nhóm quy hoạch muốn biết người dân có đến các điểm này thuận tiện hơn không; nhóm phụ trách đường quan tâm đến dòng xe, còn phụ huynh và người bán hàng lo về việc qua đường và tiếp cận vào những giờ đông người.",
+        "planning_challenge": "Các bên cần theo dõi chất lượng tuyến bằng những chỉ báo có ý nghĩa chung, đồng thời đưa trải nghiệm của người chịu ảnh hưởng vào quyết định.",
+        "player_task": "Đề xuất cách các cơ quan phối hợp xác định chỉ báo và cách mời cộng đồng tham gia trước khi chọn phương án thay đổi tuyến.",
+        "constraints": [
+          "Tuyến phục vụ nhiều loại điểm đến và người sử dụng.",
+          "Số lượt xe dễ ghi nhận hơn trải nghiệm tiếp cận của người đi bộ.",
+          "Các cơ quan liên quan hiện quan tâm đến những kết quả khác nhau.",
+          "Thời gian đi lại của cư dân thay đổi theo giờ và theo khu vực."
+        ],
+        "reflection_question": "Làm thế nào để thành phố sử dụng số liệu và ý kiến cư dân mà không để một chỉ báo chung che khuất khó khăn của một nhóm cụ thể?"
+      },
+      "questions": [
+        {
+          "prompt": "Các cơ quan nên làm gì để phối hợp đánh giá tuyến đường bằng những chỉ báo có thể cùng sử dụng?",
+          "explanation": "Thống nhất câu hỏi cần trả lời, cách thu thập thông tin và trách nhiệm theo dõi giúp các cơ quan so sánh kết quả và nhận ra vấn đề chung, thay vì làm việc rời rạc.",
+          "options": [
+            {
+              "text": "Để mỗi cơ quan tự chọn chỉ báo và chỉ chia sẻ kết luận khi dự án kết thúc.",
+              "is_correct": false,
+              "feedback": "Cách làm này có thể khiến các cơ quan đo những điều khác nhau và bỏ lỡ cơ hội điều chỉnh khi vấn đề mới xuất hiện."
+            },
+            {
+              "text": "Giao toàn bộ việc đánh giá cho nhóm quy hoạch, không cần phối hợp với nhóm vận hành đường.",
+              "is_correct": false,
+              "feedback": "Nhóm quy hoạch có thể đánh giá mục tiêu tuyến, nhưng thiếu thông tin từ đơn vị vận hành về tình trạng và cách tuyến được sử dụng."
+            },
+            {
+              "text": "Thống nhất mục tiêu, chỉ báo, cách rà soát và trách nhiệm chia sẻ kết quả giữa các nhóm liên quan.",
+              "is_correct": true,
+              "feedback": "Đúng. Phối hợp từ đầu giúp kết quả về tiếp cận, vận hành và an toàn bổ sung cho nhau."
+            },
+            {
+              "text": "Chỉ chọn chỉ báo dễ đếm, ngay cả khi nó không phản ánh trải nghiệm của người dùng.",
+              "is_correct": false,
+              "feedback": "Dễ thu thập không đồng nghĩa với hữu ích; số lượt xe có thể không cho biết người đi bộ đến chợ hay trường thuận tiện hơn."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi phương án thay đổi tuyến vẫn đang được cân nhắc, cách tham gia nào giúp cộng đồng đóng góp thực chất hơn?",
+          "explanation": "Mời người bị ảnh hưởng góp ý trước khi chốt phương án giúp thành phố hiểu các chuyến đi và khó khăn cụ thể, đồng thời còn thời gian xem xét điều chỉnh.",
+          "options": [
+            {
+              "text": "Thông báo phương án đã chọn sau khi hoàn tất mọi quyết định.",
+              "is_correct": false,
+              "feedback": "Thông báo sau cùng không cho cư dân cơ hội chia sẻ thông tin có thể làm thay đổi lựa chọn."
+            },
+            {
+              "text": "Mời phụ huynh, người bán hàng và cư dân góp ý về hành trình cùng điểm khó qua đường trước khi chốt phương án.",
+              "is_correct": true,
+              "feedback": "Đúng. Những nhóm sử dụng tuyến theo cách khác nhau có thể chỉ ra vấn đề cụ thể để thành phố cân nhắc khi còn nhiều lựa chọn."
+            },
+            {
+              "text": "Chỉ hỏi người thường lái xe trên tuyến vì họ đại diện cho tất cả người sử dụng.",
+              "is_correct": false,
+              "feedback": "Người lái xe không nhất thiết trải nghiệm những trở ngại của học sinh, người đi bộ hay người tiếp cận khu chợ."
+            },
+            {
+              "text": "Yêu cầu cư dân chọn phương án mà không cung cấp thông tin về các đánh đổi.",
+              "is_correct": false,
+              "feedback": "Lựa chọn thiếu thông tin về lợi ích và ảnh hưởng khiến ý kiến khó giúp thành phố so sánh các phương án."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 29,
+      "title": "Chọn tuyến phù hợp với đất và môi trường",
+      "summary": "Một tuyến nối Ga hàng hóa với Cảng có thể giảm trở ngại cho hoạt động vận chuyển, nhưng mỗi hướng đi đặt gánh nặng lên những nơi khác nhau. Thành phố cần so sánh mức phù hợp với nhà ở và khu công nghiệp, đồng thời cân nhắc ảnh hưởng lên môi trường thay vì chỉ chọn đường ngắn nhất.",
+      "learning_objectives": [
+        "So sánh các hướng tuyến theo mức độ phù hợp với cách sử dụng đất hiện có.",
+        "Nhận diện lợi ích và tác động môi trường có thể chuyển từ khu vực này sang khu vực khác.",
+        "Nêu tiêu chí rõ ràng để đánh giá các phương án giao thông."
+      ],
+      "facts": [
+        "Đánh giá tính phù hợp của một tuyến cần xem xét toàn bộ khu vực dọc đường, không chỉ vị trí đầu và cuối.",
+        "Đưa xe vận chuyển ra khỏi khu dân cư có thể giảm một số ảnh hưởng tại đó, nhưng không tự động loại bỏ tác động ở các khu vực khác.",
+        "Một hướng tuyến dài hơn có thể gây thêm tiếng ồn hoặc khí thải từ hoạt động vận chuyển; hướng tuyến khác có thể ảnh hưởng đến không gian xanh hoặc nơi cư trú của sinh vật.",
+        "So sánh công bằng nên dùng cùng tiêu chí cho mọi phương án, chẳng hạn khả năng kết nối, ảnh hưởng lên cư dân và độ nhạy của môi trường địa phương."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, hoạt động vận chuyển giữa Ga hàng hóa và Cảng đang đi qua khu phố có nhà ở và cửa hàng. Thành phố cân nhắc một tuyến mới: một hướng đi qua khu dân cư để ngắn hơn; hướng khác bám theo khu công nghiệp nhưng gần một vùng xanh mà cư dân muốn gìn giữ.",
+        "planning_challenge": "Thành phố cần cải thiện kết nối vận chuyển mà không xem nhẹ sự phù hợp với các khu dân cư, hoạt động công nghiệp và môi trường.",
+        "player_task": "So sánh hai hướng tuyến theo các tiêu chí đã nêu, giải thích lợi ích và gánh nặng của mỗi hướng, rồi chọn phương án cần được xem xét thêm.",
+        "constraints": [
+          "Hướng đi qua khu dân cư ngắn hơn nhưng gần nhà ở và cửa hàng.",
+          "Hướng bám theo khu công nghiệp tránh một phần khu dân cư nhưng gần vùng xanh.",
+          "Cả hai hướng đều cần kết nối Ga hàng hóa với Cảng.",
+          "Mức độ nhạy cảm của vùng xanh và ảnh hưởng dọc từng tuyến cần được đánh giá tại chỗ."
+        ],
+        "reflection_question": "Nếu không có hướng tuyến nào tránh được mọi tác động, thành phố nên cân nhắc cách phân bổ lợi ích và gánh nặng ra sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Với mục tiêu giảm xung đột với nhà ở mà vẫn kết nối Ga hàng hóa và Cảng, tiêu chí nào giúp so sánh hai hướng tuyến phù hợp nhất?",
+          "explanation": "Xem xét cách sử dụng đất dọc toàn tuyến giúp nhận ra nơi hoạt động vận chuyển có thể xung đột với nhà ở hoặc phù hợp hơn với khu công nghiệp. Thành phố vẫn cần kiểm tra tác động lên vùng xanh trước khi chọn.",
+          "options": [
+            {
+              "text": "Ưu tiên hướng ngắn nhất mà không xét các khu dân cư nằm dọc tuyến.",
+              "is_correct": false,
+              "feedback": "Chiều dài tuyến không cho biết hoạt động vận chuyển sẽ ảnh hưởng đến nhà ở và cửa hàng ra sao."
+            },
+            {
+              "text": "Chọn hướng đi gần khu công nghiệp mà không đánh giá vùng xanh bên cạnh.",
+              "is_correct": false,
+              "feedback": "Mức phù hợp với khu công nghiệp là một tiêu chí, nhưng bỏ qua vùng xanh có thể chuyển tác động sang một nơi nhạy cảm khác."
+            },
+            {
+              "text": "So sánh cách sử dụng đất dọc cả hai hướng, gồm nhà ở, khu công nghiệp và vùng xanh.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này cho phép đánh giá mức phù hợp của toàn tuyến và không mặc nhiên coi một khu vực là không có giá trị."
+            },
+            {
+              "text": "Chọn hướng có ít điểm đến hơn để không phải xem xét các hoạt động dọc tuyến.",
+              "is_correct": false,
+              "feedback": "Ít điểm đến không đồng nghĩa với ít xung đột; hoạt động vận chuyển vẫn có thể ảnh hưởng đến người ở gần đường."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi so sánh ảnh hưởng môi trường của hai hướng tuyến, nhận định nào thể hiện rõ nhất một đánh đổi cần được xem xét?",
+          "explanation": "Một hướng tuyến có thể giảm ảnh hưởng lên khu dân cư nhưng tăng quãng vận chuyển hoặc gây tác động lên vùng xanh. So sánh cần xét các ảnh hưởng ở cả hai nơi, thay vì coi một lợi ích là bằng chứng rằng phương án không gây hại.",
+          "options": [
+            {
+              "text": "Hướng ngắn hơn luôn tốt hơn cho môi trường, bất kể nơi tuyến đi qua.",
+              "is_correct": false,
+              "feedback": "Độ dài không phản ánh đầy đủ tác động lên cư dân, vùng xanh hay các khu vực khác dọc tuyến."
+            },
+            {
+              "text": "Tránh khu dân cư đồng nghĩa với không còn ảnh hưởng môi trường đáng kể.",
+              "is_correct": false,
+              "feedback": "Tác động có thể chuyển sang khu công nghiệp, vùng xanh hoặc những nơi khác; cần xem xét toàn tuyến."
+            },
+            {
+              "text": "Nếu giữ nguyên vùng xanh thì mọi tác động lên các khu dân cư đều có thể bỏ qua.",
+              "is_correct": false,
+              "feedback": "Bảo vệ vùng xanh không tự động giải quyết tiếng ồn, khí thải hay xung đột giao thông gần nhà ở."
+            },
+            {
+              "text": "Xem xét đồng thời ảnh hưởng vận chuyển và tiếng ồn lên cư dân, cùng nguy cơ tác động lên vùng xanh.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách so sánh này nhận diện rằng mỗi phương án có thể tạo ra lợi ích và gánh nặng môi trường ở những nơi khác nhau."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 30,
+      "title": "Kết nối nhiều hệ thống, chia sẻ trách nhiệm lâu dài",
+      "summary": "Một tuyến giao thông mới có thể giúp cư dân đến nơi làm việc, nhưng cũng ảnh hưởng đến khu nhà ở tương lai, đường thoát nước và nghĩa vụ duy trì của thành phố. Một chiến lược dài hạn cần chia sẻ lợi ích công bằng và triển khai theo từng giai đoạn để học từ điều xảy ra trước khi cam kết những thay đổi khó đảo ngược.",
+      "learning_objectives": [
+        "Đánh giá công bằng giữa lợi ích hiện tại và nghĩa vụ dành cho các thế hệ sau.",
+        "Xác định mối liên hệ giữa giao thông, sử dụng đất và hệ thống thoát nước.",
+        "Lập thứ tự triển khai có giai đoạn và tiêu chí rà soát rõ ràng."
+      ],
+      "facts": [
+        "Tuyến giao thông có thể định hình nơi thành phố phát triển nhà ở và việc làm; cân nhắc sử dụng đất cùng lúc giúp tránh quyết định riêng lẻ gây khó cho quy hoạch sau này.",
+        "Đường dẫn gần sông hoặc khu vực thoát nước cần được xem xét cùng điều kiện môi trường địa phương; kết nối tốt hơn không thay thế việc đánh giá nguy cơ gián đoạn.",
+        "Công bằng giữa các thế hệ đòi hỏi cân nhắc cả lợi ích tiếp cận hiện tại lẫn đất đai, tác động và nghĩa vụ duy trì mà cư dân tương lai sẽ tiếp nhận.",
+        "Triển khai theo giai đoạn cho phép thành phố rà soát trải nghiệm thực tế và điều chỉnh trước khi thực hiện phần việc khó thay đổi; cách này vẫn cần tiêu chí để không trì hoãn vô thời hạn."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, khu dân cư đang mở rộng gần sông và người dân muốn đến các nơi làm việc thuận tiện hơn. Một tuyến kết nối mới có thể hỗ trợ nhu cầu đó, nhưng hướng tuyến cũng đi gần khu đất dự kiến dành cho nhà ở và một khu vực giúp thoát nước. Cư dân hiện tại muốn cải thiện đi lại sớm; người lập kế hoạch lo thành phố sẽ để lại nghĩa vụ bảo trì và ít lựa chọn hơn cho người đến sau.",
+        "planning_challenge": "Thành phố cần kết hợp quy hoạch giao thông, sử dụng đất và thoát nước, đồng thời không chuyển toàn bộ chi phí hoặc rủi ro sang cư dân tương lai.",
+        "player_task": "Đề xuất cách chia sẻ lợi ích và nghĩa vụ giữa các thế hệ, rồi lập trình tự thực hiện từng giai đoạn với các điều kiện rà soát trước khi mở rộng cam kết.",
+        "constraints": [
+          "Nhu cầu kết nối của cư dân hiện tại cần được xem xét, nhưng nhu cầu của khu nhà ở dự kiến còn chưa chắc chắn.",
+          "Một phần hướng tuyến gần sông và khu vực thoát nước.",
+          "Mở rộng kết nối có thể làm thay đổi lựa chọn sử dụng đất về sau.",
+          "Thành phố cần duy trì các tuyến hiện có song song với mọi dự án mới."
+        ],
+        "reflection_question": "Thành phố nên dùng những tiêu chí nào để quyết định khi nào tiếp tục mở rộng tuyến, khi nào điều chỉnh hướng đi và khi nào cần giữ lại lựa chọn cho người đến sau?"
+      },
+      "questions": [
+        {
+          "prompt": "Cách tiếp cận nào thể hiện rõ nhất sự công bằng giữa cư dân hiện tại và các thế hệ sau?",
+          "explanation": "Cách tiếp cận công bằng cần ghi nhận nhu cầu đi lại hiện tại nhưng cũng đánh giá nghĩa vụ duy trì, ảnh hưởng lên khu đất và rủi ro mà cư dân tương lai có thể tiếp nhận.",
+          "options": [
+            {
+              "text": "Ưu tiên tuyến giúp cư dân hiện tại đi lại thuận tiện, rồi để thế hệ sau tự xử lý bảo trì.",
+              "is_correct": false,
+              "feedback": "Cách này ghi nhận lợi ích trước mắt nhưng chuyển nghĩa vụ duy trì sang những người không tham gia quyết định hôm nay."
+            },
+            {
+              "text": "Giữ nguyên mọi tuyến hiện có để tránh ảnh hưởng đến lựa chọn sử dụng đất trong tương lai.",
+              "is_correct": false,
+              "feedback": "Không thay đổi gì có thể bỏ qua nhu cầu đi lại hiện tại và cũng không đánh giá các phương án có tác động thấp hơn."
+            },
+            {
+              "text": "Cân nhắc lợi ích tiếp cận hiện tại cùng kế hoạch duy trì và ảnh hưởng lên lựa chọn đất của cư dân tương lai.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này không bỏ qua nhu cầu hôm nay và cũng tính đến những nghĩa vụ, giới hạn mà tuyến đường có thể để lại."
+            },
+            {
+              "text": "Chọn tuyến theo lượng xe hiện tại mà không xem xét nhà ở dự kiến hoặc khu vực thoát nước.",
+              "is_correct": false,
+              "feedback": "Lượng xe hiện tại chưa phản ánh nhu cầu tương lai, nghĩa vụ bảo trì hay mối liên hệ với sử dụng đất và thoát nước."
+            }
+          ]
+        },
+        {
+          "prompt": "Thành phố chưa chắc về nhu cầu tương lai và ảnh hưởng gần khu vực thoát nước. Trình tự nào giúp triển khai có trách nhiệm hơn?",
+          "explanation": "Bắt đầu bằng phần cải thiện có thể đánh giá, theo dõi khả năng tiếp cận và phối hợp với quy hoạch đất cùng thoát nước giúp thành phố có thông tin trước khi mở rộng phần khó đảo ngược.",
+          "options": [
+            {
+              "text": "Cam kết toàn bộ hướng tuyến ngay để tránh phải xem xét lại khi điều kiện thay đổi.",
+              "is_correct": false,
+              "feedback": "Cam kết sớm có thể khóa chặt lựa chọn trước khi thành phố hiểu rõ nhu cầu và ảnh hưởng lâu dài."
+            },
+            {
+              "text": "Trì hoãn mọi quyết định cho đến khi thành phố biết chắc toàn bộ nhu cầu trong tương lai.",
+              "is_correct": false,
+              "feedback": "Không thể biết chắc mọi nhu cầu tương lai, và trì hoãn hoàn toàn cũng không giải quyết khó khăn hiện tại."
+            },
+            {
+              "text": "Mở rộng ngay phần gần khu thoát nước rồi mới phối hợp với quy hoạch sử dụng đất.",
+              "is_correct": false,
+              "feedback": "Làm trước khi phối hợp có thể tạo ra xung đột giữa tuyến giao thông, thoát nước và kế hoạch nhà ở."
+            },
+            {
+              "text": "Bắt đầu bằng cải thiện có thể rà soát, theo dõi kết quả và chỉ xem xét phần mở rộng sau khi phối hợp các hệ thống.",
+              "is_correct": true,
+              "feedback": "Đúng. Triển khai theo giai đoạn tạo cơ hội học hỏi và điều chỉnh trước khi thành phố thực hiện những thay đổi khó đảo ngược."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

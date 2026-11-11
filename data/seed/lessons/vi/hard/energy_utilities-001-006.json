@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "energy_utilities",
+  "language_code": "vi",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "094dcf3800f99c485bd273cb4c9ba129c6209a18c080b6315e6bbb1ea518ee70",
+  "response_id": "resp_0747af08dbf761c7006af44489d76887d29e52bff576c2a5a7",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "Tìm đúng điểm nghẽn trước khi bổ sung nguồn điện",
+      "summary": "Ở khu dân cư mới phát triển, hộ gia đình và xưởng nhỏ thường mất điện ở cuối tuyến, dù chưa rõ nguồn cung toàn thành phố có thiếu hay không. Bài học là phân biệt thiếu điện ở nguồn với hạn chế trong khâu truyền tải, phân phối để đầu tư giải quyết đúng nguyên nhân.",
+      "learning_objectives": [
+        "Phân biệt dấu hiệu thiếu nguồn phát điện với dấu hiệu nghẽn ở lưới phân phối.",
+        "Xác định dữ liệu cần thu thập để kiểm chứng nguyên nhân gián đoạn dịch vụ.",
+        "Ưu tiên một bước quy hoạch phù hợp khi nguyên nhân chưa chắc chắn."
+      ],
+      "facts": [
+        "Nguồn điện có thể đủ ở quy mô toàn thành phố nhưng điện vẫn đến không ổn định ở một khu vực nếu đường dây hoặc trạm biến áp phân phối là điểm nghẽn.",
+        "Sự cố tập trung ở cuối tuyến là manh mối về phân phối, không phải bằng chứng kết luận; cần đối chiếu thời điểm sự cố, nhu cầu sử dụng và tình trạng dịch vụ tại các điểm khác.",
+        "Công suất danh nghĩa của nguồn điện không đồng nghĩa với lượng điện có thể cấp ổn định đến từng nơi: tình trạng lưới và nhu cầu vào cùng thời điểm cũng quan trọng.",
+        "Bổ sung nguồn phát khi chưa xác định điểm nghẽn có thể không cải thiện dịch vụ cho nhóm đang bị ảnh hưởng; khảo sát và đầu tư theo giai đoạn giúp hạn chế quyết định dựa trên phỏng đoán."
+      ],
+      "scenario": {
+        "context": "Một khu vực ven đô trong thành phố có nhiều căn hộ mới và xưởng nhỏ. Người dân ở cuối tuyến điện báo mất điện và điện chập chờn thường xuyên hơn; các cơ sở ở gần trục đường chính ít báo cáo tình trạng này. Chưa có dữ liệu đối chiếu về nhu cầu sử dụng vào giờ cao điểm hoặc tình trạng nguồn cấp toàn thành phố.",
+        "planning_challenge": "Thành phố cần cải thiện độ tin cậy của dịch vụ mà chưa biết vấn đề chính nằm ở nguồn phát hay ở mạng lưới đưa điện đến khu vực cuối tuyến.",
+        "player_task": "Chọn bước chẩn đoán và ưu tiên đầu tư ban đầu có khả năng xác định đúng điểm nghẽn, thay vì mặc định rằng cần xây thêm nguồn phát.",
+        "constraints": [
+          "Nhu cầu điện tăng do nhà ở và xưởng mới, nhưng chưa có hồ sơ nhu cầu theo thời điểm.",
+          "Phản ánh sự cố không đồng đều giữa đầu và cuối tuyến.",
+          "Ngân sách quy hoạch chỉ đủ khảo sát kỹ một phần mạng lưới trong giai đoạn đầu.",
+          "Người dân cần dịch vụ ổn định sớm, trong khi quyết định xây dựng hạ tầng lớn cần có căn cứ."
+        ],
+        "reflection_question": "Nếu dữ liệu cho thấy vấn đề chỉ xuất hiện vào một số giờ cao điểm và tập trung ở cuối tuyến, bạn sẽ cân nhắc điều chỉnh thứ tự đầu tư như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao việc mất điện tập trung ở cuối tuyến là lý do để kiểm tra mạng lưới phân phối trước khi kết luận thành phố thiếu nguồn phát?",
+          "explanation": "Sự cố tập trung ở một đoạn tuyến có thể chỉ ra hạn chế trong việc đưa điện đến khu vực đó. Kiểm tra tình trạng dịch vụ và nhu cầu ở nhiều điểm giúp phân biệt nguyên nhân phân phối với thiếu nguồn trên diện rộng.",
+          "options": [
+            {
+              "text": "Vì nguồn phát có thể vẫn đủ, còn đường dây hoặc trạm phân phối có thể hạn chế điện đến cuối tuyến.",
+              "is_correct": true,
+              "feedback": "Đúng. Cần phân biệt khả năng phát điện với khả năng truyền và phân phối điện đến nơi cần dùng."
+            },
+            {
+              "text": "Vì vị trí cuối tuyến luôn là nguyên nhân duy nhất gây mất điện trong một khu dân cư.",
+              "is_correct": false,
+              "feedback": "Vị trí cuối tuyến là manh mối cần kiểm tra, không đủ để kết luận nguyên nhân duy nhất."
+            },
+            {
+              "text": "Vì có thêm căn hộ và xưởng mới thì chắc chắn thành phố thiếu nguồn phát điện.",
+              "is_correct": false,
+              "feedback": "Nhu cầu tăng là điều cần xem xét, nhưng chưa cho biết nguồn phát hay mạng lưới phân phối đang bị giới hạn."
+            },
+            {
+              "text": "Vì sự cố ở một khu vực chứng minh mọi khu vực khác đều đang nhận đủ điện.",
+              "is_correct": false,
+              "feedback": "Thông tin về một khu vực không thể xác nhận tình trạng dịch vụ ở tất cả khu vực còn lại."
+            }
+          ]
+        },
+        {
+          "prompt": "Thành phố nên làm gì trước khi quyết định xây thêm nguồn phát, nếu mục tiêu là xử lý đúng nguyên nhân các hộ cuối tuyến mất điện?",
+          "explanation": "Đối chiếu thời điểm sự cố, nhu cầu và tình trạng dịch vụ dọc tuyến sẽ giúp xác định liệu vấn đề nằm ở nguồn cấp hay ở mạng lưới phân phối. Đây là bước thận trọng hơn so với chọn một loại công trình trước khi biết điểm nghẽn.",
+          "options": [
+            {
+              "text": "Khảo sát sự cố và nhu cầu dọc tuyến, rồi xác định có cần ưu tiên trạm biến áp hoặc đường dây hay không.",
+              "is_correct": true,
+              "feedback": "Đúng. Dữ liệu theo vị trí và thời điểm giúp xác định đúng hạng mục cần ưu tiên."
+            },
+            {
+              "text": "Xây thêm nguồn phát ngay vì mọi sự cố đều cho thấy lượng điện tạo ra chưa đủ.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua khả năng mạng lưới phân phối mới là điểm hạn chế."
+            },
+            {
+              "text": "Chỉ cải thiện dịch vụ ở gần trục đường chính vì khu vực đó có ít phản ánh hơn.",
+              "is_correct": false,
+              "feedback": "Ít phản ánh không có nghĩa là nên ưu tiên nơi ít bị ảnh hưởng hơn, nhất là khi cuối tuyến đang gặp vấn đề."
+            },
+            {
+              "text": "Chọn vị trí cho một công trình mới trước, rồi dùng vị trí đó để quyết định khảo sát khu vực nào.",
+              "is_correct": false,
+              "feedback": "Quyết định vị trí trước khi chẩn đoán có thể khiến khảo sát không tập trung vào nhu cầu và điểm nghẽn thực tế."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Có đường điện gần nhà chưa có nghĩa là mọi người đều tiếp cận được",
+      "summary": "Một khu dân cư có lưới điện chạy gần nhưng một số hộ thuê nhà và hộ thu nhập thấp vẫn khó có dịch vụ ổn định, trong khi chủ nhà có mái phù hợp có thể cân nhắc điện mặt trời mái nhà. Bài học phân biệt khoảng cách đến hạ tầng với khả năng kết nối, chi trả và sử dụng đáng tin cậy.",
+      "learning_objectives": [
+        "Giải thích vì sao ở gần hạ tầng không đồng nghĩa với tiếp cận dịch vụ hiệu quả.",
+        "So sánh cách cải thiện khả năng kết nối với cách hỗ trợ một lựa chọn nguồn điện tại chỗ.",
+        "Đánh giá ai có thể bị bỏ lại khi chính sách chỉ dựa vào quyền sở hữu nhà hoặc mái nhà."
+      ],
+      "facts": [
+        "Khoảng cách vật lý đến đường dây chỉ phản ánh một phần khả năng tiếp cận; điều kiện kết nối, hệ thống điện trong nhà, chi phí và độ ổn định của dịch vụ cũng có thể quyết định hộ gia đình có sử dụng được hay không.",
+        "Một giải pháp đặt trên mái nhà phụ thuộc vào khả năng sử dụng mái và quyền quyết định đối với công trình; vì vậy, lợi ích có thể không đến đồng đều với người thuê nhà.",
+        "Cải thiện kết nối hoặc độ tin cậy của lưới có thể phục vụ nhiều hộ hơn, nhưng không tự động giải quyết mọi trở ngại về khả năng chi trả.",
+        "Đánh giá mức tiếp cận nên xem xét nhóm nào được hưởng lợi và nhóm nào còn gặp khó, thay vì chỉ đếm công trình hoặc nhìn vào khoảng cách đến hạ tầng."
+      ],
+      "scenario": {
+        "context": "Trong một khu dân cư đông đúc, đường điện chạy dọc con phố chính nhưng một số hộ ở nhà thuê vẫn gặp gián đoạn và khó thu xếp chi phí kết nối hoặc sửa hệ thống điện trong nhà. Một số chủ nhà có mái phù hợp muốn lắp Hệ thống điện mặt trời mái nhà. Người thuê cho biết họ không có quyền tự quyết việc cải tạo mái.",
+        "planning_challenge": "Thành phố cần cải thiện khả năng tiếp cận dịch vụ cho người đang gặp khó, đồng thời cân nhắc giải pháp tại chỗ mà không mặc định rằng mọi hộ đều có điều kiện hưởng lợi như nhau.",
+        "player_task": "So sánh một chương trình hỗ trợ kết nối và độ tin cậy của lưới với cách chỉ khuyến khích lắp điện mặt trời mái nhà; chọn cách tiếp cận công bằng hơn theo hoàn cảnh đã nêu.",
+        "constraints": [
+          "Đường điện gần khu dân cư nhưng tình trạng kết nối và chất lượng dịch vụ khác nhau giữa các hộ.",
+          "Người thuê nhà thường không kiểm soát được quyết định sửa mái hoặc lắp đặt thiết bị trên mái.",
+          "Một số hộ gặp khó về chi phí kết nối và sửa chữa trong nhà.",
+          "Thành phố cần lựa chọn cách triển khai có thể tiếp cận cả hộ không sở hữu nhà."
+        ],
+        "reflection_question": "Nếu hỗ trợ mái nhà tạo lợi ích cho một số hộ nhưng không giải quyết trở ngại của người thuê, bạn sẽ thiết kế thêm biện pháp nào để phân bổ lợi ích công bằng hơn?"
+      },
+      "questions": [
+        {
+          "prompt": "Trong khu dân cư này, vì sao đường điện ở gần không đủ để kết luận rằng mọi hộ đều tiếp cận được dịch vụ?",
+          "explanation": "Khoảng cách đến đường điện không cho biết một hộ có thể kết nối, chi trả, sử dụng hệ thống trong nhà an toàn và nhận dịch vụ ổn định hay không. Các trở ngại đó có thể khác nhau, nhất là giữa chủ nhà và người thuê.",
+          "options": [
+            {
+              "text": "Vì khả năng kết nối, chi phí và độ ổn định cũng quyết định hộ có dùng được dịch vụ hay không.",
+              "is_correct": true,
+              "feedback": "Đúng. Tiếp cận thực tế gồm nhiều điều kiện hơn là việc hạ tầng nằm gần nhà."
+            },
+            {
+              "text": "Vì chỉ những hộ sở hữu mái nhà mới có thể nhận bất kỳ dịch vụ điện nào.",
+              "is_correct": false,
+              "feedback": "Quyền sử dụng mái ảnh hưởng đến giải pháp lắp trên mái, chứ không quyết định mọi cách tiếp cận điện."
+            },
+            {
+              "text": "Vì đường dây gần khu dân cư đồng nghĩa tất cả hộ đã có kết nối ổn định.",
+              "is_correct": false,
+              "feedback": "Vị trí gần đường dây không xác nhận từng hộ đã kết nối hoặc nhận dịch vụ đáng tin cậy."
+            },
+            {
+              "text": "Vì chỉ cần lắp điện mặt trời mái nhà là các trở ngại về chi phí và kết nối sẽ biến mất.",
+              "is_correct": false,
+              "feedback": "Giải pháp trên mái không tự động xử lý các trở ngại về quyền sử dụng mái, kết nối hoặc khả năng chi trả."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu tiêu chí là cải thiện dịch vụ cho cả người thuê nhà lẫn chủ nhà đang gặp khó, cách tiếp cận nào phù hợp hơn với thông tin hiện có?",
+          "explanation": "Hỗ trợ kết nối và độ tin cậy của lưới có thể hướng đến cả hộ không có quyền sử dụng mái. Điện mặt trời mái nhà vẫn có thể là một lựa chọn, nhưng nếu chỉ tập trung vào đó thì người thuê có nguy cơ không được hưởng lợi.",
+          "options": [
+            {
+              "text": "Ưu tiên hỗ trợ kết nối và sửa chữa lưới, đồng thời xem điện mặt trời mái nhà là lựa chọn bổ sung phù hợp với từng hộ.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này xử lý trở ngại tiếp cận rộng hơn mà không loại bỏ giải pháp tại chỗ."
+            },
+            {
+              "text": "Chỉ khuyến khích điện mặt trời mái nhà vì mọi hộ trong khu đều có thể tự quyết định sử dụng mái.",
+              "is_correct": false,
+              "feedback": "Tình huống nêu rõ người thuê thường không có quyền quyết định việc cải tạo mái."
+            },
+            {
+              "text": "Chỉ mở rộng đường điện về phía phố chính vì các hộ ở đó đã có điều kiện tiếp cận như nhau.",
+              "is_correct": false,
+              "feedback": "Đường điện đã chạy dọc phố chính, còn trở ngại của các hộ gồm kết nối, chi phí và độ ổn định."
+            },
+            {
+              "text": "Chỉ hỗ trợ hộ sở hữu nhà vì quyền sở hữu cho biết chắc chắn ai cần dịch vụ nhất.",
+              "is_correct": false,
+              "feedback": "Quyền sở hữu không cho biết đầy đủ nhu cầu hoặc mức độ khó khăn trong tiếp cận dịch vụ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Đừng nhầm công suất trên giấy với dịch vụ đến được giờ cao điểm",
+      "summary": "Một khu đang mở rộng có khu khám chữa bệnh, nhà ở mới và nhu cầu làm mát tăng khi thời tiết nóng. Thành phố phải cân nhắc năng lực cung ứng với tình trạng trạm và mạng lưới, đồng thời ưu tiên dịch vụ thiết yếu khi dữ liệu giờ cao điểm còn thiếu.",
+      "learning_objectives": [
+        "Phân biệt công suất danh nghĩa với dịch vụ có thể cung cấp ổn định vào lúc nhu cầu cao.",
+        "Nhận diện rủi ro khi nhu cầu tăng nhanh hơn thông tin về vùng phục vụ và tình trạng lưới.",
+        "Ưu tiên một bước phân bổ nguồn lực nhằm bảo vệ dịch vụ thiết yếu và giảm quyết định thiếu căn cứ."
+      ],
+      "facts": [
+        "Công suất danh nghĩa mô tả khả năng được ghi nhận của thiết bị hoặc nguồn, nhưng không tự nó cho biết khả năng cung cấp dịch vụ ổn định tại một địa điểm và thời điểm cụ thể.",
+        "Nhu cầu tăng vào cùng thời điểm, chẳng hạn khi nhiều hộ cần làm mát, có thể tạo áp lực khác với nhu cầu trung bình trong ngày.",
+        "Vùng được nối với một trạm không nhất thiết nhận dịch vụ đồng đều; tình trạng thiết bị và mạng lưới đưa điện đến nơi dùng có thể tạo ra khác biệt.",
+        "Khi dữ liệu còn thiếu, khảo sát nhu cầu theo giờ và xác định nơi phục vụ các cơ sở thiết yếu giúp ưu tiên đầu tư có căn cứ hơn là chia đều nguồn lực hoặc chỉ xây thêm nguồn phát."
+      ],
+      "scenario": {
+        "context": "Một khu vực đang mở rộng có nhiều nhà ở mới, một cơ sở khám chữa bệnh và các cơ sở dịch vụ. Vào những đợt nóng, nhu cầu làm mát tăng; một trạm biến áp hiện có phục vụ phần lớn khu vực. Chưa có dữ liệu theo giờ để biết trạm, đường dây hay nguồn cấp nào là điểm hạn chế, còn cơ sở khám chữa bệnh cần dịch vụ ổn định.",
+        "planning_challenge": "Thành phố phải giảm nguy cơ dịch vụ không đáp ứng nhu cầu vào giờ cao điểm mà không thể mặc định công suất danh nghĩa hiện có phản ánh đầy đủ năng lực phục vụ.",
+        "player_task": "Chọn cách ưu tiên khảo sát và đầu tư ban đầu sao cho vừa xác định được giới hạn năng lực, vừa bảo vệ các dịch vụ thiết yếu trong khi khu vực tiếp tục phát triển.",
+        "constraints": [
+          "Nhà ở và hoạt động dịch vụ tiếp tục tăng, nhưng chưa có dự báo nhu cầu theo thời điểm đáng tin cậy.",
+          "Áp lực làm mát tập trung vào những đợt nóng, không phản ánh đầy đủ qua mức dùng trung bình.",
+          "Một trạm biến áp phục vụ khu vực rộng, nhưng chưa rõ tình trạng và khả năng của các tuyến phân phối.",
+          "Nguồn lực quy hoạch có hạn, và cơ sở khám chữa bệnh cần được tính đến trong thứ tự ưu tiên."
+        ],
+        "reflection_question": "Nếu nhu cầu cao điểm tăng nhanh hơn dự kiến nhưng việc nâng cấp lưới mất thời gian, bạn sẽ cân bằng bảo vệ cơ sở thiết yếu với nhu cầu của các hộ dân như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Dấu hiệu nào cần được kiểm tra trước khi thành phố kết luận rằng công suất danh nghĩa đủ để đáp ứng khu vực vào giờ cao điểm?",
+          "explanation": "Công suất danh nghĩa không phản ánh trực tiếp tình trạng dịch vụ tại thời điểm nhu cầu cao hoặc khả năng của trạm và đường dây. Đối chiếu nhu cầu theo giờ với vị trí gián đoạn giúp nhận diện rủi ro đúng hơn.",
+          "options": [
+            {
+              "text": "Nhu cầu theo thời điểm và tình trạng dịch vụ ở trạm, các tuyến phân phối và cơ sở thiết yếu.",
+              "is_correct": true,
+              "feedback": "Đúng. Cần xem xét cả thời điểm nhu cầu tăng lẫn năng lực thực tế của các khâu đưa điện đến nơi dùng."
+            },
+            {
+              "text": "Chỉ tổng số nhà mới, vì số nhà tăng đủ để xác định chắc chắn mức thiếu hụt điện.",
+              "is_correct": false,
+              "feedback": "Số nhà là một yếu tố, nhưng không cho biết nhu cầu theo giờ hay tình trạng của mạng lưới."
+            },
+            {
+              "text": "Chỉ công suất danh nghĩa của nguồn phát, vì con số này mô tả đầy đủ dịch vụ tại mọi nơi.",
+              "is_correct": false,
+              "feedback": "Công suất nguồn không cho biết năng lực trạm và tuyến phân phối hoặc dịch vụ trong giờ cao điểm."
+            },
+            {
+              "text": "Chỉ mức dùng trung bình trong ngày, vì mức trung bình thể hiện đầy đủ các đợt nhu cầu cao.",
+              "is_correct": false,
+              "feedback": "Mức trung bình có thể che khuất áp lực tập trung vào những thời điểm nóng."
+            }
+          ]
+        },
+        {
+          "prompt": "Nguồn lực khảo sát và đầu tư ban đầu có hạn. Phương án nào vừa giảm bất định về năng lực, vừa chú ý đến dịch vụ thiết yếu?",
+          "explanation": "Khảo sát nhu cầu theo giờ và tình trạng lưới tại nơi phục vụ cơ sở thiết yếu tạo cơ sở để quyết định nâng cấp đúng điểm hạn chế. Cách này tránh giả định rằng xây thêm nguồn phát hoặc chia đều nguồn lực sẽ tự giải quyết vấn đề.",
+          "options": [
+            {
+              "text": "Khảo sát nhu cầu cao điểm và tình trạng trạm, tuyến cấp cho cơ sở thiết yếu, rồi ưu tiên nâng cấp theo kết quả.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là cách gắn chẩn đoán với thứ tự ưu tiên và nhu cầu bảo vệ dịch vụ thiết yếu."
+            },
+            {
+              "text": "Chia đều nguồn lực cho mọi khu vực trước khi xác định nơi nào có rủi ro cao nhất.",
+              "is_correct": false,
+              "feedback": "Chia đều bỏ qua khác biệt về nhu cầu cao điểm, tình trạng lưới và tầm quan trọng của dịch vụ."
+            },
+            {
+              "text": "Xây thêm nguồn phát ngay vì tăng nhu cầu luôn có nghĩa là nguồn phát đang thiếu.",
+              "is_correct": false,
+              "feedback": "Nhu cầu tăng không xác định được liệu nguồn phát, trạm hay tuyến phân phối là điểm hạn chế."
+            },
+            {
+              "text": "Ưu tiên khu có nhiều công trình mới nhất mà không kiểm tra thời điểm mất ổn định dịch vụ.",
+              "is_correct": false,
+              "feedback": "Công trình mới không tự cho biết mức rủi ro hoặc nơi dịch vụ thiết yếu cần được bảo vệ nhất."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Chọn vị trí năng lượng mà không lấy mất không gian chung thiết yếu",
+      "summary": "Một khu đất thấp ở rìa đô thị vừa được đề xuất cho Nhà máy điện mặt trời, vừa đang được cư dân dùng làm vườn cộng đồng và nơi nước tạm thoát khi mưa lớn. Quyết định vị trí cần xem ai nhận lợi ích, ai gánh mất mát và liệu có phương án dùng mái hoặc khu đã bị bê tông hóa phù hợp hay không.",
+      "learning_objectives": [
+        "Đánh giá sự phân bố lợi ích và gánh nặng giữa khu vực nhận điện và khu vực nhường đất.",
+        "So sánh lựa chọn vị trí theo điều kiện sử dụng đất và nhu cầu của cư dân.",
+        "Nhận diện hệ quả dài hạn của việc chuyển đổi một không gian có nhiều chức năng."
+      ],
+      "facts": [
+        "Một công trình năng lượng có thể phục vụ nhu cầu rộng hơn khu vực đặt công trình, trong khi chi phí về đất đai và sự xáo trộn thường tập trung tại chỗ.",
+        "Không gian đất thấp có thể giữ chức năng thoát hoặc trữ nước tạm thời; thay đổi cách sử dụng có thể ảnh hưởng đến lựa chọn ứng phó mưa lớn, tùy điều kiện địa phương.",
+        "So sánh vị trí cần tính cả đất đang được sử dụng như thế nào, khả năng kết nối với lưới và tác động đến nhóm cư dân, thay vì chỉ tìm một khu đất có vẻ còn trống.",
+        "Sử dụng mái nhà hoặc khu đất đã bị bê tông hóa có thể giảm cạnh tranh với vườn cộng đồng, nhưng tính phù hợp phụ thuộc vào điều kiện cụ thể và không thể giả định mọi địa điểm đều thay thế được."
+      ],
+      "scenario": {
+        "context": "Ở rìa một thành phố, một khu đất thấp được đề xuất để đặt Nhà máy điện mặt trời. Cư dân gần đó đang trồng rau tại đây và xem khu đất như nơi nước có thể thoát hoặc đọng tạm khi mưa lớn. Lợi ích điện dự kiến phục vụ một khu vực rộng hơn, còn người sống sát khu đất có thể mất không gian sử dụng hằng ngày.",
+        "planning_challenge": "Thành phố phải cân nhắc nhu cầu hạ tầng năng lượng với vai trò của khu đất đối với sinh kế cộng đồng và khả năng ứng phó mưa lớn, đồng thời xem xét lựa chọn vị trí khác.",
+        "player_task": "Đề xuất tiêu chí so sánh khu đất này với mái nhà hoặc khu đã bê tông hóa, bao gồm nhóm nhận lợi ích, nhóm chịu tác động và điều kiện kết nối cần kiểm tra.",
+        "constraints": [
+          "Khu đất thấp đang có người sử dụng và có thể đóng vai trò thoát hoặc đọng nước khi mưa lớn.",
+          "Lợi ích của nguồn điện có thể vượt ra ngoài khu vực đặt công trình, nhưng tác động sử dụng đất tập trung tại địa phương.",
+          "Chưa rõ các mái nhà hoặc khu đã bê tông hóa có đủ điều kiện kết nối và triển khai hay không.",
+          "Cư dân cần được tham gia đánh giá vì họ có thể mất một không gian dùng chung nếu khu đất được chuyển đổi."
+        ],
+        "reflection_question": "Nếu phương án thay thế ít ảnh hưởng đến vườn cộng đồng nhưng khó kết nối hơn, bạn sẽ cân nhắc ra sao giữa lợi ích năng lượng, công bằng không gian và vai trò của khu đất trong dài hạn?"
+      },
+      "questions": [
+        {
+          "prompt": "Cách đánh giá nào thể hiện công bằng không gian tốt nhất khi so sánh khu đất thấp với một địa điểm thay thế cho Nhà máy điện mặt trời?",
+          "explanation": "Công bằng không gian đòi hỏi xem cả nơi nhận lợi ích lẫn nơi gánh tác động. Đánh giá việc sử dụng đất hiện tại, vai trò khi mưa lớn, nhóm cư dân bị ảnh hưởng và khả năng kết nối giúp tránh coi đất trống trên bản đồ là đất không có giá trị.",
+          "options": [
+            {
+              "text": "Đối chiếu lợi ích điện với ảnh hưởng đến người dùng khu đất, chức năng thoát nước và điều kiện kết nối của từng địa điểm.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này cân nhắc cả phân bố lợi ích, tác động tại chỗ và tính khả thi của địa điểm."
+            },
+            {
+              "text": "Chọn khu đất thấp vì diện tích trống trên bản đồ chứng minh không có ai phụ thuộc vào nơi đó.",
+              "is_correct": false,
+              "feedback": "Khu đất đang được cư dân sử dụng và có thể có chức năng thoát nước, nên không thể xem là không có giá trị."
+            },
+            {
+              "text": "Chọn địa điểm phục vụ khu đông dân nhất, bất kể ai mất không gian sử dụng tại nơi đặt công trình.",
+              "is_correct": false,
+              "feedback": "Nhu cầu của khu nhận điện quan trọng, nhưng không xóa bỏ tác động tập trung ở nơi đặt công trình."
+            },
+            {
+              "text": "Chỉ hỏi nhóm cư dân sống gần khu đất, vì lợi ích ở khu vực khác không liên quan đến quyết định vị trí.",
+              "is_correct": false,
+              "feedback": "Cư dân gần đó cần được lắng nghe, nhưng việc so sánh còn phải tính đến nơi nhận điện và tính phù hợp của các phương án khác."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu khu đất thấp bị chuyển đổi lâu dài, hệ quả nào cần được tính đến khi thành phố quy hoạch cho những năm tiếp theo?",
+          "explanation": "Chuyển đổi có thể đồng thời làm mất không gian làm vườn và giảm lựa chọn thoát hoặc đọng nước tạm thời tại địa điểm đó. Đây là hệ quả dài hạn cần được cân nhắc bên cạnh lợi ích cung cấp điện, không phải kết quả chắc chắn giống nhau ở mọi nơi.",
+          "options": [
+            {
+              "text": "Cư dân có thể mất không gian dùng chung và thành phố có thể mất một lựa chọn hỗ trợ thoát nước khi mưa lớn.",
+              "is_correct": true,
+              "feedback": "Đúng. Một quyết định sử dụng đất lâu dài có thể ảnh hưởng đồng thời đến sinh hoạt cộng đồng và khả năng ứng phó tại chỗ."
+            },
+            {
+              "text": "Khu vực chắc chắn sẽ hết mưa lớn vì đã có công trình tạo điện.",
+              "is_correct": false,
+              "feedback": "Công trình năng lượng không làm mưa lớn biến mất và không bảo đảm loại bỏ rủi ro tại địa phương."
+            },
+            {
+              "text": "Cư dân chắc chắn sẽ được lợi trực tiếp vì mọi người trong thành phố dùng điện từ công trình.",
+              "is_correct": false,
+              "feedback": "Lợi ích điện rộng hơn không đồng nghĩa với bù đắp tự động cho người mất không gian sinh hoạt."
+            },
+            {
+              "text": "Chỉ có thể có tác động trong thời gian xây dựng, nên không cần xem xét chức năng khu đất sau đó.",
+              "is_correct": false,
+              "feedback": "Việc đổi mục đích sử dụng đất có thể ảnh hưởng lâu dài, không chỉ trong giai đoạn xây dựng."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Lập kế hoạch bảo trì trước khi mở rộng hệ thống điện mái nhà",
+      "summary": "Một khu hỗn hợp đang xem xét mở rộng Hệ thống điện mặt trời mái nhà, trong khi một số thiết bị phân phối đã cũ và đội bảo trì có ít nhân lực. Thành phố cần nhìn toàn bộ vòng đời: thiết bị được lắp đặt chỉ góp phần vào dịch vụ nếu có kết nối, vận hành và bảo trì phù hợp.",
+      "learning_objectives": [
+        "Mô tả các phụ thuộc giữa thiết bị tạo điện, lưới phân phối và năng lực vận hành.",
+        "Đánh giá cách phân kỳ đầu tư gắn với bảo trì và khả năng xử lý sự cố.",
+        "Phân tích hệ quả ngoài dự kiến của việc mở rộng hạ tầng mà không chuẩn bị cho vận hành lâu dài."
+      ],
+      "facts": [
+        "Hệ thống tạo điện tại chỗ và lưới phân phối có mối phụ thuộc: thiết bị có thể được lắp đặt nhưng dịch vụ vẫn bị hạn chế nếu kết nối hoặc thiết bị phân phối không đáp ứng điều kiện cần thiết.",
+        "Xây dựng ban đầu và vận hành lâu dài là hai việc khác nhau; nhân lực, lịch bảo trì, phụ tùng và khả năng phối hợp ảnh hưởng đến việc duy trì dịch vụ.",
+        "Chỉ tính số thiết bị dự kiến lắp đặt không cho biết mức dịch vụ hiệu quả nếu thiết bị ngừng hoạt động hoặc mạng lưới không được bảo trì phù hợp.",
+        "Mở rộng theo giai đoạn có thể giúp kiểm tra năng lực vận hành và điều chỉnh kế hoạch, nhưng cần theo dõi kết quả và không nên xem một giai đoạn đầu là bảo đảm cho các giai đoạn sau."
+      ],
+      "scenario": {
+        "context": "Một khu hỗn hợp gồm nhà ở và cơ sở kinh doanh đang cân nhắc mở rộng Hệ thống điện mặt trời mái nhà. Một số thiết bị phân phối đã cũ, đội bảo trì có ít nhân lực và phải xử lý sự cố trên phạm vi rộng. Nhu cầu dịch vụ vẫn tăng, nhưng thành phố chưa biết đội ngũ có thể duy trì thêm hạ tầng mà không làm chậm công việc hiện có hay không.",
+        "planning_challenge": "Mở rộng nguồn điện tại chỗ có thể hỗ trợ hoạt động trong khu vực, nhưng triển khai nhanh mà thiếu kế hoạch kết nối và bảo trì có nguy cơ làm tăng gánh nặng vận hành hoặc khiến dịch vụ không ổn định.",
+        "player_task": "Chọn cách phân kỳ đầu tư gắn với đánh giá tình trạng mạng lưới, kế hoạch bảo trì và năng lực nhân sự, đồng thời nêu điều kiện cần xem xét trước khi mở rộng tiếp.",
+        "constraints": [
+          "Thiết bị phân phối cũ có thể cần bảo trì hoặc thay thế, nhưng tình trạng chưa được đánh giá đầy đủ.",
+          "Đội bảo trì ít nhân lực và đang phải phục vụ nhiều khu vực.",
+          "Nhu cầu điện tăng nên trì hoãn mọi hành động cũng có thể khiến người dùng tiếp tục gặp khó.",
+          "Mức độ phù hợp của các mái nhà và khả năng kết nối của từng vị trí chưa được xác minh."
+        ],
+        "reflection_question": "Nếu giai đoạn đầu giúp tăng nguồn điện tại chỗ nhưng đội bảo trì không theo kịp, bạn sẽ điều chỉnh tiến độ và phân bổ trách nhiệm như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Điều gì cần được xem xét cùng với việc lắp Hệ thống điện mặt trời mái nhà để hệ thống có thể hỗ trợ dịch vụ lâu dài?",
+          "explanation": "Thiết bị tạo điện cần kết nối với mạng lưới và được vận hành, bảo trì phù hợp. Nếu trạm hoặc đường dây có hạn chế, hay đội ngũ không thể xử lý bảo trì, số thiết bị lắp đặt không phản ánh đầy đủ dịch vụ thực tế.",
+          "options": [
+            {
+              "text": "Khả năng kết nối với lưới, tình trạng thiết bị phân phối và năng lực bảo trì thường xuyên.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là các phụ thuộc quan trọng giữa lắp đặt, vận hành và dịch vụ ổn định."
+            },
+            {
+              "text": "Chỉ số mái nhà được dự kiến sử dụng, vì số lượng thiết bị tự phản ánh dịch vụ lâu dài.",
+              "is_correct": false,
+              "feedback": "Số lượng thiết bị không cho biết chúng có kết nối và được duy trì hoạt động hay không."
+            },
+            {
+              "text": "Chỉ thời điểm hoàn tất xây dựng, vì bảo trì không ảnh hưởng đến khả năng cung cấp điện.",
+              "is_correct": false,
+              "feedback": "Bảo trì và xử lý sự cố là phần thiết yếu của vận hành lâu dài."
+            },
+            {
+              "text": "Chỉ nhu cầu của cơ sở kinh doanh, vì thiết bị phân phối và hộ dân không liên quan đến kế hoạch này.",
+              "is_correct": false,
+              "feedback": "Thiết bị phân phối ảnh hưởng đến việc đưa điện đến nhiều người dùng, không riêng cơ sở kinh doanh."
+            }
+          ]
+        },
+        {
+          "prompt": "Hệ quả ngoài dự kiến nào có thể xảy ra nếu thành phố mở rộng lắp đặt nhanh mà không đánh giá năng lực bảo trì và tình trạng thiết bị phân phối?",
+          "explanation": "Đội ngũ ít nhân lực có thể khó duy trì cả thiết bị mới lẫn hạ tầng cũ. Khi đó, số thiết bị được lắp đặt tăng nhưng dịch vụ vẫn có thể không ổn định, và công việc bảo trì hiện có có thể bị ảnh hưởng.",
+          "options": [
+            {
+              "text": "Thiết bị mới có thể được lắp nhưng khó duy trì hoặc kết nối hiệu quả, trong khi công việc bảo trì hiện tại bị dồn lại.",
+              "is_correct": true,
+              "feedback": "Đúng. Mở rộng mà không chuẩn bị cho vận hành có thể tạo gánh nặng và không bảo đảm dịch vụ tương xứng."
+            },
+            {
+              "text": "Mọi thiết bị mới sẽ tự sửa thiết bị phân phối cũ nên đội bảo trì có thể ngừng hoạt động.",
+              "is_correct": false,
+              "feedback": "Lắp thiết bị mới không tự thay thế công việc kiểm tra và bảo trì hạ tầng hiện có."
+            },
+            {
+              "text": "Dịch vụ chắc chắn sẽ ổn định hơn vì công trình được hoàn tất nhanh, bất kể khả năng kết nối.",
+              "is_correct": false,
+              "feedback": "Tốc độ hoàn tất không chứng minh rằng mạng lưới có thể kết nối hoặc duy trì thiết bị."
+            },
+            {
+              "text": "Không có hệ quả nào ngoài dự kiến nếu các thiết bị được đặt trên mái nhà.",
+              "is_correct": false,
+              "feedback": "Vị trí trên mái không loại bỏ phụ thuộc vào lưới, nhân lực và hoạt động bảo trì."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Giảm phơi nhiễm mà không chuyển rủi ro mất điện sang nhóm dễ tổn thương",
+      "summary": "Một khu dân cư thu nhập thấp và cơ sở chăm sóc nằm gần Nhà máy điện đang dùng nhiên liệu hóa thạch; mức phơi nhiễm có thể thay đổi theo thời gian và hướng gió. Nếu thành phố chuyển đổi nguồn cung, họ cũng cần bảo đảm hộ phụ thuộc vào điện cho chăm sóc không bị gánh thêm gián đoạn.",
+      "learning_objectives": [
+        "Đánh giá chính sách theo mức giảm rủi ro và cách phân bố tác động giữa các nhóm cư dân.",
+        "Phân biệt mức phơi nhiễm trung bình với nguy cơ tập trung tại một khu vực dễ tổn thương.",
+        "Chọn chỉ báo theo dõi chênh lệch về độ tin cậy dịch vụ giữa các khu vực."
+      ],
+      "facts": [
+        "Phát thải và ô nhiễm từ hoạt động sử dụng nhiên liệu hóa thạch có thể gây gánh nặng không đồng đều; khoảng cách, thời điểm hoạt động và điều kiện địa phương ảnh hưởng đến mức phơi nhiễm thực tế.",
+        "Mức trung bình toàn thành phố có thể che khuất việc một nhóm cư dân gần nguồn ô nhiễm chịu tác động lớn hơn, nên cần xem dữ liệu theo khu vực và nhóm dễ tổn thương.",
+        "Chuyển đổi cách cung cấp năng lượng cần tính đến độ tin cậy của dịch vụ; lợi ích giảm phát thải không tự bảo đảm rằng các hộ phụ thuộc vào điện sẽ tránh được gián đoạn.",
+        "Chỉ báo hữu ích cần gắn với mục tiêu chính sách và có thể theo dõi sự khác biệt giữa các nhóm hoặc địa điểm theo thời gian, thay vì chỉ ghi nhận tổng lượng công trình."
+      ],
+      "scenario": {
+        "context": "Một Nhà máy điện đang sử dụng nhiên liệu hóa thạch nằm gần khu dân cư thu nhập thấp và một cơ sở chăm sóc. Cư dân lo ngại về ô nhiễm; mức phơi nhiễm có thể thay đổi theo thời điểm hoạt động và hướng gió nên chưa được mô tả đầy đủ. Một số người phụ thuộc vào thiết bị dùng điện trong chăm sóc hằng ngày, vì vậy gián đoạn dịch vụ cũng là mối lo.",
+        "planning_challenge": "Thành phố cần đánh giá chính sách giảm rủi ro ô nhiễm cho nhóm dễ tổn thương mà không làm tăng bất cân xứng về độ tin cậy của dịch vụ điện.",
+        "player_task": "Đánh giá một phương án chuyển đổi hoặc giảm phụ thuộc vào nhiên liệu hóa thạch theo cả mức bảo vệ nhóm gần nguồn ô nhiễm và khả năng duy trì dịch vụ; chọn chỉ báo theo dõi một hệ quả quan trọng.",
+        "constraints": [
+          "Mức phơi nhiễm chưa được đo đầy đủ và có thể thay đổi theo thời điểm, điều kiện địa phương.",
+          "Khu dân cư thu nhập thấp và cơ sở chăm sóc ở gần nguồn phát, nhưng người sử dụng điện còn ở các khu vực khác.",
+          "Một số cư dân phụ thuộc vào điện cho chăm sóc, nên gián đoạn có thể tạo gánh nặng nghiêm trọng hơn.",
+          "Thành phố chưa có đủ căn cứ để giả định rằng thay đổi nguồn cung sẽ tự động cải thiện độ tin cậy tại mọi khu vực."
+        ],
+        "reflection_question": "Nếu một chính sách giảm phơi nhiễm nhưng làm dịch vụ kém ổn định hơn tại khu dân cư dễ tổn thương, bạn sẽ cân nhắc điều chỉnh chính sách và bảo vệ nhóm này ra sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi đánh giá chính sách giảm phụ thuộc vào Nhà máy điện dùng nhiên liệu hóa thạch gần khu dân cư dễ tổn thương, tiêu chí nào phản ánh công bằng tốt nhất?",
+          "explanation": "Đánh giá công bằng cần xem chính sách có giảm gánh nặng tại nơi phơi nhiễm cao hay không, đồng thời xem xét tác động đến độ tin cậy của dịch vụ cho người phụ thuộc vào điện. Chỉ nhìn mức trung bình toàn thành phố có thể bỏ qua nhóm chịu rủi ro lớn.",
+          "options": [
+            {
+              "text": "Đánh giá mức giảm phơi nhiễm ở khu vực chịu ảnh hưởng cùng với độ tin cậy dịch vụ cho nhóm dễ tổn thương.",
+              "is_correct": true,
+              "feedback": "Đúng. Tiêu chí này xét cả mục tiêu giảm ô nhiễm lẫn nguy cơ chuyển gánh nặng sang người cần điện ổn định."
+            },
+            {
+              "text": "Chỉ so sánh mức phơi nhiễm trung bình toàn thành phố trước và sau chính sách.",
+              "is_correct": false,
+              "feedback": "Mức trung bình có thể che khuất việc khu dân cư gần nguồn phát vẫn chịu gánh nặng lớn."
+            },
+            {
+              "text": "Chỉ xem số công trình năng lượng mới được xây dựng, không cần xét khu vực được bảo vệ.",
+              "is_correct": false,
+              "feedback": "Số công trình không cho biết nhóm dễ tổn thương có thực sự giảm phơi nhiễm hoặc duy trì được dịch vụ hay không."
+            },
+            {
+              "text": "Chỉ tính lợi ích cho nơi nhận điện vì các cư dân gần nguồn phát không liên quan đến chính sách năng lượng.",
+              "is_correct": false,
+              "feedback": "Cư dân gần nguồn phát có thể chịu tác động tại chỗ và cần được tính đến trong đánh giá."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố muốn biết liệu chính sách chuyển đổi có tránh làm dịch vụ kém ổn định hơn cho nhóm dễ tổn thương hay không, chỉ báo nào hữu ích nhất?",
+          "explanation": "So sánh số giờ mất điện theo thời gian giữa khu vực dễ tổn thương và các khu vực khác giúp nhận ra liệu chênh lệch về độ tin cậy có tăng lên hay không. Chỉ báo này không thay thế việc đo ô nhiễm, nhưng trực tiếp theo dõi rủi ro gián đoạn dịch vụ được nêu trong mục tiêu.",
+          "options": [
+            {
+              "text": "Chênh lệch số giờ mất điện giữa khu vực dễ tổn thương và các khu vực khác, được theo dõi theo thời gian.",
+              "is_correct": true,
+              "feedback": "Đúng. So sánh theo khu vực và thời gian có thể phát hiện liệu nhóm dễ tổn thương đang nhận dịch vụ kém ổn định hơn."
+            },
+            {
+              "text": "Tổng số công trình năng lượng được đưa vào sử dụng trong thành phố.",
+              "is_correct": false,
+              "feedback": "Số công trình không cho biết dịch vụ có ổn định hơn hay chênh lệch giữa các khu vực có thay đổi không."
+            },
+            {
+              "text": "Mức điện năng sử dụng trung bình của tất cả cư dân trong thành phố.",
+              "is_correct": false,
+              "feedback": "Mức trung bình toàn thành phố có thể che khuất sự gián đoạn tập trung ở một nhóm cụ thể."
+            },
+            {
+              "text": "Khoảng cách từ Nhà máy điện đến trung tâm thành phố, không cần theo dõi dịch vụ tại khu dân cư.",
+              "is_correct": false,
+              "feedback": "Khoảng cách đến trung tâm không cho biết khu dân cư dễ tổn thương có bị mất điện nhiều hơn hay không."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

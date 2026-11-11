@@ -1,0 +1,515 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "public_transit",
+  "language_code": "en",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_06627faefb8908a5006af418b056d087d291dc29c1b9725a10",
+  "lessons": [
+    {
+      "scenario_number": 13,
+      "title": "A Station Is Only Useful If People Can Reach It",
+      "summary": "A new Bus station could bring more residents within reach of local shops and services, but a major road and an indirect walking route separate it from much of the neighbourhood. The key decision is whether to prioritize the station itself or the connections that let people use it safely and conveniently.",
+      "learning_objectives": [
+        "Identify barriers that can make nearby transit difficult to access.",
+        "Compare investment in transit facilities with investment in connections to them.",
+        "Prioritize improvements that support both daily travel and neighbourhood activity."
+      ],
+      "facts": [
+        "Distance on a map is not the same as practical access: a dangerous crossing, steep path, or indirect route can make a nearby station hard to reach.",
+        "Convenient connections can support local shops and social visits by making more destinations reachable without a private vehicle, though the effect depends on routes and local conditions.",
+        "A station may attract potential riders, but the number of people who can use it depends on the usefulness of the wider service and the journey to and from it.",
+        "Improving access for people who walk slowly, use mobility aids, or travel with children can make a connection more usable for many others as well."
+      ],
+      "scenario": {
+        "context": "A growing city is considering a Bus station near a neighbourhood shopping street. Many older residents and caregivers walk to the shops, but the proposed site is across a busy road and the current walking route is indirect. Shopkeepers hope better transit will bring more customers.",
+        "planning_challenge": "The city can prioritize the station facility or improve the crossings and walking links that would connect homes and shops to it. Residents want better transit access without making the shopping street harder to reach on foot.",
+        "player_task": "Diagnose the main access risk and decide which improvement should receive priority first, using safe, practical access for neighbourhood residents as the criterion.",
+        "constraints": [
+          "The busy road is a barrier for people who cannot cross quickly.",
+          "The most direct walking route does not currently provide a convenient connection.",
+          "Resources are limited, so the city cannot address every improvement at once.",
+          "The station's usefulness also depends on transit service reaching destinations residents need."
+        ],
+        "reflection_question": "If the city improves the station but leaves the walking barriers in place, who may benefit least, and how could that shape neighbourhood life over time?"
+      },
+      "questions": [
+        {
+          "prompt": "The proposed Bus station is close to homes on a map, but residents must cross a busy road and take an indirect route. What is the main risk to diagnose?",
+          "explanation": "Physical proximity does not guarantee practical access. The road crossing and indirect route may make the station difficult to use, especially for people with limited mobility or travelling with children.",
+          "options": [
+            {
+              "text": "Residents may be unable to reach the station safely or conveniently despite living nearby.",
+              "is_correct": true,
+              "feedback": "Correct. You distinguish map distance from a usable journey and identify the barrier that could limit access."
+            },
+            {
+              "text": "The shops will necessarily lose customers once the station opens.",
+              "is_correct": false,
+              "feedback": "That outcome is not established. The main risk described is the difficult route to the station, not a guaranteed decline in shopping."
+            },
+            {
+              "text": "The station will attract enough riders to make the walking route unimportant.",
+              "is_correct": false,
+              "feedback": "Potential ridership does not remove the physical barrier; people still need a practical way to reach the station."
+            },
+            {
+              "text": "The road crossing matters only to people who already use transit every day.",
+              "is_correct": false,
+              "feedback": "The crossing can affect anyone considering transit, including occasional riders, caregivers, and people visiting local shops."
+            }
+          ]
+        },
+        {
+          "prompt": "The city can fund either the station facility or safer, more direct walking connections first. If the priority is usable access for neighbourhood residents, which choice is strongest?",
+          "explanation": "Improving safe walking connections addresses the barrier that prevents nearby residents from reaching the proposed station and shopping street. The station remains relevant, but access improvements are the immediate priority under the stated criterion.",
+          "options": [
+            {
+              "text": "Prioritize safe crossings and direct walking links to the station and shops.",
+              "is_correct": true,
+              "feedback": "Correct. This targets the identified access barrier and can support both transit use and everyday neighbourhood trips."
+            },
+            {
+              "text": "Prioritize a larger station facility, regardless of how residents reach it.",
+              "is_correct": false,
+              "feedback": "A larger facility does not resolve the busy-road crossing or the indirect walking route."
+            },
+            {
+              "text": "Spend the resources on signs at the station entrance alone.",
+              "is_correct": false,
+              "feedback": "Signs may help people find the entrance, but they do not make the crossing or route safer and more direct."
+            },
+            {
+              "text": "Wait until the neighbourhood's transit ridership is known before considering access.",
+              "is_correct": false,
+              "feedback": "Waiting leaves the stated barriers in place and may overlook people who cannot use the proposed service under current conditions."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 14,
+      "title": "Transit Access Without Pushing Residents Out",
+      "summary": "A proposed Rail station could improve access to jobs and services in a lower-income neighbourhood, while also increasing interest in nearby housing. The planning challenge is to make the benefits reachable and affordable for current residents, while recognizing that changes in land demand are uncertain rather than inevitable.",
+      "learning_objectives": [
+        "Compare how transit improvements distribute access across neighbourhoods and groups.",
+        "Evaluate affordability as part of practical access to transit.",
+        "Identify a possible long-term displacement pressure and a way to monitor or address it."
+      ],
+      "facts": [
+        "A transit improvement can shorten or simplify some journeys, but a station's presence alone does not show whether people can afford or conveniently use the service.",
+        "Equity depends on who gains useful access and who bears costs such as a long walk, difficult transfers, or unaffordable travel.",
+        "Improved access can make an area more attractive to residents or businesses, which may contribute to housing or commercial pressure; the outcome depends on local conditions and is not guaranteed.",
+        "If people who were meant to benefit are priced out, later residents may receive the access gains while the original community loses some of the intended benefit.",
+        "Planning transit alongside affordable access measures and attention to housing conditions can help decision-makers recognize trade-offs earlier."
+      ],
+      "scenario": {
+        "context": "A lower-income residential neighbourhood has limited transit connections to jobs and clinics. The city is considering a Rail station near its edge, where rents are already becoming a concern. Shift workers say the current journey is difficult, while residents worry that new investment could make staying in the area harder.",
+        "planning_challenge": "The city wants to improve access for current residents without directing all benefits toward nearby new development or ignoring possible pressure on household costs.",
+        "player_task": "Compare the proposed station's likely distribution of access and recommend a planning priority that considers both practical transit access and affordability for current residents.",
+        "constraints": [
+          "The proposed station would be nearer to some blocks than others.",
+          "Residents have different destinations and travel schedules.",
+          "Some households are already concerned about housing affordability.",
+          "Changes in rents or local demand cannot be assumed to follow a single predictable course."
+        ],
+        "reflection_question": "If transit access improves but some current residents can no longer afford to remain nearby, how should the city judge whether the investment served its equity goals?"
+      },
+      "questions": [
+        {
+          "prompt": "The city wants the Rail station to improve access for current residents, especially those with difficult journeys to jobs and clinics. Which assessment best addresses spatial and social equity?",
+          "explanation": "Equity is better assessed by who can practically reach the station and use the service, including residents with different travel needs and affordability constraints, rather than by the station's presence alone.",
+          "options": [
+            {
+              "text": "Compare practical access and affordability for current residents across different parts of the neighbourhood.",
+              "is_correct": true,
+              "feedback": "Correct. This checks who can actually benefit and whether distance, travel needs, or cost leave some residents out."
+            },
+            {
+              "text": "Count how many new buildings are planned closest to the station.",
+              "is_correct": false,
+              "feedback": "New development near the station does not establish whether current residents gain useful or affordable access."
+            },
+            {
+              "text": "Place the station where land is easiest to develop, without assessing who lives nearby.",
+              "is_correct": false,
+              "feedback": "Ease of development alone can overlook residents facing the greatest access barriers."
+            },
+            {
+              "text": "Judge equity by whether the station is inside the neighbourhood boundary.",
+              "is_correct": false,
+              "feedback": "A boundary does not show whether residents can reach the station conveniently or afford to use the service."
+            }
+          ]
+        },
+        {
+          "prompt": "If the Rail station improves access but housing pressure later increases, what is a plausible long-term consequence the city should consider?",
+          "explanation": "Better access may contribute to increased demand for nearby property, though this is not certain. If housing becomes less affordable, some of the residents the investment was meant to help could be displaced and miss its longer-term benefits.",
+          "options": [
+            {
+              "text": "Some current residents could be priced out and lose access to the improvement's benefits.",
+              "is_correct": true,
+              "feedback": "Correct. This recognizes a possible indirect consequence while avoiding the claim that displacement is inevitable."
+            },
+            {
+              "text": "All current residents will necessarily move away as soon as the station opens.",
+              "is_correct": false,
+              "feedback": "This is too certain. The scenario identifies a concern, not a guaranteed outcome for every resident."
+            },
+            {
+              "text": "Housing costs cannot change because transit service is a transportation decision.",
+              "is_correct": false,
+              "feedback": "Transportation and land demand can interact, so housing pressure is a reasonable concern to monitor."
+            },
+            {
+              "text": "Only future residents can benefit from improved access, regardless of affordability.",
+              "is_correct": false,
+              "feedback": "Current residents may benefit if they can use the service and remain in the area; affordability can affect that possibility."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 15,
+      "title": "Linking a Hospital Route to Everyday Needs",
+      "summary": "A city wants transit to connect a hospital and a training college, whose schedules and travel needs differ from those of a nearby market neighbourhood. Coordinating the operator and institutions can make the service more useful, but optimizing for one partner alone could create new burdens for other riders.",
+      "learning_objectives": [
+        "Identify institutional and service dependencies that affect transit usefulness.",
+        "Compare the needs of major destinations with the needs of nearby communities.",
+        "Analyze how a transit decision optimized for one group could affect others."
+      ],
+      "facts": [
+        "Transit service depends on more than a station or route: useful connections require coordination between the operator, destinations, and the people who travel to them.",
+        "Institutions can help planners understand changing schedules and trip patterns, but one institution's needs do not represent every rider's needs.",
+        "Aligning service with one major destination may improve some journeys while making service less convenient for other destinations or travel times.",
+        "Listening to nearby residents and businesses can reveal effects that institutional partners may not notice, such as access for shoppers or burdens on residential streets."
+      ],
+      "scenario": {
+        "context": "A growing city is considering a Bus station and improved service near a hospital and a training college. Hospital shifts begin at varying times, classes follow a different timetable, and a nearby market serves local residents throughout the day. The transit operator, the institutions, and market users have not yet agreed on priorities.",
+        "planning_challenge": "The city needs to coordinate service with the hospital and college without overlooking market users or making the surrounding neighbourhood bear unintended costs.",
+        "player_task": "Identify the coordination needed before selecting a service approach, then assess how prioritizing one institution's schedule could affect other users.",
+        "constraints": [
+          "Hospital and college schedules do not fully overlap.",
+          "The operator must plan service around its broader network, not just one destination.",
+          "Market visitors travel at times that may not match institutional peak periods.",
+          "Residents are concerned about increased disruption near the market and homes."
+        ],
+        "reflection_question": "How should planners balance the needs of institutions with those of people who rely on the same transit service for everyday trips?"
+      },
+      "questions": [
+        {
+          "prompt": "Before finalizing the Bus station and service plan, which coordination step best addresses the system dependencies in this scenario?",
+          "explanation": "The service's usefulness depends on coordination among the operator, hospital, college, and other affected users. Comparing schedules and travel needs before settling the plan can reveal conflicts and gaps.",
+          "options": [
+            {
+              "text": "Have the operator and both institutions compare schedules and trip needs, while also gathering input from market users.",
+              "is_correct": true,
+              "feedback": "Correct. This accounts for institutional dependencies without treating the institutions as the only people affected."
+            },
+            {
+              "text": "Let the hospital set the service plan because it has the most complicated schedule.",
+              "is_correct": false,
+              "feedback": "The hospital's needs matter, but a hospital-only plan could overlook college and market trips as well as network constraints."
+            },
+            {
+              "text": "Build the Bus station first and ask the operator to fit service around it later.",
+              "is_correct": false,
+              "feedback": "A facility alone does not ensure useful service, and late coordination can miss schedule and network conflicts."
+            },
+            {
+              "text": "Ask market users to choose the service timetable without consulting the operator or institutions.",
+              "is_correct": false,
+              "feedback": "Community input is valuable, but the operator and destination schedules are essential dependencies too."
+            }
+          ]
+        },
+        {
+          "prompt": "Suppose the city schedules service mainly around hospital shift changes. What unintended consequence should it consider?",
+          "explanation": "A plan focused on one destination's schedule may make trips less convenient at other times or for other destinations. Considering market users and college travelers can help reveal those effects before the plan is fixed.",
+          "options": [
+            {
+              "text": "Market visitors and college travelers may find the service less useful at their travel times.",
+              "is_correct": true,
+              "feedback": "Correct. This identifies a plausible trade-off for groups whose schedules differ from the hospital's."
+            },
+            {
+              "text": "Every other rider will automatically benefit from the hospital-focused schedule.",
+              "is_correct": false,
+              "feedback": "The scenario shows that schedules differ, so benefits for one group do not guarantee benefits for everyone."
+            },
+            {
+              "text": "The hospital will no longer need transit once service matches its shifts.",
+              "is_correct": false,
+              "feedback": "Matching shifts may help hospital travelers, but it does not remove the hospital's need for transit."
+            },
+            {
+              "text": "The market will necessarily close because more people can reach the hospital.",
+              "is_correct": false,
+              "feedback": "That conclusion is unsupported. The plausible concern is whether service remains useful to market users, not a guaranteed closure."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 16,
+      "title": "Service That Fits More Than One Routine",
+      "summary": "A proposed transit policy would prioritize weekday peak-period trips, although the district includes older adults, caregivers, disabled residents, and people whose work ends late. Evaluating the policy against its inclusion goal means looking beyond one busy travel period and checking whether people can reach and use service in practice.",
+      "learning_objectives": [
+        "Evaluate whether a transit policy serves people with different abilities and daily routines.",
+        "Identify how service times and access conditions interact.",
+        "Select an indicator that reveals unequal or inconvenient service outcomes."
+      ],
+      "facts": [
+        "A policy can improve service for peak-period commuters while leaving people who travel at other times with limited options.",
+        "Age and ability affect whether a journey is practical; an accessible approach to a stop or station matters alongside the service itself.",
+        "Averages can conceal who is poorly served, so monitoring should distinguish relevant groups, locations, or travel times where appropriate.",
+        "Useful indicators track real access and experience, such as whether people can reach needed destinations at the times they travel, rather than only counting infrastructure or scheduled service."
+      ],
+      "scenario": {
+        "context": "A residential district includes older adults who visit clinics during the day, caregivers making several trips, disabled residents, and workers whose shifts end late. A draft city policy would prioritize new transit service during weekday commute peaks. Some residents welcome better peak service, while others say their trips happen at different times.",
+        "planning_challenge": "The city needs to decide whether a peak-focused policy supports its goal of making transit useful to residents with varied routines and abilities.",
+        "player_task": "Evaluate the draft policy against inclusive access and choose an indicator that would show whether residents with different needs can use transit for essential trips.",
+        "constraints": [
+          "The district's travel needs occur at different times of day.",
+          "Some residents need accessible routes to reach transit.",
+          "The policy prioritizes peak periods, while some essential trips occur off-peak or later in the day.",
+          "A single overall measure may hide differences between groups."
+        ],
+        "reflection_question": "How should the city balance stronger peak service with the needs of people who depend on transit at other times?"
+      },
+      "questions": [
+        {
+          "prompt": "The city's stated goal is useful transit access for residents with different abilities and daily routines. How should it evaluate the draft peak-focused policy?",
+          "explanation": "Peak service may help commuters, but it does not by itself address trips at other times or barriers on the way to transit. Evaluation should compare the policy with the full inclusion goal.",
+          "options": [
+            {
+              "text": "Check whether the policy also supports accessible trips at the different times residents need to travel.",
+              "is_correct": true,
+              "feedback": "Correct. This evaluates the policy against varied routines and access needs, rather than assuming peak service is enough."
+            },
+            {
+              "text": "Approve the policy because weekday commuting is the only trip that matters for transit access.",
+              "is_correct": false,
+              "feedback": "The scenario identifies clinic, caregiving, and late-shift trips as well as commuting, so this overlooks important needs."
+            },
+            {
+              "text": "Reject the policy because peak service can never benefit older adults or disabled residents.",
+              "is_correct": false,
+              "feedback": "Peak service may help some residents; the issue is whether the policy also serves people with other schedules and access needs."
+            },
+            {
+              "text": "Judge the policy by whether it adds a transit facility, without considering service times or routes.",
+              "is_correct": false,
+              "feedback": "A facility alone does not show whether residents can reach it or use transit at the times they need."
+            }
+          ]
+        },
+        {
+          "prompt": "Which monitoring indicator would best show whether this policy is serving residents with different routines and abilities?",
+          "explanation": "Tracking whether residents can reach essential destinations at their actual travel times, with differences by group or location, helps reveal gaps that a single service total could hide.",
+          "options": [
+            {
+              "text": "Residents' ability to reach essential destinations at the times they travel, reported across relevant groups and areas.",
+              "is_correct": true,
+              "feedback": "Correct. This measures practical access and can reveal whether an average hides gaps for particular residents."
+            },
+            {
+              "text": "The number of weekday peak departures, without recording who can use them.",
+              "is_correct": false,
+              "feedback": "This describes service quantity at one period but misses off-peak needs and differences in access."
+            },
+            {
+              "text": "The total number of people living in the district, with no travel information.",
+              "is_correct": false,
+              "feedback": "Population size does not show whether residents can reach destinations conveniently or at needed times."
+            },
+            {
+              "text": "The number of residents who own a smartphone, treated as a measure of transit use.",
+              "is_correct": false,
+              "feedback": "Smartphone ownership is not a direct measure of whether people with varied abilities and schedules can access transit."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 17,
+      "title": "Counting Riders Who Never Open the App",
+      "summary": "The city is using digital trip-planning data to decide where service is missing, but some residents do not use the app and some areas generate little data. A fair coverage assessment must look beyond the visible digital users, and a resilient plan must still help people when digital or transit services are interrupted.",
+      "learning_objectives": [
+        "Assess the limits of digital data when evaluating transit coverage.",
+        "Compare app-based evidence with information about residents and destinations.",
+        "Recommend ways to keep travel information and alternatives available during disruption."
+      ],
+      "facts": [
+        "App activity shows journeys made by app users, not necessarily the needs of everyone in a neighbourhood.",
+        "Low recorded demand can reflect missing data or digital exclusion rather than a lack of need.",
+        "Coverage is more than the presence of a station: it includes whether residents can reach useful destinations through practical service and connections.",
+        "When digital information or a transit service is disrupted, offline information and alternative travel arrangements can help people make informed choices, though their usefulness depends on local conditions."
+      ],
+      "scenario": {
+        "context": "A growing city is reviewing transit coverage using trip-planning app records. The records show little activity in a neighbourhood with older residents, low smartphone use, and a clinic and grocery shops that many people need to reach. Some residents also say they do not know when service changes occur.",
+        "planning_challenge": "The city must decide whether the apparent low demand means the neighbourhood is well served, while preparing for disruptions that can affect both transit service and digital information.",
+        "player_task": "Assess coverage using evidence that includes people absent from app records, then prioritize a way to support residents when a service or its digital updates are unavailable.",
+        "constraints": [
+          "App records do not include every resident or trip.",
+          "The neighbourhood contains important destinations, including a clinic and grocery shops.",
+          "The city has limited staff time to collect additional information and communicate service changes.",
+          "A disruption could affect the transit service, digital updates, or both."
+        ],
+        "reflection_question": "What evidence would help the city avoid mistaking missing digital data for missing community need, and how should that evidence shape future service decisions?"
+      },
+      "questions": [
+        {
+          "prompt": "App records show few trips in the neighbourhood, but many residents do not use the app and important destinations are nearby. What is the best way to assess service coverage?",
+          "explanation": "App records represent only the trips recorded by app users. The city should check whether residents can practically reach the clinic, shops, and other destinations using additional community and service information.",
+          "options": [
+            {
+              "text": "Combine app data with residents' reported needs and an assessment of practical routes to key destinations.",
+              "is_correct": true,
+              "feedback": "Correct. This addresses the data gap and evaluates whether people can actually reach places they need to go."
+            },
+            {
+              "text": "Treat the low app activity as proof that residents do not need transit.",
+              "is_correct": false,
+              "feedback": "Low recorded activity may reflect who is missing from the app data, not an absence of travel need."
+            },
+            {
+              "text": "Assume the neighbourhood is covered because it has a nearby transit facility.",
+              "is_correct": false,
+              "feedback": "A facility nearby does not establish that residents can use service to reach their destinations."
+            },
+            {
+              "text": "Use app records alone but count every unrecorded trip as unnecessary.",
+              "is_correct": false,
+              "feedback": "This repeats the data gap and makes an unsupported assumption about people whose trips are not recorded."
+            }
+          ]
+        },
+        {
+          "prompt": "If a transit disruption and loss of digital updates occur together, which response would best support residents who do not rely on smartphones?",
+          "explanation": "Offline information and usable alternatives can help residents respond when app updates are unavailable. A plan that relies only on digital alerts would exclude people already missing from the app records.",
+          "options": [
+            {
+              "text": "Provide clear offline service information and identify practical alternative travel options for affected residents.",
+              "is_correct": true,
+              "feedback": "Correct. This supports informed choices even when digital updates are unavailable and recognizes that alternatives need to be practical."
+            },
+            {
+              "text": "Continue sending app notifications and assume all residents will receive them.",
+              "is_correct": false,
+              "feedback": "This depends on the very digital channel that may be unavailable and excludes residents who do not use it."
+            },
+            {
+              "text": "Stop communicating until the disrupted service resumes.",
+              "is_correct": false,
+              "feedback": "Without information, residents may not know what alternatives or changes are available."
+            },
+            {
+              "text": "Use app activity during the disruption as the only guide to who needs help.",
+              "is_correct": false,
+              "feedback": "App activity will still omit people who do not use the app, so it cannot reliably identify everyone affected."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 18,
+      "title": "Keeping Future Transit Choices Open",
+      "summary": "A city needs to improve transit access soon, but a proposed site for a Bus station overlaps with upcoming street and utility work, while a possible future rail connection remains uncertain. Coordinating institutions and involving affected residents before fixing the plan can meet current needs without unnecessarily closing off later choices.",
+      "learning_objectives": [
+        "Identify institutions that need to coordinate before transit investment is sequenced.",
+        "Compare immediate access needs with the value of keeping future options open.",
+        "Recommend meaningful community participation before a major siting decision."
+      ],
+      "facts": [
+        "The order of projects matters: a transit facility planned without coordination with street or utility work can face avoidable conflicts or repeated disruption.",
+        "A future transit project that is only being studied should be treated as uncertain; planners can preserve options where feasible without treating it as guaranteed.",
+        "Phasing can meet a current need while allowing later decisions to respond to better information, but delay can also leave present access problems unresolved.",
+        "Community participation is most useful before a decision is fixed, when residents can compare options and explain how each would affect their daily journeys."
+      ],
+      "scenario": {
+        "context": "A residential district has a difficult walk to existing transit, and the city is considering a Bus station to improve access. The proposed site is on a street scheduled for reconstruction and near utility work. A future rail connection is being studied but has not been approved. Residents, the transit operator, street planners, and utility providers have not yet compared plans.",
+        "planning_challenge": "The city wants to address current transit access without creating avoidable construction conflicts or making a future connection harder, while ensuring residents help shape the siting decision.",
+        "player_task": "Decide what coordination should happen before the city commits to a site, and how residents should participate while alternatives remain open.",
+        "constraints": [
+          "The street and utility projects have separate schedules and responsible agencies.",
+          "Current residents face an access problem that a long delay could leave unresolved.",
+          "The possible rail connection is uncertain and should not be treated as approved.",
+          "Different sites may affect residents' walking routes and nearby activity in different ways."
+        ],
+        "reflection_question": "How can the city avoid delaying a needed improvement indefinitely while still leaving room for future plans and community concerns?"
+      },
+      "questions": [
+        {
+          "prompt": "Before committing to the Bus station site, which step best addresses the institutional coordination challenge?",
+          "explanation": "The street agency, utility providers, and transit operator need to compare their plans before the site and timing are fixed. This can reveal conflicts and help preserve options without assuming the possible rail connection will happen.",
+          "options": [
+            {
+              "text": "Have the transit operator, street planners, and utility providers compare schedules and site needs before phasing the project.",
+              "is_correct": true,
+              "feedback": "Correct. This brings together the institutions whose work could affect the station's timing and location."
+            },
+            {
+              "text": "Approve the site immediately because the possible rail connection is certain to follow.",
+              "is_correct": false,
+              "feedback": "The rail connection is only being studied, so treating it as guaranteed would make the decision rest on an unsupported assumption."
+            },
+            {
+              "text": "Let the utility providers choose the site without consulting the operator or street planners.",
+              "is_correct": false,
+              "feedback": "Utility needs matter, but the station and street work also depend on other agencies' plans."
+            },
+            {
+              "text": "Wait until every future transit proposal is approved before coordinating current projects.",
+              "is_correct": false,
+              "feedback": "The current access problem remains, and coordination can begin even while a future proposal is uncertain."
+            }
+          ]
+        },
+        {
+          "prompt": "The city has not yet chosen between two possible station sites. Which approach gives community participation the greatest chance to affect the decision?",
+          "explanation": "Residents can offer useful evidence about walking routes and daily effects while the alternatives are still open. Involving them only after the site is fixed limits their ability to shape the plan.",
+          "options": [
+            {
+              "text": "Share the alternatives early and ask affected residents to compare how each would work for their daily trips.",
+              "is_correct": true,
+              "feedback": "Correct. Early comparison lets residents contribute practical knowledge before the decision is locked in."
+            },
+            {
+              "text": "Announce the selected site after approval and ask residents whether they support it.",
+              "is_correct": false,
+              "feedback": "This invites reactions after the choice is already made, so residents have little influence over the siting decision."
+            },
+            {
+              "text": "Consult only institutional partners because they control project schedules.",
+              "is_correct": false,
+              "feedback": "Institutional coordination is important, but it does not replace residents' knowledge of local routes and daily effects."
+            },
+            {
+              "text": "Ask residents to choose a site without explaining project constraints or alternatives.",
+              "is_correct": false,
+              "feedback": "Participation is more meaningful when people understand the options and the constraints shaping the decision."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

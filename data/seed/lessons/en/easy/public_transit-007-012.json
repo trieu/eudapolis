@@ -1,0 +1,508 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "public_transit",
+  "language_code": "en",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_05e86a37351adb1a006af4113bd50887d2b16d8a75cefb2b79",
+  "lessons": [
+    {
+      "scenario_number": 7,
+      "title": "Routes That Keep Local Work Within Reach",
+      "summary": "A growing city wants workers in an outer neighbourhood to reach a busy employment area without relying on private cars. A route that serves only central destinations may miss the people and workplaces it is meant to connect, while a backup plan matters if its main link is interrupted.",
+      "learning_objectives": [
+        "Identify which residents and destinations a transit service reaches.",
+        "Compare route coverage with the needs of workers and local businesses.",
+        "Choose a basic continuity measure for a disrupted connection."
+      ],
+      "facts": [
+        "Service coverage is about which people and destinations can be reached, not simply how many transit stops appear on a map.",
+        "A route can support local livelihoods when it connects workers to workplaces at useful times; the benefit depends on the route and service meeting people's travel needs.",
+        "A central stop may be nearby but still offer poor access if reaching it requires a difficult walk or an indirect trip.",
+        "A backup route or clear alternative travel plan can preserve access during a disruption, although its usefulness depends on whether it reaches the same important destinations."
+      ],
+      "scenario": {
+        "context": "In a growing city, many residents of an outer neighbourhood work at shops and workshops across a river. A proposed Bus station could help connect them to jobs, but the current transit route relies on one bridge that sometimes closes for repairs. Workers say missed connections can make it harder to arrive for a shift.",
+        "planning_challenge": "Choose how to judge whether the proposed service covers the people and workplaces that need it, while considering what happens when the bridge is unavailable.",
+        "player_task": "Prioritize a coverage check and a simple continuity measure before deciding how the service should connect the neighbourhood to local jobs.",
+        "constraints": [
+          "The bridge is the most direct connection but can close temporarily.",
+          "Workers travel to several job locations, not just one central destination.",
+          "A useful alternate trip must still connect people to the employment area."
+        ],
+        "reflection_question": "How might a longer or less direct alternative route affect workers with different shift times or mobility needs?"
+      },
+      "questions": [
+        {
+          "prompt": "Which check best shows whether the proposed transit service provides useful coverage for local workers?",
+          "explanation": "Coverage should be judged by whether workers in the outer neighbourhood can reach the job locations they need, rather than by counting stops or focusing only on the city centre.",
+          "options": [
+            {
+              "text": "Count how many stops are inside the city centre.",
+              "is_correct": false,
+              "feedback": "This measures central-area stops but does not show whether outer-neighbourhood workers can reach their workplaces."
+            },
+            {
+              "text": "Check whether workers can reach the employment area from the outer neighbourhood.",
+              "is_correct": true,
+              "feedback": "This focuses on the connection between the people who need the service and the jobs they need to reach."
+            },
+            {
+              "text": "Choose the route that passes the largest number of shops, regardless of where workers live.",
+              "is_correct": false,
+              "feedback": "Passing shops alone does not establish that the service covers the workers who depend on the connection."
+            },
+            {
+              "text": "Place the station where it is easiest to build, without checking the destinations served.",
+              "is_correct": false,
+              "feedback": "Convenient construction does not tell planners whether the service connects residents to local employment."
+            }
+          ]
+        },
+        {
+          "prompt": "If the bridge closes and interrupts the main transit route, which step would best help workers keep reaching the employment area?",
+          "explanation": "Identifying an alternate connection and telling riders how to use it addresses the disruption while keeping the important destination in view.",
+          "options": [
+            {
+              "text": "Keep using the closed bridge route and wait for normal service to resume.",
+              "is_correct": false,
+              "feedback": "This offers no way for workers to reach jobs while the route is interrupted."
+            },
+            {
+              "text": "Add more stops along the same route across the bridge.",
+              "is_correct": false,
+              "feedback": "More stops on the disrupted link do not provide an alternative when the bridge is closed."
+            },
+            {
+              "text": "Identify an alternate connection to the employment area and clearly inform riders.",
+              "is_correct": true,
+              "feedback": "A usable alternative and clear information can help preserve access during the closure."
+            },
+            {
+              "text": "Move all service toward central destinations until the bridge reopens.",
+              "is_correct": false,
+              "feedback": "This may leave workers without the connection to their job area that the plan is meant to support."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 8,
+      "title": "A Bus Station With a Lighter Footprint",
+      "summary": "A proposed Bus station could make transit easier to use, but its location may affect nearby open space, drainage, and daily activity around a school and market. Coordinating agencies and hearing from people who use the area can reveal impacts before the site decision is fixed.",
+      "learning_objectives": [
+        "Identify environmental pressures that may accompany transit construction and operation.",
+        "Explain why transit planners need to coordinate with other public agencies.",
+        "Choose a meaningful way for affected community members to inform a site decision."
+      ],
+      "facts": [
+        "Transit can reduce dependence on private vehicles when people choose it for trips, but that benefit depends on local service and travel patterns.",
+        "Construction uses land and materials, while ongoing operations also require resources; a transit project is not impact-free simply because it serves a public purpose.",
+        "Drainage, street access, and construction timing may be managed by different public bodies, so coordination can reveal conflicts that one agency might miss.",
+        "Community participation can surface everyday concerns—such as school access or market deliveries—that may be absent from technical site plans."
+      ],
+      "scenario": {
+        "context": "A city is considering a Bus station near a school and a market. One possible site is a paved service lot; another is a small open area used by nearby residents. The transit agency is developing the proposal, while other public departments oversee street access and drainage. Parents, market workers, and nearby residents use the surrounding streets every day.",
+        "planning_challenge": "The city wants better transit access but must consider land use, drainage, construction disruption, and the needs of people who use the area.",
+        "player_task": "Decide what coordination and community input should happen before the city selects a site.",
+        "constraints": [
+          "The transit agency does not manage every street or drainage decision.",
+          "Both possible locations are used by people for different daily purposes.",
+          "Construction and later service may affect the surrounding area in different ways."
+        ],
+        "reflection_question": "Whose concerns might be missed if the site is chosen before nearby residents and regular street users can comment?"
+      },
+      "questions": [
+        {
+          "prompt": "Before selecting a Bus station site, what should the transit agency do with the departments responsible for streets and drainage?",
+          "explanation": "Early coordination helps planners identify access and drainage conflicts before a site choice makes them harder to address.",
+          "options": [
+            {
+              "text": "Coordinate the site and access plans with both departments.",
+              "is_correct": true,
+              "feedback": "This brings together responsibilities that affect whether the site can function well in its surroundings."
+            },
+            {
+              "text": "Ask the departments to review the plan only after construction begins.",
+              "is_correct": false,
+              "feedback": "A late review may reveal conflicts after the main site decision is already difficult to change."
+            },
+            {
+              "text": "Let the transit agency decide alone because it operates the service.",
+              "is_correct": false,
+              "feedback": "Operating transit does not give one agency all the information or responsibility for streets and drainage."
+            },
+            {
+              "text": "Ask only the department that has the quickest approval process.",
+              "is_correct": false,
+              "feedback": "Speed alone does not ensure that both street access and drainage concerns are considered."
+            }
+          ]
+        },
+        {
+          "prompt": "Which approach gives nearby people a meaningful chance to inform the site decision?",
+          "explanation": "Inviting affected people to share concerns before the site is settled can reveal how each option affects everyday use of the area.",
+          "options": [
+            {
+              "text": "Announce the chosen site after all planning decisions are complete.",
+              "is_correct": false,
+              "feedback": "An announcement after decisions are complete informs people but does not let their experience shape the choice."
+            },
+            {
+              "text": "Ask only people who regularly use transit elsewhere in the city.",
+              "is_correct": false,
+              "feedback": "Transit users can offer useful views, but this misses people directly affected by the proposed sites."
+            },
+            {
+              "text": "Invite parents, market workers, and nearby residents to compare the site options before selection.",
+              "is_correct": true,
+              "feedback": "These groups use the area in different ways and can point out concerns the planning team may not have noticed."
+            },
+            {
+              "text": "Ask the construction team to choose the location based only on ease of building.",
+              "is_correct": false,
+              "feedback": "Ease of construction does not represent the needs of people who live, work, or travel nearby."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 9,
+      "title": "Connect Jobs Without Moving the Burden",
+      "summary": "A new transit connection could help residents reach a job district, but the station's location may bring noise and traffic changes close to homes or busy commercial streets. Good planning connects useful destinations while checking whether environmental burdens are reduced, avoided, or simply shifted to another place.",
+      "learning_objectives": [
+        "Compare potential station locations for compatibility with nearby uses.",
+        "Explain why transit's environmental benefits depend on actual travel choices.",
+        "Identify a local impact that could be shifted rather than resolved."
+      ],
+      "facts": [
+        "Land-use compatibility means considering how a transit facility and service fit with nearby homes, workplaces, shops, and streets.",
+        "Locating access near destinations can make transit more convenient, but the surrounding walking routes and street conditions also matter.",
+        "Transit may reduce private-vehicle use when it is a practical choice for travelers; the environmental benefit is not automatic.",
+        "Construction and service can have local effects, so planners should consider where noise, traffic, and land impacts occur rather than judging only the citywide goal."
+      ],
+      "scenario": {
+        "context": "A residential neighbourhood is separated from a job district by a busy commercial corridor. The city is considering a Bus station to improve the connection. A site beside the commercial corridor would be near shops and jobs, while a site deeper inside the neighbourhood would put the facility closer to homes. Residents want better access but are concerned about traffic and disturbance.",
+        "planning_challenge": "Improve the link between homes and jobs without placing avoidable disruption on the quietest residential streets or overlooking environmental effects.",
+        "player_task": "Compare the two locations using nearby land uses, access to destinations, and the possibility that impacts may shift from one area to another.",
+        "constraints": [
+          "The commercial corridor has busy streets and useful destinations.",
+          "Homes are close to the alternative neighbourhood site.",
+          "Neither location removes the need to consider construction and ongoing local effects."
+        ],
+        "reflection_question": "How would you decide whether an improvement in access is worth a local impact, and who should have a voice in that judgment?"
+      },
+      "questions": [
+        {
+          "prompt": "Which location is the stronger starting point for land-use compatibility, given the information in the scenario?",
+          "explanation": "The commercial corridor is already near shops and jobs, so it is a reasonable starting point to examine for transit access while still checking street effects and safe connections.",
+          "options": [
+            {
+              "text": "The site deeper among homes, without considering how the facility fits residential streets.",
+              "is_correct": false,
+              "feedback": "This ignores the stated concern that a facility close to homes could bring disruption into quieter streets."
+            },
+            {
+              "text": "The commercial-corridor site, while checking street access and nearby impacts.",
+              "is_correct": true,
+              "feedback": "This connects the station to existing destinations and still requires planners to examine local effects."
+            },
+            {
+              "text": "Whichever site is farthest from all destinations, to keep it out of view.",
+              "is_correct": false,
+              "feedback": "A remote location may be less useful for reaching jobs and shops and does not necessarily avoid environmental effects."
+            },
+            {
+              "text": "The residential site, because every transit facility belongs next to homes.",
+              "is_correct": false,
+              "feedback": "There is no general rule that a transit facility is most compatible beside homes; the local uses and impacts matter."
+            }
+          ]
+        },
+        {
+          "prompt": "Which statement best describes the environmental trade-off of the proposed connection?",
+          "explanation": "Transit may reduce private-vehicle use if people find it useful, but construction and local service effects remain relevant and should be considered at each site.",
+          "options": [
+            {
+              "text": "The connection will eliminate environmental impacts because it is public transportation.",
+              "is_correct": false,
+              "feedback": "A public purpose does not make construction and local operating effects disappear."
+            },
+            {
+              "text": "The city should ignore travel choices and compare only the two sites' appearance.",
+              "is_correct": false,
+              "feedback": "Whether people can use transit instead of private vehicles is relevant to the potential environmental benefit."
+            },
+            {
+              "text": "The connection may reduce private-vehicle use if it meets travel needs, while construction and local effects still need review.",
+              "is_correct": true,
+              "feedback": "This recognizes both the possible benefit and the impacts that require local consideration."
+            },
+            {
+              "text": "Any local disturbance proves the connection cannot have an environmental benefit elsewhere.",
+              "is_correct": false,
+              "feedback": "A local effect does not by itself establish the full environmental result; both benefits and burdens need consideration."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 10,
+      "title": "Keeping Essential Trips Moving Through Change",
+      "summary": "A city relies on one low-lying road for transit to a clinic and several workplaces, and heavy rain can interrupt that connection. Planning now should consider both today's riders and the people who will inherit the service and its upkeep, with practical steps introduced in a sensible order.",
+      "learning_objectives": [
+        "Evaluate who benefits from a transit resilience decision now and in the future.",
+        "Identify how ongoing upkeep affects fairness across generations.",
+        "Select a sensible first phase for improving service continuity."
+      ],
+      "facts": [
+        "Intergenerational fairness asks planners to consider whether today's decisions leave future residents with useful services, manageable upkeep, and avoidable risks.",
+        "A one-time construction decision is not the whole plan: ongoing maintenance and the ability to adapt also matter to future users.",
+        "A route's exposure to a hazard can disrupt access even when the transit service itself is otherwise available.",
+        "Phasing can begin with understanding the vulnerable connection and preparing alternatives, then use that information to guide later improvements; the right sequence depends on local needs and resources."
+      ],
+      "scenario": {
+        "context": "In a city, a low-lying road is the only direct transit connection from several neighbourhoods to a clinic and nearby workplaces. Heavy rain has sometimes closed the road. Current riders want reliable trips, while city officials also want future residents to inherit a service that can be maintained and adapted.",
+        "planning_challenge": "Improve continuity without making a short-term choice that ignores future upkeep or leaves current riders without a practical option during closures.",
+        "player_task": "Choose a fair planning principle and a first step for phasing improvements to the vulnerable connection.",
+        "constraints": [
+          "The low-lying road is the only direct connection to the clinic and workplaces.",
+          "The city has limited resources for immediate changes.",
+          "Rain-related disruption is possible, but its timing and severity are uncertain."
+        ],
+        "reflection_question": "How should the city balance immediate reliability for current riders against the maintenance needs and risks future residents may face?"
+      },
+      "questions": [
+        {
+          "prompt": "Which principle best supports intergenerational fairness in planning for this transit connection?",
+          "explanation": "A fair decision considers the access current riders need as well as the upkeep and risks future residents may inherit.",
+          "options": [
+            {
+              "text": "Prioritize today's construction and leave future maintenance decisions to later residents.",
+              "is_correct": false,
+              "feedback": "This overlooks the possibility that future users may inherit an unreliable service or an unresolved upkeep burden."
+            },
+            {
+              "text": "Consider current riders' access together with future upkeep and the connection's exposure to rain.",
+              "is_correct": true,
+              "feedback": "This weighs present needs alongside the long-term condition and vulnerability of the service."
+            },
+            {
+              "text": "Avoid improving the connection until the city can predict every future rain event.",
+              "is_correct": false,
+              "feedback": "Exact certainty is not required to recognize a known vulnerable link and plan carefully around uncertainty."
+            },
+            {
+              "text": "Spend only where future residents live, even if current riders lose access to the clinic.",
+              "is_correct": false,
+              "feedback": "Fairness across generations does not mean disregarding the essential needs of people using the service now."
+            }
+          ]
+        },
+        {
+          "prompt": "What is the most sensible first phase for addressing the vulnerable connection?",
+          "explanation": "Understanding the vulnerable link and preparing an alternative plan gives the city a practical basis for deciding which later improvements are most useful.",
+          "options": [
+            {
+              "text": "Build a major replacement immediately without first checking the route's needs or upkeep.",
+              "is_correct": false,
+              "feedback": "This risks committing resources before the city understands what needs to be protected or maintained."
+            },
+            {
+              "text": "Wait until a long closure occurs, then begin identifying affected destinations.",
+              "is_correct": false,
+              "feedback": "Waiting leaves riders and planners without a prepared response to a disruption that is already a known possibility."
+            },
+            {
+              "text": "Map the vulnerable link and essential destinations, and prepare an alternate-trip plan before choosing later improvements.",
+              "is_correct": true,
+              "feedback": "This creates a clear starting point for both near-term continuity and informed future investment."
+            },
+            {
+              "text": "Focus only on the clinic and remove workplaces from the planning review.",
+              "is_correct": false,
+              "feedback": "The scenario identifies both clinic trips and workplace access as important uses of the connection."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 11,
+      "title": "From Storm Preparation to Service Recovery",
+      "summary": "A storm has closed the road used by a city's main bus route, disrupting trips to work and school. Understanding the difference between preventing exposure, preparing alternatives, responding during the closure, and recovering afterward helps planners choose actions that fit the moment.",
+      "learning_objectives": [
+        "Distinguish prevention, preparedness, response, and recovery in a transit disruption.",
+        "Trace how reliance on one exposed road can interrupt service.",
+        "Choose an immediate action that helps riders during a closure."
+      ],
+      "facts": [
+        "Prevention aims to reduce exposure to a known cause of disruption; it does not guarantee that service will never be interrupted.",
+        "Preparedness means arranging plans and responsibilities before a disruption, such as identifying possible alternate connections.",
+        "Response is the action taken during an event, while recovery restores service and can include learning from what happened.",
+        "When a route depends on one road, a closure of that road can interrupt the route; a notice alone informs riders but does not create a travel alternative."
+      ],
+      "scenario": {
+        "context": "A storm has closed the road used by the main bus route in a city. Riders who use the route to reach work and school are asking what to do. The transit team has not yet shared an alternate-trip plan, and road crews are assessing when the road can reopen.",
+        "planning_challenge": "The city needs an immediate response for riders and a better plan for future storms, while recognizing that reopening the road and restoring service take coordination.",
+        "player_task": "Choose a cause-and-effect lesson from the closure and select the most useful action while the road remains closed.",
+        "constraints": [
+          "The main route depends on the closed road.",
+          "The road's reopening time is not yet known.",
+          "Riders need current information as well as a possible way to continue their trips."
+        ],
+        "reflection_question": "After service returns, what could the city learn from this closure to reduce disruption or help riders cope next time?"
+      },
+      "questions": [
+        {
+          "prompt": "What cause-and-effect lesson is most directly supported by the closure?",
+          "explanation": "The route relies on one road, so closing that road interrupts service; this points to a vulnerability planners can address through prevention or preparedness.",
+          "options": [
+            {
+              "text": "A route that depends on one road can be interrupted when that road closes.",
+              "is_correct": true,
+              "feedback": "This links the route's dependence on the road to the service interruption riders experienced."
+            },
+            {
+              "text": "Sharing a notice prevents the storm from closing the road.",
+              "is_correct": false,
+              "feedback": "A notice helps inform riders but does not prevent the physical cause of the closure."
+            },
+            {
+              "text": "The storm proves that transit cannot serve work or school trips.",
+              "is_correct": false,
+              "feedback": "One disruption does not show that transit cannot be useful; it shows that this route has a vulnerability."
+            },
+            {
+              "text": "Restoring service automatically means the route is prepared for future storms.",
+              "is_correct": false,
+              "feedback": "Recovery restores service, but future preparedness requires planning for what to do if disruption happens again."
+            }
+          ]
+        },
+        {
+          "prompt": "What is the most useful immediate action while the road remains closed?",
+          "explanation": "A response should help riders during the current event, so the city should coordinate a usable alternative if possible and explain it clearly.",
+          "options": [
+            {
+              "text": "Wait for recovery to finish before telling riders what is happening.",
+              "is_correct": false,
+              "feedback": "Riders need information during the closure, not only after normal service returns."
+            },
+            {
+              "text": "Share a clear update and coordinate a possible alternate trip around the closure.",
+              "is_correct": true,
+              "feedback": "This addresses riders' immediate need for information and a practical way to continue their journeys."
+            },
+            {
+              "text": "Begin a long-term review but provide no guidance during the current closure.",
+              "is_correct": false,
+              "feedback": "Long-term learning matters, but it does not meet riders' immediate need to understand their options."
+            },
+            {
+              "text": "Tell riders the route is operating normally while the road is closed.",
+              "is_correct": false,
+              "feedback": "That would give misleading information and could leave people unable to plan their trips."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "A Backup Path When the Main Route Fails",
+      "summary": "An outer neighbourhood depends on a single transit corridor that passes through a tunnel, and a tunnel closure can cut off trips to jobs and essential services. Redundancy means having another usable way to maintain important connections, not merely adding more service to the same vulnerable path.",
+      "learning_objectives": [
+        "Explain what makes an alternate transit connection a form of redundancy.",
+        "Distinguish an independent backup from a larger service on the same vulnerable corridor.",
+        "Compare continuity options using access to important destinations as a criterion."
+      ],
+      "facts": [
+        "Redundancy is an additional usable path or arrangement that can keep an important connection available when the usual one fails.",
+        "Adding more service to a route that depends on the same vulnerable link does not remove that shared point of failure.",
+        "A backup is useful only if it can connect affected riders to important destinations; a nominal alternative that does not serve their needs provides little continuity.",
+        "A separate route may be less direct or require coordination, so planners should weigh reliability and access against the inconvenience of the alternative."
+      ],
+      "scenario": {
+        "context": "Residents in an outer neighbourhood use one transit corridor through a tunnel to reach jobs and essential services. A tunnel closure would interrupt that corridor. The city is comparing two approaches: strengthen service along the existing corridor or plan an alternate connection using a different route, which may be less direct.",
+        "planning_challenge": "Maintain access during a tunnel closure without assuming that a larger version of the same corridor provides a true backup.",
+        "player_task": "Explain what would count as redundancy and choose which approach better preserves continuity during a tunnel closure.",
+        "constraints": [
+          "The existing corridor depends on the tunnel.",
+          "The alternate connection may take a less direct path.",
+          "Any backup should still connect the neighbourhood to important destinations."
+        ],
+        "reflection_question": "How much extra travel time might residents accept for a backup connection that remains usable when the main corridor fails?"
+      },
+      "questions": [
+        {
+          "prompt": "Which description best captures redundancy in this transit situation?",
+          "explanation": "Redundancy means having an additional usable connection that does not depend on the same tunnel, so a failure there does not remove every option.",
+          "options": [
+            {
+              "text": "Providing a separate usable connection that avoids the tunnel and serves important destinations.",
+              "is_correct": true,
+              "feedback": "This describes an alternative that can continue to connect residents when the main tunnel route fails."
+            },
+            {
+              "text": "Adding more service along the same tunnel corridor.",
+              "is_correct": false,
+              "feedback": "More service may help in normal conditions, but it still shares the tunnel's vulnerability."
+            },
+            {
+              "text": "Building a backup that does not connect residents to jobs or essential services.",
+              "is_correct": false,
+              "feedback": "An alternative is not useful continuity if it does not reach the destinations residents need."
+            },
+            {
+              "text": "Giving riders a description of the tunnel after it has closed.",
+              "is_correct": false,
+              "feedback": "Information can help people understand a disruption, but it is not an alternate connection."
+            }
+          ]
+        },
+        {
+          "prompt": "Which approach better maintains access if the tunnel closes?",
+          "explanation": "The alternate connection avoids the same vulnerable tunnel and can preserve access, provided it reaches important destinations; strengthening the existing corridor alone leaves the shared vulnerability in place.",
+          "options": [
+            {
+              "text": "Strengthen only the existing corridor, since improved service removes the tunnel dependency.",
+              "is_correct": false,
+              "feedback": "Improving the corridor does not remove its reliance on the tunnel during a closure."
+            },
+            {
+              "text": "Plan a less direct alternate connection on a different route that reaches key destinations.",
+              "is_correct": true,
+              "feedback": "This offers a distinct path that can keep important trips possible when the tunnel is unavailable."
+            },
+            {
+              "text": "Suspend all planning until a tunnel closure actually happens.",
+              "is_correct": false,
+              "feedback": "Waiting leaves the city without a considered alternative when the disruption occurs."
+            },
+            {
+              "text": "Create a route that avoids the tunnel but ends before reaching the job and service areas.",
+              "is_correct": false,
+              "feedback": "Avoiding the tunnel is not enough if riders cannot reach the destinations the connection is intended to serve."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

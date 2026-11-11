@@ -1,0 +1,509 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "industry_logistics",
+  "language_code": "vi",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0e624d3ffc1e45f5006af427b636c087d2a6af4a0c5432a5a6",
+  "lessons": [
+    {
+      "scenario_number": 25,
+      "title": "Lắng nghe khu phố trước khi chọn địa điểm",
+      "summary": "Một xưởng sản xuất có thể tạo việc làm, nhưng cư dân gần đó lo xe chở hàng gây ồn và đông đường. Hỏi ý kiến người chịu ảnh hưởng giúp thành phố hiểu nhu cầu thực tế và so sánh phương án dựa trên cả lợi ích lẫn những hệ thống cần thiết để hoạt động.",
+      "learning_objectives": [
+        "Nêu được nhu cầu và mối lo khác nhau của cư dân và người lao động.",
+        "Nhận diện các hệ thống hỗ trợ cần có để cơ sở sản xuất vận hành.",
+        "Dự đoán một hệ quả ngoài dự kiến của lựa chọn địa điểm."
+      ],
+      "facts": [
+        "Việc làm tại cơ sở sản xuất có thể hữu ích cho cư dân, nhưng lợi ích phụ thuộc vào việc người lao động có thể tiếp cận nơi làm việc.",
+        "Sản xuất và giao hàng phụ thuộc vào đường đi phù hợp; một địa điểm thuận tiện cho xe hàng vẫn có thể gây bất tiện cho người sống dọc tuyến đường.",
+        "Tham vấn cư dân giúp phát hiện thời điểm, tuyến đường hoặc nhóm người chịu ảnh hưởng mà bản đồ vị trí đơn thuần có thể bỏ sót.",
+        "Đặt kho hoặc xưởng gần khách hàng có thể rút ngắn một số chặng vận chuyển, nhưng cũng có thể đưa thêm xe tải và tiếng ồn tới khu dân cư."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc Eudapolis, một khu dân cư đang xem xét đề xuất mở Xưởng sản xuất gần tuyến đường thường dùng để đi làm. Một số cư dân mong có thêm việc làm gần nhà; những người sống sát đường lo ngại xe chở hàng và tiếng ồn.",
+        "planning_challenge": "Thành phố cần chọn địa điểm và cách vận hành phù hợp, cân nhắc cơ hội việc làm, khả năng tiếp cận của người lao động và ảnh hưởng đến cư dân lân cận.",
+        "player_task": "Hãy xác định những cư dân và người lao động cần được hỏi ý kiến, rồi so sánh địa điểm gần khu dân cư với địa điểm gần tuyến đường vận chuyển chính.",
+        "constraints": [
+          "Tuyến đường vận chuyển chính cũng là lối đi hằng ngày của cư dân.",
+          "Người lao động cần có cách tiếp cận nơi làm việc thuận tiện.",
+          "Cư dân chưa thống nhất về việc làm gần nhà và việc giảm xe tải trong khu phố."
+        ],
+        "reflection_question": "Thành phố nên cân nhắc thế nào nếu địa điểm tạo thêm việc làm nhưng làm tăng bất tiện cho một nhóm cư dân?"
+      },
+      "questions": [
+        {
+          "prompt": "Muốn Xưởng sản xuất hoạt động và đưa hàng tới nơi cần thiết, thành phố nên kiểm tra sự phụ thuộc nào trước tiên?",
+          "explanation": "Cơ sở sản xuất cần người lao động có thể đến nơi làm việc và hàng hóa có tuyến đường phù hợp để lưu chuyển. Xem xét các mối liên hệ này giúp tránh chọn một địa điểm thuận tiện trên giấy nhưng khó vận hành trong thực tế.",
+          "options": [
+            {
+              "text": "Khả năng tiếp cận của người lao động và tuyến đường vận chuyển hàng hóa",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là những điều kiện liên kết nơi làm việc với người lao động và nơi sản xuất với hoạt động giao hàng."
+            },
+            {
+              "text": "Mức độ gần các cửa hàng mua sắm của cư dân",
+              "is_correct": false,
+              "feedback": "Sự gần gũi với cửa hàng không cho biết người lao động có đến được xưởng hay hàng hóa có thể được vận chuyển thuận lợi không."
+            },
+            {
+              "text": "Số lượng người đi bộ qua địa điểm mỗi ngày",
+              "is_correct": false,
+              "feedback": "Lưu lượng người đi bộ không thay thế việc kiểm tra tuyến đường chở hàng và khả năng tiếp cận nơi làm việc."
+            },
+            {
+              "text": "Mức độ yên tĩnh của khu phố trước khi có đề xuất",
+              "is_correct": false,
+              "feedback": "Đây là thông tin hữu ích để đánh giá ảnh hưởng, nhưng chưa xác định các hệ thống cần thiết để xưởng hoạt động."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu đặt một Kho hàng sát khu dân cư để tiện giao nhận, hệ quả ngoài dự kiến nào thành phố nên xem xét?",
+          "explanation": "Vị trí gần khu dân cư có thể thuận tiện cho một số chuyến giao hàng, nhưng hoạt động giao nhận cũng có thể làm tăng xe tải và tiếng ồn trên các tuyến cư dân thường sử dụng. Đánh giá cả hai mặt giúp không nhầm sự tiện lợi cho vận chuyển với lợi ích cho mọi người.",
+          "options": [
+            {
+              "text": "Xe chở hàng có thể tăng trên đường dân cư và gây thêm tiếng ồn",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là ảnh hưởng có thể xảy ra cần được kiểm tra với cư dân, dù mức độ phụ thuộc vào cách vận hành và điều kiện tại chỗ."
+            },
+            {
+              "text": "Người lao động chắc chắn sẽ sống ngay cạnh Kho hàng",
+              "is_correct": false,
+              "feedback": "Gần nơi làm việc không có nghĩa người lao động sẽ chuyển nhà đến đó; kết luận này bỏ qua lựa chọn của từng người."
+            },
+            {
+              "text": "Việc giao hàng sẽ không cần dùng đến đường phố",
+              "is_correct": false,
+              "feedback": "Kho hàng vẫn cần kết nối vận chuyển; lựa chọn địa điểm không làm biến mất nhu cầu đi lại của hàng hóa."
+            },
+            {
+              "text": "Mọi cư dân đều sẽ có thêm việc làm tại Kho hàng",
+              "is_correct": false,
+              "feedback": "Cơ hội việc làm không đồng nghĩa tất cả cư dân đều được tuyển dụng hoặc phù hợp với công việc."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 26,
+      "title": "Việc làm hôm nay, nguồn lực ngày mai",
+      "summary": "Một nhà máy mới có thể đáp ứng nhu cầu việc làm hiện tại, trong khi cộng đồng cũng muốn giữ gìn nguồn lực cho tương lai. Thay vì chỉ chấp thuận hoặc bác bỏ đề xuất, thành phố có thể đánh giá điều kiện vận hành và theo dõi dấu hiệu cho biết những điều kiện đó có đang được đáp ứng hay không.",
+      "learning_objectives": [
+        "So sánh lợi ích việc làm trước mắt với trách nhiệm bảo vệ nguồn lực lâu dài.",
+        "Đánh giá một chính sách dựa trên mục tiêu và cách theo dõi kết quả.",
+        "Chọn chỉ báo phù hợp để phát hiện xu hướng sử dụng tài nguyên."
+      ],
+      "facts": [
+        "Lợi ích kinh tế trước mắt không tự cho biết hoạt động có thể duy trì lâu dài; cần xem xét áp lực lên tài nguyên và môi trường cùng với việc làm.",
+        "Điều kiện gắn với theo dõi và xem xét lại có thể giúp thành phố điều chỉnh cách quản lý khi thông tin mới cho thấy vấn đề, nhưng không bảo đảm mọi tác động sẽ được ngăn chặn.",
+        "Một chỉ báo hữu ích liên quan trực tiếp đến mối lo cần quản lý và có thể được quan sát lặp lại theo thời gian.",
+        "Tổng lượng tài nguyên sử dụng có thể thay đổi khi quy mô hoạt động thay đổi; xem xét nó cùng mức hoạt động giúp diễn giải xu hướng cẩn thận hơn."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc Eudapolis, đề xuất xây Nhà máy được nhiều người lao động ủng hộ vì có thể tạo việc làm. Một số cư dân lo việc sử dụng tài nguyên và chất thải sẽ để lại gánh nặng cho những người sống trong thành phố về sau.",
+        "planning_challenge": "Thành phố cần cân nhắc lợi ích kinh tế hiện tại với việc quản lý tác động và nguồn lực trong tương lai.",
+        "player_task": "Hãy đánh giá phương án cho phép hoạt động có kèm theo kế hoạch theo dõi việc sử dụng tài nguyên và xem xét lại khi xuất hiện dấu hiệu đáng lo.",
+        "constraints": [
+          "Người lao động cần cơ hội việc làm trong thời gian gần.",
+          "Cộng đồng muốn duy trì nguồn lực và môi trường sống cho tương lai.",
+          "Thành phố chưa có đủ thông tin để biết mức sử dụng tài nguyên sẽ thay đổi ra sao khi nhà máy hoạt động."
+        ],
+        "reflection_question": "Những lợi ích nào hôm nay là đáng để theo đuổi, và điều gì cần được theo dõi để không chuyển gánh nặng sang thế hệ sau?"
+      },
+      "questions": [
+        {
+          "prompt": "Thành phố muốn cân bằng việc làm trước mắt với trách nhiệm lâu dài. Cách đánh giá chính sách nào phù hợp nhất với đề xuất Nhà máy?",
+          "explanation": "Cho phép hoạt động cùng kế hoạch theo dõi và xem xét lại giữ được cơ hội đánh giá lợi ích việc làm, đồng thời tạo cơ sở để phản ứng nếu việc sử dụng tài nguyên gây lo ngại. Chỉ phê duyệt hoặc bác bỏ mà không xét điều kiện và thông tin theo dõi sẽ bỏ lỡ một phần của quyết định.",
+          "options": [
+            {
+              "text": "Xem xét lợi ích việc làm cùng kế hoạch theo dõi tài nguyên và điều chỉnh khi cần",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này cân nhắc lợi ích hiện tại và tạo cơ hội xem lại quyết định dựa trên thông tin về tác động lâu dài."
+            },
+            {
+              "text": "Chấp thuận ngay vì mọi nhà máy đều tạo ra lợi ích lâu dài",
+              "is_correct": false,
+              "feedback": "Lợi ích việc làm có thể đáng kể, nhưng không bảo đảm mọi hệ quả về tài nguyên đều chấp nhận được."
+            },
+            {
+              "text": "Bác bỏ đề xuất chỉ vì chưa biết chính xác mức sử dụng tài nguyên",
+              "is_correct": false,
+              "feedback": "Sự chưa chắc chắn là lý do để theo dõi và cân nhắc điều kiện, không tự nó chứng minh rằng phương án phải bị bác bỏ."
+            },
+            {
+              "text": "Đánh giá chính sách chỉ bằng số việc làm được đề xuất",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua mối lo về tài nguyên và trách nhiệm đối với cư dân trong tương lai."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu mối lo chính là tài nguyên có thể bị sử dụng quá mức, chỉ báo nào giúp thành phố theo dõi vấn đề hữu ích nhất?",
+          "explanation": "Theo dõi lượng tài nguyên nhà máy sử dụng theo thời gian, đồng thời ghi nhận mức hoạt động, giúp thành phố hiểu thay đổi có thể liên quan đến quy mô sản xuất ra sao. Chỉ báo này không tự quyết định mức sử dụng có chấp nhận được hay không, nhưng cung cấp thông tin phù hợp để xem xét.",
+          "options": [
+            {
+              "text": "Lượng tài nguyên nhà máy sử dụng theo thời gian, đặt cạnh mức hoạt động",
+              "is_correct": true,
+              "feedback": "Đúng. Chỉ báo này gắn trực tiếp với mối lo và giúp diễn giải thay đổi theo bối cảnh hoạt động."
+            },
+            {
+              "text": "Số người ghé thăm các cửa hàng gần nhà máy",
+              "is_correct": false,
+              "feedback": "Lượt ghé cửa hàng không cho biết nhà máy sử dụng tài nguyên ở mức nào."
+            },
+            {
+              "text": "Mức độ hài lòng chung của người lao động",
+              "is_correct": false,
+              "feedback": "Sự hài lòng quan trọng nhưng không thay thế việc theo dõi trực tiếp sử dụng tài nguyên."
+            },
+            {
+              "text": "Số xe đạp đi qua khu dân cư lân cận",
+              "is_correct": false,
+              "feedback": "Chỉ báo này không liên hệ rõ với mối lo về tài nguyên của nhà máy."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 27,
+      "title": "Giữ hàng thiết yếu lưu thông khi gián đoạn",
+      "summary": "Một Kho hàng có thể hỗ trợ việc phân phối hàng thiết yếu, nhưng khả năng phục vụ cư dân phụ thuộc vào đường đi chứ không chỉ vào vị trí trên bản đồ. Thành phố cần tính đến cả những khu vực khó tiếp cận và cách duy trì giao hàng nếu một tuyến đường bị gián đoạn.",
+      "learning_objectives": [
+        "Phân biệt vị trí gần với khả năng tiếp cận dịch vụ.",
+        "So sánh phạm vi phục vụ của các địa điểm dựa trên mạng lưới đường đi.",
+        "Nêu một cách duy trì phân phối khi một tuyến đường bị gián đoạn."
+      ],
+      "facts": [
+        "Một cơ sở ở gần khu dân cư không nhất thiết dễ tiếp cận nếu tuyến đường tới đó bị hạn chế hoặc thường bị gián đoạn.",
+        "Phạm vi phục vụ phụ thuộc vào việc hàng hóa có thể đến được các khu vực cần thiết, không chỉ khoảng cách theo đường chim bay.",
+        "Khi một tuyến đường bị đóng, phương án dựa vào duy nhất tuyến đó dễ mất khả năng phục vụ; xem xét đường thay thế giúp tăng tính liên tục.",
+        "Duy trì dịch vụ trong tình huống khẩn cấp cần phối hợp tuyến giao hàng và nguồn hàng dự phòng; một địa điểm thuận lợi tự nó không bảo đảm phân phối liên tục."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc Eudapolis, Kho hàng đang được đề xuất để hỗ trợ giao thực phẩm và vật dụng thiết yếu đến các khu dân cư. Một tuyến đường chính có thể bị đóng khi xảy ra sự cố, và cư dân ở phía xa tuyến này lo rằng họ sẽ nhận hàng chậm hơn.",
+        "planning_challenge": "Thành phố cần chọn cách phục vụ các khu dân cư khác nhau mà không phụ thuộc hoàn toàn vào một tuyến đường.",
+        "player_task": "Hãy so sánh địa điểm theo khả năng tiếp cận nhiều khu dân cư, rồi đề xuất cách duy trì giao hàng nếu tuyến đường chính không sử dụng được.",
+        "constraints": [
+          "Một tuyến đường chính nối Kho hàng với một số khu dân cư có thể bị gián đoạn.",
+          "Các khu dân cư nằm ở hai phía khác nhau của tuyến đường.",
+          "Hàng thiết yếu cần được phân phối ngay cả khi việc đi lại gặp trở ngại."
+        ],
+        "reflection_question": "Thành phố nên phân chia nguồn lực thế nào nếu phục vụ khu vực khó tiếp cận đòi hỏi thêm phương án dự phòng?"
+      },
+      "questions": [
+        {
+          "prompt": "Muốn Kho hàng phục vụ được nhiều khu dân cư hơn, thành phố nên ưu tiên đặc điểm nào khi so sánh địa điểm?",
+          "explanation": "Khả năng kết nối đến nhiều khu dân cư qua các tuyến đường sử dụng được là căn cứ phù hợp để mở rộng phạm vi phục vụ. Chọn nơi chỉ gần một nhóm cư dân có thể bỏ lại những khu vực khó tiếp cận hơn.",
+          "options": [
+            {
+              "text": "Kết nối được với nhiều khu dân cư qua các tuyến đường phù hợp",
+              "is_correct": true,
+              "feedback": "Đúng. Khả năng tiếp cận qua mạng lưới đường đi cho biết hàng hóa có thể tới những khu vực nào."
+            },
+            {
+              "text": "Nằm sát khu dân cư đông nhất dù chỉ có một tuyến đường tới đó",
+              "is_correct": false,
+              "feedback": "Vị trí gần một khu dân cư có thể thuận tiện cho nơi đó nhưng chưa cho thấy các khu vực khác được phục vụ."
+            },
+            {
+              "text": "Nằm ở nơi xa nhất mọi khu dân cư để tránh giao thông",
+              "is_correct": false,
+              "feedback": "Tránh giao thông không giúp hàng hóa đến được người cần nhận."
+            },
+            {
+              "text": "Nằm gần trung tâm thành phố mà không cần xem xét các tuyến đường",
+              "is_correct": false,
+              "feedback": "Khoảng cách tới trung tâm không thay thế việc xem xét kết nối thực tế với từng khu dân cư."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu tuyến đường chính bị đóng, cách chuẩn bị nào giúp việc phân phối hàng thiết yếu có khả năng tiếp tục tốt hơn?",
+          "explanation": "Lập trước tuyến đường thay thế và xác định nguồn hàng dự phòng giúp thành phố có phương án khi tuyến chính bị gián đoạn. Chỉ dựa vào Kho hàng và tuyến đường hiện tại có thể khiến dịch vụ ngừng đến một số khu vực.",
+          "options": [
+            {
+              "text": "Xác định tuyến giao hàng thay thế và nguồn hàng dự phòng",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án thay thế giúp giảm sự phụ thuộc vào một tuyến đường hoặc một nguồn cung duy nhất."
+            },
+            {
+              "text": "Tiếp tục dùng tuyến chính và chờ đến khi tuyến đó mở lại",
+              "is_correct": false,
+              "feedback": "Cách này không duy trì được giao hàng trong thời gian tuyến đường bị đóng."
+            },
+            {
+              "text": "Chỉ giao hàng đến khu dân cư gần Kho hàng nhất",
+              "is_correct": false,
+              "feedback": "Ưu tiên khu vực gần nhất sẽ bỏ mặc các khu vực khác đang cần hàng thiết yếu."
+            },
+            {
+              "text": "Chuyển toàn bộ hàng sang một khu dân cư đông đúc để chờ xử lý",
+              "is_correct": false,
+              "feedback": "Tập trung hàng tại một nơi không giải quyết được việc đưa hàng tới các khu vực bị ảnh hưởng."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 28,
+      "title": "Đo đúng điều dịch vụ cần cải thiện",
+      "summary": "Một thành phố muốn biết hoạt động của Kho hàng có phục vụ tốt mà không gây thêm phiền toái cho khu phố hay không. Các cơ quan cần thống nhất thông tin theo dõi, còn cư dân và người giao hàng có thể giúp xác định những vấn đề mà số liệu hành chính không thể hiện đầy đủ.",
+      "learning_objectives": [
+        "Xác định vai trò của phối hợp giữa các cơ quan khi theo dõi dịch vụ.",
+        "Chọn chỉ báo liên quan trực tiếp đến vấn đề cần đánh giá.",
+        "Mô tả cách đưa trải nghiệm cộng đồng vào quyết định vận hành."
+      ],
+      "facts": [
+        "Các cơ quan có thể theo dõi những phần khác nhau của hoạt động; thống nhất cách ghi nhận giúp ghép thông tin mà không nhầm lẫn giữa các chỉ báo.",
+        "Một chỉ báo về thời gian giao hàng cho biết khía cạnh khác với phản ánh về tiếng ồn; chọn chỉ báo cần bám sát câu hỏi thành phố muốn trả lời.",
+        "Cư dân và người làm công việc giao nhận có trải nghiệm khác nhau về cùng một tuyến đường, nên hỏi cả hai nhóm có thể làm rõ các đánh đổi.",
+        "Tham gia góp ý không chỉ là thông báo quyết định đã có; cộng đồng cần cơ hội nêu vấn đề trước khi thành phố chốt cách vận hành."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc Eudapolis, thành phố đang xem xét cách vận hành một Kho hàng. Cơ quan phụ trách giao thông có thông tin về xe tải, bộ phận quy hoạch theo dõi hoạt động sử dụng đất, còn cư dân gần tuyến giao hàng thường phản ánh về tiếng ồn và giờ hoạt động.",
+        "planning_challenge": "Thành phố cần phối hợp các bên để đánh giá chất lượng dịch vụ và quyết định cách vận hành mà không bỏ qua trải nghiệm của cộng đồng.",
+        "player_task": "Hãy đề xuất cách các cơ quan thống nhất theo dõi hoạt động, đồng thời xác định nhóm cộng đồng cần tham gia trước khi quyết định giờ và tuyến giao hàng.",
+        "constraints": [
+          "Thông tin liên quan đang do các cơ quan khác nhau nắm giữ.",
+          "Cư dân và người giao hàng có thể trải nghiệm cùng tuyến đường theo những cách khác nhau.",
+          "Thành phố cần đánh giá cả việc giao hàng lẫn ảnh hưởng đến khu dân cư."
+        ],
+        "reflection_question": "Nếu số liệu cho thấy giao hàng thuận tiện nhưng cư dân vẫn gặp phiền toái, thành phố nên cân nhắc tiếng nói của các nhóm ra sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Để đánh giá hoạt động Kho hàng một cách phối hợp, bước nào phù hợp nhất cho các cơ quan liên quan?",
+          "explanation": "Thống nhất các chỉ báo, cách ghi nhận và trách nhiệm chia sẻ thông tin giúp cơ quan giao thông và quy hoạch cùng xem xét dịch vụ lẫn ảnh hưởng tại khu dân cư. Nếu mỗi bên dùng thông tin rời rạc, thành phố khó có bức tranh chung.",
+          "options": [
+            {
+              "text": "Thống nhất chỉ báo và cách chia sẻ thông tin giữa các cơ quan",
+              "is_correct": true,
+              "feedback": "Đúng. Cách làm này giúp nối dữ liệu về giao thông và hoạt động sử dụng đất để đánh giá quyết định chung."
+            },
+            {
+              "text": "Để mỗi cơ quan tự theo dõi mà không trao đổi kết quả",
+              "is_correct": false,
+              "feedback": "Thông tin riêng lẻ có thể bỏ qua mối liên hệ giữa giao hàng và ảnh hưởng lên khu phố."
+            },
+            {
+              "text": "Chỉ dùng phản ánh của cư dân thay cho mọi thông tin khác",
+              "is_correct": false,
+              "feedback": "Phản ánh của cư dân quan trọng nhưng không thay thế thông tin về hoạt động giao thông và dịch vụ."
+            },
+            {
+              "text": "Chờ đến khi Kho hàng hoạt động lâu rồi mới xác định cần theo dõi điều gì",
+              "is_correct": false,
+              "feedback": "Nếu không thống nhất cách theo dõi từ trước, thành phố có thể thiếu thông tin để so sánh và nhận biết vấn đề."
+            }
+          ]
+        },
+        {
+          "prompt": "Trước khi quyết định giờ và tuyến giao hàng, cách tham gia nào giúp thành phố hiểu rõ hơn các đánh đổi?",
+          "explanation": "Hỏi cư dân sống dọc tuyến và người trực tiếp giao hàng trước khi chốt phương án giúp nhận ra cả ảnh hưởng tại khu phố lẫn nhu cầu vận hành. Chỉ thông báo quyết định sau khi đã chọn không tạo cơ hội để những trải nghiệm đó định hình phương án.",
+          "options": [
+            {
+              "text": "Mời cư dân gần tuyến và người giao hàng góp ý trước khi chốt phương án",
+              "is_correct": true,
+              "feedback": "Đúng. Hai nhóm có góc nhìn bổ sung về tiếng ồn, giờ hoạt động và tính thực tế của tuyến giao hàng."
+            },
+            {
+              "text": "Chỉ hỏi chủ Kho hàng rồi thông báo quyết định cho cư dân",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua người chịu ảnh hưởng trực tiếp và người thực hiện giao hàng."
+            },
+            {
+              "text": "Chỉ hỏi cư dân ở xa tuyến giao hàng",
+              "is_correct": false,
+              "feedback": "Họ có thể có ý kiến hữu ích, nhưng ít trực tiếp trải nghiệm ảnh hưởng của tuyến đường được xem xét."
+            },
+            {
+              "text": "Đợi đến khi có nhiều khiếu nại rồi mới mời cộng đồng tham gia",
+              "is_correct": false,
+              "feedback": "Tham gia quá muộn khiến cộng đồng khó góp ý vào lựa chọn giờ và tuyến ngay từ đầu."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 29,
+      "title": "Chọn nơi làm việc, giữ gìn môi trường",
+      "summary": "Một Xưởng sửa chữa được đề xuất tại một khu đất đã có hoạt động việc làm hoặc trên một khu đất còn trống ở rìa thành phố. So sánh hai phương án theo mức phù hợp với hoạt động xung quanh và ảnh hưởng môi trường giúp thành phố nhận ra rằng tránh một dạng tác động có thể làm nổi bật một dạng khác.",
+      "learning_objectives": [
+        "So sánh mức phù hợp giữa địa điểm đề xuất và các hoạt động sử dụng đất xung quanh.",
+        "Nhận diện sự đánh đổi giữa tái sử dụng đất đã phát triển và bảo vệ đất trống.",
+        "Nêu tiêu chí cần dùng khi lựa chọn giữa các phương án địa điểm."
+      ],
+      "facts": [
+        "Địa điểm gần các hoạt động việc làm và tuyến giao thông có thể phù hợp hơn với nhu cầu vận chuyển, nhưng vẫn cần xét những người sống hoặc làm việc gần đó.",
+        "Tái sử dụng khu đất đã phát triển có thể tránh chuyển đổi đất trống, song hoạt động mới vẫn có thể làm tăng tiếng ồn hoặc xe cộ ở khu vực hiện hữu.",
+        "Giữ lại đất trống có thể bảo toàn không gian mở, nhưng xây dựng ở rìa thành phố có thể tạo thêm nhu cầu kết nối và vận chuyển.",
+        "Đánh giá địa điểm bằng nhiều tiêu chí giúp tránh giả định rằng một lựa chọn tốt về giao thông cũng tự động tốt về môi trường."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc Eudapolis, một Xưởng sửa chữa đang được cân nhắc tại hai nơi: khu đất đã phát triển, gần các hoạt động việc làm khác, hoặc một khu đất còn trống ở rìa thành phố. Người lao động cần đi lại thuận tiện; cư dân muốn hạn chế xe cộ và giữ gìn không gian mở.",
+        "planning_challenge": "Thành phố cần so sánh mức phù hợp với hoạt động xung quanh và các ảnh hưởng về đất đai, giao thông, tiếng ồn.",
+        "player_task": "Hãy so sánh hai địa điểm theo khả năng tiếp cận, hoạt động sử dụng đất lân cận và tác động môi trường trước khi chọn phương án.",
+        "constraints": [
+          "Khu đất đã phát triển gần các hoạt động việc làm nhưng có cư dân ở khu vực xung quanh.",
+          "Khu đất còn trống nằm xa hơn các hoạt động việc làm hiện hữu.",
+          "Cộng đồng coi trọng cả khả năng đi lại thuận tiện lẫn việc giữ không gian mở."
+        ],
+        "reflection_question": "Nếu chọn khu đất đã phát triển để giữ lại đất trống, thành phố nên làm gì để không khiến cư dân hiện hữu phải gánh thêm tác động?"
+      },
+      "questions": [
+        {
+          "prompt": "Để đánh giá mức phù hợp về sử dụng đất của Xưởng sửa chữa, thành phố nên xem xét điều gì trước tiên?",
+          "explanation": "Địa điểm gần các hoạt động việc làm khác có thể phù hợp với mục đích sử dụng và nhu cầu đi lại, nhưng cần xem cả các cư dân xung quanh. Cách đánh giá này cân nhắc bối cảnh sử dụng đất thay vì chỉ nhìn vào khoảng cách đến trung tâm.",
+          "options": [
+            {
+              "text": "Mức phù hợp với hoạt động lân cận cùng ảnh hưởng đến cư dân xung quanh",
+              "is_correct": true,
+              "feedback": "Đúng. Đánh giá cả hoạt động hiện hữu và người chịu ảnh hưởng giúp lựa chọn địa điểm có cơ sở hơn."
+            },
+            {
+              "text": "Khoảng cách ngắn nhất tới trung tâm thành phố",
+              "is_correct": false,
+              "feedback": "Khoảng cách đến trung tâm không cho biết địa điểm có phù hợp với các hoạt động xung quanh hay cư dân gần đó không."
+            },
+            {
+              "text": "Số lượng người đi bộ qua khu đất mỗi ngày",
+              "is_correct": false,
+              "feedback": "Lưu lượng người đi bộ không đủ để đánh giá sự tương thích của hoạt động sửa chữa với khu vực."
+            },
+            {
+              "text": "Khả năng tránh mọi tiếp xúc với cư dân, bất kể tuyến đường vận chuyển",
+              "is_correct": false,
+              "feedback": "Tránh cư dân tại khu đất chưa cho biết xe hàng và người lao động có thể đi lại ra sao."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu ưu tiên tránh chuyển đổi khu đất còn trống, thành phố nên hiểu thế nào về việc đặt xưởng trên khu đất đã phát triển?",
+          "explanation": "Tái sử dụng khu đất đã phát triển có thể hạn chế việc chuyển đổi đất trống, nhưng không làm biến mất tác động của hoạt động mới. Thành phố vẫn cần xem xét tiếng ồn và xe cộ đối với cư dân hiện hữu.",
+          "options": [
+            {
+              "text": "Có thể giữ được đất trống, nhưng cần xem xét tác động tập trung tại khu vực đã phát triển",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là sự đánh đổi giữa hạn chế chuyển đổi đất và nguy cơ làm tăng áp lực tại khu vực hiện hữu."
+            },
+            {
+              "text": "Chắc chắn loại bỏ mọi tác động môi trường vì khu đất đã phát triển",
+              "is_correct": false,
+              "feedback": "Tình trạng khu đất không loại bỏ tiếng ồn, xe cộ hay các tác động có thể phát sinh từ hoạt động mới."
+            },
+            {
+              "text": "Luôn gây hại môi trường nhiều hơn so với xây trên khu đất còn trống",
+              "is_correct": false,
+              "feedback": "Không thể kết luận như vậy nếu chưa so sánh các tác động cụ thể của hai địa điểm."
+            },
+            {
+              "text": "Không ảnh hưởng đến cư dân vì khu đất đã có hoạt động việc làm",
+              "is_correct": false,
+              "feedback": "Hoạt động mới vẫn có thể làm thay đổi giao thông và tiếng ồn đối với những người sống gần đó."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 30,
+      "title": "Mở rộng có trách nhiệm qua từng giai đoạn",
+      "summary": "Một thành phố muốn phát triển hoạt động công nghiệp để hỗ trợ việc làm, nhưng các quyết định hôm nay cũng định hình môi trường và khả năng tiếp cận của cư dân mai sau. Chia kế hoạch thành các giai đoạn có đánh giá lại giúp thành phố điều chỉnh khi nhu cầu hoặc thông tin về tác động thay đổi.",
+      "learning_objectives": [
+        "Đánh giá công bằng giữa lợi ích việc làm hiện tại và gánh nặng có thể để lại cho tương lai.",
+        "Nêu cách phối hợp hoạt động công nghiệp với giao thông và quản lý tài nguyên.",
+        "Sắp xếp các bước triển khai theo hướng có thể xem xét và điều chỉnh."
+      ],
+      "facts": [
+        "Công bằng giữa các thế hệ đòi hỏi cân nhắc ai nhận lợi ích và ai có thể chịu chi phí môi trường, tài nguyên hoặc giao thông về sau.",
+        "Một kế hoạch công nghiệp cần được phối hợp với khả năng đi lại và cách quản lý tài nguyên; tách riêng các quyết định có thể để lại thiếu sót cho hệ thống hỗ trợ.",
+        "Triển khai theo giai đoạn tạo cơ hội xem xét nhu cầu và tác động trước khi tiếp tục, nhưng hiệu quả phụ thuộc vào việc thành phố thực sự dùng thông tin để điều chỉnh.",
+        "Ghi nhận nhu cầu của người lao động và lo ngại của cư dân giúp kế hoạch dài hạn phục vụ nhiều nhóm, thay vì chỉ dựa vào lợi ích kinh tế trước mắt."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc Eudapolis, cư dân đang cân nhắc một kế hoạch mở rộng hoạt động công nghiệp, trong đó có đề xuất Nhà máy. Người lao động mong có thêm việc làm; một số cư dân lo rằng giao thông và áp lực lên tài nguyên sẽ ảnh hưởng đến người sống trong thành phố về sau.",
+        "planning_challenge": "Thành phố cần phối hợp phát triển công nghiệp với giao thông và quản lý tài nguyên, đồng thời không chuyển phần lớn chi phí dài hạn cho thế hệ tương lai.",
+        "player_task": "Hãy đề xuất thứ tự triển khai: xem xét nhu cầu và hệ thống hỗ trợ trước, rồi quyết định có mở rộng theo từng giai đoạn hay không dựa trên việc theo dõi tác động.",
+        "constraints": [
+          "Người lao động cần cơ hội việc làm trong hiện tại.",
+          "Khả năng giao thông và tài nguyên của thành phố có giới hạn nhưng chưa được đánh giá đầy đủ.",
+          "Nhu cầu công nghiệp trong tương lai còn chưa chắc chắn.",
+          "Cư dân muốn được biết tác động được theo dõi và quyết định có thể được xem xét lại."
+        ],
+        "reflection_question": "Khi nhu cầu việc làm hiện tại xung đột với việc bảo vệ điều kiện sống của cư dân tương lai, thành phố nên chia sẻ lợi ích và trách nhiệm như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Cách tiếp cận nào thể hiện công bằng nhất giữa người lao động hiện tại và cư dân tương lai khi cân nhắc Nhà máy?",
+          "explanation": "Cân nhắc việc làm cùng kế hoạch theo dõi và quản lý tác động giúp theo đuổi lợi ích hiện tại mà không mặc định rằng thế hệ sau phải chấp nhận mọi chi phí. Cách tiếp cận này cũng tạo cơ hội xem xét lại khi có thông tin mới.",
+          "options": [
+            {
+              "text": "Cân nhắc việc làm cùng biện pháp theo dõi và quản lý tác động lâu dài",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này đưa cả người hưởng lợi hiện tại và người có thể chịu tác động về sau vào quyết định."
+            },
+            {
+              "text": "Ưu tiên việc làm hiện tại và để cư dân tương lai tự xử lý tác động",
+              "is_correct": false,
+              "feedback": "Cách này chuyển trách nhiệm cho những người chưa có tiếng nói trong quyết định hôm nay."
+            },
+            {
+              "text": "Bỏ qua nhu cầu việc làm vì mọi hoạt động công nghiệp đều có hại",
+              "is_correct": false,
+              "feedback": "Kết luận này bỏ qua lợi ích có thể có và không đánh giá phương án theo điều kiện cụ thể."
+            },
+            {
+              "text": "Chỉ xem xét tác động đến người sống gần Nhà máy hiện nay",
+              "is_correct": false,
+              "feedback": "Cư dân hiện tại rất quan trọng, nhưng cách này không cân nhắc nguồn lực và điều kiện sống của người đến sau."
+            }
+          ]
+        },
+        {
+          "prompt": "Với nhu cầu tương lai chưa chắc chắn và thông tin về giao thông, tài nguyên còn thiếu, trình tự triển khai nào phù hợp nhất?",
+          "explanation": "Đánh giá nhu cầu và hệ thống hỗ trợ trước giúp thành phố tránh mở rộng khi chưa hiểu các giới hạn. Triển khai theo giai đoạn kèm theo dõi và xem xét lại tạo cơ hội điều chỉnh trước khi quyết định các bước tiếp theo.",
+          "options": [
+            {
+              "text": "Đánh giá nhu cầu và khả năng hỗ trợ trước, rồi triển khai từng giai đoạn có xem xét lại",
+              "is_correct": true,
+              "feedback": "Đúng. Trình tự này kết hợp chuẩn bị, theo dõi và khả năng điều chỉnh khi thông tin thay đổi."
+            },
+            {
+              "text": "Mở rộng ngay toàn bộ kế hoạch rồi mới tìm hiểu nhu cầu và tác động",
+              "is_correct": false,
+              "feedback": "Cách này có thể khiến thành phố cam kết quá sớm trước khi hiểu rõ giới hạn và nhu cầu."
+            },
+            {
+              "text": "Chỉ đầu tư vào giao thông rồi mặc định mọi vấn đề về tài nguyên sẽ tự được giải quyết",
+              "is_correct": false,
+              "feedback": "Giao thông là một phần của kế hoạch, nhưng không thay thế việc xem xét và quản lý tài nguyên."
+            },
+            {
+              "text": "Chờ đến khi mọi bất định biến mất rồi mới đánh giá bất kỳ phương án nào",
+              "is_correct": false,
+              "feedback": "Không phải lúc nào cũng có thể loại bỏ mọi bất định; đánh giá theo giai đoạn giúp học hỏi và điều chỉnh."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

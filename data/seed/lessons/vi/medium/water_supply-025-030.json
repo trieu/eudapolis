@@ -1,0 +1,520 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "water_supply",
+  "language_code": "vi",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0f93392f7a347555006af4322d7c9087d2ab84e58f81e06aec",
+  "lessons": [
+    {
+      "scenario_number": 25,
+      "title": "Lắng nghe khu phố để tìm đúng điểm nghẽn",
+      "summary": "Trong một khu dân cư có lúc thiếu nước, người dân nhận thấy vấn đề tập trung vào những thời điểm và địa điểm nhất định. Ghi nhận trải nghiệm của họ giúp thành phố phân biệt trục trặc ở nguồn, xử lý hay mạng lưới phân phối trước khi chọn cách đầu tư.",
+      "learning_objectives": [
+        "Tổng hợp phản ánh của cư dân theo địa điểm và thời gian xảy ra gián đoạn.",
+        "Mô tả các khâu phụ thuộc lẫn nhau trong hệ thống cấp nước.",
+        "So sánh một giải pháp mở rộng với giải pháp bảo trì dựa trên nhu cầu đã ghi nhận."
+      ],
+      "facts": [
+        "Cấp nước phụ thuộc vào nhiều khâu nối tiếp nhau: nguồn nước, xử lý, lưu trữ và đường ống phân phối. Khắc phục một khâu sẽ không nhất thiết giải quyết được vấn đề nếu điểm nghẽn nằm ở khâu khác.",
+        "Phản ánh có địa điểm và thời gian cụ thể có thể giúp nhận ra khu vực hoặc thời điểm thường gặp gián đoạn; cần đối chiếu chúng với kiểm tra hạ tầng thay vì xem phản ánh riêng lẻ là chẩn đoán đầy đủ.",
+        "Ở gần đường ống không đồng nghĩa với được cấp nước ổn định. Tình trạng đường ống, lịch vận hành và khả năng tiếp cận của từng hộ đều có thể ảnh hưởng đến trải nghiệm thực tế.",
+        "Thu gom nước mưa có thể bổ sung nước cho một số mục đích tùy lượng mưa, cách lưu trữ và bảo trì; không nên mặc định rằng phương án này thay thế được nguồn nước đã qua xử lý.",
+        "Mở rộng phục vụ có thể khiến nhu cầu tăng theo thời gian. Nếu không xem xét nguồn nước và việc bảo trì đồng thời, giải pháp ban đầu có thể tạo thêm áp lực lên hệ thống."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một khu dân cư đang phát triển có những đợt cấp nước gián đoạn vào thời kỳ khô nóng. Một nhóm cư dân lớn tuổi cho biết các hộ ở một số tuyến phố thường bị ảnh hưởng, trong khi một cơ sở chăm sóc trẻ nhỏ cần biết khi nào có thể trông cậy vào nguồn nước.",
+        "planning_challenge": "Thành phố đang cân nhắc nối dài mạng lưới, sửa các đoạn ống cũ hoặc hỗ trợ thu gom nước mưa. Cư dân có kinh nghiệm về thời điểm và nơi xảy ra sự cố, nhưng không phải ai cũng có thể dự họp.",
+        "player_task": "Chọn cách tổ chức chẩn đoán và so sánh phương án sao cho phản ánh của nhiều nhóm cư dân được kết hợp với việc kiểm tra nguồn, xử lý, lưu trữ và đường ống.",
+        "constraints": [
+          "Nguồn nước thay đổi theo mùa.",
+          "Một số đoạn ống đã cũ nhưng thành phố chưa xác định chúng có phải nguyên nhân chính hay không.",
+          "Đường phố hẹp khiến việc sửa chữa có thể ảnh hưởng đến sinh hoạt.",
+          "Một số cư dân khó tham dự các cuộc họp trực tiếp."
+        ],
+        "reflection_question": "Nếu việc mở rộng mạng lưới khiến thêm hộ gia đình muốn kết nối, thành phố nên làm gì để lợi ích không đi kèm áp lực quá lớn lên nguồn nước và công tác bảo trì?"
+      },
+      "questions": [
+        {
+          "prompt": "Cư dân báo rằng gián đoạn thường xảy ra ở vài tuyến phố vào những thời điểm nhất định. Để tìm đúng nguyên nhân trước khi chọn giải pháp, thành phố nên làm gì?",
+          "explanation": "Đối chiếu phản ánh theo thời gian và địa điểm với việc kiểm tra toàn chuỗi từ nguồn đến mạng lưới giúp thành phố tìm được khâu có vấn đề thay vì mặc định nguyên nhân nằm ở một công trình cụ thể.",
+          "options": [
+            {
+              "text": "Ghi nhận nơi và lúc xảy ra sự cố, rồi kiểm tra các khâu từ nguồn, xử lý đến phân phối.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này sử dụng kinh nghiệm của cư dân và kiểm tra các khâu phụ thuộc lẫn nhau để xác định nơi cần ưu tiên."
+            },
+            {
+              "text": "Xây thêm một tháp nước trước khi xác định vì sao các tuyến phố bị ảnh hưởng.",
+              "is_correct": false,
+              "feedback": "Tháp nước có thể liên quan đến lưu trữ, nhưng phương án này bỏ qua khả năng nguyên nhân nằm ở nguồn, xử lý hoặc đường ống."
+            },
+            {
+              "text": "Chỉ hỏi các hộ ở gần cơ sở xử lý nước vì họ ở gần một phần của hệ thống.",
+              "is_correct": false,
+              "feedback": "Ở gần cơ sở xử lý không cho biết đầy đủ trải nghiệm của các hộ ở những nơi khác hoặc tình trạng của toàn mạng lưới."
+            },
+            {
+              "text": "Chọn giải pháp mà nhiều người dự họp ủng hộ nhất mà không ghi nhận nơi xảy ra gián đoạn.",
+              "is_correct": false,
+              "feedback": "Ý kiến cư dân quan trọng, nhưng nếu không ghi nhận địa điểm và thời gian thì thành phố khó phân biệt nhu cầu với nguyên nhân của sự cố."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố mở rộng cấp nước mà chưa kiểm tra khả năng của nguồn và kế hoạch bảo trì, hệ quả ngoài dự tính nào cần được tính đến?",
+          "explanation": "Phục vụ thêm hộ có thể làm tăng nhu cầu theo thời gian. Cần xem xét liệu nguồn và công tác bảo trì có theo kịp hay không, thay vì cho rằng mở rộng chắc chắn gây ra hoặc giải quyết mọi vấn đề.",
+          "options": [
+            {
+              "text": "Nhu cầu có thể tăng, khiến nguồn và hạ tầng cần được theo dõi, bảo trì sát hơn.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là rủi ro có thể xảy ra khi thêm hộ được phục vụ mà năng lực nguồn và kế hoạch bảo trì chưa được đánh giá."
+            },
+            {
+              "text": "Mọi hộ trong khu vực sẽ tự động nhận nước ổn định như nhau.",
+              "is_correct": false,
+              "feedback": "Phương án này bỏ qua khác biệt về vị trí, tình trạng đường ống và khả năng tiếp cận của từng hộ."
+            },
+            {
+              "text": "Nhu cầu nước của khu dân cư sẽ giảm vì có thêm đường ống.",
+              "is_correct": false,
+              "feedback": "Thêm khả năng kết nối không đảm bảo nhu cầu giảm; số hộ được phục vụ và cách sử dụng nước có thể thay đổi."
+            },
+            {
+              "text": "Việc bảo trì sẽ không còn quan trọng sau khi mạng lưới được mở rộng.",
+              "is_correct": false,
+              "feedback": "Mạng lưới mới vẫn cần được vận hành và bảo trì; mở rộng không loại bỏ nghĩa vụ đó."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 26,
+      "title": "Mở rộng hôm nay, giữ nguồn cho ngày mai",
+      "summary": "Một thành phố muốn kết nối khu nhà ở mới trong khi nguồn nước biến đổi theo mùa và hạ tầng hiện hữu cần được chăm sóc. Quyết định tốt không chỉ đem lại lợi ích trước mắt mà còn bảo vệ khả năng duy trì dịch vụ cho cư dân hiện tại và các thế hệ sau.",
+      "learning_objectives": [
+        "Đánh giá chính sách mở rộng cấp nước theo lợi ích hiện tại và nghĩa vụ dài hạn.",
+        "Nhận diện nguy cơ khi trì hoãn bảo trì để ưu tiên kết nối mới.",
+        "Chọn chỉ số theo dõi được chất lượng tiếp cận giữa các khu dân cư."
+      ],
+      "facts": [
+        "Kết nối thêm hộ có thể cải thiện khả năng tiếp cận trước mắt, nhưng cần xem xét liệu nguồn nước và hạ tầng có thể duy trì dịch vụ trong các mùa khác nhau hay không.",
+        "Trì hoãn bảo trì để dành ưu tiên cho mở rộng có thể khiến thành phố chuyển gánh nặng về độ tin cậy của hệ thống sang những người sử dụng trong tương lai.",
+        "Chính sách theo giai đoạn có thể cân bằng kết nối mới với đánh giá nguồn, bảo trì và bảo vệ nhu cầu thiết yếu của cư dân hiện tại; điều kiện cụ thể cần phù hợp với tình hình địa phương.",
+        "Chỉ số trung bình toàn thành phố có thể che khuất những khu vực bị gián đoạn thường xuyên hơn. Theo dõi theo khu dân cư giúp nhận ra khác biệt về mức phục vụ.",
+        "Một chỉ số có ích cần được ghi nhận nhất quán theo thời gian và có thể dẫn đến hành động, chẳng hạn điều tra một khu vực có gián đoạn tăng lên."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố đang cân nhắc kết nối khu nhà ở mới với hệ thống cấp nước. Các hộ ở khu dân cư lâu năm cũng dựa vào hệ thống này, trong khi nguồn nước có biến động theo mùa và một số hạng mục cần được đánh giá để lên kế hoạch bảo trì.",
+        "planning_challenge": "Một đề xuất cho phép mở rộng ngay nhưng hoãn một phần công việc bảo trì. Thành phố cần cân nhắc lợi ích cho những hộ đang chờ kết nối với độ tin cậy của dịch vụ về sau.",
+        "player_task": "Chọn chính sách vừa xem xét việc phục vụ khu vực mới, vừa bảo vệ nhu cầu thiết yếu hiện tại và yêu cầu đánh giá nguồn cùng bảo trì trước các bước mở rộng tiếp theo.",
+        "constraints": [
+          "Nguồn nước thay đổi theo mùa và mức độ ổn định trong tương lai chưa rõ.",
+          "Các khu dân cư hiện hữu và khu nhà ở mới đều cần được xem xét trong kế hoạch.",
+          "Thông tin về gián đoạn chưa được tổng hợp đồng đều giữa các khu vực.",
+          "Nhân lực có hạn nên công việc mở rộng và bảo trì cần được sắp xếp."
+        ],
+        "reflection_question": "Thành phố nên giải thích và điều chỉnh kế hoạch như thế nào nếu lợi ích kết nối sớm cho một khu vực làm tăng rủi ro gián đoạn ở nơi khác?"
+      },
+      "questions": [
+        {
+          "prompt": "Thành phố muốn kết nối khu nhà ở mới nhưng nguồn thay đổi theo mùa và việc bảo trì còn chưa được đánh giá. Chính sách nào cân bằng tốt nhất lợi ích hiện tại với trách nhiệm dài hạn?",
+          "explanation": "Mở rộng theo giai đoạn, song song với đánh giá nguồn và bảo trì, giúp xem xét lợi ích trước mắt mà không mặc nhiên chuyển rủi ro sang cư dân hiện tại hoặc tương lai.",
+          "options": [
+            {
+              "text": "Tiến hành kết nối theo giai đoạn, đồng thời đánh giá nguồn, lên kế hoạch bảo trì và bảo vệ nhu cầu thiết yếu hiện tại.",
+              "is_correct": true,
+              "feedback": "Đúng. Chính sách này không phủ nhận nhu cầu kết nối mới, nhưng đặt nó trong kế hoạch duy trì dịch vụ lâu dài."
+            },
+            {
+              "text": "Kết nối toàn bộ khu mới ngay và để việc bảo trì cho các kỳ sau.",
+              "is_correct": false,
+              "feedback": "Phương án này ưu tiên lợi ích trước mắt nhưng chưa giải quyết sự phụ thuộc vào nguồn biến động và hạ tầng cần bảo trì."
+            },
+            {
+              "text": "Dừng mọi kết nối mới vô thời hạn mà không đánh giá nhu cầu hoặc nguồn.",
+              "is_correct": false,
+              "feedback": "Tạm dừng không thời hạn bỏ qua nhu cầu của các hộ đang chờ và không tạo cơ sở để quyết định khi nào có thể tiếp tục."
+            },
+            {
+              "text": "Chọn tiến độ chỉ dựa trên số hộ mới muốn kết nối.",
+              "is_correct": false,
+              "feedback": "Nhu cầu mới là thông tin quan trọng nhưng chưa cho biết liệu nguồn và hạ tầng hiện hữu có thể duy trì dịch vụ hay không."
+            }
+          ]
+        },
+        {
+          "prompt": "Thành phố muốn biết việc mở rộng có làm một số khu dân cư chịu gián đoạn nhiều hơn hay không. Chỉ số nào hữu ích nhất?",
+          "explanation": "Theo dõi số lần và thời lượng gián đoạn theo từng khu dân cư cho thấy khác biệt về dịch vụ mà một con số tổng cộng có thể che khuất.",
+          "options": [
+            {
+              "text": "Số lần và thời lượng gián đoạn được ghi nhận riêng theo từng khu dân cư.",
+              "is_correct": true,
+              "feedback": "Đúng. Chỉ số này giúp so sánh mức độ liên tục của dịch vụ giữa các khu vực và nhận ra nơi cần điều tra."
+            },
+            {
+              "text": "Tổng lượng nước xử lý trên toàn thành phố, không phân theo nơi sử dụng.",
+              "is_correct": false,
+              "feedback": "Tổng lượng nước không cho biết nước có đến các khu dân cư đúng lúc hay dịch vụ có bị gián đoạn hay không."
+            },
+            {
+              "text": "Số hộ mới được kết nối, không ghi nhận trải nghiệm của hộ hiện hữu.",
+              "is_correct": false,
+              "feedback": "Số kết nối mới đo mức mở rộng, nhưng không phát hiện được liệu cư dân hiện tại có bị phục vụ kém hơn."
+            },
+            {
+              "text": "Mức độ hài lòng chung của cư dân mà không ghi địa điểm hoặc thời điểm phản ánh.",
+              "is_correct": false,
+              "feedback": "Ý kiến chung có giá trị, nhưng thiếu thông tin về nơi và lúc xảy ra vấn đề để theo dõi chênh lệch giữa các khu vực."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 27,
+      "title": "Giữ dòng nước khi khẩn cấp",
+      "summary": "Một trận lũ có thể làm gián đoạn đường đến cơ sở xử lý hoặc ảnh hưởng đến các tuyến phân phối, trong khi người ở vùng trũng và cơ sở chăm sóc sức khỏe vẫn cần nước an toàn. Kế hoạch ứng phó cần xét cả ai có thể tiếp cận dịch vụ, phương án dự phòng và cách khôi phục an toàn.",
+      "learning_objectives": [
+        "Xác định nhóm và khu vực cần được đưa vào đánh giá độ bao phủ dịch vụ khẩn cấp.",
+        "So sánh phương án dự phòng khi một khâu của hệ thống cấp nước bị gián đoạn.",
+        "Giải thích vì sao việc kiểm tra an toàn cần tiếp tục trong giai đoạn phục hồi."
+      ],
+      "facts": [
+        "Độ bao phủ trong tình huống khẩn cấp không chỉ là có điểm cấp nước trên bản đồ; người cần nước còn phải có cách tiếp cận điểm đó trong điều kiện thực tế.",
+        "Các cơ sở y tế và nhóm khó di chuyển có thể cần được tính đến khi xác định thứ tự hỗ trợ, nhưng kế hoạch vẫn nên xem xét nhu cầu của toàn cộng đồng.",
+        "Hệ thống phụ thuộc vào nhiều thành phần. Dự phòng một nguồn hoặc một tuyến thay thế có thể giúp ứng phó khi một phần bị gián đoạn, nhưng phương án thay thế cũng cần được kiểm tra và vận hành phù hợp.",
+        "Sau sự cố, khôi phục cấp nước cần đi kèm việc kiểm tra các khâu có thể bị ảnh hưởng; đưa hệ thống hoạt động trở lại mà chưa xem xét an toàn có thể khiến cư dân gặp rủi ro.",
+        "Một phương án ứng phó cần được điều chỉnh theo địa hình, khả năng tiếp cận và vị trí của các nhóm dân cư; cách tổ chức phù hợp ở nơi này không nhất thiết phù hợp nơi khác."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một khu dân cư ven sông thường chuẩn bị cho nguy cơ lũ. Một số tuyến đường có thể bị ngập, các hộ ở vùng trũng và một cơ sở chăm sóc sức khỏe cần được tính đến nếu việc tiếp cận mạng lưới cấp nước bị hạn chế.",
+        "planning_challenge": "Thành phố cần duy trì tiếp cận nước an toàn trong khi một tuyến đường đến hạ tầng có thể bị chia cắt, đồng thời lập kế hoạch khôi phục mà không bỏ qua việc kiểm tra các khâu bị ảnh hưởng.",
+        "player_task": "Ưu tiên cách lập bản đồ nhu cầu và tổ chức phương án cấp nước dự phòng sao cho cả vùng khó tiếp cận lẫn các nhóm cần hỗ trợ đều được xem xét trong ứng phó và phục hồi.",
+        "constraints": [
+          "Lũ có thể làm một số tuyến đường không thể sử dụng.",
+          "Mức độ ảnh hưởng đến từng phần của hệ thống chưa thể biết chắc trước sự cố.",
+          "Một số cư dân khó tự di chuyển đến điểm cấp nước tập trung.",
+          "Việc khôi phục cần phối hợp giữa kiểm tra hạ tầng và thông tin tới cư dân."
+        ],
+        "reflection_question": "Nếu một phương án dự phòng giúp nhiều người nhưng vẫn khó tiếp cận với một nhóm cư dân, thành phố nên điều chỉnh ưu tiên và cách hỗ trợ ra sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Để đánh giá liệu phương án cấp nước khẩn cấp có bao phủ cư dân hay không, thành phố nên ưu tiên làm gì?",
+          "explanation": "Đánh giá độ bao phủ cần xét liệu cư dân có thể thực sự tiếp cận nước trong điều kiện khẩn cấp, đồng thời nhận diện những nhóm hoặc khu vực có thể bị bỏ sót.",
+          "options": [
+            {
+              "text": "Đối chiếu vị trí điểm cấp nước với đường đi có thể sử dụng và nhu cầu của từng khu vực, kể cả nhóm khó di chuyển.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này đánh giá khả năng tiếp cận thực tế thay vì chỉ đếm số điểm hoặc nhìn vào phạm vi trên bản đồ."
+            },
+            {
+              "text": "Đếm số điểm cấp nước dự kiến mà không xem xét đường đi khi xảy ra lũ.",
+              "is_correct": false,
+              "feedback": "Số điểm không cho biết cư dân có thể đến đó khi đường bị ngập hay không."
+            },
+            {
+              "text": "Chỉ bảo đảm một cơ sở chăm sóc sức khỏe có nước rồi xem đó là đủ cho cả khu dân cư.",
+              "is_correct": false,
+              "feedback": "Cơ sở chăm sóc sức khỏe quan trọng nhưng không đại diện cho khả năng tiếp cận của mọi hộ gia đình."
+            },
+            {
+              "text": "Đánh giá theo vị trí trung bình của cư dân mà không xem riêng các vùng trũng.",
+              "is_correct": false,
+              "feedback": "Cách nhìn trung bình có thể che khuất những nơi bị cô lập hoặc khó đi lại hơn."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu lũ làm gián đoạn một tuyến đường hoặc một phần hạ tầng cấp nước, lựa chọn nào tăng khả năng duy trì dịch vụ và phục hồi an toàn?",
+          "explanation": "Dự kiến tuyến hoặc cách cấp nước thay thế, đồng thời kiểm tra các khâu bị ảnh hưởng trước khi phục hồi, giúp kế hoạch ứng phó không phụ thuộc hoàn toàn vào một đường tiếp cận.",
+          "options": [
+            {
+              "text": "Chuẩn bị phương án tiếp cận hoặc cấp nước thay thế, xác định cách hỗ trợ nhóm khó di chuyển và kiểm tra hạ tầng trước khi khôi phục.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án kết hợp dự phòng, hỗ trợ tiếp cận và kiểm tra trong giai đoạn phục hồi."
+            },
+            {
+              "text": "Dồn mọi hỗ trợ vào tuyến đường chính và chờ tuyến đó thông suốt mới phục vụ nơi khác.",
+              "is_correct": false,
+              "feedback": "Cách này phụ thuộc vào một tuyến có thể bị chia cắt và có thể bỏ lại những khu vực bị ảnh hưởng lâu hơn."
+            },
+            {
+              "text": "Khôi phục cấp nước ngay khi đường mở lại mà không kiểm tra các khâu bị ảnh hưởng.",
+              "is_correct": false,
+              "feedback": "Mở lại đường không xác nhận rằng hạ tầng và chất lượng nước đã an toàn để tiếp tục phục vụ."
+            },
+            {
+              "text": "Chỉ dùng một điểm cấp nước tập trung vì dễ thông báo hơn.",
+              "is_correct": false,
+              "feedback": "Thông báo đơn giản hơn không giải quyết được trở ngại đi lại hoặc nhu cầu của người không thể đến điểm đó."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 28,
+      "title": "Đo đúng, phối hợp kịp thời",
+      "summary": "Các đơn vị trong một thành phố ghi nhận tình trạng cấp nước theo những cách khác nhau, khiến khó biết khu vực nào cần được xem xét trước. Một cách đo thống nhất chỉ hữu ích khi các đơn vị phối hợp hành động và cư dân có thể góp ý về những vấn đề dữ liệu chưa phản ánh.",
+      "learning_objectives": [
+        "Đề xuất cách phối hợp giữa các đơn vị để ghi nhận và xử lý vấn đề dịch vụ.",
+        "Phân biệt một chỉ số có thể dẫn đến hành động với một con số tổng quát khó diễn giải.",
+        "Nêu cách đưa trải nghiệm của cư dân vào lựa chọn chỉ số và ưu tiên cải thiện."
+      ],
+      "facts": [
+        "Nếu các đơn vị dùng định nghĩa khác nhau cho một lần gián đoạn, việc so sánh theo thời gian hoặc giữa các khu vực có thể gây hiểu nhầm.",
+        "Theo dõi chỉ số cần gắn với trách nhiệm: ai ghi nhận, ai kiểm tra, ai thông báo kết quả và ai xem xét hành động tiếp theo.",
+        "Các con số về tổng lượng nước hoặc tổng số kết nối không tự cho biết cư dân có dịch vụ liên tục hay có thể tiếp cận dịch vụ hay không.",
+        "Cư dân có thể nhận ra giờ hoặc địa điểm thường phát sinh vấn đề mà hồ sơ hành chính chưa ghi nhận; cách thu thập ý kiến nên cho phép nhiều nhóm tham gia.",
+        "Chỉ số cần được xem xét lại khi cách sống, khu dân cư hoặc mô hình sử dụng thay đổi, nếu không nó có thể ngừng phản ánh vấn đề mà thành phố muốn giải quyết."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố muốn theo dõi độ tin cậy của dịch vụ nước. Đơn vị vận hành ghi nhận sự cố đường ống, cơ sở y tế lưu ý những ngày việc cấp nước ảnh hưởng đến hoạt động, còn cư dân phản ánh rằng một số gián đoạn ngắn không được ghi lại.",
+        "planning_challenge": "Các nguồn thông tin chưa dùng chung cách ghi nhận và chưa rõ đơn vị nào sẽ hành động khi thấy vấn đề lặp lại. Cư dân ở những khu vực ít được lắng nghe có nguy cơ không thấy trải nghiệm của mình trong chỉ số chung.",
+        "player_task": "Đề xuất cách phối hợp để thống nhất việc theo dõi dịch vụ, phân công xử lý thông tin và thu nhận ý kiến của cư dân trước khi chốt các ưu tiên.",
+        "constraints": [
+          "Các đơn vị hiện ghi nhận sự cố theo cách khác nhau.",
+          "Một số gián đoạn ngắn chưa xuất hiện trong hồ sơ.",
+          "Cư dân có thời gian và khả năng tham gia khác nhau.",
+          "Thành phố cần một quy trình đủ rõ để biến thông tin thành việc xem xét cụ thể."
+        ],
+        "reflection_question": "Làm thế nào để chỉ số dễ sử dụng cho các đơn vị nhưng vẫn thể hiện được những trải nghiệm khác nhau giữa các khu dân cư?"
+      },
+      "questions": [
+        {
+          "prompt": "Các đơn vị đang dùng cách ghi nhận gián đoạn khác nhau. Bước phối hợp nào giúp dữ liệu có thể so sánh và dẫn đến xử lý rõ ràng hơn?",
+          "explanation": "Thống nhất định nghĩa và quy trình ghi nhận, đồng thời giao trách nhiệm xem xét dữ liệu, giúp các đơn vị cùng hiểu một vấn đề và biết bước tiếp theo thuộc về ai.",
+          "options": [
+            {
+              "text": "Thống nhất định nghĩa và cách ghi nhận, rồi phân công đơn vị tổng hợp, kiểm tra và xem xét hành động.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này cải thiện khả năng so sánh dữ liệu và nối việc theo dõi với trách nhiệm xử lý."
+            },
+            {
+              "text": "Để mỗi đơn vị giữ nguyên cách ghi nhận rồi cộng các con số vào một báo cáo.",
+              "is_correct": false,
+              "feedback": "Cộng các số liệu có định nghĩa khác nhau không đảm bảo rằng chúng có thể so sánh hoặc diễn giải đúng."
+            },
+            {
+              "text": "Chọn đơn vị có nhiều dữ liệu nhất làm đại diện cho mọi khu vực.",
+              "is_correct": false,
+              "feedback": "Dữ liệu nhiều hơn không nhất thiết bao quát các khu vực hoặc nhóm mà đơn vị đó ít tiếp xúc."
+            },
+            {
+              "text": "Chỉ công bố tổng số sự cố mà không xác định ai sẽ xem xét vấn đề lặp lại.",
+              "is_correct": false,
+              "feedback": "Công bố tổng số có thể cung cấp thông tin, nhưng chưa tạo trách nhiệm rõ ràng để điều tra hoặc phản hồi."
+            }
+          ]
+        },
+        {
+          "prompt": "Trước khi chốt chỉ số và ưu tiên cải thiện, cách tham gia nào giúp phản ánh tốt hơn những gián đoạn ngắn mà hồ sơ chưa ghi nhận?",
+          "explanation": "Tạo cách đóng góp thuận tiện cho nhiều nhóm, hỏi về thời gian và địa điểm xảy ra vấn đề, rồi phản hồi cách ý kiến được sử dụng giúp cư dân tham gia thực chất vào quyết định.",
+          "options": [
+            {
+              "text": "Thu thập phản ánh theo thời gian và địa điểm qua nhiều cách tham gia, rồi công khai cách chúng ảnh hưởng đến lựa chọn chỉ số.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này giúp bổ sung thông tin còn thiếu và cho cư dân biết ý kiến của họ được xem xét ra sao."
+            },
+            {
+              "text": "Chỉ hỏi những người có thể đến một cuộc họp trực tiếp vào giờ hành chính.",
+              "is_correct": false,
+              "feedback": "Cách tham gia này có thể bỏ sót người khó rời công việc, người chăm sóc gia đình hoặc người gặp trở ngại đi lại."
+            },
+            {
+              "text": "Chốt chỉ số trước rồi chỉ thông báo cho cư dân về quyết định cuối cùng.",
+              "is_correct": false,
+              "feedback": "Thông báo sau quyết định không giúp cư dân bổ sung trải nghiệm trước khi chỉ số và ưu tiên được chọn."
+            },
+            {
+              "text": "Chỉ lấy ý kiến về mức hài lòng chung mà không hỏi nơi hoặc lúc xảy ra gián đoạn.",
+              "is_correct": false,
+              "feedback": "Mức hài lòng có thể hữu ích nhưng không chỉ ra những gián đoạn cụ thể mà hồ sơ đang bỏ sót."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 29,
+      "title": "Chọn vị trí, cân nhắc cái giá môi trường",
+      "summary": "Một thành phố ven biển cân nhắc các cách bổ sung nguồn nước khi nhu cầu tăng, nhưng những khu đất khả dụng nằm gần nơi ở, hạ tầng hiện có hoặc sinh cảnh nhạy cảm. So sánh cần xét mức độ phù hợp của địa điểm và cả những hệ quả môi trường có thể đi cùng từng phương án.",
+      "learning_objectives": [
+        "So sánh địa điểm dựa trên xung đột với nơi ở, sinh cảnh và khả năng kết nối hạ tầng.",
+        "Giải thích các đánh đổi môi trường có thể liên quan đến khử mặn.",
+        "Nêu tiêu chí cần kiểm tra trước khi ưu tiên một chiến lược cấp nước."
+      ],
+      "facts": [
+        "Vị trí công trình cấp nước cần được xem xét cùng khu dân cư lân cận, sinh cảnh, đường tiếp cận và mối liên hệ với hệ thống hiện có; một khu đất trống chưa chắc là lựa chọn phù hợp.",
+        "Dùng khu đất dành cho hạ tầng có thể giảm một số xung đột sử dụng đất, nhưng vẫn cần đánh giá ảnh hưởng đến cư dân và khả năng kết nối với nơi cần phục vụ.",
+        "Khử mặn có thể bổ sung một nguồn nước khác và giảm phụ thuộc vào nguồn nước ngọt trong một số bối cảnh, nhưng việc này không đảm bảo phù hợp ở mọi nơi.",
+        "Khử mặn cần năng lượng và tạo dòng nước muối đậm đặc cần được quản lý; tác động phụ thuộc vào cách vận hành và điều kiện môi trường địa phương.",
+        "So sánh phương án chỉ bằng khả năng tạo thêm nguồn nước sẽ bỏ qua yêu cầu vận hành, bảo trì và những tác động có thể kéo dài sau khi xây dựng."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố ven biển có nguồn nước ngọt chịu áp lực vào một số thời kỳ. Thành phố đang xem xét cải thiện hạ tầng xử lý hiện có hoặc nghiên cứu Nhà máy khử mặn. Một khu đất dành cho hạ tầng cách xa khu dân cư đông đúc hơn nhưng cần xem xét đường kết nối; một khu đất ven biển khác gần nơi ở và sinh cảnh nhạy cảm.",
+        "planning_challenge": "Thành phố cần chọn cách so sánh và địa điểm mà không đánh đổi khả năng phục vụ cư dân với xung đột sử dụng đất hoặc tác động đến môi trường ven biển.",
+        "player_task": "Đề xuất tiêu chí để đánh giá địa điểm và chiến lược, trong đó có mức độ phù hợp với khu dân cư, khả năng kết nối, yêu cầu vận hành và hệ quả môi trường.",
+        "constraints": [
+          "Nhu cầu nước tăng nhưng mức độ biến động của nguồn ngọt trong tương lai chưa chắc chắn.",
+          "Địa điểm gần sinh cảnh nhạy cảm cũng gần khu dân cư.",
+          "Khu đất dành cho hạ tầng ít xung đột hơn nhưng có thể cần xem xét kết nối đến nơi phục vụ.",
+          "Thành phố cần tính đến việc vận hành và bảo trì lâu dài, không chỉ quyết định xây dựng."
+        ],
+        "reflection_question": "Nếu một phương án giảm áp lực lên nguồn nước ngọt nhưng gây thêm tác động ở vùng ven biển, thành phố nên cân nhắc lợi ích và rủi ro cho ai?"
+      },
+      "questions": [
+        {
+          "prompt": "Theo tiêu chí giảm xung đột với khu dân cư và sinh cảnh nhạy cảm, đồng thời xem xét khả năng kết nối với hệ thống, cách chọn địa điểm nào hợp lý nhất?",
+          "explanation": "Ưu tiên đánh giá khu đất dành cho hạ tầng vì nơi này ít xung đột hơn theo thông tin đã cho, nhưng vẫn cần kiểm tra đường kết nối và các ảnh hưởng cụ thể trước khi quyết định.",
+          "options": [
+            {
+              "text": "Đánh giá khu đất dành cho hạ tầng trước, đồng thời kiểm tra kết nối và tác động tại địa điểm.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này sử dụng tiêu chí về mức độ phù hợp sử dụng đất mà không mặc định khu đất đó không có hạn chế."
+            },
+            {
+              "text": "Chọn khu đất gần sinh cảnh nhạy cảm vì nằm sát bờ biển, không cần đánh giá ảnh hưởng.",
+              "is_correct": false,
+              "feedback": "Gần biển không tự động khiến địa điểm phù hợp; phương án này bỏ qua cả sinh cảnh và khu dân cư lân cận."
+            },
+            {
+              "text": "Chọn khu đất dành cho hạ tầng mà không xem xét việc kết nối đến nơi cần phục vụ.",
+              "is_correct": false,
+              "feedback": "Tính phù hợp về sử dụng đất là quan trọng, nhưng bỏ qua kết nối có thể khiến phương án không đáp ứng tốt nhu cầu của thành phố."
+            },
+            {
+              "text": "Chọn nơi xây dựng nhanh nhất mà không so sánh các khu dân cư và sinh cảnh xung quanh.",
+              "is_correct": false,
+              "feedback": "Tốc độ triển khai không thay thế được đánh giá về xung đột sử dụng đất và tác động môi trường."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu xem xét Nhà máy khử mặn để giảm phụ thuộc vào nguồn nước ngọt, đánh giá môi trường nào phản ánh đầy đủ hơn đánh đổi của phương án?",
+          "explanation": "Cần xem xét lợi ích tiềm năng của việc bổ sung nguồn nước cùng năng lượng cần dùng và cách quản lý dòng nước muối đậm đặc, dựa trên điều kiện địa phương.",
+          "options": [
+            {
+              "text": "Đánh giá nguồn nước có thể bổ sung cùng nhu cầu năng lượng và cách quản lý nước muối đậm đặc.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án này cân nhắc cả lợi ích tiềm năng lẫn những yêu cầu và tác động môi trường có liên quan."
+            },
+            {
+              "text": "Chỉ đánh giá lượng nước có thể tạo ra vì khử mặn không tạo ra tác động môi trường khác.",
+              "is_correct": false,
+              "feedback": "Cách nhìn này bỏ qua nhu cầu năng lượng và việc quản lý dòng nước muối đậm đặc."
+            },
+            {
+              "text": "Loại bỏ khử mặn trong mọi trường hợp vì bất kỳ tác động môi trường nào cũng không thể quản lý.",
+              "is_correct": false,
+              "feedback": "Kết luận này quá tuyệt đối; tác động và khả năng quản lý phụ thuộc vào cách vận hành và điều kiện địa phương."
+            },
+            {
+              "text": "So sánh phương án chỉ theo vị trí xây dựng mà không xét cách vận hành.",
+              "is_correct": false,
+              "feedback": "Vị trí quan trọng nhưng không cho biết nhu cầu năng lượng hoặc cách xử lý dòng nước muối trong quá trình vận hành."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 30,
+      "title": "Lộ trình cấp nước công bằng qua nhiều thế hệ",
+      "summary": "Một thành phố vừa phải chăm sóc mạng lưới cũ, vừa lên kế hoạch cho các khu dân cư mới trong khi nguồn nước biến đổi theo mùa. Lộ trình dài hạn cần chia bước và phân bổ sự chú ý công bằng, để nhu cầu hôm nay không làm suy yếu khả năng phục vụ về sau.",
+      "learning_objectives": [
+        "Đánh giá cách phân bổ ưu tiên giữa cư dân hiện tại và người sẽ sống trong các khu vực phát triển mới.",
+        "Sắp xếp các bước đánh giá, bảo trì và mở rộng theo thông tin có thể thu thập.",
+        "Giải thích cách điều chỉnh lộ trình khi điều kiện nguồn nước hoặc kết quả theo dõi thay đổi."
+      ],
+      "facts": [
+        "Công bằng giữa các thế hệ không chỉ là xây thêm cho tương lai; nó còn đòi hỏi duy trì hệ thống và bảo đảm cư dân hiện tại không bị bỏ lại trong lúc chuẩn bị mở rộng.",
+        "Quy hoạch sử dụng đất có thể ảnh hưởng đến nơi cần mạng lưới cấp nước trong tương lai. Phối hợp kế hoạch phát triển với đánh giá nguồn giúp tránh xem việc xây dựng mới là một quyết định tách rời.",
+        "Bảo trì và vận hành là nghĩa vụ kéo dài sau khi công trình được xây dựng; kế hoạch dài hạn cần tính đến khả năng duy trì dịch vụ chứ không chỉ thời điểm hoàn thành.",
+        "Chia lộ trình thành các bước có điểm xem xét lại giúp thành phố điều chỉnh khi thông tin về nguồn, nhu cầu hoặc tình trạng hạ tầng thay đổi.",
+        "Không nên coi một phương án bổ sung như thu gom nước mưa là nguồn thay thế chắc chắn: mức hữu ích phụ thuộc vào mưa, lưu trữ, bảo trì và mục đích sử dụng."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố có khu dân cư lâu năm với hạ tầng cần được đánh giá và các khu nhà ở mới đang được đề xuất. Cư dân hiện hữu muốn dịch vụ ổn định hơn, còn người sẽ chuyển đến cần biết việc phát triển có thể được phục vụ ra sao trong dài hạn.",
+        "planning_challenge": "Nguồn nước biến đổi theo mùa, mạng lưới có những phần cần bảo trì và thành phố có nhân lực hữu hạn. Một kế hoạch chỉ dồn chú ý vào khu mới có thể bỏ qua cư dân hiện tại; chỉ tập trung vào hiện trạng cũng chưa giúp chuẩn bị cho nhu cầu tương lai.",
+        "player_task": "Sắp xếp một lộ trình kết hợp đánh giá nguồn và hạ tầng, bảo trì, phối hợp với kế hoạch phát triển đất và xem xét mở rộng theo kết quả theo dõi.",
+        "constraints": [
+          "Khả năng sẵn có của nguồn nước trong những mùa khác nhau chưa chắc chắn.",
+          "Tình trạng mạng lưới cũ cần được đánh giá trước khi xác định thứ tự công việc.",
+          "Các khu dân cư hiện hữu và khu phát triển mới đều có nhu cầu được cân nhắc.",
+          "Nhân lực vận hành và bảo trì có hạn, nên các bước cần được sắp xếp theo thời gian."
+        ],
+        "reflection_question": "Nếu dữ liệu mới cho thấy nguồn nước kém ổn định hơn dự kiến, thành phố nên thay đổi lộ trình thế nào để không chuyển rủi ro sang cư dân tương lai?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi nguồn nước và tình trạng mạng lưới còn chưa chắc chắn, lựa chọn nào thể hiện công bằng tốt nhất giữa cư dân hiện tại và các thế hệ sau?",
+          "explanation": "Bảo vệ nhu cầu thiết yếu hiện tại đồng thời đánh giá nguồn, bảo trì và điều kiện mở rộng giúp tránh ưu tiên một nhóm bằng cách chuyển rủi ro sang nhóm khác.",
+          "options": [
+            {
+              "text": "Duy trì ưu tiên cho nhu cầu thiết yếu hiện tại, đánh giá nguồn và hạ tầng, rồi xác định điều kiện mở rộng cho tương lai.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này xem cư dân hiện tại là một phần của trách nhiệm dài hạn, đồng thời chuẩn bị cơ sở để phục vụ người đến sau."
+            },
+            {
+              "text": "Dành mọi ưu tiên cho khu phát triển mới vì cư dân tương lai sẽ đông hơn.",
+              "is_correct": false,
+              "feedback": "Dự đoán về quy mô tương lai không đủ để bỏ qua nhu cầu và độ tin cậy dịch vụ của cư dân hiện tại."
+            },
+            {
+              "text": "Chỉ bảo trì khu dân cư hiện hữu và không xem xét nhu cầu hoặc điều kiện của khu mới.",
+              "is_correct": false,
+              "feedback": "Bảo trì hiện hữu quan trọng, nhưng bỏ qua khu mới khiến thành phố không chuẩn bị cho các quyết định phát triển sắp tới."
+            },
+            {
+              "text": "Mở rộng ngay mọi nơi được đề xuất mà không xem xét nguồn và khả năng bảo trì.",
+              "is_correct": false,
+              "feedback": "Phương án này có thể tạo cam kết dài hạn mà chưa biết nguồn và hạ tầng có thể duy trì dịch vụ hay không."
+            }
+          ]
+        },
+        {
+          "prompt": "Thành phố muốn triển khai theo giai đoạn vì nguồn và tình trạng đường ống chưa chắc chắn. Trình tự nào giúp dùng thông tin mới để điều chỉnh bước tiếp theo?",
+          "explanation": "Bắt đầu bằng đánh giá nhu cầu, nguồn và tình trạng hạ tầng, sau đó thực hiện các việc ưu tiên và xem xét kết quả trước khi quyết định mở rộng giúp lộ trình thích ứng với điều kiện thực tế.",
+          "options": [
+            {
+              "text": "Đánh giá nguồn, nhu cầu và hạ tầng trước; ưu tiên công việc cần thiết; rồi xem xét kết quả trước khi mở rộng thêm.",
+              "is_correct": true,
+              "feedback": "Đúng. Trình tự này tạo cơ hội cập nhật kế hoạch khi có thông tin mới thay vì cam kết toàn bộ lộ trình ngay từ đầu."
+            },
+            {
+              "text": "Mở rộng toàn bộ mạng lưới trước rồi mới tìm hiểu nguồn và tình trạng hạ tầng.",
+              "is_correct": false,
+              "feedback": "Cách này đưa ra cam kết trước khi kiểm tra những điều kiện quan trọng để duy trì dịch vụ."
+            },
+            {
+              "text": "Chờ đến khi mọi bất định biến mất rồi mới bắt đầu thu thập thông tin.",
+              "is_correct": false,
+              "feedback": "Không hành động để giảm bất định khiến thành phố thiếu cơ sở cho cả quyết định trước mắt lẫn điều chỉnh sau này."
+            },
+            {
+              "text": "Chọn thứ tự dựa trên khu vực có thể thi công trước mà không xem xét nhu cầu hay kết quả theo dõi.",
+              "is_correct": false,
+              "feedback": "Tính thuận tiện có thể là một yếu tố, nhưng không thay thế việc xem xét nhu cầu, nguồn và tác động đến các khu dân cư."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

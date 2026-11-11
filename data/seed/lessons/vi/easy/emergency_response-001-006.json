@@ -1,0 +1,508 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "emergency_response",
+  "language_code": "vi",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_08ddcee4154a616c006af42b51715487d294fc19b9884e52f3",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "Khi cây cầu duy nhất bị ngập",
+      "summary": "Một khu dân cư ven sông có thể bị tách khỏi các đội ứng cứu khi cây cầu duy nhất đóng cửa lúc nước dâng. Bài học là nhận diện khoảng trống phục vụ do vị trí và lối tiếp cận cùng tạo ra, rồi ưu tiên cách giúp lực lượng có mặt ở phía người dân cần hỗ trợ.",
+      "learning_objectives": [
+        "Xác định cách một tuyến đường dễ bị gián đoạn làm chậm ứng cứu.",
+        "Phân biệt thiếu điểm phục vụ gần dân với thiếu lối tiếp cận đáng tin cậy.",
+        "Đề xuất ưu tiên quy hoạch phù hợp với điều kiện của khu dân cư."
+      ],
+      "facts": [
+        "Khoảng cách trên bản đồ không cho biết đầy đủ thời gian tiếp cận: sông, cầu và đường có thể buộc lực lượng đi một tuyến vòng xa hơn.",
+        "Một tuyến vào duy nhất tạo điểm dễ tổn thương chung; khi tuyến đó bị đóng, nhiều khu dân cư có thể cùng mất kết nối.",
+        "Đặt Trạm cứu hộ gần khu vực rủi ro có thể rút ngắn một phần hành trình, nhưng hiệu quả còn phụ thuộc vào việc nhân lực và thiết bị có thể đến đó trước khi đường bị gián đoạn.",
+        "Xem xét đường đi trong điều kiện xấu giúp tránh nhầm lẫn giữa có cơ sở phục vụ và có thể đưa lực lượng tới nơi cần hỗ trợ."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, khu dân cư ven sông đang mở rộng. Các đội ứng cứu thường xuất phát từ phía bên kia sông; cây cầu duy nhất nối hai phía đôi khi bị đóng khi nước dâng. Người dân ở bờ xa lo ngại sẽ phải chờ lâu nếu cần cứu hộ.",
+        "planning_challenge": "Thành phố cần giảm khoảng trống ứng cứu cho khu dân cư, nhưng việc chỉ dựa vào cây cầu hiện có có thể khiến lực lượng không đến được khi nước lên.",
+        "player_task": "Xác định nút thắt chính và quyết định có nên ưu tiên bố trí Trạm cứu hộ ở phía khu dân cư hay tiếp tục dựa vào điểm ứng cứu hiện tại; nêu rõ cần xem xét lối tiếp cận nào.",
+        "constraints": [
+          "Cây cầu hiện tại là tuyến nối trực tiếp duy nhất giữa khu dân cư và nơi các đội ứng cứu thường xuất phát.",
+          "Khu dân cư nằm rải dọc bờ sông, không tập trung tại một điểm.",
+          "Một khu đất gần khu dân cư có đường nội bộ, nhưng việc đưa nhân lực và thiết bị đến đó trước khi cầu đóng cần được tính trong kế hoạch."
+        ],
+        "reflection_question": "Nếu bố trí lực lượng gần khu dân cư, thành phố nên chuẩn bị ra sao để điểm phục vụ đó vẫn hữu ích khi đường nối bị gián đoạn?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao người dân có thể phải chờ lâu hơn khi nước dâng, dù điểm ứng cứu hiện tại không quá xa theo đường chim bay?",
+          "explanation": "Cây cầu là tuyến nối trực tiếp duy nhất và có thể đóng. Khi đó, khoảng cách theo bản đồ không phản ánh việc lực lượng có thể đi tới khu dân cư hay không.",
+          "options": [
+            {
+              "text": "Cầu có thể đóng, làm mất tuyến tiếp cận trực tiếp của lực lượng.",
+              "is_correct": true,
+              "feedback": "Đúng. Việc đóng cầu làm gián đoạn tuyến mà các đội hiện dựa vào, nên thời gian tiếp cận có thể tăng."
+            },
+            {
+              "text": "Nhà ven sông tự động làm mọi hoạt động cứu hộ chậm lại.",
+              "is_correct": false,
+              "feedback": "Vị trí ven sông không tự động gây chậm trễ; vấn đề cụ thể ở đây là tuyến cầu có thể bị đóng."
+            },
+            {
+              "text": "Thêm dân cư luôn làm khoảng cách đến điểm ứng cứu tăng lên.",
+              "is_correct": false,
+              "feedback": "Dân số tăng có thể làm nhu cầu lớn hơn, nhưng không giải thích việc mất tuyến đi qua cầu."
+            },
+            {
+              "text": "Đội ứng cứu chỉ có thể hỗ trợ người dân ở cùng một bờ sông.",
+              "is_correct": false,
+              "feedback": "Thông tin này không cho thấy lực lượng bị giới hạn như vậy; trở ngại được nêu là khả năng qua cầu."
+            }
+          ]
+        },
+        {
+          "prompt": "Ưu tiên nào phù hợp nhất để giảm khoảng trống ứng cứu trong tình huống này?",
+          "explanation": "Bố trí Trạm cứu hộ phía khu dân cư có thể giảm sự phụ thuộc vào chuyến đi qua cầu, nhưng chỉ hữu ích nếu kế hoạch tính cả việc đưa nhân lực và thiết bị tới đó trước khi tuyến bị đóng.",
+          "options": [
+            {
+              "text": "Xem xét bố trí Trạm cứu hộ gần khu dân cư và lập kế hoạch tiếp cận trước khi cầu đóng.",
+              "is_correct": true,
+              "feedback": "Đúng. Lựa chọn này tập trung vào khu vực đang thiếu kết nối và không bỏ qua nhu cầu chuẩn bị nhân lực, thiết bị."
+            },
+            {
+              "text": "Đặt thêm điểm ứng cứu cạnh điểm xuất phát hiện tại, không xét tình trạng cây cầu.",
+              "is_correct": false,
+              "feedback": "Cách này có thể tăng nguồn lực ở cùng phía, nhưng không xử lý sự phụ thuộc vào cây cầu."
+            },
+            {
+              "text": "Chỉ ưu tiên khu vực có đường đi ngắn nhất trên bản đồ.",
+              "is_correct": false,
+              "feedback": "Đường chim bay không phản ánh tuyến thực tế khi sông và cầu giới hạn lối đi."
+            },
+            {
+              "text": "Chờ đến khi cầu đóng rồi mới quyết định bố trí lực lượng.",
+              "is_correct": false,
+              "feedback": "Đợi đến khi tuyến đã gián đoạn sẽ bỏ lỡ thời gian chuẩn bị nhân lực và thiết bị."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Gần trên bản đồ, xa trên đường",
+      "summary": "Một khu dân cư nằm gần điểm cấp cứu nếu chỉ nhìn đường thẳng, nhưng con sông và cây cầu xa khiến hành trình thực tế dài hơn. Khi lập kế hoạch, cần nhìn vào khả năng tiếp cận bằng mạng lưới đường đi và ưu tiên những khu vực mà rào cản làm dịch vụ khó đến được.",
+      "learning_objectives": [
+        "Giải thích vì sao khoảng cách trên bản đồ khác với khả năng tiếp cận thực tế.",
+        "So sánh việc đưa dịch vụ đến gần khu dân cư với việc tăng nguồn lực ở điểm hiện có.",
+        "Chọn phương án phù hợp với rào cản được mô tả."
+      ],
+      "facts": [
+        "Khả năng tiếp cận là mức độ một dịch vụ có thể đến được nơi cần hỗ trợ; nó phụ thuộc vào tuyến đường và rào cản, không chỉ khoảng cách thẳng.",
+        "Sông hoặc đường lớn có thể khiến khu dân cư ở gần về mặt địa lý nhưng xa theo tuyến xe thực tế.",
+        "Tăng năng lực tại một điểm hiện có có thể giúp nơi đó phục vụ tốt hơn, nhưng không nhất thiết khắc phục được khoảng cách và rào cản của khu vực khác.",
+        "Một điểm phục vụ mới cần kết nối phù hợp; vị trí gần dân nhưng khó tiếp cận bằng phương tiện ứng cứu có thể không giải quyết đúng vấn đề."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, một khu dân cư ở bên kia sông cách Trạm xe cấp cứu hiện có không xa theo đường thẳng. Tuy vậy, xe phải đi vòng đến cây cầu gần nhất. Cư dân không có ô tô riêng và người cần hỗ trợ y tế khẩn cấp đặc biệt lo ngại sự chậm trễ.",
+        "planning_challenge": "Thành phố cần cải thiện khả năng tiếp cận dịch vụ cấp cứu cho khu dân cư, nhưng có thể chọn đưa điểm phục vụ đến gần hơn hoặc tăng nguồn lực tại điểm hiện có.",
+        "player_task": "So sánh hai hướng bố trí và ưu tiên phương án giải quyết trực tiếp nhất rào cản do con sông và tuyến đường vòng gây ra.",
+        "constraints": [
+          "Trạm xe cấp cứu hiện có nằm ở phía bên kia sông.",
+          "Xe chỉ có thể qua sông tại cây cầu, khiến hành trình dài hơn đường thẳng.",
+          "Khu dân cư có người không có phương tiện riêng và khó tự tìm cách đến dịch vụ khi khẩn cấp."
+        ],
+        "reflection_question": "Ngoài vị trí của trạm, thành phố nên theo dõi điều gì để biết cư dân thực sự tiếp cận được dịch vụ cấp cứu?"
+      },
+      "questions": [
+        {
+          "prompt": "Khái niệm nào giải thích đúng nhất vì sao khu dân cư có thể ở gần trạm trên bản đồ nhưng vẫn khó được phục vụ?",
+          "explanation": "Khả năng tiếp cận phụ thuộc vào tuyến đường thực tế và rào cản như con sông; khoảng cách đường chim bay không thể hiện việc xe phải đi vòng qua cầu.",
+          "options": [
+            {
+              "text": "Khả năng tiếp cận phụ thuộc vào tuyến đi thực tế, không chỉ khoảng cách thẳng.",
+              "is_correct": true,
+              "feedback": "Đúng. Con sông và vị trí cây cầu làm thay đổi hành trình mà xe có thể đi."
+            },
+            {
+              "text": "Khoảng cách đường chim bay luôn quyết định thời gian xe đến nơi.",
+              "is_correct": false,
+              "feedback": "Cách nhìn này bỏ qua những rào cản buộc xe phải đi theo tuyến đường khác."
+            },
+            {
+              "text": "Dân cư không có ô tô không ảnh hưởng đến khả năng tiếp cận dịch vụ khẩn cấp.",
+              "is_correct": false,
+              "feedback": "Việc thiếu phương tiện riêng làm người dân khó tự đi tìm hỗ trợ, nên là một phần cần cân nhắc."
+            },
+            {
+              "text": "Một trạm chỉ có thể phục vụ các hộ sống ngay cạnh trạm.",
+              "is_correct": false,
+              "feedback": "Phạm vi phục vụ không được xác định chỉ bằng việc sống sát cơ sở; tuyến đường và cách tổ chức dịch vụ cũng quan trọng."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu mục tiêu trước mắt là giảm sự phụ thuộc vào chuyến đi vòng qua cầu, nên so sánh phương án nào?",
+          "explanation": "Một Trạm xe cấp cứu ở phía khu dân cư xử lý trực tiếp rào cản vị trí; tăng nguồn lực tại trạm bên kia sông có thể bổ sung năng lực nhưng vẫn để nguyên tuyến đường vòng.",
+          "options": [
+            {
+              "text": "Bố trí Trạm xe cấp cứu gần khu dân cư hoặc tăng nguồn lực tại trạm bên kia sông, rồi so sánh mức độ giải quyết tuyến đường vòng.",
+              "is_correct": true,
+              "feedback": "Đúng. So sánh này tập trung vào hai hướng khả thi và kiểm tra hướng nào giải quyết rào cản đã nêu."
+            },
+            {
+              "text": "Chỉ tăng nguồn lực tại trạm hiện có vì khu dân cư nhìn có vẻ gần trên bản đồ.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua việc xe vẫn phải đi vòng qua cầu."
+            },
+            {
+              "text": "Bỏ qua vị trí của trạm và chỉ khuyến khích cư dân tự đến bệnh viện.",
+              "is_correct": false,
+              "feedback": "Phương án này không giải quyết nhu cầu ứng cứu tại nơi người dân cần hỗ trợ và có thể bất lợi cho người không có xe."
+            },
+            {
+              "text": "Chọn điểm đặt theo số hộ ở gần nhất, không xét tuyến đi qua sông.",
+              "is_correct": false,
+              "feedback": "Số hộ lân cận không cho biết liệu xe có tiếp cận được khu dân cư qua tuyến thực tế hay không."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Khi nhiều yêu cầu đến cùng lúc",
+      "summary": "Một khu nhà ở mới làm tăng nhu cầu cấp cứu, trong khi các đội hiện có đôi lúc đã bận xử lý vụ việc khác. Dân số đông là một dấu hiệu cần xem xét, nhưng quyết định bố trí nguồn lực cũng cần tính đến những khu vực ít được bao phủ và khả năng xảy ra các yêu cầu đồng thời.",
+      "learning_objectives": [
+        "Nhận diện rủi ro khi nhu cầu tập trung và các đội hiện có đang bận.",
+        "Phân biệt quy mô dân số với mức độ bao phủ và khả năng đáp ứng.",
+        "Ưu tiên nguồn lực dựa trên nhu cầu trùng thời điểm và khoảng trống phục vụ."
+      ],
+      "facts": [
+        "Số người sống trong khu vực gợi ý quy mô nhu cầu, nhưng không tự nó cho biết khi nào các yêu cầu cấp cứu xảy ra.",
+        "Khi các đội đều đang xử lý vụ việc khác, một yêu cầu mới có thể phải chờ; vì vậy mức độ nhu cầu đồng thời cũng quan trọng.",
+        "Điểm phục vụ gần khu dân cư có thể cải thiện khả năng tiếp cận, nhưng cần xem nó có bỏ sót các khu vực khác vốn ít được bao phủ hay không.",
+        "Đánh giá phạm vi phục vụ cùng tình trạng nguồn lực đang sử dụng giúp tránh quyết định chỉ dựa trên mật độ dân số."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, khu căn hộ mới đang thu hút thêm cư dân. Người điều phối ghi nhận có lúc các đội cấp cứu hiện có đang xử lý vụ việc khi yêu cầu mới từ khu này đến. Một khu dân cư rìa thành phố cũng phụ thuộc vào các đội ấy nhưng có mật độ dân cư thấp hơn.",
+        "planning_challenge": "Thành phố chỉ có thể ưu tiên một bước tiếp theo trong kế hoạch cấp cứu: hỗ trợ khu căn hộ đang tăng nhu cầu hoặc củng cố khả năng phục vụ cho khu dân cư rìa vốn ít điểm hỗ trợ gần đó.",
+        "player_task": "Xác định rủi ro do nhu cầu và phạm vi phục vụ không khớp, rồi chọn nơi nên được ưu tiên dựa trên tình trạng các đội đang bận và mức độ thiếu bao phủ.",
+        "constraints": [
+          "Các đội hiện có đôi lúc đang xử lý vụ việc khi yêu cầu mới đến.",
+          "Khu căn hộ mới có nhu cầu tăng, nhưng khu dân cư rìa cũng phụ thuộc vào cùng nguồn lực.",
+          "Nguồn lực lập kế hoạch hiện tại chỉ cho phép ưu tiên một hướng trước."
+        ],
+        "reflection_question": "Nếu nhu cầu tiếp tục thay đổi theo thời gian, thành phố nên xem xét lại ưu tiên bố trí nguồn lực như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Rủi ro nào cần được đánh giá trước khi thành phố quyết định nơi ưu tiên thêm khả năng ứng cứu?",
+          "explanation": "Khu vực đông dân có thể có nhiều nhu cầu, nhưng nếu đội hiện có thường đang bận thì yêu cầu xảy ra cùng lúc có thể khiến người dân phải chờ; mức độ bao phủ các khu khác cũng cần được tính đến.",
+          "options": [
+            {
+              "text": "Các yêu cầu có thể đến khi đội hiện có đang xử lý vụ việc, trong khi một số khu vực vẫn ít được bao phủ.",
+              "is_correct": true,
+              "feedback": "Đúng. Lựa chọn này kết hợp rủi ro nhu cầu đồng thời với khoảng trống phục vụ."
+            },
+            {
+              "text": "Khu vực đông dân chắc chắn luôn có nhiều vụ việc hơn mọi khu vực khác.",
+              "is_correct": false,
+              "feedback": "Dân số là thông tin hữu ích, nhưng không đủ để khẳng định số vụ việc hoặc bỏ qua nhu cầu ở nơi khác."
+            },
+            {
+              "text": "Chỉ khu dân cư rìa mới có nguy cơ chờ vì ở xa trung tâm.",
+              "is_correct": false,
+              "feedback": "Khu căn hộ cũng có thể phải chờ nếu các đội đang bận; cả nhu cầu và phạm vi phục vụ đều cần xem xét."
+            },
+            {
+              "text": "Chỉ cần biết vị trí các đội hiện có, không cần biết họ có đang bận hay không.",
+              "is_correct": false,
+              "feedback": "Vị trí không cho biết nguồn lực có sẵn để xử lý yêu cầu mới hay không."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi ưu tiên một hướng trước, lựa chọn nào áp dụng tốt nhất các thông tin đã cho?",
+          "explanation": "Ưu tiên khu căn hộ nếu nhu cầu trùng thời điểm và việc các đội đang bận tạo ra khoảng trống đáng kể là một quyết định gắn với rủi ro cụ thể. Cần đồng thời kiểm tra để khu rìa không bị bỏ quên.",
+          "options": [
+            {
+              "text": "Ưu tiên khu căn hộ vì nhu cầu mới đến khi các đội đang bận, đồng thời rà soát mức bao phủ của khu rìa.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án này đáp ứng dấu hiệu về yêu cầu đồng thời và vẫn giữ khu dân cư rìa trong đánh giá."
+            },
+            {
+              "text": "Ưu tiên khu đông dân nhất mà không xét các đội có đang xử lý vụ việc hay không.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua thông tin quan trọng về tình trạng nguồn lực khi yêu cầu mới đến."
+            },
+            {
+              "text": "Ưu tiên khu rìa chỉ vì mật độ dân số thấp hơn khu căn hộ.",
+              "is_correct": false,
+              "feedback": "Mật độ thấp không chứng minh khu rìa cần ít hay nhiều hỗ trợ; cần xem xét mức bao phủ và nhu cầu thực tế."
+            },
+            {
+              "text": "Chia đều nguồn lực theo diện tích của hai khu mà không xét nhu cầu.",
+              "is_correct": false,
+              "feedback": "Diện tích không cho biết số yêu cầu đồng thời hoặc khu nào đang thiếu khả năng tiếp cận."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Trạm cứu hỏa giữa chợ và trường học",
+      "summary": "Một khu đất có đường kết nối thuận tiện có thể giúp Trạm cứu hỏa tiếp cận nhiều khu dân cư, nhưng nằm cạnh chợ và trường học vốn đã dùng chung tuyến đường đông đúc. Quyết định công bằng không chỉ xét nơi đặt cơ sở mà còn cân nhắc ai được phục vụ, ai chịu ảnh hưởng và những hệ quả lâu dài của việc chọn vị trí xa hơn.",
+      "learning_objectives": [
+        "So sánh mức độ tiếp cận giữa các khu dân cư khi cân nhắc vị trí cơ sở.",
+        "Đánh giá công bằng không gian bằng cách chú ý tới khu vực hiện ít được phục vụ.",
+        "Nêu một hệ quả lâu dài có thể phát sinh từ lựa chọn vị trí."
+      ],
+      "facts": [
+        "Công bằng không gian là xem các khu vực và nhóm dân cư có cơ hội tiếp cận dịch vụ ra sao, chứ không chỉ đếm số cơ sở.",
+        "Một vị trí trung tâm có thể kết nối nhiều khu vực, nhưng các hoạt động lân cận như giao hàng và đưa đón học sinh có thể tạo cạnh tranh trên tuyến đường.",
+        "Chọn vị trí xa hoạt động đông đúc có thể giảm xung đột tại chỗ, nhưng cũng có thể làm tăng khoảng cách tiếp cận cho những khu dân cư ở xa.",
+        "Đánh giá các ảnh hưởng tới hàng xóm và khả năng kết nối giao thông giúp cân nhắc lợi ích phục vụ cùng tác động của cơ sở."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, một khu đất gần chợ và trường học có đường nối tới cả trung tâm lẫn các khu dân cư rìa. Các khu rìa hiện ít được tiếp cận Trạm cứu hỏa. Một khu đất yên tĩnh hơn ở rìa thành phố ít ảnh hưởng đến hoạt động lân cận, nhưng đường tới một số khu dân cư phải đi vòng.",
+        "planning_challenge": "Thành phố cần chọn vị trí cho Trạm cứu hỏa: khu đất kết nối tốt hơn nhưng có thể làm tăng cạnh tranh trên tuyến đường quanh chợ và trường học, hay khu đất yên tĩnh hơn nhưng khó tiếp cận một số nơi.",
+        "player_task": "So sánh hai vị trí theo mức độ tiếp cận của các khu đang thiếu dịch vụ và ảnh hưởng tới hoạt động lân cận; chọn phương án có lý do rõ ràng.",
+        "constraints": [
+          "Tuyến đường gần khu đất trung tâm cũng phục vụ chợ và trường học vào giờ bận rộn.",
+          "Các khu dân cư rìa hiện ít được tiếp cận Trạm cứu hỏa.",
+          "Khu đất ở rìa thành phố tránh được một phần xung đột tại chỗ, nhưng đường tới vài khu dân cư phải đi vòng."
+        ],
+        "reflection_question": "Nếu chọn vị trí trung tâm để cải thiện tiếp cận cho khu rìa, thành phố có thể làm gì để giảm xung đột với hoạt động quanh chợ và trường học về lâu dài?"
+      },
+      "questions": [
+        {
+          "prompt": "Tiêu chí nào phản ánh công bằng không gian tốt nhất khi đánh giá hai vị trí?",
+          "explanation": "Công bằng cần xem xét khu vực nào đang ít được tiếp cận dịch vụ và vị trí mới có cải thiện điều đó không, đồng thời ghi nhận ảnh hưởng tới các hoạt động lân cận.",
+          "options": [
+            {
+              "text": "So sánh khả năng tiếp cận của các khu đang thiếu dịch vụ và xem xét ảnh hưởng lên hàng xóm.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách đánh giá này xét cả sự phân bố lợi ích lẫn tác động của vị trí."
+            },
+            {
+              "text": "Chọn vị trí có ít người sống gần nhất để không phải quan tâm đến các khu khác.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua những khu dân cư rìa đang ít được tiếp cận Trạm cứu hỏa."
+            },
+            {
+              "text": "Đếm số cơ sở trong thành phố mà không xem chúng phục vụ khu vực nào.",
+              "is_correct": false,
+              "feedback": "Số lượng cơ sở không cho biết dịch vụ có phân bố công bằng hay tiếp cận được nơi cần hay không."
+            },
+            {
+              "text": "Chỉ xét mức thuận tiện cho các hoạt động hiện có quanh khu đất.",
+              "is_correct": false,
+              "feedback": "Hoạt động lân cận quan trọng, nhưng tiêu chí này bỏ qua nhu cầu tiếp cận của các khu dân cư thiếu dịch vụ."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu chọn khu đất yên tĩnh ở rìa chỉ để tránh xung đột quanh chợ và trường học, hệ quả lâu dài nào cần được tính đến?",
+          "explanation": "Vị trí rìa có thể giảm một số ảnh hưởng tại chỗ, nhưng đường vòng tới các khu dân cư có thể duy trì khoảng trống tiếp cận khi thành phố tiếp tục phát triển.",
+          "options": [
+            {
+              "text": "Một số khu dân cư rìa có thể tiếp tục khó tiếp cận dịch vụ dù cơ sở mới đã được xây dựng.",
+              "is_correct": true,
+              "feedback": "Đúng. Cơ sở mới không tự động khắc phục khoảng trống nếu vị trí vẫn khó tiếp cận các khu đó."
+            },
+            {
+              "text": "Mọi khu dân cư sẽ có khả năng tiếp cận ngang nhau vì thành phố có thêm một cơ sở.",
+              "is_correct": false,
+              "feedback": "Thêm cơ sở không đảm bảo phân bố tiếp cận đồng đều, nhất là khi tuyến đường tới vài khu phải đi vòng."
+            },
+            {
+              "text": "Chợ và trường học sẽ không còn hoạt động vào giờ bận rộn.",
+              "is_correct": false,
+              "feedback": "Lựa chọn địa điểm không làm thay đổi nhu cầu sử dụng của các hoạt động lân cận."
+            },
+            {
+              "text": "Vị trí ở rìa chắc chắn sẽ loại bỏ mọi ảnh hưởng giao thông trong thành phố.",
+              "is_correct": false,
+              "feedback": "Vị trí có thể giảm xung đột tại một nơi, nhưng không thể khẳng định mọi ảnh hưởng đều biến mất."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Kho vật tư phải dùng được khi cần",
+      "summary": "Một Kho vật tư khẩn cấp chỉ hữu ích khi hàng hóa được kiểm tra, bổ sung và có thể đưa tới nơi cần hỗ trợ. Đặt thêm toàn bộ nguồn dự trữ cạnh kho hiện có có vẻ đơn giản, nhưng có thể tập trung rủi ro nếu kho và tuyến đường vào cùng bị ảnh hưởng bởi ngập.",
+      "learning_objectives": [
+        "Giải thích các điều kiện vận hành cần có để vật tư sẵn sàng sử dụng.",
+        "Phân tích mối liên hệ giữa bảo trì kho, nhân lực và tuyến tiếp cận.",
+        "Nhận diện rủi ro ngoài dự kiến khi tập trung nguồn dự trữ."
+      ],
+      "facts": [
+        "Có kho không đồng nghĩa vật tư luôn sẵn sàng: một số mặt hàng cần được kiểm tra, bổ sung hoặc thay thế theo thời hạn sử dụng.",
+        "Vận hành là phần tiếp diễn sau xây dựng; nhân lực, kiểm kê và phương tiện đưa hàng đi đều ảnh hưởng tới khả năng cung ứng.",
+        "Kho có thể dự trữ đủ nhưng vẫn khó hỗ trợ nếu tuyến đường tới kho bị ngập hoặc bị gián đoạn khi xảy ra sự cố.",
+        "Tập trung nhiều nguồn dự trữ tại cùng một nơi có thể khiến chúng cùng chịu một rủi ro; phân bố vị trí cần đi cùng kế hoạch duy trì và tiếp cận."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, Kho vật tư khẩn cấp hiện tại nằm ở khu vực thấp gần sông. Sau những trận mưa lớn, con đường duy nhất vào kho đôi khi bị ngập. Việc kiểm tra và bổ sung hàng chưa đều đặn vì đội vận hành có ít thời gian; thành phố đang cân nhắc đặt toàn bộ nguồn dự trữ bổ sung cạnh kho này.",
+        "planning_challenge": "Thành phố cần vừa giữ vật tư có thể sử dụng, vừa tránh để kho và tuyến tiếp cận cùng bị gián đoạn. Việc tập trung hàng tại một nơi có thể dễ quản lý hơn nhưng làm tăng sự phụ thuộc vào một vị trí.",
+        "player_task": "Đánh giá các phụ thuộc cần giải quyết trước khi mở rộng dự trữ và quyết định nên tập trung hay phân bố nguồn vật tư, có xét đến rủi ro ngập và khả năng vận hành.",
+        "constraints": [
+          "Kho hiện tại và tuyến đường vào có thể cùng chịu ảnh hưởng khi mưa lớn.",
+          "Nhân lực dành cho kiểm kê và bổ sung hàng còn hạn chế.",
+          "Thành phố cần lựa chọn giữa tập trung nguồn dự trữ ở khu hiện tại và xem xét một vị trí khác có lối tiếp cận độc lập hơn."
+        ],
+        "reflection_question": "Thành phố nên cân bằng sự thuận tiện khi quản lý một kho tập trung với rủi ro mất khả năng tiếp cận khi khu vực bị ngập như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Điều gì cần có để vật tư trong kho thực sự sẵn sàng hỗ trợ khi khẩn cấp?",
+          "explanation": "Vật tư chỉ hữu ích khi được kiểm tra và bổ sung, có người vận hành, và có tuyến đưa hàng tới nơi cần hỗ trợ.",
+          "options": [
+            {
+              "text": "Kế hoạch kiểm kê, bổ sung và vận chuyển vật tư trên tuyến có thể sử dụng.",
+              "is_correct": true,
+              "feedback": "Đúng. Lựa chọn này bao gồm cả việc duy trì hàng và khả năng đưa hàng ra khỏi kho."
+            },
+            {
+              "text": "Một kho mới cạnh kho hiện có, bất kể ai sẽ kiểm tra hàng.",
+              "is_correct": false,
+              "feedback": "Xây thêm kho không thay thế việc kiểm kê, bổ sung và bố trí người vận hành."
+            },
+            {
+              "text": "Chỉ cần lưu trữ thật nhiều vật tư trước khi có mưa.",
+              "is_correct": false,
+              "feedback": "Lượng dự trữ không giúp được nếu hàng không còn phù hợp hoặc không thể vận chuyển khỏi kho."
+            },
+            {
+              "text": "Chỉ cần chọn kho ở gần trung tâm thành phố.",
+              "is_correct": false,
+              "feedback": "Vị trí gần trung tâm không giải quyết việc kho hiện tại có thể bị ngập hay thiếu hoạt động duy trì."
+            }
+          ]
+        },
+        {
+          "prompt": "Hệ quả ngoài dự kiến nào có thể xảy ra nếu đặt toàn bộ vật tư bổ sung cạnh kho hiện tại?",
+          "explanation": "Kho và đường vào có thể cùng bị ảnh hưởng bởi mưa lớn. Tập trung toàn bộ vật tư ở đó có thể khiến nguồn dự trữ khó tiếp cận đúng lúc cần dùng.",
+          "options": [
+            {
+              "text": "Một lần ngập có thể làm gián đoạn khả năng tiếp cận toàn bộ nguồn dự trữ tại khu vực đó.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là rủi ro tập trung: cùng một sự cố có thể ảnh hưởng tới kho và tuyến tiếp cận."
+            },
+            {
+              "text": "Việc tập trung vật tư chắc chắn làm giảm nhu cầu kiểm kê và bổ sung.",
+              "is_correct": false,
+              "feedback": "Nhiều vật tư ở cùng nơi vẫn cần được theo dõi và duy trì."
+            },
+            {
+              "text": "Kho tập trung sẽ tự tạo ra một tuyến đường thay thế khi đường vào bị ngập.",
+              "is_correct": false,
+              "feedback": "Kho không tự tạo ra lối tiếp cận khác; cần có kế hoạch tuyến đường riêng."
+            },
+            {
+              "text": "Đặt thêm hàng ở cùng khu vực sẽ loại bỏ nguy cơ mưa lớn.",
+              "is_correct": false,
+              "feedback": "Vị trí dự trữ không làm thay đổi nguy cơ thời tiết tác động đến khu vực."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Cảnh báo phải đến được người cần giúp",
+      "summary": "Một cảnh báo gửi giống nhau cho mọi hộ không nhất thiết giúp mọi người sơ tán an toàn như nhau. Kế hoạch ứng phó cần tính đến mức độ phơi nhiễm, khả năng di chuyển và cách mỗi người nhận được thông tin, rồi theo dõi xem những người dễ bị bỏ sót có thực sự được hỗ trợ hay không.",
+      "learning_objectives": [
+        "Đánh giá chính sách ứng phó dựa trên mức độ rủi ro và khả năng tự sơ tán.",
+        "Giải thích vì sao thông báo đồng nhất có thể tạo kết quả không đồng đều.",
+        "Chọn chỉ báo theo dõi khả năng tiếp cận cảnh báo và hỗ trợ của nhóm dễ bị tổn thương."
+      ],
+      "facts": [
+        "Rủi ro không chỉ phụ thuộc vào việc một nơi có thể bị ngập hay không; khả năng rời khỏi nơi nguy hiểm cũng ảnh hưởng đến mức độ dễ bị tổn thương.",
+        "Gửi cùng một cảnh báo cho tất cả hộ không đảm bảo mọi người đều nhận, hiểu và có thể hành động theo cảnh báo.",
+        "Người hạn chế vận động có thể cần hỗ trợ di chuyển; người không dùng điện thoại thông minh có thể cần kênh thông báo khác.",
+        "Chỉ báo được chia theo khu vực và nhu cầu hỗ trợ có thể bộc lộ nhóm bị bỏ sót, điều mà một số liệu tổng hợp toàn thành phố che khuất."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, một số dãy nhà thấp nằm trong khu vực có nguy cơ ngập. Ở đó có người cao tuổi sống một mình và cư dân hạn chế vận động; một số hộ không dùng điện thoại thông minh. Trung tâm ứng phó khẩn cấp đang xem xét kế hoạch cảnh báo và sơ tán cho các khu vực này.",
+        "planning_challenge": "Một phương án là gửi cùng một cảnh báo qua điện thoại cho mọi hộ; phương án khác kết hợp cảnh báo phù hợp với nhiều cách liên lạc và hỗ trợ sơ tán cho người cần trợ giúp. Nhân lực hỗ trợ có hạn nên cần xác định rõ nơi và nhóm cần ưu tiên.",
+        "player_task": "Đánh giá hai cách tiếp cận và chọn chính sách ưu tiên dựa trên nguy cơ ngập, khả năng nhận cảnh báo và khả năng tự sơ tán; đề xuất một chỉ báo theo dõi kết quả.",
+        "constraints": [
+          "Một số nhà nằm ở khu vực thấp có nguy cơ ngập.",
+          "Một số cư dân hạn chế vận động hoặc cần hỗ trợ để sơ tán.",
+          "Một số hộ không dùng điện thoại thông minh, trong khi nhân lực hỗ trợ trực tiếp có hạn."
+        ],
+        "reflection_question": "Làm thế nào để thành phố biết kế hoạch cảnh báo đang giảm khoảng cách hỗ trợ giữa các nhóm dân cư, thay vì chỉ tăng số thông báo được gửi?"
+      },
+      "questions": [
+        {
+          "prompt": "Chính sách nào phù hợp nhất với nhóm cư dân và các rào cản được mô tả?",
+          "explanation": "Ưu tiên theo nguy cơ và nhu cầu hỗ trợ, đồng thời dùng nhiều cách liên lạc, giúp kế hoạch tính đến cả người không nhận được cảnh báo qua điện thoại và người khó tự sơ tán.",
+          "options": [
+            {
+              "text": "Kết hợp cảnh báo qua nhiều kênh với hỗ trợ sơ tán cho người cần trợ giúp ở khu vực có nguy cơ.",
+              "is_correct": true,
+              "feedback": "Đúng. Chính sách này xét cả khả năng nhận thông tin lẫn khả năng hành động sau cảnh báo."
+            },
+            {
+              "text": "Gửi cảnh báo qua điện thoại thông minh cho mọi hộ và xem như mọi người đều đã nhận được.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ sót những hộ không dùng điện thoại thông minh và không xác nhận ai cần hỗ trợ sơ tán."
+            },
+            {
+              "text": "Chia đều nhân lực cho mọi khu vực mà không xét nguy cơ hay khả năng di chuyển.",
+              "is_correct": false,
+              "feedback": "Phân bổ đồng đều có thể bỏ qua nơi nguy cơ cao hơn hoặc người cần hỗ trợ trực tiếp."
+            },
+            {
+              "text": "Chỉ cảnh báo các hộ có người cao tuổi, không cần thông tin về nguy cơ ngập của khu vực.",
+              "is_correct": false,
+              "feedback": "Nhu cầu cá nhân quan trọng, nhưng kế hoạch cũng cần xét mức độ phơi nhiễm của từng khu vực."
+            }
+          ]
+        },
+        {
+          "prompt": "Chỉ báo nào hữu ích nhất để kiểm tra liệu nhóm dễ bị bỏ sót có thực sự nhận được hỗ trợ?",
+          "explanation": "Theo dõi theo khu vực và nhu cầu hỗ trợ cho biết người cần trợ giúp có nhận được cảnh báo bằng cách phù hợp và có phương án sơ tán hay không; tổng số thông báo gửi đi không cho biết điều đó.",
+          "options": [
+            {
+              "text": "Tỷ lệ hộ cần hỗ trợ ở khu vực nguy cơ cao đã được liên hệ bằng cách phù hợp và có phương án sơ tán.",
+              "is_correct": true,
+              "feedback": "Đúng. Chỉ báo này tập trung vào nhóm có nguy cơ bị bỏ sót và khả năng hành động sau cảnh báo."
+            },
+            {
+              "text": "Tổng số thông báo điện thoại được gửi trên toàn thành phố.",
+              "is_correct": false,
+              "feedback": "Số lượng thông báo không cho biết hộ nào đã nhận được, có thể tiếp cận hay cần trợ giúp."
+            },
+            {
+              "text": "Số lượng khu dân cư có Trung tâm ứng phó khẩn cấp gần đó.",
+              "is_correct": false,
+              "feedback": "Vị trí trung tâm không đo được việc cư dân nhận cảnh báo hoặc có thể sơ tán hay không."
+            },
+            {
+              "text": "Tổng số người sống trong các khu vực thấp, không phân biệt nhu cầu hỗ trợ.",
+              "is_correct": false,
+              "feedback": "Tổng dân số giúp mô tả quy mô nhưng không cho biết nhóm nào đã được liên hệ và hỗ trợ."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

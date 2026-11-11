@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "digital_connectivity",
+  "language_code": "vi",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0aa42faba50e118f006af434cb95b887d28b08df876ab4397e",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "Tìm đúng điểm nghẽn của kết nối",
+      "summary": "Một thành phố có nhiều điểm truy cập công cộng, nhưng cư dân vẫn thường mất kết nối khi học và làm việc trực tuyến. Trước khi mở rộng dịch vụ, người chơi cần phân biệt thiếu điểm truy cập với sự cố ở phần kết nối chung, vì hai vấn đề này đòi hỏi cách xử lý khác nhau.",
+      "learning_objectives": [
+        "Phân biệt thiếu điểm truy cập với kết nối nền không ổn định.",
+        "Giải thích cách một điểm nghẽn chung có thể ảnh hưởng nhiều khu dân cư.",
+        "Ưu tiên bước chẩn đoán phù hợp trước khi đề xuất đầu tư."
+      ],
+      "facts": [
+        "Một nơi có thể có nhiều điểm truy cập nhưng dịch vụ vẫn chập chờn nếu kết nối nền đưa dữ liệu đến các điểm đó không ổn định.",
+        "Mở thêm điểm truy cập có thể giúp người ở gần có thêm lựa chọn, nhưng không tự khắc phục được sự cố ảnh hưởng trên diện rộng.",
+        "Vị trí và thời điểm xảy ra gián đoạn giúp phân biệt vấn đề cục bộ với vấn đề chung của mạng lưới.",
+        "Đánh giá dịch vụ nên xem xét cả khả năng kết nối, độ ổn định và khả năng chi trả; chỉ đếm số điểm truy cập không cho biết người dân có dùng được dịch vụ hay không."
+      ],
+      "scenario": {
+        "context": "Một thành phố trong thế giới Eudapolis có Wi-Fi cộng đồng tại vài không gian công cộng. Người bán hàng nhỏ cho biết kết nối thường gián đoạn, còn học sinh ở khu dân cư xa trung tâm nói rằng họ khó tìm được nơi có thể vào mạng.",
+        "planning_challenge": "Thành phố phải quyết định nên mở rộng các điểm truy cập tại khu dân cư còn thiếu dịch vụ hay trước tiên kiểm tra vì sao nhiều điểm hiện có cùng gặp gián đoạn. Nguồn lực và nhân sự kỹ thuật có hạn.",
+        "player_task": "Hãy xác định dấu hiệu nào cần được kiểm tra trước để phân biệt thiếu điểm truy cập với sự cố kết nối chung, rồi chọn hướng ưu tiên phù hợp với bằng chứng đó.",
+        "constraints": [
+          "Các báo cáo về gián đoạn đến từ nhiều khu vực khác nhau, nhưng chưa ghi nhận thời điểm và mức độ nhất quán.",
+          "Một số khu dân cư xa trung tâm có ít lựa chọn truy cập thay thế.",
+          "Nhân sự kỹ thuật không thể đồng thời khảo sát sâu mọi khu vực.",
+          "Việc mở thêm điểm truy cập không đảm bảo cải thiện dịch vụ nếu nguyên nhân nằm ở kết nối chung."
+        ],
+        "reflection_question": "Nếu thành phố ưu tiên xử lý sự cố chung trước, cư dân ở nơi chưa có điểm truy cập có thể phải chờ lâu hơn; thành phố nên cân nhắc điều gì để quyết định thứ tự?"
+      },
+      "questions": [
+        {
+          "prompt": "Nếu nhiều điểm truy cập ở các khu vực khác nhau cùng gián đoạn vào những thời điểm gần nhau, nguyên nhân nào nên được kiểm tra trước?",
+          "explanation": "Sự cố xuất hiện đồng thời ở nhiều nơi là dấu hiệu cần kiểm tra phần kết nối chung hoặc nguyên nhân dùng chung, thay vì mặc định mỗi điểm riêng lẻ đều thiếu hạ tầng.",
+          "options": [
+            {
+              "text": "Khả năng kết nối chung và thời điểm xảy ra gián đoạn",
+              "is_correct": true,
+              "feedback": "Đúng. So sánh thời điểm và phạm vi gián đoạn giúp tìm điểm nghẽn có thể ảnh hưởng nhiều nơi."
+            },
+            {
+              "text": "Số lượng người đi bộ ngang qua từng điểm",
+              "is_correct": false,
+              "feedback": "Lượng người qua lại có thể liên quan đến nhu cầu, nhưng không giải thích tốt việc nhiều điểm ở xa nhau cùng mất kết nối."
+            },
+            {
+              "text": "Mức độ gần của các điểm với khu thương mại",
+              "is_correct": false,
+              "feedback": "Khoảng cách đến khu thương mại không xác định được sự cố nằm ở điểm truy cập hay ở kết nối chung."
+            },
+            {
+              "text": "Số bảng hướng dẫn sử dụng đặt tại mỗi điểm",
+              "is_correct": false,
+              "feedback": "Hướng dẫn có thể hỗ trợ người dùng, nhưng không giải quyết được gián đoạn kỹ thuật trên nhiều địa điểm."
+            }
+          ]
+        },
+        {
+          "prompt": "Kết quả kiểm tra cho thấy các điểm hiện có hoạt động ổn định, nhưng một khu dân cư xa trung tâm không có lựa chọn truy cập gần. Thành phố nên ưu tiên hướng nào?",
+          "explanation": "Khi dịch vụ hiện có ổn định nhưng một khu dân cư thiếu lựa chọn, việc xem xét bổ sung khả năng tiếp cận tại khu vực đó phù hợp hơn việc tập trung xử lý một sự cố chung chưa được ghi nhận.",
+          "options": [
+            {
+              "text": "Tiếp tục điều tra sự cố chung dù các điểm hiện có hoạt động ổn định",
+              "is_correct": false,
+              "feedback": "Điều tra thêm có thể hữu ích khi có dấu hiệu sự cố, nhưng bằng chứng hiện tại cho thấy khoảng trống tiếp cận là vấn đề nổi bật hơn."
+            },
+            {
+              "text": "Chỉ tăng hướng dẫn sử dụng ở những điểm hiện có",
+              "is_correct": false,
+              "feedback": "Hướng dẫn không giúp cư dân xa trung tâm có thêm một lựa chọn truy cập phù hợp."
+            },
+            {
+              "text": "Đánh giá vị trí có thể bổ sung điểm truy cập gần khu dân cư còn thiếu lựa chọn",
+              "is_correct": true,
+              "feedback": "Đúng. Quyết định này nhắm trực tiếp vào khoảng trống đã được xác nhận, đồng thời vẫn cần xem xét điều kiện vận hành và khả năng chi trả."
+            },
+            {
+              "text": "Đưa toàn bộ nguồn lực sang nâng cấp các điểm đang hoạt động ổn định",
+              "is_correct": false,
+              "feedback": "Nâng cấp nơi vốn hoạt động ổn định có thể bỏ qua cư dân đang thiếu lựa chọn truy cập."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Gần điểm truy cập chưa chắc đã kết nối",
+      "summary": "Một dịch vụ có thể nằm gần người dân nhưng vẫn khó sử dụng nếu giờ mở cửa, chi phí, thiết bị hoặc khả năng tiếp cận không phù hợp. Bài học này giúp phân biệt khoảng cách đến dịch vụ với khả năng thực sự dùng được dịch vụ, rồi so sánh hai cách cải thiện cơ hội kết nối.",
+      "learning_objectives": [
+        "Giải thích vì sao khoảng cách địa lý không đồng nghĩa với khả năng tiếp cận thực tế.",
+        "Nhận diện các trở ngại ngoài phạm vi phủ dịch vụ.",
+        "So sánh điểm truy cập công cộng và hỗ trợ truy cập phân tán theo nhu cầu cư dân."
+      ],
+      "facts": [
+        "Khả năng tiếp cận gồm cả việc đến được dịch vụ, sử dụng được thiết bị và có thể duy trì kết nối với chi phí phù hợp.",
+        "Một điểm internet công cộng có thể hữu ích cho người cần thiết bị hoặc hỗ trợ, nhưng giờ hoạt động và quãng đường đi lại có thể loại trừ một số người.",
+        "Wi-Fi cộng đồng có thể đưa kết nối đến gần hơn, nhưng người dùng vẫn cần thiết bị phù hợp và dịch vụ đủ ổn định.",
+        "Đánh giá riêng theo nhóm cư dân có thể cho thấy những trở ngại bị che khuất khi chỉ dùng số liệu trung bình của toàn khu vực."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố của Eudapolis, người lao động thu nhập thấp sống ở khu nhà ở đông đúc và người lớn tuổi ở các dãy nhà xa tuyến xe buýt cho biết họ khó dùng dịch vụ trực tuyến. Một trung tâm internet công cộng đang hoạt động gần khu thương mại, nhưng việc đi lại và giờ hoạt động không thuận tiện với tất cả mọi người.",
+        "planning_challenge": "Thành phố cân nhắc duy trì một điểm internet công cộng có thiết bị và hỗ trợ tại chỗ, hoặc phân bố Wi-Fi cộng đồng gần hơn với các cụm nhà ở. Hai hướng phục vụ nhu cầu khác nhau và không tự động giải quyết được mọi rào cản.",
+        "player_task": "So sánh hai hướng theo khả năng đáp ứng nhu cầu của người thiếu thiết bị, người khó đi lại và người cần truy cập ngoài giờ hoạt động; đề xuất cách ưu tiên có lý do.",
+        "constraints": [
+          "Đất phù hợp cho dịch vụ công cộng trong khu nhà ở hạn chế.",
+          "Một bộ phận cư dân có thiết bị cá nhân, còn một bộ phận phải dùng thiết bị chung.",
+          "Người lớn tuổi và người hạn chế vận động cần tính đến quãng đường và khả năng sử dụng.",
+          "Thành phố chưa có đủ thông tin về thời điểm cư dân cần truy cập nhất."
+        ],
+        "reflection_question": "Làm thế nào để cải thiện khả năng tiếp cận mà không khiến người cần thiết bị và hỗ trợ trực tiếp bị bỏ lại phía sau?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao một điểm internet công cộng ở gần khu dân cư vẫn có thể chưa bảo đảm người dân tiếp cận được dịch vụ?",
+          "explanation": "Khoảng cách chỉ là một phần của khả năng tiếp cận. Giờ hoạt động, thiết bị, khả năng sử dụng và chi phí cũng ảnh hưởng đến việc cư dân có thực sự dùng được dịch vụ hay không.",
+          "options": [
+            {
+              "text": "Vì vị trí gần luôn khiến dịch vụ quá tải",
+              "is_correct": false,
+              "feedback": "Gần hơn không tự nó chứng minh dịch vụ sẽ quá tải; cần xem xét nhu cầu và điều kiện cung cấp cụ thể."
+            },
+            {
+              "text": "Vì người dân có thể gặp trở ngại về giờ mở cửa, thiết bị hoặc khả năng đi lại",
+              "is_correct": true,
+              "feedback": "Đúng. Một dịch vụ gần vẫn có thể không phù hợp nếu người cần dùng không thể đến đúng giờ hoặc không có thiết bị phù hợp."
+            },
+            {
+              "text": "Vì điểm internet công cộng chỉ có ích cho người đã có kết nối tại nhà",
+              "is_correct": false,
+              "feedback": "Điểm công cộng có thể tạo thêm lựa chọn cho người thiếu kết nối tại nhà; trở ngại nằm ở điều kiện sử dụng cụ thể."
+            },
+            {
+              "text": "Vì Wi-Fi cộng đồng luôn dễ sử dụng hơn mọi dịch vụ có thiết bị chung",
+              "is_correct": false,
+              "feedback": "Không có một cách nào phù hợp với mọi người; người thiếu thiết bị có thể cần dịch vụ có thiết bị và hỗ trợ tại chỗ."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu nhiều cư dân không có thiết bị cá nhân, nhưng một nhóm khác khó đi lại đến trung tâm hiện tại, cách so sánh nào hợp lý nhất?",
+          "explanation": "Hai phương án đáp ứng những nhu cầu khác nhau: trung tâm công cộng có thể hỗ trợ người cần thiết bị, còn Wi-Fi gần nơi ở có thể giảm quãng đường cho người có thể dùng thiết bị riêng. So sánh nên dựa trên ai đang bị cản trở và vì sao.",
+          "options": [
+            {
+              "text": "Chọn Wi-Fi cộng đồng ở mọi nơi vì không cần quan tâm người dùng có thiết bị hay không",
+              "is_correct": false,
+              "feedback": "Wi-Fi gần nhà có thể giảm quãng đường, nhưng không tự cung cấp thiết bị cho người chưa có thiết bị phù hợp."
+            },
+            {
+              "text": "Chỉ giữ trung tâm hiện tại vì có thiết bị chung, bất kể khả năng đi lại",
+              "is_correct": false,
+              "feedback": "Thiết bị chung có ích, nhưng cách này bỏ qua người không thể đến trung tâm thuận tiện."
+            },
+            {
+              "text": "Đánh giá nhóm nào thiếu thiết bị và nhóm nào bị cản trở bởi quãng đường, rồi cân nhắc phối hợp hai cách phục vụ",
+              "is_correct": true,
+              "feedback": "Đúng. Phân tích rào cản theo nhóm giúp chọn cách phục vụ phù hợp hơn thay vì giả định một phương án giải quyết mọi nhu cầu."
+            },
+            {
+              "text": "Chuyển dịch vụ đến khu thương mại để thuận tiện cho hoạt động kinh doanh",
+              "is_correct": false,
+              "feedback": "Điều này không cho thấy dịch vụ sẽ tiếp cận tốt hơn với người thiếu thiết bị hoặc khó đi lại."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Nhu cầu tăng nhanh hơn vùng phủ",
+      "summary": "Một khu dân cư mới thu hút thêm hộ gia đình, trong khi dịch vụ kết nối hiện có được thiết kế cho cộng đồng nhỏ hơn. Mở rộng vùng phủ mà không hiểu nhu cầu thực tế có thể để lại điểm nghẽn; ngược lại, chỉ tăng khả năng phục vụ ở khu đông người có thể bỏ sót khu vực còn trắng dịch vụ.",
+      "learning_objectives": [
+        "So sánh nhu cầu sử dụng với vùng phủ và khả năng phục vụ hiện có.",
+        "Nhận diện rủi ro khi mở rộng vùng phủ mà không đánh giá mức sử dụng.",
+        "Ưu tiên khảo sát hoặc đầu tư theo mức độ thiếu dịch vụ và nhu cầu của cư dân."
+      ],
+      "facts": [
+        "Vùng phủ cho biết dịch vụ có thể tiếp cận ở đâu, nhưng không tự cho biết dịch vụ có đáp ứng tốt nhu cầu tại thời điểm đông người hay không.",
+        "Nhu cầu có thể thay đổi theo giờ, nhóm sử dụng và hoạt động của khu vực; một đánh giá đơn lẻ có thể bỏ sót thời điểm áp lực cao.",
+        "Mở rộng địa bàn phục vụ và cải thiện khả năng đáp ứng là hai quyết định khác nhau, dù đôi khi cần phối hợp.",
+        "Ưu tiên dựa trên cả mức thiếu dịch vụ lẫn nhu cầu giúp tránh tập trung nguồn lực chỉ vào nơi đông người hoặc chỉ vào nơi chưa có kết nối."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư trong thành phố đang phát triển nhanh, có thêm gia đình trẻ và nhiều người làm việc từ xa. Kết nối tại một số tuyến phố đã được báo cáo là chậm vào giờ cao điểm, trong khi các cụm nhà ở ở rìa khu vực vẫn thiếu điểm truy cập phù hợp.",
+        "planning_challenge": "Thành phố phải lựa chọn giữa việc mở rộng vùng phục vụ đến các cụm nhà ở còn thiếu lựa chọn và việc đánh giá, cải thiện khả năng đáp ứng ở nơi nhiều người cùng sử dụng dịch vụ.",
+        "player_task": "Xác định thông tin nào cần so sánh để đánh giá rủi ro, rồi ưu tiên một bước đầu tiên dựa trên cả nhu cầu và khoảng trống dịch vụ, thay vì chỉ dùng số cư dân hoặc vùng phủ riêng lẻ.",
+        "constraints": [
+          "Báo cáo về chậm kết nối tập trung vào giờ cao điểm, nhưng chưa được kiểm tra nhất quán.",
+          "Các cụm nhà ở rìa khu vực khó tiếp cận dịch vụ thay thế.",
+          "Nhu cầu biến động theo thời gian và hoạt động của cư dân.",
+          "Nguồn lực khảo sát và triển khai không đủ để xử lý mọi khu vực cùng lúc."
+        ],
+        "reflection_question": "Nếu ưu tiên nơi có nhiều người dùng trước, cư dân ở rìa khu vực có thể tiếp tục bị bỏ sót; nếu ưu tiên vùng chưa được phục vụ, áp lực tại nơi đang quá tải có thể kéo dài. Thành phố nên cân bằng hai rủi ro này ra sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Rủi ro nào đáng chú ý nhất khi vùng phủ có vẻ rộng nhưng cư dân vẫn báo cáo chậm kết nối vào giờ cao điểm?",
+          "explanation": "Vùng phủ thể hiện nơi có thể tiếp cận dịch vụ, nhưng không chứng minh dịch vụ đáp ứng được nhu cầu vào lúc nhiều người cùng sử dụng. Cần kiểm tra khả năng phục vụ theo thời gian.",
+          "options": [
+            {
+              "text": "Người dùng ở xa chắc chắn không cần thêm lựa chọn",
+              "is_correct": false,
+              "feedback": "Vùng phủ rộng không chứng minh mọi cư dân đều có thể tiếp cận dịch vụ thuận tiện."
+            },
+            {
+              "text": "Dịch vụ có thể hiện diện nhưng chưa đáp ứng nhu cầu tại thời điểm sử dụng cao",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là khác biệt giữa phạm vi có dịch vụ và khả năng đáp ứng nhu cầu thực tế."
+            },
+            {
+              "text": "Chậm kết nối chỉ có thể do người dùng chưa biết cách truy cập",
+              "is_correct": false,
+              "feedback": "Kỹ năng sử dụng có thể là một rào cản, nhưng báo cáo chậm vào giờ cao điểm cũng cần được kiểm tra về khả năng phục vụ."
+            },
+            {
+              "text": "Mở rộng vùng phủ tự động giải quyết mọi vấn đề về tốc độ",
+              "is_correct": false,
+              "feedback": "Mở rộng nơi có dịch vụ không tự khắc phục được áp lực tại các điểm đang phục vụ nhu cầu cao."
+            }
+          ]
+        },
+        {
+          "prompt": "Thành phố có thể khảo sát một khu vực trước khi đầu tư thêm. Bước ưu tiên nào tạo cơ sở tốt nhất cho quyết định?",
+          "explanation": "So sánh thời điểm nhu cầu cao, mức độ gián đoạn và nơi còn thiếu lựa chọn giúp phân biệt cần cải thiện khả năng đáp ứng ở khu đông người hay cần mở rộng tiếp cận đến khu vực chưa được phục vụ.",
+          "options": [
+            {
+              "text": "Ưu tiên nơi có nhiều cư dân nhất mà không cần xem xét tình trạng dịch vụ",
+              "is_correct": false,
+              "feedback": "Quy mô dân cư quan trọng, nhưng không cho biết nơi đó đã có dịch vụ phù hợp hay đang thiếu dịch vụ."
+            },
+            {
+              "text": "Khảo sát thời điểm và nơi cư dân gặp vấn đề, đồng thời ghi nhận các khu vực thiếu lựa chọn truy cập",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này xét cả nhu cầu theo thời gian lẫn khoảng trống vùng phủ để hỗ trợ ưu tiên có căn cứ."
+            },
+            {
+              "text": "Đầu tư trước ở nơi dễ triển khai nhất, không cần đánh giá nhóm cư dân được phục vụ",
+              "is_correct": false,
+              "feedback": "Sự thuận tiện triển khai không đủ để bảo đảm nguồn lực đến đúng nơi có nhu cầu hoặc thiếu dịch vụ."
+            },
+            {
+              "text": "Chỉ đo vùng phủ tổng thể và bỏ qua báo cáo về giờ cao điểm",
+              "is_correct": false,
+              "feedback": "Vùng phủ không cho biết khả năng đáp ứng vào lúc nhiều người cùng sử dụng."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Chọn vị trí phục vụ công bằng lâu dài",
+      "summary": "Một trung tâm internet công cộng có thể hỗ trợ người thiếu thiết bị, nhưng vị trí của nó quyết định ai có thể đến dùng thường xuyên. Lựa chọn giữa khu trung tâm thuận tiện cho nhiều hoạt động và khu nhà ở còn thiếu dịch vụ đòi hỏi cân nhắc công bằng không gian cùng những hệ quả của việc bỏ lỡ cơ hội trong tương lai.",
+      "learning_objectives": [
+        "So sánh mức độ tiếp cận của các nhóm cư dân ở những vị trí khác nhau.",
+        "Đánh giá cách cạnh tranh sử dụng đất ảnh hưởng đến lựa chọn địa điểm.",
+        "Giải thích hệ quả dài hạn của việc đặt dịch vụ công cộng xa nhóm cần nó."
+      ],
+      "facts": [
+        "Một địa điểm phục vụ nhiều người về mặt tổng thể vẫn có thể bất lợi cho cư dân khó đi lại hoặc sống xa các tuyến giao thông thuận tiện.",
+        "Công bằng không gian đòi hỏi xem xét ai được phục vụ, ai phải tốn thêm thời gian đi lại và nhóm nào còn thiếu lựa chọn.",
+        "Địa điểm dịch vụ công cộng cạnh tranh với những nhu cầu sử dụng đất khác; quyết định cần xét khả năng tiếp cận lẫn tính khả thi của địa điểm.",
+        "Nếu dịch vụ liên tục đặt ở nơi thuận lợi cho nhóm đã có nhiều lựa chọn, chênh lệch tiếp cận có thể kéo dài dù tổng dịch vụ tăng."
+      ],
+      "scenario": {
+        "context": "Một thành phố trong Eudapolis tìm địa điểm cho Trung tâm internet công cộng. Khu vực gần các tuyến giao thông và chợ thuận tiện cho khách vãng lai, nhưng khu nhà ở thu nhập thấp ở rìa thành phố có ít dịch vụ hơn và cư dân phải đi xa để dùng thiết bị chung.",
+        "planning_challenge": "Một khu đất gần trung tâm đang được cân nhắc cho dịch vụ internet nhưng cũng cần không gian cho sinh hoạt cộng đồng. Một địa điểm gần khu nhà ở có thể cải thiện tiếp cận cho cư dân tại chỗ, song giao thông công cộng đến đó còn bất tiện.",
+        "player_task": "So sánh hai vị trí theo nhóm được phục vụ, khả năng đi lại và cạnh tranh sử dụng đất; chọn vị trí hoặc điều kiện triển khai ưu tiên, đồng thời nêu ai có thể vẫn chưa được phục vụ.",
+        "constraints": [
+          "Địa điểm gần trung tâm có nhiều người qua lại nhưng đất đang được cân nhắc cho hoạt động cộng đồng khác.",
+          "Khu nhà ở thu nhập thấp có ít dịch vụ thay thế.",
+          "Tuyến giao thông đến khu nhà ở rìa thành phố chưa thuận tiện với mọi cư dân.",
+          "Trung tâm cần có hoạt động và giờ phục vụ phù hợp, không chỉ một địa chỉ dễ tìm."
+        ],
+        "reflection_question": "Nếu đặt trung tâm gần khu dân cư ít lựa chọn nhưng khó đến bằng giao thông công cộng, thành phố có thể làm gì để tránh tạo ra một dịch vụ chỉ tồn tại trên bản đồ?"
+      },
+      "questions": [
+        {
+          "prompt": "Tiêu chí nào giúp đánh giá công bằng hơn giữa địa điểm gần trung tâm và địa điểm gần khu nhà ở ít dịch vụ?",
+          "explanation": "Đánh giá công bằng cần xem nhóm nào thực sự có thể đến và dùng dịch vụ, đồng thời cân nhắc những lựa chọn thay thế mà mỗi nhóm đang có.",
+          "options": [
+            {
+              "text": "Chỉ chọn nơi có nhiều người qua lại nhất trong ngày",
+              "is_correct": false,
+              "feedback": "Lượng người qua lại không cho biết cư dân thiếu dịch vụ có thể tiếp cận trung tâm hay không."
+            },
+            {
+              "text": "So sánh khả năng đi lại, nhóm được phục vụ và mức thiếu lựa chọn của cư dân ở mỗi vị trí",
+              "is_correct": true,
+              "feedback": "Đúng. Tiêu chí này đánh giá ai hưởng lợi và ai vẫn phải vượt qua rào cản để dùng dịch vụ."
+            },
+            {
+              "text": "Chọn khu đất dễ bố trí nhất, không cần xét các dịch vụ đất đang cạnh tranh",
+              "is_correct": false,
+              "feedback": "Tính khả thi quan trọng, nhưng bỏ qua các nhu cầu sử dụng đất khác có thể gây thiệt cho cộng đồng."
+            },
+            {
+              "text": "Chọn nơi gần các hoạt động thương mại vì mọi cư dân đều có thể đến đó như nhau",
+              "is_correct": false,
+              "feedback": "Không phải cư dân nào cũng có cùng khả năng đi lại hoặc cùng có sẵn các lựa chọn truy cập."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu trung tâm chỉ đặt ở nơi thuận tiện cho khách vãng lai, hệ quả dài hạn nào cần được cân nhắc nhất?",
+          "explanation": "Một dịch vụ tập trung ở nơi đã thuận tiện có thể củng cố chênh lệch nếu cư dân ít lựa chọn vẫn khó đến. Tổng số dịch vụ tăng không đồng nghĩa với cơ hội được phân bổ công bằng hơn.",
+          "options": [
+            {
+              "text": "Cư dân ở khu nhà ở ít dịch vụ có thể tiếp tục phải đi xa, khiến chênh lệch tiếp cận kéo dài",
+              "is_correct": true,
+              "feedback": "Đúng. Vị trí không phù hợp với nhóm còn thiếu dịch vụ có thể duy trì rào cản dù trung tâm vẫn được sử dụng."
+            },
+            {
+              "text": "Mọi khu dân cư sẽ có kết nối ổn định hơn chỉ nhờ trung tâm gần chợ",
+              "is_correct": false,
+              "feedback": "Một trung tâm ở vị trí cụ thể không tự bảo đảm kết nối hoặc khả năng tiếp cận cho mọi khu dân cư."
+            },
+            {
+              "text": "Cạnh tranh sử dụng đất sẽ biến mất khi trung tâm bắt đầu hoạt động",
+              "is_correct": false,
+              "feedback": "Đưa dịch vụ vào một khu đất không tự giải quyết các nhu cầu sử dụng đất cạnh tranh."
+            },
+            {
+              "text": "Người dân ở xa sẽ chắc chắn chuyển đến gần trung tâm để sử dụng dịch vụ",
+              "is_correct": false,
+              "feedback": "Không có cơ sở để giả định cư dân sẽ thay đổi nơi ở; quy hoạch cần tính đến trở ngại đi lại hiện hữu."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Lập kế hoạch cả cho ngày sau khai trương",
+      "summary": "Xây dựng điểm truy cập mới chỉ là một phần của việc cung cấp dịch vụ; kết nối nền, điện, nhân sự và bảo trì đều có thể ảnh hưởng đến độ tin cậy về lâu dài. Thành phố cần cân đối việc mở rộng với khả năng vận hành, để khoản đầu tư ban đầu không trở thành dịch vụ khó sử dụng hoặc bị bỏ quên.",
+      "learning_objectives": [
+        "Mô tả các phụ thuộc cần có để dịch vụ số hoạt động đáng tin cậy.",
+        "Phân biệt xây dựng ban đầu với chi phí và năng lực vận hành lâu dài.",
+        "Phân tích hệ quả ngoài dự kiến khi mở rộng mà không chuẩn bị bảo trì."
+      ],
+      "facts": [
+        "Một điểm truy cập cần kết nối đến phần còn lại của mạng lưới; đặt thiết bị tại chỗ không đủ nếu các phụ thuộc liên quan không được bảo đảm.",
+        "Dịch vụ ổn định thường đòi hỏi theo dõi, sửa chữa và nhân sự có khả năng xử lý sự cố, bên cạnh việc lắp đặt ban đầu.",
+        "Kế hoạch vận hành cần xem xét cả khả năng chi trả và khả năng tiếp tục cung cấp dịch vụ, không chỉ khả năng xây dựng.",
+        "Mở rộng nhanh mà thiếu kế hoạch bảo trì có thể khiến thiết bị xuống cấp hoặc gián đoạn; đây là rủi ro cần quản lý, không phải kết quả chắc chắn."
+      ],
+      "scenario": {
+        "context": "Một thành phố trong Eudapolis dự định mở rộng Wi-Fi cộng đồng quanh các khu nhà ở cũ. Cư dân mong muốn kết nối ổn định để tiếp cận dịch vụ và học trực tuyến, nhưng đội vận hành hiện tại đã phải xử lý nhiều sự cố ở các điểm đang hoạt động.",
+        "planning_challenge": "Thành phố có thể triển khai thêm điểm truy cập sớm, hoặc dành một phần năng lực để lập kế hoạch về kết nối nền, điện, nhân sự, sửa chữa và khả năng duy trì dịch vụ. Trì hoãn mở rộng cũng đồng nghĩa cư dân ở những nơi thiếu lựa chọn phải chờ.",
+        "player_task": "Đánh giá những phụ thuộc cần được bảo đảm trước khi mở rộng và quyết định nên triển khai theo giai đoạn hay mở rộng ngay, dựa trên năng lực vận hành và nhu cầu cư dân.",
+        "constraints": [
+          "Đội kỹ thuật có năng lực hạn chế và đang hỗ trợ các điểm hiện có.",
+          "Chưa rõ khả năng kết nối nền ở mọi địa điểm dự kiến.",
+          "Nguồn lực dành cho vận hành về sau chưa được xác định đầy đủ.",
+          "Một số khu nhà ở hiện thiếu lựa chọn truy cập thuận tiện."
+        ],
+        "reflection_question": "Nếu mở rộng chậm để bảo đảm bảo trì, làm sao thành phố có thể giảm thời gian chờ của cư dân mà không cam kết dịch vụ vượt quá năng lực vận hành?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi triển khai thêm điểm Wi-Fi cộng đồng, thành phố cần xem xét phụ thuộc nào để dịch vụ có cơ hội hoạt động ổn định?",
+          "explanation": "Điểm truy cập cần được kết nối với mạng lưới và được hỗ trợ bởi vận hành, xử lý sự cố, điện và bảo trì. Chỉ lắp đặt thiết bị không bảo đảm dịch vụ tiếp tục hoạt động tốt.",
+          "options": [
+            {
+              "text": "Chỉ cần chọn vị trí có nhiều người qua lại",
+              "is_correct": false,
+              "feedback": "Vị trí có thể ảnh hưởng đến khả năng tiếp cận, nhưng không thay thế kết nối nền và năng lực vận hành."
+            },
+            {
+              "text": "Bảo đảm kết nối nền và có kế hoạch nhân sự, sửa chữa, duy trì dịch vụ",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là những phụ thuộc giúp dịch vụ có thể được hỗ trợ sau khi lắp đặt."
+            },
+            {
+              "text": "Chỉ cần hoàn tất xây dựng trước, rồi xử lý mọi vấn đề khi phát sinh",
+              "is_correct": false,
+              "feedback": "Cách này có thể để đội vận hành không đủ khả năng xử lý sự cố hoặc duy trì dịch vụ khi vấn đề xuất hiện."
+            },
+            {
+              "text": "Chọn nơi có nhu cầu thấp để giảm việc phải bảo trì",
+              "is_correct": false,
+              "feedback": "Nhu cầu thấp không chứng minh dịch vụ sẽ không cần bảo trì, đồng thời có thể bỏ qua những cộng đồng thiếu lựa chọn."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố mở rộng nhanh nhưng chưa xác định ai sẽ bảo trì và xử lý gián đoạn, hệ quả ngoài dự kiến nào đáng lo nhất?",
+          "explanation": "Dịch vụ có thể được xây dựng nhưng dần kém tin cậy nếu thiếu năng lực vận hành. Lập kế hoạch vòng đời giúp giảm rủi ro này và tránh để điểm mới chỉ có giá trị trên giấy.",
+          "options": [
+            {
+              "text": "Người dân sẽ không còn cần kết nối nền vì có thêm điểm truy cập",
+              "is_correct": false,
+              "feedback": "Thêm điểm truy cập không loại bỏ sự phụ thuộc vào kết nối chung hoặc nhu cầu xử lý sự cố."
+            },
+            {
+              "text": "Các điểm mới có thể gián đoạn hoặc xuống cấp mà không được khắc phục kịp thời",
+              "is_correct": true,
+              "feedback": "Đúng. Nếu không có nhân sự và kế hoạch bảo trì, hạ tầng mới có thể khó duy trì dịch vụ đáng tin cậy."
+            },
+            {
+              "text": "Các khu vực khác sẽ tự động nhận được dịch vụ tương đương",
+              "is_correct": false,
+              "feedback": "Mở rộng ở một số nơi không bảo đảm các khu vực khác được phục vụ."
+            },
+            {
+              "text": "Chi phí vận hành sẽ biến mất sau khi hoàn thành xây dựng",
+              "is_correct": false,
+              "feedback": "Hoàn thành xây dựng không đồng nghĩa với việc không còn nhu cầu vận hành, bảo trì hoặc sửa chữa."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Đặt nhóm dễ bị bỏ sót làm trọng tâm",
+      "summary": "Một quy định hỗ trợ kết nối chỉ hiệu quả nếu những người gặp nhiều rào cản có thể thực sự sử dụng dịch vụ. Thành phố cần đánh giá chính sách theo khả năng tiếp cận, chi phí và độ ổn định của nhóm ưu tiên, rồi chọn cách theo dõi cho thấy trải nghiệm của họ thay vì chỉ đếm hạ tầng.",
+      "learning_objectives": [
+        "Đánh giá liệu một chính sách có giảm rào cản cho nhóm dễ bị bỏ sót hay không.",
+        "Phân biệt số lượng hạ tầng với khả năng sử dụng dịch vụ thực tế.",
+        "Chọn chỉ báo theo dõi trải nghiệm kết nối công bằng và có ý nghĩa."
+      ],
+      "facts": [
+        "Chính sách chỉ mở thêm điểm truy cập có thể không giúp người thiếu thiết bị, người khó đi lại hoặc người không thể chi trả dịch vụ.",
+        "Giờ phục vụ, khả năng tiếp cận địa điểm, hướng dẫn và độ ổn định đều có thể quyết định dịch vụ có hữu ích với nhóm dễ bị bỏ sót hay không.",
+        "Số điểm hạ tầng là chỉ báo về hoạt động triển khai, không trực tiếp cho biết nhóm ưu tiên có truy cập ổn định và phù hợp khả năng chi trả hay không.",
+        "Theo dõi trải nghiệm theo nhóm cư dân, với cách thu thập tôn trọng quyền riêng tư, có thể cho thấy chênh lệch mà số liệu tổng hợp che khuất."
+      ],
+      "scenario": {
+        "context": "Một thành phố trong thế giới Eudapolis có Wi-Fi cộng đồng tại một số nơi công cộng. Người thu nhập thấp, người lớn tuổi và người hạn chế vận động cho biết họ vẫn gặp khó khăn: có người không đủ khả năng chi trả cho kết nối riêng, có người khó đến điểm truy cập, và có người cần trợ giúp khi sử dụng.",
+        "planning_challenge": "Thành phố đang cân nhắc chính sách ưu tiên mở thêm điểm truy cập hay kết hợp hỗ trợ chi phí, lựa chọn địa điểm dễ đến và cách hướng dẫn sử dụng. Cần theo dõi xem chính sách có cải thiện khả năng dùng dịch vụ của các nhóm này không.",
+        "player_task": "Đánh giá chính sách theo mức độ giải quyết các rào cản của nhóm ưu tiên, sau đó chọn một chỉ báo có thể theo dõi liệu họ có thực sự dùng được dịch vụ ổn định và phù hợp khả năng chi trả hay không.",
+        "constraints": [
+          "Người dân gặp các rào cản khác nhau; một chính sách đơn lẻ có thể không phù hợp với mọi người.",
+          "Một số nhóm có thể khó tham gia khảo sát nếu cách thu thập thông tin không dễ tiếp cận.",
+          "Đếm số điểm mới không cho biết ai đang sử dụng hoặc ai vẫn bị loại trừ.",
+          "Thông tin về trải nghiệm cần được thu thập và trình bày theo cách tôn trọng quyền riêng tư."
+        ],
+        "reflection_question": "Làm sao thành phố có thể theo dõi bất bình đẳng trong tiếp cận mà không thu thập nhiều thông tin cá nhân hơn mức cần thiết?"
+      },
+      "questions": [
+        {
+          "prompt": "Chính sách nào có cơ sở tốt hơn để giảm rào cản cho người thu nhập thấp, người lớn tuổi và người hạn chế vận động?",
+          "explanation": "Chính sách hiệu quả hơn cần giải quyết nhiều rào cản cụ thể, chứ không chỉ tăng số điểm truy cập. Địa điểm, khả năng chi trả và hỗ trợ sử dụng đều có thể ảnh hưởng đến việc dịch vụ có hữu ích hay không.",
+          "options": [
+            {
+              "text": "Chỉ mở thêm điểm truy cập ở nơi dễ triển khai, rồi giả định mọi nhóm đều có thể dùng",
+              "is_correct": false,
+              "feedback": "Mở thêm điểm có thể tăng lựa chọn, nhưng không chứng minh địa điểm phù hợp hoặc chi phí và cách sử dụng không còn là rào cản."
+            },
+            {
+              "text": "Ưu tiên địa điểm dễ đến, xem xét khả năng chi trả và cung cấp hướng dẫn phù hợp với nhu cầu",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này nhắm vào những rào cản khác nhau có thể ngăn nhóm ưu tiên sử dụng dịch vụ."
+            },
+            {
+              "text": "Chỉ hỗ trợ người đã có thiết bị và kết nối riêng",
+              "is_correct": false,
+              "feedback": "Chính sách này loại trừ chính những người có thể thiếu khả năng chi trả hoặc thiết bị."
+            },
+            {
+              "text": "Chỉ quảng bá dịch vụ hiện có mà không đánh giá khả năng đi lại hay chi phí",
+              "is_correct": false,
+              "feedback": "Thông tin hữu ích nhưng không giải quyết được rào cản về vị trí, chi phí hoặc hỗ trợ sử dụng."
+            }
+          ]
+        },
+        {
+          "prompt": "Chỉ báo nào hữu ích nhất để biết nhóm cư dân ưu tiên có thực sự được cải thiện khả năng tiếp cận?",
+          "explanation": "Chỉ báo về trải nghiệm của nhóm ưu tiên phản ánh liệu họ có dùng được kết nối khi cần, với độ ổn định và chi phí phù hợp hay không. Số lượng hạ tầng chỉ đo một phần của quá trình triển khai.",
+          "options": [
+            {
+              "text": "Số điểm Wi-Fi cộng đồng mới được mở, không phân biệt khu vực hay người sử dụng",
+              "is_correct": false,
+              "feedback": "Số điểm cho biết hoạt động triển khai nhưng không cho biết nhóm ưu tiên có thể tiếp cận hay sử dụng dịch vụ."
+            },
+            {
+              "text": "Tổng số người đi qua các không gian công cộng đặt điểm truy cập",
+              "is_correct": false,
+              "feedback": "Lượng người qua lại không cho biết họ có dùng dịch vụ ổn định hoặc có thể chi trả cho kết nối hay không."
+            },
+            {
+              "text": "Tỷ lệ cư dân thuộc nhóm ưu tiên cho biết họ có thể truy cập dịch vụ ổn định, với chi phí phù hợp khi cần",
+              "is_correct": true,
+              "feedback": "Đúng. Chỉ báo này tập trung vào khả năng sử dụng thực tế của nhóm cần được ưu tiên, thay vì chỉ đếm cơ sở hạ tầng."
+            },
+            {
+              "text": "Số giờ nhân viên dành cho việc giới thiệu dịch vụ, không hỏi về khả năng sử dụng",
+              "is_correct": false,
+              "feedback": "Thời gian giới thiệu phản ánh hoạt động hỗ trợ, nhưng chưa cho biết người dân có thực sự truy cập được dịch vụ."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

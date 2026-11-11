@@ -1,0 +1,511 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "flood_protection",
+  "language_code": "en",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0a5c7f6ac7252e89006af41cf1bbac87d2a123b3277f397b0c",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "Find the Bottleneck Before Widening the Route",
+      "summary": "Fast runoff from newly paved land is collecting where a narrow outlet meets the river. The challenge is to relieve local ponding without simply sending more water toward homes downstream. Tracing the whole flow path can reveal whether storage, a clear outlet, or both deserve attention first.",
+      "learning_objectives": [
+        "Identify how upstream runoff and a downstream bottleneck can combine to cause street flooding.",
+        "Compare water storage with faster conveyance as responses to ponding.",
+        "Prioritize an initial investigation that considers downstream effects."
+      ],
+      "facts": [
+        "Paved surfaces generally allow less rain to soak into the ground, so runoff can reach low points more quickly; the effect depends on the land, soil, and storm.",
+        "A narrow or obstructed outlet can slow drainage and cause water to back up, even when streets farther upstream drain adequately.",
+        "A drainage channel can move water away from one place, but increasing flow toward a constrained downstream area may shift rather than resolve the problem.",
+        "A stormwater retention pond can temporarily hold runoff, but its usefulness depends on its connection to the runoff route, its outlet, and ongoing maintenance."
+      ],
+      "scenario": {
+        "context": "In a growing city, streets below a newly paved district collect water during intense storms. Shopkeepers say the water backs up near a narrow outlet at the river, while homes downstream are also on low ground. The same streets are used to reach a bus stop and a clinic.",
+        "planning_challenge": "The city needs to reduce recurring ponding without worsening flood pressure on downstream homes. Widening the route may move water faster, while land for a retention pond is limited.",
+        "player_task": "Choose what to investigate and prioritize first: trace the runoff and inspect the outlet, then compare targeted drainage work with upstream storage while checking effects on downstream homes.",
+        "constraints": [
+          "The outlet is narrow, but the city has not established whether it is the only bottleneck.",
+          "Only a small amount of suitable land is available for a stormwater retention pond.",
+          "Downstream homes are low-lying, and maintenance crews already have a full schedule."
+        ],
+        "reflection_question": "How would you balance quicker drainage for local shops against the possibility of transferring flood pressure to downstream residents?"
+      },
+      "questions": [
+        {
+          "prompt": "Why might water collect near the river outlet even though upstream streets usually drain?",
+          "explanation": "Runoff from paved areas can arrive quickly, and a narrow outlet can restrict how fast water leaves. The two conditions together can cause water to back up at the outlet; the full route still needs checking.",
+          "options": [
+            {
+              "text": "Fast runoff may reach a narrow outlet faster than it can drain away.",
+              "is_correct": true,
+              "feedback": "Correct. The combination of faster incoming runoff and restricted outflow can produce ponding at the bottleneck."
+            },
+            {
+              "text": "A narrow outlet makes upstream paved surfaces absorb more rain.",
+              "is_correct": false,
+              "feedback": "A narrow outlet does not increase soil absorption. Paved surfaces can instead send more rain onward as runoff."
+            },
+            {
+              "text": "Water collects because a drainage channel always sends flooding toward its starting point.",
+              "is_correct": false,
+              "feedback": "A channel does not inherently send water back to its start. A bottleneck can slow flow and cause water to back up locally."
+            },
+            {
+              "text": "The river outlet must be irrelevant because the upstream streets usually drain.",
+              "is_correct": false,
+              "feedback": "Ordinary conditions do not rule out a bottleneck during intense storms, when more runoff may arrive at once."
+            }
+          ]
+        },
+        {
+          "prompt": "Given the narrow outlet and low-lying homes downstream, what is the strongest first planning decision?",
+          "explanation": "Tracing the route and checking the outlet helps identify the actual bottleneck. Comparing targeted drainage work with upstream storage, while examining downstream effects, avoids assuming that faster conveyance alone is a safe solution.",
+          "options": [
+            {
+              "text": "Trace runoff to the outlet, inspect its condition, and compare drainage work with upstream storage and downstream effects.",
+              "is_correct": true,
+              "feedback": "Correct. This tests the suspected cause and compares options without overlooking people downstream."
+            },
+            {
+              "text": "Widen the drainage route immediately so water leaves the shop streets as quickly as possible.",
+              "is_correct": false,
+              "feedback": "This may relieve local ponding, but it assumes the outlet is the only issue and could shift more water toward low-lying homes."
+            },
+            {
+              "text": "Place a stormwater retention pond wherever land is cheapest, without checking the runoff route.",
+              "is_correct": false,
+              "feedback": "A pond's location matters: land that is not connected to the runoff pathway may not address the diagnosed problem."
+            },
+            {
+              "text": "Build a flood barrier around the shops because they are where residents report seeing water.",
+              "is_correct": false,
+              "feedback": "The reported location is useful evidence, but a barrier does not diagnose the outlet or address runoff and downstream impacts."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Protection Is More Than Being Nearby",
+      "summary": "A proposed barrier would enclose a busy center, while low-lying rental homes beyond its end could remain exposed. Flood protection is not accessible simply because a barrier is nearby: its reach, continuity, and effect on surrounding areas matter. The city must compare approaches by who they protect and what they leave out.",
+      "learning_objectives": [
+        "Distinguish proximity to flood infrastructure from being within its effective protective reach.",
+        "Compare a barrier alignment with distributed stormwater storage using exposure and maintenance considerations.",
+        "Identify residents who may be left outside a proposed service area."
+      ],
+      "facts": [
+        "A barrier protects only the area its alignment and connections actually defend; nearby blocks beyond an endpoint may remain exposed.",
+        "A gap or poorly considered endpoint can leave an exposed route, while changes to water movement can also affect neighboring areas.",
+        "Distributed stormwater retention may address runoff in several locations, but it does not automatically protect homes from river flooding.",
+        "Coverage maps should show who is inside and outside the intended protected area, rather than treating distance to infrastructure as proof of protection."
+      ],
+      "scenario": {
+        "context": "A river-adjacent district in a city has a proposed flood barrier around its central shops and apartments. Low-lying rental homes sit beyond the northern end, near a rail embankment. Residents there can see the planned barrier, but no continuous corridor for extending it has been identified. Small vacant parcels are scattered nearby.",
+        "planning_challenge": "The city wants to reduce unequal exposure, but a barrier extension may be difficult to connect continuously and scattered parcels may or may not suit stormwater retention. Maintenance staff are limited.",
+        "player_task": "Compare a possible continuous barrier alignment with retention on selected parcels. Judge each by which exposed residents it could serve, its connection to flood pathways, its endpoints, and its maintenance needs.",
+        "constraints": [
+          "The rail embankment and existing development make a continuous barrier route uncertain.",
+          "The vacant parcels are scattered and have competing community uses.",
+          "The central barrier and any additional infrastructure would need ongoing inspection and maintenance."
+        ],
+        "reflection_question": "If no single approach can protect every block, how should the city explain and justify who receives protection first?"
+      },
+      "questions": [
+        {
+          "prompt": "What does it mean for the rental households to have access to flood protection in this scenario?",
+          "explanation": "Being able to see or approach a barrier is not the same as being within the area it protects. The city needs to check the barrier's actual reach and connections, as well as remaining exposure beyond its ends.",
+          "options": [
+            {
+              "text": "Their homes are within a continuous protected area, with the barrier's reach and endpoints considered.",
+              "is_correct": true,
+              "feedback": "Correct. Protection depends on the area the infrastructure actually defends, not just how close homes are to it."
+            },
+            {
+              "text": "Their homes are close enough to see the barrier from the rail embankment.",
+              "is_correct": false,
+              "feedback": "Visibility and distance do not show that the homes are inside the barrier's protective reach."
+            },
+            {
+              "text": "Their homes are in the same district as the central shops, whether or not the barrier reaches them.",
+              "is_correct": false,
+              "feedback": "A district boundary does not establish infrastructure coverage; the barrier alignment and endpoints matter."
+            },
+            {
+              "text": "Their homes are protected whenever any stormwater retention parcel is nearby.",
+              "is_correct": false,
+              "feedback": "A nearby parcel does not guarantee protection, and storage may address different flood pathways than a river barrier."
+            }
+          ]
+        },
+        {
+          "prompt": "Which comparison best supports a fair choice between a barrier extension and retention on scattered parcels?",
+          "explanation": "Comparing actual coverage, flood pathways, endpoints, land fit, and upkeep shows what each approach might serve and where it could fall short. Neither proximity nor the presence of a building guarantees that exposed households are protected.",
+          "options": [
+            {
+              "text": "Check whether a maintainable, continuous barrier route could include the homes, and whether the parcels connect to relevant runoff pathways.",
+              "is_correct": true,
+              "feedback": "Correct. This compares each approach against the exposure it could address and the practical constraints in the scenario."
+            },
+            {
+              "text": "Extend the central barrier on paper and count every nearby home as protected, even if the alignment stops short.",
+              "is_correct": false,
+              "feedback": "This treats proximity as coverage and overlooks the uncertain route and the homes beyond the endpoint."
+            },
+            {
+              "text": "Choose retention on every vacant parcel because distributed infrastructure always protects all nearby homes.",
+              "is_correct": false,
+              "feedback": "Parcel location and flood pathways matter; distributed storage does not automatically defend every nearby home or address river flooding."
+            },
+            {
+              "text": "Keep the central barrier unchanged because its presence proves the district has adequate coverage.",
+              "is_correct": false,
+              "feedback": "The scenario identifies homes beyond its end, so the existing barrier does not establish adequate coverage for the whole district."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Count Residents Outside the Protected Footprint",
+      "summary": "The established center has a barrier and routine maintenance, but new homes have spread beyond the protected area to a low edge that repeatedly ponds. A citywide impression of service can hide this growing gap. The city must weigh population demand and observed exposure against the condition and reach of existing infrastructure.",
+      "learning_objectives": [
+        "Identify how population growth outside protected coverage can create a service gap.",
+        "Distinguish the presence of infrastructure from effective coverage and capacity for local conditions.",
+        "Prioritize a project using observed exposure, population needs, and ongoing maintenance requirements."
+      ],
+      "facts": [
+        "A barrier or pond in a district does not mean every resident is within its service area; coverage depends on location and the flood pathway being addressed.",
+        "Population growth outside a protected footprint can increase the number of people exposed even if existing infrastructure remains in good condition.",
+        "A structure's nominal presence is not the same as effective service: connections to runoff routes, local conditions, and maintenance all matter.",
+        "Prioritization is stronger when it considers observed flooding and who is exposed, while also protecting the upkeep of infrastructure already in use."
+      ],
+      "scenario": {
+        "context": "A growing city has an established center served by a flood barrier. Recent inspections found no urgent repair need, and routine maintenance is already assigned. New housing has expanded onto a low edge beyond the barrier; residents there report recurring street ponding. A vacant public parcel intersects a mapped runoff route.",
+        "planning_challenge": "The city can advance one new capital project in this phase. It must decide whether to focus on the newly exposed edge or add further protection near the established center, without allowing routine maintenance to lapse.",
+        "player_task": "Prioritize the next project using the location of exposed residents, reports of ponding, the parcel's relationship to runoff, and the need to sustain existing service.",
+        "constraints": [
+          "The new housing lies outside the barrier's protected footprint.",
+          "The vacant parcel may suit a stormwater retention pond, but its fit and connection to the runoff route need confirmation.",
+          "Only one new capital project can advance in this phase; routine maintenance for the existing barrier must continue."
+        ],
+        "reflection_question": "How should the city adjust its priorities if growth shifts again or later evidence shows that the vacant parcel is not well connected to runoff?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the clearest risk signal in this scenario?",
+          "explanation": "New homes are outside the barrier's protected footprint and already experience recurring ponding. The existing barrier's presence and condition do not mean that this growing population receives the same service.",
+          "options": [
+            {
+              "text": "New residents are settling beyond the protected area in a location with recurring ponding.",
+              "is_correct": true,
+              "feedback": "Correct. This combines a coverage gap, growing population demand, and observed flooding."
+            },
+            {
+              "text": "The established center has a barrier, so residents across the city are covered by it.",
+              "is_correct": false,
+              "feedback": "A barrier does not provide citywide coverage; the new homes are explicitly outside its protected footprint."
+            },
+            {
+              "text": "The existing barrier must be failing because residents at the low edge report ponding.",
+              "is_correct": false,
+              "feedback": "The reports concern an area beyond the barrier, and inspections found no urgent repair need there."
+            },
+            {
+              "text": "The vacant parcel guarantees that all new homes can be protected without further assessment.",
+              "is_correct": false,
+              "feedback": "The parcel intersects a mapped runoff route, but its suitability and connection still need confirmation."
+            }
+          ]
+        },
+        {
+          "prompt": "With routine barrier maintenance already assigned and only one new capital project available, what is the strongest priority?",
+          "explanation": "The edge has residents outside the protected footprint and recurring ponding, while the existing barrier has no identified urgent repair need. Advancing a retention pond at the mapped route is a reasoned priority if its site fit is confirmed, with routine maintenance continuing.",
+          "options": [
+            {
+              "text": "Confirm the parcel's fit and, if suitable, advance a stormwater retention pond for the exposed edge while continuing barrier maintenance.",
+              "is_correct": true,
+              "feedback": "Correct. This addresses the documented service gap without treating maintenance as optional or assuming the parcel works without review."
+            },
+            {
+              "text": "Add another barrier near the established center because it already has the largest visible infrastructure presence.",
+              "is_correct": false,
+              "feedback": "This overlooks the new homes outside coverage and the recurring ponding at the edge."
+            },
+            {
+              "text": "Stop routine barrier maintenance and direct all resources to new construction at the edge.",
+              "is_correct": false,
+              "feedback": "Neglecting existing upkeep could undermine current service; the scenario says routine maintenance is assigned and should continue."
+            },
+            {
+              "text": "Build a stormwater retention pond on the parcel immediately, without checking its fit or runoff connection.",
+              "is_correct": false,
+              "feedback": "The parcel is promising but not confirmed. A project should be tied to actual runoff pathways and site conditions."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "A Floodable Park With Fair Access",
+      "summary": "A river floodplain parcel can remain open for water and recreation, but it is also used by local gardeners and is not equally easy for everyone to reach. The decision is not only about how much land stays open; it is also about who gives up land, who benefits, and who can use the space. Long-term development choices may reduce room for water, but can also meet pressing housing needs.",
+      "learning_objectives": [
+        "Identify who may bear the costs and receive the benefits of a floodplain park.",
+        "Compare flood-compatible land uses with development pressure in a flood-prone area.",
+        "Evaluate how access and land-use choices can affect long-term exposure and fairness."
+      ],
+      "facts": [
+        "Keeping some floodplain land open can preserve room for water, though the amount of benefit depends on local terrain and flood pathways.",
+        "A floodplain park may provide recreation as well as flood-compatible open space, but those benefits are not shared fairly if access routes exclude nearby residents.",
+        "Replacing existing gardens or other livelihoods with a park can impose costs on users even when the park has broader public benefits.",
+        "Developing a floodplain can place future residents in an exposed area and reduce space for water; the consequences depend on site conditions and should not be assumed away."
+      ],
+      "scenario": {
+        "context": "A river corridor in a city includes a parcel used for seasonal community gardens. The city is considering a floodplain park that could preserve open space and offer recreation. Some nearby residents depend on the gardens, and the proposed walking route to the park crosses a difficult rail crossing. Downstream households want the city to retain room for water.",
+        "planning_challenge": "The city faces pressure to provide housing while considering a park that may support flood-compatible land use. Garden users could lose access to land, while some neighbors may find the park difficult to reach.",
+        "player_task": "Compare a floodplain park with development of the parcel, and identify a layout or process that considers flood pathways, existing users, public access, and housing needs.",
+        "constraints": [
+          "The parcel is narrow and lies in a floodplain, so its function depends on local water movement.",
+          "Seasonal gardeners rely on the site, and no replacement land has been identified.",
+          "The most direct proposed park entrance crosses a rail route that is difficult for some residents to use.",
+          "The city has a strong demand for additional housing."
+        ],
+        "reflection_question": "How would you weigh the long-term value of keeping land open against housing demand and the immediate livelihoods of people already using the parcel?"
+      },
+      "questions": [
+        {
+          "prompt": "Which approach best addresses spatial and social equity in deciding whether to create the park?",
+          "explanation": "A fair assessment considers who loses access to the gardens, who can reach the park, and who may benefit from preserving floodplain space. Counting open land alone would miss how costs and benefits are distributed.",
+          "options": [
+            {
+              "text": "Include gardeners and nearby residents in comparing land uses, and address both replacement access and the difficult route to the park.",
+              "is_correct": true,
+              "feedback": "Correct. This recognizes existing users and checks whether public benefits are actually accessible."
+            },
+            {
+              "text": "Select the layout with the largest uninterrupted park area, regardless of who currently uses the land.",
+              "is_correct": false,
+              "feedback": "The size of the park alone does not account for lost livelihoods or who can use the resulting space."
+            },
+            {
+              "text": "Place the entrance nearest the city center because central access makes the park equally reachable to all residents.",
+              "is_correct": false,
+              "feedback": "A central entrance may still leave nearby residents facing the difficult rail crossing."
+            },
+            {
+              "text": "Treat the gardens as unimportant because a floodplain park would be open to the public.",
+              "is_correct": false,
+              "feedback": "Public access does not automatically replace the gardens' value to current users or ensure that everyone can reach the park."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city develops the floodplain parcel for housing, what is an important longer-term consequence to evaluate?",
+          "explanation": "Development could meet housing demand, but it may place future residents in an exposed area and reduce land available for water. The size and direction of those effects depend on site conditions, so they should be assessed rather than assumed.",
+          "options": [
+            {
+              "text": "Housing may meet a current need while putting residents in an exposed area and reducing room for water.",
+              "is_correct": true,
+              "feedback": "Correct. This identifies both the housing benefit and the potential long-term floodplain cost without claiming a certain outcome."
+            },
+            {
+              "text": "Housing will guarantee that flood risk disappears because the land is put to productive use.",
+              "is_correct": false,
+              "feedback": "A new use does not remove flood risk; development may instead create exposure that needs careful assessment."
+            },
+            {
+              "text": "Development will always cause flooding in every neighboring area, regardless of the site's conditions.",
+              "is_correct": false,
+              "feedback": "Effects depend on terrain and water pathways, so a universal prediction is not justified."
+            },
+            {
+              "text": "The only long-term issue is whether the park would be popular with visitors.",
+              "is_correct": false,
+              "feedback": "Popularity matters to park planning, but it does not address housing needs or the floodplain's role in accommodating water."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Plan for the System After Construction",
+      "summary": "A proposed drainage channel could move water away from one low street, but a downstream neighborhood already has limited drainage and maintenance crews are stretched. A retention pond also depends on clear inlets, outlets, and a functioning route for water. Lifecycle planning means considering how connected infrastructure will be operated and maintained, not just what gets built.",
+      "learning_objectives": [
+        "Identify dependencies between storage, drainage routes, and maintenance.",
+        "Distinguish construction of infrastructure from its ongoing operation and upkeep.",
+        "Evaluate how faster conveyance could create unintended effects downstream."
+      ],
+      "facts": [
+        "Infrastructure often works as a connected system: a retention pond's inlet and outlet, and the route receiving its water, affect whether the planned service is practical.",
+        "Sediment, debris, and deferred inspection can reduce the usefulness of drainage infrastructure, so construction alone does not ensure sustained service.",
+        "A drainage channel may move water away from one location, but faster conveyance can increase pressure downstream if the receiving route is constrained.",
+        "Lifecycle planning accounts for staff and recurring maintenance as well as initial construction; a plan that cannot be maintained may underperform its intended purpose."
+      ],
+      "scenario": {
+        "context": "In a low-lying residential area, the city is considering a new drainage channel to reduce water on one street. A stormwater retention pond is also part of the local plan, but its outlet leads toward a downstream neighborhood where drainage is limited. The city's maintenance crew is already stretched.",
+        "planning_challenge": "The city must choose between adding conveyance and improving the operation of the existing connected system. A faster route may help the first street but could create additional pressure downstream.",
+        "player_task": "Before selecting a project, identify the system components and maintenance needs to check, then assess how each option could affect both neighborhoods over time.",
+        "constraints": [
+          "The retention pond's inlet and outlet need inspection and routine upkeep.",
+          "The downstream route has limited drainage and serves low-lying homes.",
+          "The maintenance crew has little capacity for additional recurring work.",
+          "Residents on the first street want relief from repeated ponding."
+        ],
+        "reflection_question": "If faster drainage helps one street but increases pressure farther along the route, what evidence and community priorities should guide the city's decision?"
+      },
+      "questions": [
+        {
+          "prompt": "What should the city check to understand whether the pond and drainage route can function as a connected system?",
+          "explanation": "The pond depends on usable inlets and outlets and on a route that can receive its water. Inspecting those links and planning their upkeep is more informative than considering the pond as a stand-alone project.",
+          "options": [
+            {
+              "text": "Inspect the pond's inlet and outlet, the receiving drainage route, and the staff needed to maintain them.",
+              "is_correct": true,
+              "feedback": "Correct. This checks the physical connections and ongoing operations on which the system depends."
+            },
+            {
+              "text": "Check only whether there is enough land to build the pond, then assume the outlet will work.",
+              "is_correct": false,
+              "feedback": "Available land does not show whether water can enter, leave, and continue through a maintainable route."
+            },
+            {
+              "text": "Build the channel first because a larger route makes the pond's maintenance unnecessary.",
+              "is_correct": false,
+              "feedback": "A channel does not remove the need to maintain the pond or check the connected system."
+            },
+            {
+              "text": "Count the pond and channel as separate projects and ignore where the pond sends water.",
+              "is_correct": false,
+              "feedback": "The destination of the pond's water is a key dependency, especially because the downstream route is limited."
+            }
+          ]
+        },
+        {
+          "prompt": "What unintended consequence should the city consider before building a faster drainage channel?",
+          "explanation": "A channel may reduce ponding on the first street, but it could send water toward a constrained downstream route more quickly. The city should assess that possible transfer rather than assume the channel will reduce risk everywhere.",
+          "options": [
+            {
+              "text": "It could move water toward downstream homes faster than their limited drainage route can handle.",
+              "is_correct": true,
+              "feedback": "Correct. This identifies a plausible transfer of flood pressure that needs local assessment."
+            },
+            {
+              "text": "It will necessarily stop every flood in both neighborhoods once construction is complete.",
+              "is_correct": false,
+              "feedback": "Construction does not guarantee flood prevention, particularly when downstream drainage is limited."
+            },
+            {
+              "text": "It could make maintenance unnecessary because water would no longer collect on the first street.",
+              "is_correct": false,
+              "feedback": "Even if local ponding changes, channels still need upkeep and the downstream system still needs assessment."
+            },
+            {
+              "text": "It will automatically redirect all water away from the downstream neighborhood.",
+              "is_correct": false,
+              "feedback": "A channel conveys water; the scenario gives no basis for assuming it can divert all water away from downstream homes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Prioritize People, Not Property Values Alone",
+      "summary": "A draft policy ranks flood projects by the value of the properties they protect, while renters, older residents, and people who rely on an accessible clinic route remain exposed. Property value alone can miss both unequal vulnerability and practical access needs. The city needs a fairer way to evaluate priorities and track whether protection gaps are shrinking.",
+      "learning_objectives": [
+        "Evaluate how a property-value-only rule can distribute flood protection unevenly.",
+        "Identify exposure and vulnerability information that can improve project prioritization.",
+        "Choose a monitoring indicator that reveals unequal gaps in protection."
+      ],
+      "facts": [
+        "A policy focused only on property values may overlook people with fewer resources to recover, even when their exposure to flooding is high.",
+        "Prioritization can consider both the location of hazards and residents' ability to avoid or recover from harm; vulnerability information should be gathered with care and community input.",
+        "Infrastructure can reduce some risks without removing all exposure, so planners should consider whether people can reach essential services during disruptive conditions.",
+        "A citywide average can hide unequal outcomes; tracking protection gaps by location and relevant population groups can reveal who remains exposed."
+      ],
+      "scenario": {
+        "context": "A low-lying residential area in a city includes many renters, older residents, and an accessible clinic. A flood barrier protects a nearby commercial spine but does not cover these homes. The street to the clinic crosses a low point that residents report can become difficult to pass during heavy rain. A draft policy ranks projects by the assessed value of properties protected.",
+        "planning_challenge": "The city has resources for only a limited set of projects. It must decide whether the draft rule fairly reflects residents' exposure and ability to recover, and how to check whether future decisions reduce unequal risk.",
+        "player_task": "Evaluate the draft priority rule and choose an indicator that can show whether highly exposed residents, including groups likely to face additional barriers, remain outside protection.",
+        "constraints": [
+          "The residential area lies outside the nearby barrier's protected reach.",
+          "The city has limited resources for new projects.",
+          "Available information about renters and residents' access needs is incomplete.",
+          "The clinic route crosses a low point, and infrastructure may reduce but cannot guarantee the removal of disruption."
+        ],
+        "reflection_question": "How can the city use information about vulnerability to improve fairness while respecting residents' privacy and avoiding assumptions about individuals?"
+      },
+      "questions": [
+        {
+          "prompt": "How should the city evaluate its draft rule for ranking projects by property value alone?",
+          "explanation": "Property values can indicate some assets at risk, but the rule may overlook exposed residents who have fewer ways to avoid harm or recover. Combining exposure with vulnerability and access needs provides a more equitable basis for comparison.",
+          "options": [
+            {
+              "text": "Revise it to consider exposure, residents' ability to recover, and access to essential services alongside property value.",
+              "is_correct": true,
+              "feedback": "Correct. This preserves property information as one consideration while recognizing people and service access that the draft rule misses."
+            },
+            {
+              "text": "Keep it unchanged because higher-value property always represents the greatest human risk.",
+              "is_correct": false,
+              "feedback": "Property value does not reliably represent residents' exposure or their ability to recover from flooding."
+            },
+            {
+              "text": "Rank projects only by the number of properties nearby, without considering who lives there or the flood pathway.",
+              "is_correct": false,
+              "feedback": "A property count can still overlook unequal vulnerability and whether those properties are exposed to the relevant hazard."
+            },
+            {
+              "text": "Prioritize only the blocks with the most older residents, without assessing flood exposure or listening to residents.",
+              "is_correct": false,
+              "feedback": "Age may be relevant, but it should not replace assessment of actual exposure or community input."
+            }
+          ]
+        },
+        {
+          "prompt": "Which indicator would best show whether flood-protection gaps are becoming more equitable over time?",
+          "explanation": "Tracking highly exposed households that remain outside effective protection, with results separated by relevant groups and locations, can reveal gaps hidden by a citywide total. It measures who remains underserved rather than simply counting infrastructure or protected assets.",
+          "options": [
+            {
+              "text": "Track how many highly exposed households remain outside protection, broken down by location and relevant resident groups.",
+              "is_correct": true,
+              "feedback": "Correct. This directly monitors remaining exposure and shows whether gaps differ across communities."
+            },
+            {
+              "text": "Track the total assessed value of properties inside the barrier, without recording who remains outside it.",
+              "is_correct": false,
+              "feedback": "This repeats the draft policy's blind spot and cannot show which residents remain exposed."
+            },
+            {
+              "text": "Track the number of flood-protection projects built, without checking where they are or whom they serve.",
+              "is_correct": false,
+              "feedback": "A project count says little about whether vulnerable households receive effective coverage."
+            },
+            {
+              "text": "Track the average distance from homes to the nearest infrastructure, without checking its protective reach.",
+              "is_correct": false,
+              "feedback": "Nearby infrastructure may not protect a home; distance alone does not measure service coverage or unequal exposure."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

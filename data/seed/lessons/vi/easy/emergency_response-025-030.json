@@ -1,0 +1,509 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "emergency_response",
+  "language_code": "vi",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_070f08fa8dc3c005006af42badd65087d2b23746cae1a96fbe",
+  "lessons": [
+    {
+      "scenario_number": 25,
+      "title": "Nghe cư dân để tìm điểm nghẽn cứu trợ",
+      "summary": "Sau mưa lớn, cư dân ở một khu dân cư nhận thấy hàng cứu trợ đến chậm, nhưng nguyên nhân có thể là đường khó đi chứ không phải thiếu điểm ứng phó. Hỏi ý kiến người sống tại chỗ giúp thành phố chọn giải pháp dựa trên trở ngại thực tế và tránh bỏ sót các tuyến phố xa trung tâm.",
+      "learning_objectives": [
+        "Xác định thông tin cư dân có thể cung cấp về nhu cầu và khả năng tiếp cận hỗ trợ.",
+        "Giải thích vì sao cơ sở ứng phó cần kết nối với đường đi và hoạt động phối hợp.",
+        "Nhận diện một hậu quả ngoài dự kiến khi tập trung hỗ trợ ở một địa điểm."
+      ],
+      "facts": [
+        "Cư dân có thể chỉ ra những lối đi thường bị ngập, khó sử dụng hoặc ít được biết đến; thông tin này bổ sung cho quan sát trên bản đồ.",
+        "Một cơ sở ứng phó chỉ hữu ích với người cần trợ giúp khi có tuyến tiếp cận phù hợp và thông tin được chuyển đến đúng người phụ trách.",
+        "Đặt một điểm hỗ trợ gần nơi đông người có thể thuận tiện cho nhiều hộ, nhưng không bảo đảm các khu vực ở xa cũng tiếp cận được.",
+        "Thảo luận nhiều phương án với cư dân giúp làm rõ ai được lợi, ai có thể gặp trở ngại và cần bổ sung thông tin gì trước khi quyết định."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, mưa lớn làm một số tuyến phố trong khu dân cư khó đi. Người cao tuổi cho biết họ không dễ đến điểm tập trung ở đường chính, còn các hộ ở cuối khu phố muốn biết nơi nhận vật tư khẩn cấp.",
+        "planning_challenge": "Thành phố cần chọn cách tổ chức hỗ trợ dễ tiếp cận mà không giả định rằng một địa điểm trung tâm phù hợp với tất cả cư dân.",
+        "player_task": "Quyết định nên hỏi cư dân những gì và cân nhắc phương án bố trí hỗ trợ ra sao để nhận diện nhu cầu, lối đi khó tiếp cận và các khu vực có thể bị bỏ sót.",
+        "constraints": [
+          "Một số đường nhỏ có thể khó sử dụng sau mưa lớn.",
+          "Người cao tuổi và các hộ ở cuối khu phố không dễ đến đường chính.",
+          "Thông tin hiện có chưa cho biết trở ngại giống nhau ở mọi tuyến phố."
+        ],
+        "reflection_question": "Nếu chọn một điểm hỗ trợ thuận tiện cho đa số cư dân, thành phố nên làm gì để những người ở xa hoặc khó di chuyển không bị thiệt thòi?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi xem xét một điểm hỗ trợ, yếu tố nào cần được kiểm tra để địa điểm đó thực sự giúp được cư dân?",
+          "explanation": "Địa điểm chỉ phát huy tác dụng khi cư dân có thể đến hoặc được hỗ trợ qua các tuyến đi phù hợp, đồng thời các bên biết cách phối hợp. Có tòa nhà thôi chưa bảo đảm việc ứng phó đến được người cần.",
+          "options": [
+            {
+              "text": "Chỉ cần chọn vị trí ở trung tâm khu dân cư.",
+              "is_correct": false,
+              "feedback": "Vị trí trung tâm có thể thuận tiện cho nhiều người, nhưng bỏ qua tình trạng đường đi và cách hỗ trợ những hộ ở xa."
+            },
+            {
+              "text": "Kiểm tra lối tiếp cận và cách chuyển thông tin giữa người ứng phó với cư dân.",
+              "is_correct": true,
+              "feedback": "Đúng. Khả năng tiếp cận và phối hợp là những điều kiện giúp một điểm hỗ trợ kết nối với người cần trợ giúp."
+            },
+            {
+              "text": "Chỉ xem xét số lượng cư dân sống gần địa điểm.",
+              "is_correct": false,
+              "feedback": "Số người ở gần chưa cho biết họ có đi đến được không, hay các khu vực xa hơn có bị bỏ quên."
+            },
+            {
+              "text": "Chọn địa điểm trước rồi chỉ hỏi ý kiến người phụ trách cơ sở.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua hiểu biết của cư dân về đường đi khó khăn và nhu cầu tại từng khu vực."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố đặt điểm hỗ trợ tại nơi đông người nhất, hậu quả ngoài dự kiến nào cần được xem xét?",
+          "explanation": "Tập trung hỗ trợ ở một nơi có thể làm những người ở xa hoặc gặp khó khi di chuyển ít có cơ hội tiếp cận. Kiểm tra ảnh hưởng theo từng khu vực giúp nhận ra điều mà mức thuận tiện chung có thể che khuất.",
+          "options": [
+            {
+              "text": "Cư dân ở các tuyến phố xa có thể khó nhận hỗ trợ hơn.",
+              "is_correct": true,
+              "feedback": "Đúng. Một điểm thuận tiện cho số đông vẫn có thể để lại khoảng trống phục vụ ở khu vực xa."
+            },
+            {
+              "text": "Mọi cư dân sẽ tự động biết địa điểm mới.",
+              "is_correct": false,
+              "feedback": "Việc chọn địa điểm không tự bảo đảm thông tin đến được mọi người; cần tính đến cách thông báo."
+            },
+            {
+              "text": "Các tuyến đường khó đi sẽ tự trở nên dễ tiếp cận.",
+              "is_correct": false,
+              "feedback": "Đặt điểm hỗ trợ không làm thay đổi tình trạng đường đi; đây vẫn là một trở ngại cần đánh giá."
+            },
+            {
+              "text": "Nhu cầu của từng hộ sẽ giống nhau hơn.",
+              "is_correct": false,
+              "feedback": "Nhu cầu và khả năng di chuyển vẫn khác nhau giữa các hộ, dù họ cùng sống trong một khu dân cư."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 26,
+      "title": "Đầu tư ứng phó, nghĩ đến người mai sau",
+      "summary": "Một thành phố đang cân nhắc lập kho vật tư khẩn cấp để hỗ trợ ngay khi xảy ra sự cố. Quyết định tốt cần tính cả việc duy trì kho và kiểm tra nhu cầu theo thời gian, thay vì chỉ quan tâm đến lợi ích ban đầu.",
+      "learning_objectives": [
+        "Đánh giá một chính sách ứng phó dựa trên cả lợi ích trước mắt và trách nhiệm duy trì lâu dài.",
+        "Phân biệt việc xây dựng cơ sở với việc bảo đảm cơ sở tiếp tục hữu ích.",
+        "Chọn một chỉ báo theo dõi phản ánh khả năng người dân nhận được hỗ trợ."
+      ],
+      "facts": [
+        "Một cơ sở mới có thể đáp ứng nhu cầu hiện tại, nhưng công dụng lâu dài còn phụ thuộc vào việc duy trì hoạt động và xem xét lại nhu cầu.",
+        "Chính sách có trách nhiệm với thế hệ sau cần nêu rõ ai tiếp tục chăm lo cơ sở, thay vì để nghĩa vụ không được giải quyết.",
+        "Số lượng cơ sở cho biết có bao nhiêu địa điểm được lập, nhưng không cho biết cư dân có thật sự nhận được trợ giúp hay không.",
+        "Theo dõi thời gian từ lúc báo tin đến khi nhận hỗ trợ theo từng khu vực có thể giúp phát hiện nơi còn khó tiếp cận; chỉ báo này cần được diễn giải trong bối cảnh cụ thể."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, cư dân ở khu vực thường có mưa lớn muốn vật tư ứng phó sẵn sàng khi cần. Thành phố đang cân nhắc một kho vật tư khẩn cấp, đồng thời phải quyết định cách duy trì và đánh giá hiệu quả của phương án về sau.",
+        "planning_challenge": "Thành phố muốn cải thiện khả năng hỗ trợ trước mắt nhưng không muốn để các thế hệ sau thừa hưởng một cơ sở không được chăm lo hoặc không còn phù hợp.",
+        "player_task": "Đánh giá đề xuất lập kho kèm kế hoạch duy trì, rồi chọn một chỉ báo giúp theo dõi liệu cư dân có nhận được hỗ trợ kịp thời hay không.",
+        "constraints": [
+          "Nhu cầu hỗ trợ có thể thay đổi khi khu dân cư phát triển.",
+          "Việc lập cơ sở không tự giải quyết trách nhiệm duy trì hoạt động.",
+          "Cư dân ở các khu vực khác nhau có thể gặp trở ngại tiếp cận khác nhau."
+        ],
+        "reflection_question": "Thành phố nên cân bằng lợi ích hỗ trợ hiện tại với trách nhiệm duy trì dịch vụ cho cư dân trong tương lai như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Chính sách nào cân bằng tốt nhất nhu cầu hỗ trợ hiện tại với trách nhiệm lâu dài?",
+          "explanation": "Kế hoạch lập kho đi cùng trách nhiệm duy trì và xem xét lại nhu cầu vừa hướng đến lợi ích trước mắt vừa tránh chuyển nghĩa vụ chưa được giải quyết cho cư dân tương lai.",
+          "options": [
+            {
+              "text": "Lập kho ngay, còn việc duy trì sẽ quyết định sau.",
+              "is_correct": false,
+              "feedback": "Cách này ưu tiên lợi ích trước mắt nhưng để ngỏ ai sẽ duy trì cơ sở và liệu nó còn đáp ứng nhu cầu về sau hay không."
+            },
+            {
+              "text": "Chỉ lập kho khi có thể chắc chắn nhu cầu sẽ không thay đổi.",
+              "is_correct": false,
+              "feedback": "Không thể dựa vào sự chắc chắn đó; kế hoạch tốt nên có cách xem xét lại khi hoàn cảnh thay đổi."
+            },
+            {
+              "text": "Lập kho kèm trách nhiệm duy trì và định kỳ xem xét nhu cầu.",
+              "is_correct": true,
+              "feedback": "Đúng. Kết hợp đầu tư, duy trì và xem xét lại giúp cân nhắc cả lợi ích hiện tại lẫn nghĩa vụ lâu dài."
+            },
+            {
+              "text": "Tránh lập cơ sở vì cư dân tương lai có thể có nhu cầu khác.",
+              "is_correct": false,
+              "feedback": "Nhu cầu có thể thay đổi là lý do để rà soát kế hoạch, không nhất thiết là lý do bỏ qua nhu cầu hỗ trợ hiện tại."
+            }
+          ]
+        },
+        {
+          "prompt": "Chỉ báo nào hữu ích nhất để biết cư dân ở các khu vực khác nhau có nhận hỗ trợ kịp thời không?",
+          "explanation": "Thời gian từ lúc báo tin đến khi nhận hỗ trợ, xem riêng theo khu vực, gắn với kết quả người dân trải nghiệm và có thể cho thấy nơi cần cải thiện. Chỉ đếm cơ sở không cho biết khả năng tiếp cận thực tế.",
+          "options": [
+            {
+              "text": "Số cơ sở ứng phó đã được xây dựng.",
+              "is_correct": false,
+              "feedback": "Số cơ sở cho biết quy mô đầu tư, nhưng không cho biết hỗ trợ đến với cư dân nhanh hay chậm."
+            },
+            {
+              "text": "Thời gian từ lúc báo tin đến khi nhận hỗ trợ ở từng khu vực.",
+              "is_correct": true,
+              "feedback": "Đúng. Chỉ báo này tập trung vào việc hỗ trợ thực sự đến với cư dân và có thể làm lộ ra khác biệt giữa các khu vực."
+            },
+            {
+              "text": "Số người biết tên kho vật tư khẩn cấp.",
+              "is_correct": false,
+              "feedback": "Mức độ nhận biết tên kho không cho biết người cần trợ giúp có nhận được hỗ trợ kịp thời hay không."
+            },
+            {
+              "text": "Số lần thành phố công bố kế hoạch ứng phó.",
+              "is_correct": false,
+              "feedback": "Việc công bố kế hoạch không tự phản ánh kết quả hỗ trợ mà cư dân nhận được."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 27,
+      "title": "Giữ dịch vụ thiết yếu khi đường bị chia cắt",
+      "summary": "Mưa lớn có thể làm một tuyến đường chính đến nơi cấp cứu khó sử dụng, ảnh hưởng cả người cần chăm sóc lẫn các nhóm ứng phó. Lập kế hoạch cần xem xét phạm vi phục vụ theo những tuyến đường thực sự có thể đi qua và chuẩn bị cách duy trì hỗ trợ khi một tuyến bị gián đoạn.",
+      "learning_objectives": [
+        "Đánh giá phạm vi phục vụ dựa trên khả năng tiếp cận thực tế.",
+        "Giải thích vì sao khoảng cách gần không đồng nghĩa với tiếp cận dễ dàng.",
+        "Chọn biện pháp giúp duy trì ứng phó khi một tuyến đường bị gián đoạn."
+      ],
+      "facts": [
+        "Phạm vi phục vụ trên bản đồ có thể khác với khả năng tiếp cận thực tế khi đường đi bị ngập, chặn hoặc khó sử dụng.",
+        "Người sống gần một cơ sở vẫn có thể khó nhận hỗ trợ nếu lối đi của họ bị gián đoạn.",
+        "Xác định trước tuyến thay thế và cách phối hợp với các nhóm ứng phó khác có thể giúp duy trì dịch vụ khi một tuyến chính gặp sự cố.",
+        "Khả năng phục hồi không chỉ là có cơ sở; còn cần biết dịch vụ có thể tiếp tục hoạt động ra sao khi một phần hệ thống bị gián đoạn."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, một khu dân cư có trạm xe cấp cứu ở gần nhưng thường dựa vào một tuyến đường chính. Khi mưa lớn làm tuyến này khó đi, người cần chăm sóc lo rằng xe cấp cứu sẽ khó tiếp cận.",
+        "planning_challenge": "Thành phố cần duy trì khả năng hỗ trợ cho các hộ dân mà không xem khoảng cách gần trên bản đồ là bằng chứng đủ về khả năng tiếp cận.",
+        "player_task": "Đánh giá ai có thể tiếp cận dịch vụ qua các tuyến hiện có và xác định cách duy trì hỗ trợ nếu tuyến chính bị gián đoạn.",
+        "constraints": [
+          "Một số hộ phụ thuộc vào cùng một tuyến đường chính.",
+          "Mưa lớn có thể làm tuyến đường này khó sử dụng.",
+          "Không phải mọi tuyến thay thế đều đã được đánh giá về khả năng tiếp cận."
+        ],
+        "reflection_question": "Nếu chuẩn bị tuyến thay thế, cư dân nào vẫn có thể gặp khó khăn và làm sao nên tính đến nhu cầu của họ?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi đánh giá phạm vi phục vụ của trạm xe cấp cứu, thành phố nên ưu tiên xem xét điều gì?",
+          "explanation": "Phạm vi phục vụ có ý nghĩa khi người cần hỗ trợ có thể tiếp cận dịch vụ qua các tuyến sử dụng được. Xem xét đường đi và các trở ngại giúp đánh giá thực tế hơn là chỉ nhìn khoảng cách.",
+          "options": [
+            {
+              "text": "Khoảng cách thẳng từ trạm đến trung tâm khu dân cư.",
+              "is_correct": false,
+              "feedback": "Khoảng cách thẳng không cho biết đường đi có thể sử dụng được hay không, đặc biệt khi mưa lớn."
+            },
+            {
+              "text": "Những khu vực cư dân có thể tiếp cận qua các tuyến đường sử dụng được.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách đánh giá này tính đến khả năng đi lại thực tế chứ không chỉ vị trí trên bản đồ."
+            },
+            {
+              "text": "Tên của tuyến đường gần trạm nhất.",
+              "is_correct": false,
+              "feedback": "Tên đường không cho biết tuyến đó có đến được các hộ cần hỗ trợ hay có bị gián đoạn không."
+            },
+            {
+              "text": "Việc trạm xe cấp cứu đã được xây dựng hay chưa.",
+              "is_correct": false,
+              "feedback": "Có cơ sở là chưa đủ để xác định cư dân nào được phục vụ qua các tuyến đường hiện có."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu tuyến đường chính đến khu dân cư bị gián đoạn, bước chuẩn bị nào giúp duy trì hỗ trợ tốt hơn?",
+          "explanation": "Xác định và kiểm tra tuyến thay thế, đồng thời thống nhất cách phối hợp, giúp các nhóm ứng phó có phương án khi lối đi chính không dùng được.",
+          "options": [
+            {
+              "text": "Tiếp tục dựa hoàn toàn vào tuyến đường chính.",
+              "is_correct": false,
+              "feedback": "Phương án này không giải quyết trở ngại khi chính tuyến đường đó bị gián đoạn."
+            },
+            {
+              "text": "Chờ đến khi đường bị chặn mới tìm một lối đi khác.",
+              "is_correct": false,
+              "feedback": "Chờ đến lúc khẩn cấp mới tìm đường có thể làm chậm việc phối hợp và hỗ trợ."
+            },
+            {
+              "text": "Xác định tuyến thay thế và thống nhất cách phối hợp trước khi xảy ra gián đoạn.",
+              "is_correct": true,
+              "feedback": "Đúng. Chuẩn bị trước cả lối đi lẫn phối hợp giúp tăng khả năng duy trì dịch vụ khi điều kiện thay đổi."
+            },
+            {
+              "text": "Chỉ xem xét người ở gần trạm xe cấp cứu nhất.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua các hộ phụ thuộc vào tuyến đường chính và có thể gặp khó khăn nhất khi đường bị gián đoạn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 28,
+      "title": "Đo đúng để phối hợp ứng phó",
+      "summary": "Sau các đợt mưa lớn, thành phố muốn theo dõi nơi nào nhận hỗ trợ chậm để cải thiện cách ứng phó. Chỉ báo hữu ích cần được các đơn vị hiểu giống nhau và cần được đối chiếu với trải nghiệm của cư dân, nhất là những người có thể khó báo cáo trở ngại.",
+      "learning_objectives": [
+        "Giải thích vì sao các đơn vị cần thống nhất cách ghi nhận một chỉ báo.",
+        "Phân biệt thông tin về hoạt động của cơ quan với kết quả người dân trải nghiệm.",
+        "Đề xuất cách đưa cư dân vào việc diễn giải thông tin về khả năng tiếp cận hỗ trợ."
+      ],
+      "facts": [
+        "Nếu các đơn vị ghi nhận cùng một chỉ báo theo cách khác nhau, việc so sánh dữ liệu có thể gây hiểu nhầm.",
+        "Phân công rõ ai ghi nhận, chia sẻ và rà soát thông tin giúp các đơn vị phối hợp quanh cùng một mục tiêu.",
+        "Số lượng hoạt động đã thực hiện không nhất thiết cho biết cư dân có nhận được hỗ trợ đúng lúc hay không.",
+        "Ý kiến của cư dân có thể giúp giải thích vì sao một khu vực ít xuất hiện trong dữ liệu hoặc vì sao việc tiếp cận hỗ trợ còn khó khăn."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, các đơn vị ứng phó khẩn cấp muốn theo dõi thời gian từ khi người dân báo tin đến khi nhận hỗ trợ sau mưa lớn. Một số cư dân ở các tuyến phố nhỏ nói rằng khó khăn của họ ít được ghi nhận.",
+        "planning_challenge": "Thành phố cần phối hợp cách thu thập thông tin giữa các đơn vị và bảo đảm chỉ báo phản ánh trải nghiệm của nhiều nhóm cư dân.",
+        "player_task": "Quyết định cách các đơn vị thống nhất việc ghi nhận chỉ báo và cách mời cư dân góp ý khi diễn giải kết quả.",
+        "constraints": [
+          "Các đơn vị hiện chưa thống nhất cách ghi nhận thời điểm hỗ trợ bắt đầu và kết thúc.",
+          "Cư dân ở tuyến phố nhỏ có thể gặp trở ngại ít được thể hiện trong báo cáo.",
+          "Chỉ báo cần dễ hiểu để có thể xem xét theo từng khu vực."
+        ],
+        "reflection_question": "Làm sao để thành phố tránh kết luận rằng dịch vụ hoạt động tốt chỉ vì những trở ngại của một số cư dân không xuất hiện trong dữ liệu?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi so sánh thời gian hỗ trợ giữa các khu vực, các đơn vị nên làm gì?",
+          "explanation": "Thống nhất cách định nghĩa và ghi nhận chỉ báo, đồng thời phân công trách nhiệm chia sẻ thông tin, giúp các đơn vị so sánh cùng một loại dữ liệu.",
+          "options": [
+            {
+              "text": "Để mỗi đơn vị tự chọn cách ghi nhận phù hợp nhất với mình.",
+              "is_correct": false,
+              "feedback": "Cách ghi khác nhau khiến kết quả khó so sánh và có thể tạo ra khác biệt không phản ánh dịch vụ thực tế."
+            },
+            {
+              "text": "Thống nhất cách ghi nhận và ai chịu trách nhiệm chia sẻ thông tin.",
+              "is_correct": true,
+              "feedback": "Đúng. Một định nghĩa chung và trách nhiệm rõ ràng tạo nền tảng cho việc phối hợp và so sánh có ý nghĩa."
+            },
+            {
+              "text": "Chỉ dùng báo cáo của đơn vị có nhiều nhân sự nhất.",
+              "is_correct": false,
+              "feedback": "Quy mô nhân sự không bảo đảm cách ghi nhận phù hợp hoặc phản ánh đầy đủ thông tin từ các đơn vị khác."
+            },
+            {
+              "text": "Bỏ qua thông tin của các khu vực có ít báo cáo.",
+              "is_correct": false,
+              "feedback": "Ít báo cáo có thể là dấu hiệu của khó khăn trong việc ghi nhận hoặc tiếp cận, nên không nên mặc nhiên bỏ qua."
+            }
+          ]
+        },
+        {
+          "prompt": "Cách nào giúp chỉ báo phản ánh tốt hơn trải nghiệm của cư dân ở các tuyến phố nhỏ?",
+          "explanation": "Mời cư dân chia sẻ những trở ngại họ gặp phải giúp thành phố hiểu ý nghĩa của dữ liệu và nhận ra vấn đề mà báo cáo của cơ quan có thể chưa thể hiện.",
+          "options": [
+            {
+              "text": "Chỉ hỏi các đơn vị ứng phó xem dữ liệu có đầy đủ không.",
+              "is_correct": false,
+              "feedback": "Đánh giá của đơn vị hữu ích nhưng không thay thế được trải nghiệm của những người đang gặp trở ngại."
+            },
+            {
+              "text": "Chỉ công bố kết quả chung cho toàn thành phố.",
+              "is_correct": false,
+              "feedback": "Kết quả chung có thể che khuất khác biệt giữa các khu vực và không làm rõ trải nghiệm ở tuyến phố nhỏ."
+            },
+            {
+              "text": "Mời cư dân ở các khu vực khác nhau góp ý về trở ngại và cách hiểu kết quả.",
+              "is_correct": true,
+              "feedback": "Đúng. Sự tham gia của cư dân giúp phát hiện khoảng trống trong thông tin và xem xét liệu chỉ báo có phản ánh thực tế hay không."
+            },
+            {
+              "text": "Chỉ chọn ý kiến của người sống gần cơ sở ứng phó.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua những người ở xa hoặc gặp trở ngại tiếp cận, dù họ có thể cần được lắng nghe nhất."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 29,
+      "title": "Chọn địa điểm cứu trợ hợp với khu vực",
+      "summary": "Thành phố đang so sánh hai địa điểm cho một kho vật tư khẩn cấp: một khu đất đã được sử dụng gần đường lớn và một khoảng đất xanh gần nhà ở hơn. Quyết định cần cân nhắc cả khả năng tiếp cận, sự phù hợp với hoạt động xung quanh và việc giữ gìn các giá trị môi trường tại chỗ.",
+      "learning_objectives": [
+        "So sánh địa điểm dựa trên khả năng tiếp cận và mức phù hợp với khu vực xung quanh.",
+        "Nhận diện sự đánh đổi giữa sử dụng đất đã có bề mặt cứng và chuyển đổi đất xanh.",
+        "Nêu điều kiện cần kiểm tra trước khi quyết định vị trí cơ sở ứng phó."
+      ],
+      "facts": [
+        "Mức phù hợp của một địa điểm phụ thuộc vào các hoạt động xung quanh và cách người dân, phương tiện tiếp cận nơi đó.",
+        "Địa điểm gần hơn chưa chắc tiếp cận thuận lợi hơn nếu đường đi hẹp hoặc khó sử dụng.",
+        "Sử dụng khu đất đã có bề mặt cứng có thể tránh chuyển đổi một khoảng đất xanh, nhưng không tự bảo đảm phù hợp về giao thông hoặc môi trường.",
+        "Việc giữ đất xanh có thể có giá trị với cộng đồng; các tác động liên quan đến thoát nước hay bóng mát cần được xem xét theo điều kiện tại chỗ, không nên mặc định là như nhau ở mọi nơi."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, cư dân đang góp ý về nơi đặt kho vật tư khẩn cấp. Một khu đất đã có bề mặt cứng nằm gần đường lớn nhưng xa một số hộ; một khoảng đất xanh gần nhà ở hơn nhưng xe phải đi qua đường nhỏ.",
+        "planning_challenge": "Thành phố cần chọn địa điểm hỗ trợ tốt khi cần ứng phó, đồng thời cân nhắc sự phù hợp với khu vực và việc sử dụng đất xanh.",
+        "player_task": "So sánh hai địa điểm theo các tiêu chí về lối tiếp cận, hoạt động xung quanh và ảnh hưởng đến đất xanh; nêu thông tin cần kiểm tra trước khi lựa chọn.",
+        "constraints": [
+          "Khu đất đã có bề mặt cứng ở xa một số hộ hơn.",
+          "Đường nhỏ dẫn đến khoảng đất xanh có thể gây khó khăn cho việc tiếp cận.",
+          "Cư dân coi trọng khoảng đất xanh nhưng cũng muốn vật tư dễ tiếp cận khi cần."
+        ],
+        "reflection_question": "Nếu địa điểm gần cư dân hơn nhưng cần chuyển đổi đất xanh, bạn sẽ cân nhắc những lợi ích và hệ quả nào trước khi quyết định?"
+      },
+      "questions": [
+        {
+          "prompt": "Để đánh giá địa điểm có phù hợp với hoạt động của kho vật tư khẩn cấp hay không, thành phố nên ưu tiên cách xem xét nào?",
+          "explanation": "Cần xem xét cách hoạt động thường ngày và việc tiếp cận địa điểm tương thích với khu vực xung quanh ra sao. Địa điểm gần đường lớn có thể thuận lợi, nhưng vẫn cần kiểm tra khả năng tiếp cận của các hộ ở xa.",
+          "options": [
+            {
+              "text": "Chọn địa điểm gần nhà ở nhất mà không cần xem xét đường đi.",
+              "is_correct": false,
+              "feedback": "Gần nhà ở không bảo đảm đường tiếp cận phù hợp hoặc hoạt động tại địa điểm hài hòa với khu vực."
+            },
+            {
+              "text": "Ưu tiên khu đất đã sử dụng gần đường phù hợp, đồng thời kiểm tra lối đến các hộ ở xa.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này cân nhắc sự phù hợp của khu vực và khả năng tiếp cận, thay vì dựa vào một tiêu chí đơn lẻ."
+            },
+            {
+              "text": "Chọn khu đất xanh vì khoảng đất đó gần cư dân hơn.",
+              "is_correct": false,
+              "feedback": "Khoảng cách gần hơn chưa giải quyết được trở ngại từ đường nhỏ và bỏ qua giá trị của đất xanh."
+            },
+            {
+              "text": "Chọn địa điểm có ít người góp ý nhất.",
+              "is_correct": false,
+              "feedback": "Số người góp ý không cho biết địa điểm có phù hợp với hoạt động, giao thông hay nhu cầu của cư dân hay không."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu hai địa điểm có khả năng tiếp cận tương đương sau khi kiểm tra, lựa chọn nào cân nhắc tốt hơn việc sử dụng đất xanh?",
+          "explanation": "Khi khả năng tiếp cận tương đương, ưu tiên khu đất đã có bề mặt cứng có thể tránh chuyển đổi khoảng đất xanh. Vẫn cần kiểm tra điều kiện tại chỗ thay vì cho rằng lựa chọn nào cũng không có tác động môi trường.",
+          "options": [
+            {
+              "text": "Chọn khu đất đã có bề mặt cứng và kiểm tra thêm điều kiện môi trường tại chỗ.",
+              "is_correct": true,
+              "feedback": "Đúng. Khi khả năng tiếp cận tương đương, phương án này tránh chuyển đổi đất xanh nhưng vẫn yêu cầu xem xét điều kiện cụ thể."
+            },
+            {
+              "text": "Chọn khoảng đất xanh vì đất xanh luôn không có giá trị sử dụng khác.",
+              "is_correct": false,
+              "feedback": "Nhận định này bỏ qua giá trị của khoảng đất xanh với cộng đồng và không xem xét phương án đã có bề mặt cứng."
+            },
+            {
+              "text": "Chọn bất kỳ địa điểm nào mà không cần xem xét tác động môi trường.",
+              "is_correct": false,
+              "feedback": "Khả năng tiếp cận tương đương không có nghĩa là các tác động môi trường giống nhau hoặc không đáng xem xét."
+            },
+            {
+              "text": "Chỉ chọn địa điểm gần nhất mà không cân nhắc loại đất.",
+              "is_correct": false,
+              "feedback": "Nếu khả năng tiếp cận đã tương đương, chỉ nhìn khoảng cách sẽ bỏ qua sự khác biệt về việc sử dụng đất."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 30,
+      "title": "Lập kế hoạch ứng phó qua nhiều thế hệ",
+      "summary": "Một thành phố đang mở rộng khu dân cư gần nơi có nguy cơ ngập, nên cần phối hợp ứng phó khẩn cấp với đường đi và các dịch vụ thiết yếu. Kế hoạch dài hạn cần phân chia lợi ích và nghĩa vụ công bằng, đồng thời triển khai theo từng bước để có thể điều chỉnh khi nhu cầu thay đổi.",
+      "learning_objectives": [
+        "Đánh giá kế hoạch theo cả khả năng hỗ trợ hiện tại và nghĩa vụ đối với cư dân tương lai.",
+        "Giải thích sự phụ thuộc giữa cơ sở ứng phó, đường tiếp cận và dịch vụ thiết yếu.",
+        "Sắp xếp các bước triển khai sao cho có thể kiểm tra và điều chỉnh theo thông tin mới."
+      ],
+      "facts": [
+        "Khả năng ứng phó phụ thuộc vào nhiều yếu tố kết nối: cơ sở hỗ trợ, đường tiếp cận và cách phối hợp với dịch vụ thiết yếu.",
+        "Một kế hoạch công bằng cần xem xét ai nhận lợi ích trước mắt và ai sẽ chịu trách nhiệm duy trì dịch vụ trong tương lai.",
+        "Triển khai theo từng giai đoạn cho phép thành phố kiểm tra trở ngại tiếp cận và cập nhật kế hoạch trước khi mở rộng.",
+        "Ưu tiên nhu cầu cấp thiết mà không theo dõi khu vực phát triển mới có thể khiến một số cư dân tương lai khó tiếp cận hỗ trợ."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố đang phát triển thuộc thế giới Eudapolis, các hộ mới chuyển đến gần khu vực có thể ngập khi mưa lớn. Thành phố cân nhắc trung tâm ứng phó khẩn cấp và kho vật tư, nhưng cư dân cũng phụ thuộc vào đường đi và các dịch vụ thiết yếu để nhận hỗ trợ.",
+        "planning_challenge": "Thành phố cần kết nối các yếu tố này trong một kế hoạch có thể phục vụ cư dân hiện tại mà không đẩy nghĩa vụ duy trì hoặc thiếu hụt dịch vụ sang thế hệ sau.",
+        "player_task": "Chọn cách phân bổ lợi ích và trách nhiệm lâu dài, rồi sắp xếp một trình tự triển khai cho phép kiểm tra khả năng tiếp cận trước khi mở rộng kế hoạch.",
+        "constraints": [
+          "Khu dân cư mới có thể làm thay đổi nơi cần được hỗ trợ.",
+          "Đường đi có thể bị ảnh hưởng khi mưa lớn.",
+          "Cơ sở ứng phó cần được duy trì và phối hợp với các dịch vụ thiết yếu.",
+          "Thành phố cần biết rõ khu vực nào còn khó tiếp cận trước khi mở rộng."
+        ],
+        "reflection_question": "Làm thế nào để cư dân hiện tại nhận được lợi ích mà không để người sống ở khu vực mở rộng sau này gánh phần thiếu hụt hoặc chi phí duy trì chưa được tính đến?"
+      },
+      "questions": [
+        {
+          "prompt": "Kế hoạch nào thể hiện sự công bằng hơn giữa cư dân hiện tại và các thế hệ sau?",
+          "explanation": "Kế hoạch công bằng không chỉ mang lại lợi ích hiện tại mà còn xác định trách nhiệm duy trì và xem xét khả năng tiếp cận khi thành phố phát triển, để nghĩa vụ không bị chuyển giao mơ hồ cho người đến sau.",
+          "options": [
+            {
+              "text": "Tập trung hỗ trợ khu dân cư hiện tại và để cư dân tương lai tự tìm giải pháp.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ mặc nhu cầu của khu vực phát triển mới và có thể chuyển gánh nặng cho cư dân tương lai."
+            },
+            {
+              "text": "Xây dựng cơ sở trước, còn việc duy trì và mở rộng sẽ tính sau.",
+              "is_correct": false,
+              "feedback": "Đầu tư ban đầu mà không xác định trách nhiệm duy trì có thể để lại nghĩa vụ chưa được giải quyết."
+            },
+            {
+              "text": "Kết hợp hỗ trợ hiện tại với trách nhiệm duy trì và rà soát khả năng tiếp cận khi thành phố phát triển.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này tính đến lợi ích trước mắt, nghĩa vụ lâu dài và nhu cầu có thể thay đổi của các khu vực."
+            },
+            {
+              "text": "Trì hoãn mọi hỗ trợ cho đến khi thành phố ngừng phát triển.",
+              "is_correct": false,
+              "feedback": "Thành phố vẫn cần ứng phó với nhu cầu hiện tại; có thể lập kế hoạch và rà soát theo từng giai đoạn thay vì trì hoãn toàn bộ."
+            }
+          ]
+        },
+        {
+          "prompt": "Trình tự nào phù hợp nhất để triển khai kế hoạch và điều chỉnh trước khi mở rộng?",
+          "explanation": "Xác định trước các khu vực khó tiếp cận và phối hợp nhu cầu thiết yếu tạo cơ sở cho bước đầu. Sau đó, thành phố có thể kiểm tra điều gì còn thiếu rồi mới quyết định mở rộng dựa trên thông tin thực tế.",
+          "options": [
+            {
+              "text": "Mở rộng cơ sở trước, rồi mới kiểm tra đường đi và nhu cầu của cư dân.",
+              "is_correct": false,
+              "feedback": "Cách này có thể mở rộng mà chưa biết cư dân nào còn khó tiếp cận hoặc các dịch vụ phụ thuộc ra sao."
+            },
+            {
+              "text": "Chỉ lập kế hoạch cho các khu vực đã đông dân và không xem xét lại.",
+              "is_correct": false,
+              "feedback": "Kế hoạch cố định có thể bỏ sót khu dân cư mới và không thích ứng với thay đổi về nhu cầu."
+            },
+            {
+              "text": "Xác định nơi khó tiếp cận và phối hợp nhu cầu thiết yếu trước, rồi kiểm tra để quyết định bước mở rộng.",
+              "is_correct": true,
+              "feedback": "Đúng. Trình tự này kết nối các hệ thống, cho phép kiểm tra khoảng trống và điều chỉnh trước khi mở rộng."
+            },
+            {
+              "text": "Chọn địa điểm chỉ theo khoảng cách đến trung tâm thành phố.",
+              "is_correct": false,
+              "feedback": "Khoảng cách đến trung tâm không cho biết các hộ ở khu vực mới có đường tiếp cận hay dịch vụ thiết yếu phù hợp."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

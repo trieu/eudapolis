@@ -1,0 +1,512 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "emergency_response",
+  "language_code": "en",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_034ac3d3f95bdc14006af4142c9e1087d290e1010e792e6d0f",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "When the City Grows Beyond the Station",
+      "summary": "A fire station can serve a city poorly if growing neighbourhoods are difficult to reach. The key planning question is whether response routes and service locations still match where people live, not simply whether a station exists.",
+      "learning_objectives": [
+        "Identify a gap between where emergency services are located and where residents live.",
+        "Explain how a limited road connection can delay access.",
+        "Prioritize a response-service location using coverage and route access."
+      ],
+      "facts": [
+        "A station's presence does not guarantee that every neighbourhood can be reached quickly; route conditions and travel distance matter.",
+        "When growth occurs far from existing services, the area with the greatest coverage gap may shift over time.",
+        "A direct route can be more useful for response than a location that looks close on a map but is difficult to reach.",
+        "Adding a service location can improve coverage, but its value depends on whether responders can reach it and then reach the people who need help."
+      ],
+      "scenario": {
+        "context": "A growing city has a Fire station in its older centre. New homes have spread toward the edge of the built-up area, where families report that help can take longer to arrive. The newer neighbourhood has only one road connection across a busy freight corridor.",
+        "planning_challenge": "The city must decide whether its most important gap is a lack of service near the new homes or the difficulty of reaching them through the existing road connection.",
+        "player_task": "Identify the main coverage problem and choose where the city should focus its next emergency-response planning effort.",
+        "constraints": [
+          "The existing Fire station is in the older centre.",
+          "The new neighbourhood is separated from the centre by a freight corridor.",
+          "There is only one road connection serving the new neighbourhood."
+        ],
+        "reflection_question": "How might future growth change which neighbourhoods are hardest to reach, and how could the city keep its response plan useful?"
+      },
+      "questions": [
+        {
+          "prompt": "Why might residents in the new neighbourhood wait longer for a response even though the city already has a Fire station?",
+          "explanation": "The station's location and the single road connection can make the neighbourhood harder to reach. A service building alone does not ensure good coverage.",
+          "options": [
+            {
+              "text": "The freight corridor leaves only one route into the neighbourhood.",
+              "is_correct": true,
+              "feedback": "Correct. A limited route can make access difficult even when a station exists elsewhere in the city."
+            },
+            {
+              "text": "A Fire station can respond only to the older centre.",
+              "is_correct": false,
+              "feedback": "This assumes the station is restricted to one neighbourhood. The scenario identifies route access, not a service boundary, as the concern."
+            },
+            {
+              "text": "New homes always create emergencies that stations cannot handle.",
+              "is_correct": false,
+              "feedback": "More homes may increase demand, but the stated cause of longer response is the difficult route."
+            },
+            {
+              "text": "The freight corridor makes the new neighbourhood less populated.",
+              "is_correct": false,
+              "feedback": "The scenario says homes have spread there; population size does not explain the access delay described."
+            }
+          ]
+        },
+        {
+          "prompt": "What is the best first planning focus for improving emergency coverage in the new neighbourhood?",
+          "explanation": "Planning should address both where service is based and whether responders have a reliable route to the area. Focusing on the access gap helps the city judge which response option is useful.",
+          "options": [
+            {
+              "text": "Assess a service location and reliable access toward the new homes.",
+              "is_correct": true,
+              "feedback": "Correct. This directly addresses the distance and route concerns without assuming that a building alone will solve them."
+            },
+            {
+              "text": "Add another service in the older centre, where one already stands.",
+              "is_correct": false,
+              "feedback": "This may reinforce coverage in the centre but does not directly address the new neighbourhood's difficult connection."
+            },
+            {
+              "text": "Wait until the neighbourhood has stopped growing before reviewing coverage.",
+              "is_correct": false,
+              "feedback": "Delaying review leaves a known access concern unexamined while the city is already growing."
+            },
+            {
+              "text": "Treat the freight corridor as proof that the neighbourhood cannot be served.",
+              "is_correct": false,
+              "feedback": "The corridor is a constraint to plan around, not evidence that service is impossible."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Near on the Map, Hard to Reach",
+      "summary": "Emergency coverage depends on practical access, not just how close a service looks on a map. A location on the other side of a river may be less useful than a slightly farther location with a reliable route, especially for residents who cannot travel independently.",
+      "learning_objectives": [
+        "Distinguish geographic proximity from practical access to emergency response.",
+        "Identify how a physical barrier can affect service reach.",
+        "Compare potential response locations using route reliability."
+      ],
+      "facts": [
+        "Proximity describes distance, while access also depends on whether a usable route connects people and services.",
+        "A river crossing or other barrier can make a nearby service difficult to reach when there are few routes across it.",
+        "Residents without cars may face different access barriers from people who can travel independently.",
+        "A response location is more useful when its routes remain available under the conditions the plan is meant to address."
+      ],
+      "scenario": {
+        "context": "A residential neighbourhood sits beside a river. An Emergency response center is nearby on the other bank, but the only bridge is often congested. Older residents and people without cars are especially concerned that help may not reach their side promptly.",
+        "planning_challenge": "The city must decide whether to focus on a response location that appears close or on a location and route that provide more dependable access across the river.",
+        "player_task": "Compare a nearby but poorly connected site with a somewhat farther site on a dependable route, and identify which better supports practical coverage.",
+        "constraints": [
+          "The river separates the neighbourhood from the existing Emergency response center.",
+          "There is only one bridge connecting the neighbourhood to the other bank.",
+          "Older residents and people without cars have fewer ways to overcome access barriers themselves."
+        ],
+        "reflection_question": "Whose needs might be missed if the city judges access only by distance on a map?"
+      },
+      "questions": [
+        {
+          "prompt": "What does this situation show about emergency-service access?",
+          "explanation": "Being geographically close does not ensure that a service can be reached or can reach residents reliably. The river and congested bridge affect practical access.",
+          "options": [
+            {
+              "text": "A short map distance can still involve a difficult or unreliable route.",
+              "is_correct": true,
+              "feedback": "Correct. Practical access depends on the connection and its reliability, not distance alone."
+            },
+            {
+              "text": "A nearby service is always accessible to every resident.",
+              "is_correct": false,
+              "feedback": "This overlooks the river crossing and the different travel options residents may have."
+            },
+            {
+              "text": "A congested bridge affects only residents who own cars.",
+              "is_correct": false,
+              "feedback": "The bridge can also affect responders travelling to residents, so the issue is broader than residents' car use."
+            },
+            {
+              "text": "A river makes emergency response unnecessary on the neighbourhood's side.",
+              "is_correct": false,
+              "feedback": "The river creates an access challenge; it does not remove residents' need for emergency service."
+            }
+          ]
+        },
+        {
+          "prompt": "Which approach is more likely to improve practical coverage for the neighbourhood?",
+          "explanation": "A somewhat farther site connected by a dependable route may provide better access than a closer site with a weak connection. The decision should consider actual route reliability.",
+          "options": [
+            {
+              "text": "Favor the farther site if its route to the neighbourhood is dependable.",
+              "is_correct": true,
+              "feedback": "Correct. A usable, reliable route can matter more than a shorter distance across a barrier."
+            },
+            {
+              "text": "Choose the nearest site without considering how responders reach the river crossing.",
+              "is_correct": false,
+              "feedback": "This treats proximity as equivalent to access and ignores the scenario's main barrier."
+            },
+            {
+              "text": "Keep the current arrangement because the Emergency response center is already nearby.",
+              "is_correct": false,
+              "feedback": "The existing location's proximity does not resolve the congested bridge problem."
+            },
+            {
+              "text": "Plan only for residents who can cross the bridge without assistance.",
+              "is_correct": false,
+              "feedback": "This would overlook older residents and others with fewer independent travel options."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Matching Response to Growing Demand",
+      "summary": "A growing, densely settled area can place heavy demands on emergency services, especially when the existing service is often occupied elsewhere. Planning should compare where demand is rising with where coverage and available response are limited, rather than relying on citywide averages.",
+      "learning_objectives": [
+        "Identify how growing demand and limited response availability can combine to create risk.",
+        "Compare service coverage with the location of residents who may need help.",
+        "Prioritize a response-planning action using both demand and existing coverage."
+      ],
+      "facts": [
+        "A densely settled area may generate concentrated demand, but population alone does not show whether service can reach people effectively.",
+        "A service that is frequently committed elsewhere may be unavailable for a new call, even if it is geographically close.",
+        "Citywide averages can hide a local gap where demand is high and coverage is limited.",
+        "Prioritizing a new service location should consider both likely demand and access, while also checking what areas may be left less covered."
+      ],
+      "scenario": {
+        "context": "A growing residential area now has many apartment buildings and busier streets. The city's only Ambulance depot serving this part of the city is regularly committed to calls elsewhere. Residents worry that another emergency could occur while it is occupied.",
+        "planning_challenge": "The city has resources for one immediate planning action. It must decide whether to focus on the growing area's demand or on maintaining reasonable coverage for nearby, less dense neighbourhoods.",
+        "player_task": "Prioritize a review of service locations by comparing the growing area's demand, current coverage, and the needs of nearby neighbourhoods.",
+        "constraints": [
+          "The residential area is growing and becoming more densely settled.",
+          "The existing Ambulance depot is regularly committed to calls elsewhere.",
+          "The city can undertake only one immediate planning action.",
+          "Nearby neighbourhoods also rely on emergency response."
+        ],
+        "reflection_question": "How could the city respond to concentrated demand without creating a new coverage gap elsewhere?"
+      },
+      "questions": [
+        {
+          "prompt": "Which combination of conditions creates the clearest risk in the growing residential area?",
+          "explanation": "Rising local demand combined with a nearby service that is often occupied can leave residents without timely coverage. Looking at both conditions reveals more than either alone.",
+          "options": [
+            {
+              "text": "More concentrated demand while the existing service is often committed elsewhere.",
+              "is_correct": true,
+              "feedback": "Correct. The growing need and limited availability can combine to create a local response gap."
+            },
+            {
+              "text": "Apartment buildings and busy streets, regardless of service availability.",
+              "is_correct": false,
+              "feedback": "These conditions may affect demand, but they do not by themselves show whether response is available."
+            },
+            {
+              "text": "Nearby neighbourhoods also relying on emergency response.",
+              "is_correct": false,
+              "feedback": "Shared reliance matters for planning, but it is not by itself the clearest explanation of the growing area's risk."
+            },
+            {
+              "text": "The presence of an Ambulance depot somewhere in the city.",
+              "is_correct": false,
+              "feedback": "A citywide facility does not guarantee that service is available or well-positioned for this area."
+            }
+          ]
+        },
+        {
+          "prompt": "With one immediate planning action available, what should the city prioritize first?",
+          "explanation": "Comparing demand and current coverage across the growing area and its neighbours helps target the largest gap without assuming that one location is best for everyone.",
+          "options": [
+            {
+              "text": "Review local demand and service coverage across the growing area and nearby neighbourhoods.",
+              "is_correct": true,
+              "feedback": "Correct. This comparison can identify where unmet need is greatest and what other areas depend on the same service."
+            },
+            {
+              "text": "Focus only on the densest blocks and disregard nearby areas.",
+              "is_correct": false,
+              "feedback": "This overlooks the nearby neighbourhoods that also rely on response and could be affected by the decision."
+            },
+            {
+              "text": "Assume the existing depot provides enough coverage because it already serves the area.",
+              "is_correct": false,
+              "feedback": "The depot is often committed elsewhere, so its presence alone does not establish adequate coverage."
+            },
+            {
+              "text": "Place the next service wherever land is easiest to obtain, without comparing demand.",
+              "is_correct": false,
+              "feedback": "Convenient land may not address the area's demand or the shared coverage needs described."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "A Response Site Beside Everyday Life",
+      "summary": "Emergency services need accessible locations, but the land around a proposed site also supports daily community life. A fair decision considers who benefits from better response access, who may experience disruption, and how future land-use choices could preserve both needs.",
+      "learning_objectives": [
+        "Compare emergency-service access with neighbouring land-use needs.",
+        "Identify how a site decision can distribute benefits and burdens across residents.",
+        "Evaluate how protecting land for response use may affect future choices."
+      ],
+      "facts": [
+        "A central site may improve access for several neighbourhoods, but its value depends on routes and the needs of the people it is intended to serve.",
+        "Nearby homes, schools, and markets may experience traffic or operational disruption from emergency activity.",
+        "Choosing a site at the edge of the city can avoid some local conflicts but may leave distant residents with weaker coverage.",
+        "Keeping an accessible site available for future response needs can preserve options, while using it for another purpose may make later choices harder."
+      ],
+      "scenario": {
+        "context": "A city is considering a Rescue station on a vacant parcel beside a school and a busy market. The parcel is also near several residential neighbourhoods that currently have limited access to rescue services. Families and market workers value the site for everyday activities.",
+        "planning_challenge": "The city must weigh broader response access against nearby residents' and workers' concerns about disruption, while deciding whether the parcel's other community uses should take priority.",
+        "player_task": "Judge whether the parcel should be considered for a Rescue station by comparing who gains better access, who may be affected, and what alternative sites can serve.",
+        "constraints": [
+          "The parcel is close to several neighbourhoods with limited rescue-service access.",
+          "A school and busy market operate beside the parcel.",
+          "The city has few vacant parcels with similar access to the neighbourhoods.",
+          "Moving the site farther away could reduce disruption nearby but lengthen routes to some residents."
+        ],
+        "reflection_question": "How could the city balance improved emergency access with the everyday needs of people who use land beside the proposed site?"
+      },
+      "questions": [
+        {
+          "prompt": "Which consideration best supports a spatially fair decision about the proposed Rescue station?",
+          "explanation": "A fair spatial decision weighs who gains improved service access as well as who experiences nearby disruption. This avoids treating one group's needs as the only relevant ones.",
+          "options": [
+            {
+              "text": "Compare the access benefit for underserved neighbourhoods with the effects on nearby school and market users.",
+              "is_correct": true,
+              "feedback": "Correct. This considers both the distribution of service benefits and the people most affected near the site."
+            },
+            {
+              "text": "Choose the parcel only because it is vacant.",
+              "is_correct": false,
+              "feedback": "Vacancy does not show whether the site improves coverage or whether nearby people face meaningful impacts."
+            },
+            {
+              "text": "Reject the parcel because any emergency activity would affect nearby residents.",
+              "is_correct": false,
+              "feedback": "This gives no weight to the underserved neighbourhoods that could benefit from better access."
+            },
+            {
+              "text": "Choose the farthest site from the school, without considering response routes.",
+              "is_correct": false,
+              "feedback": "Reducing proximity to the school may not provide good access for the residents the station is meant to serve."
+            }
+          ]
+        },
+        {
+          "prompt": "What is a possible long-term consequence of using the parcel for a different purpose without considering future response needs?",
+          "explanation": "If accessible land is no longer available, future planners may have fewer options for serving the nearby neighbourhoods. This is a possibility to consider, not a guaranteed outcome.",
+          "options": [
+            {
+              "text": "The city could have fewer accessible site choices if response needs grow.",
+              "is_correct": true,
+              "feedback": "Correct. Developing the parcel for another use may narrow future options, particularly if similar sites are scarce."
+            },
+            {
+              "text": "The school and market would automatically become emergency services.",
+              "is_correct": false,
+              "feedback": "Nearby everyday uses do not replace a planned response service."
+            },
+            {
+              "text": "Choosing another land use would guarantee that response access improves.",
+              "is_correct": false,
+              "feedback": "That conclusion is not supported; another use does not itself improve emergency coverage."
+            },
+            {
+              "text": "The city's need for rescue services would disappear as nearby land develops.",
+              "is_correct": false,
+              "feedback": "Development does not remove the need to plan for emergency access."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "A Station Needs More Than a Site",
+      "summary": "A new emergency facility can look like a coverage improvement, but reliable service also depends on people, equipment, communications, and upkeep. Considering these operating needs early can prevent a new site from weakening existing service or failing to provide dependable help.",
+      "learning_objectives": [
+        "Identify operational dependencies that affect emergency-service readiness.",
+        "Distinguish establishing a facility from maintaining a dependable service.",
+        "Analyze how a new facility could create unintended strain if operating needs are overlooked."
+      ],
+      "facts": [
+        "A building does not by itself provide emergency response; trained people, maintained equipment, communications, and workable routes are also needed.",
+        "Construction and ongoing operation are different commitments: a site may be built, but service depends on continuing support.",
+        "Adding a new location without enough staff or maintenance capacity may spread existing resources more thinly.",
+        "Planning for upkeep and operational readiness before opening a facility can help identify dependencies and reduce avoidable service gaps."
+      ],
+      "scenario": {
+        "context": "A city is considering an Emergency response center for a neighbourhood that is difficult to reach from existing services. The city has enough support to prepare a site, but its response teams are already stretched and equipment upkeep has been inconsistent. Residents want better coverage without losing reliable service elsewhere.",
+        "planning_challenge": "The city must decide whether to proceed with the new center immediately or first make sure it can support dependable operations alongside existing services.",
+        "player_task": "Identify the operational needs that should be checked before the city commits to opening the Emergency response center.",
+        "constraints": [
+          "Existing response teams are already stretched.",
+          "Equipment upkeep has been inconsistent.",
+          "The proposed neighbourhood has a real access gap.",
+          "The city wants to avoid reducing dependable service in other areas."
+        ],
+        "reflection_question": "How could the city improve coverage while avoiding a facility that exists on paper but cannot provide reliable service over time?"
+      },
+      "questions": [
+        {
+          "prompt": "Which group of dependencies should the city review before opening the Emergency response center?",
+          "explanation": "A facility can support response only when it is backed by the people, equipment, communications, routes, and upkeep needed for ongoing operation.",
+          "options": [
+            {
+              "text": "Staffing, equipment maintenance, communications, and access routes.",
+              "is_correct": true,
+              "feedback": "Correct. These operational elements help determine whether the center can provide dependable service."
+            },
+            {
+              "text": "The appearance of the building and its distance from the city centre.",
+              "is_correct": false,
+              "feedback": "Appearance and distance alone do not show whether teams and equipment can operate reliably."
+            },
+            {
+              "text": "The construction plan alone, since operation can be considered after opening.",
+              "is_correct": false,
+              "feedback": "This separates construction from the ongoing needs that make service available after opening."
+            },
+            {
+              "text": "The number of nearby homes alone, without checking available response teams.",
+              "is_correct": false,
+              "feedback": "Demand matters, but ignoring staffing and other operating needs could leave the service unreliable."
+            }
+          ]
+        },
+        {
+          "prompt": "What unintended consequence could follow if the city opens the center without addressing stretched teams and inconsistent upkeep?",
+          "explanation": "A new location may not translate into reliable response if its operations are unsupported, and spreading already limited staff or equipment could strain existing service too.",
+          "options": [
+            {
+              "text": "The city could create a nominal coverage improvement while leaving service unreliable or straining other areas.",
+              "is_correct": true,
+              "feedback": "Correct. A building does not guarantee readiness, and unsupported expansion may affect existing service."
+            },
+            {
+              "text": "The center would automatically resolve equipment maintenance in every part of the city.",
+              "is_correct": false,
+              "feedback": "A new site does not automatically fix the city's upkeep problems."
+            },
+            {
+              "text": "The existing teams would no longer need training or communications.",
+              "is_correct": false,
+              "feedback": "A facility does not remove the need for trained teams and reliable communication."
+            },
+            {
+              "text": "The neighbourhood's access gap would become irrelevant once construction begins.",
+              "is_correct": false,
+              "feedback": "Construction does not itself ensure that residents can receive dependable emergency response."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Coverage That Reaches Those Most at Risk",
+      "summary": "A citywide response plan may look adequate on average while leaving residents with mobility limitations or fewer ways to evacuate at greater risk. Planning should test whether protection reaches people facing the greatest barriers, and monitoring should reveal differences rather than hide them in an overall average.",
+      "learning_objectives": [
+        "Evaluate whether an emergency-response policy addresses unequal exposure and access barriers.",
+        "Identify how mobility and evacuation options affect residents' needs.",
+        "Select a monitoring indicator that reveals unequal service reach."
+      ],
+      "facts": [
+        "Residents facing mobility or communication barriers may need different forms of assistance during an emergency.",
+        "A policy focused only on placing services near the largest number of people can leave smaller, more vulnerable groups with poor access.",
+        "A citywide average can conceal unequal outcomes between neighbourhoods or groups.",
+        "Tracking service reach or assistance by relevant access needs can help planners notice gaps, though an indicator alone does not solve them."
+      ],
+      "scenario": {
+        "context": "A low-lying residential neighbourhood includes many older residents and people with mobility limitations. Some live alone and have few ways to leave during a flood warning. The city is reviewing its emergency-response plan and wants to know whether help reaches residents who face the greatest barriers.",
+        "planning_challenge": "The city must decide whether a policy that focuses service around the largest population is sufficient, or whether its plan should account for residents who may need extra help to receive warnings and evacuate.",
+        "player_task": "Evaluate the policy's fairness and choose a monitoring measure that can show whether residents with mobility limitations are being reached.",
+        "constraints": [
+          "The neighbourhood is exposed to flooding.",
+          "Some older residents and people with mobility limitations live alone.",
+          "Many residents have few independent evacuation options.",
+          "A citywide summary may not show which groups or neighbourhoods are being missed."
+        ],
+        "reflection_question": "How could the city offer useful support without assuming that every resident with a mobility limitation has the same needs?"
+      },
+      "questions": [
+        {
+          "prompt": "A policy directs emergency services mainly toward areas with the largest populations. Which evaluation is fairest for the low-lying neighbourhood?",
+          "explanation": "Population size alone does not account for unequal exposure or the barriers some residents face. A fair review checks whether people who need extra assistance can receive it.",
+          "options": [
+            {
+              "text": "Check whether residents with mobility limitations can receive warnings and evacuation assistance.",
+              "is_correct": true,
+              "feedback": "Correct. This evaluates whether the policy reaches people whose needs may not be reflected by population size alone."
+            },
+            {
+              "text": "Assume the policy is fair because it serves the largest number of people.",
+              "is_correct": false,
+              "feedback": "Serving many residents does not establish that people facing the greatest barriers are protected."
+            },
+            {
+              "text": "Assess only whether an emergency facility exists somewhere in the city.",
+              "is_correct": false,
+              "feedback": "A citywide facility does not show whether warnings or assistance reach vulnerable residents."
+            },
+            {
+              "text": "Treat all residents as equally able to evacuate without support.",
+              "is_correct": false,
+              "feedback": "This ignores the mobility limitations and lack of independent evacuation options described."
+            }
+          ]
+        },
+        {
+          "prompt": "Which monitoring indicator would best reveal whether the plan reaches residents with mobility limitations?",
+          "explanation": "Comparing whether residents with mobility limitations receive warnings or evacuation assistance with the overall picture can reveal a gap that a single citywide average may hide.",
+          "options": [
+            {
+              "text": "The share of residents with mobility limitations reached by warnings or assistance, compared with the overall share reached.",
+              "is_correct": true,
+              "feedback": "Correct. A comparison by access need can make unequal reach visible instead of hiding it in an average."
+            },
+            {
+              "text": "The total number of emergency facilities in the city.",
+              "is_correct": false,
+              "feedback": "A facility count does not show whether vulnerable residents can receive warnings or assistance."
+            },
+            {
+              "text": "The overall number of residents in the low-lying neighbourhood.",
+              "is_correct": false,
+              "feedback": "Population size does not measure whether people who need extra support are reached."
+            },
+            {
+              "text": "The average response time for the entire city, with no group comparison.",
+              "is_correct": false,
+              "feedback": "A citywide average can conceal differences in reach for residents with mobility limitations."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

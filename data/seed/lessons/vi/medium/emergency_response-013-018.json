@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "emergency_response",
+  "language_code": "vi",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0ba706f3e994b7e5006af433316b7087d2bfe4e66087f8e11c",
+  "lessons": [
+    {
+      "scenario_number": 13,
+      "title": "Lối thoát qua cây cầu thấp",
+      "summary": "Một khu dân cư ven sông có điểm sinh hoạt cộng đồng, nhưng cây cầu thấp là lối đi chính đến khu vực này và có thể bị ngập. Ưu tiên ứng phó không chỉ là đặt dịch vụ gần dân mà còn phải giúp người dân nhận cảnh báo và tiếp cận hỗ trợ khi tuyến đường quen thuộc bị chia cắt.",
+      "learning_objectives": [
+        "Nhận diện cách một nút thắt giao thông làm tăng rủi ro ứng cứu.",
+        "Phân biệt khoảng cách gần với khả năng tiếp cận thực tế.",
+        "Ưu tiên biện pháp giảm cô lập cho cư dân trong giới hạn nguồn lực."
+      ],
+      "facts": [
+        "Một cơ sở ứng cứu có thể trông gần trên bản đồ nhưng vẫn khó tiếp cận nếu tuyến đường đến đó thường bị ngập hoặc bị chia cắt.",
+        "Một tuyến đường thay thế có thể giúp duy trì tiếp cận khi lối chính bị gián đoạn; lợi ích thực tế còn tùy điều kiện địa phương và khả năng sử dụng tuyến đó.",
+        "Mạng lưới liên lạc dựa trên những người dân đáng tin cậy có thể giúp chuyển cảnh báo tới người không nhận được thông tin qua kênh chính thức.",
+        "Đánh giá rủi ro nên xem xét cả người có thể bị cô lập và thời điểm họ cần hỗ trợ, thay vì chỉ đếm số cơ sở ứng cứu."
+      ],
+      "scenario": {
+        "context": "Trong một khu dân cư ven sông, nhiều gia đình thường gặp nhau tại một điểm sinh hoạt ở phía bên kia cây cầu thấp. Người cao tuổi sống rải rác trong khu vực và một số hộ không theo dõi tin nhắn trên điện thoại.",
+        "planning_challenge": "Cây cầu là lối đi ngắn nhất tới khu vực dân cư, nhưng nước dâng có thể làm gián đoạn giao thông đúng lúc cư dân cần sơ tán hoặc nhận hỗ trợ. Thành phố phải cân nhắc giữa tăng cường khả năng ứng cứu và duy trì liên lạc, tiếp cận cho các hộ ở phía bên kia cầu.",
+        "player_task": "Chẩn đoán yếu tố khiến nhóm cư dân dễ bị bỏ sót nhất, rồi chọn ưu tiên sử dụng nguồn lực đầu tiên để giảm nguy cơ bị cô lập.",
+        "constraints": [
+          "Cây cầu thấp có thể không sử dụng được khi nước dâng.",
+          "Đường thay thế dài hơn và chưa được một số cư dân quen thuộc.",
+          "Nguồn lực hiện có chỉ đủ để ưu tiên một hướng hành động trước.",
+          "Một số hộ cần nhận cảnh báo qua cách khác ngoài tin nhắn điện thoại."
+        ],
+        "reflection_question": "Nếu ưu tiên một tuyến tiếp cận thay thế, làm thế nào để bảo đảm cư dân ít quen dùng tuyến đó vẫn biết cách tìm và sử dụng nó khi khẩn cấp?"
+      },
+      "questions": [
+        {
+          "prompt": "Đâu là chẩn đoán rủi ro quan trọng nhất đối với các hộ ở phía bên kia cây cầu?",
+          "explanation": "Rủi ro nằm ở sự kết hợp giữa một tuyến đường dễ bị gián đoạn và khả năng một số cư dân không nhận được cảnh báo qua điện thoại. Việc xem xét cả tiếp cận lẫn liên lạc giúp phát hiện nguy cơ bị cô lập thực tế.",
+          "options": [
+            {
+              "text": "Cây cầu có thể bị ngập, đồng thời một số hộ có thể không nhận được cảnh báo qua tin nhắn.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là hai mắt xích có thể khiến cư dân vừa khó tiếp cận hỗ trợ vừa không kịp biết cần hành động."
+            },
+            {
+              "text": "Trạm cứu hỏa nằm gần khu dân cư nên mọi hộ đều đã được phục vụ như nhau.",
+              "is_correct": false,
+              "feedback": "Khoảng cách gần không bảo đảm đường đi vẫn sử dụng được hoặc mọi hộ đều nhận được cảnh báo."
+            },
+            {
+              "text": "Điểm sinh hoạt cộng đồng thường đông người nên rủi ro chính là thiếu chỗ tụ họp.",
+              "is_correct": false,
+              "feedback": "Tình trạng đông người không được nêu là vấn đề chính; nút thắt là khả năng tiếp cận và nhận thông tin."
+            },
+            {
+              "text": "Chỉ cần xác định khu vực nào có nhiều hộ hơn để phân bổ hỗ trợ.",
+              "is_correct": false,
+              "feedback": "Quy mô dân cư có thể hữu ích, nhưng cách này bỏ qua việc cầu bị ngập và một số người khó nhận cảnh báo."
+            }
+          ]
+        },
+        {
+          "prompt": "Nguồn lực chỉ đủ ưu tiên một hướng trước. Nếu mục tiêu là giảm nguy cơ các hộ bị cô lập khi cầu ngập, lựa chọn nào phù hợp nhất?",
+          "explanation": "Ưu tiên kết hợp một lối tiếp cận thay thế có thể dùng được với cách báo tin qua mạng lưới địa phương xử lý trực tiếp hai rủi ro đã nêu. Việc đặt thêm một cơ sở mà không giải quyết đường đi và liên lạc có thể không giúp nhóm bị cô lập.",
+          "options": [
+            {
+              "text": "Tổ chức xác định và phổ biến tuyến thay thế, đồng thời thiết lập đầu mối báo tin tại khu dân cư.",
+              "is_correct": true,
+              "feedback": "Đúng. Lựa chọn này vừa giảm phụ thuộc vào cây cầu vừa giúp cảnh báo tới những người không dựa vào tin nhắn."
+            },
+            {
+              "text": "Chỉ đặt thêm một cơ sở ứng cứu ở phía gần cây cầu nhất.",
+              "is_correct": false,
+              "feedback": "Cơ sở gần hơn không giải quyết được việc cầu bị ngập hay cảnh báo không tới được một số hộ."
+            },
+            {
+              "text": "Dồn nguồn lực vào gửi thêm tin nhắn qua cùng một kênh hiện có.",
+              "is_correct": false,
+              "feedback": "Gửi thêm qua cùng một kênh không khắc phục được việc một số cư dân không dùng hoặc không nhận được kênh đó."
+            },
+            {
+              "text": "Chỉ tập trung hỗ trợ tại điểm sinh hoạt cộng đồng vì đó là nơi người dân thường gặp nhau.",
+              "is_correct": false,
+              "feedback": "Điểm tụ họp có thể hữu ích, nhưng lựa chọn này bỏ qua các hộ ở xa và tuyến đường có thể bị chia cắt."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 14,
+      "title": "Ứng cứu công bằng qua khu nhà thuê",
+      "summary": "Một trung tâm ứng phó khẩn cấp được đề xuất trên nền đất cao, nhưng nhiều hộ thuê nhà thu nhập thấp sống ở rìa khu vực và phụ thuộc vào những tuyến đường dễ ngập. Quy hoạch cần xét ai thực sự tiếp cận được dịch vụ, đồng thời lưu ý rằng cải thiện khu vực có thể làm tăng áp lực tiền thuê nhà mà không thể mặc định điều đó chắc chắn xảy ra.",
+      "learning_objectives": [
+        "So sánh khả năng tiếp cận dịch vụ ứng cứu giữa các nhóm cư dân.",
+        "Đánh giá phân bố không gian dựa trên trở ngại đi lại, không chỉ vị trí cơ sở.",
+        "Giải thích một hệ quả dài hạn có thể phát sinh nếu nâng cấp khu vực mà thiếu biện pháp bảo vệ cư dân."
+      ],
+      "facts": [
+        "Công bằng trong ứng phó khẩn cấp không chỉ là phân bố cơ sở đồng đều; còn cần xét nhóm nào có thể đến hoặc nhận hỗ trợ kịp thời.",
+        "Một khu vực ở xa cơ sở hoặc bị ngăn cách bởi đường dễ ngập có thể có khả năng tiếp cận thấp dù trên bản đồ vẫn nằm trong vùng phục vụ dự kiến.",
+        "Cải thiện khả năng tiếp cận và an toàn có thể khiến một khu vực hấp dẫn hơn, nhưng không phải lúc nào cũng dẫn tới tăng tiền thuê hay di dời.",
+        "Nếu cư dân thu nhập thấp bị đẩy khỏi khu vực an toàn hơn, họ có thể mất lợi ích từ khoản đầu tư; phối hợp kế hoạch ứng cứu với biện pháp hỗ trợ nhà ở có thể giảm nguy cơ đó."
+      ],
+      "scenario": {
+        "context": "Một thành phố đang cân nhắc đặt Trung tâm ứng phó khẩn cấp trên khu đất cao gần đường chính. Ở rìa vùng quy hoạch có nhiều hộ thuê nhà thu nhập thấp; họ thường đi qua một tuyến đường trũng để tới khu vực này.",
+        "planning_challenge": "Vị trí thuận tiện cho nhiều khu phố không tự động bảo đảm các hộ ở rìa được hỗ trợ tương đương. Cư dân cũng lo ngại rằng các cải thiện về đường đi và an toàn có thể đi kèm áp lực tiền thuê cao hơn, dù diễn biến đó chưa chắc xảy ra.",
+        "player_task": "So sánh khả năng tiếp cận của các nhóm cư dân và đề xuất cách đặt ưu tiên ứng cứu, đồng thời tính đến nguy cơ cư dân dễ tổn thương không được hưởng lợi lâu dài.",
+        "constraints": [
+          "Khu đất cao thuận lợi cho tiếp cận từ đường chính nhưng xa một số hộ ở rìa.",
+          "Tuyến đường trũng có thể bị gián đoạn trong mưa lớn.",
+          "Nguồn lực không đủ để giải quyết đồng thời mọi vấn đề giao thông và ứng cứu.",
+          "Nhiều hộ thuê nhà có ít khả năng tự chuyển chỗ ở nếu chi phí nhà ở tăng."
+        ],
+        "reflection_question": "Làm thế nào để cải thiện khả năng ứng cứu mà không khiến những cư dân đang cần sự bảo vệ nhất mất đi cơ hội sống trong khu vực đó?"
+      },
+      "questions": [
+        {
+          "prompt": "Tiêu chí nào phản ánh công bằng không gian tốt nhất khi xem xét vị trí Trung tâm ứng phó khẩn cấp?",
+          "explanation": "Đánh giá công bằng cần so sánh khả năng tiếp cận thực tế của các nhóm, gồm cả trở ngại do tuyến đường trũng, thay vì chỉ đếm cơ sở hoặc đo khoảng cách đường chim bay.",
+          "options": [
+            {
+              "text": "So sánh thời gian và trở ngại tiếp cận của các nhóm, đặc biệt là hộ ở rìa qua tuyến đường trũng.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này xem xét ai có thể nhận dịch vụ trong điều kiện thực tế và ai có nguy cơ bị tách khỏi tuyến tiếp cận."
+            },
+            {
+              "text": "Đặt trung tâm gần đường chính để đa số khu phố có khoảng cách tương tự trên bản đồ.",
+              "is_correct": false,
+              "feedback": "Khoảng cách tương tự không bảo đảm các hộ ở rìa vượt qua được tuyến đường dễ ngập."
+            },
+            {
+              "text": "Đánh giá công bằng bằng cách đếm số cơ sở ứng cứu ở mỗi phía của thành phố.",
+              "is_correct": false,
+              "feedback": "Số lượng cơ sở không cho biết cư dân có thể tiếp cận chúng qua các tuyến đường an toàn hay không."
+            },
+            {
+              "text": "Ưu tiên khu vực có nhiều người qua lại nhất vì nơi đó dễ nhìn thấy nhu cầu hơn.",
+              "is_correct": false,
+              "feedback": "Mức độ dễ quan sát không thay thế được việc xem xét nhu cầu của các hộ ở rìa ít được chú ý."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu kế hoạch chỉ cải thiện lối đi tới khu đất cao mà không phối hợp với chính sách nhà ở, hệ quả dài hạn nào cần được xem xét?",
+          "explanation": "Cải thiện an toàn có thể làm khu vực hấp dẫn hơn và tạo áp lực lên tiền thuê trong một số hoàn cảnh. Nếu hộ thu nhập thấp phải rời đi, họ có thể không còn hưởng lợi từ khả năng ứng cứu tốt hơn; đây là rủi ro cần theo dõi, không phải kết quả chắc chắn.",
+          "options": [
+            {
+              "text": "Một số hộ thuê nhà có thể chịu áp lực tiền thuê và rời khỏi khu vực được cải thiện, nên cần xem xét biện pháp hỗ trợ phù hợp.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là một hệ quả có thể xảy ra, đồng thời cho thấy đầu tư ứng cứu nên được cân nhắc cùng nhu cầu duy trì khả năng cư trú của nhóm dễ tổn thương."
+            },
+            {
+              "text": "Việc cải thiện lối đi chắc chắn sẽ khiến tất cả hộ thuê nhà bị buộc phải chuyển đi.",
+              "is_correct": false,
+              "feedback": "Kết luận này khẳng định quá mức; áp lực di dời là khả năng cần đánh giá chứ không phải kết quả chắc chắn."
+            },
+            {
+              "text": "Khi trung tâm được xây dựng, mọi hộ trong vùng sẽ có khả năng tiếp cận như nhau về lâu dài.",
+              "is_correct": false,
+              "feedback": "Một cơ sở mới không tự xóa bỏ khác biệt về đường đi, điều kiện kinh tế hay khả năng nhận hỗ trợ."
+            },
+            {
+              "text": "Rủi ro tiền thuê không liên quan đến quy hoạch ứng cứu nên không cần theo dõi.",
+              "is_correct": false,
+              "feedback": "Nếu cư dân mất khả năng ở lại khu vực được bảo vệ tốt hơn, lợi ích của đầu tư có thể phân bổ không công bằng."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 15,
+      "title": "Một tuyến đường, nhiều đơn vị ứng cứu",
+      "summary": "Ở một hành lang ven sông, dịch vụ ứng cứu, đơn vị giao thông, cơ sở y tế và các nhóm dân cư cùng phụ thuộc vào một tuyến đường dễ bị gián đoạn. Kế hoạch cần phối hợp các đơn vị và nhận diện nguy cơ tạo ra một điểm phụ thuộc duy nhất, thay vì chỉ xem xét từng cơ sở riêng lẻ.",
+      "learning_objectives": [
+        "Mô tả các phụ thuộc giữa giao thông, y tế, thông tin và ứng cứu.",
+        "Đánh giá cách một tuyến đường chung có thể ảnh hưởng nhiều dịch vụ cùng lúc.",
+        "Phân tích hệ quả ngoài dự kiến của việc tập trung nguồn lực tại một địa điểm."
+      ],
+      "facts": [
+        "Khả năng ứng cứu phụ thuộc vào nhiều mắt xích: nhân lực, thông tin, tuyến đi lại và việc bàn giao người cần chăm sóc cho dịch vụ y tế.",
+        "Các cơ sở riêng lẻ có thể vẫn hoạt động nhưng khó hỗ trợ cư dân nếu những đơn vị khác không phối hợp tuyến đi, thông tin hoặc trách nhiệm.",
+        "Tập trung vật tư tại một địa điểm có thể thuận tiện cho quản lý, nhưng nếu địa điểm hoặc tuyến đường tới đó bị cô lập thì nhiều khu vực có thể cùng mất khả năng tiếp cận vật tư.",
+        "Các phương án dự phòng nên tránh phụ thuộc vào cùng một tuyến đường hoặc kênh liên lạc; mức độ dự phòng cần phù hợp với rủi ro tại địa phương."
+      ],
+      "scenario": {
+        "context": "Một khu công nghiệp và khu dân cư nằm dọc hành lang ven sông. Trạm xe cấp cứu, đơn vị giao thông, cơ sở y tế và các nhóm cư dân đều cần phối hợp, nhưng phần lớn hoạt động đi qua cùng một cây cầu thấp.",
+        "planning_challenge": "Kế hoạch mới dự kiến tập trung vật tư tại một điểm gần đường chính để thuận tiện điều phối. Các cơ quan muốn triển khai nhanh, trong khi cư dân lo rằng cầu có thể bị ngập và hoạt động cứu trợ sẽ không tới được các khu vực phía bên kia.",
+        "player_task": "Xác định những phụ thuộc giữa các đơn vị cần phối hợp trước, rồi đánh giá nguy cơ ngoài dự kiến nếu toàn bộ vật tư và hoạt động điều phối dựa vào một điểm và một tuyến đường.",
+        "constraints": [
+          "Nhiều đơn vị có quy trình và trách nhiệm khác nhau.",
+          "Cây cầu thấp là lối đi chung của các dịch vụ và có thể bị gián đoạn.",
+          "Khu dân cư phía bên kia có một số người cần hỗ trợ y tế liên tục.",
+          "Nguồn lực tổ chức có hạn nên không thể lập nhiều phương án hoàn chỉnh cùng lúc."
+        ],
+        "reflection_question": "Nếu phải chọn một phương án dự phòng trước, làm thế nào để nó hữu ích cho nhiều đơn vị mà không tạo thêm điểm phụ thuộc chung?"
+      },
+      "questions": [
+        {
+          "prompt": "Điều gì cần được phối hợp trước để kế hoạch ứng cứu có thể hoạt động khi cây cầu bị gián đoạn?",
+          "explanation": "Ứng cứu cần sự liên kết giữa đơn vị giao thông, dịch vụ y tế, nhóm ứng cứu và cư dân: ai cập nhật tình trạng tuyến đường, cách chuyển người cần chăm sóc và cách chia sẻ thông tin. Phối hợp các mắt xích này giảm nguy cơ mỗi đơn vị có kế hoạch riêng nhưng không nối được với nhau.",
+          "options": [
+            {
+              "text": "Thống nhất cách chia sẻ thông tin về tuyến đường, điều phối lối thay thế và bàn giao người cần chăm sóc.",
+              "is_correct": true,
+              "feedback": "Đúng. Lựa chọn này liên kết thông tin, giao thông và chăm sóc y tế thành một chuỗi hành động phối hợp."
+            },
+            {
+              "text": "Để mỗi đơn vị chọn tuyến đi và cách báo tin riêng mà không cần trao đổi trước.",
+              "is_correct": false,
+              "feedback": "Các kế hoạch tách biệt có thể không tương thích khi nhiều đơn vị cùng ứng phó một sự cố."
+            },
+            {
+              "text": "Chỉ tăng vật tư tại điểm gần đường chính vì các đơn vị khác có thể tự thích ứng.",
+              "is_correct": false,
+              "feedback": "Vật tư không giải quyết được việc các đơn vị thiếu thông tin chung hoặc không thể đi qua cầu."
+            },
+            {
+              "text": "Chỉ hỏi cư dân muốn đặt điểm điều phối ở đâu rồi giữ nguyên các quy trình hiện tại.",
+              "is_correct": false,
+              "feedback": "Ý kiến cư dân có giá trị, nhưng vị trí thôi không giải quyết các phụ thuộc giữa giao thông, y tế và ứng cứu."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu toàn bộ vật tư được tập trung tại một điểm phía bên kia cầu, hệ quả ngoài dự kiến nào đáng lo nhất?",
+          "explanation": "Một điểm tập trung có thể giúp quản lý thuận tiện, nhưng khi lối đi chung bị gián đoạn, nhiều khu vực có thể đồng thời khó tiếp cận vật tư. Cân nhắc cách phân bố hoặc dự phòng phù hợp giúp giảm rủi ro phụ thuộc đơn lẻ.",
+          "options": [
+            {
+              "text": "Việc phân phối vật tư cho nhiều khu vực có thể cùng bị cản trở nếu cầu bị ngập.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là rủi ro phụ thuộc chung: một sự cố trên cầu có thể ảnh hưởng đồng thời đến nhiều nơi cần hỗ trợ."
+            },
+            {
+              "text": "Các khu vực sẽ tự động nhận được nhiều vật tư hơn vì kho nằm gần đường chính.",
+              "is_correct": false,
+              "feedback": "Vị trí gần đường chính không bảo đảm vật tư vượt qua được cầu khi tuyến đường bị gián đoạn."
+            },
+            {
+              "text": "Việc tập trung vật tư sẽ loại bỏ nhu cầu phối hợp giữa các đơn vị.",
+              "is_correct": false,
+              "feedback": "Các đơn vị vẫn cần chia sẻ thông tin, điều phối giao thông và bàn giao người cần chăm sóc."
+            },
+            {
+              "text": "Rủi ro chỉ ảnh hưởng tới đơn vị quản lý kho, không ảnh hưởng tới cư dân.",
+              "is_correct": false,
+              "feedback": "Nếu dịch vụ không lấy được vật tư, khả năng hỗ trợ cư dân cũng có thể bị ảnh hưởng."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 16,
+      "title": "Cảnh báo phù hợp với mọi nhịp sống",
+      "summary": "Một khu phố có người cao tuổi, cư dân khuyết tật và người làm ca đêm, nhưng dự thảo kế hoạch sơ tán chỉ dựa vào cảnh báo trên điện thoại thông minh. Đánh giá chính sách cần xem cư dân có nhận, hiểu và hành động được hay không; một chỉ số hữu ích nên phát hiện chênh lệch giữa các nhóm.",
+      "learning_objectives": [
+        "Đánh giá chính sách cảnh báo dựa trên khả năng sử dụng của những nhóm cư dân khác nhau.",
+        "Đề xuất các cách truyền tin và hỗ trợ phù hợp với tuổi tác, khả năng và lịch sinh hoạt.",
+        "Chọn chỉ số theo dõi phản ánh mức độ tiếp cận và khả năng hành động."
+      ],
+      "facts": [
+        "Có thiết bị hoặc kênh cảnh báo không đồng nghĩa với việc mọi người nhận được, hiểu được và biết phải làm gì.",
+        "Người có hạn chế về vận động, nghe hoặc nhìn có thể cần hướng dẫn và phương thức hỗ trợ khác nhau.",
+        "Cảnh báo đa kênh có thể giảm phụ thuộc vào một hình thức, nhưng cần kiểm tra xem các kênh có dễ hiểu và sẵn dùng vào nhiều thời điểm hay không.",
+        "Chỉ số trung bình có thể che khuất nhóm bị bỏ sót; nên phân tích kết quả theo các đặc điểm liên quan như tuổi tác, khả năng tiếp cận hoặc lịch sinh hoạt."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư có người cao tuổi sống một mình, cư dân sử dụng thiết bị hỗ trợ di chuyển và nhiều người làm ca đêm. Dự thảo sơ tán đề xuất gửi cảnh báo qua ứng dụng điện thoại, còn một số cư dân cho biết họ không thường xuyên kiểm tra điện thoại.",
+        "planning_challenge": "Thành phố muốn đánh giá chính sách cảnh báo mà không bỏ sót người khó tiếp cận thông tin hoặc cần thêm thời gian và hỗ trợ để di chuyển. Việc chỉ đo số điện thoại có cài ứng dụng có thể tạo cảm giác bao phủ cao hơn thực tế.",
+        "player_task": "Quyết định nên điều chỉnh chính sách như thế nào và chọn một chỉ số theo dõi giúp phát hiện nhóm chưa nhận hoặc chưa thể làm theo cảnh báo.",
+        "constraints": [
+          "Không phải cư dân nào cũng dùng điện thoại thông minh thường xuyên.",
+          "Một số người cần hỗ trợ tiếp cận hoặc thêm thời gian để sơ tán.",
+          "Ca làm việc khiến một số cư dân ngủ hoặc vắng nhà vào các thời điểm khác nhau.",
+          "Nguồn lực theo dõi có hạn, nên chỉ số cần trực tiếp hữu ích cho quyết định."
+        ],
+        "reflection_question": "Làm thế nào để theo dõi việc cảnh báo đến được những người cần hỗ trợ mà vẫn tôn trọng quyền riêng tư và sự khác biệt trong sinh hoạt?"
+      },
+      "questions": [
+        {
+          "prompt": "Cách đánh giá nào phù hợp nhất để xác định dự thảo cảnh báo chỉ qua ứng dụng có bảo đảm tiếp cận công bằng không?",
+          "explanation": "Chính sách cần được đánh giá theo khả năng người dân thực sự nhận, hiểu và làm theo cảnh báo. Cung cấp thêm kênh phù hợp và kiểm tra với các nhóm có nhu cầu khác nhau giúp phát hiện những người bị bỏ sót.",
+          "options": [
+            {
+              "text": "Thử nghiệm nhiều cách báo tin dễ tiếp cận và hỏi các nhóm cư dân liệu họ có nhận, hiểu và biết cách hành động hay không.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này đánh giá kết quả thực tế của chính sách đối với các nhóm có tuổi tác, khả năng và lịch sinh hoạt khác nhau."
+            },
+            {
+              "text": "Giữ nguyên chính sách nếu phần lớn cư dân có điện thoại thông minh.",
+              "is_correct": false,
+              "feedback": "Sở hữu điện thoại không chứng minh người dân nhận được cảnh báo đúng lúc hoặc có thể làm theo hướng dẫn."
+            },
+            {
+              "text": "Đánh giá chính sách bằng số lượt tải ứng dụng trong toàn khu phố.",
+              "is_correct": false,
+              "feedback": "Lượt tải không cho biết cư dân có mở, hiểu hoặc sử dụng cảnh báo khi cần hay không."
+            },
+            {
+              "text": "Gửi thông báo nhiều lần hơn qua ứng dụng mà không thay đổi cách hỗ trợ.",
+              "is_correct": false,
+              "feedback": "Tăng số thông báo trong cùng một kênh không giải quyết được việc một số người ít dùng kênh đó hoặc cần hỗ trợ di chuyển."
+            }
+          ]
+        },
+        {
+          "prompt": "Chỉ số nào hữu ích nhất để theo dõi liệu chính sách cảnh báo có phục vụ các nhóm khác nhau hay không?",
+          "explanation": "Tỷ lệ cư dân trong từng nhóm liên quan có thể nhận và hiểu cảnh báo thử nghiệm phản ánh khả năng tiếp cận tốt hơn số lượt gửi. Việc phân nhóm giúp phát hiện chênh lệch mà một kết quả trung bình có thể che khuất.",
+          "options": [
+            {
+              "text": "Tỷ lệ cư dân ở từng nhóm tuổi và nhu cầu tiếp cận cho biết họ đã nhận, hiểu cảnh báo thử nghiệm và biết bước cần làm.",
+              "is_correct": true,
+              "feedback": "Đúng. Chỉ số này theo dõi cả việc nhận tin lẫn khả năng sử dụng thông tin, đồng thời giúp nhìn thấy nhóm bị bỏ sót."
+            },
+            {
+              "text": "Tổng số cảnh báo đã gửi trong tháng, không phân biệt người nhận.",
+              "is_correct": false,
+              "feedback": "Số lượt gửi không cho biết ai thực sự nhận hoặc hiểu thông tin."
+            },
+            {
+              "text": "Số người có tài khoản ứng dụng trong khu phố.",
+              "is_correct": false,
+              "feedback": "Có tài khoản không đồng nghĩa với việc cảnh báo đến được người đó hoặc phù hợp với khả năng của họ."
+            },
+            {
+              "text": "Thời gian trung bình để toàn khu phố tập trung sau một buổi diễn tập.",
+              "is_correct": false,
+              "feedback": "Giá trị trung bình có thể che khuất người cần thêm thời gian hoặc không thể tham gia, và không đo được họ có nhận cảnh báo hay không."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 17,
+      "title": "Không để cảnh báo số bỏ sót cư dân",
+      "summary": "Một khu dân cư mới mở rộng có vùng tín hiệu điện thoại không ổn định, trong khi nhiều hộ thuê ngắn hạn chưa có trong danh sách liên lạc của khu phố. Dịch vụ cảnh báo số chỉ hữu ích khi tiếp cận được người cần tin; kế hoạch cũng phải có cách tiếp tục truyền thông khi mạng bị gián đoạn.",
+      "learning_objectives": [
+        "Đánh giá phạm vi phục vụ dựa trên khả năng cư dân thực sự nhận và sử dụng cảnh báo.",
+        "Nhận diện các khoảng trống dữ liệu có thể loại trừ cư dân tạm trú hoặc ít kết nối số.",
+        "Đề xuất kênh dự phòng không phụ thuộc hoàn toàn vào cùng một hệ thống."
+      ],
+      "facts": [
+        "Phạm vi phủ sóng kỹ thuật không giống với phạm vi tiếp cận: người dân có thể không có thiết bị, không nằm trong danh sách hoặc không nhận biết được cảnh báo.",
+        "Dữ liệu địa chỉ cũ hoặc thiếu thông tin về cư dân tạm trú có thể khiến bản đồ nhu cầu bỏ sót nhóm người đang sống trong khu vực.",
+        "Dùng nhiều kênh truyền tin có thể tăng khả năng tiếp cận, nhưng các kênh phụ thuộc vào cùng mạng hoặc nguồn điện vẫn có thể cùng bị gián đoạn.",
+        "Một phương án dự phòng cần được kiểm tra với những người thường bị bỏ sót, thay vì chỉ giả định rằng mọi người sẽ tự tìm được thông tin."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư mới mở rộng có một số tuyến phố với tín hiệu điện thoại chập chờn. Nhiều hộ thuê ngắn hạn chuyển đến thường xuyên, còn danh sách liên lạc của khu phố chủ yếu ghi tên các chủ hộ lâu năm.",
+        "planning_challenge": "Thành phố muốn dùng cảnh báo số để báo nguy cơ ngập, nhưng không chắc cảnh báo tới được người thuê mới hoặc các hộ ở vùng tín hiệu yếu. Mạng điện thoại cũng có thể gián đoạn trong sự cố.",
+        "player_task": "Xác định liệu hệ thống hiện tại có bao phủ cư dân thực tế hay không, rồi chọn cách duy trì cảnh báo nếu kênh số bị ngừng hoạt động.",
+        "constraints": [
+          "Tín hiệu điện thoại không ổn định ở một số tuyến phố.",
+          "Danh sách liên lạc không phản ánh đầy đủ người thuê ngắn hạn.",
+          "Một số kênh truyền tin cùng dựa vào mạng điện thoại.",
+          "Nhân lực tại khu phố có hạn và cư dân sinh hoạt theo lịch khác nhau."
+        ],
+        "reflection_question": "Làm thế nào để duy trì thông tin đáng tin cậy cho cư dân tạm trú mà không dựa vào một danh sách hoặc một kênh liên lạc duy nhất?"
+      },
+      "questions": [
+        {
+          "prompt": "Cách nào đánh giá chính xác nhất phạm vi phục vụ của hệ thống cảnh báo số?",
+          "explanation": "Phạm vi phục vụ thực tế phải tính cả nơi tín hiệu yếu, người không có trong danh sách và khả năng người nhận hiểu được tin. Bản đồ tín hiệu đơn thuần không thể cho biết mọi cư dân có thực sự tiếp cận được cảnh báo hay không.",
+          "options": [
+            {
+              "text": "Đối chiếu vùng tín hiệu với vị trí cư dân thực tế, kiểm tra danh sách thiếu ai và xác nhận các nhóm có nhận được tin hay không.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này xem xét cả khả năng phủ sóng, dữ liệu về người cư trú và kết quả tiếp nhận."
+            },
+            {
+              "text": "Dùng số người đã đăng ký nhận cảnh báo làm đại diện cho toàn bộ dân cư.",
+              "is_correct": false,
+              "feedback": "Người chưa đăng ký, đặc biệt là người thuê mới, có thể bị bỏ khỏi phép đánh giá."
+            },
+            {
+              "text": "Coi mọi khu phố được hiển thị trên bản đồ tín hiệu là đã được phục vụ.",
+              "is_correct": false,
+              "feedback": "Có tín hiệu không đảm bảo mọi người có thiết bị, nằm trong danh sách hoặc nhận và hiểu cảnh báo."
+            },
+            {
+              "text": "Đếm số tin nhắn hệ thống đã gửi mà không kiểm tra người nhận.",
+              "is_correct": false,
+              "feedback": "Tin được gửi không đồng nghĩa với tin đến được cư dân hoặc có thể sử dụng."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu mạng điện thoại bị gián đoạn trong lúc có cảnh báo ngập, phương án nào tăng khả năng tiếp tục thông tin nhất?",
+          "explanation": "Kết hợp những cách truyền tin không phụ thuộc hoàn toàn vào mạng điện thoại giúp giảm nguy cơ mất liên lạc cùng lúc. Các phương án vẫn cần được chuẩn bị và kiểm tra với cư dân, nhất là người thuê mới và người khó tiếp cận thông tin.",
+          "options": [
+            {
+              "text": "Kết hợp đầu mối trực tiếp trong khu phố với một kênh thông tin khác không phụ thuộc hoàn toàn vào mạng điện thoại.",
+              "is_correct": true,
+              "feedback": "Đúng. Các cách thức ít phụ thuộc vào cùng một hạ tầng có thể bổ trợ nhau khi mạng điện thoại bị gián đoạn."
+            },
+            {
+              "text": "Gửi thêm tin nhắn từ cùng hệ thống qua cùng mạng điện thoại.",
+              "is_correct": false,
+              "feedback": "Nếu mạng bị ngừng hoạt động, gửi nhiều tin hơn qua cùng kênh không tạo ra phương án dự phòng."
+            },
+            {
+              "text": "Chờ mạng khôi phục rồi mới thông báo lại cho cư dân.",
+              "is_correct": false,
+              "feedback": "Chờ khôi phục có thể khiến thông tin đến quá muộn trong lúc người dân cần hành động."
+            },
+            {
+              "text": "Chỉ liên hệ các chủ hộ có tên trong danh sách hiện tại.",
+              "is_correct": false,
+              "feedback": "Cách này có thể bỏ sót người thuê ngắn hạn và không giải quyết việc kênh liên lạc số bị gián đoạn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 18,
+      "title": "Phối hợp trước khi mở rộng khu dân cư",
+      "summary": "Một khu dân cư mới đang được quy hoạch gần hành lang có nguy cơ ngập, trong khi đường sá và các lô đất vẫn chưa hoàn tất. Đây là thời điểm để các đơn vị thống nhất nhu cầu tiếp cận ứng cứu và để cư dân góp ý trước khi quyết định khó thay đổi, thay vì đợi đến khi mọi thứ đã được xây dựng.",
+      "learning_objectives": [
+        "Xác định các đơn vị cần phối hợp trước khi chốt vị trí và lối tiếp cận dịch vụ ứng cứu.",
+        "Giải thích vì sao trình tự đầu tư có thể làm giảm hoặc tăng các lựa chọn về sau.",
+        "Đề xuất cách thu hút cư dân tham gia trước khi quyết định quy hoạch được chốt."
+      ],
+      "facts": [
+        "Quyết định về đường sá và vị trí đất có thể ảnh hưởng đến cách dịch vụ ứng cứu tiếp cận cư dân; phối hợp sớm giúp phát hiện xung đột trước khi chúng khó sửa.",
+        "Đơn vị ứng cứu cần trao đổi với đơn vị giao thông và các dịch vụ chăm sóc liên quan để phương án tiếp cận, thông tin và hỗ trợ nhất quán.",
+        "Tham vấn có ý nghĩa khi cư dân được góp ý trước khi quyết định cuối cùng và ý kiến của họ có thể làm thay đổi phương án.",
+        "Người sinh sống tại khu vực thường biết các trở ngại hằng ngày như lối đi khó sử dụng hoặc nhóm cư dân chưa được tiếp cận thông tin; thông tin này bổ trợ cho đánh giá chuyên môn."
+      ],
+      "scenario": {
+        "context": "Một thành phố đang quy hoạch khu dân cư mới gần hành lang có nguy cơ ngập. Đường và lô đất đang được định hình; cơ quan ứng cứu, đơn vị giao thông và nhóm cư dân tương lai chưa cùng thống nhất về lối tiếp cận và cách nhận cảnh báo.",
+        "planning_challenge": "Nếu chốt vị trí và đường đi trước khi phối hợp, phương án ứng cứu về sau có thể ít linh hoạt hơn. Tuy nhiên, trì hoãn mọi quyết định cũng có thể làm tiến trình quy hoạch chậm lại; thành phố cần xác định việc gì phải thống nhất sớm và cách để cộng đồng tác động thực chất.",
+        "player_task": "Chọn trình tự phối hợp giữa các đơn vị trước khi hoàn tất bố trí khu vực, rồi xác định cách mời cư dân tham gia khi vẫn còn lựa chọn có thể điều chỉnh.",
+        "constraints": [
+          "Bố trí đường và lô đất đang tiến triển nên một số quyết định sắp trở nên khó thay đổi.",
+          "Hành lang gần khu dân cư có nguy cơ ngập và cần xem xét lối tiếp cận thay thế.",
+          "Các đơn vị có lịch làm việc và trách nhiệm khác nhau.",
+          "Người dân có thể khó tham gia nếu chỉ được mời họp vào giờ làm việc thông thường."
+        ],
+        "reflection_question": "Nếu ý kiến cư dân xung đột với một phương án được các đơn vị cho là thuận tiện hơn, thành phố nên cân nhắc và giải thích quyết định như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Trình tự phối hợp nào phù hợp nhất trước khi hoàn tất bố trí đường và các lô đất?",
+          "explanation": "Trao đổi giữa đơn vị ứng cứu, giao thông và các dịch vụ liên quan trước khi chốt bố trí giúp nhận diện tuyến tiếp cận và nhu cầu phối hợp khi còn có thể điều chỉnh. Điều này không đòi hỏi phải dừng mọi công việc, nhưng cần thống nhất các phụ thuộc quan trọng sớm.",
+          "options": [
+            {
+              "text": "Cùng xác định nhu cầu ứng cứu, tuyến tiếp cận và điểm cần dự phòng trước khi hoàn tất bố trí khu vực.",
+              "is_correct": true,
+              "feedback": "Đúng. Phối hợp sớm tạo cơ hội điều chỉnh đường và vị trí trước khi các quyết định trở nên khó thay đổi."
+            },
+            {
+              "text": "Hoàn tất đường và lô đất trước, rồi yêu cầu từng đơn vị tự tìm cách thích nghi.",
+              "is_correct": false,
+              "feedback": "Cách này có thể khóa chặt các lựa chọn và để các đơn vị phát hiện xung đột quá muộn."
+            },
+            {
+              "text": "Để đơn vị ứng cứu chọn vị trí trước mà không cần trao đổi với đơn vị giao thông.",
+              "is_correct": false,
+              "feedback": "Vị trí không thể được đánh giá đầy đủ nếu thiếu thông tin về đường đi và khả năng tiếp cận."
+            },
+            {
+              "text": "Trì hoãn mọi quyết định cho đến khi có thể dự đoán chính xác mọi tình huống khẩn cấp.",
+              "is_correct": false,
+              "feedback": "Không thể biết chắc mọi tình huống; trì hoãn hoàn toàn không thay thế được việc phối hợp có căn cứ trong điều kiện chưa chắc chắn."
+            }
+          ]
+        },
+        {
+          "prompt": "Cách nào giúp cư dân tham gia thực chất vào quyết định về lối tiếp cận ứng cứu?",
+          "explanation": "Mời cư dân tham gia khi phương án còn có thể thay đổi, tạo điều kiện cho nhiều lịch sinh hoạt và giải thích cách ý kiến được xem xét giúp việc tham vấn có tác động thực tế. Chỉ thông báo sau khi quyết định đã chốt không tạo cơ hội ảnh hưởng tương đương.",
+          "options": [
+            {
+              "text": "Mời cư dân góp ý về lối đi và cách nhận cảnh báo trước khi chốt phương án, đồng thời giải thích ý kiến được xử lý ra sao.",
+              "is_correct": true,
+              "feedback": "Đúng. Cư dân có thể chỉ ra trở ngại thực tế khi lựa chọn còn mở và biết được ý kiến của mình được cân nhắc như thế nào."
+            },
+            {
+              "text": "Thông báo vị trí đã chốt rồi mời cư dân nhận xét sau đó.",
+              "is_correct": false,
+              "feedback": "Thông báo sau quyết định không cho cư dân cơ hội tác động thực chất đến lựa chọn."
+            },
+            {
+              "text": "Chỉ hỏi đại diện các đơn vị chuyên môn vì họ hiểu rõ quy trình ứng cứu.",
+              "is_correct": false,
+              "feedback": "Chuyên môn cần thiết nhưng không thay thế hiểu biết của cư dân về lối đi và nhu cầu hằng ngày."
+            },
+            {
+              "text": "Tổ chức một buổi họp duy nhất vào giờ làm việc và coi việc không tham dự là đồng ý.",
+              "is_correct": false,
+              "feedback": "Lịch họp có thể loại trừ người làm việc vào thời điểm đó; vắng mặt không có nghĩa là đồng thuận."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,520 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "public_transit",
+  "language_code": "en",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_02f6f5a88f4fa03f006af42054bb6087d2ad5b5e219f5090c6",
+  "lessons": [
+    {
+      "scenario_number": 7,
+      "title": "Connecting Shift Workers to Local Jobs",
+      "summary": "A growing city’s market and workshop district creates jobs, but many workers living beyond its main corridor cannot reach them reliably at shift-change times. Planning must weigh everyday coverage against a network that can still serve workers when its busiest crossing closes.",
+      "learning_objectives": [
+        "Identify gaps between a transit route’s geographic reach and residents’ practical access to jobs.",
+        "Compare route and connection choices using shift schedules and travel alternatives.",
+        "Prioritize a continuity measure that serves workers during a corridor disruption."
+      ],
+      "facts": [
+        "A stop or station can be nearby on a map yet difficult to use if the walk is unsafe, inaccessible, or too long for someone carrying work supplies. Coverage should consider the whole trip, not just distance to transit.",
+        "A route that serves job districts only during conventional commute periods may leave shift workers without a practical option; aligning service times with work schedules can matter as much as extending a line.",
+        "A network that depends on one crossing has a single point of failure: when that link closes, otherwise usable routes may no longer connect residents to jobs.",
+        "An alternate route is useful only if it is reachable and provides a workable connection to destinations. A planned detour that shares the same vulnerable crossing may offer little resilience."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, a food market and repair workshops employ residents from several peripheral neighbourhoods. Workers on early and late shifts say the nearest frequent service does not align with their workday, and some must make a long walk to reach the Bus station. The principal route to the district also crosses a river at one busy bridge.",
+        "planning_challenge": "The city wants to improve access to local jobs without concentrating service only on the central corridor. It must also avoid leaving workers cut off if the bridge closes, while future ridership and shift patterns remain uncertain.",
+        "player_task": "Compare the proposed coverage and connection choices. Prioritize an approach that makes the market and workshops practically reachable at shift times and offers a usable alternative when the bridge route is unavailable.",
+        "constraints": [
+          "Many jobs are dispersed among small workshops rather than concentrated at one entrance.",
+          "Workers travel before and after the main commuting periods, when walking or waiting may feel less safe.",
+          "The bridge is the only direct crossing, and a separate route would take longer.",
+          "Street space near the market is already shared by deliveries, pedestrians, and transit vehicles.",
+          "Demand may vary with seasonal market activity, so one fixed estimate may not represent year-round use."
+        ],
+        "reflection_question": "How would you balance reliable access for workers with the risk of investing in a route whose demand may change, and who might still be left out?"
+      },
+      "questions": [
+        {
+          "prompt": "Which approach best tests whether transit coverage actually serves the market’s workers?",
+          "explanation": "Coverage should be judged by whether workers can complete the trip at the times they need it, including reaching stops safely and making useful connections—not merely by whether a route passes nearby.",
+          "options": [
+            {
+              "text": "Check walk access and service times from worker neighbourhoods against market and workshop shift schedules.",
+              "is_correct": true,
+              "feedback": "Correct. This assesses practical access across the trip and accounts for work times that may differ from standard commuting hours."
+            },
+            {
+              "text": "Count how many routes pass near the market during the busiest midday period.",
+              "is_correct": false,
+              "feedback": "This may describe midday service, but it overlooks early and late shifts and whether workers can reach a route safely."
+            },
+            {
+              "text": "Measure the distance from each neighbourhood centre to the closest transit stop.",
+              "is_correct": false,
+              "feedback": "Distance is useful, but it does not show whether the walk is usable, service is available at shift times, or the stop connects to jobs."
+            },
+            {
+              "text": "Prioritize the route with the greatest number of central-district destinations.",
+              "is_correct": false,
+              "feedback": "Central destinations may matter, but this does not establish whether workers can reach the local employment district when needed."
+            }
+          ]
+        },
+        {
+          "prompt": "If the river bridge closes, which plan is most likely to preserve workers’ access to the job district?",
+          "explanation": "A workable fallback must avoid the failed crossing and remain connected to both worker neighbourhoods and the employment area. A different route that still depends on the bridge would not provide meaningful resilience.",
+          "options": [
+            {
+              "text": "Create a contingency connection using a separate crossing and identify how workers can reach it.",
+              "is_correct": true,
+              "feedback": "Correct. It addresses the shared point of failure and considers whether the alternative is practically reachable."
+            },
+            {
+              "text": "Add more service on the bridge route during normal market hours.",
+              "is_correct": false,
+              "feedback": "More normal-day service may help when the bridge is open, but it does not preserve access during a closure."
+            },
+            {
+              "text": "Move the market-facing stop closer to the bridge entrance.",
+              "is_correct": false,
+              "feedback": "A closer stop may improve ordinary access but remains dependent on the same crossing."
+            },
+            {
+              "text": "Rely on workers to find informal rides while the bridge is closed.",
+              "is_correct": false,
+              "feedback": "This shifts the burden to workers and offers no dependable access for people without a ride."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 8,
+      "title": "Coordinating Transit Beside a Water-Sensitive Edge",
+      "summary": "A proposed transit connection could improve access to jobs, yet construction and operations may place added pressure on a wetland edge and nearby water systems. The planning challenge is to coordinate public agencies early and make the route decision with residents who experience both its benefits and its impacts.",
+      "learning_objectives": [
+        "Identify which public institutions need to coordinate around a transit proposal’s environmental effects.",
+        "Compare route choices using access, construction impacts, and resource pressures.",
+        "Describe how affected residents can contribute meaningfully before a route decision is made."
+      ],
+      "facts": [
+        "Transit planning can affect more than travel: construction disturbance, noise, runoff, and land disturbance can create impacts that cross agency responsibilities.",
+        "Coordination is most useful before an alignment is fixed. Transit, water, and environmental staff can then compare alternatives and identify conflicts rather than trying to repair them after decisions are difficult to change.",
+        "A proposed transit benefit is not guaranteed to outweigh environmental costs. Local conditions, construction methods, travel patterns, and the availability of less disruptive routes all matter.",
+        "Community participation is more meaningful when people can examine understandable alternatives, raise concerns about daily access and environmental effects, and see how those concerns influenced the decision."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, residents of a growing neighbourhood want better access to a job district. One proposed transit corridor skirts a wetland and a water-treatment area; another follows a more developed street but passes close to homes and a school. The transit office, water utility, environmental staff, and neighbourhood groups each hold relevant information.",
+        "planning_challenge": "The city must choose a connection that improves access without overlooking runoff, habitat disturbance, construction impacts, or pressure on water-related infrastructure. No single agency has all the information needed to judge the trade-offs.",
+        "player_task": "Set a decision process that brings the relevant institutions together before selecting an alignment, and ensure affected residents can compare the alternatives and shape the recommendation.",
+        "constraints": [
+          "The wetland edge helps manage local water conditions, but its sensitivity varies across the corridor.",
+          "The developed-street option may create construction disruption and noise near homes and a school.",
+          "The water utility must maintain access to its facilities during any nearby work.",
+          "The transit office faces pressure to announce a route soon, while environmental review and resident input take time.",
+          "Residents have differing priorities: some emphasize a shorter trip to jobs, while others focus on neighbourhood disturbance and water conditions."
+        ],
+        "reflection_question": "How should decision-makers weigh improved access against uncertain environmental effects, and what evidence or community input would justify changing the preferred route?"
+      },
+      "questions": [
+        {
+          "prompt": "Which institutional arrangement best addresses the corridor’s overlapping responsibilities before an alignment is selected?",
+          "explanation": "Early coordination lets transit, water, and environmental staff compare route alternatives while changes are still possible, reducing the chance that one agency’s decision creates avoidable problems for another.",
+          "options": [
+            {
+              "text": "Have the transit, water, and environmental offices jointly review alternatives and unresolved risks before choosing a route.",
+              "is_correct": true,
+              "feedback": "Correct. Shared early review brings relevant expertise together while the alignment can still be changed."
+            },
+            {
+              "text": "Let the transit office select the route first, then ask other offices to resolve any conflicts during construction.",
+              "is_correct": false,
+              "feedback": "This delays coordination until changes may be harder and more disruptive to make."
+            },
+            {
+              "text": "Ask the water utility to choose the route because water infrastructure is nearby.",
+              "is_correct": false,
+              "feedback": "The utility’s knowledge is important, but it does not cover transit access, habitat concerns, or other community priorities."
+            },
+            {
+              "text": "Let each office review a different route independently and combine the reviews after selection.",
+              "is_correct": false,
+              "feedback": "Separate reviews may miss interactions between the route, water systems, and environmental conditions before the choice is made."
+            }
+          ]
+        },
+        {
+          "prompt": "Which participation process best helps residents influence a decision that affects both access and local environmental conditions?",
+          "explanation": "Residents need a genuine opportunity to compare alternatives and raise concerns before the decision is settled. Showing how input affected the assessment makes participation consequential rather than merely informational.",
+          "options": [
+            {
+              "text": "Present clear route alternatives, invite affected groups to identify impacts, and explain how their input changes or supports the recommendation.",
+              "is_correct": true,
+              "feedback": "Correct. It gives residents a timely, understandable way to shape the decision and makes the response to their input visible."
+            },
+            {
+              "text": "Announce the selected route and hold a meeting focused on explaining why it cannot change.",
+              "is_correct": false,
+              "feedback": "This informs residents after the main decision and offers little opportunity to influence it."
+            },
+            {
+              "text": "Ask only residents who live closest to the wetland to comment on the route.",
+              "is_correct": false,
+              "feedback": "Those residents have important knowledge, but workers, students, and others affected by access or construction may be missed."
+            },
+            {
+              "text": "Collect general support for better transit without showing the route alternatives or their trade-offs.",
+              "is_correct": false,
+              "feedback": "Support for the goal does not show how residents weigh the particular access and environmental consequences."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 9,
+      "title": "Linking Districts Without Burdening Neighbours",
+      "summary": "A new transit connection could link an employment district to homes and schools, but its location may bring queues and disturbance to sensitive streets or affect a nearby green corridor. The city must choose a compatible place for the connection and assess environmental effects rather than assuming that transit investment is automatically beneficial everywhere.",
+      "learning_objectives": [
+        "Compare candidate transit locations using nearby land uses and daily activities.",
+        "Identify how a connection can shift noise, traffic, or construction effects to another neighbourhood.",
+        "Evaluate an environmental trade-off alongside the access benefits of a transit link."
+      ],
+      "facts": [
+        "Land-use compatibility concerns how a transit facility and its surroundings function together. A location near active commercial uses may be more compatible than one beside a school entrance, but access, safety, and local conditions still need review.",
+        "A transit connection can change where people walk, wait, transfer, and gather. Evaluating only the site itself may miss effects on adjacent streets and neighbouring uses.",
+        "Transit can support lower dependence on private vehicles, but environmental benefits depend on whether people can use the service and what construction and land disturbance it requires.",
+        "Avoiding one sensitive area can shift impacts elsewhere. Comparing complete alignments, including walking connections and construction effects, is more informative than judging a single site in isolation."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, residents of a housing district and students at a school need a better connection to a nearby employment area. A proposed interchange could sit beside the school’s busiest entrance, while an alternative lies on an underused commercial parcel farther along the corridor. Both alignments pass near a green corridor valued by residents.",
+        "planning_challenge": "The city must improve connections without creating avoidable conflicts with school activity or shifting noise and construction disturbance into another part of the neighbourhood. The alternative routes also differ in how much they disturb the green corridor and how convenient their walking connections would be.",
+        "player_task": "Compare the candidate locations and alignments. Recommend the option that gives useful access while fitting nearby land uses and limiting environmental harm across the whole corridor, not just at the facility site.",
+        "constraints": [
+          "The school entrance is busiest at the same time many travellers would use the connection.",
+          "The commercial parcel has room for access improvements but would require a longer walking connection for some residents.",
+          "The green corridor supports local habitat and is also a valued walking route.",
+          "Nearby homes are exposed to noise and construction disruption under either alignment, but in different places.",
+          "The city cannot assume that all travellers will switch from private vehicles just because a transit connection is built."
+        ],
+        "reflection_question": "How would you decide whether a more convenient alignment justifies greater disturbance to a sensitive area, and how could the city prevent impacts from being displaced to neighbours?"
+      },
+      "questions": [
+        {
+          "prompt": "Which location choice best reflects land-use compatibility while preserving useful access to the school and employment area?",
+          "explanation": "A compatible location should avoid placing the interchange’s busiest activity at a school entrance, while still providing a safe, practical connection to the people and destinations it serves.",
+          "options": [
+            {
+              "text": "Favor the commercial parcel if a safe, direct walking connection can be provided and school access remains clear.",
+              "is_correct": true,
+              "feedback": "Correct. It avoids concentrating transit activity at the school entrance while making access and the quality of the walking connection explicit conditions."
+            },
+            {
+              "text": "Place the interchange directly beside the school entrance because students are one group of potential users.",
+              "is_correct": false,
+              "feedback": "This recognizes a possible user group but overlooks conflicts with school arrival and departure activity."
+            },
+            {
+              "text": "Choose whichever site is closest to the employment area, without considering surrounding uses.",
+              "is_correct": false,
+              "feedback": "Shorter distance alone does not address school safety, neighbourhood effects, or the usability of the full connection."
+            },
+            {
+              "text": "Move the interchange away from both the school and commercial area, even if walking access becomes difficult.",
+              "is_correct": false,
+              "feedback": "Reducing immediate site conflicts is not enough if the resulting location is impractical for people it is meant to serve."
+            }
+          ]
+        },
+        {
+          "prompt": "Which comparison best evaluates the environmental trade-off between the two alignments?",
+          "explanation": "The city should compare the full corridor’s access and construction effects, including disturbance to the green corridor and any shifted impacts. Transit’s potential to reduce car dependence is relevant, but it is not a guaranteed offset for local harm.",
+          "options": [
+            {
+              "text": "Compare expected access and likely travel choices with construction disturbance and effects on the green corridor along each full alignment.",
+              "is_correct": true,
+              "feedback": "Correct. It weighs potential transport benefits against local effects across the route, without assuming either outcome is certain."
+            },
+            {
+              "text": "Select the alignment through the green corridor because transit always improves environmental conditions overall.",
+              "is_correct": false,
+              "feedback": "Transit may reduce car dependence in some conditions, but that does not make disturbance to a sensitive area irrelevant or automatically outweighed."
+            },
+            {
+              "text": "Select the route with the least construction near the facility, regardless of impacts farther along it.",
+              "is_correct": false,
+              "feedback": "This can overlook environmental and community effects that are shifted to other parts of the corridor."
+            },
+            {
+              "text": "Avoid the green corridor at any cost, even if the alternative creates serious access barriers and construction impacts elsewhere.",
+              "is_correct": false,
+              "feedback": "Protecting the corridor matters, but ignoring access and displaced impacts does not compare the full consequences of the alternatives."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 10,
+      "title": "Keeping Transit Useful Through Heat and Flood",
+      "summary": "A city’s transit links serve older residents, workers, and students, but heat and flooding may disrupt different parts of the network over time. Fair planning must address today’s access needs while avoiding decisions that leave future residents with fragile infrastructure or maintenance burdens.",
+      "learning_objectives": [
+        "Assess how a disruptive hazard can affect connected transit routes and the people who depend on them.",
+        "Evaluate transit investments for fairness across present and future residents.",
+        "Prioritize a phased approach that can adapt as hazard information improves."
+      ],
+      "facts": [
+        "A transit route is only as dependable as the links needed to reach and use it. Heat can make waiting difficult, while flooding can block a segment or a connection; different hazards may require different responses.",
+        "Intergenerational fairness includes both the benefits current residents receive and the upkeep, risk, and flexibility future residents inherit. Deferring maintenance can shift costs and service problems forward, while building without regard to future upkeep can also create a burden.",
+        "Phasing can limit commitment under uncertainty: begin with the most critical, vulnerable connections, monitor how they perform, and adjust later stages as knowledge improves.",
+        "Phasing should not become a reason to postpone protection indefinitely. The first steps need clear priorities and a way to check whether people with the greatest access needs are being served."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, a transit corridor connects a clinic, schools, and several residential neighbourhoods. Some riders are older adults who depend on accessible trips and shaded waiting areas; workers also rely on the corridor during hot periods. Sections near low ground can flood, but the locations and timing of future disruptions are uncertain.",
+        "planning_challenge": "The city must strengthen continuity under heat and flooding without diverting all current resources from everyday service. It must also avoid passing an expensive, poorly maintained system or unresolved risks to future residents.",
+        "player_task": "Recommend a fair sequence for improving the corridor. Use the importance of each connection, who depends on it, uncertainty about hazards, and the ability to maintain each improvement as decision criteria.",
+        "constraints": [
+          "Hazard information is incomplete and different corridor segments face different exposures.",
+          "Current riders need reliable access while improvement work is planned and carried out.",
+          "The city has limited staff for construction and ongoing maintenance.",
+          "Some residents can choose another route, while others depend on the clinic connection and have fewer alternatives.",
+          "Long-lived improvements may benefit future residents, but their upkeep must remain manageable."
+        ],
+        "reflection_question": "Which groups should receive protection first, and how can the city ensure that a phased plan responds to new evidence rather than shifting risk and maintenance burdens to future residents?"
+      },
+      "questions": [
+        {
+          "prompt": "Which principle best supports intergenerational fairness when choosing improvements for this corridor?",
+          "explanation": "A fair choice considers who benefits now, who remains exposed, and whether future residents can maintain the improvements. It avoids treating either present-day service or long-term obligations as the only concern.",
+          "options": [
+            {
+              "text": "Prioritize critical access now while assessing future exposure and making long-term upkeep part of the decision.",
+              "is_correct": true,
+              "feedback": "Correct. This considers present needs, future risk, and the maintenance responsibilities passed on to later residents."
+            },
+            {
+              "text": "Delay all improvements until future hazard conditions can be known with certainty.",
+              "is_correct": false,
+              "feedback": "Future conditions may remain uncertain, and delaying every action leaves current riders exposed to known service weaknesses."
+            },
+            {
+              "text": "Choose the most durable option regardless of its upkeep needs or who can access its benefits.",
+              "is_correct": false,
+              "feedback": "Durability matters, but an option can still impose unaffordable maintenance burdens or distribute benefits unfairly."
+            },
+            {
+              "text": "Spend only on immediate service needs because future residents can make their own choices.",
+              "is_correct": false,
+              "feedback": "This overlooks how today’s infrastructure decisions can leave future residents with inherited risks and maintenance needs."
+            }
+          ]
+        },
+        {
+          "prompt": "Given uncertain hazard locations and limited maintenance staff, which sequence is the strongest phased approach?",
+          "explanation": "A staged plan can begin with critical connections and the most vulnerable known gaps, then use monitoring and maintenance review to guide later work. This is adaptive without treating the first phase as a substitute for future action.",
+          "options": [
+            {
+              "text": "Map critical dependencies, improve the most urgent known gaps first, and use performance and upkeep reviews to guide later phases.",
+              "is_correct": true,
+              "feedback": "Correct. It links phasing to service importance, current evidence, and the capacity to maintain improvements, while allowing later decisions to adapt."
+            },
+            {
+              "text": "Build the largest corridor improvement immediately and decide how to maintain it after construction.",
+              "is_correct": false,
+              "feedback": "This commits resources before checking long-term upkeep capacity and may leave other critical gaps unaddressed."
+            },
+            {
+              "text": "Spread small improvements evenly across all segments without considering who depends on them or their exposure.",
+              "is_correct": false,
+              "feedback": "An even distribution may appear fair but can miss the people and connections facing the greatest consequences of disruption."
+            },
+            {
+              "text": "Wait for a major disruption before selecting any segment for improvement.",
+              "is_correct": false,
+              "feedback": "Waiting may reveal weaknesses, but it leaves preventable risks unaddressed and makes the plan reactive rather than phased."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 11,
+      "title": "From Flood Prevention to Transit Recovery",
+      "summary": "A flood-prone corridor is the only direct transit link between several neighbourhoods and a hospital district. The city must distinguish actions that reduce exposure from plans that help passengers and services cope when flooding still occurs, then choose a package that supports both continuity and recovery.",
+      "learning_objectives": [
+        "Trace how a vulnerable transit link can lead to wider access problems during a flood.",
+        "Distinguish prevention, preparedness, response, and recovery in transit planning.",
+        "Select a response package that maintains essential access and uses disruption experience to guide improvements."
+      ],
+      "facts": [
+        "Prevention aims to reduce the chance or consequences of disruption, such as addressing known exposure on a critical link where feasible. It cannot guarantee that a service will never be interrupted.",
+        "Preparedness includes advance detour planning, coordination, and clear information so staff and passengers know what to do if a route becomes unusable.",
+        "Response concerns actions during an event, such as communicating closures and organizing available alternatives. Recovery restores service and can identify changes needed before the next disruption.",
+        "When one transit link is the only practical route, its failure can interrupt access to essential destinations even if other parts of the network remain open. A causal review should trace dependencies, not just identify the damaged segment."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, a low-lying transit corridor links several residential neighbourhoods with a hospital district and a food-distribution area. Flooding has closed the corridor before, while a longer detour uses streets that are already busy. Passengers have sometimes received closure information too late to change their plans.",
+        "planning_challenge": "The city must address the corridor’s exposure without assuming that protection can eliminate flooding. It needs a way to keep essential trips possible during a closure and to restore useful service afterward, while avoiding an over-reliance on a single detour.",
+        "player_task": "Identify the chain from corridor disruption to passenger access problems, then prioritize a transit plan that combines feasible risk reduction with advance detour planning, timely response information, and a review after service is restored.",
+        "constraints": [
+          "The low-lying segment is the most direct connection, but protection options and their effectiveness are uncertain.",
+          "The longer detour passes through streets with limited room for additional transit activity.",
+          "Hospital visits and food-related trips may be difficult to postpone.",
+          "The transit office needs coordination with emergency staff and street managers to plan a detour.",
+          "Service restoration may take time, and the duration of a future flood cannot be known in advance."
+        ],
+        "reflection_question": "How should the city balance investment in reducing the corridor’s exposure against preparing for closures that may still happen, especially for passengers with no convenient alternative?"
+      },
+      "questions": [
+        {
+          "prompt": "Which cause-and-effect explanation best describes why a flood at one transit segment can disrupt access across the city?",
+          "explanation": "The vulnerable segment is a critical connection. Its closure can break the link between otherwise functioning routes and essential destinations, forcing passengers onto a longer detour that may itself be constrained.",
+          "options": [
+            {
+              "text": "The low-lying link closes, breaking the direct connection; passengers must use a constrained detour, so access to essential destinations becomes harder.",
+              "is_correct": true,
+              "feedback": "Correct. It follows the disruption through the network dependency to the consequences for passengers."
+            },
+            {
+              "text": "Floodwater affects one segment, but other routes remain open, so passengers’ access is unaffected.",
+              "is_correct": false,
+              "feedback": "Other routes may be open yet fail to provide a practical connection or have enough room for diverted travel."
+            },
+            {
+              "text": "The detour is longer, so the low-lying segment must be the only cause of every passenger’s travel difficulty.",
+              "is_correct": false,
+              "feedback": "The segment’s closure matters, but detour capacity, information, and passengers’ differing needs also shape the resulting impact."
+            },
+            {
+              "text": "Late closure information causes the flooding, which then prevents service from being restored.",
+              "is_correct": false,
+              "feedback": "Information affects how people respond, not the cause of flooding; restoration also depends on conditions after the event."
+            }
+          ]
+        },
+        {
+          "prompt": "Which planning decision best supports essential passenger access when flooding may close the corridor despite risk-reduction work?",
+          "explanation": "Because prevention cannot guarantee uninterrupted service, a robust decision combines feasible exposure reduction with a prepared alternative, timely information, coordination, and learning during recovery.",
+          "options": [
+            {
+              "text": "Address the most critical exposure where feasible, agree on a workable detour in advance, and coordinate closure information and service restoration.",
+              "is_correct": true,
+              "feedback": "Correct. It links prevention with preparedness, response, and recovery rather than relying on a single measure."
+            },
+            {
+              "text": "Focus all planning on protecting the low-lying segment and assume it will remain open afterward.",
+              "is_correct": false,
+              "feedback": "Risk reduction may help, but it cannot establish that flooding will never interrupt service."
+            },
+            {
+              "text": "Wait for the next flood, then choose a detour based on whichever streets appear open at the time.",
+              "is_correct": false,
+              "feedback": "This delays coordination and can leave passengers without timely information or a workable alternative."
+            },
+            {
+              "text": "Restore the usual service as quickly as possible without reviewing how passengers were affected.",
+              "is_correct": false,
+              "feedback": "Restoration is important, but ignoring the experience of the disruption misses opportunities to improve future preparedness and access."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "Building Transit Continuity Beyond One Link",
+      "summary": "A central transit connection serves a hospital and several neighbourhoods, but its closure can interrupt many trips at once. True redundancy means having a practical alternative that does not depend on the same failure point, rather than simply adding more service to the vulnerable link.",
+      "learning_objectives": [
+        "Explain how an independent alternative differs from extra capacity on a vulnerable transit link.",
+        "Identify shared failure points in a transit network.",
+        "Compare continuity approaches using access, independence, and operational coordination."
+      ],
+      "facts": [
+        "Redundancy means that a useful alternative remains when a critical part of a system fails; duplicated service that relies on the same link may not provide it.",
+        "An alternative is only effective if passengers can reach it, transfer to it, and use it to reach important destinations. A route on a map is not automatically an accessible substitute.",
+        "Different modes or routes can add options, but they may still share risks such as the same bridge or constrained approach streets. Independence should be checked across the entire journey.",
+        "Continuity depends on planning as well as infrastructure: clear responsibility for detours and passenger information can help alternatives function during disruption."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, a central transit link carries residents from several neighbourhoods to a hospital and employment district. A closure for inspection or damage would interrupt the direct route. A proposed second facility would sit on the same approach corridor, while a separate bus connection could use another approach but would require coordination and accessible transfers.",
+        "planning_challenge": "The city must decide whether to reinforce capacity around the existing link or develop a genuinely independent fallback. Resources are limited, and the duration or cause of a future closure is uncertain.",
+        "player_task": "Compare the two approaches using a clear continuity test: if the central link and its approach are unusable, can passengers still reach the hospital and employment district through an accessible, coordinated alternative?",
+        "constraints": [
+          "The central link is convenient and widely used, but routes on its approach share the same vulnerability.",
+          "The separate approach takes longer for some neighbourhoods and needs well-planned transfers.",
+          "Some passengers cannot easily walk long distances or make inaccessible transfers.",
+          "Limited resources make it difficult to improve every route at once.",
+          "The city does not know when or how long a future closure might occur."
+        ],
+        "reflection_question": "How much should the city invest in an alternative that may see less use on ordinary days, and what would make that backup genuinely useful to people with different mobility needs?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the defining test of redundancy in this transit network?",
+          "explanation": "Redundancy is present when passengers have a practical alternative that remains usable after the critical link fails. Extra capacity on routes that share that link does not meet this test.",
+          "options": [
+            {
+              "text": "Passengers can still reach important destinations through an accessible alternative that does not rely on the failed link.",
+              "is_correct": true,
+              "feedback": "Correct. It captures both independence from the failure and practical access to destinations."
+            },
+            {
+              "text": "The central link has additional service during the busiest ordinary travel period.",
+              "is_correct": false,
+              "feedback": "Additional service may increase normal capacity but does not provide an alternative if the link closes."
+            },
+            {
+              "text": "A second facility is built near the existing facility, regardless of whether both use the same approach.",
+              "is_correct": false,
+              "feedback": "A second facility can still share the same failure point and leave passengers without a fallback."
+            },
+            {
+              "text": "A possible detour is shown on a map, even if passengers cannot reach or transfer to it.",
+              "is_correct": false,
+              "feedback": "A mapped route is not useful redundancy unless passengers can access and use it to reach their destinations."
+            }
+          ]
+        },
+        {
+          "prompt": "Which approach is the stronger investment if the priority is continuity during a closure of the central link and its approach?",
+          "explanation": "An independent bus connection using another approach can provide a fallback if its transfers are accessible and responsibilities are coordinated. The second facility on the same approach may add ordinary capacity but remains exposed to the same failure.",
+          "options": [
+            {
+              "text": "Develop the separate bus connection, plan accessible transfers, and coordinate its use during a closure.",
+              "is_correct": true,
+              "feedback": "Correct. It addresses the shared point of failure and the practical steps needed to make the alternative usable."
+            },
+            {
+              "text": "Build the second facility on the existing approach because having two facilities guarantees a backup.",
+              "is_correct": false,
+              "feedback": "Both facilities could become inaccessible when the shared approach fails, so duplication alone does not ensure continuity."
+            },
+            {
+              "text": "Increase service through the central link so more passengers can travel before any disruption.",
+              "is_correct": false,
+              "feedback": "This may help on ordinary days but cannot carry passengers through a link that is closed."
+            },
+            {
+              "text": "Tell passengers to arrange private rides if the central link is unavailable.",
+              "is_correct": false,
+              "feedback": "This provides no dependable alternative for people without a car or access to a ride."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

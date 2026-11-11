@@ -1,0 +1,513 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "emergency_response",
+  "language_code": "vi",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_095c52f9462b8d62006af432fcd46c87d2888429890cf96a25",
+  "lessons": [
+    {
+      "scenario_number": 7,
+      "title": "Giữ sinh kế trong vùng ứng cứu",
+      "summary": "Khu chợ và các xưởng nhỏ nuôi sống nhiều gia đình, nhưng con đường nối khu này với lực lượng ứng cứu thường bị ngập. Quyết định nơi ưu tiên phục vụ cần cân bằng khả năng tiếp cận với cả khu dân cư lẫn nơi làm việc, đồng thời tránh phụ thuộc vào một tuyến đường duy nhất.",
+      "learning_objectives": [
+        "Xác định khu dân cư và nơi làm việc đang thiếu khả năng tiếp cận dịch vụ ứng cứu.",
+        "So sánh phạm vi phục vụ dự kiến của các vị trí ứng cứu khác nhau.",
+        "Đề xuất cách duy trì ứng cứu khi một tuyến đường bị gián đoạn."
+      ],
+      "facts": [
+        "Phạm vi phục vụ trên bản đồ không đồng nghĩa với tiếp cận thực tế: đường ngập, cầu bị chặn hoặc lối đi khó sử dụng có thể khiến một nơi gần đó vẫn khó được hỗ trợ kịp thời.",
+        "Khu vực có việc làm và sinh kế cần được tính đến trong đánh giá rủi ro; sự cố tại chợ hoặc xưởng có thể ảnh hưởng đồng thời đến người lao động, khách hàng và thu nhập của các hộ gia đình.",
+        "Một vị trí mới có thể cải thiện khả năng tiếp cận cho một khu vực nhưng không tự động giải quyết thiếu hụt ở các khu vực khác; cần kiểm tra ai vẫn nằm ngoài phạm vi phục vụ hữu hiệu.",
+        "Tính liên tục của dịch vụ phụ thuộc cả vào địa điểm lẫn đường đi thay thế và sự phối hợp khi tuyến chính bị gián đoạn; một cơ sở đơn lẻ không loại bỏ được mọi điểm nghẽn."
+      ],
+      "scenario": {
+        "context": "Một thành phố đang phát triển có khu chợ và các xưởng nhỏ ở vùng thấp ven sông. Người bán hàng và công nhân đi lại qua một cây cầu để đến khu dân cư đông đúc; khi mưa lớn làm đường khó đi, cả việc làm ăn lẫn khả năng tiếp cận cứu hộ đều bị ảnh hưởng.",
+        "planning_challenge": "Thành phố cần cải thiện ứng cứu cho khu chợ, xưởng và khu dân cư lân cận, nhưng vị trí thuận tiện cho trung tâm có thể vẫn để khu sinh kế ở bên kia cầu phụ thuộc vào một lối vào dễ gián đoạn.",
+        "player_task": "So sánh các vị trí có thể đặt Trạm ứng phó khẩn cấp và đề xuất ưu tiên phục vụ nơi đang khó tiếp cận nhất, đồng thời nêu cách duy trì hỗ trợ khi cầu hoặc đường chính bị gián đoạn.",
+        "constraints": [
+          "Cây cầu là tuyến đi lại chính giữa khu chợ, xưởng và khu dân cư.",
+          "Đất gần trung tâm đã được sử dụng cho các hoạt động khác.",
+          "Khu vực ven sông dễ bị ngập, nhưng nhiều người lao động và hộ kinh doanh cần có mặt tại đó hằng ngày."
+        ],
+        "reflection_question": "Nếu ưu tiên phục vụ khu sinh kế khiến một khu dân cư khác phải chờ lâu hơn, bạn sẽ cân nhắc những thông tin nào để giải thích và điều chỉnh quyết định?"
+      },
+      "questions": [
+        {
+          "prompt": "Thành phố muốn cải thiện phạm vi phục vụ cho cả khu chợ, các xưởng và khu dân cư, nhất là khi tuyến đi lại chính có thể bị ngập. Tiêu chí nào giúp chọn vị trí Trạm ứng phó khẩn cấp hợp lý nhất?",
+          "explanation": "Đánh giá cả nơi làm việc lẫn nơi ở, cùng các tuyến đường có thể tiếp cận, giúp nhận ra khoảng trống dịch vụ thực tế thay vì chỉ chọn nơi gần trung tâm.",
+          "options": [
+            {
+              "text": "Chọn khu vực đang khó tiếp cận nhất, đồng thời xem xét lối đi đến cả nơi làm việc và khu dân cư.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này đặt phạm vi phục vụ thực tế và những người bị ảnh hưởng vào trọng tâm, thay vì chỉ dựa vào khoảng cách trên bản đồ."
+            },
+            {
+              "text": "Chọn nơi gần trung tâm nhất để phần lớn người dân có thể đến đó nhanh chóng.",
+              "is_correct": false,
+              "feedback": "Cách này có thể thuận tiện cho trung tâm nhưng bỏ sót khu chợ và xưởng ở phía bên kia tuyến đường dễ bị ngập."
+            },
+            {
+              "text": "Chọn nơi có nhiều hoạt động kinh doanh nhất mà không cần xem xét đường kết nối.",
+              "is_correct": false,
+              "feedback": "Nơi có nhiều việc làm đáng được cân nhắc, nhưng nếu đường kết nối bị gián đoạn thì vị trí đó có thể không cải thiện được tiếp cận."
+            },
+            {
+              "text": "Chọn nơi có đất trống rộng nhất để dành phần còn lại cho phát triển sau này.",
+              "is_correct": false,
+              "feedback": "Khả năng sử dụng đất lâu dài có ích, nhưng lựa chọn này chưa cho thấy nhóm nào được phục vụ tốt hơn hoặc khoảng trống tiếp cận nào được giải quyết."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu cây cầu bị đóng và Trạm ứng phó khẩn cấp không thể tiếp cận khu chợ, phương án nào giúp dịch vụ duy trì tốt hơn?",
+          "explanation": "Dự phòng cần tính đến một tuyến hoặc cách tiếp cận khác và sự phối hợp khi tuyến chính không dùng được. Chỉ có cơ sở ở vị trí ban đầu không giải quyết được điểm nghẽn của cây cầu.",
+          "options": [
+            {
+              "text": "Xác định lối tiếp cận thay thế và thống nhất trước cách phối hợp hỗ trợ khu chợ khi cầu bị đóng.",
+              "is_correct": true,
+              "feedback": "Đúng. Lối tiếp cận và quy trình phối hợp thay thế giúp giảm lệ thuộc vào một tuyến duy nhất khi có gián đoạn."
+            },
+            {
+              "text": "Giữ nguyên mọi hoạt động ở tuyến chính và chờ cầu mở lại trước khi điều chỉnh kế hoạch.",
+              "is_correct": false,
+              "feedback": "Cách này không có phương án trong thời gian cầu đóng, nên người lao động và cơ sở kinh doanh vẫn có thể bị bỏ ngỏ."
+            },
+            {
+              "text": "Tập trung toàn bộ kế hoạch vào việc xây thêm một cơ sở bên cạnh trung tâm hiện có.",
+              "is_correct": false,
+              "feedback": "Cơ sở gần trung tâm có thể bổ sung dịch vụ, nhưng nếu vẫn phụ thuộc vào cùng tuyến đường thì điểm yếu chính chưa được xử lý."
+            },
+            {
+              "text": "Chỉ thông báo cho các hộ kinh doanh rằng họ nên tự tìm cách ứng phó khi đường bị chặn.",
+              "is_correct": false,
+              "feedback": "Thông tin cho hộ kinh doanh có thể hữu ích, nhưng không thay thế trách nhiệm lập phương án tiếp cận và phối hợp ứng cứu."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 8,
+      "title": "Bảo vệ nguồn nước khi chuẩn bị cứu hộ",
+      "summary": "Một cộng đồng gần vùng đất ngập nước muốn củng cố năng lực ứng cứu, trong khi nguồn nước mùa khô và môi trường sống tự nhiên đều chịu áp lực. Việc chọn vị trí và chuẩn bị nguồn lực cần có sự phối hợp giữa các cơ quan và người dân chịu ảnh hưởng, thay vì chỉ xem xét nhu cầu của một đơn vị.",
+      "learning_objectives": [
+        "Nhận diện áp lực môi trường có thể phát sinh từ lựa chọn địa điểm và kế hoạch ứng cứu.",
+        "Giải thích vì sao nhiều cơ quan cần phối hợp khi lập kế hoạch ứng phó.",
+        "Đề xuất cách để cộng đồng tham gia trước khi chốt một quyết định có ảnh hưởng đến họ."
+      ],
+      "facts": [
+        "Kế hoạch ứng cứu có thể gây áp lực lên tài nguyên chung; chẳng hạn, phương án cấp nước cho chữa cháy cần được xem xét cùng khả năng của hệ thống nước địa phương.",
+        "Một cơ sở ứng cứu và đường tiếp cận của nó có thể ảnh hưởng đến đất, nước hoặc môi trường sống xung quanh; đánh giá cả địa điểm lẫn phần hạ tầng liên quan giúp tránh chuyển tác động sang nơi khác.",
+        "Cơ quan ứng cứu không thể tự mình giải quyết mọi phụ thuộc: đơn vị cấp nước, quy hoạch và môi trường có thể nắm thông tin cần thiết để đánh giá rủi ro và khả năng vận hành.",
+        "Người sống hoặc mưu sinh gần địa điểm đề xuất có thể biết các vấn đề theo mùa mà bản vẽ không thể hiện; tham vấn sớm giúp phát hiện tác động và cải thiện phương án, dù không có nghĩa là mọi đề xuất đều được chấp nhận."
+      ],
+      "scenario": {
+        "context": "Một cộng đồng ven vùng đất ngập nước trải qua mùa khô thiếu nước, đồng thời có nguy cơ cháy ở các khu dân cư và xưởng gần đó. Một địa điểm cho Trạm cứu hỏa được đề xuất ở rìa khu vực tự nhiên; các hộ dân và người làm nghề đánh bắt lo ngại về nguồn nước và lối tiếp cận.",
+        "planning_challenge": "Thành phố cần củng cố khả năng ứng cứu cháy nhưng phải tránh làm tăng áp lực lên nguồn nước hạn chế hoặc gây tác động không cần thiết đến vùng đất ngập nước.",
+        "player_task": "Đề xuất quy trình đánh giá địa điểm và phương án cấp nước có sự phối hợp giữa các cơ quan liên quan, đồng thời xác định cách lấy ý kiến của cư dân và người mưu sinh trong khu vực.",
+        "constraints": [
+          "Nguồn nước địa phương chịu áp lực vào mùa khô.",
+          "Địa điểm được đề xuất nằm sát vùng đất ngập nước có giá trị đối với sinh kế địa phương.",
+          "Thông tin về lối tiếp cận theo mùa nằm rải rác giữa các cơ quan và người dân.",
+          "Thành phố cần cải thiện ứng cứu nhưng chưa có đủ thông tin để khẳng định địa điểm nào ít tác động nhất."
+        ],
+        "reflection_question": "Nếu tham vấn cho thấy địa điểm thuận tiện cho ứng cứu có thể gây áp lực lên sinh kế hoặc môi trường, bạn sẽ cân nhắc những đánh đổi nào trước khi quyết định?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi chốt địa điểm Trạm cứu hỏa và kế hoạch cấp nước, cách phối hợp nào phù hợp nhất với những phụ thuộc trong tình huống này?",
+          "explanation": "Phối hợp cơ quan ứng cứu với đơn vị cấp nước, quy hoạch và môi trường giúp đánh giá đồng thời khả năng ứng phó, nguồn lực sẵn có và tác động của địa điểm.",
+          "options": [
+            {
+              "text": "Cùng các đơn vị ứng cứu, cấp nước, quy hoạch và môi trường rà soát địa điểm, nguồn nước và các tác động liên quan.",
+              "is_correct": true,
+              "feedback": "Đúng. Các đơn vị này nắm những thông tin khác nhau cần thiết để nhận diện cả nhu cầu ứng cứu lẫn áp lực tài nguyên và môi trường."
+            },
+            {
+              "text": "Để riêng cơ quan ứng cứu chọn địa điểm rồi thông báo cho các đơn vị khác sau khi quyết định.",
+              "is_correct": false,
+              "feedback": "Cách này có thể bỏ qua thông tin về nguồn nước, đất và tác động môi trường cần biết trước khi chốt địa điểm."
+            },
+            {
+              "text": "Chỉ hỏi đơn vị cấp nước liệu có thể cung cấp thêm nước hay không, rồi quyết định theo câu trả lời đó.",
+              "is_correct": false,
+              "feedback": "Nguồn nước là yếu tố quan trọng, nhưng cách này chưa xem xét vị trí, môi trường sống và ảnh hưởng đến cộng đồng."
+            },
+            {
+              "text": "Để mỗi cơ quan tự lập kế hoạch riêng để tránh mất thời gian trao đổi.",
+              "is_correct": false,
+              "feedback": "Kế hoạch riêng lẻ có thể mâu thuẫn hoặc bỏ sót các phụ thuộc giữa ứng cứu, cấp nước và quy hoạch địa điểm."
+            }
+          ]
+        },
+        {
+          "prompt": "Người dân sống và mưu sinh gần vùng đất ngập nước lo ngại về địa điểm được đề xuất. Cách tham gia nào giúp quyết định tốt hơn mà vẫn giữ rõ trách nhiệm của thành phố?",
+          "explanation": "Tham vấn sớm và chia sẻ thông tin để kiểm tra phương án giúp đưa kinh nghiệm địa phương vào quyết định, trong khi thành phố vẫn phải đánh giá các lợi ích và tác động.",
+          "options": [
+            {
+              "text": "Trình bày các phương án và rủi ro đã biết, hỏi về tác động theo mùa, rồi giải thích cách ý kiến được xem xét.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này tạo cơ hội để người dân bổ sung hiểu biết thực tế và cho thấy phản hồi được cân nhắc trong quá trình ra quyết định."
+            },
+            {
+              "text": "Chỉ tham vấn sau khi xây dựng xong để người dân góp ý về những chi tiết nhỏ.",
+              "is_correct": false,
+              "feedback": "Tham vấn muộn khó sửa các quyết định lớn về vị trí hoặc nguồn lực đã được chốt."
+            },
+            {
+              "text": "Chỉ hỏi những người đồng ý với địa điểm để cuộc họp dễ đi đến thống nhất.",
+              "is_correct": false,
+              "feedback": "Loại bỏ ý kiến khác biệt khiến thành phố có thể bỏ qua tác động thực sự đến sinh kế và môi trường."
+            },
+            {
+              "text": "Giao toàn bộ quyết định cho người dân mà không cung cấp thông tin về nhu cầu ứng cứu và nguồn nước.",
+              "is_correct": false,
+              "feedback": "Cộng đồng cần được lắng nghe, nhưng quyết định còn phụ thuộc vào các thông tin về ứng cứu và tài nguyên mà thành phố phải đánh giá."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 9,
+      "title": "Mở lối cứu hộ, tránh đẩy tác động đi nơi khác",
+      "summary": "Một khu dân cư ven sông khó tiếp cận khi lối đi hiện tại bị gián đoạn, nên thành phố xem xét cải thiện kết nối cho lực lượng cứu hộ. Tuyến thuận tiện nhất cắt qua vùng đất ngập nước, trong khi phương án khác đi theo khu vực đã có hoạt động; lựa chọn cần cân nhắc cả tính phù hợp của địa điểm lẫn tác động môi trường.",
+      "learning_objectives": [
+        "So sánh mức độ phù hợp của các vị trí ứng cứu với hoạt động sử dụng đất xung quanh.",
+        "Đánh giá cách một tuyến tiếp cận mới có thể phân bổ lợi ích và tác động môi trường.",
+        "Đề xuất phương án kết nối cải thiện tiếp cận mà không đơn giản chuyển vấn đề sang nơi khác."
+      ],
+      "facts": [
+        "Địa điểm phù hợp cần tính đến cả khả năng tiếp cận khi khẩn cấp và những hoạt động hiện có xung quanh; một nơi thuận tiện nhưng xung đột với khu dân cư hoặc môi trường nhạy cảm có thể tạo thêm vấn đề.",
+        "Kết nối tốt là khả năng đi đến nơi cần hỗ trợ, không chỉ là có thêm một tuyến trên bản đồ; điểm nghẽn ở cầu, lối vào hoặc đoạn đường dễ bị ngập vẫn có thể làm dịch vụ kém hiệu quả.",
+        "Một tuyến mới có thể cải thiện tiếp cận ở nơi này nhưng chuyển tiếng ồn, dòng chảy hoặc sự xáo trộn sang nơi khác; cần xem xét toàn bộ hành lang tuyến, không chỉ điểm đầu và điểm cuối.",
+        "Đi theo khu vực đã bị tác động có thể hạn chế xáo trộn môi trường mới, nhưng không nên mặc định đó là lựa chọn tốt nhất nếu tuyến ấy lại làm tăng rủi ro hoặc gây xung đột sử dụng đất."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư ven sông và các xưởng nhỏ ở phía ngoài thành phố có lối đi dễ bị gián đoạn khi nước dâng. Thành phố cân nhắc bố trí Trạm cứu hộ gần khu vực này và cải thiện kết nối đến các nơi làm việc; người dân cần tiếp cận nhanh nhưng cũng muốn bảo vệ vùng đất ngập nước bên cạnh.",
+        "planning_challenge": "Tuyến trực tiếp đến khu dân cư cắt qua vùng đất ngập nước, còn tuyến men theo khu xưởng và hành lang đã có hoạt động thì dài hơn. Vị trí trạm và hướng kết nối có thể cải thiện ứng cứu nhưng cũng ảnh hưởng đến môi trường hoặc hoạt động hiện có.",
+        "player_task": "So sánh vị trí Trạm cứu hộ và hai hướng kết nối, ưu tiên một phương án phù hợp với sử dụng đất xung quanh, cải thiện tiếp cận và hạn chế chuyển tác động môi trường sang khu vực khác.",
+        "constraints": [
+          "Lối vào hiện tại có thể bị gián đoạn khi nước dâng.",
+          "Vùng đất ngập nước có thể bị xáo trộn nếu mở tuyến trực tiếp qua đó.",
+          "Tuyến men theo khu xưởng dài hơn và cần tính đến hoạt động của người lao động.",
+          "Đất gần khu dân cư hạn chế, còn người ở ven sông cần tiếp cận cứu hộ đáng tin cậy."
+        ],
+        "reflection_question": "Nếu tuyến ít tác động đến vùng đất ngập nước lại dài hơn và phục vụ chậm hơn, bạn sẽ cân nhắc lợi ích tiếp cận với ảnh hưởng môi trường như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Để chọn vị trí Trạm cứu hộ, tiêu chí nào thể hiện tốt nhất sự phù hợp với sử dụng đất xung quanh và nhu cầu tiếp cận?",
+          "explanation": "Vị trí gần hành lang giao thông và các hoạt động dịch vụ hiện có có thể hỗ trợ tiếp cận, nhưng vẫn cần kiểm tra xung đột với người dân, hoạt động sản xuất và môi trường nhạy cảm.",
+          "options": [
+            {
+              "text": "Ưu tiên vị trí gần hành lang tiếp cận hiện có, đồng thời kiểm tra ảnh hưởng đến khu dân cư, khu xưởng và vùng đất ngập nước.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách đánh giá này cân nhắc đồng thời khả năng đến nơi cần hỗ trợ và tính tương thích với các hoạt động lân cận."
+            },
+            {
+              "text": "Đặt trạm trong vùng đất ngập nước vì đó là hướng ngắn nhất đến khu dân cư ven sông.",
+              "is_correct": false,
+              "feedback": "Tuyến ngắn có thể thuận tiện, nhưng lựa chọn này bỏ qua nguy cơ xáo trộn môi trường nhạy cảm."
+            },
+            {
+              "text": "Đặt trạm sát nhà ở nhất có thể mà không xét đến lối tiếp cận cho lực lượng ứng cứu.",
+              "is_correct": false,
+              "feedback": "Gần nhà ở không đồng nghĩa với dễ tiếp cận; lối đi và xung đột với sinh hoạt của cư dân cũng cần được xem xét."
+            },
+            {
+              "text": "Chọn bất kỳ khu đất còn trống nào vì vị trí không ảnh hưởng đến hoạt động xung quanh.",
+              "is_correct": false,
+              "feedback": "Đất trống vẫn có thể nằm trên lối đi quan trọng hoặc gần môi trường nhạy cảm; cần đánh giá bối cảnh cụ thể."
+            }
+          ]
+        },
+        {
+          "prompt": "Tuyến trực tiếp qua vùng đất ngập nước giúp rút ngắn đường đến khu dân cư, còn tuyến men theo khu xưởng dài hơn. Cách đánh giá nào phù hợp nhất với đánh đổi môi trường?",
+          "explanation": "So sánh toàn bộ tác động của từng hành lang tuyến giúp tránh một phương án cải thiện tiếp cận ở nơi này nhưng gây xáo trộn không cần thiết ở nơi khác.",
+          "options": [
+            {
+              "text": "So sánh tác động của cả hai tuyến, ưu tiên hạn chế xáo trộn vùng đất ngập nước và kiểm tra khả năng tiếp cận của tuyến thay thế.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án này xem xét cả môi trường lẫn yêu cầu tiếp cận, thay vì mặc định tuyến ngắn nhất luôn là tốt nhất."
+            },
+            {
+              "text": "Chọn tuyến trực tiếp vì rút ngắn đường luôn quan trọng hơn mọi tác động môi trường.",
+              "is_correct": false,
+              "feedback": "Tiếp cận nhanh có ý nghĩa, nhưng tác động đến vùng đất ngập nước vẫn cần được đánh giá và cân nhắc."
+            },
+            {
+              "text": "Chọn tuyến men theo khu xưởng mà không cần hỏi về hoạt động của người lao động.",
+              "is_correct": false,
+              "feedback": "Tuyến này có thể tránh xáo trộn vùng đất ngập nước, nhưng vẫn có thể gây xung đột với hoạt động sản xuất và đi lại."
+            },
+            {
+              "text": "Không cải thiện kết nối để tránh mọi khả năng tác động đến môi trường.",
+              "is_correct": false,
+              "feedback": "Tránh mọi thay đổi có thể giữ nguyên điểm yếu tiếp cận của khu dân cư; cần so sánh các phương án thay vì bỏ qua nhu cầu ứng cứu."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 10,
+      "title": "Chia sẻ bảo vệ giữa các thế hệ",
+      "summary": "Một khu dân cư ở vùng sườn dốc có tuyến đường dễ bị chia cắt khi mưa lớn, còn Trạm ứng phó khẩn cấp hiện có phục vụ tốt hơn khu trung tâm. Thành phố phải bảo vệ người đang sống tại đây mà vẫn giữ khả năng điều chỉnh kế hoạch khi thông tin về rủi ro và điều kiện đường sá thay đổi theo thời gian.",
+      "learning_objectives": [
+        "Đánh giá công bằng giữa nhu cầu bảo vệ hiện tại và khả năng ứng phó trong tương lai.",
+        "So sánh cách phân bổ nguồn lực khi mức độ rủi ro còn chưa chắc chắn.",
+        "Đề xuất một lộ trình triển khai có các bước và thời điểm xem xét lại rõ ràng."
+      ],
+      "facts": [
+        "Công bằng giữa các thế hệ không có nghĩa là hoãn mọi khoản đầu tư cho tương lai; những người đang đối mặt với nguy cơ và thiếu tiếp cận cũng cần được bảo vệ.",
+        "Khi rủi ro còn chưa chắc chắn, các bước linh hoạt và có thể xem xét lại giúp thành phố học từ tình trạng đường sá, diễn tập và phản hồi của cư dân.",
+        "Triển khai theo giai đoạn chỉ hữu ích nếu bước đầu giải quyết nhu cầu cấp thiết và có tiêu chí để đánh giá bước tiếp theo; trì hoãn mà không theo dõi không phải là một kế hoạch thích ứng.",
+        "Mức trung bình của toàn thành phố có thể che khuất việc một khu vực nhỏ hoặc nhóm cư dân như người cao tuổi vẫn khó tiếp cận hỗ trợ."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư trên sườn dốc có nhiều người cao tuổi và một tuyến đường dễ bị chia cắt khi mưa lớn. Trạm ứng phó khẩn cấp hiện có nằm gần trung tâm; thành phố muốn cải thiện khả năng ứng cứu, nhưng chưa chắc khu vực nào sẽ cần ưu tiên lâu dài nhất.",
+        "planning_challenge": "Thành phố phải cân bằng nhu cầu bảo vệ cư dân hiện tại ở khu sườn dốc với việc duy trì khả năng điều chỉnh nguồn lực cho các rủi ro trong tương lai. Đầu tư quá tập trung vào trung tâm có thể để một nhóm dễ bị tổn thương thiếu tiếp cận; cam kết cứng nhắc ở một vị trí mới có thể hạn chế lựa chọn sau này.",
+        "player_task": "Đề xuất cách ưu tiên hỗ trợ trước mắt cho cư dân đang khó tiếp cận và một lộ trình triển khai theo giai đoạn, nêu rõ thông tin nào sẽ được dùng để xem xét các bước tiếp theo.",
+        "constraints": [
+          "Một tuyến đường lên sườn dốc có thể bị chia cắt khi mưa lớn.",
+          "Nhu cầu của người cao tuổi và cư dân trung tâm không giống nhau.",
+          "Thông tin về rủi ro dài hạn và tình trạng các tuyến đường còn chưa đầy đủ.",
+          "Nguồn lực thành phố có hạn và cần được xem xét theo từng giai đoạn."
+        ],
+        "reflection_question": "Làm thế nào để kế hoạch không bắt cư dân hiện tại phải chờ đợi quá lâu, nhưng vẫn giữ được khả năng thích ứng cho những người sẽ sống ở đây trong tương lai?"
+      },
+      "questions": [
+        {
+          "prompt": "Thành phố cần quyết định cách phân bổ nguồn lực giữa khu trung tâm và khu sườn dốc. Cách nào thể hiện tốt nhất sự công bằng giữa nhu cầu hiện tại và tương lai?",
+          "explanation": "Công bằng đòi hỏi xem xét nhóm đang khó tiếp cận ngay lúc này, đồng thời tránh khóa chặt mọi lựa chọn khi rủi ro dài hạn còn chưa rõ.",
+          "options": [
+            {
+              "text": "Ưu tiên giảm thiếu hụt tiếp cận của cư dân dễ bị ảnh hưởng hiện nay, đồng thời giữ kế hoạch có thể điều chỉnh theo thông tin mới.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án này không bỏ mặc nhu cầu trước mắt và vẫn dành chỗ để thích ứng khi hiểu biết về rủi ro thay đổi."
+            },
+            {
+              "text": "Dồn toàn bộ nguồn lực vào trung tâm vì nơi đông người hơn luôn xứng đáng được phục vụ trước.",
+              "is_correct": false,
+              "feedback": "Cách này có thể bỏ qua cư dân sườn dốc đang khó tiếp cận và người cao tuổi dễ bị ảnh hưởng."
+            },
+            {
+              "text": "Trì hoãn mọi hỗ trợ cho khu sườn dốc cho đến khi có thể dự đoán chính xác rủi ro lâu dài.",
+              "is_correct": false,
+              "feedback": "Không thể chắc chắn mọi rủi ro trước khi hành động; chờ đợi hoàn toàn có thể kéo dài thiếu hụt tiếp cận hiện tại."
+            },
+            {
+              "text": "Cam kết toàn bộ nguồn lực cho một vị trí mới ngay lập tức để tránh phải xem xét lại sau này.",
+              "is_correct": false,
+              "feedback": "Cam kết cứng nhắc có thể bỏ lỡ thông tin mới và làm giảm khả năng điều chỉnh kế hoạch về sau."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố muốn triển khai theo giai đoạn khi thông tin rủi ro còn thiếu, lộ trình nào hợp lý nhất?",
+          "explanation": "Một lộ trình có bước hỗ trợ trước mắt và điểm xem xét lại dựa trên thông tin thu thập được vừa đáp ứng nhu cầu hiện tại vừa cho phép điều chỉnh quyết định sau này.",
+          "options": [
+            {
+              "text": "Cải thiện tiếp cận trước cho khu đang thiếu dịch vụ, theo dõi tình trạng đường và phản hồi cư dân, rồi dùng thông tin đó để chọn bước tiếp theo.",
+              "is_correct": true,
+              "feedback": "Đúng. Kế hoạch này vừa giải quyết nhu cầu rõ ràng vừa tạo căn cứ để điều chỉnh các giai đoạn sau."
+            },
+            {
+              "text": "Chờ đến khi có đủ thông tin hoàn hảo rồi mới bắt đầu bất kỳ hoạt động nào.",
+              "is_correct": false,
+              "feedback": "Thông tin có thể không bao giờ hoàn hảo, nên chờ đợi hoàn toàn có thể để cư dân tiếp tục thiếu hỗ trợ."
+            },
+            {
+              "text": "Xây dựng ngay phương án dài hạn cuối cùng và không xem xét lại dù điều kiện thay đổi.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua sự chưa chắc chắn và không tận dụng thông tin mới có thể giúp cải thiện quyết định."
+            },
+            {
+              "text": "Chỉ đầu tư vào trung tâm trước, rồi quyết định có hỗ trợ khu sườn dốc hay không khi dư nguồn lực.",
+              "is_correct": false,
+              "feedback": "Cách này không đặt ra cam kết hoặc tiêu chí xem xét cho khu đang khó tiếp cận, nên nhu cầu của cư dân có thể bị trì hoãn mãi."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 11,
+      "title": "Chuẩn bị trước khi nước dâng",
+      "summary": "Một khu dân cư vùng thấp có thể bị cô lập khi nước dâng, nhưng thành phố vẫn có thời gian chuẩn bị trước khi mưa lớn. Phân biệt phòng ngừa, chuẩn bị, ứng cứu và phục hồi giúp chọn đúng việc cho đúng thời điểm, thay vì kỳ vọng một cơ sở ứng cứu giải quyết mọi nguyên nhân và hậu quả.",
+      "learning_objectives": [
+        "Phân biệt vai trò của phòng ngừa, chuẩn bị, ứng cứu và phục hồi trong quản lý thiên tai.",
+        "Giải thích mối liên hệ giữa chuẩn bị trước và khả năng hỗ trợ khi đường bị chia cắt.",
+        "Chọn hành động ứng cứu phù hợp với thông tin cảnh báo và điều kiện tiếp cận."
+      ],
+      "facts": [
+        "Phòng ngừa hướng đến giảm nguy cơ hoặc mức độ phơi nhiễm trước sự cố; các quyết định sử dụng đất và thoát nước có thể hỗ trợ mục tiêu này nhưng không bảo đảm loại bỏ thiên tai.",
+        "Chuẩn bị diễn ra trước sự cố, chẳng hạn lập kế hoạch liên lạc, xác định lối đi thay thế và chuẩn bị vật tư; việc này không ngăn nước dâng nhưng có thể giúp hạn chế chậm trễ.",
+        "Ứng cứu tập trung vào hỗ trợ trong và ngay sau sự cố; hiệu quả phụ thuộc vào thông tin, khả năng tiếp cận và phối hợp, chứ không chỉ vào việc có cơ sở ứng cứu.",
+        "Phục hồi diễn ra sau giai đoạn ứng cứu tức thời; khôi phục dịch vụ và rút kinh nghiệm có thể giúp cộng đồng chuẩn bị tốt hơn cho lần sau."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư vùng thấp có một con đường chính nối với phần còn lại của thành phố. Khi mưa lớn được dự báo, cư dân cần biết cách nhận thông tin và tiếp cận hỗ trợ; Trạm ứng phó khẩn cấp và Kho vật tư khẩn cấp hiện có chưa được gắn với một kế hoạch rõ ràng cho khu vực này.",
+        "planning_challenge": "Thành phố phải quyết định việc nào cần làm trước khi nước dâng, việc nào thuộc giai đoạn ứng cứu và cách hỗ trợ phục hồi sau đó. Chỉ chờ đến khi đường bị ngập mới điều động lực lượng có thể khiến hỗ trợ đến chậm.",
+        "player_task": "Phân loại các nhu cầu theo giai đoạn và ưu tiên một hành động chuẩn bị trước khi mưa lớn để hỗ trợ ứng cứu nếu đường chính bị chia cắt.",
+        "constraints": [
+          "Khu dân cư phụ thuộc vào một con đường chính.",
+          "Cảnh báo có thể đến trước khi đường bị ngập, nhưng mức độ và thời điểm gián đoạn còn chưa chắc chắn.",
+          "Cư dân cần biết cách liên lạc và nơi có thể nhận hỗ trợ.",
+          "Nguồn lực dành cho ứng cứu cũng cần sẵn sàng cho các khu vực khác."
+        ],
+        "reflection_question": "Nếu kế hoạch chuẩn bị giúp một số cư dân tiếp cận hỗ trợ tốt hơn nhưng không thể bảo đảm mọi người đều được sơ tán trước khi đường ngập, bạn sẽ cân nhắc công bằng và bất định ra sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao việc xác định trước lối đi thay thế và nơi nhận vật tư có thể cải thiện ứng cứu khi đường chính bị chia cắt?",
+          "explanation": "Chuẩn bị trước giúp người dân và lực lượng ứng cứu biết cách liên lạc, di chuyển hoặc tiếp cận vật tư khi điều kiện thay đổi; việc đó giảm một số chậm trễ nhưng không ngăn được nước dâng.",
+          "options": [
+            {
+              "text": "Vì kế hoạch và thông tin được chuẩn bị trước giúp giảm thời gian tìm lối tiếp cận và phối hợp khi đường chính không dùng được.",
+              "is_correct": true,
+              "feedback": "Đúng. Chuẩn bị làm rõ việc cần làm trước khi xảy ra gián đoạn, nhưng không loại bỏ nguy cơ thiên tai."
+            },
+            {
+              "text": "Vì xác định lối đi thay thế sẽ ngăn nước dâng và loại bỏ nhu cầu ứng cứu.",
+              "is_correct": false,
+              "feedback": "Lối đi thay thế hỗ trợ tiếp cận, nhưng không phải biện pháp ngăn nước dâng."
+            },
+            {
+              "text": "Vì lập kế hoạch chuẩn bị đảm bảo mọi cư dân đều nhận hỗ trợ cùng lúc bất kể điều kiện đường sá.",
+              "is_correct": false,
+              "feedback": "Kế hoạch có thể cải thiện phối hợp, nhưng không thể bảo đảm mọi người được phục vụ cùng lúc trong mọi tình huống."
+            },
+            {
+              "text": "Vì vật tư chuẩn bị trước sẽ thay thế hoàn toàn việc điều động lực lượng trong sự cố.",
+              "is_correct": false,
+              "feedback": "Vật tư có thể hỗ trợ cộng đồng, nhưng tình huống khẩn cấp vẫn có thể cần lực lượng ứng cứu và phối hợp."
+            }
+          ]
+        },
+        {
+          "prompt": "Có cảnh báo mưa lớn và đường chính có thể bị ngập. Trước khi nước dâng, thành phố nên ưu tiên hành động nào để gắn việc chuẩn bị với ứng cứu?",
+          "explanation": "Xác nhận cách liên lạc, lối đi thay thế và nơi tiếp cận vật tư trước khi tuyến chính bị chia cắt giúp lực lượng và cư dân hành động có phối hợp hơn khi sự cố xảy ra.",
+          "options": [
+            {
+              "text": "Thông báo kế hoạch liên lạc, kiểm tra lối tiếp cận thay thế và xác nhận nơi cư dân có thể nhận vật tư nếu cần.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là hành động chuẩn bị trước, tạo điều kiện cho ứng cứu khi đường chính bị gián đoạn."
+            },
+            {
+              "text": "Chờ đến khi nước ngập đường mới quyết định cách liên lạc và nơi tập kết vật tư.",
+              "is_correct": false,
+              "feedback": "Chờ đến lúc đường đã ngập có thể khiến việc phối hợp và tiếp cận trở nên chậm hơn."
+            },
+            {
+              "text": "Chuyển toàn bộ nguồn lực sang khôi phục đường sau sự cố trước khi biết đường có bị ngập hay không.",
+              "is_correct": false,
+              "feedback": "Khôi phục thuộc giai đoạn sau sự cố; hiện tại cần chuẩn bị để hỗ trợ trước và trong thời gian gián đoạn."
+            },
+            {
+              "text": "Chỉ tập trung vào một biện pháp phòng ngừa dài hạn và bỏ qua nhu cầu chuẩn bị cho cảnh báo sắp tới.",
+              "is_correct": false,
+              "feedback": "Phòng ngừa dài hạn có thể quan trọng, nhưng không thay thế bước chuẩn bị trước nguy cơ đã được cảnh báo."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "Giữ dịch vụ khi một tuyến bị đứt",
+      "summary": "Một trung tâm ứng phó khẩn cấp và các khu dân cư ở hai phía cây cầu đang phụ thuộc vào cùng một tuyến đường dễ bị gián đoạn. Muốn duy trì dịch vụ khi có sự cố, thành phố cần xem xét các điểm yếu chung của địa điểm, tuyến tiếp cận và cách phối hợp, chứ không chỉ đếm số cơ sở.",
+      "learning_objectives": [
+        "Giải thích vì sao dự phòng cần giảm sự phụ thuộc vào cùng một điểm nghẽn.",
+        "So sánh các phương án duy trì dịch vụ khi tuyến chính bị gián đoạn.",
+        "Đề xuất cách phối hợp và tiếp cận thay thế phù hợp với điều kiện địa phương."
+      ],
+      "facts": [
+        "Dự phòng là khả năng tiếp tục hỗ trợ khi một phần của hệ thống không hoạt động; thêm một địa điểm chưa chắc tạo ra dự phòng nếu cả hai vẫn phụ thuộc vào cùng cây cầu hoặc lối vào.",
+        "Các phương án dự phòng hữu ích nhất khi chúng không cùng chịu một điểm yếu và có thể được kết nối bằng quy trình phối hợp rõ ràng.",
+        "Số cơ sở hoặc địa điểm trên bản đồ không cho biết đầy đủ mức độ liên tục của dịch vụ; cần đánh giá khả năng tiếp cận, nhóm dân cư được phục vụ và cách ứng phó khi tuyến chính bị gián đoạn.",
+        "Một phương án ở vị trí khác có thể giúp giảm phụ thuộc, nhưng vẫn cần xem xét nhân lực, liên lạc và các nguồn lực cần thiết để vận hành trong tình huống khẩn cấp."
+      ],
+      "scenario": {
+        "context": "Một thành phố có Trạm ứng phó khẩn cấp ở một phía cây cầu. Các khu dân cư và xưởng ở phía bên kia phụ thuộc vào cây cầu này để đi đến trung tâm; khi mưa lớn, cầu có thể tạm thời không sử dụng được. Cư dân muốn biết hỗ trợ sẽ tiếp tục ra sao nếu tuyến chính bị đóng.",
+        "planning_challenge": "Thành phố cân nhắc thêm một địa điểm ứng cứu ở phía gần trung tâm hoặc bố trí một điểm dự phòng ở phía bên kia cầu có lối tiếp cận khác. Đất và nhân lực đều hạn chế, nên phương án cần giảm điểm yếu chung mà không tạo một cơ sở khó phối hợp.",
+        "player_task": "So sánh hai phương án theo mức độ phụ thuộc vào cây cầu, khả năng tiếp cận các khu dân cư và nhu cầu phối hợp để duy trì dịch vụ khi có gián đoạn.",
+        "constraints": [
+          "Cây cầu là tuyến kết nối chính giữa Trạm ứng phó khẩn cấp hiện có và một số khu dân cư.",
+          "Điểm dự phòng ở phía bên kia cầu cần có lối tiếp cận phù hợp để không phụ thuộc vào chính cây cầu đó.",
+          "Nhân lực và đất dành cho phương án dự phòng có hạn.",
+          "Thông tin về các tuyến có thể sử dụng khi mưa lớn chưa đầy đủ."
+        ],
+        "reflection_question": "Nếu phương án dự phòng ở phía bên kia cầu cải thiện tiếp cận nhưng khó phối hợp với trung tâm hiện có hơn, bạn sẽ cân nhắc điều gì để bảo đảm dịch vụ liên tục và công bằng?"
+      },
+      "questions": [
+        {
+          "prompt": "Trong tình huống này, điều gì làm cho một phương án thực sự có tính dự phòng?",
+          "explanation": "Dự phòng hữu ích khi một gián đoạn không làm mất đồng thời mọi cách tiếp cận hoặc hỗ trợ; vì vậy cần xem xét điểm yếu chung, tuyến thay thế và phối hợp.",
+          "options": [
+            {
+              "text": "Có cách tiếp cận hoặc hỗ trợ thay thế không cùng phụ thuộc vào cây cầu, kèm quy trình phối hợp rõ ràng.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án này giảm nguy cơ một sự cố đơn lẻ làm gián đoạn toàn bộ dịch vụ."
+            },
+            {
+              "text": "Có thêm một cơ sở gần trung tâm nhưng vẫn chỉ tiếp cận khu dân cư qua cây cầu đó.",
+              "is_correct": false,
+              "feedback": "Thêm cơ sở không tạo nhiều dự phòng nếu cả hệ thống vẫn phụ thuộc vào cùng điểm nghẽn."
+            },
+            {
+              "text": "Có nhiều cơ sở trên bản đồ mà không cần kiểm tra đường đi hoặc cách phối hợp.",
+              "is_correct": false,
+              "feedback": "Số lượng địa điểm không cho biết liệu các cơ sở có thể tiếp cận hoặc hỗ trợ lẫn nhau khi xảy ra sự cố hay không."
+            },
+            {
+              "text": "Có một cơ sở lớn hơn tại vị trí hiện tại để mọi hoạt động tiếp tục tập trung ở đó.",
+              "is_correct": false,
+              "feedback": "Tập trung thêm hoạt động tại cùng vị trí không giải quyết được rủi ro cây cầu làm gián đoạn tiếp cận."
+            }
+          ]
+        },
+        {
+          "prompt": "Thành phố đang cân nhắc đặt thêm một cơ sở gần trung tâm hoặc bố trí một điểm dự phòng phía bên kia cầu với lối tiếp cận khác. Nếu tiêu chí chính là duy trì dịch vụ khi cầu bị đóng, nên ưu tiên điều gì?",
+          "explanation": "Điểm dự phòng có lối tiếp cận độc lập hơn giúp giảm sự phụ thuộc vào cầu, miễn là thành phố đồng thời lập cách phối hợp và đánh giá khả năng vận hành tại đó.",
+          "options": [
+            {
+              "text": "Khảo sát điểm phía bên kia cầu có lối tiếp cận khác, rồi lập quy trình phối hợp với trung tâm hiện có.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án này nhắm trực tiếp vào điểm yếu chung là cây cầu và tính đến việc phối hợp giữa các địa điểm."
+            },
+            {
+              "text": "Đặt thêm cơ sở cạnh trung tâm vì vị trí gần nhau giúp mọi hoạt động dễ quản lý hơn.",
+              "is_correct": false,
+              "feedback": "Vị trí gần trung tâm có thể đơn giản hóa một số việc, nhưng không giúp khu dân cư tiếp cận dịch vụ nếu cây cầu bị đóng."
+            },
+            {
+              "text": "Chọn bất kỳ khu đất nào phía bên kia cầu mà không kiểm tra các tuyến đường khi mưa lớn.",
+              "is_correct": false,
+              "feedback": "Một điểm khác phía cầu chưa chắc tạo được dự phòng nếu lối tiếp cận của nó cũng bị gián đoạn."
+            },
+            {
+              "text": "Giữ nguyên bố trí hiện tại và chỉ thông báo cho cư dân rằng cầu có thể bị đóng.",
+              "is_correct": false,
+              "feedback": "Thông tin về nguy cơ cần thiết, nhưng không thay thế phương án duy trì hỗ trợ khi cầu thực sự bị đóng."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

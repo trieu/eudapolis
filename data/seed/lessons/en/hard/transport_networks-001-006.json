@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "transport_networks",
+  "language_code": "en",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_02b57d55afeb588c006af41fe6a5dc87d2b53475b307cd5e97",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "A Crossing That Cannot Be Bypassed",
+      "summary": "A river crossing connects residents to jobs and urgent services, but periodic closures leave the whole district dependent on a single route. The key question is whether to add approach-road capacity or address the missing backup connection; widening alone may not improve access when the crossing itself is unavailable.",
+      "learning_objectives": [
+        "Distinguish a crossing bottleneck from an approach-road bottleneck.",
+        "Explain how dependence on one crossing can disrupt essential trips.",
+        "Prioritize a response that accounts for reliability, environmental limits, and maintenance."
+      ],
+      "facts": [
+        "A road network can have adequate capacity most days yet remain vulnerable if one essential link has no practical alternative.",
+        "Widening roads leading to a closed crossing does not restore a route across the river; it addresses a different possible bottleneck.",
+        "A second crossing can improve route choice and resilience, but only if its approach roads connect usefully to destinations and can also be maintained.",
+        "A route's benefits must be weighed against the land and habitat it affects; a less direct or carefully aligned option may avoid concentrating harm."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, one bridge connects a riverside residential district to clinics, workplaces, and the rest of the street network. Inspection and repair work sometimes closes the bridge. During normal operation, its approach roads are not consistently congested, but residents and emergency workers have no dependable road alternative during a closure.",
+        "planning_challenge": "The city must decide whether to widen the bridge approaches or plan a second crossing. Widening may help during busy periods, while another crossing could improve access during closures but would affect a sensitive riverbank area.",
+        "player_task": "Choose which option to prioritize for planning, using reliable access to essential services as the main criterion, while accounting for environmental review and the upkeep of any new connection.",
+        "constraints": [
+          "A sensitive riverbank habitat limits where another crossing could be considered.",
+          "The current bridge needs ongoing inspection and repair, regardless of any new construction.",
+          "The budget cannot support both a major approach-road widening and a second crossing at the same time.",
+          "A new crossing would still need connected approach roads to be useful."
+        ],
+        "reflection_question": "How would you balance reliable access during bridge closures against the land and habitat affected by an alternative crossing?"
+      },
+      "questions": [
+        {
+          "prompt": "When the bridge is closed, why is widening only its approach roads unlikely to solve the district's main access problem?",
+          "explanation": "The district depends on a single crossing. More approach-road capacity cannot provide a route across the river when that crossing is unavailable.",
+          "options": [
+            {
+              "text": "Because the closure removes the only road connection across the river, not just space on the approaches.",
+              "is_correct": true,
+              "feedback": "Correct. This identifies the critical dependency: approach capacity cannot replace a crossing that is closed."
+            },
+            {
+              "text": "Because widening the approaches would make the bridge close more often.",
+              "is_correct": false,
+              "feedback": "This assumes a direct effect on closure frequency that the scenario does not establish. The main issue is the lack of an alternative crossing."
+            },
+            {
+              "text": "Because residents can be assumed to use another nearby crossing during repairs.",
+              "is_correct": false,
+              "feedback": "The scenario says there is no dependable road alternative, so assuming another crossing overlooks the stated access gap."
+            },
+            {
+              "text": "Because approach roads never affect travel when a bridge is open.",
+              "is_correct": false,
+              "feedback": "Approach roads can affect travel when the bridge is operating. They simply do not solve the separate problem of a full closure."
+            }
+          ]
+        },
+        {
+          "prompt": "Which planning choice best addresses the stated goal of keeping essential trips possible during closures?",
+          "explanation": "Planning a second crossing and its connected approaches directly addresses the single-crossing dependency. The choice should still be tested against habitat impacts and a credible maintenance plan; it does not imply that every closure or delay will be prevented.",
+          "options": [
+            {
+              "text": "Widen the approaches first, treating the existing crossing as the only route for the long term.",
+              "is_correct": false,
+              "feedback": "This could address some busy-period approach delays, but it leaves essential trips dependent on the same crossing during closures."
+            },
+            {
+              "text": "Plan a second crossing with connected approaches, and compare alignments and upkeep needs before committing to construction.",
+              "is_correct": true,
+              "feedback": "Correct. This targets the reliability gap while recognizing that connection, environmental review, and maintenance all matter."
+            },
+            {
+              "text": "Add capacity to the streets nearest the river without planning how vehicles cross it.",
+              "is_correct": false,
+              "feedback": "More capacity on one side of the river does not by itself create a route across it."
+            },
+            {
+              "text": "Delay all action until the existing bridge has a major failure.",
+              "is_correct": false,
+              "feedback": "Waiting for a failure leaves residents exposed to a known single-route vulnerability and does not prepare an alternative."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Near the Ferry, Still Hard to Reach",
+      "summary": "A ferry terminal appears close to some homes, but the route to it is steep, difficult to use without a car, and poorly matched to shift workers' schedules. This lesson distinguishes proximity from practical access and asks which improvements serve residents who cannot simply drive to the terminal.",
+      "learning_objectives": [
+        "Explain why distance alone does not establish access to a transport service.",
+        "Identify physical and schedule barriers affecting different residents.",
+        "Compare a road-focused improvement with a connected, accessible trip to a terminal."
+      ],
+      "facts": [
+        "Proximity is not the same as access: a nearby service may still be hard to reach if the route is steep, unsafe, discontinuous, or unavailable at the needed time.",
+        "A trip depends on its full chain of connections. A useful terminal connection can fail residents if the route to it or the onward service does not fit their needs.",
+        "Road improvements may shorten or simplify some car trips without improving access for people who do not drive.",
+        "Designing for residents with different mobility and work schedules can reveal barriers hidden by a citywide average travel time."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, a Ferry terminal sits across the water from a residential neighbourhood. The terminal looks close on a map, but the direct road is steep and lacks a continuous safe walking route. The feeder bus stops running before some hospital and warehouse shifts end. Older residents, wheelchair users, and workers without cars describe very different obstacles.",
+        "planning_challenge": "The city can improve the road for drivers or fund a more accessible route to the terminal with feeder service that better matches residents' travel times. The first option may help some journeys quickly; the second depends on coordination between street access and ongoing service.",
+        "player_task": "Compare the options and prioritize the one that improves practical access for residents who cannot rely on a car, while identifying the service and route connections it requires.",
+        "constraints": [
+          "The hillside limits how direct a walking route can be.",
+          "The feeder service requires ongoing coordination and operating support, not just construction.",
+          "Road space is constrained where the neighbourhood meets the waterfront.",
+          "Residents' travel needs vary by mobility, destination, and work schedule."
+        ],
+        "reflection_question": "Whose access might improve or worsen under your choice, and how would you find out whether the terminal became more usable in practice?"
+      },
+      "questions": [
+        {
+          "prompt": "Why does the terminal's short map distance not prove that residents have good access to it?",
+          "explanation": "Access depends on whether people can make the whole trip using routes and services they can use at the times they need them. The steep route and early-ending feeder service create barriers despite the terminal's proximity.",
+          "options": [
+            {
+              "text": "Because map distance matters only for residents who live beside the terminal.",
+              "is_correct": false,
+              "feedback": "This does not explain the barriers in the scenario. Residents can live nearby yet still face difficult routes or unavailable service."
+            },
+            {
+              "text": "Because access depends on a usable route and service at the needed time, not distance alone.",
+              "is_correct": true,
+              "feedback": "Correct. The steep route, missing continuous walking access, and service hours all affect whether the terminal is practically reachable."
+            },
+            {
+              "text": "Because the terminal is across water, so no road or feeder connection can help.",
+              "is_correct": false,
+              "feedback": "The water crossing is part of the trip, but the scenario specifically describes possible road and feeder connections to the terminal."
+            },
+            {
+              "text": "Because a close terminal is useful only to people who drive.",
+              "is_correct": false,
+              "feedback": "This overlooks accessible walking and feeder connections, which can improve access for people who do not drive."
+            }
+          ]
+        },
+        {
+          "prompt": "If the priority is improving terminal access for people without cars, which approach is more responsive to the scenario?",
+          "explanation": "A continuous, accessible route paired with feeder service that fits shift times addresses the barriers faced by non-drivers. Widening may help some drivers but does not by itself resolve those route and schedule gaps.",
+          "options": [
+            {
+              "text": "Widen the steep road and leave the walking route and feeder schedule unchanged.",
+              "is_correct": false,
+              "feedback": "This may help some drivers, but it leaves the stated walking and service-time barriers in place."
+            },
+            {
+              "text": "Move the terminal farther from the neighbourhood so road access can be planned more easily.",
+              "is_correct": false,
+              "feedback": "This risks making access harder and does not address the existing route and service barriers."
+            },
+            {
+              "text": "Connect an accessible walking route to the terminal and coordinate feeder service with residents' travel times.",
+              "is_correct": true,
+              "feedback": "Correct. This links physical access with service availability and directly responds to the needs of non-drivers and shift workers."
+            },
+            {
+              "text": "Promote car use as the main way to reach the terminal while retaining the current service hours.",
+              "is_correct": false,
+              "feedback": "This assumes residents can drive and leaves the early service cutoff unresolved."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "One Corridor, Several Kinds of Demand",
+      "summary": "A growing residential area shares its only main road with school trips and freight traffic serving a Freight terminal. Average conditions can conceal periods when these demands overlap, while adding road capacity may also affect future development. The planning judgment is how to protect reliable access without treating a single forecast as certain.",
+      "learning_objectives": [
+        "Identify how overlapping travel demand can create risks hidden by average conditions.",
+        "Compare nominal road capacity with reliable service under peak demand or disruption.",
+        "Prioritize a network response using explicit access and uncertainty criteria."
+      ],
+      "facts": [
+        "A road that appears adequate on an average day may have difficulty when school, work, and freight trips overlap; timing and trip patterns affect effective service.",
+        "A single route creates a reliability risk as well as a capacity concern: a disruption can affect residents, workers, and deliveries at once.",
+        "Freight terminal access depends on connected routes beyond the terminal itself; local streets may carry the effects of a regional movement.",
+        "Adding road capacity can influence where development is considered, but the amount and location of any resulting growth are uncertain and depend on other decisions."
+      ],
+      "scenario": {
+        "context": "A residential edge of a city in Eudapolis is growing, and its only continuous main road also serves school trips and vehicles travelling to a Freight terminal. Residents report queues during some school and work periods, although traffic is lighter at other times. The city has not yet established how often the demands overlap or how much traffic would shift if another route were available.",
+        "planning_challenge": "The city must choose a near-term priority: widen the existing corridor or secure a connected secondary route that could provide another way in and out. Widening addresses the current road; a second route could improve options but may open pressure for more development along its path.",
+        "player_task": "Prioritize one option using reliable access for residents and essential trips as the criterion, and explain how uncertainty about peak demand and future development should affect the decision.",
+        "constraints": [
+          "Only one major corridor improvement can be advanced in the current planning period.",
+          "The growing area has uneven demand across the day, and the city lacks a complete picture of peak overlaps.",
+          "The possible secondary route crosses land that is also being considered for future development.",
+          "Freight traffic needs a continuous connection, while local streets are not intended to serve as unrestricted substitutes for the main corridor."
+        ],
+        "reflection_question": "What evidence would make you revise your priority if growth, freight patterns, or peak congestion develop differently than expected?"
+      },
+      "questions": [
+        {
+          "prompt": "Which risk should planners diagnose before relying on average traffic conditions to judge this corridor?",
+          "explanation": "Average conditions can conceal simultaneous peaks and the consequences of having just one continuous route. Understanding when demand overlaps and how disruption affects access is important before concluding that the corridor is adequate.",
+          "options": [
+            {
+              "text": "That the average traffic level proves the corridor will remain reliable as the area grows.",
+              "is_correct": false,
+              "feedback": "An average does not show peak overlap, disruption risk, or how demand may change as the area grows."
+            },
+            {
+              "text": "That Freight terminal traffic must be the only cause of queues on the corridor.",
+              "is_correct": false,
+              "feedback": "The scenario identifies several kinds of travel demand but does not establish a single cause."
+            },
+            {
+              "text": "That overlapping school, work, and freight trips, combined with a single route, may create peak and disruption risks hidden by averages.",
+              "is_correct": true,
+              "feedback": "Correct. This diagnosis connects timing, shared demand, and the consequences of having no continuous alternative."
+            },
+            {
+              "text": "That lighter traffic outside peak periods means the corridor cannot have a capacity problem.",
+              "is_correct": false,
+              "feedback": "Quiet periods do not rule out queues when several demands overlap at busier times."
+            }
+          ]
+        },
+        {
+          "prompt": "Given uncertain peak demand and the goal of maintaining access if the main corridor is disrupted, which near-term priority is most defensible?",
+          "explanation": "Securing and evaluating a connected secondary route directly addresses the single-route vulnerability, while later design can respond to better demand information and development choices. It still requires review of land impacts and should not be treated as a guaranteed solution to all congestion.",
+          "options": [
+            {
+              "text": "Widen the existing corridor immediately, using lighter off-peak conditions to dismiss the need for another route.",
+              "is_correct": false,
+              "feedback": "This relies on conditions that do not represent peak demand and leaves the single-route vulnerability unaddressed."
+            },
+            {
+              "text": "Secure and assess a feasible secondary route, including its connections and land-use effects, before committing to construction.",
+              "is_correct": true,
+              "feedback": "Correct. This prioritizes route choice and reliability while allowing uncertain demand and development impacts to inform later decisions."
+            },
+            {
+              "text": "Direct school and freight traffic onto neighbourhood streets without checking their suitability.",
+              "is_correct": false,
+              "feedback": "This could transfer disruption and safety burdens to local streets rather than provide a planned, connected alternative."
+            },
+            {
+              "text": "Assume the Freight terminal will reduce its traffic, and postpone all corridor planning.",
+              "is_correct": false,
+              "feedback": "The scenario provides no basis for assuming freight demand will decline, and postponement leaves a known single-route dependency."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "A Port Route Across Unequal Ground",
+      "summary": "A proposed road to a Port could reduce heavy traffic through one residential area, but its possible alignments would place new burdens on different communities and open land. A citywide travel-time benefit is not enough to judge fairness. Planners must examine who bears the disruption now and what land-use pressures a new route could create later.",
+      "learning_objectives": [
+        "Compare how alternative transport alignments distribute benefits and burdens.",
+        "Evaluate spatial equity using the experience of affected residents, not only citywide totals.",
+        "Explain how new connections may influence later land-use choices without assuming a certain outcome."
+      ],
+      "facts": [
+        "Spatial equity concerns where benefits and harms fall; a citywide improvement can coexist with concentrated local disruption.",
+        "A route that moves heavy vehicles away from one neighbourhood may shift noise, traffic, or safety concerns to another, so the full corridor and its neighbours matter.",
+        "A new road can make nearby land more accessible and may influence development decisions, but it does not guarantee that development will occur.",
+        "Land used for transport can compete with housing, livelihoods, habitat, or open space; comparing alignments should account for those uses as well as movement."
+      ],
+      "scenario": {
+        "context": "A Port in a city in Eudapolis is served by heavy vehicles that pass through a residential neighbourhood. Residents there want relief, including families living beside the current route. A possible bypass along the industrial edge could reduce traffic in that neighbourhood but would cross productive open land and pass near another community with fewer alternative routes.",
+        "planning_challenge": "The city must compare upgrading the existing route with developing an edge alignment. The existing route keeps traffic in a place already burdened; the edge route could shift the burden and change access to undeveloped land.",
+        "player_task": "Compare who benefits and who bears the costs under each option, then choose a planning direction that gives particular attention to groups with the least ability to avoid exposure and to long-term land-use effects.",
+        "constraints": [
+          "The current route passes close to homes and community destinations.",
+          "The edge alignment would use productive open land and pass near another residential area.",
+          "Port access must remain connected to the wider road network.",
+          "Neither option can remove all local effects, and residents differ in their ability to relocate or change travel routes."
+        ],
+        "reflection_question": "If the edge route eases pressure in one neighbourhood but changes development pressure elsewhere, what would you protect or monitor over the long term?"
+      },
+      "questions": [
+        {
+          "prompt": "Which test best evaluates spatial equity when comparing the two Port access options?",
+          "explanation": "A fair comparison asks where the benefits and burdens fall, especially for residents with fewer ways to avoid exposure. Citywide travel time alone can hide a transfer of harm from one neighbourhood to another.",
+          "options": [
+            {
+              "text": "Compare only the overall travel time to the Port, since a citywide gain benefits every neighbourhood equally.",
+              "is_correct": false,
+              "feedback": "A citywide average does not show whether local traffic or other burdens are concentrated on particular residents."
+            },
+            {
+              "text": "Compare which alignment is shortest, without examining nearby homes or land uses.",
+              "is_correct": false,
+              "feedback": "A short route may still place disproportionate burdens on residents or use land important to other purposes."
+            },
+            {
+              "text": "Compare the distribution of benefits and burdens for both neighbouring communities, including who has fewer ways to avoid them.",
+              "is_correct": true,
+              "feedback": "Correct. This makes the location of impacts and residents' ability to respond central to the equity assessment."
+            },
+            {
+              "text": "Count the number of road links in each option, treating each affected area as equally exposed.",
+              "is_correct": false,
+              "feedback": "Link counts do not reveal which people or places experience the effects, or how severe their constraints may be."
+            }
+          ]
+        },
+        {
+          "prompt": "What longer-term consequence should the city consider before selecting the edge alignment?",
+          "explanation": "Improved access may influence future decisions about nearby land and could increase development pressure. That outcome is not certain, but considering it helps the city avoid treating a route decision as separate from future land use.",
+          "options": [
+            {
+              "text": "That the new route will certainly cause all open land nearby to become industrial development.",
+              "is_correct": false,
+              "feedback": "The route may influence development pressure, but the scenario does not support a certain outcome or a specific amount of change."
+            },
+            {
+              "text": "That a new connection may make nearby land more attractive for development, changing future land-use pressures.",
+              "is_correct": true,
+              "feedback": "Correct. This is a plausible long-term effect to assess while recognizing that development depends on other choices and conditions."
+            },
+            {
+              "text": "That moving traffic to the edge will permanently remove all transport impacts from residential areas.",
+              "is_correct": false,
+              "feedback": "The edge route also passes near a community, and no route can be assumed to remove every local effect."
+            },
+            {
+              "text": "That land use will remain unchanged because transport routes do not affect development decisions.",
+              "is_correct": false,
+              "feedback": "Accessibility can influence land-use choices, even though it does not determine them by itself."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "A Bridge Needs More Than a Ribbon Cutting",
+      "summary": "A proposed Bridge could connect a growing district to a Freight terminal, but the approaches need repair and maintenance staff are already stretched. A new structure alone would not guarantee a dependable end-to-end route. This lesson examines how capital construction, routine operation, and the condition of connected links shape the whole service over time.",
+      "learning_objectives": [
+        "Identify the connected services and assets needed for a transport link to function reliably.",
+        "Distinguish construction decisions from ongoing operation and maintenance responsibilities.",
+        "Anticipate how a new connection could shift traffic and upkeep burdens to existing streets."
+      ],
+      "facts": [
+        "A bridge provides a connection only as part of a wider network; approach roads and links to destinations also affect whether trips can use it.",
+        "Construction and ongoing operation are different commitments. Inspection, repair planning, and available staff affect whether infrastructure remains serviceable.",
+        "A new route can redirect traffic onto local streets; where those streets are not suited to the change, benefits in one location may create burdens elsewhere.",
+        "Lifecycle planning considers the needs and responsibilities that continue after construction, rather than treating the opening of an asset as the end of the decision."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, planners are considering a Bridge linking a growing district to a Freight terminal. The current connection is indirect. The proposed bridge would meet an approach road that needs repair, and the team responsible for inspecting existing structures has limited staff. Neighbourhood streets near the terminal are narrow and already used by residents.",
+        "planning_challenge": "The city must decide whether to proceed with the bridge now or first coordinate approach-road repairs, inspection capacity, and freight routing. A connection could improve network choice, but incomplete planning may leave the bridge underused or shift traffic and maintenance burdens elsewhere.",
+        "player_task": "Recommend a lifecycle plan that identifies the essential connected links and ongoing responsibilities before construction, and explain how you would check for unintended traffic shifts.",
+        "constraints": [
+          "The approach road needs repair before it can reliably serve additional trips.",
+          "Inspection staff are also responsible for existing structures across the city.",
+          "Freight terminal access depends on several connected road links, not only the proposed bridge.",
+          "Nearby neighbourhood streets have limited space and serve homes and local destinations."
+        ],
+        "reflection_question": "If the bridge is built, who should be responsible for its long-term upkeep and for responding if traffic burdens shift to neighbourhood streets?"
+      },
+      "questions": [
+        {
+          "prompt": "Which dependency most clearly needs to be addressed for the proposed Bridge to provide a dependable connection to the Freight terminal?",
+          "explanation": "The bridge is only one part of the route. Its approaches need repair, and inspection capacity is needed over time; ignoring either can undermine dependable service even if construction is completed.",
+          "options": [
+            {
+              "text": "The bridge's connection to repaired approaches and a workable inspection and maintenance plan.",
+              "is_correct": true,
+              "feedback": "Correct. This considers both the connected route and the ongoing capacity needed to keep it serviceable."
+            },
+            {
+              "text": "The bridge's visual design, assuming that it will ensure the approaches remain usable.",
+              "is_correct": false,
+              "feedback": "Appearance does not resolve the stated approach-road repair or inspection needs."
+            },
+            {
+              "text": "The bridge's opening date, treating construction completion as sufficient for reliable service.",
+              "is_correct": false,
+              "feedback": "Completion alone does not repair the approach or provide continuing inspection and maintenance."
+            },
+            {
+              "text": "The bridge's distance from the terminal, without considering the intervening road links.",
+              "is_correct": false,
+              "feedback": "Distance overlooks the connected route that freight and other trips must actually use."
+            }
+          ]
+        },
+        {
+          "prompt": "If the bridge opens before neighbourhood access and freight routing are reviewed, what unintended consequence should planners watch for?",
+          "explanation": "A new connection may redirect trips onto streets that were not intended to carry them, shifting disruption and upkeep needs to nearby residents. Monitoring and planning the full route helps reveal such a transfer rather than assuming it will occur or be harmless.",
+          "options": [
+            {
+              "text": "That the bridge will eliminate all traffic on the existing network, removing the need for local maintenance.",
+              "is_correct": false,
+              "feedback": "A new connection does not guarantee that traffic disappears from other routes or that maintenance needs end."
+            },
+            {
+              "text": "That the bridge will automatically repair the approach road as vehicles begin using it.",
+              "is_correct": false,
+              "feedback": "The scenario identifies repair as a separate need; use of the bridge would not perform that work."
+            },
+            {
+              "text": "That the bridge may shift freight traffic and repair burdens onto neighbourhood streets with limited space.",
+              "is_correct": true,
+              "feedback": "Correct. This identifies a plausible spillover effect and the residents and local streets that may bear it."
+            },
+            {
+              "text": "That neighbourhood streets will become unnecessary once the terminal has a second connection.",
+              "is_correct": false,
+              "feedback": "Local streets still serve homes and destinations, and the scenario does not suggest that the bridge replaces them."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "A Freight Policy That Does Not Move the Burden",
+      "summary": "Heavy vehicles travel near a school and housing for older residents on their way to a Freight terminal. Restricting one street may reduce exposure there but could divert traffic to another neighbourhood with fewer alternatives. A useful policy evaluation must consider both access and where risk lands, then monitor conditions at the places and times that matter.",
+      "learning_objectives": [
+        "Evaluate whether a freight-routing policy reduces risk without shifting it to another vulnerable group.",
+        "Identify the need to preserve essential access while managing heavy-vehicle routes.",
+        "Select a monitoring indicator that can reveal unequal exposure and policy spillover."
+      ],
+      "facts": [
+        "A restriction on one street can redirect traffic rather than eliminate trips, so evaluation should check likely alternative routes and who lives beside them.",
+        "Reducing exposure near one sensitive place is not enough to establish that a policy is fair if another group receives more of the burden.",
+        "Policy performance depends on implementation and compliance as well as the written rule; a route plan needs to be understandable and workable for drivers and operators.",
+        "A citywide average can conceal street-level and time-specific exposure. Monitoring by location and time can reveal changes that an overall total misses."
+      ],
+      "scenario": {
+        "context": "A Freight terminal in a city in Eudapolis generates heavy-vehicle trips on streets near a school and housing for older residents. The city is considering restricting through-trucks on the school street and directing them to another route. That alternative passes a lower-income neighbourhood whose residents have fewer route choices and have raised concerns about additional traffic.",
+        "planning_challenge": "The city must evaluate whether the proposed routing rule reduces exposure overall or simply transfers it. It needs to preserve reliable freight access while protecting groups who may have limited ability to avoid traffic impacts.",
+        "player_task": "Assess what conditions a fair and workable routing policy should meet, then choose a monitoring indicator that can reveal whether exposure is changing unevenly across affected streets.",
+        "constraints": [
+          "The Freight terminal must remain reachable for necessary freight movements.",
+          "Both candidate routes pass near homes or community destinations.",
+          "Residents differ in age, mobility, and ability to avoid or respond to traffic exposure.",
+          "The city has no complete street-by-street picture of heavy-vehicle movements at different times."
+        ],
+        "reflection_question": "If the school street becomes quieter but traffic increases near the lower-income neighbourhood, how should that affect the policy and the way residents take part in reviewing it?"
+      },
+      "questions": [
+        {
+          "prompt": "Which approach best evaluates the proposed truck-routing restriction against the goal of reducing unequal exposure?",
+          "explanation": "A restriction should be judged across all affected streets, not only the street where it applies. Checking both exposure and freight access can reveal whether the policy reduces risk or transfers it to residents with fewer options.",
+          "options": [
+            {
+              "text": "Approve the restriction if traffic falls on the school street, without reviewing the alternative route.",
+              "is_correct": false,
+              "feedback": "This could overlook a transfer of traffic and exposure to the lower-income neighbourhood."
+            },
+            {
+              "text": "Evaluate changes on both routes and preserve workable Freight terminal access, revising the plan if burdens shift.",
+              "is_correct": true,
+              "feedback": "Correct. This assesses the policy across affected communities while retaining the stated need for terminal access."
+            },
+            {
+              "text": "Reject any routing policy because freight traffic cannot be directed through a city.",
+              "is_correct": false,
+              "feedback": "This dismisses the possibility of managing routes and does not assess which option better protects residents."
+            },
+            {
+              "text": "Choose the route with the shortest drive for freight, without comparing nearby residents' exposure.",
+              "is_correct": false,
+              "feedback": "This treats travel efficiency as the only criterion and ignores the unequal impacts the policy is meant to address."
+            }
+          ]
+        },
+        {
+          "prompt": "Which monitoring indicator would best reveal whether the policy shifts heavy-vehicle exposure between neighbourhoods?",
+          "explanation": "Tracking heavy-vehicle movements by street and time near both the school and the lower-income neighbourhood can reveal where exposure changes. A single citywide total or a count from only the restricted street could hide displacement.",
+          "options": [
+            {
+              "text": "The total number of freight vehicles entering the city, without recording their routes or travel times.",
+              "is_correct": false,
+              "feedback": "A citywide total cannot show whether traffic has shifted from one affected street to another."
+            },
+            {
+              "text": "The number of road signs installed to announce the restriction.",
+              "is_correct": false,
+              "feedback": "Signs show an implementation activity, not whether traffic patterns or exposure changed."
+            },
+            {
+              "text": "The average travel time to the Freight terminal across the whole city.",
+              "is_correct": false,
+              "feedback": "An overall travel-time average does not identify which streets or residents experience changed heavy-vehicle movements."
+            },
+            {
+              "text": "Heavy-vehicle counts by street and time near both affected neighbourhoods, compared before and after the policy.",
+              "is_correct": true,
+              "feedback": "Correct. This disaggregated indicator can reveal both local change and possible spillover while comparing conditions over time."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

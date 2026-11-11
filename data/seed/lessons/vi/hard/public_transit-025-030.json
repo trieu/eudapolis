@@ -1,0 +1,510 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "public_transit",
+  "language_code": "vi",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "model_name": "gpt-6.1-terra",
+  "reasoning_effort": "medium",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_03033694a29068a7006af43d15d9d487d2af67dd2bceb4e7f2",
+  "lessons": [
+    {
+      "scenario_number": 25,
+      "title": "Lắng nghe người đi lại trước khi chọn tuyến",
+      "summary": "Một tuyến giao thông công cộng chỉ hữu ích khi người dân có thể đến điểm dừng và sử dụng dịch vụ vào lúc họ cần. Tham gia của cư dân giúp thành phố phát hiện những rào cản mà bản đồ khoảng cách có thể bỏ sót, nhưng cũng đòi hỏi cân nhắc ý kiến của các nhóm khác nhau.",
+      "learning_objectives": [
+        "Xác định các điều kiện phụ thuộc quyết định khả năng sử dụng giao thông công cộng.",
+        "So sánh các cách thu thập ý kiến của nhóm cư dân có lịch đi lại khác nhau.",
+        "Phân tích hệ quả không mong muốn của việc cải thiện tuyến mà không bảo đảm khả năng tiếp cận."
+      ],
+      "facts": [
+        "Khoảng cách ngắn đến điểm dừng không bảo đảm khả năng tiếp cận: đường đi an toàn, có thể sử dụng bằng xe lăn và phù hợp với thời gian làm việc cũng quan trọng.",
+        "Dịch vụ phụ thuộc vào sự kết hợp giữa tuyến, lịch chạy, thông tin và kết nối đi bộ; cải thiện một yếu tố có thể chưa đủ nếu yếu tố khác vẫn là rào cản.",
+        "Một cuộc họp vào giờ hành chính có thể bỏ sót người làm theo ca hoặc người chăm sóc gia đình, khiến nhu cầu được ghi nhận không đầy đủ.",
+        "Tuyến hấp dẫn hơn có thể làm khu vực quanh điểm dừng được nhiều người tìm đến; nếu chi phí nhà ở tăng, một số cư dân có thể không còn hưởng được lợi ích tại chỗ."
+      ],
+      "scenario": {
+        "context": "Trong một khu dân cư của Eudapolis, người làm theo ca cần đến khu việc làm vào những giờ khác nhau. Người dùng xe lăn cho biết lối đi đến Bến xe buýt gần nhà bị gián đoạn, còn một số cư dân khác muốn giảm thời gian chờ.",
+        "planning_challenge": "Thành phố muốn cải thiện việc đi lại nhưng chưa rõ nên ưu tiên lịch chạy hay đường tiếp cận. Các cuộc họp trước chủ yếu thu hút người có thể đến vào ban ngày, trong khi nguồn lực cho khảo sát và cải thiện đều có giới hạn.",
+        "player_task": "Chọn cách chẩn đoán nhu cầu và so sánh phương án dựa trên trải nghiệm của các nhóm cư dân, trước khi quyết định ưu tiên.",
+        "constraints": [
+          "Lịch tham vấn ban ngày khó tiếp cận người làm theo ca.",
+          "Lối đi chưa liên tục có thể làm lợi ích từ lịch chạy tốt hơn không đến được với người dùng xe lăn.",
+          "Nguồn lực không đủ để xử lý đồng thời mọi đề xuất; thành phố cũng lo ngại chi phí nhà ở quanh điểm dừng có thể tăng."
+        ],
+        "reflection_question": "Thành phố nên xử lý thế nào nếu các nhóm cư dân ưu tiên những cải thiện khác nhau và lợi ích của tuyến có thể làm thay đổi chi phí nhà ở?"
+      },
+      "questions": [
+        {
+          "prompt": "Để biết việc điều chỉnh lịch chạy có giúp người dùng xe lăn đi làm hay không, thành phố nên kiểm tra kết hợp nào?",
+          "explanation": "Lịch phù hợp chỉ tạo ra khả năng sử dụng thực tế nếu người đi lại cũng có thể đến điểm dừng và biết cách sử dụng dịch vụ.",
+          "options": [
+            {
+              "text": "Kiểm tra lịch chạy cùng lối tiếp cận liên tục và thông tin dễ sử dụng.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này xem xét các mắt xích cùng cần thiết cho một chuyến đi."
+            },
+            {
+              "text": "Kiểm tra lịch chạy cùng khoảng cách trên bản đồ, không xét chất lượng lối đi.",
+              "is_correct": false,
+              "feedback": "Khoảng cách ngắn không cho biết lối đi có liên tục hay phù hợp với xe lăn hay không."
+            },
+            {
+              "text": "Kiểm tra lịch chạy cùng ý kiến của những người dự họp ban ngày.",
+              "is_correct": false,
+              "feedback": "Nhóm dự họp có thể không đại diện cho người làm theo ca hoặc người gặp rào cản tiếp cận."
+            },
+            {
+              "text": "Kiểm tra lịch chạy cùng số đề xuất về tốc độ hành trình.",
+              "is_correct": false,
+              "feedback": "Tốc độ hành trình không giải quyết được việc người dân có thể đến điểm dừng hay không."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu tuyến được cải thiện thu hút thêm người đến khu vực, hệ quả nào cần theo dõi để cư dân hiện tại không bị bỏ quên?",
+          "explanation": "Lợi ích tiếp cận có thể đi kèm áp lực lên chi phí nhà ở; theo dõi cả hai giúp nhận diện nguy cơ cư dân phải chuyển đi.",
+          "options": [
+            {
+              "text": "Chi phí nhà ở và khả năng cư dân hiện tại tiếp tục sống gần tuyến.",
+              "is_correct": true,
+              "feedback": "Đúng. Chỉ số này giúp phát hiện khi người dự kiến hưởng lợi có nguy cơ không còn ở lại."
+            },
+            {
+              "text": "Màu sắc và hình thức của các bảng thông tin tại điểm dừng.",
+              "is_correct": false,
+              "feedback": "Hình thức bảng có thể quan trọng cho thông tin, nhưng không cho thấy áp lực lên nhà ở."
+            },
+            {
+              "text": "Số ý kiến ủng hộ tuyến tại cuộc họp ban ngày.",
+              "is_correct": false,
+              "feedback": "Ý kiến tại một cuộc họp không phản ánh đầy đủ thay đổi về chi phí hay khả năng ở lại."
+            },
+            {
+              "text": "Khoảng cách từ điểm dừng đến trung tâm khu dân cư.",
+              "is_correct": false,
+              "feedback": "Khoảng cách không cho biết cư dân có còn đủ khả năng sống gần dịch vụ hay không."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 26,
+      "title": "Lợi ích hôm nay và trách nhiệm ngày mai",
+      "summary": "Mở rộng giao thông công cộng có thể giúp người dân đi lại thuận tiện hơn ngay bây giờ, nhưng công trình và dịch vụ còn cần được duy trì về sau. Quyết định có trách nhiệm phải xem xét cả lợi ích hiện tại lẫn nghĩa vụ mà thế hệ sau sẽ tiếp nhận.",
+      "learning_objectives": [
+        "Đánh giá phương án giao thông theo lợi ích trước mắt và khả năng duy trì lâu dài.",
+        "Giải thích sự khác nhau giữa hoàn thành công trình và duy trì dịch vụ.",
+        "Chọn chỉ báo theo dõi có ích cho việc điều chỉnh chính sách."
+      ],
+      "facts": [
+        "Chi phí giao thông không kết thúc khi công trình hoàn thành; bảo trì, nhân sự và vận hành tiếp tục đòi hỏi nguồn lực.",
+        "Một phương án lớn có thể tạo lợi ích dài hạn, nhưng rủi ro tăng nếu nhu cầu hành khách hoặc nguồn lực duy trì khác với dự kiến.",
+        "Đầu tư từng bước có thể giữ khả năng điều chỉnh, dù một số lợi ích có thể đến chậm hơn.",
+        "Theo dõi cả mức sử dụng và mức độ tin cậy của dịch vụ giúp phân biệt nhu cầu yếu với tình trạng người dân muốn đi nhưng dịch vụ khó sử dụng."
+      ],
+      "scenario": {
+        "context": "Một thành phố đang phát triển trong Eudapolis có cư dân muốn bớt phụ thuộc vào xe cá nhân. Nhu cầu đi lại tương lai chưa rõ vì khu việc làm có thể thay đổi, còn chính quyền mới chỉ xác định được nguồn lực duy trì trong giai đoạn đầu.",
+        "planning_challenge": "Thành phố cân nhắc đầu tư một Ga tàu điện ngầm ngay hoặc cải thiện dịch vụ xe buýt hiện có trước rồi xem xét đầu tư lớn sau. Phương án đầu có thể tạo nền tảng lâu dài nhưng ràng buộc nguồn lực; phương án sau linh hoạt hơn nhưng có thể trì hoãn một số lợi ích.",
+        "player_task": "Đánh giá hai phương án theo lợi ích hiện tại, sự không chắc chắn về nhu cầu và nghĩa vụ vận hành đối với thế hệ sau.",
+        "constraints": [
+          "Nguồn lực duy trì sau giai đoạn đầu chưa được bảo đảm.",
+          "Vị trí và quy mô nhu cầu đi lại tương lai chưa chắc chắn.",
+          "Cư dân cần cải thiện đi lại sớm, trong khi lựa chọn đầu tư lớn có thể hạn chế khả năng điều chỉnh về sau."
+        ],
+        "reflection_question": "Thế hệ hiện tại nên chấp nhận trì hoãn lợi ích nào để giảm rủi ro chuyển nghĩa vụ duy trì sang thế hệ sau?"
+      },
+      "questions": [
+        {
+          "prompt": "Với thông tin hiện có, cách đánh giá chính sách nào cân bằng tốt nhất lợi ích trước mắt và trách nhiệm lâu dài?",
+          "explanation": "Đánh giá công bằng cần xét dịch vụ nhận được hôm nay, nghĩa vụ duy trì và khả năng ứng phó nếu nhu cầu thay đổi.",
+          "options": [
+            {
+              "text": "So sánh lợi ích sớm, nhu cầu chưa chắc chắn và nguồn lực vận hành lâu dài của cả hai phương án.",
+              "is_correct": true,
+              "feedback": "Đúng. Các tiêu chí này làm rõ cả lợi ích và nghĩa vụ được chuyển qua thời gian."
+            },
+            {
+              "text": "Chọn phương án có công trình lớn hơn vì công trình lớn luôn phục vụ tương lai tốt hơn.",
+              "is_correct": false,
+              "feedback": "Quy mô công trình không bảo đảm nhu cầu hay nguồn lực duy trì phù hợp."
+            },
+            {
+              "text": "Chọn phương án mang lại lợi ích sớm nhất mà không xét việc duy trì.",
+              "is_correct": false,
+              "feedback": "Lợi ích ban đầu có thể bị suy giảm nếu dịch vụ không được duy trì."
+            },
+            {
+              "text": "Hoãn mọi cải thiện cho đến khi nhu cầu tương lai hoàn toàn chắc chắn.",
+              "is_correct": false,
+              "feedback": "Nhu cầu khó có thể chắc chắn hoàn toàn, và trì hoãn mọi hành động bỏ qua nhu cầu hiện tại."
+            }
+          ]
+        },
+        {
+          "prompt": "Sau khi cải thiện dịch vụ xe buýt, bộ thông tin nào hữu ích nhất để xem có cần điều chỉnh trước khi cam kết đầu tư lớn?",
+          "explanation": "Số người sử dụng và độ tin cậy, được xem cùng trải nghiệm cư dân, cho biết cả nhu cầu lẫn chất lượng dịch vụ thực tế.",
+          "options": [
+            {
+              "text": "Lượng người sử dụng, độ tin cậy chuyến đi và phản hồi về rào cản tiếp cận.",
+              "is_correct": true,
+              "feedback": "Đúng. Bộ thông tin này giúp nhận diện cả mức dùng và lý do dịch vụ có thể chưa đáp ứng nhu cầu."
+            },
+            {
+              "text": "Số công trình giao thông đã hoàn thành mà không xét hoạt động của chúng.",
+              "is_correct": false,
+              "feedback": "Công trình hoàn thành không chứng minh dịch vụ đang thuận tiện hay đáng tin cậy."
+            },
+            {
+              "text": "Tổng số ý kiến ủng hộ đầu tư lớn trước khi dịch vụ được cải thiện.",
+              "is_correct": false,
+              "feedback": "Ý kiến ban đầu không cho biết dịch vụ cải thiện đang hoạt động ra sao."
+            },
+            {
+              "text": "Chiều dài các tuyến trên bản đồ mà không xét lịch chạy hoặc người sử dụng.",
+              "is_correct": false,
+              "feedback": "Chiều dài tuyến không phản ánh dịch vụ có đến đúng lúc và được sử dụng hay không."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 27,
+      "title": "Giữ chuyến đi thiết yếu khi tuyến gián đoạn",
+      "summary": "Trong tình huống khẩn cấp, giao thông công cộng cần giúp người dân tiếp cận các dịch vụ thiết yếu ngay cả khi một phần mạng lưới bị gián đoạn. Khả năng phục hồi phụ thuộc vào tuyến thay thế, thông tin và việc duy trì hỗ trợ cho các nhóm khó đi lại.",
+      "learning_objectives": [
+        "Đánh giá phạm vi phục vụ theo khả năng thực tế đến dịch vụ thiết yếu.",
+        "So sánh các phương án duy trì đi lại khi một tuyến bị gián đoạn.",
+        "Giải thích vì sao khôi phục dịch vụ cần tính đến nhóm dễ bị bỏ sót."
+      ],
+      "facts": [
+        "Phạm vi phục vụ không chỉ là vùng nằm gần tuyến; người dân còn cần đường tiếp cận phù hợp và chuyến đi vào thời điểm cần thiết.",
+        "Khi một đoạn đường không thể sử dụng, tuyến thay thế chỉ hữu ích nếu phương tiện, nhân sự và thông tin cho hành khách được bố trí phù hợp.",
+        "Một tuyến duy nhất tập trung nhiều chuyến đi thiết yếu có thể thuận tiện lúc bình thường nhưng dễ tạo gián đoạn rộng khi tuyến đó bị đóng.",
+        "Trong phục hồi, ưu tiên kết nối đến chăm sóc sức khỏe và nhu cầu hằng ngày có thể giúp nhóm ít lựa chọn đi lại tiếp cận dịch vụ sớm hơn."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư ven sông trong Eudapolis có nhiều người cao tuổi đi xe buýt đến nơi khám chữa bệnh và mua nhu yếu phẩm. Một tuyến đường ven sông có nguy cơ phải đóng khi nước dâng; đường vòng vẫn có thể sử dụng nhưng hành trình dài hơn.",
+        "planning_challenge": "Thành phố phải giữ kết nối thiết yếu khi tuyến ven sông đóng, đồng thời không thể bố trí toàn bộ phương tiện cho tuyến vòng vì các khu khác vẫn cần dịch vụ.",
+        "player_task": "Ưu tiên phạm vi phục vụ và chọn cách tổ chức tuyến thay thế, thông tin và hỗ trợ tiếp cận trong lúc gián đoạn và phục hồi.",
+        "constraints": [
+          "Đường vòng dài hơn nên cần cân nhắc nguồn phương tiện và nhân sự cho các khu khác.",
+          "Một số người cao tuổi khó đi xa đến điểm đón hoặc khó nhận thông báo trực tuyến.",
+          "Thời điểm đóng và mở lại đường ven sông chưa chắc chắn."
+        ],
+        "reflection_question": "Làm thế nào để cân bằng việc duy trì kết nối thiết yếu cho khu ven sông với nhu cầu của các khu khác trong suốt quá trình phục hồi?"
+      },
+      "questions": [
+        {
+          "prompt": "Để đánh giá khu ven sông còn được phục vụ khi tuyến chính đóng, thông tin nào quan trọng nhất?",
+          "explanation": "Phạm vi phục vụ có ý nghĩa phải phản ánh người dân có thể thực sự đến điểm đón và tiếp cận nơi cần đến vào lúc cần thiết.",
+          "options": [
+            {
+              "text": "Khả năng người dân đến điểm đón thay thế và đến nơi khám chữa bệnh vào thời gian cần thiết.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách đánh giá này kiểm tra cả tiếp cận, thời gian và đích đến thiết yếu."
+            },
+            {
+              "text": "Số tuyến được vẽ đi qua ranh giới khu dân cư trên bản đồ.",
+              "is_correct": false,
+              "feedback": "Tuyến đi qua ranh giới chưa cho biết cư dân có thể sử dụng tuyến đó hay không."
+            },
+            {
+              "text": "Khoảng cách từ khu dân cư đến tuyến ven sông trước khi đóng đường.",
+              "is_correct": false,
+              "feedback": "Khoảng cách đến tuyến đang đóng không mô tả khả năng đi lại trong lúc gián đoạn."
+            },
+            {
+              "text": "Số thông báo trực tuyến đã được chính quyền đăng tải.",
+              "is_correct": false,
+              "feedback": "Thông báo trực tuyến không bảo đảm người cao tuổi nhận được thông tin hoặc có chuyến đi phù hợp."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi đường ven sông đóng và đường vòng vẫn an toàn, phương án nào tăng khả năng duy trì dịch vụ tốt nhất trong giới hạn đã nêu?",
+          "explanation": "Tuyến dự phòng cần được vận hành và thông báo thực tế, đồng thời phải giữ nguồn lực cho những khu khác.",
+          "options": [
+            {
+              "text": "Bố trí tuyến vòng ưu tiên chuyến thiết yếu, giữ dịch vụ cần thiết ở khu khác và thông báo qua nhiều kênh.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án kết hợp đường thay thế, phân bổ nguồn lực và thông tin phù hợp."
+            },
+            {
+              "text": "Chuyển toàn bộ phương tiện sang đường vòng và tạm ngừng mọi tuyến khác.",
+              "is_correct": false,
+              "feedback": "Cách này có thể cải thiện tuyến vòng nhưng bỏ qua nhu cầu thiết yếu tại các khu khác."
+            },
+            {
+              "text": "Giữ nguyên lịch tuyến ven sông và chờ đường mở lại để tránh thay đổi.",
+              "is_correct": false,
+              "feedback": "Lịch cũ không thể duy trì chuyến đi qua đoạn đường đã đóng."
+            },
+            {
+              "text": "Công bố sơ đồ đường vòng trực tuyến mà chưa bố trí phương tiện hoặc nhân sự.",
+              "is_correct": false,
+              "feedback": "Sơ đồ không tạo ra dịch vụ thực tế, và một số người cần kênh thông tin khác."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 28,
+      "title": "Đo điều người đi lại thực sự trải nghiệm",
+      "summary": "Một chỉ số trung bình có thể che giấu những chuyến đi không đáng tin cậy hoặc rào cản của từng nhóm cư dân. Việc phối hợp dữ liệu và cùng cộng đồng chọn chỉ báo giúp thành phố theo dõi chất lượng dịch vụ có ý nghĩa hơn.",
+      "learning_objectives": [
+        "Giải thích hạn chế của chỉ số trung bình đối với các nhóm hành khách khác nhau.",
+        "Đề xuất cách phối hợp dữ liệu giữa đơn vị vận hành và cơ quan phụ trách đường tiếp cận.",
+        "Lựa chọn quy trình để cộng đồng tham gia xác định và xem xét chỉ báo."
+      ],
+      "facts": [
+        "Thời gian chờ trung bình có thể che giấu việc một số chuyến hoặc khu vực thường xuyên chờ lâu hơn.",
+        "Dữ liệu vận hành cho biết chuyến xe chạy ra sao, còn phản hồi hành khách có thể chỉ ra rào cản tiếp cận hoặc thông tin khó hiểu.",
+        "Các cơ quan cần thống nhất cách ghi nhận thời gian, khu vực và trách nhiệm xử lý để dữ liệu có thể được đối chiếu và dẫn đến hành động.",
+        "Cư dân tham gia chọn chỉ báo có thể giúp phát hiện vấn đề quan trọng với họ, nhưng cần tìm ý kiến ngoài những nhóm thường tham dự họp."
+      ],
+      "scenario": {
+        "context": "Tại một khu dân cư trong Eudapolis, báo cáo của đơn vị vận hành cho thấy thời gian chờ trung bình ít thay đổi. Tuy nhiên, người làm ca tối kể rằng họ thường chờ lâu, còn người khuyết tật phản ánh đường đến điểm dừng khó sử dụng.",
+        "planning_challenge": "Đơn vị vận hành giữ dữ liệu chuyến xe, cơ quan phụ trách đường đi bộ giữ thông tin về lối tiếp cận, còn phản hồi cư dân chưa được ghi nhận thống nhất. Thành phố cần chọn chỉ báo và phân công xử lý mà không làm lộ thông tin cá nhân không cần thiết.",
+        "player_task": "Đề xuất cách phối hợp dữ liệu và mời các nhóm cư dân cùng chọn chỉ báo theo dõi chất lượng dịch vụ.",
+        "constraints": [
+          "Báo cáo trung bình hiện tại không tách theo thời điểm hoặc khu vực.",
+          "Dữ liệu nằm ở các đơn vị khác nhau và không phải thông tin cá nhân nào cũng cần chia sẻ.",
+          "Người làm ca tối khó tham dự các cuộc họp thông thường, trong khi việc cải thiện lối đi và lịch xe thuộc các cơ quan khác nhau."
+        ],
+        "reflection_question": "Nếu các chỉ báo cho thấy một nhóm nhỏ gặp khó khăn dù kết quả trung bình tốt, thành phố nên cân nhắc thay đổi ưu tiên như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Cách phối hợp nào giúp các cơ quan biến dữ liệu thành hành động mà vẫn hạn chế chia sẻ thông tin cá nhân không cần thiết?",
+          "explanation": "Các cơ quan cần dữ liệu có thể đối chiếu, trách nhiệm rõ ràng và bảo vệ thông tin cá nhân để xử lý cả lịch xe lẫn lối tiếp cận.",
+          "options": [
+            {
+              "text": "Thống nhất cách tổng hợp theo thời điểm và khu vực, đối chiếu phản hồi, rồi phân công cơ quan xử lý từng vấn đề.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này liên kết dữ liệu với trách nhiệm mà không đòi hỏi chia sẻ mọi hồ sơ cá nhân."
+            },
+            {
+              "text": "Để mỗi cơ quan giữ chỉ số riêng và chỉ công bố một kết quả trung bình chung.",
+              "is_correct": false,
+              "feedback": "Cách này khó xác định vấn đề theo nhóm, thời điểm và cơ quan chịu trách nhiệm."
+            },
+            {
+              "text": "Chuyển toàn bộ thông tin cá nhân của hành khách cho mọi cơ quan liên quan.",
+              "is_correct": false,
+              "feedback": "Chia sẻ toàn bộ là không cần thiết để đối chiếu xu hướng và tạo rủi ro cho thông tin cá nhân."
+            },
+            {
+              "text": "Giao riêng đơn vị vận hành xử lý cả lịch xe và đường đi bộ mà không phối hợp.",
+              "is_correct": false,
+              "feedback": "Đơn vị vận hành có thể không phụ trách lối đi, nên cần phối hợp với cơ quan liên quan."
+            }
+          ]
+        },
+        {
+          "prompt": "Quy trình nào giúp cộng đồng tham gia chọn chỉ báo theo dõi một cách có ý nghĩa nhất?",
+          "explanation": "Tham gia có ý nghĩa cần tạo cơ hội cho các nhóm khác nhau nêu vấn đề và cho họ thấy ý kiến ảnh hưởng thế nào đến quyết định.",
+          "options": [
+            {
+              "text": "Thu thập ý kiến qua nhiều thời điểm và hình thức, cùng cư dân chọn chỉ báo rồi công khai cách dùng ý kiến.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này mở rộng cơ hội tham gia và cho phép cư dân xem ý kiến được xử lý ra sao."
+            },
+            {
+              "text": "Chọn chỉ báo nội bộ rồi chỉ hỏi cư dân xem có thích bản báo cáo hay không.",
+              "is_correct": false,
+              "feedback": "Cư dân không có cơ hội ảnh hưởng đến việc chọn điều cần đo."
+            },
+            {
+              "text": "Chỉ tổ chức họp ban ngày và coi người tham dự đại diện cho mọi hành khách.",
+              "is_correct": false,
+              "feedback": "Cách này dễ bỏ sót người làm ca tối và những người khó đến họp."
+            },
+            {
+              "text": "Thu thập mọi ý kiến nhưng không giải thích ý kiến nào được dùng hoặc vì sao.",
+              "is_correct": false,
+              "feedback": "Thu thập ý kiến mà không phản hồi làm giảm khả năng cộng đồng giám sát quyết định."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 29,
+      "title": "Chọn hành lang phù hợp với nơi chốn",
+      "summary": "Các phương án giao thông cần được so sánh theo nhu cầu đi lại, khả năng tiếp cận và tác động lên đất đai, môi trường. Một hành lang phục vụ nhiều điểm đến có thể vẫn gây tổn hại nếu việc triển khai làm mất không gian sinh thái hoặc chia cắt khu dân cư.",
+      "learning_objectives": [
+        "So sánh các hành lang giao thông theo sự phù hợp với sử dụng đất và nhu cầu đi lại.",
+        "Phân tích đánh đổi môi trường giữa chuyển dịch phương thức đi lại và tác động tại chỗ.",
+        "Đề xuất điều kiện cần kiểm tra trước khi chọn một phương án."
+      ],
+      "facts": [
+        "Tuyến phục vụ các khu có nhà ở, việc làm và dịch vụ có thể đáp ứng nhiều mục đích đi lại, nhưng nhu cầu thực tế vẫn cần được kiểm tra.",
+        "Một tuyến gần nhiều điểm đến chưa chắc dễ sử dụng nếu đường sang tuyến không an toàn hoặc gây chia cắt cộng đồng.",
+        "Chuyển một số chuyến đi từ xe cá nhân sang giao thông công cộng có thể giảm tác động môi trường của việc đi lại, tùy mức sử dụng và cách vận hành.",
+        "Thi công và mở rộng hành lang có thể làm mất cây xanh hoặc ảnh hưởng nơi thoát nước; các tác động này cần được cân nhắc cùng lợi ích đi lại."
+      ],
+      "scenario": {
+        "context": "Một thành phố trong Eudapolis cân nhắc cải thiện tuyến xe buýt giữa khu nhà ở và khu việc làm. Hành lang qua phố hiện hữu đi gần nhiều cửa hàng và dịch vụ, nhưng mặt đường hẹp; hành lang ven sông còn không gian cho tuyến, nhưng có dải cây xanh giúp thấm nước và ít điểm đến trực tiếp hơn.",
+        "planning_challenge": "Thành phố đặt tiêu chí phục vụ các chuyến đi thường ngày, giữ khả năng tiếp cận cửa hàng và hạn chế tổn hại môi trường. Hành lang phố có thể cần tổ chức lại không gian đường, còn hành lang ven sông có thể ảnh hưởng dải cây xanh.",
+        "player_task": "So sánh hai hành lang theo các tiêu chí đã nêu và xác định thông tin cần kiểm tra trước khi quyết định.",
+        "constraints": [
+          "Hành lang phố hẹp, nên dành không gian cho xe buýt có thể thay đổi việc tiếp cận cửa hàng và các cách đi lại khác.",
+          "Hành lang ven sông có dải cây xanh hỗ trợ thấm nước, trong khi các điểm đến thường ngày phân bố thưa hơn.",
+          "Mức chuyển từ xe cá nhân sang xe buýt chưa chắc chắn và phụ thuộc chất lượng dịch vụ."
+        ],
+        "reflection_question": "Nếu hành lang gần nhiều điểm đến cũng làm việc tiếp cận cửa hàng khó hơn, thành phố nên cân nhắc những người được lợi và chịu thiệt ra sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Theo tiêu chí phục vụ chuyến đi thường ngày và giữ tiếp cận cửa hàng, nhận định nào về hai hành lang là hợp lý nhất?",
+          "explanation": "Hành lang phố gần nhiều điểm đến nên đáng xem xét, nhưng sự phù hợp còn tùy cách tổ chức đường và bảo đảm tiếp cận.",
+          "options": [
+            {
+              "text": "Ưu tiên xem xét hành lang phố, đồng thời kiểm tra cách giữ lối tiếp cận cửa hàng và an toàn qua đường.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án tận dụng sự gần gũi với điểm đến nhưng không bỏ qua hạn chế của đường hẹp."
+            },
+            {
+              "text": "Chọn ngay hành lang phố vì gần điểm đến thì mọi người chắc chắn tiếp cận được.",
+              "is_correct": false,
+              "feedback": "Sự gần gũi không bảo đảm lối đi an toàn hay việc tiếp cận cửa hàng được duy trì."
+            },
+            {
+              "text": "Chọn ngay hành lang ven sông vì có không gian thì nhu cầu đi lại sẽ tự xuất hiện.",
+              "is_correct": false,
+              "feedback": "Không gian sẵn có không chứng minh tuyến phục vụ tốt các điểm đến thường ngày."
+            },
+            {
+              "text": "Loại hành lang phố chỉ vì phải thay đổi cách phân chia không gian đường.",
+              "is_correct": false,
+              "feedback": "Thay đổi không gian cần được đánh giá về tác động cụ thể, không tự động khiến hành lang không phù hợp."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi so sánh tác động môi trường của hai hành lang, cách phân tích nào đầy đủ nhất?",
+          "explanation": "Lợi ích có thể có từ chuyển đổi cách đi lại cần được cân nhắc cùng tổn hại tại chỗ và sự không chắc chắn về lượng người sử dụng.",
+          "options": [
+            {
+              "text": "Xem xét khả năng giảm chuyến xe cá nhân cùng tác động đến cây xanh và thấm nước của từng hành lang.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này so sánh cả tác động đi lại và tác động môi trường tại nơi triển khai."
+            },
+            {
+              "text": "Chỉ xét khả năng giảm xe cá nhân và bỏ qua tác động thi công tại chỗ.",
+              "is_correct": false,
+              "feedback": "Lợi ích đi lại không tự xóa bỏ nguy cơ mất cây xanh hoặc giảm khả năng thấm nước."
+            },
+            {
+              "text": "Chỉ xét diện tích cây xanh hiện có và bỏ qua sự thay đổi trong đi lại.",
+              "is_correct": false,
+              "feedback": "Cây xanh quan trọng, nhưng phân tích cũng cần xét tác động có thể có của việc thay đổi phương thức đi lại."
+            },
+            {
+              "text": "Giả định mọi người sẽ chuyển sang xe buýt nếu hành lang được xây dựng.",
+              "is_correct": false,
+              "feedback": "Việc chuyển đổi phụ thuộc chất lượng dịch vụ và điều kiện thực tế, không được bảo đảm."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 30,
+      "title": "Kết nối thành phố qua nhiều thế hệ",
+      "summary": "Chiến lược giao thông dài hạn cần gắn với nơi ở, việc làm, đường tiếp cận và khả năng duy trì dịch vụ. Triển khai theo giai đoạn giúp thành phố học hỏi và điều chỉnh, đồng thời tránh để thế hệ tương lai chỉ thừa hưởng nghĩa vụ mà ít được hưởng lợi.",
+      "learning_objectives": [
+        "Đánh giá sự công bằng giữa lợi ích hiện tại và nghĩa vụ của các thế hệ sau.",
+        "Liên kết quyết định giao thông với sử dụng đất và đường tiếp cận.",
+        "Thiết kế trình tự triển khai có điểm xem xét lại khi điều kiện thay đổi."
+      ],
+      "facts": [
+        "Khi nhà ở, việc làm và dịch vụ phát triển theo hướng khác với mạng lưới giao thông, người dân có thể vẫn phụ thuộc vào xe cá nhân dù đã đầu tư công trình.",
+        "Kết nối đi bộ và xe đạp có thể mở rộng khả năng đến điểm trung chuyển, nhưng hiệu quả phụ thuộc vào an toàn và tính liên tục của đường đi.",
+        "Công bằng giữa các thế hệ đòi hỏi xem xét cả tài sản và dịch vụ được để lại lẫn nguồn lực cần thiết để duy trì chúng.",
+        "Triển khai theo giai đoạn cho phép điều chỉnh khi nhu cầu hoặc nguồn lực thay đổi, nhưng cần xác định trước điều gì sẽ được theo dõi và ai có quyền quyết định.",
+        "Một cam kết sử dụng đất dài hạn có thể hỗ trợ giao thông, song cần xem xét khả năng cư dân hiện tại tiếp tục ở gần cơ hội và dịch vụ."
+      ],
+      "scenario": {
+        "context": "Một thành phố trong Eudapolis dự định phát triển thêm nhà ở và việc làm tại một hành lang đang có dịch vụ xe buýt. Cư dân muốn kết nối thuận tiện hơn, trong khi chính quyền cân nhắc về lâu dài có cần Nhà ga đường sắt và các kết nối đi bộ, xe đạp hay không.",
+        "planning_challenge": "Vị trí việc làm tương lai và nguồn lực duy trì chưa chắc chắn. Đầu tư lớn ngay có thể tạo định hướng phát triển nhưng làm giảm khả năng điều chỉnh; chờ quá lâu cũng có thể để các khu mới phát triển thiếu kết nối.",
+        "player_task": "Đề xuất chiến lược theo giai đoạn kết hợp giao thông, sử dụng đất và tiếp cận, với điều kiện xem xét lại trước khi cam kết đầu tư lớn.",
+        "constraints": [
+          "Nguồn lực vận hành lâu dài chưa được bảo đảm, dù nhu cầu cải thiện dịch vụ hiện tại đã rõ.",
+          "Phát triển nhà ở và việc làm có thể thay đổi hướng, ảnh hưởng nhu cầu dọc hành lang.",
+          "Đường đi bộ và xe đạp chưa liên tục; nếu chỉ đầu tư điểm trung chuyển, một số cư dân vẫn khó tiếp cận.",
+          "Cải thiện kết nối có thể tạo áp lực lên chi phí nhà ở, ảnh hưởng khả năng cư dân hiện tại ở lại."
+        ],
+        "reflection_question": "Thành phố nên thay đổi chiến lược ra sao nếu phát triển nhà ở và việc làm không diễn ra như dự kiến, nhưng một số cam kết giao thông đã được thực hiện?"
+      },
+      "questions": [
+        {
+          "prompt": "Tiêu chí nào thể hiện công bằng giữa các thế hệ tốt nhất khi đánh giá đầu tư giao thông lớn?",
+          "explanation": "Công bằng không chỉ là để lại công trình: cần xét dịch vụ có ích, khả năng duy trì và tác động phân bổ lợi ích theo thời gian.",
+          "options": [
+            {
+              "text": "So sánh lợi ích dịch vụ hiện tại và tương lai với nghĩa vụ duy trì và khả năng tiếp cận của các nhóm cư dân.",
+              "is_correct": true,
+              "feedback": "Đúng. Tiêu chí này xem cả lợi ích lẫn trách nhiệm và đối tượng được hưởng."
+            },
+            {
+              "text": "Tối đa hóa quy mô công trình được để lại mà không xét nguồn lực vận hành.",
+              "is_correct": false,
+              "feedback": "Công trình lớn có thể để lại nghĩa vụ duy trì mà không bảo đảm dịch vụ hữu ích."
+            },
+            {
+              "text": "Chỉ chọn cải thiện phục vụ cư dân hiện tại và bỏ qua nhu cầu về sau.",
+              "is_correct": false,
+              "feedback": "Cách này không xem thế hệ sau sẽ nhận được dịch vụ hay nghĩa vụ gì."
+            },
+            {
+              "text": "Tránh mọi đầu tư hiện tại để thế hệ sau tự quyết định toàn bộ.",
+              "is_correct": false,
+              "feedback": "Không hành động cũng có thể để lại mạng lưới thiếu kết nối và bỏ qua nhu cầu hiện nay."
+            }
+          ]
+        },
+        {
+          "prompt": "Trình tự nào phù hợp nhất với sự không chắc chắn và mục tiêu kết nối nhiều hệ thống trong kịch bản?",
+          "explanation": "Cải thiện hiện có và tiếp cận trước, theo dõi phát triển cùng khả năng duy trì, rồi xem xét đầu tư lớn giúp giữ lợi ích sớm và khả năng điều chỉnh.",
+          "options": [
+            {
+              "text": "Cải thiện dịch vụ và đường tiếp cận hiện có, theo dõi nhu cầu cùng nguồn lực duy trì, rồi xem xét đầu tư lớn.",
+              "is_correct": true,
+              "feedback": "Đúng. Trình tự này liên kết các hệ thống và đặt điểm xem xét lại trước cam kết lớn."
+            },
+            {
+              "text": "Cam kết ngay công trình lớn rồi xem xét đường tiếp cận và nguồn lực vận hành sau.",
+              "is_correct": false,
+              "feedback": "Cách này có thể khóa nguồn lực trước khi kiểm tra các điều kiện cần để dịch vụ hữu ích và bền vững."
+            },
+            {
+              "text": "Chờ nhà ở và việc làm phát triển hoàn toàn rồi mới xem xét mọi kết nối giao thông.",
+              "is_correct": false,
+              "feedback": "Chờ quá lâu có thể để khu mới hình thành với kết nối kém và không đáp ứng nhu cầu hiện tại."
+            },
+            {
+              "text": "Chỉ cải thiện đường xe đạp và giữ nguyên mọi quyết định về dịch vụ và sử dụng đất.",
+              "is_correct": false,
+              "feedback": "Đường xe đạp hữu ích nhưng riêng nó không giải quyết sự phối hợp giữa dịch vụ, nơi ở và việc làm."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

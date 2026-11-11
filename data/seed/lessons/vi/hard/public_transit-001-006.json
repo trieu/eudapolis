@@ -1,0 +1,515 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "public_transit",
+  "language_code": "vi",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6.1-terra",
+  "reasoning_effort": "medium",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0e6782f7d0bbdd1d006af43d12d63487d2b355726bc41bca65",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "Đường đến bến còn bỏ ngỏ",
+      "summary": "Một tuyến xe buýt có thể đi qua gần khu dân cư nhưng vẫn khó phục vụ người đi làm nếu đường đến bến không an toàn và giờ xe không phù hợp. Chẩn đoán đúng khoảng trống giúp thành phố cải thiện chuyến đi thay vì chỉ bổ sung công trình dễ nhìn thấy.",
+      "learning_objectives": [
+        "Xác định trở ngại chính trên hành trình từ nhà đến phương tiện công cộng.",
+        "Giải thích vì sao vị trí gần bến không bảo đảm khả năng sử dụng dịch vụ.",
+        "Ưu tiên phương án kết hợp đường tiếp cận an toàn với lịch phục vụ phù hợp."
+      ],
+      "facts": [
+        "Khoảng cách gần không đồng nghĩa với dễ tiếp cận: người đi bộ còn cần đường liên tục, điểm qua đường an toàn và thời gian phù hợp.",
+        "Nếu chuyến xe không khớp giờ làm, người lao động có thể phải chờ lâu hoặc tiếp tục dùng phương tiện cá nhân dù tuyến đi đúng hướng.",
+        "Một công trình mới chỉ hữu ích khi được kết nối với nơi ở, điểm đến và dịch vụ vận hành phù hợp.",
+        "Cải thiện đường đi bộ và phối hợp giờ xe có thể bổ sung cho nhau, nhưng hiệu quả còn phụ thuộc vào nhu cầu và điều kiện địa phương."
+      ],
+      "scenario": {
+        "context": "Trong một khu dân cư của Eudapolis, nhiều công nhân làm ca sớm sống gần tuyến xe buýt đi đến khu làm việc. Họ cho biết lối đến bến phải băng qua đường đông xe, còn chuyến đầu tiên thường không kịp giờ vào ca.",
+        "planning_challenge": "Thành phố cần giảm trở ngại trên cả đoạn đi bộ và phần lịch xe, trong khi một đề xuất xây thêm Bến xe buýt ở vị trí khác đang cạnh tranh nguồn lực.",
+        "player_task": "Chọn việc cần ưu tiên trước dựa trên nguyên nhân khiến công nhân chưa thể sử dụng tuyến hiện có.",
+        "constraints": [
+          "Lối qua đường hiện thiếu chỗ băng qua an toàn, đặc biệt khi trời còn tối.",
+          "Lịch xe hiện tại không phù hợp với giờ bắt đầu ca sớm.",
+          "Nguồn lực cải thiện trước mắt có hạn; xây thêm bến sẽ làm chậm việc xử lý đường tiếp cận và lịch xe.",
+          "Chưa có bằng chứng cho thấy vị trí bến mới sẽ giải quyết được cả hai trở ngại."
+        ],
+        "reflection_question": "Nếu chỉ cải thiện một phần của hành trình, những ai có thể vẫn bị bỏ lại và thành phố nên kiểm tra điều đó như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao nhiều công nhân vẫn không dùng tuyến xe buýt dù nhà họ gần tuyến?",
+          "explanation": "Khoảng cách chỉ là một phần của hành trình; đường tiếp cận không an toàn và giờ xe không phù hợp có thể cùng ngăn người lao động sử dụng tuyến.",
+          "options": [
+            {
+              "text": "Vì đường đến bến không an toàn và giờ xe không khớp ca làm.",
+              "is_correct": true,
+              "feedback": "Đúng. Hai trở ngại này tác động liên tiếp đến khả năng thực hiện cả chuyến đi."
+            },
+            {
+              "text": "Vì một tuyến đi gần khu dân cư không thể phục vụ người đi làm.",
+              "is_correct": false,
+              "feedback": "Tuyến gần nơi ở có thể phục vụ người đi làm nếu đường tiếp cận và lịch xe phù hợp."
+            },
+            {
+              "text": "Vì mọi công nhân đều không muốn dùng xe buýt.",
+              "is_correct": false,
+              "feedback": "Bối cảnh nêu các trở ngại cụ thể, không cho thấy sở thích của mọi công nhân."
+            },
+            {
+              "text": "Vì bất kỳ bến hiện có nào cũng phải được thay bằng bến mới.",
+              "is_correct": false,
+              "feedback": "Chưa có thông tin chứng minh bến hiện có phải được thay thế để xử lý đường đi và lịch xe."
+            }
+          ]
+        },
+        {
+          "prompt": "Với mục tiêu phục vụ công nhân ca sớm trước mắt, thành phố nên ưu tiên phương án nào?",
+          "explanation": "Xử lý điểm qua đường và điều chỉnh lịch xe trực tiếp giải quyết các khoảng trống đã được người đi làm nêu ra, trong khi lợi ích của bến mới chưa rõ.",
+          "options": [
+            {
+              "text": "Cải thiện điểm qua đường và phối hợp lại giờ xe với ca làm.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án xử lý cả việc đến bến lẫn khả năng bắt được chuyến xe."
+            },
+            {
+              "text": "Xây bến mới trước khi kiểm tra đường đi và lịch xe.",
+              "is_correct": false,
+              "feedback": "Bến mới có thể cần thiết ở nơi khác, nhưng chưa được chứng minh là giải quyết hai trở ngại hiện tại."
+            },
+            {
+              "text": "Chỉ quảng bá tuyến hiện có mà giữ nguyên đường và lịch xe.",
+              "is_correct": false,
+              "feedback": "Thông tin có ích, nhưng quảng bá không tự làm đường an toàn hơn hay chuyến xe đến đúng giờ."
+            },
+            {
+              "text": "Chỉ cải thiện lối qua đường và không xem xét giờ xe.",
+              "is_correct": false,
+              "feedback": "Đường an toàn hơn vẫn không giúp công nhân bắt được chuyến phù hợp với ca sớm."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Gần nhà ga chưa chắc lên được tàu",
+      "summary": "Khả năng tiếp cận giao thông công cộng phụ thuộc vào toàn bộ hành trình, không chỉ vị trí trên bản đồ. Thiết kế và vận hành cần tính đến người dùng xe lăn, người lớn tuổi và những hành khách có nhu cầu khác nhau.",
+      "learning_objectives": [
+        "Phân biệt vị trí gần dịch vụ với khả năng thực sự sử dụng dịch vụ.",
+        "So sánh các phương án cải thiện tiếp cận theo rào cản của từng nhóm.",
+        "Đánh giá sự phụ thuộc giữa hạ tầng tiếp cận và việc duy trì hoạt động của hạ tầng đó."
+      ],
+      "facts": [
+        "Một hành trình có thể bị gián đoạn bởi chỉ một đoạn không thể vượt qua, dù các đoạn còn lại thuận tiện.",
+        "Người dùng xe lăn, người lớn tuổi và người mang đồ nặng có thể gặp rào cản khác nhau tại đường dốc, bậc thang hoặc điểm chuyển tuyến.",
+        "Thiết bị hỗ trợ tiếp cận cần được bảo trì và có thông tin khi ngừng hoạt động; chỉ lắp đặt không bảo đảm sử dụng lâu dài.",
+        "Tham vấn những người gặp rào cản giúp phát hiện vấn đề mà khoảng cách trung bình đến nhà ga không thể hiện."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư gần Ga tàu điện ngầm có nhiều người lớn tuổi và người dùng xe lăn. Lối đi từ khu dân cư đến ga khá ngắn nhưng bị gián đoạn bởi bậc thang; thiết bị nâng tại một lối khác thường phải sửa chữa.",
+        "planning_challenge": "Thành phố muốn giúp nhiều người thực sự đến và sử dụng ga hơn. Một phương án mở thêm lối đi ngắn có bậc thang; phương án khác tạo lối đi liên tục không có bậc và duy trì thiết bị nâng hiện có.",
+        "player_task": "So sánh hai phương án và chọn phương án phù hợp hơn với mục tiêu tiếp cận cho những người hiện gặp rào cản.",
+        "constraints": [
+          "Không gian quanh ga chật, nên không thể triển khai đồng thời cả hai phương án trong giai đoạn đầu.",
+          "Lối đi ngắn mới vẫn có bậc thang và không xử lý thiết bị nâng hay hỏng.",
+          "Lối không có bậc cần phối hợp với chủ đất lân cận và kế hoạch bảo trì thiết bị nâng.",
+          "Người dân cần biết khi lối hoặc thiết bị không sử dụng được để chọn hành trình khác."
+        ],
+        "reflection_question": "Thành phố nên tiếp tục hỏi và theo dõi những nhóm nào sau khi cải tạo để biết lối tiếp cận có thực sự hoạt động?"
+      },
+      "questions": [
+        {
+          "prompt": "Điều nào mô tả đúng nhất khả năng tiếp cận ga trong tình huống này?",
+          "explanation": "Khả năng tiếp cận phụ thuộc vào việc từng người có thể hoàn thành hành trình hay không, bao gồm đường đi và thiết bị hoạt động đáng tin cậy.",
+          "options": [
+            {
+              "text": "Người dân có thể đi hết hành trình đến và sử dụng ga bằng lối phù hợp với nhu cầu của họ.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách hiểu này xét cả hành trình và sự khác biệt giữa người sử dụng."
+            },
+            {
+              "text": "Ga nằm gần nhà theo khoảng cách đo trên bản đồ.",
+              "is_correct": false,
+              "feedback": "Khoảng cách gần không cho biết liệu bậc thang hoặc thiết bị hỏng có chặn hành trình hay không."
+            },
+            {
+              "text": "Ga có thiết bị nâng được lắp đặt, bất kể thiết bị có hoạt động hay không.",
+              "is_correct": false,
+              "feedback": "Thiết bị chỉ giúp tiếp cận khi có thể sử dụng và được duy trì hoạt động."
+            },
+            {
+              "text": "Đa số hành khách có thể đến ga nhanh bằng lối ngắn nhất.",
+              "is_correct": false,
+              "feedback": "Trải nghiệm của đa số có thể che khuất người không thể sử dụng lối đó."
+            }
+          ]
+        },
+        {
+          "prompt": "Để giảm rào cản cho các nhóm được nêu, phương án nào nên được ưu tiên?",
+          "explanation": "Lối không có bậc cùng với bảo trì thiết bị nâng xử lý tính liên tục và độ tin cậy của hành trình; lối ngắn có bậc không giải quyết các rào cản này.",
+          "options": [
+            {
+              "text": "Tạo lối không có bậc và duy trì thiết bị nâng, đồng thời thông báo khi có gián đoạn.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án kết hợp thiết kế tiếp cận với vận hành và thông tin."
+            },
+            {
+              "text": "Mở lối ngắn có bậc và giữ nguyên cách bảo trì thiết bị nâng.",
+              "is_correct": false,
+              "feedback": "Lối ngắn có thể tiện cho một số người nhưng vẫn loại trừ người không vượt được bậc."
+            },
+            {
+              "text": "Chỉ đăng bản đồ khoảng cách đến ga và giữ nguyên các lối.",
+              "is_correct": false,
+              "feedback": "Bản đồ có thể hỗ trợ tìm đường nhưng không xóa bỏ rào cản vật lý."
+            },
+            {
+              "text": "Chỉ sửa thiết bị nâng một lần mà không lập kế hoạch duy trì hay thông báo.",
+              "is_correct": false,
+              "feedback": "Sửa chữa trước mắt hữu ích, nhưng không giải quyết độ tin cậy lâu dài hoặc lối đi bị gián đoạn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Tuyến có mặt nhưng xe vẫn quá tải",
+      "summary": "Một khu vực được tuyến xe buýt đi qua chưa chắc có đủ dịch vụ vào lúc người dân cần. Lập kế hoạch phải đối chiếu nhu cầu theo thời gian với sức phục vụ thực tế, đồng thời giữ kết nối cho những khu ít đông hơn.",
+      "learning_objectives": [
+        "Phân biệt phạm vi tuyến đi qua với sức phục vụ thực tế.",
+        "Chẩn đoán rủi ro khi nhu cầu tập trung theo giờ và theo hướng.",
+        "Ưu tiên sử dụng nguồn lực dựa trên tình trạng quá tải và nhu cầu kết nối."
+      ],
+      "facts": [
+        "Phạm vi phục vụ cho biết nơi tuyến hiện diện; nó không cho biết hành khách có lên được xe vào giờ cần đi hay không.",
+        "Sức phục vụ thực tế phụ thuộc vào số chuyến vận hành đáng tin cậy, chỗ còn trên xe và sự phân bố nhu cầu theo thời gian.",
+        "Nhu cầu tập trung vào một chiều hoặc một khung giờ có thể gây quá tải ngay cả khi dịch vụ trong các thời điểm khác còn chỗ.",
+        "Chuyển nguồn lực sang nơi đông khách có thể giảm quá tải nhưng cũng làm giảm cơ hội đi lại ở nơi ít chuyến; cần xem xét cả hai phía."
+      ],
+      "scenario": {
+        "context": "Ở một thành phố trong Eudapolis, tuyến xe buýt nối khu nhà ở với khu việc làm. Xe thường đầy trước khi đến các điểm cuối khu nhà ở vào giờ bắt đầu ca, trong khi ngoài giờ cao điểm còn chỗ; một nhánh khác ít đông nhưng là lựa chọn công cộng duy nhất của một khu dân cư.",
+        "planning_challenge": "Thành phố có thể điều chỉnh lịch và phân công xe đang có, nhưng cần giảm tình trạng không lên được xe mà không xóa kết nối thiết yếu của nhánh ít đông.",
+        "player_task": "Chọn cách ưu tiên nguồn lực, đồng thời xác định thông tin cần theo dõi sau điều chỉnh.",
+        "constraints": [
+          "Xe và người vận hành có thể điều chỉnh trong phạm vi hiện có, nhưng không thể giả định có thêm nguồn lực ngay.",
+          "Nhu cầu lên xe tập trung trước giờ bắt đầu ca và theo hướng đến khu việc làm.",
+          "Nhánh ít đông không có lựa chọn giao thông công cộng khác được nêu.",
+          "Điều chỉnh lịch có thể tạo thời gian chờ mới cho hành khách ngoài giờ cao điểm."
+        ],
+        "reflection_question": "Thành phố nên cân bằng thế nào giữa giảm quá tải trên tuyến đông và duy trì cơ hội đi lại cho khu ít hành khách?"
+      },
+      "questions": [
+        {
+          "prompt": "Rủi ro nào được dữ kiện cho thấy rõ nhất dù tuyến đã đi qua toàn bộ khu nhà ở?",
+          "explanation": "Việc xe đầy trước các điểm cuối cho thấy phạm vi tuyến không bảo đảm sức phục vụ thực tế tại đúng thời điểm và địa điểm cần thiết.",
+          "options": [
+            {
+              "text": "Hành khách ở các điểm cuối có thể không lên được xe vào giờ bắt đầu ca.",
+              "is_correct": true,
+              "feedback": "Đúng. Xe đã đầy làm giảm khả năng sử dụng dịch vụ dù tuyến có đi qua."
+            },
+            {
+              "text": "Mọi chuyến ngoài giờ cao điểm đều không có hành khách.",
+              "is_correct": false,
+              "feedback": "Còn chỗ ngoài giờ cao điểm không có nghĩa là không có ai đi."
+            },
+            {
+              "text": "Nhánh ít đông không còn cần giao thông công cộng.",
+              "is_correct": false,
+              "feedback": "Nhánh này là lựa chọn công cộng duy nhất được nêu cho khu dân cư của nó."
+            },
+            {
+              "text": "Tuyến không đi đến khu việc làm.",
+              "is_correct": false,
+              "feedback": "Bối cảnh cho biết tuyến nối khu nhà ở với khu việc làm; vấn đề là khả năng lên xe."
+            }
+          ]
+        },
+        {
+          "prompt": "Để giảm quá tải mà vẫn giữ kết nối thiết yếu, thành phố nên ưu tiên cách nào?",
+          "explanation": "Điều chỉnh có mục tiêu theo giờ và hướng nhu cầu, đồng thời giữ kết nối nhánh ít đông và theo dõi tác động, cân bằng tốt hơn hai mục tiêu đã nêu.",
+          "options": [
+            {
+              "text": "Điều chỉnh lịch và phân công xe cho giờ đông, giữ kết nối nhánh ít đông và theo dõi thời gian chờ.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án xử lý quá tải và kiểm tra tác động đối với các hành khách khác."
+            },
+            {
+              "text": "Dồn toàn bộ xe của nhánh ít đông sang tuyến đông mà không giữ kết nối.",
+              "is_correct": false,
+              "feedback": "Cách này có thể tăng phục vụ tuyến đông nhưng bỏ khu dân cư không còn lựa chọn công cộng được nêu."
+            },
+            {
+              "text": "Giữ nguyên mọi lịch vì tuyến đã bao phủ khu nhà ở.",
+              "is_correct": false,
+              "feedback": "Tuyến đi qua không giải quyết tình trạng xe đầy trước khi đến các điểm cuối."
+            },
+            {
+              "text": "Chuyển các chuyến đông sang ngoài giờ cao điểm để xe bớt chật.",
+              "is_correct": false,
+              "feedback": "Chuyển chuyến khỏi thời điểm nhu cầu cao có thể làm hành khách giờ ca càng khó lên xe."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Chọn đất cho ga, giữ chỗ cho dân",
+      "summary": "Vị trí nhà ga có thể thay đổi cơ hội đi lại và cách đất xung quanh được sử dụng. Một quyết định tốt cần xem ai được hưởng kết nối, ai chịu xáo trộn và liệu hoạt động hiện hữu có thể tiếp tục hay không.",
+      "learning_objectives": [
+        "So sánh tác động không gian và xã hội của các vị trí nhà ga.",
+        "Đánh giá sự đánh đổi giữa kết nối thuận tiện và nguy cơ di dời.",
+        "Nhận diện hậu quả lâu dài có thể xảy ra khi giá trị đất và hoạt động lân cận thay đổi."
+      ],
+      "facts": [
+        "Nhà ga thuận tiện hơn khi hành khách có thể đi an toàn từ nơi ở và nơi làm việc đến ga, không chỉ khi ga nằm gần trên bản đồ.",
+        "Đặt công trình trên đất đang được sử dụng có thể làm gián đoạn nhà ở hoặc sinh kế; mức tác động phụ thuộc vào vị trí và cách triển khai.",
+        "Kết nối giao thông được cải thiện có thể làm thay đổi sức ép đối với đất và giá thuê, nhưng hướng và mức thay đổi không chắc chắn.",
+        "Tham vấn cư dân và người kinh doanh sớm có thể giúp so sánh phương án, thiết kế lối tiếp cận và chuẩn bị biện pháp giảm xáo trộn."
+      ],
+      "scenario": {
+        "context": "Một thành phố trong Eudapolis đang so sánh vị trí cho Nhà ga đường sắt. Khu đất cạnh chợ gần nhiều nhà trọ và điểm làm việc nhưng đang có các quầy buôn bán; khu đất công nghiệp cũ xa hơn, ít hoạt động hiện hữu, song đường đi bộ đến đó hiện không thuận tiện.",
+        "planning_challenge": "Thành phố muốn cải thiện tiếp cận giao thông mà không đẩy gánh nặng xáo trộn lên tiểu thương và người thuê nhà. Chọn đất công nghiệp cũ có thể tránh di dời quầy hàng nhưng cần kết nối đi bộ và xử lý điều kiện đất trước khi sử dụng.",
+        "player_task": "So sánh hai vị trí theo khả năng tiếp cận, tác động lên hoạt động hiện hữu và tính khả thi của các biện pháp giảm tác động.",
+        "constraints": [
+          "Đất cạnh chợ đang được tiểu thương sử dụng; xây ga tại đó sẽ làm gián đoạn các quầy trong thời gian thi công.",
+          "Đất công nghiệp cũ cần được kiểm tra điều kiện đất và cải thiện đường đi bộ trước khi hành khách có thể tiếp cận thuận tiện.",
+          "Nguồn lực và thời gian không đủ để chuẩn bị đồng thời cả hai địa điểm.",
+          "Người thuê nhà lo ngại giá thuê có thể thay đổi sau khi kết nối giao thông được cải thiện."
+        ],
+        "reflection_question": "Nếu chọn vị trí ít gây di dời trước mắt nhưng xa khu dân cư hơn, thành phố nên theo dõi và điều chỉnh điều gì về lâu dài?"
+      },
+      "questions": [
+        {
+          "prompt": "Để đánh giá công bằng giữa hai vị trí, câu hỏi nào hữu ích nhất?",
+          "explanation": "Công bằng không gian và xã hội đòi hỏi xem cả người được hưởng kết nối lẫn người chịu gián đoạn, cũng như khả năng tiếp cận thực tế.",
+          "options": [
+            {
+              "text": "Ai đến ga thuận tiện, ai bị gián đoạn sinh kế và có thể giảm các tác động đó thế nào?",
+              "is_correct": true,
+              "feedback": "Đúng. Câu hỏi xét cả phân bố lợi ích, gánh nặng và phương án giảm tác động."
+            },
+            {
+              "text": "Vị trí nào nằm gần chợ nhất mà không cần xem hoạt động hiện hữu?",
+              "is_correct": false,
+              "feedback": "Gần điểm đến là quan trọng, nhưng bỏ qua tiểu thương đang sử dụng đất."
+            },
+            {
+              "text": "Vị trí nào có ít hoạt động hiện hữu nhất mà không cần xem đường tiếp cận?",
+              "is_correct": false,
+              "feedback": "Ít gián đoạn là một lợi thế, nhưng hành khách vẫn cần đường đến ga thuận tiện."
+            },
+            {
+              "text": "Vị trí nào có thể quyết định nhanh nhất mà không cần hỏi người liên quan?",
+              "is_correct": false,
+              "feedback": "Quyết định nhanh không cho biết ai chịu tác động hay cách xử lý những tác động đó."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu kết nối quanh ga được cải thiện, thành phố nên cân nhắc hậu quả lâu dài nào đối với người thuê nhà?",
+          "explanation": "Kết nối tốt hơn có thể tạo sức ép lên đất và giá thuê tại một số nơi; tác động không chắc chắn nên cần theo dõi thay vì mặc định.",
+          "options": [
+            {
+              "text": "Giá thuê có thể chịu sức ép tăng, khiến một số hộ khó tiếp tục ở gần ga.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là rủi ro có thể xảy ra và cần được theo dõi theo điều kiện địa phương."
+            },
+            {
+              "text": "Giá thuê chắc chắn giảm vì có thêm lựa chọn đi lại.",
+              "is_correct": false,
+              "feedback": "Thêm lựa chọn đi lại không bảo đảm giá thuê giảm; thị trường và chính sách cũng ảnh hưởng."
+            },
+            {
+              "text": "Mọi tiểu thương chắc chắn được hưởng lợi mà không cần điều chỉnh.",
+              "is_correct": false,
+              "feedback": "Lợi ích và gián đoạn có thể phân bố khác nhau giữa các cơ sở kinh doanh."
+            },
+            {
+              "text": "Vị trí nhà ga không thể ảnh hưởng đến cách sử dụng đất lân cận.",
+              "is_correct": false,
+              "feedback": "Khả năng tiếp cận thay đổi có thể ảnh hưởng đến nhu cầu sử dụng đất, dù không theo một kết quả cố định."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Duy trì tuyến trước khi mở rộng",
+      "summary": "Mở rộng mạng lưới có thể thu hút hành khách, nhưng dịch vụ hiện có cũng cần người vận hành, bảo trì và thông tin đáng tin cậy. Lập kế hoạch theo vòng đời giúp tránh xây thêm trong khi những phần đang phục vụ cư dân xuống cấp.",
+      "learning_objectives": [
+        "Xác định các phụ thuộc vận hành cần thiết để duy trì dịch vụ công cộng.",
+        "So sánh nhu cầu mở rộng với nhu cầu bảo trì trong dài hạn.",
+        "Phân tích hậu quả ngoài ý muốn khi nguồn lực vận hành bị chuyển khỏi dịch vụ hiện có."
+      ],
+      "facts": [
+        "Xây dựng là một giai đoạn của công trình; kiểm tra, sửa chữa, nhân sự và vận hành tiếp tục cần nguồn lực sau đó.",
+        "Sức phục vụ trên kế hoạch có thể khác dịch vụ thực tế nếu phương tiện, thiết bị hoặc nhân sự không sẵn sàng.",
+        "Bảo trì có kế hoạch có thể giảm nguy cơ gián đoạn bất ngờ, nhưng vẫn cần chuẩn bị cách thông báo và hỗ trợ hành khách khi dịch vụ ngừng.",
+        "Mở rộng mà không tính nhu cầu vận hành của cả mạng lưới có thể chuyển gánh nặng sang những tuyến và hành khách hiện tại."
+      ],
+      "scenario": {
+        "context": "Một thành phố trong Eudapolis có Nhà ga đường sắt phục vụ người đi làm và học sinh. Nhân viên báo rằng một số hạng mục cần kiểm tra, sửa chữa; đồng thời một khu phát triển mới đề xuất mở rộng kết nối đường sắt.",
+        "planning_challenge": "Thành phố phải cân nhắc lợi ích kết nối khu mới với độ tin cậy của dịch vụ hiện có. Nguồn nhân lực kỹ thuật và kinh phí vận hành trước mắt đều có giới hạn.",
+        "player_task": "Chọn cách lập kế hoạch theo giai đoạn, bao gồm kiểm tra bảo trì, nhu cầu vận hành và cách xử lý gián đoạn.",
+        "constraints": [
+          "Cùng một nhóm kỹ thuật cần tham gia kiểm tra ga hiện có và chuẩn bị dự án mở rộng.",
+          "Việc sửa chữa có thể cần tạm gián đoạn một phần phục vụ, ảnh hưởng người đi học và đi làm.",
+          "Nguồn kinh phí vận hành chưa được xác định đầy đủ cho kết nối mới.",
+          "Chưa có kết quả kiểm tra để biết mức độ khẩn cấp của từng hạng mục."
+        ],
+        "reflection_question": "Thành phố nên quyết định thời điểm mở rộng thế nào khi nhu cầu khu mới là có thật nhưng tình trạng và nguồn lực vận hành còn chưa chắc chắn?"
+      },
+      "questions": [
+        {
+          "prompt": "Để dịch vụ tại ga hiện có tiếp tục đáng tin cậy, sự kết hợp nào cần được xem xét?",
+          "explanation": "Dịch vụ phụ thuộc vào tình trạng công trình, nhân sự, kinh phí duy trì và cách quản lý gián đoạn, không chỉ vào việc ga đã được xây.",
+          "options": [
+            {
+              "text": "Kiểm tra và sửa chữa, nhân sự vận hành, kinh phí duy trì và thông tin khi gián đoạn.",
+              "is_correct": true,
+              "feedback": "Đúng. Các yếu tố này cùng ảnh hưởng đến khả năng cung cấp dịch vụ thực tế."
+            },
+            {
+              "text": "Vị trí nhà ga và số khu phát triển mới xung quanh.",
+              "is_correct": false,
+              "feedback": "Vị trí và nhu cầu có liên quan, nhưng không thay thế bảo trì và năng lực vận hành."
+            },
+            {
+              "text": "Việc hoàn thành xây dựng ban đầu và tên của nhà ga.",
+              "is_correct": false,
+              "feedback": "Hoàn thành xây dựng không bảo đảm công trình và dịch vụ tiếp tục hoạt động."
+            },
+            {
+              "text": "Quảng bá dịch vụ và mở rộng khu vực đón hành khách.",
+              "is_correct": false,
+              "feedback": "Quảng bá và tiếp cận có thể hữu ích, nhưng không xử lý tình trạng kỹ thuật hay nhân sự."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu chuyển toàn bộ nhóm kỹ thuật sang chuẩn bị mở rộng trước khi kiểm tra ga hiện có, hậu quả ngoài ý muốn nào đáng lo nhất?",
+          "explanation": "Trì hoãn kiểm tra có thể để vấn đề hiện hữu không được phát hiện hoặc xử lý kịp, làm tăng nguy cơ gián đoạn cho hành khách đang sử dụng dịch vụ.",
+          "options": [
+            {
+              "text": "Các vấn đề tại ga hiện có có thể bị phát hiện muộn, làm tăng nguy cơ gián đoạn.",
+              "is_correct": true,
+              "feedback": "Đúng. Dành hết nhân lực cho mở rộng có thể làm suy yếu việc duy trì dịch vụ hiện tại."
+            },
+            {
+              "text": "Mọi hạng mục tại ga hiện có chắc chắn sẽ hỏng ngay.",
+              "is_correct": false,
+              "feedback": "Chưa có kết quả kiểm tra để khẳng định mức độ hay thời điểm hỏng."
+            },
+            {
+              "text": "Khu phát triển mới chắc chắn sẽ không còn nhu cầu đi lại.",
+              "is_correct": false,
+              "feedback": "Chuyển nhóm kỹ thuật không cho thấy nhu cầu của khu mới sẽ biến mất."
+            },
+            {
+              "text": "Kinh phí vận hành kết nối mới sẽ tự được xác định đầy đủ.",
+              "is_correct": false,
+              "feedback": "Chuẩn bị dự án không tự giải quyết nguồn kinh phí vận hành còn chưa rõ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Giữ đường đi cho người dễ tổn thương",
+      "summary": "Khi mưa lớn làm gián đoạn giao thông, người không có phương tiện thay thế có thể chịu ảnh hưởng nặng hơn. Chính sách công bằng cần giảm phơi nhiễm rủi ro và theo dõi kết quả theo từng nhóm, thay vì chỉ nhìn mức phục vụ chung.",
+      "learning_objectives": [
+        "Đánh giá chính sách giảm gián đoạn theo tác động đối với nhóm dễ bị ảnh hưởng.",
+        "So sánh việc duy trì kết nối thiết yếu với chỉ cải thiện chỉ số trung bình toàn mạng.",
+        "Chọn chỉ số theo dõi thể hiện khác biệt giữa các nhóm và khu vực."
+      ],
+      "facts": [
+        "Người phụ thuộc vào giao thông công cộng có thể khó tiếp cận việc làm hoặc dịch vụ thiết yếu khi tuyến bị gián đoạn, nhất là nếu thiếu lựa chọn thay thế.",
+        "Rủi ro không chỉ phụ thuộc vào mưa lớn mà còn vào vị trí tuyến, khả năng ứng phó và nguồn lực của từng hành khách.",
+        "Thông báo dễ hiểu và phương án đi lại thay thế có thể giảm tác động của gián đoạn, nhưng chỉ hữu ích nếu người bị ảnh hưởng tiếp cận và sử dụng được.",
+        "Chỉ số trung bình toàn thành phố có thể che khuất tình trạng gián đoạn kéo dài ở một khu hoặc một nhóm; dữ liệu tách theo nhóm giúp nhận diện sự khác biệt.",
+        "Thu thập thông tin về nhóm hành khách cần tôn trọng quyền riêng tư và tránh yêu cầu dữ liệu cá nhân không cần thiết."
+      ],
+      "scenario": {
+        "context": "Trong một cộng đồng của Eudapolis, đường đến Bến xe buýt phục vụ khu nhà ở thấp thường khó đi khi mưa lớn. Nhiều người lớn tuổi và người thu nhập thấp ở đây phụ thuộc vào xe buýt để đến nơi khám bệnh và làm việc; một số không có phương tiện thay thế.",
+        "planning_challenge": "Thành phố đang chọn cách giảm tác động gián đoạn. Một đề xuất cải thiện thông báo chung cho toàn mạng; đề xuất khác kết hợp thông báo dễ tiếp cận với phương án kết nối thay thế có thể sử dụng từ khu nhà ở khi đường đến bến bị ảnh hưởng.",
+        "player_task": "Chọn chính sách phù hợp hơn với mục tiêu bảo vệ người phụ thuộc vào tuyến, rồi chọn chỉ số để theo dõi bất bình đẳng khi thực hiện.",
+        "constraints": [
+          "Mưa lớn có thể làm đường đến bến khó sử dụng ngay cả khi thông báo được gửi đúng lúc.",
+          "Một số cư dân không dễ tiếp cận thông báo chỉ qua điện thoại thông minh.",
+          "Phương án kết nối thay thế cần phối hợp vận hành và phải có lối tiếp cận phù hợp cho người lớn tuổi.",
+          "Nguồn lực không đủ để bảo đảm mọi tuyến đều không gián đoạn trong mọi trận mưa."
+        ],
+        "reflection_question": "Nếu giải pháp thay thế giúp khu nhà ở này nhưng làm giảm nguồn lực cho nơi khác, thành phố nên xem xét những đánh đổi và bằng chứng nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Với mục tiêu giảm tác động lên người phụ thuộc vào xe buýt trong khu nhà ở, chính sách nào phù hợp hơn?",
+          "explanation": "Thông báo qua nhiều cách cùng kết nối thay thế có thể sử dụng xử lý cả nhu cầu biết thông tin lẫn nhu cầu thực sự đi lại khi đường đến bến bị ảnh hưởng.",
+          "options": [
+            {
+              "text": "Kết hợp thông báo dễ tiếp cận với phương án kết nối thay thế phù hợp cho cư dân khu bị ảnh hưởng.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án chú ý đến khả năng nhận thông tin và khả năng thực hiện chuyến đi."
+            },
+            {
+              "text": "Chỉ gửi thông báo qua điện thoại thông minh cho toàn mạng.",
+              "is_correct": false,
+              "feedback": "Một số cư dân khó tiếp cận kênh này, và thông báo không thay thế được đường đi bị gián đoạn."
+            },
+            {
+              "text": "Chỉ cải thiện thông báo chung mà không chuẩn bị kết nối thay thế.",
+              "is_correct": false,
+              "feedback": "Thông báo giúp hành khách biết tình hình nhưng không tự tạo ra lựa chọn đi lại."
+            },
+            {
+              "text": "Chỉ ưu tiên tuyến ít bị mưa ảnh hưởng để giữ chỉ số trung bình ổn định.",
+              "is_correct": false,
+              "feedback": "Cách này có thể bỏ qua khu phụ thuộc vào tuyến và chịu gián đoạn nhiều hơn."
+            }
+          ]
+        },
+        {
+          "prompt": "Chỉ số nào hữu ích nhất để theo dõi liệu giải pháp có giảm bất bình đẳng khi mưa lớn?",
+          "explanation": "Theo dõi khả năng hoàn thành chuyến đi thiết yếu theo khu và nhóm cho thấy liệu cải thiện có đến được với người chịu ảnh hưởng hay bị che khuất trong mức trung bình.",
+          "options": [
+            {
+              "text": "Khả năng hoàn thành chuyến đi thiết yếu khi mưa, phân theo khu vực và nhóm hành khách có dữ liệu phù hợp.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách phân tách này giúp phát hiện khác biệt, đồng thời cần bảo vệ quyền riêng tư."
+            },
+            {
+              "text": "Số thông báo được phát trên toàn mạng, không xét ai nhận được.",
+              "is_correct": false,
+              "feedback": "Số thông báo không cho biết người bị ảnh hưởng có nhận được thông tin hay đi lại được không."
+            },
+            {
+              "text": "Mức phục vụ trung bình toàn thành phố, không phân theo khu vực.",
+              "is_correct": false,
+              "feedback": "Mức trung bình có thể che khuất gián đoạn nghiêm trọng tại khu nhà ở thấp."
+            },
+            {
+              "text": "Số ngày không mưa trong năm, không xét trải nghiệm hành khách.",
+              "is_correct": false,
+              "feedback": "Thời tiết là bối cảnh quan trọng nhưng không cho thấy giải pháp hoạt động ra sao khi gián đoạn."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

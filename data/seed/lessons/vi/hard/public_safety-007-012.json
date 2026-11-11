@@ -1,0 +1,518 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "public_safety",
+  "language_code": "vi",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "094dcf3800f99c485bd273cb4c9ba129c6209a18c080b6315e6bbb1ea518ee70",
+  "response_id": "resp_09b80c8b931eff8e006af445f1c1dc87d2b0c9b1435ae0515a",
+  "lessons": [
+    {
+      "scenario_number": 7,
+      "title": "An toàn trên những tuyến đường nuôi sống khu phố",
+      "summary": "Một khu việc làm và chợ tối tạo sinh kế cho nhiều người, nhưng ca làm muộn khiến họ phải đi qua những tuyến phố ít được sử dụng vào ban đêm. Quyết định về an toàn cần xét ai thực sự tiếp cận được hỗ trợ và hoạt động kinh tế có thể tiếp tục ra sao khi một dịch vụ bị gián đoạn. Chỉ tập trung vào một điểm phục vụ có thể bỏ sót người lao động ở xa hoặc trên các tuyến đường khác.",
+      "learning_objectives": [
+        "Xác định nhóm người và tuyến đường có thể bị bỏ sót khi đánh giá độ bao phủ dịch vụ an toàn.",
+        "So sánh khoảng cách trên bản đồ với khả năng tiếp cận thực tế theo giờ làm việc và điều kiện đi lại.",
+        "Đề xuất phương án duy trì hỗ trợ khi một địa điểm phục vụ tạm thời không thể hoạt động."
+      ],
+      "facts": [
+        "Độ bao phủ không chỉ là khoảng cách đến một cơ sở: đường đi bị ngăn cách, giờ hoạt động và khả năng di chuyển của người dùng đều ảnh hưởng đến việc tiếp cận thực tế.",
+        "Người bán hàng và lao động theo ca có thể sử dụng các tuyến đường vào thời điểm khác với phần lớn cư dân; khảo sát ban ngày có thể không phản ánh nhu cầu ban đêm.",
+        "Một dịch vụ tập trung tại một địa điểm có thể dễ phối hợp, nhưng nếu địa điểm hoặc tuyến tiếp cận bị gián đoạn thì nhiều khu vực cùng lúc có thể mất điểm liên hệ.",
+        "Việc bố trí Đèn chiếu sáng đường phố hoặc Đồn cảnh sát không tự bảo đảm an toàn; hiệu quả phụ thuộc vào vị trí phù hợp, cách vận hành, bảo trì và phối hợp với cộng đồng."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư đang mở rộng quanh chợ tối và các xưởng nhỏ. Người bán hàng, nhân viên vệ sinh và lao động theo ca thường rời nơi làm việc muộn; một số sống ở phía bên kia tuyến đường sắt và ít dùng các lối đi chính vào ban ngày. Thành phố có một địa điểm phục vụ an ninh, nhưng chưa rõ các nhóm này có thể tiếp cận hỗ trợ thuận tiện hay không.",
+        "planning_challenge": "Thành phố muốn cải thiện khả năng tìm kiếm hỗ trợ trên các tuyến đi làm mà không làm gián đoạn việc buôn bán hoặc dồn nguồn lực vào một điểm dễ bị cô lập. Đồng thời, cần có cách duy trì liên lạc nếu địa điểm phục vụ chính tạm thời không tiếp cận được.",
+        "player_task": "Hãy ưu tiên cách đánh giá và tổ chức dịch vụ an toàn để bao quát người làm ca muộn, các tuyến họ thực sự đi lại và phương án liên lạc thay thế khi địa điểm chính bị gián đoạn.",
+        "constraints": [
+          "Các nhóm sử dụng khu vực vào những khung giờ khác nhau, nên dữ liệu quan sát ban ngày có thể thiếu sót.",
+          "Đường sắt và một số lối đi đóng vai trò như ranh giới giữa nơi làm việc với khu dân cư.",
+          "Nhân lực để duy trì các điểm phục vụ và liên lạc thường xuyên có hạn.",
+          "Chợ cần duy trì lối đi cho khách và người giao hàng, trong khi cư dân gần đó lo ngại hoạt động ban đêm gây xáo trộn."
+        ],
+        "reflection_question": "Làm thế nào để tăng khả năng tiếp cận hỗ trợ cho người lao động mà không biến hoạt động an ninh thành gánh nặng cho người bán hàng hoặc cư dân lân cận?"
+      },
+      "questions": [
+        {
+          "prompt": "Nếu mục tiêu là biết ai thực sự tiếp cận được dịch vụ an toàn, cách đánh giá độ bao phủ nào đáng tin cậy nhất?",
+          "explanation": "Đánh giá các tuyến đi lại và thời điểm sử dụng cùng với rào cản thực tế cho thấy người lao động nào có thể hoặc không thể tiếp cận hỗ trợ. Chỉ đo khoảng cách đến một cơ sở có thể bỏ qua đường bị ngăn cách và lịch làm việc ban đêm.",
+          "options": [
+            {
+              "text": "Đếm số khu dân cư gần cơ sở nhất theo khoảng cách trên bản đồ.",
+              "is_correct": false,
+              "feedback": "Khoảng cách hữu ích nhưng không cho biết đường đi có bị ngăn cách hoặc dịch vụ có phù hợp với giờ làm hay không."
+            },
+            {
+              "text": "Đối chiếu tuyến đường và giờ đi lại của các nhóm, rồi xác định nơi họ khó tiếp cận hỗ trợ.",
+              "is_correct": true,
+              "feedback": "Cách này xét cả khoảng cách, rào cản đi lại và thời điểm người lao động cần dịch vụ."
+            },
+            {
+              "text": "Ưu tiên nơi có đông người vào ban ngày vì đó là lúc dễ khảo sát nhất.",
+              "is_correct": false,
+              "feedback": "Lượng người ban ngày có thể không đại diện cho người bán hàng và lao động theo ca muộn."
+            },
+            {
+              "text": "Đặt thêm một cơ sở sát điểm đang hoạt động để tăng mật độ phục vụ tại đó.",
+              "is_correct": false,
+              "feedback": "Tập trung thêm tại cùng một điểm chưa cho biết các khu vực bị ngăn cách có được phục vụ hay không."
+            }
+          ]
+        },
+        {
+          "prompt": "Địa điểm an ninh chính tạm thời không thể tiếp cận do một tuyến đường bị đóng. Cách nào hỗ trợ duy trì liên lạc tốt nhất cho cả người lao động lẫn cư dân?",
+          "explanation": "Phương án dự phòng dựa trên đầu mối liên lạc, phân công và tuyến thay thế đã thống nhất trước sẽ giảm sự phụ thuộc vào một địa điểm. Việc này cần được tổ chức và duy trì, không chỉ dựa vào một công trình khác.",
+          "options": [
+            {
+              "text": "Chờ tuyến đường mở lại rồi nối lại mọi hoạt động tại địa điểm chính.",
+              "is_correct": false,
+              "feedback": "Cách này không hỗ trợ người cần liên lạc trong thời gian địa điểm chính chưa thể tiếp cận."
+            },
+            {
+              "text": "Tập trung thêm hoạt động vào địa điểm chính để tăng hiệu quả khi nơi đó mở cửa.",
+              "is_correct": false,
+              "feedback": "Tập trung hoạt động có thể thuận tiện trong điều kiện bình thường nhưng không giải quyết tình huống địa điểm bị cô lập."
+            },
+            {
+              "text": "Thống nhất đầu mối liên lạc và cách điều phối thay thế, đồng thời hướng dẫn người làm ca muộn cách sử dụng chúng.",
+              "is_correct": true,
+              "feedback": "Các bước liên lạc và điều phối thay thế giúp dịch vụ tiếp tục kết nối với nhiều nhóm khi tuyến đường hoặc địa điểm chính bị gián đoạn."
+            },
+            {
+              "text": "Chuyển toàn bộ thông tin và trách nhiệm cho người bán hàng trong chợ.",
+              "is_correct": false,
+              "feedback": "Người bán hàng có thể là đối tác hữu ích nhưng không nên bị giao toàn bộ trách nhiệm thay cho dịch vụ công."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 8,
+      "title": "Chiếu sáng an toàn mà vẫn tôn trọng hành lang sinh thái",
+      "summary": "Một lối đi ven khu dân cư giúp cư dân và người làm ca đêm đi đến các điểm dịch vụ, nhưng khu vực này cũng tiếp giáp sinh cảnh tự nhiên. Cải thiện an toàn có thể đi kèm tiêu hao năng lượng, ánh sáng tràn và lo ngại về quyền riêng tư, tùy cách lựa chọn và vận hành. Phối hợp giữa các cơ quan và sự tham gia thực chất của cộng đồng giúp cân nhắc những tác động này trước khi quyết định.",
+      "learning_objectives": [
+        "Nhận diện các tác động môi trường và áp lực vận hành có thể phát sinh từ biện pháp an toàn.",
+        "Xác định vai trò cần phối hợp giữa các bộ phận phụ trách an toàn, môi trường và bảo trì.",
+        "Đề xuất cách thu thập ý kiến từ những nhóm chịu ảnh hưởng trước khi chọn phương án."
+      ],
+      "facts": [
+        "Chiếu sáng có thể giúp người đi bộ nhận biết không gian và tuyến đường, nhưng lợi ích phụ thuộc vào vị trí, mức độ cần thiết và điều kiện tại chỗ.",
+        "Ánh sáng tràn ra khu vực tự nhiên hoặc nhà ở có thể gây tác động không mong muốn; mức độ ảnh hưởng phụ thuộc vào môi trường và cách bố trí, nên không thể mặc định mọi nơi đều giống nhau.",
+        "Chi phí xây dựng chỉ là một phần của quyết định: bảo trì, sử dụng năng lượng và phân công trách nhiệm sau khi công trình đưa vào sử dụng cũng cần được xem xét.",
+        "Phối hợp giữa các bộ phận giúp phát hiện xung đột sớm, chẳng hạn một tuyến cần cải thiện an toàn nhưng lại đi qua khu vực nhạy cảm với ánh sáng hoặc cần quy trình bảo vệ dữ liệu.",
+        "Tham vấn có ý nghĩa cần tạo điều kiện cho người sử dụng vào ban đêm, cư dân cạnh khu vực và các nhóm khó tham dự cuộc họp thông thường cùng nêu ý kiến."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư và cụm nơi làm việc nhỏ nằm cạnh hành lang tự nhiên có động vật hoạt động ban đêm. Người đi bộ phản ánh rằng họ khó nhận biết lối đi sau khi trời tối, còn cư dân gần đó lo ánh sáng tràn vào nhà và ảnh hưởng đến môi trường. Đơn vị an ninh, bộ phận môi trường và đội bảo trì đều có trách nhiệm liên quan nhưng chưa thống nhất cách phối hợp.",
+        "planning_challenge": "Thành phố cần xem xét có nên cải thiện an toàn trên lối đi hay không, và nếu có thì làm thế nào để tránh tạo tác động môi trường và chi phí vận hành không được tính đến. Quyết định cần dựa trên thông tin của người sử dụng lẫn cơ quan có trách nhiệm.",
+        "player_task": "Hãy đề xuất quy trình phối hợp và tham gia cộng đồng trước khi chọn vị trí hoặc phạm vi can thiệp, đồng thời xác định những tác động cần theo dõi sau đó.",
+        "constraints": [
+          "Lối đi gần sinh cảnh tự nhiên nên tác động của ánh sáng có thể khác nhau dọc theo tuyến.",
+          "Người làm ca đêm khó tham dự các buổi tham vấn tổ chức vào ban ngày.",
+          "Bộ phận an ninh, môi trường và bảo trì có phạm vi trách nhiệm khác nhau.",
+          "Nguồn lực vận hành có hạn, trong khi cư dân muốn biết ai chịu trách nhiệm khi thiết bị cần điều chỉnh hoặc sửa chữa."
+        ],
+        "reflection_question": "Nếu ý kiến về an toàn và bảo vệ môi trường tiếp tục khác nhau sau tham vấn, bạn sẽ dùng tiêu chí nào để giải thích quyết định và điều chỉnh nó theo thời gian?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi quyết định cải thiện lối đi ven hành lang tự nhiên, cách phối hợp nào xử lý tốt nhất sự khác nhau về trách nhiệm giữa các cơ quan?",
+          "explanation": "Cùng khảo sát tuyến đường, làm rõ vai trò, cân nhắc tác động và thống nhất việc theo dõi giúp quyết định không bỏ qua môi trường hoặc trách nhiệm vận hành. Việc mỗi bộ phận tự quyết riêng có thể để lại khoảng trống phối hợp.",
+          "options": [
+            {
+              "text": "Để bộ phận an ninh quyết định trước, rồi thông báo cho các bộ phận khác sau khi công trình hoàn tất.",
+              "is_correct": false,
+              "feedback": "Thông báo sau khi hoàn tất khiến các cơ quan khó góp ý về tác động môi trường và trách nhiệm bảo trì ngay từ đầu."
+            },
+            {
+              "text": "Giao bộ phận môi trường quyết định mọi khía cạnh, kể cả cách tổ chức dịch vụ an toàn.",
+              "is_correct": false,
+              "feedback": "Bộ phận môi trường có kiến thức cần thiết nhưng quyết định cũng cần cân nhắc nhu cầu sử dụng và vận hành an toàn."
+            },
+            {
+              "text": "Cùng khảo sát tuyến, thống nhất trách nhiệm về an toàn, môi trường và bảo trì trước khi chọn phương án.",
+              "is_correct": true,
+              "feedback": "Phối hợp từ sớm giúp các bộ phận cân nhắc mục tiêu chung, tác động có thể có và trách nhiệm sau khi triển khai."
+            },
+            {
+              "text": "Chọn phương án có ít thủ tục nhất để tránh phải phối hợp giữa các bộ phận.",
+              "is_correct": false,
+              "feedback": "Giảm thủ tục có thể nhanh hơn, nhưng không giải quyết được những trách nhiệm chồng lấn hoặc tác động chưa được xem xét."
+            }
+          ]
+        },
+        {
+          "prompt": "Cách tham gia cộng đồng nào giúp quyết định vừa xét đến người đi lại ban đêm vừa tránh chỉ phản ánh ý kiến của cư dân dễ tham dự?",
+          "explanation": "Nhiều hình thức tham gia và việc chia sẻ rõ các lựa chọn giúp đưa vào quyết định trải nghiệm của người sử dụng ở những thời điểm khác nhau. Tham vấn sau khi đã chọn xong phương án không tạo cơ hội thực chất để đóng góp.",
+          "options": [
+            {
+              "text": "Tổ chức một cuộc họp ban ngày và coi ý kiến người dự họp là đại diện cho mọi nhóm.",
+              "is_correct": false,
+              "feedback": "Người làm ca đêm hoặc người khó sắp xếp thời gian có thể bị bỏ sót."
+            },
+            {
+              "text": "Mời người đi lại ban đêm, cư dân gần đó và các nhóm liên quan góp ý về các phương án trước khi quyết định.",
+              "is_correct": true,
+              "feedback": "Cách này mở rộng tiếng nói của những người chịu ảnh hưởng khác nhau và cho phép họ góp ý khi các lựa chọn còn có thể điều chỉnh."
+            },
+            {
+              "text": "Chỉ lấy ý kiến của người sống sát lối đi vì họ chịu tác động trực tiếp nhất.",
+              "is_correct": false,
+              "feedback": "Cư dân gần đó rất quan trọng, nhưng người sử dụng tuyến đường và các nhóm liên quan khác cũng có trải nghiệm cần cân nhắc."
+            },
+            {
+              "text": "Chọn phương án trước, sau đó hỏi cộng đồng có hài lòng với kết quả hay không.",
+              "is_correct": false,
+              "feedback": "Xin ý kiến sau quyết định chủ yếu thu thập phản ứng, không giúp cộng đồng tham gia định hình lựa chọn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 9,
+      "title": "Nối khu chợ với khu dân cư mà không đẩy bất tiện sang nơi khác",
+      "summary": "Người đi bộ cần một tuyến an toàn hơn giữa khu dân cư và chợ tối, nhưng lối đi nằm cạnh khu vực tự nhiên và một dãy nhà yên tĩnh. Cải thiện một đoạn mà không xem xét nơi người đi tiếp tục hành trình có thể chuyển nỗi lo sang tuyến khác. Chọn vị trí phù hợp với các hoạt động xung quanh và cân nhắc tác động môi trường giúp tránh một giải pháp đơn giản nhưng gây hệ quả ở nơi khác.",
+      "learning_objectives": [
+        "So sánh mức độ phù hợp của các vị trí an toàn với hoạt động sử dụng đất lân cận.",
+        "Phân tích cách một thay đổi trên tuyến đường có thể chuyển vấn đề sang khu vực khác.",
+        "Cân nhắc lợi ích an toàn cùng tác động môi trường khi lựa chọn biện pháp trên một tuyến đi bộ."
+      ],
+      "facts": [
+        "Một điểm phục vụ an toàn phù hợp với khu vực công cộng hoặc mặt tiền có hoạt động liên quan thường dễ gắn với nhu cầu sử dụng hơn một nơi tách biệt; vẫn cần xét khả năng tiếp cận và ảnh hưởng đến người xung quanh.",
+        "Cải thiện một đoạn tuyến không nhất thiết giải quyết được toàn bộ hành trình: người đi bộ có thể chuyển sang lối khác nếu phần còn lại vẫn khó sử dụng.",
+        "Đèn chiếu sáng đường phố có thể hỗ trợ nhận biết tuyến đi, nhưng chiếu sáng tràn trên phạm vi rộng hơn nhu cầu có thể làm tăng sử dụng năng lượng và ảnh hưởng đến cư dân hoặc môi trường tự nhiên.",
+        "Tác động của chiếu sáng phụ thuộc vào bối cảnh và cách bố trí; ưu tiên đoạn thật sự cần thiết và xem xét kết quả tại chỗ giúp tránh giả định rằng phương án giống nhau phù hợp ở mọi tuyến."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư nằm cách chợ tối bằng một hành lang cây xanh thoát nước. Người đi bộ muốn có tuyến dễ nhận biết hơn, nhưng một số người lo rằng nếu chỉ cải thiện đoạn gần chợ thì họ vẫn phải rẽ qua những ngõ vắng gần nhà. Cư dân cạnh hành lang lo ánh sáng gây xáo trộn, còn người bán hàng cần lối ra vào không bị cản trở.",
+        "planning_challenge": "Thành phố cần nối hành trình giữa nhà ở và chợ mà không làm mất tính phù hợp của khu vực tự nhiên, gây ảnh hưởng quá mức cho nhà ở yên tĩnh hoặc chỉ chuyển tuyến đi lại sang một nơi khác.",
+        "player_task": "Hãy chọn nguyên tắc bố trí điểm phục vụ và phạm vi cải thiện tuyến đi bộ sao cho phù hợp với hoạt động sử dụng đất, xét toàn bộ hành trình và cân nhắc tác động môi trường.",
+        "constraints": [
+          "Hành lang xanh có chức năng thoát nước và giá trị tự nhiên, nên không phải mọi vị trí đều phù hợp cho công trình hoặc chiếu sáng.",
+          "Chợ hoạt động vào buổi tối, còn cư dân ở gần tuyến cần không gian yên tĩnh.",
+          "Một số ngõ tiếp nối tuyến chính hẹp và có lối ra vào của nhà ở.",
+          "Ý kiến của người đi bộ, người bán hàng và cư dân không hoàn toàn giống nhau."
+        ],
+        "reflection_question": "Nếu cải thiện một đoạn khiến người đi bộ đổi sang ngõ gần nhà dân, bạn sẽ xem xét lại phạm vi giải pháp thế nào để không chuyển vấn đề từ nhóm này sang nhóm khác?"
+      },
+      "questions": [
+        {
+          "prompt": "Nếu cân nhắc vị trí cho một Trung tâm an ninh để hỗ trợ hành trình giữa chợ và khu dân cư, lựa chọn nào phù hợp nhất với cách sử dụng đất xung quanh?",
+          "explanation": "Mặt tiền công cộng gần các điểm đến và tuyến đi bộ có thể phù hợp với mục đích tiếp cận hơn một vị trí biệt lập trong hành lang tự nhiên hoặc sát mặt tiền nhà ở yên tĩnh. Quyết định vẫn cần xét lối đi và ảnh hưởng đến cư dân.",
+          "options": [
+            {
+              "text": "Đặt cơ sở trong phần ít được sử dụng nhất của hành lang xanh để giữ khoảng cách với các hoạt động khác.",
+              "is_correct": false,
+              "feedback": "Vị trí tách biệt có thể khó tiếp cận và có thể không phù hợp với chức năng tự nhiên của hành lang."
+            },
+            {
+              "text": "Xem xét mặt tiền công cộng gần chợ và các tuyến đi bộ, đồng thời đánh giá lối tiếp cận và ảnh hưởng đến khu dân cư.",
+              "is_correct": true,
+              "feedback": "Cách này gắn vị trí với hoạt động và hành trình cần phục vụ mà vẫn yêu cầu cân nhắc tác động đến nơi ở lân cận."
+            },
+            {
+              "text": "Đặt cơ sở sát dãy nhà yên tĩnh để người đi bộ tránh phải đến gần khu chợ.",
+              "is_correct": false,
+              "feedback": "Điều đó có thể làm tăng ảnh hưởng lên khu dân cư và không nhất thiết cải thiện toàn bộ hành trình."
+            },
+            {
+              "text": "Chọn bất kỳ khu đất trống nào mà không xét các hoạt động xung quanh.",
+              "is_correct": false,
+              "feedback": "Khu đất trống chưa chắc tiếp cận thuận tiện hoặc phù hợp với các mục đích sử dụng liền kề."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi cân nhắc Đèn chiếu sáng đường phố trên hành trình này, cách nào cân bằng tốt nhất nhu cầu đi bộ với tác động môi trường?",
+          "explanation": "Ưu tiên các đoạn thực sự cần hỗ trợ và xem xét tác động tại chỗ giúp cân bằng nhu cầu đi lại với ánh sáng tràn, tác động đến cư dân và môi trường. Chiếu sáng càng rộng không đồng nghĩa với lựa chọn tốt hơn.",
+          "options": [
+            {
+              "text": "Chiếu sáng toàn bộ hành lang và mọi ngõ gần đó để tránh bỏ sót bất kỳ đoạn nào.",
+              "is_correct": false,
+              "feedback": "Mở rộng chiếu sáng khắp nơi có thể làm tăng tác động môi trường và ảnh hưởng đến cư dân mà chưa chắc cần thiết."
+            },
+            {
+              "text": "Không xem xét chiếu sáng ở bất kỳ đoạn nào vì khu vực có giá trị tự nhiên.",
+              "is_correct": false,
+              "feedback": "Giá trị tự nhiên cần được bảo vệ, nhưng bỏ qua nhu cầu đi lại có thể khiến người dùng vẫn gặp khó khăn."
+            },
+            {
+              "text": "Ưu tiên những đoạn quan trọng trong hành trình, rồi theo dõi tác động để điều chỉnh cách làm tại chỗ.",
+              "is_correct": true,
+              "feedback": "Cách tiếp cận có trọng tâm vừa xét nhu cầu thực tế vừa tạo cơ hội xem lại tác động môi trường và ảnh hưởng lên nhà ở."
+            },
+            {
+              "text": "Chỉ lắp đặt ở nơi có nhiều phản ánh nhất mà không xét các đoạn tiếp nối.",
+              "is_correct": false,
+              "feedback": "Giải quyết một điểm riêng lẻ có thể khiến vấn đề chỉ chuyển sang phần còn lại của hành trình."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 10,
+      "title": "Chuẩn bị dịch vụ an toàn công bằng trước những đợt ngập khó lường",
+      "summary": "Một cộng đồng vùng thấp có nguy cơ bị chia cắt khi ngập, nhưng mức độ và phạm vi ảnh hưởng chưa chắc chắn. Cần bảo vệ người dễ bị tổn thương mà không để thế hệ cư dân sau phải gánh những cam kết vận hành thiếu nguồn lực. Chia việc theo giai đoạn, bắt đầu từ khả năng tiếp cận và duy trì dịch vụ, cho phép điều chỉnh khi có thêm thông tin.",
+      "learning_objectives": [
+        "Đánh giá công bằng giữa các nhóm cư dân và những người sẽ chịu trách nhiệm vận hành trong tương lai.",
+        "Đề xuất thứ tự triển khai phù hợp với mức độ dễ bị tổn thương và sự không chắc chắn về nguy cơ.",
+        "Giải thích cách rà soát và điều chỉnh kế hoạch theo từng giai đoạn."
+      ],
+      "facts": [
+        "Phân bổ an toàn chỉ theo mức độ đông đúc hoặc giá trị tài sản có thể bỏ sót người gặp khó khăn hơn khi sơ tán hay tìm kiếm hỗ trợ.",
+        "Kế hoạch ứng phó ngập cần xét đến khả năng tiếp cận tuyến đường và địa điểm dịch vụ, không chỉ vị trí của công trình.",
+        "Không chắc chắn về thời điểm và phạm vi nguy cơ là lý do để theo dõi, cập nhật và giữ phương án linh hoạt, chứ không phải bằng chứng rằng không cần chuẩn bị.",
+        "Triển khai theo giai đoạn có thể bắt đầu bằng việc xác định nhóm dễ bị tổn thương, tuyến tiếp cận quan trọng và trách nhiệm liên lạc, sau đó điều chỉnh phạm vi theo thông tin và nguồn lực.",
+        "Người hưởng lợi hiện tại và người duy trì dịch vụ trong tương lai không nhất thiết là cùng một nhóm; kế hoạch cần tính đến khả năng bảo trì và đào tạo lâu dài."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư vùng thấp có một điểm dịch vụ an toàn gần tuyến đường thường dùng. Sau các đợt mưa lớn, một số lối đi có thể bị ngập hoặc đóng, khiến người cao tuổi, người khuyết tật và gia đình không có phương tiện riêng khó tìm đến hỗ trợ. Cư dân trẻ hơn cũng lo rằng kế hoạch thiếu kinh phí bảo trì sẽ để lại gánh nặng cho cộng đồng về sau.",
+        "planning_challenge": "Thành phố cần chuẩn bị hệ thống an toàn trước nguy cơ ngập mà không biết chính xác tuyến nào sẽ bị gián đoạn mỗi lần. Cần ưu tiên công bằng giữa những người cần hỗ trợ nhất, nguồn lực hiện có và khả năng duy trì các biện pháp qua thời gian.",
+        "player_task": "Hãy xác định tiêu chí công bằng để ưu tiên các bước ban đầu và đề xuất cách triển khai theo giai đoạn có thể được xem xét lại khi có thông tin mới.",
+        "constraints": [
+          "Phạm vi ngập và tình trạng đường đi có thể thay đổi theo từng đợt.",
+          "Một số cư dân khó tự tìm tuyến thay thế hoặc tự di chuyển đến nơi an toàn.",
+          "Nhân lực và thời gian cho đào tạo, phối hợp và bảo trì đều có hạn.",
+          "Các cơ quan phụ trách đường sá và an toàn có trách nhiệm riêng, nên phương án phụ thuộc vào phối hợp liên tục."
+        ],
+        "reflection_question": "Làm thế nào để quyết định hôm nay vừa bảo vệ công bằng những người dễ bị ảnh hưởng nhất vừa không đặt ra cam kết mà cư dân tương lai khó duy trì?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi chưa biết chính xác khu vực nào sẽ bị ngập, tiêu chí nào thể hiện công bằng giữa các thế hệ tốt nhất?",
+          "explanation": "Ưu tiên người khó tự di chuyển hoặc tìm hỗ trợ, đồng thời xem xét trách nhiệm bảo trì lâu dài, cân bằng nhu cầu hiện tại với khả năng duy trì trong tương lai. Chỉ dựa vào tài sản hay quy mô dân cư không phản ánh đầy đủ mức độ dễ bị tổn thương.",
+          "options": [
+            {
+              "text": "Ưu tiên nơi có tài sản giá trị cao nhất vì thiệt hại ở đó sẽ dễ nhìn thấy hơn.",
+              "is_correct": false,
+              "feedback": "Giá trị tài sản không cho biết ai khó tiếp cận hỗ trợ hoặc có ít khả năng tự bảo vệ nhất."
+            },
+            {
+              "text": "Phân bổ đều như nhau cho mọi khu vực bất kể khả năng tiếp cận và nhu cầu.",
+              "is_correct": false,
+              "feedback": "Phân bổ đồng đều có thể bỏ qua khác biệt đáng kể về mức độ dễ bị tổn thương và nguy cơ bị cô lập."
+            },
+            {
+              "text": "Ưu tiên nơi đông người nhất mà không xét năng lực duy trì biện pháp sau này.",
+              "is_correct": false,
+              "feedback": "Quy mô dân số là một yếu tố, nhưng không phản ánh đầy đủ nhu cầu hỗ trợ hoặc gánh nặng vận hành dài hạn."
+            },
+            {
+              "text": "Ưu tiên người khó tự tiếp cận hỗ trợ, đồng thời chọn biện pháp có thể được duy trì và rà soát về sau.",
+              "is_correct": true,
+              "feedback": "Cách này cân nhắc nhu cầu cấp thiết lẫn trách nhiệm đối với những người sẽ duy trì dịch vụ trong tương lai."
+            }
+          ]
+        },
+        {
+          "prompt": "Với nguy cơ ngập chưa chắc chắn và nguồn lực hạn chế, cách triển khai theo giai đoạn nào hợp lý nhất?",
+          "explanation": "Bắt đầu bằng việc xác định người dễ bị ảnh hưởng, tuyến thiết yếu và cách liên lạc tạo nền tảng cho hành động; rà soát sau khi có thêm thông tin giúp điều chỉnh giai đoạn tiếp theo. Chờ đến khi biết chắc mọi chi tiết có thể làm mất cơ hội chuẩn bị.",
+          "options": [
+            {
+              "text": "Chờ đến khi có thể dự đoán chính xác từng tuyến bị ngập rồi mới bắt đầu chuẩn bị.",
+              "is_correct": false,
+              "feedback": "Thông tin đầy đủ có thể không đến kịp; trong lúc chờ, các nhóm khó tiếp cận hỗ trợ vẫn chưa có phương án."
+            },
+            {
+              "text": "Lập tức mở rộng mọi biện pháp trên toàn khu vực mà không xác định trách nhiệm bảo trì.",
+              "is_correct": false,
+              "feedback": "Mở rộng ngay có thể vượt quá khả năng vận hành và để lại công việc không ai chịu trách nhiệm."
+            },
+            {
+              "text": "Xác định nhóm dễ bị tổn thương và tuyến quan trọng trước, thống nhất liên lạc và rà soát kế hoạch khi có thông tin mới.",
+              "is_correct": true,
+              "feedback": "Thứ tự này bắt đầu từ những nhu cầu thiết yếu, đồng thời giữ khả năng điều chỉnh trước một nguy cơ còn bất định."
+            },
+            {
+              "text": "Chỉ lập phương án cho khu vực đã bị ngập trong quá khứ và không cập nhật nữa.",
+              "is_correct": false,
+              "feedback": "Lịch sử giúp định hướng nhưng không bảo đảm các đợt sau ảnh hưởng cùng nơi hoặc theo cùng cách."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 11,
+      "title": "Từ phòng ngừa đến phục hồi cho khu chợ đông người",
+      "summary": "Tại một khu chợ đông vào buổi tối, lối đi bị hàng hóa và hoạt động giao nhận cản trở đã góp phần làm chậm việc tiếp cận khi xảy ra sự cố. Chỉ tăng ứng phó tại chỗ có thể không xử lý nguyên nhân, còn phòng ngừa mà thiếu chuẩn bị sẽ không đủ khi sự cố vẫn xảy ra. Kết nối phòng ngừa, chuẩn bị, ứng phó và phục hồi giúp bảo vệ an toàn mà vẫn quan tâm đến sinh kế của người bán hàng.",
+      "learning_objectives": [
+        "Phân biệt phòng ngừa, chuẩn bị, ứng phó và phục hồi trong một kế hoạch an toàn.",
+        "Giải thích mối liên hệ giữa lối đi bị cản trở và khó khăn khi cần hỗ trợ.",
+        "Chọn các bước phối hợp giảm rủi ro mà vẫn duy trì hoạt động sinh kế."
+      ],
+      "facts": [
+        "Phòng ngừa hướng đến nguyên nhân hoặc điều kiện tạo rủi ro; trong khu chợ, quản lý lối đi và thời điểm giao nhận có thể quan trọng hơn chỉ bổ sung hoạt động ứng phó.",
+        "Chuẩn bị gồm phân công vai trò, tập huấn và thống nhất cách liên lạc trước sự cố; biện pháp này giúp mọi người hiểu cần làm gì nhưng không tự loại bỏ nguyên nhân rủi ro.",
+        "Ứng phó tập trung vào hành động khi sự cố xảy ra, còn phục hồi bao gồm hỗ trợ quay lại hoạt động an toàn và xem xét bài học sau sự cố.",
+        "Các giai đoạn hỗ trợ lẫn nhau: phòng ngừa không thể loại trừ mọi rủi ro, còn ứng phó có thể bị cản trở nếu khu vực chưa chuẩn bị hoặc lối tiếp cận không thông suốt.",
+        "Giải pháp an toàn có thể ảnh hưởng đến thu nhập; trao đổi với người bán hàng về cách tổ chức lối đi giúp tránh đặt gánh nặng không cần thiết lên sinh kế."
+      ],
+      "scenario": {
+        "context": "Một khu chợ hoạt động đến tối, nơi người bán hàng nhận hàng qua các lối hẹp. Gần đây, một sự cố nhỏ khiến việc tiếp cận bị chậm do một phần lối đi bị che khuất bởi hàng giao nhận. Người bán hàng muốn duy trì giờ kinh doanh, còn đội ứng phó lo ngại sự việc tương tự có thể khó xử lý hơn khi chợ đông.",
+        "planning_challenge": "Thành phố phải quyết định nên ưu tiên giải pháp nào: giải quyết điều kiện gây cản trở, chuẩn bị người làm việc trong chợ, tăng phối hợp ứng phó hay xem xét cách phục hồi sau sự cố. Một biện pháp đơn lẻ có thể bỏ sót các mắt xích khác.",
+        "player_task": "Hãy chọn một cách tiếp cận liên kết phòng ngừa, chuẩn bị, ứng phó và phục hồi, nêu rõ cách giải quyết nguyên nhân mà không bỏ qua hoạt động mưu sinh.",
+        "constraints": [
+          "Lối đi hẹp cần phục vụ cả người mua, người bán và việc giao nhận.",
+          "Lượng khách thay đổi theo giờ nên mức độ đông đúc không ổn định.",
+          "Người bán hàng có thể không tham dự được các buổi tập huấn vào giờ hành chính.",
+          "Các bộ phận có trách nhiệm khác nhau trong việc quản lý khu chợ và ứng phó sự cố."
+        ],
+        "reflection_question": "Nếu việc giữ lối đi thông thoáng đòi hỏi thay đổi cách giao nhận, làm thế nào để chia sẻ trách nhiệm mà không khiến người bán hàng phải gánh toàn bộ chi phí và bất tiện?"
+      },
+      "questions": [
+        {
+          "prompt": "Lối đi bị hàng giao nhận cản trở và đã làm chậm việc tiếp cận khi có sự cố. Mối quan hệ nguyên nhân – hệ quả nào phù hợp nhất để định hướng kế hoạch?",
+          "explanation": "Vật cản trên lối đi có thể gây khó khăn cho việc di chuyển hoặc tiếp cận trong sự cố. Giải quyết cách tổ chức lối đi xử lý điều kiện góp phần tạo ra rủi ro, còn tập huấn và phối hợp là phần chuẩn bị bổ trợ.",
+          "options": [
+            {
+              "text": "Tăng số hoạt động ứng phó sẽ tự loại bỏ nguyên nhân khiến lối đi bị cản trở.",
+              "is_correct": false,
+              "feedback": "Ứng phó có thể giúp khi sự cố xảy ra nhưng không tự thay đổi cách giao nhận tạo ra vật cản."
+            },
+            {
+              "text": "Nếu người bán hàng đã được tập huấn, việc quản lý lối đi không còn cần thiết.",
+              "is_correct": false,
+              "feedback": "Tập huấn hỗ trợ chuẩn bị nhưng không thay thế việc xử lý điều kiện vật lý gây khó tiếp cận."
+            },
+            {
+              "text": "Điều chỉnh cách giao nhận và quản lý lối đi có thể giảm vật cản, còn tập huấn giúp mọi người biết cách phối hợp khi sự cố vẫn xảy ra.",
+              "is_correct": true,
+              "feedback": "Cách này nối biện pháp phòng ngừa trực tiếp với sự chuẩn bị cần thiết cho rủi ro còn lại."
+            },
+            {
+              "text": "Chỉ xem xét nguyên nhân sau khi sự cố nghiêm trọng hơn để có thêm bằng chứng.",
+              "is_correct": false,
+              "feedback": "Đợi sự cố nặng hơn mới xem xét có thể bỏ lỡ cơ hội giải quyết một điều kiện đã được nhận biết."
+            }
+          ]
+        },
+        {
+          "prompt": "Nguồn lực hiện có không đủ để xử lý mọi vấn đề cùng lúc. Phương án nào kết hợp tốt nhất an toàn với việc duy trì sinh kế của người bán hàng?",
+          "explanation": "Một kế hoạch nhiều giai đoạn có thể bắt đầu bằng việc cùng người bán hàng tổ chức lại thời điểm và cách giao nhận để giữ lối đi thông thoáng, rồi tập huấn và thống nhất quy trình ứng phó, phục hồi. Cách này xử lý nguyên nhân mà không mặc định phải đóng cửa khu chợ.",
+          "options": [
+            {
+              "text": "Đóng cửa khu chợ vào buổi tối vô thời hạn để loại bỏ mọi rủi ro trong khu vực.",
+              "is_correct": false,
+              "feedback": "Đóng cửa có thể làm gián đoạn sinh kế và không giải quyết vấn đề quản lý lối đi nếu chợ hoạt động trở lại."
+            },
+            {
+              "text": "Duy trì nguyên trạng và chỉ bổ sung lực lượng ứng phó khi khu chợ đông.",
+              "is_correct": false,
+              "feedback": "Tăng ứng phó không xử lý tình trạng cản trở lối đi hoặc chuẩn bị cho người làm việc tại chợ."
+            },
+            {
+              "text": "Yêu cầu người bán hàng tự chịu trách nhiệm về an toàn mà không thay đổi cách phối hợp hoặc giao nhận.",
+              "is_correct": false,
+              "feedback": "Giao trách nhiệm một phía bỏ qua vai trò của cơ quan quản lý và những điều kiện tổ chức hoạt động."
+            },
+            {
+              "text": "Cùng người bán hàng tổ chức lối đi và giao nhận, rồi tập huấn, thống nhất ứng phó và rà soát sau sự cố.",
+              "is_correct": true,
+              "feedback": "Phương án này kết hợp phòng ngừa với chuẩn bị và học hỏi sau sự cố, đồng thời đưa người chịu ảnh hưởng vào quá trình quyết định."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "Duy trì hỗ trợ khi một trung tâm an ninh bị gián đoạn",
+      "summary": "Một Trung tâm an ninh đang là đầu mối phối hợp cho nhiều khu dân cư, nhưng tuyến đường dẫn đến đó có thể bị đóng khi xảy ra sự cố lớn. Tạo thêm một điểm giống hệt bên cạnh đầu mối hiện tại chưa chắc giúp ích nếu cả hai cùng phụ thuộc vào một tuyến hoặc cách liên lạc. Tính dự phòng là duy trì các con đường phối hợp thay thế đủ độc lập và có người biết cách sử dụng.",
+      "learning_objectives": [
+        "Giải thích sự khác nhau giữa lặp lại một cơ sở và tạo khả năng dự phòng cho dịch vụ.",
+        "Đánh giá mức độ độc lập của địa điểm, tuyến tiếp cận và kênh liên lạc thay thế.",
+        "So sánh các phương án duy trì hoạt động khi một đầu mối quan trọng bị gián đoạn."
+      ],
+      "facts": [
+        "Dự phòng là khả năng tiếp tục một chức năng thiết yếu khi một phần của hệ thống ngừng hoạt động; chỉ tạo bản sao gần nơi chính có thể không giảm sự phụ thuộc chung.",
+        "Các điểm dự phòng cần có cách liên lạc, phân công vai trò và phương án tiếp cận đã được thống nhất, nếu không thì tồn tại trên kế hoạch nhưng khó sử dụng khi cần.",
+        "Nhiều tuyến hoặc đầu mối độc lập có thể tăng tính liên tục, nhưng cũng đòi hỏi đào tạo và phối hợp để tránh thông tin thiếu nhất quán.",
+        "Phương án dự phòng cần xét các cách gián đoạn có thể cùng ảnh hưởng đến nhiều địa điểm, chẳng hạn nhiều nơi phụ thuộc vào cùng một cây cầu hoặc kênh liên lạc.",
+        "Bảo vệ thông tin và quyền riêng tư vẫn quan trọng khi mở rộng đầu mối phối hợp; chia sẻ có trách nhiệm cần đi cùng việc phân định rõ ai được tiếp cận thông tin."
+      ],
+      "scenario": {
+        "context": "Một Trung tâm an ninh làm đầu mối phối hợp cho nhiều khu dân cư ở hai bên một tuyến đường chính. Khi tuyến này bị đóng, người dân ở phía xa khó tiếp cận đầu mối và các nhóm phụ trách chưa rõ sẽ liên lạc qua đâu. Nhân lực hạn chế, nhưng cư dân cũng lo rằng nhiều kênh liên lạc không được quản lý tốt có thể làm lộ thông tin riêng tư.",
+        "planning_challenge": "Thành phố muốn duy trì khả năng phối hợp an toàn khi trung tâm hoặc tuyến đường tiếp cận gặp sự cố. Cần cân nhắc giữa mở rộng điểm hỗ trợ, tổ chức đầu mối thay thế và khả năng vận hành nhất quán với nhân lực có hạn.",
+        "player_task": "Hãy so sánh một phương án tập trung thêm năng lực tại trung tâm hiện có với một phương án dự phòng phân tán, rồi chọn cách đáp ứng tốt hơn tiêu chí tiếp tục phối hợp khi một địa điểm hoặc tuyến đường bị gián đoạn.",
+        "constraints": [
+          "Nhiều khu dân cư phụ thuộc vào cùng tuyến đường để đến trung tâm.",
+          "Nhân lực hạn chế nên không thể duy trì nhiều đầu mối mà không phân công rõ nhiệm vụ.",
+          "Các cơ quan cần chia sẻ một số thông tin nhưng phải bảo vệ dữ liệu riêng tư.",
+          "Chưa chắc loại sự cố nào sẽ gây gián đoạn hoặc kéo dài bao lâu."
+        ],
+        "reflection_question": "Khi nguồn lực để đào tạo và duy trì các đầu mối thay thế có hạn, bạn sẽ xác định mức dự phòng nào đủ hữu ích mà không làm thông tin và trách nhiệm bị chia cắt?"
+      },
+      "questions": [
+        {
+          "prompt": "Trong kế hoạch duy trì hoạt động, điều gì phân biệt tính dự phòng với việc chỉ lặp lại một cơ sở?",
+          "explanation": "Dự phòng đòi hỏi chức năng quan trọng có thể tiếp tục qua một cách phối hợp thay thế khi điểm chính hoặc đường tiếp cận gặp vấn đề. Một cơ sở thứ hai cùng phụ thuộc vào tuyến hoặc kênh liên lạc dễ bị ảnh hưởng vẫn có thể thất bại cùng lúc.",
+          "options": [
+            {
+              "text": "Dự phòng là có địa điểm thay thế và cách liên lạc, phân công có thể hoạt động khi đầu mối chính bị gián đoạn.",
+              "is_correct": true,
+              "feedback": "Phương án này tập trung vào khả năng tiếp tục chức năng, không chỉ vào số lượng cơ sở."
+            },
+            {
+              "text": "Dự phòng là xây thêm một cơ sở thật gần đầu mối hiện tại để mọi hoạt động tập trung hơn.",
+              "is_correct": false,
+              "feedback": "Hai nơi ở gần nhau có thể cùng chịu ảnh hưởng bởi một sự cố hoặc lối tiếp cận chung."
+            },
+            {
+              "text": "Dự phòng là lưu thêm hồ sơ của trung tâm chính tại cùng địa điểm.",
+              "is_correct": false,
+              "feedback": "Hồ sơ bổ sung không giúp duy trì phối hợp nếu địa điểm chính không thể hoạt động hoặc tiếp cận."
+            },
+            {
+              "text": "Dự phòng là mở nhiều kênh liên lạc mà không cần quy định ai chịu trách nhiệm theo dõi.",
+              "is_correct": false,
+              "feedback": "Nhiều kênh thiếu phân công có thể gây bỏ sót hoặc thông tin không nhất quán."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu tiêu chí là duy trì phối hợp khi tuyến đường đến Trung tâm an ninh bị đóng, so sánh nào giữa hai phương án có cơ sở nhất?",
+          "explanation": "Một phương án phân tán chỉ có ưu thế liên tục nếu các đầu mối và cách liên lạc thực sự ít phụ thuộc vào tuyến đường gặp rủi ro, đồng thời có người được giao nhiệm vụ. Tăng năng lực tại trung tâm chính có thể hữu ích trong điều kiện bình thường nhưng không giải quyết được việc trung tâm bị cô lập.",
+          "options": [
+            {
+              "text": "Chọn phương án tăng thêm năng lực ở trung tâm hiện tại vì một đầu mối lớn luôn hoạt động tốt hơn nhiều đầu mối.",
+              "is_correct": false,
+              "feedback": "Tập trung có thể đơn giản hóa phối hợp nhưng vẫn phụ thuộc vào việc trung tâm và đường tiếp cận còn hoạt động."
+            },
+            {
+              "text": "Chọn phương án phân tán các đầu mối và thống nhất cách liên lạc thay thế, miễn là trách nhiệm và bảo vệ thông tin được quy định rõ.",
+              "is_correct": true,
+              "feedback": "Cách này tạo cơ hội duy trì phối hợp ngoài địa điểm chính, đồng thời lưu ý đến nhân lực và quyền riêng tư."
+            },
+            {
+              "text": "Chọn phương án mở nhiều điểm liên lạc nhất, bất kể chúng có dùng chung tuyến đường hay không.",
+              "is_correct": false,
+              "feedback": "Số lượng điểm không bảo đảm độc lập nếu tất cả vẫn phụ thuộc vào cùng một tuyến hoặc cách liên lạc."
+            },
+            {
+              "text": "Không chuẩn bị phương án thay thế cho đến khi biết chắc thời gian đóng đường.",
+              "is_correct": false,
+              "feedback": "Chờ biết chắc thời gian gián đoạn có thể khiến các nhóm không có cách phối hợp khi sự cố bắt đầu."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

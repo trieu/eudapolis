@@ -1,0 +1,508 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "public_safety",
+  "language_code": "vi",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0b25d8abd605f04d006af42bd9312887d285b0aa93e39c06fe",
+  "lessons": [
+    {
+      "scenario_number": 7,
+      "title": "Đường về nhà sau ca tối",
+      "summary": "Một khu chợ tạo việc làm cho người dân, nhưng người làm ca tối phải đi qua những đoạn đường thiếu ánh sáng để tới điểm xe buýt. Kế hoạch an toàn nên xem xét cả phạm vi phục vụ lẫn cách duy trì hỗ trợ khi một điểm hoặc tuyến đường bị gián đoạn.",
+      "learning_objectives": [
+        "Xác định những tuyến đường và khung giờ người lao động cần được phục vụ.",
+        "So sánh cách phân bổ hỗ trợ dựa trên hành trình thực tế thay vì chỉ đếm cơ sở.",
+        "Đề xuất một phương án duy trì liên lạc khi điểm phục vụ chính bị gián đoạn."
+      ],
+      "facts": [
+        "Phạm vi phục vụ nên được xem xét theo các tuyến đi làm, điểm trung chuyển và giờ hoạt động; một cơ sở ở trung tâm không nhất thiết thuận tiện cho người đi ca muộn.",
+        "Cảm nhận về an toàn trên đường tới nơi làm việc có thể ảnh hưởng đến việc người lao động có sử dụng tuyến xe buýt hay tham gia hoạt động buổi tối hay không.",
+        "Đèn chiếu sáng đường phố có thể hỗ trợ tầm nhìn trên những đoạn cần thiết, nhưng cần được vận hành và bảo trì liên tục; lắp đặt ban đầu không tự bảo đảm dịch vụ ổn định.",
+        "Nếu mọi hỗ trợ đều phụ thuộc vào một điểm hoặc một tuyến tiếp cận, sự cố tại đó có thể làm gián đoạn dịch vụ. Quy trình liên lạc thay thế và nhân sự được hướng dẫn có thể giúp duy trì hỗ trợ cơ bản."
+      ],
+      "scenario": {
+        "context": "Ở một thành phố trong thế giới Eudapolis, nhiều người làm tại khu chợ kết thúc ca sau khi trời tối và đi bộ từ chợ tới điểm xe buýt. Họ cho biết tuyến đường chính có ánh sáng, nhưng một số ngõ nối tới điểm xe buýt khá tối.",
+        "planning_challenge": "Thành phố muốn cải thiện cảm giác an toàn mà không chỉ tập trung hỗ trợ ở khu chợ đông người, nơi đã có dịch vụ. Cần cân nhắc tuyến đường của người lao động và khả năng duy trì hỗ trợ khi việc tiếp cận một điểm bị gián đoạn.",
+        "player_task": "Chọn cách ưu tiên khu vực cần phục vụ và đề xuất cách giữ liên lạc nếu tuyến tiếp cận điểm hỗ trợ chính tạm thời bị đóng.",
+        "constraints": [
+          "Người lao động sử dụng nhiều ngõ nối khác nhau để tới điểm xe buýt.",
+          "Nguồn lực bảo trì hiện có chỉ đủ tập trung vào một số tuyến trước.",
+          "Đường vào điểm hỗ trợ chính có thể bị chặn tạm thời do công việc trên đường."
+        ],
+        "reflection_question": "Nếu ưu tiên tuyến đi làm của người lao động, những nhóm cư dân khác có thể cần được tính đến như thế nào trong các quyết định tiếp theo?"
+      },
+      "questions": [
+        {
+          "prompt": "Để đánh giá khu vực nào đang thiếu dịch vụ an toàn cho người làm ca tối, bước nào hữu ích nhất?",
+          "explanation": "Theo dõi hành trình và giờ đi lại thực tế cho thấy những đoạn người lao động thường sử dụng nhưng ít được hỗ trợ; chỉ nhìn vị trí cơ sở hiện có có thể bỏ sót các ngõ nối.",
+          "options": [
+            {
+              "text": "Ưu tiên các tuyến đi bộ từ khu chợ tới điểm xe buýt và ghi nhận giờ người lao động sử dụng chúng.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này đánh giá phạm vi phục vụ theo nhu cầu thực tế của nhóm cần hỗ trợ."
+            },
+            {
+              "text": "Tập trung thêm nguồn lực quanh khu chợ vì nơi đó có đông người làm việc.",
+              "is_correct": false,
+              "feedback": "Khu chợ quan trọng, nhưng lựa chọn này có thể bỏ qua các đoạn đường người lao động phải đi sau khi tan ca."
+            },
+            {
+              "text": "Đếm số cơ sở an toàn trong thành phố rồi coi số lượng đó là mức phục vụ của mọi khu vực.",
+              "is_correct": false,
+              "feedback": "Số cơ sở không cho biết chúng có tiếp cận được các tuyến đường và khung giờ cần thiết hay không."
+            },
+            {
+              "text": "Chỉ khảo sát các tuyến đường ban ngày vì chúng cũng được người lao động sử dụng.",
+              "is_correct": false,
+              "feedback": "Tình trạng và nhu cầu hỗ trợ vào ban ngày có thể khác với lúc người lao động kết thúc ca tối."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu đường vào điểm hỗ trợ chính bị đóng tạm thời, lựa chọn nào giúp duy trì dịch vụ tốt hơn?",
+          "explanation": "Một quy trình liên lạc thay thế cùng với người đã được hướng dẫn ở khu vực lân cận giúp tránh phụ thuộc hoàn toàn vào một điểm tiếp cận. Điều này tăng khả năng duy trì hỗ trợ, dù không bảo đảm mọi hoạt động diễn ra như bình thường.",
+          "options": [
+            {
+              "text": "Dùng một quy trình liên lạc thay thế và hướng dẫn nhân sự ở khu vực lân cận cách kết nối người cần giúp đỡ.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án tạo một đường hỗ trợ khác khi điểm chính không tiếp cận được."
+            },
+            {
+              "text": "Chờ đường mở lại rồi mới thông báo cho người lao động về sự gián đoạn.",
+              "is_correct": false,
+              "feedback": "Chờ đợi không giúp người dân biết cách tìm hỗ trợ trong thời gian tuyến đường bị đóng."
+            },
+            {
+              "text": "Dồn mọi thông tin vào điểm hỗ trợ chính để người dân chỉ phải nhớ một nơi.",
+              "is_correct": false,
+              "feedback": "Thông tin tập trung ở một nơi có thể trở thành điểm yếu khi nơi đó không thể tiếp cận."
+            },
+            {
+              "text": "Chuyển toàn bộ hỗ trợ sang khu chợ mà không thống nhất cách liên lạc với người lao động.",
+              "is_correct": false,
+              "feedback": "Đổi địa điểm mà thiếu cách liên lạc rõ ràng có thể khiến người cần giúp đỡ không biết tìm ai."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 8,
+      "title": "Ánh sáng có trách nhiệm bên hành lang xanh",
+      "summary": "Cư dân muốn thấy an tâm hơn khi đi qua hành lang cây xanh vào buổi tối, trong khi ánh sáng không phù hợp có thể làm tăng nhu cầu năng lượng, bảo trì và ảnh hưởng tới môi trường xung quanh. Phối hợp giữa các cơ quan và lắng nghe người sử dụng tuyến đường giúp lựa chọn giải pháp cân bằng hơn.",
+      "learning_objectives": [
+        "Nhận diện các tác động môi trường và nhu cầu vận hành liên quan đến chiếu sáng công cộng.",
+        "Xác định các bên cần phối hợp trước khi quyết định giải pháp an toàn.",
+        "Đề xuất cách để cộng đồng tham gia có ý nghĩa vào việc lựa chọn phương án."
+      ],
+      "facts": [
+        "Đèn chiếu sáng có thể giúp người đi đường nhìn rõ hơn, nhưng ánh sáng chiếu tràn ra khu vực không cần thiết có thể gây chói hoặc ảnh hưởng tới môi trường sống xung quanh.",
+        "Nhu cầu năng lượng và bảo trì là các áp lực dài hạn cần được tính đến cùng với việc lắp đặt; một phương án không chỉ có chi phí ban đầu.",
+        "Cơ quan phụ trách an toàn khó đánh giá đầy đủ các tác động nếu quyết định riêng lẻ. Phối hợp với đơn vị quản lý cây xanh, môi trường và hạ tầng giúp làm rõ các mục tiêu xung đột.",
+        "Tham gia cộng đồng hiệu quả hơn khi cư dân được góp ý trước khi phương án được chốt và biết ý kiến của họ được cân nhắc ra sao."
+      ],
+      "scenario": {
+        "context": "Tại một cộng đồng trong thế giới Eudapolis, cư dân đi bộ qua hành lang cây xanh để tới các dịch vụ gần đó. Một số người muốn bổ sung Đèn chiếu sáng đường phố vì thấy khó quan sát vào buổi tối; người chăm sóc cây xanh lo ánh sáng lan vào những khu vực tự nhiên và làm tăng việc bảo trì.",
+        "planning_challenge": "Cần cải thiện cảm giác an toàn nhưng cũng xem xét sử dụng năng lượng, bảo trì và tác động của ánh sáng lên khu vực cây xanh. Chưa có phương án nào được thống nhất.",
+        "player_task": "Chọn cách phối hợp và thu thập ý kiến cộng đồng trước khi quyết định vị trí, hướng chiếu hoặc phạm vi chiếu sáng.",
+        "constraints": [
+          "Đơn vị an toàn công cộng và đơn vị quản lý cây xanh có trách nhiệm khác nhau.",
+          "Cư dân sử dụng hành lang vào những khung giờ và vì những mục đích khác nhau.",
+          "Nguồn lực bảo trì có giới hạn và khu vực tự nhiên cần được cân nhắc."
+        ],
+        "reflection_question": "Làm thế nào để người đi đường cảm thấy được lắng nghe mà vẫn hạn chế các tác động môi trường không cần thiết?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi thống nhất kế hoạch chiếu sáng, cách phối hợp nào phù hợp nhất với các vấn đề trong tình huống?",
+          "explanation": "Trao đổi giữa đơn vị an toàn, đơn vị quản lý cây xanh và người chịu trách nhiệm hạ tầng giúp cân nhắc đồng thời nhu cầu đi lại, tác động môi trường và khả năng bảo trì.",
+          "options": [
+            {
+              "text": "Để đơn vị an toàn quyết định trước rồi thông báo cho các đơn vị khác sau khi lắp đặt.",
+              "is_correct": false,
+              "feedback": "Cách này có thể khiến các tác động lên cây xanh và yêu cầu bảo trì chỉ được phát hiện sau khi đã quyết định."
+            },
+            {
+              "text": "Cùng các đơn vị an toàn, cây xanh và hạ tầng xem xét tuyến đường và các lựa chọn trước khi chốt phương án.",
+              "is_correct": true,
+              "feedback": "Đúng. Phối hợp sớm giúp các bên cân nhắc những mục tiêu và trách nhiệm liên quan trước khi ra quyết định."
+            },
+            {
+              "text": "Giao riêng cho đơn vị cây xanh quyết định vì hành lang có nhiều cây.",
+              "is_correct": false,
+              "feedback": "Đơn vị cây xanh có kiến thức liên quan, nhưng quyết định riêng lẻ có thể bỏ qua nhu cầu an toàn và đi lại."
+            },
+            {
+              "text": "Chỉ xin ý kiến đơn vị bảo trì sau khi đã chọn phương án chiếu sáng.",
+              "is_correct": false,
+              "feedback": "Ý kiến bảo trì đến muộn có thể không còn ảnh hưởng được tới phạm vi và cách thiết kế giải pháp."
+            }
+          ]
+        },
+        {
+          "prompt": "Cách nào tạo điều kiện để cư dân tham gia thực chất vào quyết định?",
+          "explanation": "Tham quan tuyến đường và góp ý trên các phương án trước khi chốt giúp người sử dụng chia sẻ trải nghiệm cụ thể, đồng thời cho phép nhóm lập kế hoạch điều chỉnh đề xuất.",
+          "options": [
+            {
+              "text": "Tổ chức buổi đi bộ cùng cư dân vào buổi tối, trình bày các lựa chọn và ghi nhận góp ý trước khi quyết định.",
+              "is_correct": true,
+              "feedback": "Đúng. Cư dân có thể chỉ ra những đoạn cần quan tâm và phản hồi khi các phương án vẫn còn có thể thay đổi."
+            },
+            {
+              "text": "Thông báo phương án đã hoàn tất rồi hỏi cư dân có hài lòng hay không.",
+              "is_correct": false,
+              "feedback": "Phản hồi sau khi phương án đã chốt khó tác động đến quyết định và có thể khiến việc tham gia chỉ mang tính hình thức."
+            },
+            {
+              "text": "Chỉ hỏi những người sống cạnh hành lang vì họ là nhóm duy nhất bị ảnh hưởng.",
+              "is_correct": false,
+              "feedback": "Người sống gần đó quan trọng, nhưng người đi bộ qua tuyến đường cũng có trải nghiệm và nhu cầu cần được xem xét."
+            },
+            {
+              "text": "Chọn phương án theo ý kiến của một người đại diện mà không chia sẻ các lựa chọn khác.",
+              "is_correct": false,
+              "feedback": "Một ý kiến đơn lẻ không nhất thiết phản ánh các trải nghiệm khác nhau của cộng đồng."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 9,
+      "title": "Nối tuyến đi bộ mà không đẩy tác động sang nơi khác",
+      "summary": "Một tuyến đi bộ an toàn hơn có thể giúp cư dân kết nối khu nhà ở với điểm trung chuyển, nhưng việc bố trí ánh sáng cũng có thể gây phiền cho nhà ở hoặc ảnh hưởng tới môi trường sống gần đó. Lựa chọn tuyến và cách chiếu sáng cần xét cả khả năng sử dụng lẫn những nơi có thể chịu tác động phụ.",
+      "learning_objectives": [
+        "So sánh mức độ phù hợp của các vị trí chiếu sáng với nhà ở và không gian tự nhiên lân cận.",
+        "Nhận diện sự đánh đổi môi trường trong các phương án cải thiện an toàn tuyến đi bộ.",
+        "Ưu tiên giải pháp đáp ứng nhu cầu đi lại mà không chuyển gánh nặng sang khu vực khác."
+      ],
+      "facts": [
+        "Tuyến đường có lượng người đi bộ thường xuyên và kết nối các điểm đến hữu ích có thể là ưu tiên, nhưng cần xem xét các hoạt động và cư dân dọc tuyến.",
+        "Ánh sáng gần cửa sổ nhà ở có thể gây chói hoặc phiền toái; ánh sáng lan vào môi trường tự nhiên cũng có thể gây ảnh hưởng tùy điều kiện địa phương.",
+        "Chiếu sáng tập trung ở các đoạn hoặc chỗ giao cắt cần thiết có thể giảm ánh sáng không cần thiết so với chiếu sáng liên tục, nhưng vẫn cần kiểm tra xem người đi bộ có nhìn thấy và sử dụng tuyến đó thuận tiện hay không.",
+        "Nếu chuyển dòng người sang một tuyến khác mà không xem xét cư dân và môi trường dọc tuyến, vấn đề có thể bị dịch chuyển thay vì được giải quyết."
+      ],
+      "scenario": {
+        "context": "Ở một thành phố trong thế giới Eudapolis, cư dân muốn có tuyến đi bộ thuận tiện từ khu nhà ở tới điểm trung chuyển. Một tuyến đề xuất đi sát cửa sổ nhà dân và rìa khu vực cây cối; tuyến khác đi theo một con đường công cộng đã có người qua lại nhưng cần xem xét những điểm giao cắt thiếu sáng.",
+        "planning_challenge": "Thành phố muốn tăng cảm giác an toàn và kết nối tốt hơn mà không gây ánh sáng chói cho nhà ở hoặc mở rộng tác động tới không gian tự nhiên.",
+        "player_task": "So sánh hai hướng tuyến và chọn nguyên tắc bố trí chiếu sáng có thể phục vụ người đi bộ mà hạn chế chuyển tác động sang khu vực khác.",
+        "constraints": [
+          "Một số cư dân cần tuyến trực tiếp tới điểm trung chuyển.",
+          "Nhà ở nằm gần một trong các hướng tuyến đề xuất.",
+          "Không gian cây xanh ở rìa khu vực cần được cân nhắc khi xem xét chiếu sáng."
+        ],
+        "reflection_question": "Nếu tuyến ít gây tác động môi trường hơn nhưng kém thuận tiện với một số người đi bộ, cần cân nhắc thêm điều gì trước khi quyết định?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi so sánh các vị trí khả thi, nguyên tắc nào thể hiện tốt nhất sự phù hợp giữa chiếu sáng và cách sử dụng đất?",
+          "explanation": "Xem xét tuyến công cộng và các điểm giao cắt trong bối cảnh nhà ở, sinh cảnh và nhu cầu đi lại giúp tránh đặt giải pháp an toàn ở nơi gây xung đột không cần thiết.",
+          "options": [
+            {
+              "text": "Ưu tiên tuyến công cộng được sử dụng thường xuyên, đồng thời xem xét cửa sổ nhà ở và rìa khu vực cây xanh.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này kết hợp nhu cầu đi lại với hoạt động và không gian nhạy cảm dọc tuyến."
+            },
+            {
+              "text": "Chọn tuyến gần nhà ở nhất vì người dân sẽ dễ nhìn thấy người đi bộ.",
+              "is_correct": false,
+              "feedback": "Vị trí gần nhà có thể thuận tiện, nhưng lựa chọn này bỏ qua ánh sáng chói và sự riêng tư của cư dân."
+            },
+            {
+              "text": "Chọn tuyến sát khu vực cây xanh vì ở đó ít nhà dân phản đối hơn.",
+              "is_correct": false,
+              "feedback": "Ít nhà ở gần đó không đồng nghĩa với không có tác động; môi trường tự nhiên cũng cần được cân nhắc."
+            },
+            {
+              "text": "Dồn người đi bộ sang tuyến ít được sử dụng mà không xem xét vì sao tuyến đó ít người qua lại.",
+              "is_correct": false,
+              "feedback": "Tuyến ít sử dụng có thể kém thuận tiện hoặc có vấn đề khác, và chuyển người sang đó chưa chắc giải quyết được nhu cầu."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu muốn giảm tác động môi trường mà vẫn cải thiện khả năng quan sát ở những điểm cần thiết, phương án nào đáng cân nhắc nhất?",
+          "explanation": "Chiếu sáng có mục tiêu tại các điểm giao cắt cần thiết có thể hạn chế ánh sáng lan rộng so với chiếu sáng liên tục. Hiệu quả cần được xem xét theo điều kiện thực tế và trải nghiệm của người đi bộ.",
+          "options": [
+            {
+              "text": "Bố trí ánh sáng tập trung tại các điểm giao cắt cần thiết và kiểm tra ánh sáng có lan sang nhà ở, cây xanh hay không.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án này cân nhắc đồng thời khả năng quan sát và giới hạn ánh sáng không cần thiết."
+            },
+            {
+              "text": "Chiếu sáng liên tục toàn bộ rìa khu vực cây xanh để mọi đoạn có mức ánh sáng như nhau.",
+              "is_correct": false,
+              "feedback": "Độ sáng đồng đều không tự động là lựa chọn tốt nhất và có thể mở rộng tác động lên khu vực tự nhiên."
+            },
+            {
+              "text": "Đưa tuyến đi bộ sát cửa sổ nhà dân để giảm khoảng cách, bất kể hướng chiếu của đèn.",
+              "is_correct": false,
+              "feedback": "Tuyến ngắn có thể tiện lợi nhưng không giải quyết nguy cơ ánh sáng gây chói hoặc phiền cho cư dân."
+            },
+            {
+              "text": "Bỏ mọi hình thức chiếu sáng để chắc chắn không có tác động tới môi trường.",
+              "is_correct": false,
+              "feedback": "Cách này tránh ánh sáng lan rộng nhưng bỏ qua nhu cầu quan sát và an toàn của người đi bộ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 10,
+      "title": "Chuẩn bị an toàn cho hôm nay và mai sau",
+      "summary": "Một đợt gió lớn có thể làm gián đoạn điện và khiến một số tuyến đường khó sử dụng, trong khi người dân cần được hỗ trợ ngay cả khi sự cố kéo dài. Kế hoạch công bằng cần đáp ứng nhu cầu hiện tại nhưng cũng tính tới việc bảo trì và gánh nặng mà các cư dân tương lai sẽ tiếp nhận.",
+      "learning_objectives": [
+        "Đánh giá cách một quyết định an toàn ảnh hưởng tới cư dân hiện tại và tương lai.",
+        "So sánh phương án đầu tư có tính đến bảo trì với phương án chỉ tập trung vào xây dựng ban đầu.",
+        "Đề xuất cách triển khai theo giai đoạn khi nhu cầu và mức độ gián đoạn chưa chắc chắn."
+      ],
+      "facts": [
+        "Công trình hoặc thiết bị mới chỉ là một phần của dịch vụ an toàn; nhân lực, bảo trì và quy trình vận hành cũng ảnh hưởng đến khả năng duy trì dịch vụ.",
+        "Công bằng giữa các thế hệ cần xem xét cả lợi ích hiện tại và những nghĩa vụ bảo trì, vận hành mà cư dân tương lai có thể phải gánh.",
+        "Khi mức độ hoặc thời gian gián đoạn chưa rõ, triển khai theo giai đoạn giúp ưu tiên nhu cầu cấp thiết, kiểm tra cách vận hành rồi điều chỉnh bước tiếp theo.",
+        "Ưu tiên chỉ một khu vực dễ bỏ sót những cư dân khó tiếp cận hoặc cần nhiều thời gian hơn để nhận hỗ trợ; đánh giá nhu cầu nên tính tới cách cư dân sử dụng các tuyến đường."
+      ],
+      "scenario": {
+        "context": "Tại một khu dân cư trong thế giới Eudapolis, gió lớn đôi khi làm mất điện và gây khó khăn cho việc đi lại buổi tối. Người cao tuổi và những người không dễ di chuyển lo rằng họ sẽ khó tìm được tuyến an toàn khi dịch vụ bị gián đoạn; cư dân tương lai cũng sẽ phải duy trì các giải pháp được xây dựng hôm nay.",
+        "planning_challenge": "Cộng đồng cần chuẩn bị cho sự cố nhưng nguồn lực bảo trì và nhân lực có hạn. Mức độ và thời gian gián đoạn không thể biết chắc, nên cần cân bằng hỗ trợ hiện tại với chi phí và trách nhiệm lâu dài.",
+        "player_task": "Chọn nguyên tắc đầu tư công bằng giữa các thế hệ và sắp xếp các bước triển khai ban đầu sao cho có thể điều chỉnh theo kinh nghiệm.",
+        "constraints": [
+          "Một số tuyến có thể mất ánh sáng khi nguồn điện bị gián đoạn.",
+          "Nhân lực bảo trì hiện có hạn chế.",
+          "Chưa rõ sự cố sẽ kéo dài bao lâu hoặc ảnh hưởng tuyến nào nhiều nhất."
+        ],
+        "reflection_question": "Khi quyết định nào đó giúp một nhóm cư dân hiện tại nhưng tạo thêm việc bảo trì về sau, ai nên tham gia đánh giá sự đánh đổi này?"
+      },
+      "questions": [
+        {
+          "prompt": "Phương án nào cân nhắc công bằng nhất giữa cư dân hiện tại và những người sẽ sống ở khu vực này sau này?",
+          "explanation": "Công bằng giữa các thế hệ không chỉ là xây dựng giải pháp để đáp ứng nhu cầu hiện tại; cần cân nhắc khả năng bảo trì và việc không để lợi ích trước mắt tạo ra nghĩa vụ khó duy trì cho cư dân tương lai.",
+          "options": [
+            {
+              "text": "Ưu tiên nhu cầu an toàn hiện tại, đồng thời xác định rõ cách bảo trì và xem xét ai sẽ gánh trách nhiệm về sau.",
+              "is_correct": true,
+              "feedback": "Đúng. Lựa chọn này cân nhắc cả nhu cầu của cư dân hôm nay lẫn khả năng duy trì dịch vụ trong tương lai."
+            },
+            {
+              "text": "Chọn phương án có nhiều hạng mục xây dựng nhất vì lợi ích ban đầu sẽ bù được mọi gánh nặng sau này.",
+              "is_correct": false,
+              "feedback": "Nhiều hạng mục không chứng minh được rằng nhu cầu bảo trì hoặc khả năng duy trì đã được giải quyết."
+            },
+            {
+              "text": "Trì hoãn mọi cải thiện để cư dân tương lai tự quyết định tất cả.",
+              "is_correct": false,
+              "feedback": "Trì hoãn bỏ qua nhu cầu an toàn hiện tại của những người đang chịu rủi ro."
+            },
+            {
+              "text": "Dồn nguồn lực vào cư dân hiện tại mà không xem xét việc duy trì các giải pháp sau khi hoàn thành.",
+              "is_correct": false,
+              "feedback": "Nhu cầu trước mắt quan trọng, nhưng thiếu kế hoạch duy trì có thể làm giảm khả năng phục vụ về sau."
+            }
+          ]
+        },
+        {
+          "prompt": "Với nguồn lực hạn chế và thời gian mất điện chưa rõ, cách triển khai theo giai đoạn nào hợp lý nhất?",
+          "explanation": "Bắt đầu bằng việc xác định tuyến và nhóm cần hỗ trợ, thực hiện các ưu tiên trước rồi đánh giá cách chúng vận hành cho phép kế hoạch thích ứng với điều kiện thực tế.",
+          "options": [
+            {
+              "text": "Xác định tuyến thiết yếu và người khó tiếp cận, triển khai ưu tiên trước, rồi đánh giá để chọn bước tiếp theo.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách làm này tập trung vào nhu cầu rõ nhất và để lại cơ hội điều chỉnh khi có thêm thông tin."
+            },
+            {
+              "text": "Triển khai đồng thời mọi hạng mục ở mọi nơi trước khi biết chúng có thể được bảo trì ra sao.",
+              "is_correct": false,
+              "feedback": "Cách này không phù hợp với giới hạn nhân lực và bỏ qua việc học hỏi từ giai đoạn đầu."
+            },
+            {
+              "text": "Chỉ chờ sự cố xảy ra rồi mới xác định tuyến nào cần hỗ trợ.",
+              "is_correct": false,
+              "feedback": "Chờ tới khi xảy ra sự cố có thể khiến cộng đồng chưa sẵn sàng khi người dân cần giúp đỡ."
+            },
+            {
+              "text": "Chọn tuyến gần trung tâm nhất và mặc định rằng các tuyến khác có thể chờ vô thời hạn.",
+              "is_correct": false,
+              "feedback": "Ưu tiên một tuyến có thể cần thiết, nhưng không nên bỏ qua việc đánh giá nhu cầu của các tuyến khác."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 11,
+      "title": "Từ phòng ngừa đến khôi phục an toàn",
+      "summary": "Một lối đi gần khu dịch vụ thường tối, và nhiều cư dân chưa biết báo cho ai khi phát hiện đèn hỏng. Cải thiện an toàn cần phân biệt việc giảm rủi ro trước sự cố, chuẩn bị cho cư dân, ứng phó khi có vấn đề và khôi phục sau đó.",
+      "learning_objectives": [
+        "Phân biệt mục tiêu của phòng ngừa, chuẩn bị, ứng phó và khôi phục trong kế hoạch an toàn.",
+        "Giải thích mối liên hệ giữa bảo trì, thông tin cho cư dân và khả năng xử lý vấn đề.",
+        "Chọn một hành động phù hợp với vấn đề an toàn được nêu trong tình huống."
+      ],
+      "facts": [
+        "Phòng ngừa nhằm giảm nguy cơ hoặc mức độ phơi nhiễm trước khi sự cố xảy ra; chẳng hạn, bảo trì chiếu sáng có thể giúp hạn chế những đoạn đường bị bỏ tối, nhưng không loại bỏ mọi rủi ro.",
+        "Chuẩn bị giúp người dân và đơn vị phụ trách biết cách nhận thông tin, báo vấn đề và tìm hỗ trợ; công trình mới không thay thế quy trình dễ hiểu.",
+        "Ứng phó tập trung vào nhu cầu ngay khi có sự cố, còn khôi phục là sửa chữa dịch vụ và rút kinh nghiệm sau đó.",
+        "Các giai đoạn bổ sung cho nhau: nếu vấn đề bảo trì lặp lại mà chỉ xử lý từng lần, nguyên nhân khiến dịch vụ gián đoạn có thể vẫn còn."
+      ],
+      "scenario": {
+        "context": "Trong một cộng đồng thuộc thế giới Eudapolis, người đi bộ thường sử dụng lối nối khu dân cư với các cửa hàng. Một số đèn bị hỏng lặp lại; cư dân cho biết họ không rõ phải báo tình trạng này cho ai, còn người bán hàng muốn có hướng dẫn để giúp khách khi xảy ra sự cố.",
+        "planning_challenge": "Cộng đồng cần phân biệt việc sửa nguyên nhân thường gặp, chuẩn bị cách báo tin và hỗ trợ khi có sự cố, rồi khôi phục dịch vụ sau đó. Chỉ tập trung vào phản ứng tức thời có thể để vấn đề lặp lại.",
+        "player_task": "Xác định mối quan hệ giữa bảo trì và báo tin, rồi chọn hành động vừa xử lý nhu cầu hiện tại vừa cải thiện kế hoạch an toàn lâu dài.",
+        "constraints": [
+          "Đèn hỏng lặp lại trên một đoạn lối đi.",
+          "Cư dân chưa biết đầu mối báo vấn đề.",
+          "Nhân sự hiện có cần ưu tiên cả bảo trì lẫn xử lý các yêu cầu đang phát sinh."
+        ],
+        "reflection_question": "Sau khi dịch vụ được khôi phục, nên xem xét những thông tin nào để tránh lặp lại cùng một vấn đề?"
+      },
+      "questions": [
+        {
+          "prompt": "Nhận định nào mô tả đúng nhất mối quan hệ giữa các giai đoạn trong tình huống này?",
+          "explanation": "Bảo trì có thể phòng ngừa một số gián đoạn, hướng dẫn báo tin giúp cộng đồng chuẩn bị, còn xử lý sự cố và sửa chữa sau đó thuộc ứng phó và khôi phục. Mỗi giai đoạn có vai trò riêng và không thay thế hoàn toàn các giai đoạn khác.",
+          "options": [
+            {
+              "text": "Bảo trì có thể giảm một số lần gián đoạn; hướng dẫn báo tin hỗ trợ chuẩn bị, còn sửa chữa sau sự cố giúp khôi phục dịch vụ.",
+              "is_correct": true,
+              "feedback": "Đúng. Lựa chọn này phân biệt được các bước và chỉ ra cách chúng bổ sung cho nhau."
+            },
+            {
+              "text": "Chỉ cần hướng dẫn cư dân báo tin vì thông tin sẽ tự sửa được các đèn hỏng.",
+              "is_correct": false,
+              "feedback": "Báo tin giúp phát hiện vấn đề, nhưng vẫn cần người phụ trách xử lý và duy trì dịch vụ."
+            },
+            {
+              "text": "Sửa đèn sau mỗi lần hỏng sẽ loại bỏ mọi nguyên nhân khiến sự cố tái diễn.",
+              "is_correct": false,
+              "feedback": "Sửa chữa khôi phục dịch vụ, nhưng không chắc giải quyết được nguyên nhân của tình trạng hỏng lặp lại."
+            },
+            {
+              "text": "Ứng phó chỉ bắt đầu sau khi tất cả hoạt động phòng ngừa và chuẩn bị đã hoàn tất.",
+              "is_correct": false,
+              "feedback": "Các hoạt động này có thể diễn ra song song; chuẩn bị không cần chờ mọi biện pháp phòng ngừa hoàn tất."
+            }
+          ]
+        },
+        {
+          "prompt": "Với đèn hỏng lặp lại và cư dân chưa biết cách báo tin, bước kế hoạch nào phù hợp nhất?",
+          "explanation": "Sửa và theo dõi đoạn đèn thường hỏng xử lý vấn đề hiện tại và hỗ trợ phòng ngừa; hướng dẫn đầu mối báo tin giúp cư dân biết cách tìm hỗ trợ khi vấn đề xuất hiện. Chỉ thêm hoạt động ứng phó không giải quyết được cả hai thiếu sót.",
+          "options": [
+            {
+              "text": "Ưu tiên kiểm tra và bảo trì đoạn thường hỏng, đồng thời thông báo rõ cho cư dân cách báo sự cố.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án kết hợp giảm nguy cơ gián đoạn với việc giúp cộng đồng chuẩn bị và báo tin."
+            },
+            {
+              "text": "Chỉ tăng người phản ứng khi có sự cố mà không kiểm tra lý do đèn thường hỏng.",
+              "is_correct": false,
+              "feedback": "Ứng phó có thể cần thiết, nhưng bỏ qua vấn đề lặp lại và cách cư dân báo tin."
+            },
+            {
+              "text": "Thay toàn bộ đèn ở các tuyến khác trước, dù chưa rõ nhu cầu bảo trì tại đó.",
+              "is_correct": false,
+              "feedback": "Lựa chọn này không ưu tiên đoạn đang gặp vấn đề thường xuyên trong tình huống."
+            },
+            {
+              "text": "Đợi cư dân tự tìm được đầu mối rồi mới xem xét bảo trì.",
+              "is_correct": false,
+              "feedback": "Cư dân chưa biết cách báo tin, và chờ đợi có thể kéo dài tình trạng thiếu dịch vụ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "Giữ dịch vụ an toàn khi một điểm ngừng hoạt động",
+      "summary": "Một khu dân cư đang phụ thuộc vào một đầu mối liên lạc để nhận hỗ trợ an toàn; khi đầu mối đó mất kết nối, việc truyền tin có thể bị chậm. Có phương án thay thế độc lập và quy trình rõ ràng giúp duy trì liên lạc tốt hơn là chỉ tập trung thêm nguồn lực vào cùng một điểm.",
+      "learning_objectives": [
+        "Giải thích ý nghĩa của tính dự phòng trong việc duy trì dịch vụ an toàn.",
+        "Phân biệt phương án thay thế độc lập với việc mở rộng một điểm phục vụ duy nhất.",
+        "So sánh cách tổ chức liên lạc khi một đầu mối quan trọng bị gián đoạn."
+      ],
+      "facts": [
+        "Tính dự phòng là khả năng duy trì một phần dịch vụ bằng cách có lựa chọn thay thế khi một thành phần quan trọng không hoạt động.",
+        "Nhiều nguồn lực đặt tại cùng một điểm có thể không giúp ích nếu điểm đó hoặc đường liên lạc duy nhất bị gián đoạn.",
+        "Các phương án thay thế cần đủ độc lập và có quy trình phối hợp rõ ràng; nếu mọi phương án cùng phụ thuộc vào một kênh bị lỗi, khả năng dự phòng có thể rất hạn chế.",
+        "Duy trì dịch vụ không nhất thiết có nghĩa mọi hoạt động diễn ra như thường lệ; kế hoạch cần xác định nhu cầu nào phải được ưu tiên khi nguồn lực giảm."
+      ],
+      "scenario": {
+        "context": "Tại một khu dân cư trong thế giới Eudapolis, người dân và nhân viên hỗ trợ thường dùng một đầu mối liên lạc để báo vấn đề an toàn. Trong một đợt gián đoạn kết nối, thông tin đến chậm và một số cư dân không biết còn cách nào khác để tìm hỗ trợ.",
+        "planning_challenge": "Cộng đồng cần giảm phụ thuộc vào một đầu mối duy nhất nhưng không có đủ nguồn lực để nhân đôi mọi dịch vụ. Cần chọn một phương án thay thế thiết thực và làm rõ cách các bên phối hợp khi có gián đoạn.",
+        "player_task": "Chọn cách tăng tính liên tục của dịch vụ khi đầu mối liên lạc chính không hoạt động, đồng thời xác định điều gì làm cho phương án đó thật sự là dự phòng.",
+        "constraints": [
+          "Một đầu mối liên lạc hiện được sử dụng cho phần lớn yêu cầu hỗ trợ.",
+          "Nguồn lực không đủ để tạo một bản sao đầy đủ của mọi dịch vụ.",
+          "Cư dân cần biết rõ cách tìm hỗ trợ khi kênh chính bị gián đoạn."
+        ],
+        "reflection_question": "Khi nguồn lực dự phòng cũng có giới hạn, dịch vụ an toàn nào cần được duy trì trước và ai nên tham gia quyết định?"
+      },
+      "questions": [
+        {
+          "prompt": "Trong kế hoạch an toàn, tính dự phòng có ý nghĩa gì?",
+          "explanation": "Tính dự phòng là có một phương án thay thế có thể tiếp tục hỗ trợ khi một thành phần quan trọng bị gián đoạn; chỉ tăng quy mô ở cùng một điểm không tạo ra lựa chọn thay thế độc lập.",
+          "options": [
+            {
+              "text": "Có cách liên lạc hoặc hỗ trợ thay thế để duy trì dịch vụ khi đầu mối chính không hoạt động.",
+              "is_correct": true,
+              "feedback": "Đúng. Cốt lõi của dự phòng là có lựa chọn khác khi một thành phần thiết yếu bị gián đoạn."
+            },
+            {
+              "text": "Tập trung thêm nhân lực vào đầu mối chính để mọi yêu cầu vẫn đi qua một nơi.",
+              "is_correct": false,
+              "feedback": "Thêm nhân lực có thể hỗ trợ hoạt động thường ngày, nhưng vẫn để dịch vụ phụ thuộc vào cùng một điểm."
+            },
+            {
+              "text": "Chờ kênh chính hoạt động trở lại rồi mới nhận thông tin từ cư dân.",
+              "is_correct": false,
+              "feedback": "Cách này không duy trì hỗ trợ trong khoảng thời gian đầu mối chính bị gián đoạn."
+            },
+            {
+              "text": "Mở thêm một đầu mối nhưng để đầu mối đó phụ thuộc hoàn toàn vào cùng kênh liên lạc đang gặp sự cố.",
+              "is_correct": false,
+              "feedback": "Đầu mối mới có thể không giúp được nếu vẫn dùng chung thành phần đang bị gián đoạn."
+            }
+          ]
+        },
+        {
+          "prompt": "Nguồn lực không đủ để nhân đôi toàn bộ dịch vụ. Phương án nào tạo tính liên tục hợp lý hơn?",
+          "explanation": "Một kênh thay thế và quy trình phối hợp đã được hướng dẫn có thể duy trì những nhu cầu ưu tiên mà không cần sao chép toàn bộ dịch vụ. Mở rộng cùng một đầu mối vẫn để lại điểm phụ thuộc chung.",
+          "options": [
+            {
+              "text": "Thiết lập cách liên lạc thay thế, hướng dẫn cư dân và thống nhất cách chuyển yêu cầu tới người phụ trách.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án tạo một đường hỗ trợ khác và giúp mọi người biết cách sử dụng khi kênh chính gặp sự cố."
+            },
+            {
+              "text": "Tăng số nhân viên tại đầu mối chính nhưng không thay đổi kênh liên lạc.",
+              "is_correct": false,
+              "feedback": "Thêm nhân viên không giải quyết được tình huống khi chính kênh liên lạc bị gián đoạn."
+            },
+            {
+              "text": "Tạo một đầu mối khác nhưng yêu cầu mọi thông tin vẫn phải qua đầu mối chính trước.",
+              "is_correct": false,
+              "feedback": "Quy trình này vẫn phụ thuộc vào nơi có thể không hoạt động, nên không duy trì được liên lạc độc lập."
+            },
+            {
+              "text": "Không chuẩn bị phương án thay thế vì sự cố kết nối thường chỉ là tạm thời.",
+              "is_correct": false,
+              "feedback": "Ngay cả gián đoạn tạm thời cũng có thể khiến người dân không biết tìm hỗ trợ ở đâu trong lúc cần thiết."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

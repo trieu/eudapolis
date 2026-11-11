@@ -1,0 +1,524 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "flood_protection",
+  "language_code": "en",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0f99fa953ce65f7d006af424db9fb887d28b49faa074fd091b",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "When the Outlet Becomes the Bottleneck",
+      "summary": "A drainage channel can carry runoff toward a river, yet still fail to prevent street flooding when high river levels restrict discharge. The planning decision is to address the bottleneck without assuming that a larger channel alone will solve it or that one intervention will remove all risk.",
+      "learning_objectives": [
+        "Trace how paved growth and a constrained outlet can combine to cause surface flooding.",
+        "Distinguish a conveyance problem from a shortage of temporary storage.",
+        "Prioritize an initial intervention while identifying what uncertainty must be checked."
+      ],
+      "facts": [
+        "Paved surfaces generally allow less rain to soak into the ground, so more water may reach drains quickly; the effect depends on local soils, drainage, and rainfall.",
+        "A drainage channel moves water but does not make downstream water disappear. If river levels are high, discharge may slow and water can back up through the system.",
+        "Temporary storage, such as a Stormwater retention pond, can hold some runoff before it reaches a constrained outlet, but its usefulness depends on location, available space, and the pattern of rainfall.",
+        "Widening a channel may move water more quickly from one place without reducing the total flow reaching a downstream bottleneck. That can shift rather than resolve a problem.",
+        "An intervention needs ongoing inspection and maintenance; sediment, debris, or neglected structures can reduce effective service even when infrastructure is present."
+      ],
+      "scenario": {
+        "context": "A growing city has added paved development upstream of a low-lying residential corridor beside a river. During heavy rain, water collects on the corridor's streets, including a route used by buses. An existing drainage channel carries runoff toward the river, but river levels are sometimes high when the streets flood.",
+        "planning_challenge": "The city must decide whether its main gap is insufficient conveyance, insufficient temporary storage, or the constrained river outlet. A public parcel upstream could hold some water, but is small; widening the channel could also send water downstream faster.",
+        "player_task": "Identify the most important gap suggested by the conditions, then choose an initial planning move that addresses it without treating the cause as certain or promising that flooding will end.",
+        "constraints": [
+          "The channel already conveys water, but the river outlet can be constrained during high river levels.",
+          "The available public parcel is limited, so it cannot be assumed to store all runoff.",
+          "The bus route and nearby homes need protection, while downstream residents could be affected by changes in how quickly water is conveyed.",
+          "Maintenance staff already have several drainage assets to inspect, and future rainfall patterns are uncertain."
+        ],
+        "reflection_question": "How would you balance upstream storage, downstream effects, and the need to keep the drainage system maintainable as the city grows?"
+      },
+      "questions": [
+        {
+          "prompt": "Why might streets flood even though a drainage channel is already present?",
+          "explanation": "Paved growth can send runoff toward the channel more quickly, while high river levels can restrict the channel's outlet. The combination can cause water to back up; the presence of a channel does not prove the whole route can discharge effectively.",
+          "options": [
+            {
+              "text": "The channel guarantees drainage, so flooding must be unrelated to water movement.",
+              "is_correct": false,
+              "feedback": "A channel only helps move water along its route; a constrained outlet can still cause backup."
+            },
+            {
+              "text": "Upstream paving can increase rapid runoff while high river levels restrict discharge at the outlet.",
+              "is_correct": true,
+              "feedback": "This connects the faster arrival of runoff with the downstream bottleneck described in the scenario."
+            },
+            {
+              "text": "Paved land usually absorbs more rain, leaving too little water for the channel to carry.",
+              "is_correct": false,
+              "feedback": "Paving generally reduces infiltration rather than increasing it, although local conditions matter."
+            },
+            {
+              "text": "The river's high level makes upstream rainfall irrelevant to street flooding.",
+              "is_correct": false,
+              "feedback": "A high river may constrain discharge, but runoff from upstream can still add to the water in the system."
+            }
+          ]
+        },
+        {
+          "prompt": "The city wants an initial move to reduce repeated street flooding without assuming the river will be low. Which approach best fits the evidence?",
+          "explanation": "The evidence points to both rapid runoff and a potentially constrained outlet. Assessing outlet conditions while protecting limited upstream storage space addresses these interacting causes before committing to a conveyance-only solution.",
+          "options": [
+            {
+              "text": "Widen the channel first and assume faster flow will remove the outlet constraint.",
+              "is_correct": false,
+              "feedback": "A wider channel may move water faster but does not remove a high river level at the outlet."
+            },
+            {
+              "text": "Build a barrier across the residential corridor without checking where channel water discharges.",
+              "is_correct": false,
+              "feedback": "A barrier does not resolve the indicated drainage bottleneck and could leave water trapped or redirected."
+            },
+            {
+              "text": "Assess the outlet during high river levels and protect the upstream parcel for feasible temporary storage.",
+              "is_correct": true,
+              "feedback": "This tests the suspected bottleneck and preserves a possible way to slow runoff, without claiming either measure is sufficient alone."
+            },
+            {
+              "text": "Add more pavement upstream so runoff reaches the channel before the rain ends.",
+              "is_correct": false,
+              "feedback": "More paving could increase rapid runoff and intensify pressure on the constrained system."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Protection That Stops at the Boundary",
+      "summary": "A flood barrier can protect the area it actually encloses, but nearby residents outside its line may remain exposed. The city must compare a connected extension with an approach aimed at rainfall runoff, while considering whether a barrier changes conditions for neighboring places.",
+      "learning_objectives": [
+        "Explain why proximity to a flood barrier does not necessarily mean a home is protected.",
+        "Compare interventions that address river flooding with those that mainly manage rainfall runoff.",
+        "Identify how incomplete coverage and possible risk transfer should shape a planning decision."
+      ],
+      "facts": [
+        "Protection depends on whether a barrier forms a suitably continuous defense for the places at risk; simply living near one does not establish that a resident is on its protected side.",
+        "A barrier may reduce exposure to some river flooding under relevant conditions, but flooding can still occur through gaps, from rainfall, or from other routes. Residual risk is the risk that remains after an intervention.",
+        "A Stormwater retention pond can help manage some rainfall runoff, but it may not address flooding driven mainly by high river levels entering from beyond a barrier's endpoint.",
+        "Barrier alignment can affect neighboring land and water movement. Planners should assess whether an extension could redirect water or leave another community with greater exposure.",
+        "Protection is only as dependable as its ongoing inspection and maintenance; a planned line on a map is not the same as a functioning, maintained defense."
+      ],
+      "scenario": {
+        "context": "A city has a Flood barrier protecting part of its commercial waterfront. A low-lying residential neighborhood lies beyond the barrier's endpoint, and residents report river water entering side streets when river levels are high. Continuing the barrier would narrow a public access corridor, and another lower settlement is nearby.",
+        "planning_challenge": "The city is weighing an extension that could cover the exposed neighborhood against a Stormwater retention pond intended to manage rainfall. The primary reported problem is river water entering around the end of the existing barrier, but effects on the neighboring settlement are uncertain.",
+        "player_task": "Compare which approach best addresses the reported source of flooding and identify the checks needed to avoid leaving other residents worse off.",
+        "constraints": [
+          "The neighborhood is outside the existing barrier's protected area even though it is close to the barrier.",
+          "A continuous extension must preserve some public access along a narrow waterfront corridor.",
+          "A nearby settlement is lower than parts of the planned barrier alignment and could be affected by changes to water movement.",
+          "A retention pond would address some rainfall runoff but may not address the reported river entry.",
+          "The city must plan for inspection and maintenance of any extended defense."
+        ],
+        "reflection_question": "If extending the barrier protects one neighborhood but might increase exposure elsewhere, what evidence and fairness criteria should guide the final alignment?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the best reason that residents close to the existing barrier may still be exposed?",
+          "explanation": "A barrier protects only the area its alignment actually defends. Homes beyond an endpoint can remain exposed even if the barrier is nearby, and other flood routes can also leave residual risk.",
+          "options": [
+            {
+              "text": "Nearby homes are protected automatically, regardless of which side of the barrier they occupy.",
+              "is_correct": false,
+              "feedback": "Proximity does not show that homes are inside the area the barrier defends."
+            },
+            {
+              "text": "The neighborhood lies beyond the barrier's endpoint, so river water may enter outside its defended line.",
+              "is_correct": true,
+              "feedback": "This matches the scenario and distinguishes geographic coverage from simple closeness."
+            },
+            {
+              "text": "A barrier mainly protects homes from rainfall runoff, not water entering from a river.",
+              "is_correct": false,
+              "feedback": "The reported concern is river water entering around the endpoint; the option incorrectly dismisses that mechanism."
+            },
+            {
+              "text": "A barrier eliminates all flood risk inside the city once any waterfront section is protected.",
+              "is_correct": false,
+              "feedback": "A partial defense does not cover every area, and residual risk can remain even within a defended area."
+            }
+          ]
+        },
+        {
+          "prompt": "If the immediate priority is to address river water entering around the barrier's endpoint, which comparison is most defensible?",
+          "explanation": "A carefully assessed, connected barrier extension more directly addresses the reported river entry than a pond designed to manage rainfall runoff. The extension should not proceed on that basis alone: its effects on public access and the lower neighboring settlement also need review.",
+          "options": [
+            {
+              "text": "Extend the barrier with an assessment of continuity, public access, and effects on the neighboring settlement.",
+              "is_correct": true,
+              "feedback": "This matches the reported river-flood mechanism and accounts for the extension's possible trade-offs."
+            },
+            {
+              "text": "Build only a Stormwater retention pond and assume it will stop river water entering at the endpoint.",
+              "is_correct": false,
+              "feedback": "A pond may help with rainfall runoff, but the scenario identifies river entry as the immediate concern."
+            },
+            {
+              "text": "Leave the barrier incomplete and treat the nearby neighborhood as protected because it is close.",
+              "is_correct": false,
+              "feedback": "This confuses proximity with coverage and leaves the reported entry route unaddressed."
+            },
+            {
+              "text": "Extend the barrier without checking the lower settlement because protection cannot affect neighboring areas.",
+              "is_correct": false,
+              "feedback": "The scenario specifically identifies possible effects on a lower settlement; those effects should be assessed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Who Is Served, and Who Remains Exposed?",
+      "summary": "A map may show that many blocks connect to a drainage channel, while residents at a low point still experience flooding. The city must look beyond population totals and nominal coverage to understand whether service works where exposure and vulnerability are greatest.",
+      "learning_objectives": [
+        "Distinguish mapped drainage coverage from effective service at a local low point.",
+        "Diagnose flood risk using exposure, vulnerability, and uncertainty about system performance.",
+        "Prioritize investigation and protection when demand is growing but resources are limited."
+      ],
+      "facts": [
+        "Population density can indicate where many people may depend on infrastructure, but it does not by itself show where flood exposure or vulnerability is highest.",
+        "Nominal coverage means a place is shown as connected or served on a plan; effective service depends on whether water can actually reach and pass through the relevant system under local conditions.",
+        "Low points can collect water even in areas mapped as connected, so observed flooding should prompt investigation of local routes, inlets, and constraints rather than an assumption that the main channel alone is at fault.",
+        "A growing residential area may increase runoff and demand on drainage, but the importance of that pressure depends on where water flows and how the system performs.",
+        "Prioritizing a less populous area can be justified when residents there face greater exposure, have fewer ways to cope, or depend on access that floods disrupt."
+      ],
+      "scenario": {
+        "context": "A growing city has dense new apartments beside a drainage channel. Older, lower-lying blocks farther along the same system include renters and a care home. City maps show those blocks connected to drainage, yet residents report water collecting near their homes and on the route to the care home.",
+        "planning_challenge": "The city has limited staff and investment for near-term drainage work. It is not known whether the main channel is constrained, whether the low blocks' local connections are ineffective, or whether new development is increasing pressure on the system.",
+        "player_task": "Compare mapped coverage with observed service and vulnerability, then prioritize which area and evidence should guide the next investment decision.",
+        "constraints": [
+          "The dense apartment area has a growing population and adds paved surfaces upstream.",
+          "The lower blocks are shown as connected, but flooding is reported at specific low points.",
+          "The care home and its access route could be disrupted, while the residents have different resources for coping with a flood.",
+          "The city cannot investigate every location at once, and the actual cause of the low-point flooding is not yet established."
+        ],
+        "reflection_question": "How should the city weigh the number of people served against the severity of exposure and residents' ability to cope when deciding where to act first?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the strongest risk diagnosis from the combination of a coverage map and residents' reports?",
+          "explanation": "Mapped connection is not proof of effective drainage at every low point. The reports, care-home access, and upstream growth justify checking local service and vulnerability rather than assuming that the already connected area is adequately served.",
+          "options": [
+            {
+              "text": "The map proves that the lower blocks receive effective service, so their reports need no follow-up.",
+              "is_correct": false,
+              "feedback": "A mapped connection does not establish how well water moves through local drainage under flood conditions."
+            },
+            {
+              "text": "The lower blocks may have an effective-service gap at local low points, with consequences amplified by care-home access needs.",
+              "is_correct": true,
+              "feedback": "This accounts for the mismatch between mapped coverage, reported flooding, and the consequences of disrupted access."
+            },
+            {
+              "text": "The apartments contain more residents, so they must be the city's only significant flood risk.",
+              "is_correct": false,
+              "feedback": "Population matters, but it does not replace assessment of exposure, vulnerability, or service performance elsewhere."
+            },
+            {
+              "text": "The main channel must be the cause because flooding occurs somewhere in its drainage area.",
+              "is_correct": false,
+              "feedback": "Flood reports do not establish whether the main channel or local connections are responsible."
+            }
+          ]
+        },
+        {
+          "prompt": "With limited investigation capacity, what should the city prioritize first to guide its next investment?",
+          "explanation": "Checking the flooded low points and the care-home access route tests the mismatch between mapped coverage and reported service while considering consequences for a vulnerable group. This avoids committing scarce resources to an assumed channel-capacity problem before its cause is known.",
+          "options": [
+            {
+              "text": "Expand the channel beside the apartments immediately because population growth alone proves it is undersized.",
+              "is_correct": false,
+              "feedback": "Growth may add pressure, but the scenario does not establish that channel capacity is the cause of flooding."
+            },
+            {
+              "text": "Investigate the lower blocks' drainage routes and care-home access first, then compare feasible local measures.",
+              "is_correct": true,
+              "feedback": "This targets the observed service gap and high-consequence access while gathering evidence before selecting an intervention."
+            },
+            {
+              "text": "Direct all near-term work to the apartments because a denser area always has the highest flood risk.",
+              "is_correct": false,
+              "feedback": "Density alone does not identify the most exposed or least able to cope with flooding."
+            },
+            {
+              "text": "Treat the map as definitive and postpone any assessment of the lower blocks.",
+              "is_correct": false,
+              "feedback": "The residents' reports are evidence that mapped coverage may not translate into effective service."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Making Room for Water Without Erasing Livelihoods",
+      "summary": "A floodplain parcel could remain open as a park, but it is also used by a market and community gardeners while the city needs more housing. The choice affects who can use the land, who bears the cost of change, and whether the city preserves options for managing future floods.",
+      "learning_objectives": [
+        "Evaluate how access and existing livelihoods affect the equity of a floodplain land-use plan.",
+        "Compare a floodplain park with development that occupies flood-prone land.",
+        "Explain how present land decisions can shape future exposure and community options."
+      ],
+      "facts": [
+        "Keeping flood-prone land open can preserve space that may accommodate water, but a Floodplain park does not guarantee that nearby homes will avoid flooding.",
+        "A park's location does not ensure equitable access. Safe routes, connections to nearby neighborhoods, and who can use the space influence who benefits.",
+        "Replacing an existing market or garden has social and economic consequences even if the proposed use has public benefits; relocation and continuity of livelihoods should be considered.",
+        "Building on and filling flood-prone land can place more people and assets in an exposed location and reduce room for water, although the exact effects depend on site conditions and design.",
+        "A long-term land-use choice can be difficult to reverse. Preserving open space may protect future options, while housing demand and maintenance needs remain legitimate parts of the decision."
+      ],
+      "scenario": {
+        "context": "A river-edge parcel in a growing city sits in a floodplain and is used by a weekly market and community gardens. Nearby residents have limited access to open space, but a busy freight road makes the safest walking route to the parcel unclear. The city is considering a Floodplain park or housing on the parcel.",
+        "planning_challenge": "The city needs more homes, wants to preserve floodable land, and must account for the livelihoods and food-growing activity already on the site. A park could serve nearby residents, but only if access and ongoing care are addressed.",
+        "player_task": "Recommend a land-use approach that weighs floodplain function, housing pressure, safe access, and continuity for market vendors and gardeners.",
+        "constraints": [
+          "The parcel is flood-prone and is not vacant: vendors and gardeners currently depend on it.",
+          "The city has housing demand but no identified replacement site for the current market and gardens.",
+          "The freight road complicates safe pedestrian access from the nearby residential area.",
+          "A park would require continuing care, while housing on the parcel could increase exposure and reduce open floodable space.",
+          "The effects of either design on nearby flood conditions are uncertain and should not be treated as guaranteed."
+        ],
+        "reflection_question": "What safeguards would make a floodplain park fair to current land users and useful to nearby residents without dismissing the city's need for housing?"
+      },
+      "questions": [
+        {
+          "prompt": "Which approach best addresses spatial and social equity in deciding how the parcel should be used?",
+          "explanation": "Equity requires considering who can safely reach and benefit from the site, as well as who currently relies on it. A plan that preserves floodable open space while working with vendors and gardeners and improving safe access addresses more than the parcel's location alone.",
+          "options": [
+            {
+              "text": "Create the park with safe access from the nearby neighborhood and a workable plan for current vendors and gardeners.",
+              "is_correct": true,
+              "feedback": "This considers who can use the park and the livelihoods that would otherwise bear the cost of conversion."
+            },
+            {
+              "text": "Create the park with entrances only from the side nearest the freight road because the parcel is publicly open.",
+              "is_correct": false,
+              "feedback": "Public ownership does not make access safe or equitable for nearby residents."
+            },
+            {
+              "text": "Build housing without consulting current land users because housing demand benefits the whole city.",
+              "is_correct": false,
+              "feedback": "This overlooks current livelihoods and adds development to flood-prone land without weighing the exposure."
+            },
+            {
+              "text": "Keep the market and gardens unchanged but make no effort to improve access for other residents.",
+              "is_correct": false,
+              "feedback": "This recognizes current users but leaves the nearby community's access and open-space needs unresolved."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city fills the parcel and builds housing, which long-term consequence should planners most directly weigh?",
+          "explanation": "Development may help meet housing needs, but filling flood-prone land can put more people and assets in an exposed location and remove space that could accommodate water. That trade-off should be considered alongside housing demand and other design possibilities.",
+          "options": [
+            {
+              "text": "The city may lock more residents into an exposed location while reducing floodable open space.",
+              "is_correct": true,
+              "feedback": "This identifies the lasting exposure and land-use trade-off without claiming a precise flood outcome."
+            },
+            {
+              "text": "The city's flood risk will disappear because housing replaces the market and gardens.",
+              "is_correct": false,
+              "feedback": "Changing land use does not eliminate flood risk, and filling floodplain land may increase exposure."
+            },
+            {
+              "text": "The parcel will continue to provide the same open space for water after it is filled and built upon.",
+              "is_correct": false,
+              "feedback": "Building on and filling the parcel can reduce the open floodable space the current land provides."
+            },
+            {
+              "text": "Housing demand no longer matters once the city identifies the land as flood-prone.",
+              "is_correct": false,
+              "feedback": "Flood risk is important, but housing needs remain a legitimate competing priority to address."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "A Pump Is Only One Link in the Chain",
+      "summary": "A pumping station can only help as part of a functioning system that collects water, conveys it to the station, has power, and can discharge it safely. The city must weigh a proposed station against maintenance capacity and the possibility that moving water faster could worsen conditions downstream.",
+      "learning_objectives": [
+        "Identify the infrastructure and operational dependencies of a pumping station.",
+        "Evaluate how maintenance, power interruptions, and outlet conditions affect effective service.",
+        "Analyze how increased conveyance could shift flood impacts to another area."
+      ],
+      "facts": [
+        "A Flood pumping station depends on water reaching its intake and on a workable discharge route; a station alone cannot address disconnected or obstructed parts of a drainage system.",
+        "Power and trained operators are operational dependencies. A plan should consider how service will be managed during interruptions, not just whether equipment is installed.",
+        "Construction is only part of a system's lifecycle: inspection, repair, staffing, and maintenance resources affect whether infrastructure remains useful over time.",
+        "Moving water more quickly can change when and where it arrives downstream. If a receiving channel or river is already constrained, added or faster discharge may shift exposure rather than eliminate it.",
+        "The effect of a proposed station depends on local water levels, routes, and operating choices; planners should assess these conditions instead of assuming a fixed outcome."
+      ],
+      "scenario": {
+        "context": "A low-lying residential area in a growing city floods during heavy rain. Its drainage channel leads toward a proposed Flood pumping station and then to a river. Power interruptions have occurred during storms, maintenance staff are stretched across existing assets, and a downstream settlement is concerned about receiving water when the river is already high.",
+        "planning_challenge": "The city must decide whether to proceed with the station, improve other parts of the drainage system first, or phase the work. Faster discharge could help the upstream area in some conditions, but the outlet and downstream effects are not yet understood.",
+        "player_task": "Set a decision sequence that checks the station's dependencies and lifecycle needs before committing, and explain how to evaluate possible downstream effects.",
+        "constraints": [
+          "The station will not help if water cannot reach its intake through the existing drainage routes.",
+          "Power interruptions during storms may affect operation, and staffing is limited.",
+          "The river outlet can be high when pumping may be most needed.",
+          "The downstream settlement may receive water earlier or in greater volume if the system conveys it differently.",
+          "The city has to maintain existing infrastructure while deciding whether to add a new asset."
+        ],
+        "reflection_question": "How should the city balance urgent upstream protection with the risk that a new operating system could increase pressure on downstream residents?"
+      },
+      "questions": [
+        {
+          "prompt": "Which set of dependencies should the city verify before relying on a new pumping station?",
+          "explanation": "A station is one part of a linked system: water must reach it, it must have workable power and operations, and its discharge must have an acceptable route. Maintenance capacity is also essential to service over time.",
+          "options": [
+            {
+              "text": "Intake access, connected drainage routes, power and staffing, outlet conditions, and ongoing maintenance.",
+              "is_correct": true,
+              "feedback": "This covers the physical, operational, discharge, and lifecycle dependencies described in the scenario."
+            },
+            {
+              "text": "The station's location and construction schedule, with all operating questions deferred until after installation.",
+              "is_correct": false,
+              "feedback": "This omits power, discharge, staffing, and maintenance needs that determine whether the station can function."
+            },
+            {
+              "text": "The amount of water in the upstream neighborhood, without checking where it can be discharged.",
+              "is_correct": false,
+              "feedback": "A station needs a viable discharge route, especially when the receiving river can be high."
+            },
+            {
+              "text": "The downstream settlement's distance from the station, without checking the drainage connections or power supply.",
+              "is_correct": false,
+              "feedback": "Distance alone does not establish a connected, operable system or a maintainable service."
+            }
+          ]
+        },
+        {
+          "prompt": "What unintended consequence should the city assess if it increases pumping or channel conveyance?",
+          "explanation": "Moving water more quickly may change the timing or amount reaching downstream areas. When the river is already high, this could add pressure to a constrained receiving system, so downstream conditions should be assessed rather than assumed to remain unchanged.",
+          "options": [
+            {
+              "text": "The system could send water downstream sooner or in a way that adds pressure during high river levels.",
+              "is_correct": true,
+              "feedback": "This recognizes a possible transfer or timing effect while appropriately treating the outcome as conditional."
+            },
+            {
+              "text": "The station will necessarily prevent every flood upstream and downstream once it is switched on.",
+              "is_correct": false,
+              "feedback": "No single station guarantees the removal of all flood risk, particularly with outlet and power constraints."
+            },
+            {
+              "text": "Faster conveyance can affect only the upstream area because water flow ends at the station.",
+              "is_correct": false,
+              "feedback": "The station discharges water onward, so downstream conditions remain relevant."
+            },
+            {
+              "text": "The downstream settlement cannot be affected if the upstream neighborhood receives a benefit.",
+              "is_correct": false,
+              "feedback": "Benefits in one location do not rule out shifted timing or added pressure elsewhere."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Fair Protection Must Be Measured by Exposure",
+      "summary": "A policy that ranks flood projects by property value may favor visible commercial assets while overlooking residents who are more exposed and less able to recover. Fair evaluation requires looking at who faces risk and whether outcomes improve across neighborhoods, not simply counting structures built.",
+      "learning_objectives": [
+        "Evaluate a flood-protection policy for unequal exposure and vulnerability.",
+        "Identify how a project could leave vulnerable residents exposed or shift risk elsewhere.",
+        "Choose an indicator that can reveal whether flood impacts are becoming more equitable."
+      ],
+      "facts": [
+        "Property value alone does not describe flood risk or people's ability to cope; exposure, vulnerability, access to help, and reliance on local services also matter.",
+        "Renters, older residents, people with mobility limitations, and others with fewer options may face greater consequences even when their homes represent less property value.",
+        "A Flood barrier can protect some places while leaving others outside its defended area; a fair policy should examine coverage and possible effects on neighboring communities.",
+        "Counting infrastructure built measures activity, not whether residents experienced less disruption or whether gaps between neighborhoods narrowed.",
+        "Monitoring flood impacts by location and by groups with different needs can reveal unequal outcomes, though data quality and changing conditions should be considered."
+      ],
+      "scenario": {
+        "context": "A city is reviewing a policy that ranks flood projects mainly by the value of property they protect. The proposed first project is a Flood barrier for a commercial center. A low-lying residential neighborhood beyond the proposed protected area includes older residents, renters, and people with mobility limitations; flooding there can disrupt access to a clinic.",
+        "planning_challenge": "The city has limited funds and maintenance capacity. It needs to protect people and important services, avoid shifting risk to the residential neighborhood, and decide how to tell whether its policy is reducing unequal exposure over time.",
+        "player_task": "Evaluate the property-value policy and recommend an outcome-focused indicator that can show whether flood disruption is changing fairly across neighborhoods and resident groups.",
+        "constraints": [
+          "The commercial center contains high-value property, but the proposed barrier would not cover the residential neighborhood.",
+          "Some residents in the neighborhood may have fewer options for evacuation or recovery, and clinic access can be interrupted.",
+          "The effect of the barrier on water movement near other neighborhoods is uncertain.",
+          "The city has limited resources for both construction and ongoing maintenance.",
+          "A citywide average could conceal worsening conditions in a smaller, more vulnerable area."
+        ],
+        "reflection_question": "How should a fair protection policy balance high-value assets, essential services, resident vulnerability, and the possibility of changing flood patterns?"
+      },
+      "questions": [
+        {
+          "prompt": "How should the city evaluate its policy of ranking projects mainly by property value?",
+          "explanation": "Property value is only one consideration and can overlook who is exposed, who has fewer ways to cope, and whether essential access is disrupted. A fairer evaluation considers vulnerability, service needs, coverage gaps, and potential effects on neighboring areas.",
+          "options": [
+            {
+              "text": "Keep property value as the sole criterion because it provides a complete measure of community need.",
+              "is_correct": false,
+              "feedback": "Property value does not show residents' vulnerability, access needs, or exposure outside the proposed barrier."
+            },
+            {
+              "text": "Add exposure, vulnerability, clinic access, and possible effects on other neighborhoods to the ranking.",
+              "is_correct": true,
+              "feedback": "This evaluates who is at risk and what consequences they face, not only the value of assets."
+            },
+            {
+              "text": "Prioritize the commercial center without review because a barrier there will protect every neighborhood.",
+              "is_correct": false,
+              "feedback": "The scenario says the residential neighborhood is outside the proposed protected area."
+            },
+            {
+              "text": "Give every neighborhood the same project regardless of its flood exposure or ability to cope.",
+              "is_correct": false,
+              "feedback": "Uniform treatment can ignore important differences in risk, vulnerability, and service needs."
+            }
+          ]
+        },
+        {
+          "prompt": "Which indicator would best show whether flood protection is reducing unequal impacts over time?",
+          "explanation": "Tracking flood-related disruption by neighborhood and by residents with different needs can show whether the most exposed groups are benefiting, rather than hiding disparities in a citywide average. It measures outcomes rather than simply counting construction activity.",
+          "options": [
+            {
+              "text": "The total length of Flood barrier constructed across the city.",
+              "is_correct": false,
+              "feedback": "Construction length measures activity, not who experiences less flooding or whether inequality changes."
+            },
+            {
+              "text": "The average flood disruption across the whole city without separating neighborhoods or groups.",
+              "is_correct": false,
+              "feedback": "A citywide average can conceal worsening impacts in the low-lying residential neighborhood."
+            },
+            {
+              "text": "Changes in flood-related disruption by neighborhood and by residents with different mobility or recovery needs.",
+              "is_correct": true,
+              "feedback": "Disaggregated outcome tracking can reveal whether impacts are improving fairly and whether vulnerable groups remain exposed."
+            },
+            {
+              "text": "The property value protected by projects, recorded only when each project is completed.",
+              "is_correct": false,
+              "feedback": "This repeats the policy's asset-value focus and does not measure residents' lived flood impacts over time."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

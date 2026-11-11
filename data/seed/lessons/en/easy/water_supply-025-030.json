@@ -1,0 +1,511 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "water_supply",
+  "language_code": "en",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0c1a672669b063a7006af4135a309087d2b690be1d99162065",
+  "lessons": [
+    {
+      "scenario_number": 25,
+      "title": "Ask the Neighbourhood Before Expanding Supply",
+      "summary": "Residents in an outer neighbourhood report unreliable water, but their reports do not yet show whether the cause is the source, treatment, or pipes. Listening to residents can help locate the problem and compare options fairly. A storage solution may help in some systems, but it cannot replace a safe source and well-maintained infrastructure.",
+      "learning_objectives": [
+        "Identify which parts of a water system should be checked before choosing a new investment.",
+        "Compare resident experience with technical information when diagnosing service problems.",
+        "Recognize a possible unintended effect of increasing water withdrawals."
+      ],
+      "facts": [
+        "Reliable water service depends on a chain: a suitable source, treatment, distribution pipes, and ongoing maintenance. A weakness in any part can affect residents.",
+        "Residents can describe where and when service problems occur, and who is most affected; this can help planners target inspections rather than guess from citywide averages.",
+        "A water tower may support distribution in a suitable system, but it does not treat unsafe water or create a reliable source.",
+        "Increasing withdrawals without checking the source can put more pressure on it and may affect other people or ecosystems that depend on the same water."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, households at the edge of a residential neighbourhood report that water service is unreliable at certain times. Caregivers and older residents say carrying stored water is difficult. The city has not yet established whether the issue is related to the source, treatment, or local pipes.",
+        "planning_challenge": "The city must decide what to investigate before choosing between pipe repairs, a water tower, or another supply response. Residents want action, while planners need to avoid spending effort on a solution that misses the cause.",
+        "player_task": "Choose a first step that combines residents' reports with checks of the source, treatment, and distribution system before recommending an investment.",
+        "constraints": [
+          "Street work would disrupt residents and local deliveries.",
+          "The cause and location of the service problem are not yet confirmed.",
+          "Residents have different needs and may experience the same service problem differently."
+        ],
+        "reflection_question": "How would you make sure that residents who have the greatest difficulty coping with unreliable service help shape the diagnosis and the choice of response?"
+      },
+      "questions": [
+        {
+          "prompt": "Before recommending a water tower for the neighbourhood, what system dependency should planners check?",
+          "explanation": "A tower is only one possible part of distribution. Planners should first check that the source, treatment, pipes, and their maintenance can support safe, reliable service.",
+          "options": [
+            {
+              "text": "Whether the source, treatment, pipes, and maintenance can support reliable service",
+              "is_correct": true,
+              "feedback": "Correct. Checking the whole service chain helps identify whether a tower addresses the actual problem."
+            },
+            {
+              "text": "Whether a tower can make untreated water safe on its own",
+              "is_correct": false,
+              "feedback": "A tower is not a substitute for treating water when treatment is needed."
+            },
+            {
+              "text": "Whether the neighbourhood has enough homes to justify skipping a source check",
+              "is_correct": false,
+              "feedback": "The number of homes does not show that the water source can provide safe, reliable supply."
+            },
+            {
+              "text": "Whether households can store water so pipe maintenance can be ignored",
+              "is_correct": false,
+              "feedback": "Household storage may help some residents temporarily, but it does not fix problems in the shared system."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city responds to unreliable service only by increasing withdrawals from the shared source, what unintended consequence should it consider?",
+          "explanation": "More withdrawals could add pressure to a source that is already limited or relied on by others. Checking source conditions helps avoid shifting the problem elsewhere.",
+          "options": [
+            {
+              "text": "The source could face greater pressure, affecting other users or ecosystems",
+              "is_correct": true,
+              "feedback": "Correct. A supply response should account for the condition of the source and other people or ecosystems that rely on it."
+            },
+            {
+              "text": "The added withdrawals would automatically improve water quality",
+              "is_correct": false,
+              "feedback": "More water taken from a source does not by itself make that water safer."
+            },
+            {
+              "text": "The reports from residents would no longer be useful",
+              "is_correct": false,
+              "feedback": "Residents' reports remain useful for checking whether service improves and who continues to face problems."
+            },
+            {
+              "text": "The pipes would no longer need inspection or maintenance",
+              "is_correct": false,
+              "feedback": "Increasing supply does not remove the need to maintain the distribution system."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 26,
+      "title": "Save Rain for Today and Tomorrow",
+      "summary": "A city is considering rainwater harvesting at public buildings to help meet suitable needs while protecting its shared water source. The immediate benefit depends on rainfall, appropriate uses, and upkeep, so the policy should complement rather than replace safe water service. A useful measure should show whether collected rain is actually being used for the policy's intended purpose.",
+      "learning_objectives": [
+        "Evaluate a water policy for both immediate usefulness and future obligations.",
+        "Distinguish installed equipment from a service that is maintained and used.",
+        "Select an indicator that measures whether a policy is achieving its stated aim."
+      ],
+      "facts": [
+        "Rainwater harvesting can provide water for suitable uses when rain is available, but it is not a guaranteed source in every season or location.",
+        "Planning for upkeep matters: installing equipment is not the same as ensuring that it continues to work and is used appropriately.",
+        "A supplementary source should not be treated as a reason to neglect safe household service or protection of the main water source.",
+        "A monitoring indicator is most useful when it measures the intended result, rather than simply counting equipment installed."
+      ],
+      "scenario": {
+        "context": "A city in Eudapolis has periods with little rain and wants to reduce pressure on its shared water source without compromising residents' access to safe water. Officials propose rainwater harvesting at public buildings for suitable non-drinking uses. Building managers ask who will maintain the systems and how the city will know whether the policy is helping.",
+        "planning_challenge": "The city must weigh a possible near-term supplement against the continuing work of maintenance and responsible source management for future residents.",
+        "player_task": "Judge whether to support the proposal and choose a practical indicator for checking whether its intended uses are being met.",
+        "constraints": [
+          "Rainfall varies, so harvested water is not consistently available.",
+          "The proposal is for suitable non-drinking uses, not a replacement for safe drinking water.",
+          "Building managers need a clear plan for ongoing inspection and upkeep."
+        ],
+        "reflection_question": "What obligations should the city accept now so that future residents inherit both useful infrastructure and a responsibly managed water source?"
+      },
+      "questions": [
+        {
+          "prompt": "Which judgment best balances the proposal's immediate benefits with responsibilities to future residents?",
+          "explanation": "Supporting rainwater harvesting as a maintained supplement for suitable uses can offer a practical benefit without pretending that it replaces safe service or long-term source care.",
+          "options": [
+            {
+              "text": "Support it as a maintained supplement for suitable uses while continuing to protect safe service and the shared source",
+              "is_correct": true,
+              "feedback": "Correct. This recognizes a possible benefit while keeping maintenance and future source protection in the plan."
+            },
+            {
+              "text": "Make harvested rain the city's only water source so future residents inherit a simpler system",
+              "is_correct": false,
+              "feedback": "Rainfall varies, and the proposal is not a dependable replacement for safe water service."
+            },
+            {
+              "text": "Reject the proposal because a supplementary source can never help residents",
+              "is_correct": false,
+              "feedback": "This overlooks that collected rain may serve suitable uses when it is available and maintained."
+            },
+            {
+              "text": "Approve installation but leave all inspection and upkeep decisions until problems appear",
+              "is_correct": false,
+              "feedback": "Without an upkeep plan, installed equipment may not continue to serve its intended purpose."
+            }
+          ]
+        },
+        {
+          "prompt": "If the policy's goal is to use harvested rain for suitable non-drinking needs, which indicator would best show whether it is working?",
+          "explanation": "Tracking whether collected rain is actually used for the intended needs measures the policy's result, unlike counting installations alone.",
+          "options": [
+            {
+              "text": "Whether collected rain is actually used for the intended non-drinking needs",
+              "is_correct": true,
+              "feedback": "Correct. This indicator follows the intended outcome rather than assuming that installed equipment is effective."
+            },
+            {
+              "text": "How many public buildings have a sign describing the policy",
+              "is_correct": false,
+              "feedback": "Signs can communicate the policy, but they do not show whether water is collected or used."
+            },
+            {
+              "text": "How many systems were installed, without checking their condition or use",
+              "is_correct": false,
+              "feedback": "Installation counts do not show whether systems are maintained or meeting the intended needs."
+            },
+            {
+              "text": "How many rainy days occurred, without recording what happened to the collected water",
+              "is_correct": false,
+              "feedback": "Rainfall availability matters, but this alone does not show whether the policy turns collected water into useful service."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 27,
+      "title": "Keep Water Reachable During Repairs",
+      "summary": "A storm has damaged a main pipe serving a hillside neighbourhood, and repairs will take time. The city must keep safe water within reach of affected households, not just protect its most visible destination. A simple emergency plan can combine temporary delivery, clear communication, and repair work while avoiding reliance on water whose safety is unknown.",
+      "learning_objectives": [
+        "Identify who may be missed by a temporary water-service plan.",
+        "Compare emergency responses by how well they reach affected residents.",
+        "Explain how preparation for service disruption can support recovery."
+      ],
+      "facts": [
+        "Service coverage is about who can actually access water, not only whether a facility or delivery point exists.",
+        "A plan that serves a clinic but misses nearby households may leave people with serious access barriers, including residents who cannot travel easily.",
+        "Temporary water during a disruption should be safe for its intended use; an unverified source should not be assumed safe.",
+        "Coordinating emergency supply with repairs and clear updates helps residents understand what to expect while normal service is restored."
+      ],
+      "scenario": {
+        "context": "After a storm in a hillside neighbourhood in Eudapolis, a damaged main pipe interrupts water service to homes and a local clinic. Repair crews can reach the pipe, but steep roads make travel difficult for some older residents and caregivers. The city can organize temporary water delivery while repairs continue.",
+        "planning_challenge": "Officials need to decide how to cover affected residents during the interruption without directing all available help to the clinic or to an easy-to-reach location.",
+        "player_task": "Choose an emergency response that reaches affected households, accounts for residents with mobility barriers, and supports repair and recovery.",
+        "constraints": [
+          "Some roads are difficult for delivery vehicles to use.",
+          "The repair will not be immediate.",
+          "The clinic and households both need safe water.",
+          "Some residents cannot easily travel to a central collection point."
+        ],
+        "reflection_question": "How would you balance serving the clinic quickly with making sure households that are harder to reach are not left without water?"
+      },
+      "questions": [
+        {
+          "prompt": "Which temporary plan offers the strongest service coverage during the pipe outage?",
+          "explanation": "The best coverage plan considers all affected households and access barriers, while still including the clinic, rather than measuring success by a single prominent location.",
+          "options": [
+            {
+              "text": "Arrange safe deliveries that include the clinic and affected households, with attention to residents who cannot travel easily",
+              "is_correct": true,
+              "feedback": "Correct. This plan considers who needs water and whether they can actually reach it."
+            },
+            {
+              "text": "Deliver water only to the clinic because it is the easiest location to identify",
+              "is_correct": false,
+              "feedback": "The clinic matters, but this leaves affected households out of the coverage plan."
+            },
+            {
+              "text": "Place all temporary water at one central point and assume every household can collect it",
+              "is_correct": false,
+              "feedback": "A central point may be inaccessible to residents facing steep routes or mobility barriers."
+            },
+            {
+              "text": "Wait for pipe repairs before making any temporary water available",
+              "is_correct": false,
+              "feedback": "This leaves residents without a response during the period when service is interrupted."
+            }
+          ]
+        },
+        {
+          "prompt": "Which preparation would best help the city remain resilient if a main pipe is disrupted again?",
+          "explanation": "A prepared response that provides safe temporary water, communicates with residents, and coordinates with repair crews can bridge an interruption while recovery proceeds.",
+          "options": [
+            {
+              "text": "Prepare a safe temporary delivery and communication plan that can operate while crews repair the pipe",
+              "is_correct": true,
+              "feedback": "Correct. This supports residents during the disruption and links the emergency response to recovery."
+            },
+            {
+              "text": "Depend on the damaged pipe and begin planning only after another outage starts",
+              "is_correct": false,
+              "feedback": "Relying on the same vulnerable service without preparation can leave residents waiting during a future disruption."
+            },
+            {
+              "text": "Tell residents to use nearby water without checking whether it is safe",
+              "is_correct": false,
+              "feedback": "An unverified source should not be treated as safe water."
+            },
+            {
+              "text": "Focus on repairs but provide no updates until normal service returns",
+              "is_correct": false,
+              "feedback": "Repair work is essential, but residents also need information and a safe interim response."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 28,
+      "title": "Make Service Problems Visible Together",
+      "summary": "A city water office and public health team keep separate records of interruptions, making it difficult to see which neighbourhoods experience recurring problems. Agreeing on a shared way to record service interruptions can support a clearer picture. Residents can then help explain where the records miss everyday barriers and which problems deserve investigation first.",
+      "learning_objectives": [
+        "Explain how shared information can support coordination between public institutions.",
+        "Choose a useful indicator for monitoring interruptions across neighbourhoods.",
+        "Describe how residents can contribute to a service-planning decision."
+      ],
+      "facts": [
+        "When institutions define and record service problems differently, their information may be difficult to compare or use together.",
+        "Recording interruptions by location and duration can help identify recurring service gaps; an overall city average can hide neighbourhood differences.",
+        "Residents can help interpret service records by describing when and how interruptions affect daily life, but they do not replace technical checks of water safety.",
+        "A monitoring indicator should be understandable, consistently recorded, and connected to a decision planners can take."
+      ],
+      "scenario": {
+        "context": "In a residential city in Eudapolis, the water office records reported outages while the public health team logs service complaints using different categories. Residents say the records do not show how long some blocks go without service. Both teams want to help, but they lack a shared picture of the problem.",
+        "planning_challenge": "The teams need to coordinate their monitoring and decide how residents can help interpret the information before the city chooses where to investigate.",
+        "player_task": "Recommend a shared indicator and a practical way to involve residents in reviewing service problems and setting investigation priorities.",
+        "constraints": [
+          "The two teams currently use different record-keeping categories.",
+          "Some residents may not report every interruption.",
+          "A citywide total could conceal differences between neighbourhoods."
+        ],
+        "reflection_question": "How could residents' experiences change the city's priorities if the official records suggest that service is similar across neighbourhoods?"
+      },
+      "questions": [
+        {
+          "prompt": "What should the water office and public health team do first to coordinate their monitoring of interruptions?",
+          "explanation": "Agreeing on shared definitions and reviewing records by neighbourhood lets teams compare information and identify patterns that separate records might obscure.",
+          "options": [
+            {
+              "text": "Agree on common definitions and review interruption records by neighbourhood together",
+              "is_correct": true,
+              "feedback": "Correct. Shared definitions make the teams' information more comparable and useful for joint decisions."
+            },
+            {
+              "text": "Keep separate definitions and compare only the totals at the end of each year",
+              "is_correct": false,
+              "feedback": "Different definitions can make totals misleading, and totals alone can hide where residents are affected."
+            },
+            {
+              "text": "Ask residents to replace both teams' records with informal estimates",
+              "is_correct": false,
+              "feedback": "Resident experience is valuable, but it should inform rather than replace coordinated service records."
+            },
+            {
+              "text": "Measure the number of meetings between the teams instead of interruptions",
+              "is_correct": false,
+              "feedback": "Meetings may support coordination, but they do not show whether residents experience service interruptions."
+            }
+          ]
+        },
+        {
+          "prompt": "How can residents best participate before the city chooses where to investigate recurring interruptions?",
+          "explanation": "Residents can help explain how recorded problems affect daily life and identify missed barriers, while technical teams remain responsible for checking service conditions.",
+          "options": [
+            {
+              "text": "Review the neighbourhood picture with residents and invite them to identify missed problems and priorities",
+              "is_correct": true,
+              "feedback": "Correct. This uses local experience to improve the diagnosis and makes the decision more responsive."
+            },
+            {
+              "text": "Ask residents to certify water safety instead of arranging technical checks",
+              "is_correct": false,
+              "feedback": "Residents can report concerns, but their participation does not replace appropriate technical checks."
+            },
+            {
+              "text": "Choose an investigation site before sharing any information with residents",
+              "is_correct": false,
+              "feedback": "That prevents residents from pointing out gaps or access problems that could affect the choice."
+            },
+            {
+              "text": "Invite only residents whose blocks have no recorded interruptions",
+              "is_correct": false,
+              "feedback": "This could exclude people whose problems are missing from the records and narrow the evidence."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 29,
+      "title": "Choose a Water Plant Site with Care",
+      "summary": "A growing city in Eudapolis is considering a water treatment plant at one of two sites: a developed utility corridor near homes, or open land beside a wetland and farther from existing pipes. Neither site is automatically best. Comparing access, effects on neighbours, habitat concerns, and the full water system makes the trade-offs clearer.",
+      "learning_objectives": [
+        "Compare potential infrastructure sites against stated land-use criteria.",
+        "Identify how nearby homes and sensitive habitat can affect a siting decision.",
+        "Evaluate environmental concerns across construction and ongoing operation."
+      ],
+      "facts": [
+        "A water treatment plant needs to fit the water system it serves, including the source and distribution connections; a site alone does not guarantee effective service.",
+        "Land-use compatibility includes both practical access and the effects of a facility and its construction on nearby people and land.",
+        "Open land is not automatically a low-impact choice: sensitive habitat may need protection, while a developed site can still require care for nearby residents.",
+        "Environmental review should consider relevant effects over time, including construction disturbance and how water is sourced and managed, rather than relying on a site's appearance alone."
+      ],
+      "scenario": {
+        "context": "A growing city in Eudapolis is comparing sites for a water treatment plant. One is a developed utility corridor near homes and existing pipes. The other is open land beside a wetland and farther from the existing network. Residents near the corridor want disruption considered, while community members concerned about the wetland want its habitat protected.",
+        "planning_challenge": "The city must select a site that can serve the water system while avoiding unnecessary conflict with residents and sensitive land. The available information does not establish that either site has no impacts.",
+        "player_task": "Compare the two sites using these criteria: avoid sensitive habitat where possible, limit disruption to nearby residents, and confirm workable connections to the source and distribution system.",
+        "constraints": [
+          "The utility corridor is near homes, so construction disruption needs consideration.",
+          "The open site is beside a wetland and farther from existing pipes.",
+          "The source and distribution connections must be checked for either site.",
+          "The city has not yet assessed all construction or ongoing environmental effects."
+        ],
+        "reflection_question": "If the more practical site still affects nearby residents, what safeguards or further information would you require before making a final choice?"
+      },
+      "questions": [
+        {
+          "prompt": "Given the stated criteria, which approach to choosing a site best addresses land-use compatibility?",
+          "explanation": "The developed utility corridor may better fit existing infrastructure and avoid placing the plant beside the wetland, but its proximity to homes requires safeguards and confirmation of connections before selection.",
+          "options": [
+            {
+              "text": "Assess the utility corridor first, confirming connections and protections for nearby residents before choosing it",
+              "is_correct": true,
+              "feedback": "Correct. This weighs infrastructure fit and habitat protection while still addressing the corridor's effect on neighbours."
+            },
+            {
+              "text": "Choose the open site because land without buildings never has competing uses",
+              "is_correct": false,
+              "feedback": "The open site is beside a wetland, so it may have sensitive uses and habitat that need consideration."
+            },
+            {
+              "text": "Choose the site closest to homes because it will be easiest for residents to observe",
+              "is_correct": false,
+              "feedback": "Visibility does not establish good system access or compatibility with nearby residents' needs."
+            },
+            {
+              "text": "Choose the site with the shortest construction schedule without checking source or distribution connections",
+              "is_correct": false,
+              "feedback": "A fast schedule alone does not show that the site fits the water system or avoids important land-use conflicts."
+            }
+          ]
+        },
+        {
+          "prompt": "What is the strongest way to examine the environmental trade-off between these sites?",
+          "explanation": "Comparing potential effects at both sites, including construction and ongoing water sourcing and management, helps avoid assuming that either developed or open land is impact-free.",
+          "options": [
+            {
+              "text": "Assess likely construction and ongoing effects at both sites, including habitat and water-source concerns",
+              "is_correct": true,
+              "feedback": "Correct. This considers the wetland and other relevant effects over time without assuming either site is harmless."
+            },
+            {
+              "text": "Assess only construction effects because the plant's later operation cannot affect the environment",
+              "is_correct": false,
+              "feedback": "Ongoing operation and water management can also be relevant to environmental effects."
+            },
+            {
+              "text": "Assume the developed corridor has no environmental effects because it already has infrastructure",
+              "is_correct": false,
+              "feedback": "Existing infrastructure does not prove that construction or ongoing operation will have no effects."
+            },
+            {
+              "text": "Assume the wetland site is harmless because no buildings currently occupy it",
+              "is_correct": false,
+              "feedback": "Open land can support sensitive habitat, and lack of buildings does not show that development has no impact."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 30,
+      "title": "Build Water Plans That Last",
+      "summary": "A growing city in Eudapolis must serve new homes while maintaining ageing pipes and protecting a shared source. A plan focused only on present expansion could leave future residents with neglected infrastructure or a stressed source. Linking land development, water service, maintenance, and regular review can help the city act in stages without assuming exactly how the future will unfold.",
+      "learning_objectives": [
+        "Evaluate a water strategy for fairness between current and future residents.",
+        "Identify how land development and infrastructure upkeep depend on one another.",
+        "Propose a phased approach that uses monitoring to guide later decisions."
+      ],
+      "facts": [
+        "New homes can increase demand and extend the distribution network, creating ongoing maintenance responsibilities as well as an immediate need for service.",
+        "Intergenerational fairness means considering whether current choices protect access and avoid passing an unmanaged source or infrastructure burden to future residents.",
+        "A long-term water strategy connects land-use decisions, safe service, source care, maintenance, and preparation for disruptions.",
+        "Phasing investment allows planners to respond to verified needs and changing conditions; later stages should be reviewed rather than treated as guaranteed outcomes."
+      ],
+      "scenario": {
+        "context": "A city in Eudapolis is planning new housing at its edge while older neighbourhoods depend on ageing pipes. The shared water source also serves people outside the new development. Current residents want reliable service now, while maintenance staff warn that new connections will create continuing work for future city teams.",
+        "planning_challenge": "The city must expand carefully without favouring new homes at the expense of existing residents or shifting source and maintenance problems onto future generations.",
+        "player_task": "Propose a staged strategy that addresses existing service and maintenance needs, checks source conditions, and uses evidence to guide any later expansion.",
+        "constraints": [
+          "Older pipes need attention as new housing is planned.",
+          "The shared source is relied on by people beyond the new development.",
+          "Future demand and source conditions are uncertain.",
+          "Maintenance responsibilities continue after construction is complete."
+        ],
+        "reflection_question": "How would you decide whether a later expansion is fair to future residents and to people who already depend on the shared source?"
+      },
+      "questions": [
+        {
+          "prompt": "Which strategy best treats current and future residents fairly?",
+          "explanation": "A fair strategy protects existing service, checks the shared source, and accounts for ongoing upkeep before committing future residents to additional demands.",
+          "options": [
+            {
+              "text": "Address existing service and maintenance needs while checking source conditions before committing to expansion",
+              "is_correct": true,
+              "feedback": "Correct. This recognizes current needs while avoiding an unexamined burden on future residents and other source users."
+            },
+            {
+              "text": "Serve only the new homes first because future residents will benefit from growth",
+              "is_correct": false,
+              "feedback": "This overlooks existing residents and does not consider the source or maintenance burden created by expansion."
+            },
+            {
+              "text": "Expand immediately and leave maintenance decisions to whichever team works in the future",
+              "is_correct": false,
+              "feedback": "Construction creates ongoing responsibilities; leaving them undefined shifts rather than solves the burden."
+            },
+            {
+              "text": "Stop all planning for new homes permanently because future conditions are uncertain",
+              "is_correct": false,
+              "feedback": "Uncertainty calls for review and careful staging, not necessarily a permanent halt to planning."
+            }
+          ]
+        },
+        {
+          "prompt": "What is the most useful way to phase the city's long-term water strategy?",
+          "explanation": "Starting with current service, maintenance, and source checks creates a basis for deciding whether and how to expand later; monitoring then allows the plan to adapt.",
+          "options": [
+            {
+              "text": "Address immediate service and maintenance, check source conditions, then review evidence before later expansion",
+              "is_correct": true,
+              "feedback": "Correct. This links near-term needs to later decisions and allows the city to adjust as conditions become clearer."
+            },
+            {
+              "text": "Build all planned infrastructure at once and assume future demand will match expectations",
+              "is_correct": false,
+              "feedback": "Future demand is uncertain, so committing all at once may not reflect later needs or source conditions."
+            },
+            {
+              "text": "Expand first and postpone maintenance until every new home is connected",
+              "is_correct": false,
+              "feedback": "Delaying maintenance can neglect current service and adds continuing work to the expanded system."
+            },
+            {
+              "text": "Wait for the source to become stressed before beginning any monitoring or planning",
+              "is_correct": false,
+              "feedback": "Waiting for a problem can reduce options; monitoring can inform decisions before conditions worsen."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

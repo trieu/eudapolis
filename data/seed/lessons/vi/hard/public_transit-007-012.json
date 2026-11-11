@@ -1,0 +1,519 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "public_transit",
+  "language_code": "vi",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_09147b1b79816191006af437912a7487d2965553f31d013ef5",
+  "lessons": [
+    {
+      "scenario_number": 7,
+      "title": "Kết nối ca làm, mở rộng cơ hội việc làm",
+      "summary": "Một tuyến giao thông công cộng có thể giúp người lao động đến nơi làm việc mà không phải dựa hoàn toàn vào phương tiện cá nhân, nhưng lợi ích phụ thuộc vào nơi tuyến phục vụ và thời điểm hoạt động. Thành phố cần cân bằng giữa lượng người đi lại trên hành lang đông đúc với khả năng tiếp cận của các khu dân cư và ca làm ít được phục vụ.",
+      "learning_objectives": [
+        "Xác định nhóm lao động còn thiếu lựa chọn đi lại đáng tin cậy.",
+        "So sánh độ phủ dịch vụ dựa trên khả năng tiếp cận thực tế, không chỉ vị trí nhà ga.",
+        "Đề xuất phương án duy trì việc đi làm khi một tuyến bị gián đoạn."
+      ],
+      "facts": [
+        "Độ phủ dịch vụ không chỉ là khoảng cách đến một nhà ga; đường đi bộ an toàn, khả năng chuyển tuyến và giờ hoạt động cũng ảnh hưởng đến việc người dân có thể sử dụng dịch vụ hay không.",
+        "Một tuyến đông khách ở trung tâm có thể phục vụ tốt nhiều người nhưng vẫn bỏ sót người lao động ở khu nhà ở xa hoặc làm ngoài giờ cao điểm.",
+        "Lượng hành khách đủ cao có thể hỗ trợ duy trì dịch vụ, nhưng dự đoán nhu cầu cần tính đến giờ làm, khả năng chi trả và lựa chọn thay thế của người lao động.",
+        "Nếu nhiều chuyến đi phụ thuộc vào cùng một hành lang, sự cố tại hành lang đó có thể khiến người lao động mất kết nối với việc làm; lộ trình thay thế chỉ hữu ích nếu không cùng bị chặn."
+      ],
+      "scenario": {
+        "context": "Một thành phố đang phát triển có khu việc làm ở rìa đô thị, nơi nhiều người làm ca sớm hoặc ca muộn. Một số lao động sống ở khu dân cư phía ngoài chỉ có đường đi bộ dài tới tuyến xe buýt hiện có; chủ cơ sở kinh doanh lo rằng nhân viên thường khó đến đúng giờ.",
+        "planning_challenge": "Thành phố phải chọn nơi ưu tiên mở rộng dịch vụ: tăng lựa chọn cho khu việc làm và khu dân cư còn thiếu kết nối, hay tập trung vào hành lang trung tâm vốn đã có nhiều hành khách. Đồng thời, một tuyến duy nhất có thể khiến việc đi làm dễ bị gián đoạn.",
+        "player_task": "Hãy chọn ưu tiên mở rộng dịch vụ và đề xuất cách giữ kết nối tới khu việc làm nếu hành lang chính tạm ngừng hoạt động.",
+        "constraints": [
+          "Nguồn lực đầu tư có hạn nên không thể mở rộng đồng thời tới mọi khu vực.",
+          "Nhu cầu đi lại thay đổi theo giờ đổi ca, không trùng hoàn toàn với giờ cao điểm thông thường.",
+          "Một số khu dân cư có lối đi bộ tới điểm đón thiếu thuận tiện hoặc an toàn.",
+          "Tuyến dự kiến qua khu việc làm và khu dân cư có thể cùng bị ảnh hưởng nếu một đoạn đường then chốt bị đóng."
+        ],
+        "reflection_question": "Làm thế nào để ưu tiên người đang thiếu lựa chọn đi lại mà vẫn duy trì được dịch vụ lâu dài nếu lượng hành khách và lịch làm việc thay đổi?"
+      },
+      "questions": [
+        {
+          "prompt": "Nếu mục tiêu trước mắt là giúp lao động ở khu dân cư phía ngoài tiếp cận việc làm, tiêu chí nào nên dẫn dắt lựa chọn mở rộng dịch vụ?",
+          "explanation": "Nên ưu tiên độ phủ hữu hiệu: xem xét ai có thể tiếp cận tuyến, vào những giờ nào và đường đi tới dịch vụ có thực sự dùng được hay không. Chỉ đếm hành khách ở khu trung tâm sẽ bỏ qua nhóm đang thiếu lựa chọn.",
+          "options": [
+            {
+              "text": "Ưu tiên khu còn thiếu lựa chọn, kiểm tra đường đi bộ và giờ phục vụ phù hợp với ca làm.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này đánh giá khả năng tiếp cận thực tế của lao động, thay vì chỉ xem tuyến có đi qua gần khu dân cư hay không."
+            },
+            {
+              "text": "Dồn dịch vụ vào hành lang đông khách nhất, vì lượng khách hiện tại là căn cứ duy nhất cần xét.",
+              "is_correct": false,
+              "feedback": "Lượng khách hiện tại có ý nghĩa, nhưng cách này có thể tiếp tục bỏ sót người ở khu vực ít được phục vụ và người làm lệch giờ cao điểm."
+            },
+            {
+              "text": "Đặt điểm dừng gần ranh giới khu việc làm, bất kể người lao động đi bộ tới đó thuận tiện hay không.",
+              "is_correct": false,
+              "feedback": "Một điểm dừng gần nơi làm việc chưa tạo ra khả năng tiếp cận nếu đoạn đi bộ cuối cùng quá khó hoặc không phù hợp với giờ đi lại."
+            },
+            {
+              "text": "Chọn khu vực có nhiều cư dân nhất mà không xem xét vị trí việc làm và lịch đổi ca.",
+              "is_correct": false,
+              "feedback": "Số cư dân không cho biết đầy đủ nhu cầu đi làm; lựa chọn này bỏ qua nơi làm việc và thời điểm dịch vụ cần hoạt động."
+            }
+          ]
+        },
+        {
+          "prompt": "Hành lang chính tạm ngừng hoạt động, trong khi lao động vẫn cần tới khu việc làm. Phương án nào cải thiện khả năng chống gián đoạn tốt nhất?",
+          "explanation": "Lộ trình thay thế cần duy trì kết nối bằng một đường đi không phụ thuộc vào cùng đoạn bị đóng, đồng thời giúp người đi lại biết cách sử dụng. Một lựa chọn chỉ tồn tại trên bản đồ nhưng cùng đi qua nút thắt đó không tạo ra dự phòng thực chất.",
+          "options": [
+            {
+              "text": "Chuẩn bị lộ trình thay thế độc lập với đoạn có thể bị đóng và thông báo rõ cách tiếp cận cho người đi làm.",
+              "is_correct": true,
+              "feedback": "Đúng. Lộ trình độc lập và thông tin dễ hiểu giúp người lao động còn cách tới nơi làm khi tuyến chính bị gián đoạn."
+            },
+            {
+              "text": "Tăng chuyến trên hành lang chính nhưng vẫn đi qua đoạn có thể bị đóng.",
+              "is_correct": false,
+              "feedback": "Tăng chuyến không giải quyết được việc đoạn đường bị đóng; toàn bộ dịch vụ vẫn có thể mất tác dụng khi sự cố xảy ra."
+            },
+            {
+              "text": "Chỉ lập danh sách người đi làm bị ảnh hưởng, rồi chờ tuyến chính hoạt động lại.",
+              "is_correct": false,
+              "feedback": "Việc xác định người bị ảnh hưởng hữu ích cho ứng phó, nhưng chờ đợi không cung cấp phương án đi lại trong thời gian gián đoạn."
+            },
+            {
+              "text": "Thêm một điểm dừng gần hành lang chính mà không kiểm tra liệu nó có dùng chung đoạn đường dễ gián đoạn hay không.",
+              "is_correct": false,
+              "feedback": "Điểm dừng mới không bảo đảm tính liên tục nếu hành trình tới đó vẫn phụ thuộc vào cùng một đoạn bị đóng."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 8,
+      "title": "Phối hợp giao thông và bảo vệ hành lang sông",
+      "summary": "Mở rộng giao thông công cộng dọc một hành lang ven sông có thể cải thiện lựa chọn đi lại, nhưng thi công và vận hành cũng có thể gây áp lực lên thoát nước, cây xanh và sinh kế ven bờ. Quyết định tốt cần được phối hợp giữa các cơ quan liên quan và có sự tham gia thực chất của cộng đồng trước khi phương án trở nên khó thay đổi.",
+      "learning_objectives": [
+        "Giải thích vì sao các quyết định về tuyến giao thông cần phối hợp với quản lý nước và môi trường.",
+        "Phân biệt việc thông báo cho cộng đồng với việc cho họ góp ý có thể ảnh hưởng đến phương án.",
+        "Đánh giá các áp lực môi trường và tài nguyên phát sinh từ cả thi công lẫn vận hành."
+      ],
+      "facts": [
+        "Một tuyến giao thông có thể giảm phụ thuộc vào phương tiện cá nhân nếu phù hợp với nhu cầu và được sử dụng, nhưng lợi ích đó không tự động bù đắp mọi tác động tại nơi xây dựng.",
+        "Thi công gần hành lang sông có thể làm thay đổi bề mặt thấm nước, ảnh hưởng cây ven bờ hoặc gây xung đột với hoạt động hiện hữu; mức độ phụ thuộc vào vị trí và cách thực hiện.",
+        "Cơ quan giao thông, đơn vị quản lý thoát nước và cơ quan môi trường nắm những thông tin khác nhau; phối hợp sớm giúp phát hiện xung đột khi còn khả năng điều chỉnh phương án.",
+        "Tham vấn có ý nghĩa khi người dân biết các lựa chọn và đánh đổi, có cách nêu quan ngại phù hợp, và được biết góp ý nào đã làm thay đổi hoặc không làm thay đổi quyết định.",
+        "Thời gian thi công, bảo trì và nhu cầu vận hành cũng tạo áp lực lên nguồn lực; chỉ xem xét giai đoạn xây dựng có thể bỏ sót các hệ quả kéo dài."
+      ],
+      "scenario": {
+        "context": "Một thành phố cân nhắc bố trí dịch vụ giao thông công cộng dọc hành lang ven sông. Cư dân gần đó cần kết nối thuận tiện hơn, trong khi người bán hàng ven bờ lo mất lối tiếp cận; nhóm bảo vệ môi trường quan tâm đến cây xanh và khả năng thoát nước khi mưa lớn.",
+        "planning_challenge": "Thành phố phải cải thiện kết nối mà không chuyển chi phí môi trường sang cộng đồng ven sông. Cơ quan giao thông đã phác thảo một phương án, nhưng thông tin về thoát nước và hoạt động buôn bán chưa được xem xét cùng lúc.",
+        "player_task": "Hãy quyết định cách tổ chức phối hợp giữa các cơ quan và cộng đồng trước khi chọn phương án tuyến, đồng thời nêu những tác động môi trường cần được so sánh.",
+        "constraints": [
+          "Thông tin về thoát nước, cây xanh và nhu cầu đi lại đang do các đơn vị khác nhau nắm giữ.",
+          "Một số khu vực ven sông vừa là lối tiếp cận công cộng vừa được dùng cho hoạt động buôn bán.",
+          "Việc đổi hướng tuyến có thể ảnh hưởng đến người đi lại và hộ kinh doanh theo những cách khác nhau.",
+          "Thành phố không thể giả định rằng lượng sử dụng dịch vụ sẽ đủ lớn để loại bỏ mọi tác động của công trình."
+        ],
+        "reflection_question": "Khi ý kiến cộng đồng và mục tiêu cải thiện dịch vụ không trùng khớp, thành phố nên cân nhắc công khai những đánh đổi nào để quyết định vẫn công bằng và có thể điều chỉnh?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi chốt phương án tuyến ven sông, hành động nào xử lý tốt nhất nhu cầu phối hợp giữa các cơ quan?",
+          "explanation": "Phối hợp từ sớm cho phép đối chiếu nhu cầu giao thông với thông tin về thoát nước, môi trường và hoạt động ven bờ khi vẫn còn lựa chọn điều chỉnh. Xin ý kiến riêng lẻ sau khi phương án đã định hình dễ khiến xung đột bị phát hiện quá muộn.",
+          "options": [
+            {
+              "text": "Cùng rà soát các lựa chọn với cơ quan giao thông, thoát nước và môi trường trước khi chốt tuyến.",
+              "is_correct": true,
+              "feedback": "Đúng. Rà soát chung giúp các đơn vị nhận ra nơi mục tiêu giao thông có thể xung đột với thoát nước hoặc môi trường, rồi cân nhắc điều chỉnh."
+            },
+            {
+              "text": "Để cơ quan giao thông chốt tuyến trước, rồi yêu cầu các đơn vị khác tìm cách giảm tác động còn lại.",
+              "is_correct": false,
+              "feedback": "Cách này có thể khiến các xung đột quan trọng chỉ lộ ra sau khi phương án khó thay đổi, hạn chế khả năng tránh tác động."
+            },
+            {
+              "text": "Chỉ phối hợp các cơ quan nếu cộng đồng đã phản ánh có ngập hoặc mất cây xanh.",
+              "is_correct": false,
+              "feedback": "Chờ đến khi có phản ánh bỏ lỡ cơ hội dùng chuyên môn liên ngành để nhận diện rủi ro trước khi triển khai."
+            },
+            {
+              "text": "Giao từng đơn vị tự đánh giá phần việc của mình mà không đối chiếu kết quả.",
+              "is_correct": false,
+              "feedback": "Đánh giá riêng có thể bỏ qua tương tác giữa tuyến, thoát nước và sử dụng ven sông, vốn cần được xem xét cùng nhau."
+            }
+          ]
+        },
+        {
+          "prompt": "Cách nào tạo điều kiện để người bán hàng và cư dân ven sông tham gia có ý nghĩa vào quyết định?",
+          "explanation": "Tham gia có ý nghĩa đòi hỏi cung cấp thông tin về các lựa chọn và tác động, lắng nghe những người chịu ảnh hưởng, rồi giải thích cách góp ý được xem xét. Điều đó không đồng nghĩa với việc một nhóm duy nhất tự quyết thay cho mọi người.",
+          "options": [
+            {
+              "text": "Trình bày các phương án và đánh đổi, tiếp nhận góp ý từ nhóm chịu ảnh hưởng và công bố cách xử lý ý kiến.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này giúp cộng đồng hiểu điều đang được quyết định và thấy rõ ý kiến của họ được cân nhắc ra sao."
+            },
+            {
+              "text": "Thông báo tuyến đã chọn sau khi hoàn tất thiết kế để cư dân nắm thông tin chính thức.",
+              "is_correct": false,
+              "feedback": "Thông báo sau khi thiết kế xong chỉ truyền đạt quyết định; cư dân khó có cơ hội ảnh hưởng đến lựa chọn hoặc giảm tác động."
+            },
+            {
+              "text": "Chỉ hỏi những người thường đi lại bằng phương tiện cá nhân vì họ có thể chuyển sang dịch vụ mới.",
+              "is_correct": false,
+              "feedback": "Nhóm này có góc nhìn cần thiết, nhưng bỏ qua người bán hàng và cư dân trực tiếp chịu ảnh hưởng tại hành lang ven sông."
+            },
+            {
+              "text": "Yêu cầu cộng đồng tự thống nhất một phương án trước khi cơ quan chuyên môn cung cấp thông tin về tác động.",
+              "is_correct": false,
+              "feedback": "Cộng đồng cần thông tin về lựa chọn và hệ quả để góp ý; chuyển trách nhiệm lựa chọn cho họ khi thiếu thông tin không phải tham vấn đầy đủ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 9,
+      "title": "Nối khu việc làm mà không đẩy tác động đi nơi khác",
+      "summary": "Một điểm trung chuyển có thể rút ngắn hành trình giữa khu dân cư và việc làm, nhưng vị trí không phù hợp có thể làm tăng xung đột với giao nhận hàng, trường học hoặc không gian xanh. Thành phố cần so sánh lợi ích kết nối với khả năng dung hòa sử dụng đất và tác động môi trường tại cả nơi đặt công trình lẫn những nơi bị ảnh hưởng bởi luồng đi lại mới.",
+      "learning_objectives": [
+        "Đánh giá mức độ phù hợp giữa điểm trung chuyển và các hoạt động sử dụng đất lân cận.",
+        "Phân biệt lợi ích tiềm năng từ việc chuyển chuyến đi sang giao thông công cộng với tác động tại khu vực xây dựng.",
+        "So sánh các phương án kết nối theo tiêu chí tiếp cận và không chuyển gánh nặng sang khu khác."
+      ],
+      "facts": [
+        "Vị trí gần nhiều điểm đến không đồng nghĩa với khả năng kết nối tốt nếu lối tiếp cận xung đột với giao nhận hàng, người đi bộ hoặc hoạt động của khu dân cư.",
+        "Sử dụng đất tương thích là cách bố trí và tổ chức các hoạt động lân cận để chúng có thể cùng tồn tại với ít xung đột hơn; đôi khi cần điều chỉnh lối vào, giờ hoạt động hoặc cách tổ chức không gian.",
+        "Giao thông công cộng có thể giúp giảm phụ thuộc vào chuyến đi bằng phương tiện cá nhân khi dịch vụ thuận tiện và được sử dụng, nhưng mức lợi ích phụ thuộc vào nhu cầu và các lựa chọn thực tế.",
+        "Thi công và vận hành có thể gây tác động tại chỗ như ảnh hưởng cây xanh, dòng nước hoặc tiếng ồn; đánh giá môi trường cần xét cả tác động trực tiếp lẫn tác động có thể chuyển sang khu vực khác.",
+        "Một phương án giảm xung đột tại một điểm nhưng khiến người đi lại phải đi vòng xa hoặc gây áp lực lên khu khác chưa chắc là phương án tốt hơn."
+      ],
+      "scenario": {
+        "context": "Một thành phố muốn nối khu dân cư với khu việc làm bằng một điểm trung chuyển gần chợ và trường học. Khu vực này có lối giao nhận hàng hẹp và một dải cây xanh cạnh mương thoát nước; phương án đặt xa hơn tránh được một phần xung đột tại chỗ nhưng khiến nhiều người phải đi bộ xa hơn.",
+        "planning_challenge": "Thành phố phải chọn vị trí và cách tổ chức tiếp cận sao cho dịch vụ hữu ích, không cản trở hoạt động chợ và trường, đồng thời hạn chế tác động lên cây xanh và thoát nước. Dời điểm trung chuyển cũng có thể chuyển gánh nặng đi lại sang cư dân khác.",
+        "player_task": "Hãy chọn tiêu chí để so sánh vị trí và đề xuất cách kiểm tra cả tính tương thích sử dụng đất lẫn đánh đổi môi trường trước khi chốt phương án.",
+        "constraints": [
+          "Lối giao nhận hàng của chợ dùng chung không gian đường với người đi bộ.",
+          "Giờ đến và tan học có thể trùng với thời điểm hoạt động đi lại đông hơn.",
+          "Dải cây xanh nằm cạnh mương thoát nước nhưng cũng là một phần không gian công cộng của khu vực.",
+          "Vị trí xa hơn có thể giảm một số xung đột tại chỗ nhưng làm tăng khoảng cách tiếp cận cho một số cư dân."
+        ],
+        "reflection_question": "Nếu phương án ít ảnh hưởng đến môi trường tại điểm xây dựng lại khiến một nhóm cư dân đi xa hơn, thành phố nên cân nhắc sự phân bổ lợi ích và gánh nặng ấy như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi đánh giá vị trí điểm trung chuyển cạnh chợ và trường học, phương án nào thể hiện tốt nhất việc xét tính tương thích sử dụng đất?",
+          "explanation": "Cần xem xét các hoạt động lân cận cùng vận hành ra sao, bao gồm giao nhận, đi bộ và giờ đến trường, rồi tìm cách tổ chức lối tiếp cận phù hợp. Chỉ chọn vị trí gần hoặc xa mà không xét tương tác có thể tạo xung đột mới.",
+          "options": [
+            {
+              "text": "So sánh lối tiếp cận và thời điểm hoạt động, rồi điều chỉnh phương án để hạn chế xung đột với chợ và trường.",
+              "is_correct": true,
+              "feedback": "Đúng. Việc xét các hoạt động và thời điểm cùng diễn ra giúp tìm vị trí và cách tổ chức có thể đáp ứng nhiều nhu cầu hơn."
+            },
+            {
+              "text": "Chọn vị trí gần chợ nhất vì sự gần gũi luôn bảo đảm hoạt động giao nhận không bị cản trở.",
+              "is_correct": false,
+              "feedback": "Gần chợ có thể thuận tiện cho một số người, nhưng không tự giải quyết xung đột với giao nhận hàng hoặc lối đi bộ."
+            },
+            {
+              "text": "Dời điểm trung chuyển thật xa mọi công trình lân cận, bất kể khoảng cách người đi lại phải đi bộ.",
+              "is_correct": false,
+              "feedback": "Tách khỏi các hoạt động khác có thể giảm một số va chạm, nhưng có nguy cơ làm dịch vụ khó tiếp cận và chuyển gánh nặng sang người đi lại."
+            },
+            {
+              "text": "Giữ nguyên phương án ban đầu vì kết nối giao thông quan trọng hơn mọi hoạt động đang có tại khu vực.",
+              "is_correct": false,
+              "feedback": "Kết nối là mục tiêu quan trọng, nhưng bỏ qua chợ, trường và người đi bộ có thể tạo ra tác động không cần thiết và làm giảm khả năng sử dụng dịch vụ."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi so sánh hai vị trí, tiêu chí nào giúp đánh giá đánh đổi môi trường hợp lý nhất?",
+          "explanation": "Nên cân nhắc cả tác động tại chỗ của công trình và khả năng dịch vụ được sử dụng để giảm phụ thuộc vào chuyến đi bằng phương tiện cá nhân, đồng thời xem tác động có bị chuyển sang nơi khác hay không. Không thể giả định lợi ích tiềm năng sẽ chắc chắn bù đắp mọi ảnh hưởng.",
+          "options": [
+            {
+              "text": "So sánh ảnh hưởng lên cây xanh và thoát nước với khả năng kết nối thực tế, kể cả tác động có thể chuyển sang khu khác.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách so sánh này xét cả áp lực môi trường trực tiếp, lợi ích đi lại có điều kiện và việc không đẩy gánh nặng sang cộng đồng khác."
+            },
+            {
+              "text": "Chọn vị trí có ít cây xanh nhất bị ảnh hưởng mà không xét khả năng tiếp cận dịch vụ.",
+              "is_correct": false,
+              "feedback": "Giảm ảnh hưởng lên cây xanh là đáng cân nhắc, nhưng bỏ qua khả năng tiếp cận có thể khiến vị trí ít tác động tại chỗ trở nên kém hữu ích."
+            },
+            {
+              "text": "Giả định dịch vụ mới sẽ giảm mọi tác động môi trường vì người dân sẽ ngừng dùng phương tiện cá nhân.",
+              "is_correct": false,
+              "feedback": "Mức sử dụng dịch vụ không được bảo đảm; tác động của công trình và các lựa chọn đi lại thực tế vẫn cần được xem xét."
+            },
+            {
+              "text": "Chọn vị trí thuận tiện nhất và xem việc thoát nước là vấn đề có thể xử lý sau khi xây dựng.",
+              "is_correct": false,
+              "feedback": "Trì hoãn xem xét thoát nước có thể làm bỏ lỡ cơ hội tránh hoặc giảm tác động khi phương án còn có thể điều chỉnh."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 10,
+      "title": "Chuẩn bị tuyến đi lại trước nguy cơ ngập",
+      "summary": "Một khu dân cư đang dựa vào tuyến giao thông công cộng đi qua vùng có nguy cơ ngập, trong khi mức độ rủi ro tương lai còn chưa chắc chắn. Thành phố cần bảo vệ người đang sử dụng dịch vụ mà không khóa chặt các thế hệ sau vào một phương án tốn kém, khó thay đổi hoặc chuyển rủi ro sang họ.",
+      "learning_objectives": [
+        "Đánh giá công bằng giữa nhu cầu đi lại hiện tại và rủi ro dài hạn mà cư dân tương lai có thể phải gánh.",
+        "Đề xuất cách chia giai đoạn đầu tư khi nguy cơ và nhu cầu còn bất định.",
+        "Xác định thông tin cần theo dõi để xem xét và điều chỉnh kế hoạch theo thời gian."
+      ],
+      "facts": [
+        "Công bằng giữa các thế hệ đòi hỏi xem xét ai nhận lợi ích và ai gánh rủi ro, chi phí bảo trì hoặc giới hạn lựa chọn về sau; không chỉ tối ưu cho người sử dụng hiện tại.",
+        "Khi mức độ nguy cơ chưa rõ, phương án có thể điều chỉnh theo thông tin mới giúp tránh phụ thuộc quá sớm vào một lựa chọn khó đảo ngược.",
+        "Chia giai đoạn có thể ưu tiên xử lý điểm dễ tổn thương và duy trì lựa chọn đi lại trước mắt, trong khi dành các quyết định lớn hơn cho lúc có thêm thông tin.",
+        "Theo dõi tình trạng tuyến, sự cố gián đoạn và khả năng tiếp cận của cư dân giúp thành phố biết khi nào cần rà soát lại phương án; theo dõi không tự thay thế cho kế hoạch ứng phó.",
+        "Bảo vệ công trình không tự bảo đảm dịch vụ liên tục nếu điểm tiếp cận, đường thay thế hoặc phối hợp vận hành vẫn phụ thuộc vào cùng một khu vực dễ ngập."
+      ],
+      "scenario": {
+        "context": "Một thành phố có khu dân cư phát triển dọc theo tuyến giao thông công cộng đi qua vùng trũng gần sông. Người cao tuổi và người không có phương tiện cá nhân dựa nhiều vào tuyến này để tới chợ và dịch vụ y tế; các đánh giá hiện có cho thấy nguy cơ ngập có thể thay đổi theo thời gian nhưng chưa xác định được mức độ chắc chắn.",
+        "planning_challenge": "Thành phố phải quyết định có nên đầu tư ngay vào một phương án bảo vệ lớn, cải thiện từng phần hay chuẩn bị một tuyến thay thế. Đầu tư chậm có thể để cư dân hiện tại đối mặt với gián đoạn, nhưng một công trình cứng nhắc có thể hạn chế lựa chọn và chuyển nghĩa vụ bảo trì cho cư dân tương lai.",
+        "player_task": "Hãy chọn cách triển khai theo giai đoạn, nêu lợi ích nào cần được bảo vệ trước và thông tin nào sẽ khiến thành phố xem xét lại kế hoạch.",
+        "constraints": [
+          "Người phụ thuộc vào tuyến hiện tại cần duy trì khả năng tiếp cận trong thời gian thi công hoặc gián đoạn.",
+          "Mức độ và thời điểm rủi ro ngập trong tương lai còn chưa chắc chắn.",
+          "Nguồn lực không đủ để xây dựng đồng thời mọi phương án bảo vệ và tuyến thay thế.",
+          "Một số quyết định về vị trí công trình có thể khó đảo ngược và tạo nhu cầu bảo trì lâu dài."
+        ],
+        "reflection_question": "Làm thế nào để kế hoạch bảo vệ người đang cần dịch vụ ngay hôm nay mà không để cư dân tương lai thừa hưởng một phương án cứng nhắc hoặc rủi ro chưa được giải quyết?"
+      },
+      "questions": [
+        {
+          "prompt": "Để đánh giá công bằng giữa người sử dụng hiện tại và cư dân tương lai, quyết định nào hợp lý nhất?",
+          "explanation": "Phương án công bằng cần bảo vệ khả năng đi lại hiện tại nhưng cũng xem xét rủi ro, khả năng điều chỉnh và nghĩa vụ dài hạn mà quyết định để lại. Chỉ ưu tiên một phía sẽ bỏ qua phần còn lại của đánh đổi.",
+          "options": [
+            {
+              "text": "Duy trì khả năng tiếp cận trước mắt, đồng thời ưu tiên lựa chọn có thể điều chỉnh và rà soát gánh nặng dài hạn.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này không buộc cư dân hiện tại chờ đợi, nhưng vẫn tính đến rủi ro và lựa chọn mà cư dân tương lai sẽ phải đối mặt."
+            },
+            {
+              "text": "Dồn toàn bộ nguồn lực vào phương án bảo vệ lâu dài lớn nhất, bất kể nhu cầu hiện tại bị gián đoạn ra sao.",
+              "is_correct": false,
+              "feedback": "Bảo vệ dài hạn đáng cân nhắc, nhưng bỏ qua khả năng tiếp cận hiện tại có thể gây thiệt thòi cho người phụ thuộc vào tuyến hôm nay."
+            },
+            {
+              "text": "Chỉ phục vụ nhu cầu hiện tại và để cư dân tương lai tự xử lý rủi ro khi nó xảy ra.",
+              "is_correct": false,
+              "feedback": "Cách này chuyển rủi ro và trách nhiệm sang tương lai mà không xem xét hậu quả của lựa chọn hiện tại."
+            },
+            {
+              "text": "Trì hoãn mọi cải thiện cho đến khi có thể chắc chắn về mức độ ngập trong tương lai.",
+              "is_correct": false,
+              "feedback": "Chờ sự chắc chắn hoàn toàn có thể để người đang phụ thuộc vào tuyến tiếp tục gặp nguy cơ gián đoạn, dù vẫn có thể thực hiện bước thích ứng ban đầu."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi chưa chắc về mức độ rủi ro ngập, cách triển khai nào cân bằng tốt nhất giữa hành động và khả năng thích ứng?",
+          "explanation": "Triển khai theo giai đoạn có thể xử lý điểm dễ tổn thương và duy trì tiếp cận trước mắt, rồi dùng thông tin theo dõi để quyết định các bước tiếp theo. Cách này tránh cả việc chờ đợi hoàn toàn lẫn cam kết ngay vào một phương án khó thay đổi.",
+          "options": [
+            {
+              "text": "Ưu tiên bước giảm gián đoạn trước mắt, theo dõi rủi ro và rà soát các giai đoạn tiếp theo khi có thông tin mới.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách làm này hành động để hỗ trợ người đi lại hiện tại, đồng thời giữ khả năng điều chỉnh kế hoạch theo điều kiện thực tế."
+            },
+            {
+              "text": "Xây dựng ngay toàn bộ phương án cố định dựa trên mức rủi ro hiện tại rồi không xem xét lại.",
+              "is_correct": false,
+              "feedback": "Cam kết toàn bộ phương án sớm có thể khóa thành phố vào lựa chọn không còn phù hợp nếu mức rủi ro hoặc nhu cầu thay đổi."
+            },
+            {
+              "text": "Không làm gì cho đến khi xảy ra một đợt ngập đủ lớn để chứng minh tuyến cần được bảo vệ.",
+              "is_correct": false,
+              "feedback": "Đợi sự cố mới hành động có thể khiến người dân phải chịu gián đoạn có thể tránh hoặc giảm bằng chuẩn bị phù hợp."
+            },
+            {
+              "text": "Chỉ theo dõi nguy cơ mà không duy trì phương án đi lại trong thời gian chờ quyết định tiếp theo.",
+              "is_correct": false,
+              "feedback": "Theo dõi cung cấp thông tin nhưng không giữ được khả năng tiếp cận cho người đang cần dịch vụ nếu tuyến bị gián đoạn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 11,
+      "title": "Từ phòng ngừa đến khôi phục dịch vụ",
+      "summary": "Một cơn bão làm hư hại đoạn giao thông công cộng đi qua khu trũng, khiến người dân khó tới nơi làm việc và dịch vụ thiết yếu. Thành phố cần phân biệt việc giảm rủi ro từ trước với hành động ứng phó ngay sau sự cố, rồi khôi phục dịch vụ mà không bỏ qua nguyên nhân khiến gián đoạn lan rộng.",
+      "learning_objectives": [
+        "Giải thích mối quan hệ giữa phụ thuộc vào một hành lang và mức độ gián đoạn khi hành lang đó gặp sự cố.",
+        "Phân biệt phòng ngừa, chuẩn bị, ứng phó và khôi phục trong quản lý dịch vụ giao thông.",
+        "Chọn hành động ngắn hạn phù hợp sau sự cố và xác định điều cần xem xét trong giai đoạn khôi phục."
+      ],
+      "facts": [
+        "Phòng ngừa nhằm giảm khả năng xảy ra gián đoạn hoặc mức độ tổn hại; lựa chọn tuyến và xem xét điểm dễ tổn thương có thể góp phần vào mục tiêu này.",
+        "Chuẩn bị diễn ra trước sự cố, chẳng hạn xác định phương án thay thế, cách thông tin cho hành khách và cách phối hợp giữa đơn vị vận hành với cơ quan liên quan.",
+        "Ứng phó ưu tiên an toàn và duy trì những chuyến đi cần thiết trong lúc sự cố đang diễn ra; khôi phục tập trung vào sửa chữa và đưa dịch vụ trở lại, đồng thời xem xét điều gì cần cải thiện.",
+        "Nếu nhiều dịch vụ cùng phụ thuộc vào một đoạn đường dễ bị ảnh hưởng, hư hại tại đó có thể làm gián đoạn cả việc đi làm lẫn tiếp cận dịch vụ thiết yếu.",
+        "Thông tin rõ ràng về đoạn bị ảnh hưởng, phương án thay thế và tình trạng an toàn giúp người đi lại đưa ra quyết định; sửa chữa vội khi chưa đánh giá an toàn có thể làm tăng rủi ro."
+      ],
+      "scenario": {
+        "context": "Sau một cơn bão, đoạn đường trũng mà tuyến xe buýt chính sử dụng bị hư hại và tạm thời không thể đi qua. Người dân ở khu dân cư gần đó cần đến nơi làm việc và cơ sở y tế; một số người có thể dùng lối đi thay thế, nhưng tuyến thay thế chưa được thông báo rõ và mức độ an toàn của đoạn hư hại đang được đánh giá.",
+        "planning_challenge": "Thành phố phải hỗ trợ đi lại ngay mà không đưa hành khách vào khu vực chưa an toàn. Sau đó, thành phố cần khôi phục dịch vụ và cân nhắc vì sao một hư hại tại một đoạn có thể ảnh hưởng đến nhiều chuyến đi.",
+        "player_task": "Hãy chọn hành động ưu tiên trong giai đoạn ứng phó, rồi xác định bài học cần đưa vào kế hoạch khôi phục và chuẩn bị cho lần sau.",
+        "constraints": [
+          "Đoạn đường hư hại chưa được xác nhận an toàn để sử dụng.",
+          "Người cần tới nơi làm việc và cơ sở y tế không thể chờ toàn bộ công tác sửa chữa hoàn tất.",
+          "Tuyến thay thế hiện có thể không tiếp cận thuận tiện với mọi nhóm người đi lại.",
+          "Nguồn lực ứng phó cần được phối hợp giữa đơn vị vận hành, cơ quan an toàn và nhóm phụ trách sửa chữa."
+        ],
+        "reflection_question": "Sau khi dịch vụ trở lại, thành phố nên cân bằng thế nào giữa khôi phục nhanh tuyến cũ và giảm nguy cơ một sự cố tương tự tiếp tục làm gián đoạn những chuyến đi thiết yếu?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao hư hại tại một đoạn đường trũng có thể khiến nhiều người mất kết nối cùng lúc?",
+          "explanation": "Khi nhiều chuyến đi cùng phụ thuộc vào một hành lang, sự cố ở đoạn then chốt có thể chặn nhiều hành trình dù các điểm đến khác vẫn hoạt động. Phương án thay thế độc lập và chuẩn bị trước có thể hạn chế hậu quả, nhưng không làm cho cơn bão biến mất.",
+          "options": [
+            {
+              "text": "Vì nhiều hành trình dựa vào cùng đoạn đường, nên hư hại ở đó có thể cắt kết nối cho nhiều nhóm người đi lại.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là quan hệ phụ thuộc vào một điểm chung: sự cố tại đó có thể ảnh hưởng rộng hơn phạm vi vị trí bị hư hại."
+            },
+            {
+              "text": "Vì sau bão nhu cầu đi lại chắc chắn tăng đủ để làm hỏng các đoạn đường khác.",
+              "is_correct": false,
+              "feedback": "Nhu cầu đi lại có thể thay đổi, nhưng tình huống không cho thấy đó là nguyên nhân khiến nhiều hành trình bị gián đoạn."
+            },
+            {
+              "text": "Vì khôi phục dịch vụ tự làm giảm khả năng đi lại của người dân trong thời gian sự cố.",
+              "is_correct": false,
+              "feedback": "Khôi phục là một giai đoạn sau sự cố; nguyên nhân gián đoạn trước mắt là hành lang dùng chung bị hư hại."
+            },
+            {
+              "text": "Vì tuyến thay thế không thể hữu ích trước khi toàn bộ đoạn đường cũ được sửa xong.",
+              "is_correct": false,
+              "feedback": "Một tuyến thay thế có thể hỗ trợ trong thời gian gián đoạn nếu an toàn và tiếp cận được; nó không nhất thiết phải chờ tuyến cũ hoàn tất sửa chữa."
+            }
+          ]
+        },
+        {
+          "prompt": "Trong lúc đoạn đường chưa được xác nhận an toàn, quyết định ứng phó nào phù hợp nhất?",
+          "explanation": "Ứng phó cần bảo vệ an toàn và hỗ trợ các chuyến đi thiết yếu bằng phương án thay thế có thể sử dụng, kèm thông tin rõ ràng. Việc sửa chữa và khôi phục đầy đủ vẫn quan trọng nhưng không nên thay thế đánh giá an toàn hoặc giải pháp đi lại trước mắt.",
+          "options": [
+            {
+              "text": "Tổ chức phương án đi lại thay thế phù hợp, thông báo rõ tình trạng tuyến và phối hợp đánh giá an toàn.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này hỗ trợ người cần đi lại ngay mà không giả định đoạn hư hại đã an toàn để sử dụng."
+            },
+            {
+              "text": "Mở lại đoạn đường ngay để khôi phục dịch vụ, rồi đánh giá an toàn sau khi xe đã lưu thông.",
+              "is_correct": false,
+              "feedback": "Khôi phục vội trước khi xác nhận an toàn có thể khiến hành khách và nhân viên gặp nguy hiểm."
+            },
+            {
+              "text": "Chỉ bắt đầu lập phương án khôi phục dài hạn và không cung cấp thông tin về chuyến đi trong thời gian chờ.",
+              "is_correct": false,
+              "feedback": "Lập kế hoạch khôi phục cần thiết, nhưng không thay thế việc thông báo và hỗ trợ người cần đi lại ngay."
+            },
+            {
+              "text": "Đợi hoàn tất mọi sửa chữa rồi mới xem xét nhu cầu của người cần tới nơi làm việc và cơ sở y tế.",
+              "is_correct": false,
+              "feedback": "Chờ đến khi sửa xong bỏ qua nhu cầu thiết yếu trong giai đoạn ứng phó, khi người dân vẫn cần lựa chọn đi lại."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "Dự phòng để giữ dịch vụ không bị đứt quãng",
+      "summary": "Một khu dân cư phụ thuộc vào tuyến giao thông công cộng đi qua cây cầu thường phải đóng khi có sự cố. Thêm điểm phục vụ gần đó không nhất thiết tạo ra dự phòng nếu mọi hành trình vẫn đi qua cùng cây cầu; thành phố cần tìm phương án thay thế thực sự độc lập và phù hợp với người cần tiếp cận dịch vụ thiết yếu.",
+      "learning_objectives": [
+        "Giải thích sự khác nhau giữa có thêm điểm phục vụ và có phương án dự phòng độc lập.",
+        "So sánh hai cách duy trì kết nối khi một mắt xích quan trọng bị gián đoạn.",
+        "Xác định nhu cầu tiếp cận và phối hợp vận hành cần tính đến khi lập phương án liên tục dịch vụ."
+      ],
+      "facts": [
+        "Dự phòng là có lựa chọn thay thế có thể duy trì chức năng thiết yếu khi một phần hệ thống gặp sự cố; chỉ nhân đôi dịch vụ không tạo dự phòng nếu cả hai cùng phụ thuộc vào một điểm nghẽn.",
+        "Tính độc lập của lộ trình thay thế quan trọng: nếu nó vẫn đi qua cây cầu, hành lang hoặc điểm chuyển tuyến bị gián đoạn, khả năng duy trì kết nối có thể không thay đổi.",
+        "Một lựa chọn thay thế chỉ hữu ích nếu người đi lại có thể tiếp cận, hiểu cách sử dụng và dùng nó để tới những nơi cần thiết.",
+        "Dự phòng có thể làm tăng tính linh hoạt nhưng cần nguồn lực để chuẩn bị và phối hợp; thành phố nên ưu tiên những kết nối thiết yếu thay vì giả định mọi chuyến đi đều cần được duy trì theo cách giống nhau.",
+        "Kế hoạch liên tục cần xác định ai thông báo cho hành khách, cách chuyển sang lựa chọn thay thế và điều kiện an toàn để đưa dịch vụ trở lại."
+      ],
+      "scenario": {
+        "context": "Một thành phố có khu dân cư ở phía bên kia cây cầu, nơi nhiều người dựa vào giao thông công cộng để tới chợ, nơi làm việc và cơ sở y tế. Cây cầu đôi khi phải đóng để xử lý sự cố; cư dân cho biết việc gián đoạn đặc biệt khó khăn với người cao tuổi và người không có phương tiện riêng.",
+        "planning_challenge": "Thành phố đang cân nhắc hai hướng: bổ sung một điểm phục vụ gần khu dân cư trên cùng hành lang, hoặc chuẩn bị một kết nối thay thế đi theo lộ trình khác nhưng cần phối hợp nhiều đơn vị hơn. Mục tiêu là duy trì chuyến đi thiết yếu mà không tạo cảm giác dự phòng trên giấy nhưng vẫn phụ thuộc vào cây cầu.",
+        "player_task": "Hãy đánh giá phương án nào tạo tính liên tục thực chất hơn và nêu cách bảo đảm lựa chọn thay thế có thể tiếp cận, được thông báo và vận hành khi cần.",
+        "constraints": [
+          "Cây cầu là lối qua chính và có thể bị đóng mà không báo trước lâu.",
+          "Một điểm phục vụ mới trên cùng hành lang vẫn có thể phụ thuộc vào cây cầu.",
+          "Lộ trình khác cần phối hợp giữa đơn vị vận hành và cơ quan quản lý các đoạn đường liên quan.",
+          "Một số cư dân cần lối tiếp cận thuận tiện và thông tin rõ ràng khi phải đổi hành trình."
+        ],
+        "reflection_question": "Nếu không thể duy trì mọi chuyến đi khi cây cầu đóng, thành phố nên ưu tiên kết nối nào và làm sao tránh để người ít lựa chọn nhất chịu phần gián đoạn lớn nhất?"
+      },
+      "questions": [
+        {
+          "prompt": "Khái niệm nào mô tả đúng nhất dự phòng cho một tuyến giao thông công cộng?",
+          "explanation": "Dự phòng không chỉ là có thêm một điểm dừng hay một dịch vụ; đó là có lựa chọn thay thế có thể duy trì kết nối thiết yếu khi mắt xích chính gặp sự cố. Sự thay thế cần tránh phụ thuộc vào chính điểm đang có nguy cơ bị gián đoạn.",
+          "options": [
+            {
+              "text": "Có một lựa chọn thay thế độc lập với mắt xích chính và có thể tiếp cận khi dịch vụ bị gián đoạn.",
+              "is_correct": true,
+              "feedback": "Đúng. Tính độc lập và khả năng sử dụng trong lúc gián đoạn mới tạo ra dự phòng thực chất."
+            },
+            {
+              "text": "Có thêm một điểm phục vụ gần đó, dù mọi hành trình vẫn qua cùng cây cầu.",
+              "is_correct": false,
+              "feedback": "Thêm điểm phục vụ có thể cải thiện tiếp cận trong điều kiện bình thường, nhưng không tạo lối thay thế nếu cây cầu đóng."
+            },
+            {
+              "text": "Duy trì nguyên tuyến chính và dựa vào việc sửa chữa nhanh mỗi khi có sự cố.",
+              "is_correct": false,
+              "feedback": "Sửa chữa nhanh có thể giúp khôi phục, nhưng không cung cấp kết nối thay thế trong lúc tuyến chính không hoạt động."
+            },
+            {
+              "text": "Thông báo cho hành khách rằng dịch vụ có thể gián đoạn, nhưng không chuẩn bị cách đi khác.",
+              "is_correct": false,
+              "feedback": "Thông tin giúp người đi lại hiểu tình hình, nhưng tự nó không duy trì khả năng tiếp cận."
+            }
+          ]
+        },
+        {
+          "prompt": "Hai phương án đều có thể hỗ trợ khu dân cư trong điều kiện bình thường. Nếu mục tiêu là duy trì kết nối khi cầu đóng, nên ưu tiên phương án nào?",
+          "explanation": "Một lộ trình theo hướng khác, được phối hợp để người dân có thể tiếp cận và sử dụng, giảm phụ thuộc vào cây cầu. Điểm phục vụ mới trên cùng hành lang vẫn có thể mất tác dụng khi cầu đóng.",
+          "options": [
+            {
+              "text": "Chuẩn bị lộ trình khác không qua cầu, kèm thông tin và cách tiếp cận cho người cần đi lại.",
+              "is_correct": true,
+              "feedback": "Đúng. Lộ trình độc lập xử lý điểm phụ thuộc chung, còn thông tin và khả năng tiếp cận giúp nó dùng được khi cần."
+            },
+            {
+              "text": "Bổ sung điểm phục vụ trên cùng hành lang vì thêm điểm luôn bảo đảm dịch vụ liên tục.",
+              "is_correct": false,
+              "feedback": "Điểm mới không giúp vượt qua sự cố ở cầu nếu hành trình vẫn phụ thuộc vào chính cây cầu đó."
+            },
+            {
+              "text": "Tăng dịch vụ trên lối qua cầu trước khi cầu đóng để phục vụ được nhiều người hơn.",
+              "is_correct": false,
+              "feedback": "Tăng dịch vụ khi cầu còn mở không tạo phương án cho thời gian cây cầu bị đóng."
+            },
+            {
+              "text": "Chờ cầu đóng rồi mới quyết định có thể dùng lộ trình nào thay thế.",
+              "is_correct": false,
+              "feedback": "Chờ đến lúc sự cố xảy ra mới tìm phương án có thể làm chậm ứng phó và khiến lựa chọn chưa được kiểm tra về khả năng tiếp cận."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

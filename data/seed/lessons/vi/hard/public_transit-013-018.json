@@ -1,0 +1,519 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "public_transit",
+  "language_code": "vi",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_00e57ad4289f344b006af437a289a487d2a79944db1ed2d2f1",
+  "lessons": [
+    {
+      "scenario_number": 13,
+      "title": "Tuyến xe nối phố, không bỏ quên ngõ",
+      "summary": "Một Bến xe buýt trên phố thương mại có thể giúp nhiều người đến chợ và phòng khám, nhưng vị trí gần chưa chắc đồng nghĩa với đường đi dễ dùng. Thành phố cần nhận ra ai vẫn bị ngăn cách và ưu tiên phần đầu tư giúp dịch vụ nối được các khu dân cư với nhau.",
+      "learning_objectives": [
+        "Phân biệt khoảng cách đến điểm dừng với khả năng tiếp cận thực tế.",
+        "Chẩn đoán rủi ro một tuyến giao thông công cộng phục vụ tốt khu trung tâm nhưng bỏ sót nhóm dân cư khác.",
+        "Ưu tiên một hạng mục khi nguồn lực có hạn và giải thích sự đánh đổi."
+      ],
+      "facts": [
+        "Điểm dừng ở gần nhà không bảo đảm người dân tiếp cận được: đường dốc, vỉa hè đứt đoạn hoặc giao lộ khó băng qua có thể biến một quãng ngắn thành trở ngại lớn.",
+        "Lượt đi lại đông trên trục chính có thể che khuất những khu dân cư ít người hơn nhưng có nhu cầu thiết yếu, chẳng hạn người cao tuổi đi khám hoặc người làm ca muộn về nhà.",
+        "Mạng lưới giao thông công cộng chỉ tạo kết nối khi người dân có thể đi đến điểm dừng và tiếp tục hành trình an toàn; lối đi bộ và giao cắt là những phần phụ thuộc quan trọng.",
+        "Khi chỉ có thể ưu tiên một hạng mục, cần so sánh lợi ích của việc mở rộng nơi đã thuận tiện với việc tháo gỡ nút thắt khiến một nhóm hiện không thể sử dụng dịch vụ."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, một Bến xe buýt dự kiến phục vụ phố có chợ và phòng khám. Người cao tuổi ở khu dân cư trên dốc và người làm ca muộn ở phía bên kia đại lộ đều nói rằng họ khó đến đó, dù điểm dừng trông có vẻ gần trên bản đồ.",
+        "planning_challenge": "Thành phố muốn cải thiện kết nối và sinh hoạt khu phố nhưng chỉ đủ nguồn lực trước mắt cho một ưu tiên: tăng tiện ích tại điểm dừng trên phố thương mại hoặc cải thiện đường tiếp cận từ các khu dân cư bị ngăn cách.",
+        "player_task": "Chẩn đoán rủi ro lớn nhất đối với khả năng tiếp cận công bằng, rồi chọn ưu tiên sử dụng nguồn lực để kết nối người dân với dịch vụ và các điểm đến thiết yếu.",
+        "constraints": [
+          "Đại lộ giữa khu dân cư và chợ có giao thông đông nhưng chưa có chỗ sang đường thuận tiện.",
+          "Vỉa hè trên đoạn dốc bị đứt quãng, gây trở ngại cho người dùng dụng cụ hỗ trợ đi lại.",
+          "Ngân sách cải thiện giao thông và đường tiếp cận trong giai đoạn này có hạn.",
+          "Phòng khám và chợ nằm trên phố thương mại, còn một bộ phận cư dân phải đi qua các chướng ngại trên mới tới được điểm dừng."
+        ],
+        "reflection_question": "Nếu ưu tiên đường tiếp cận thay vì làm điểm dừng trung tâm tiện nghi hơn, ai có thể được lợi trước và nhóm nào vẫn có thể phải chờ?"
+      },
+      "questions": [
+        {
+          "prompt": "Dấu hiệu nào cho thấy kế hoạch có nguy cơ bỏ sót một bộ phận cư dân, dù Bến xe buýt nằm gần các điểm đến chính?",
+          "explanation": "Điểm mấu chốt là các rào cản trên hành trình thực tế: đại lộ khó sang và vỉa hè đứt đoạn có thể khiến cư dân khu dốc không sử dụng được dịch vụ. Chỉ nhìn khoảng cách hoặc mức thuận tiện ở phố thương mại sẽ bỏ qua rủi ro đó.",
+          "options": [
+            {
+              "text": "Khoảng cách trên bản đồ gần nhưng đường sang đại lộ và vỉa hè dốc khiến một số cư dân khó đến điểm dừng.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là rủi ro về khả năng tiếp cận thực tế, không chỉ về vị trí của điểm dừng."
+            },
+            {
+              "text": "Phố thương mại có nhiều điểm đến nên mọi cư dân đều có thể dùng Bến xe buýt như nhau.",
+              "is_correct": false,
+              "feedback": "Nhiều điểm đến không xóa được rào cản trên đường đi từ khu dân cư tới điểm dừng."
+            },
+            {
+              "text": "Nên xem số lượt sử dụng ở phố thương mại là đủ để kết luận các khu vực khác đã được phục vụ.",
+              "is_correct": false,
+              "feedback": "Tổng lượt sử dụng có thể che khuất những người không thể tới điểm dừng hoặc đi lại vào thời gian cần thiết."
+            },
+            {
+              "text": "Rủi ro chính là người ở xa trung tâm có thể không thích đến chợ, bất kể đường đi có dễ hay không.",
+              "is_correct": false,
+              "feedback": "Lựa chọn này suy đoán sở thích nhưng bỏ qua các trở ngại giao thông cụ thể đã được nêu."
+            }
+          ]
+        },
+        {
+          "prompt": "Chỉ có thể ưu tiên một việc trong giai đoạn này. Lựa chọn nào tháo gỡ nút thắt tiếp cận trực tiếp nhất cho những cư dân đang bị ngăn cách?",
+          "explanation": "Cải thiện lối đi và chỗ sang đường giúp cư dân ở phía bên kia đại lộ hoặc trên đoạn dốc có cơ hội thực sự đến điểm dừng. Làm tiện ích tại nơi vốn đã dễ tiếp cận có thể hữu ích, nhưng không giải quyết nút thắt được mô tả.",
+          "options": [
+            {
+              "text": "Ưu tiên lối đi bộ liên tục và chỗ sang đường thuận tiện tới Bến xe buýt.",
+              "is_correct": true,
+              "feedback": "Đúng. Lựa chọn này xử lý rào cản khiến một số nhóm chưa thể tiếp cận dịch vụ."
+            },
+            {
+              "text": "Ưu tiên thêm tiện ích tại phố thương mại mà không thay đổi các lối đi hiện có.",
+              "is_correct": false,
+              "feedback": "Tiện ích ở điểm dừng không giúp nhiều cho người vẫn không thể đến được đó."
+            },
+            {
+              "text": "Dồn nguồn lực vào một điểm dừng khác ở trung tâm, nơi hiện đã có nhiều điểm đến gần nhau.",
+              "is_correct": false,
+              "feedback": "Việc này có thể củng cố khu vực đã thuận tiện nhưng không nối các khu dân cư đang bị cách trở."
+            },
+            {
+              "text": "Chỉ dựa vào tổng lượt đi lại hiện tại để giữ nguyên mọi lối tiếp cận.",
+              "is_correct": false,
+              "feedback": "Dữ liệu lượt đi lại có thể không phản ánh nhu cầu của những người bị rào cản ngăn họ sử dụng dịch vụ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 14,
+      "title": "Nhà ga mới, cư dân cũ có còn ở lại?",
+      "summary": "Một Nhà ga đường sắt có thể rút ngắn hành trình cho khu vực, nhưng lợi ích sẽ không công bằng nếu người thuê nhà khó tiếp cận nhà ga hoặc phải rời đi khi khu phố trở nên hấp dẫn hơn. Quyết định cần xem xét đồng thời khả năng sử dụng dịch vụ và nguy cơ cư dân hiện tại mất chỗ ở.",
+      "learning_objectives": [
+        "Đánh giá công bằng không gian dựa trên khả năng tiếp cận thực tế của các nhóm cư dân.",
+        "Phân biệt lợi ích giao thông của một khoản đầu tư với việc cư dân hiện tại có thể tiếp tục hưởng lợi hay không.",
+        "Nhận diện hệ quả dài hạn có thể phát sinh khi cải thiện giao thông đi cùng áp lực về giá thuê."
+      ],
+      "facts": [
+        "Đếm số điểm dừng hoặc đo khoảng cách trung bình không cho biết đầy đủ ai tiếp cận được dịch vụ; rào cản đường đi và vị trí nhà ở của các nhóm khác nhau cũng quan trọng.",
+        "Nhà ga có thể cải thiện cơ hội đi lại, nhưng mức hưởng lợi phụ thuộc vào việc cư dân có lối đến nhà ga và dịch vụ có phù hợp với hành trình của họ hay không.",
+        "Giao thông thuận tiện hơn có thể làm khu vực hấp dẫn hơn với người thuê nhà và doanh nghiệp; tác động lên giá thuê tùy bối cảnh, không phải kết quả chắc chắn.",
+        "Nếu người thuê thu nhập thấp phải chuyển đi, lợi ích của dịch vụ mới có thể ngày càng thuộc về cư dân khác thay vì những người vốn chịu thiếu kết nối.",
+        "Đánh giá công bằng cần xem đồng thời khả năng tiếp cận, mức độ dễ bị tổn thương trước áp lực nhà ở và các lựa chọn hỗ trợ cư dân hiện tại."
+      ],
+      "scenario": {
+        "context": "Trong một đô thị thuộc thế giới Eudapolis, thành phố dự kiến mở Nhà ga đường sắt ở rìa khu có nhiều nhà cho thuê giá phải chăng. Một số nhà thuê nằm bên kia đường đông xe, trong khi khu thương mại có lối đến nhà ga thuận tiện hơn. Người thuê lo rằng khu phố có thể trở nên đắt đỏ hơn sau khi kết nối được cải thiện.",
+        "planning_challenge": "Thành phố phải cân nhắc kết nối giao thông tốt hơn với khả năng tiếp cận của người thuê hiện tại. Nguồn lực trước mắt không đủ để cùng lúc cải thiện mọi lối đi và triển khai mọi biện pháp hỗ trợ giữ cư dân ở lại.",
+        "player_task": "Đánh giá ai có thể tiếp cận và duy trì lợi ích từ Nhà ga đường sắt, rồi xác định hệ quả dài hạn cần tính đến nếu chỉ đầu tư vào nhà ga mà không phối hợp hỗ trợ cư dân.",
+        "constraints": [
+          "Một số nhà thuê giá phải chăng nằm bên kia đường đông xe so với lối đến nhà ga.",
+          "Khu thương mại có lối tiếp cận thuận tiện hơn khu nhà thuê.",
+          "Khả năng giá thuê thay đổi còn phụ thuộc vào thị trường và các quyết định của chủ nhà, nên chưa thể xem trước kết quả.",
+          "Nguồn lực hiện có buộc thành phố phải sắp thứ tự giữa cải thiện lối tiếp cận và các biện pháp hỗ trợ khả năng tiếp tục sinh sống của người thuê."
+        ],
+        "reflection_question": "Nếu giao thông được cải thiện nhưng một phần cư dân thuê nhà phải chuyển đi, thành phố nên đánh giá thành công của khoản đầu tư này như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Cách đánh giá nào phản ánh công bằng không gian tốt nhất trong tình huống này?",
+          "explanation": "Đánh giá công bằng cần xem ai có thể đi tới và sử dụng nhà ga trong thực tế, đồng thời nhận diện nhóm đang chịu rào cản và áp lực nhà ở. Khoảng cách đơn thuần không phản ánh đầy đủ những khác biệt đó.",
+          "options": [
+            {
+              "text": "So sánh khả năng đi đến nhà ga của người thuê và cư dân khu thương mại, đồng thời ghi nhận rào cản và nguy cơ mất chỗ ở.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này xem xét cả khả năng tiếp cận thực tế lẫn nhóm có thể mất cơ hội hưởng lợi."
+            },
+            {
+              "text": "Chỉ so sánh khoảng cách trung bình từ mọi căn nhà tới nhà ga.",
+              "is_correct": false,
+              "feedback": "Khoảng cách trung bình có thể che khuất đường đi khó khăn và sự khác biệt giữa các nhóm cư dân."
+            },
+            {
+              "text": "Đếm số căn nhà nằm gần nhà ga mà không phân biệt nhà thuê với các loại nhà ở khác.",
+              "is_correct": false,
+              "feedback": "Cách đếm này không cho biết cư dân nào tiếp cận được dịch vụ hoặc nhóm nào dễ bị áp lực chuyển đi."
+            },
+            {
+              "text": "Xem khu thương mại được kết nối tốt hơn là bằng chứng toàn khu vực đã được phục vụ công bằng.",
+              "is_correct": false,
+              "feedback": "Lợi ích ở khu thương mại không chứng minh rằng người thuê ở vị trí khó tiếp cận cũng được hưởng lợi."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố chỉ xây nhà ga mà không xem xét hỗ trợ người thuê, hệ quả dài hạn nào cần được cân nhắc nhất?",
+          "explanation": "Kết nối tốt hơn có thể làm khu vực hấp dẫn hơn, dù mức thay đổi còn tùy bối cảnh. Nếu áp lực giá thuê khiến cư dân hiện tại phải chuyển đi, họ có thể không còn hưởng lợi từ dịch vụ mà khoản đầu tư được kỳ vọng mang lại.",
+          "options": [
+            {
+              "text": "Một số người thuê hiện tại có thể phải rời đi, khiến lợi ích giao thông ngày càng chuyển sang nhóm cư dân khác.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là hệ quả cần dự liệu, nhưng không nên xem việc tăng giá thuê hay di dời là chắc chắn."
+            },
+            {
+              "text": "Mọi người thuê chắc chắn sẽ chuyển đi ngay khi nhà ga mở cửa.",
+              "is_correct": false,
+              "feedback": "Tình huống nêu nguy cơ chứ không khẳng định kết quả chắc chắn; tác động còn tùy điều kiện địa phương."
+            },
+            {
+              "text": "Nhà ga tự động bảo đảm người thuê tiếp tục trả được tiền thuê và giữ được nhà.",
+              "is_correct": false,
+              "feedback": "Kết nối giao thông không tự giải quyết áp lực nhà ở."
+            },
+            {
+              "text": "Cư dân hiện tại sẽ không bị ảnh hưởng vì chỉ người mới chuyển đến mới sử dụng nhà ga.",
+              "is_correct": false,
+              "feedback": "Cư dân hiện tại cũng có thể muốn dùng dịch vụ và có thể chịu ảnh hưởng từ thay đổi của khu vực."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 15,
+      "title": "Bến xe buýt cần nhiều bên cùng vận hành",
+      "summary": "Một Bến xe buýt cạnh phòng khám và nơi làm việc theo ca chỉ hữu ích khi lịch chạy, lối đi và cách quản lý mặt bằng ăn khớp với nhau. Phối hợp kém có thể biến một điểm trung chuyển có vẻ thuận tiện thành trở ngại cho người bệnh và cư dân lân cận.",
+      "learning_objectives": [
+        "Xác định các phụ thuộc giữa đơn vị giao thông, cơ quan công trình công cộng và cộng đồng sử dụng dịch vụ.",
+        "Đánh giá vì sao phối hợp vận hành và tiếp cận có thể quan trọng ngang với vị trí của một điểm trung chuyển.",
+        "Phân tích một hệ quả ngoài dự kiến khi tập trung nhiều tuyến hoặc hoạt động vào cùng một địa điểm."
+      ],
+      "facts": [
+        "Một điểm trung chuyển chỉ hỗ trợ hành trình nối tiếp khi lịch phục vụ và nhu cầu chuyển tuyến được phối hợp; vị trí thuận tiện riêng lẻ không bảo đảm kết nối hữu ích.",
+        "Lối tiếp cận an toàn có thể phụ thuộc vào cơ quan không vận hành giao thông công cộng, như đơn vị quản lý đường phố; nếu trách nhiệm và tiến độ không rõ, hạ tầng dễ không đồng bộ.",
+        "Giờ đi lại của người làm ca và người đến khám có thể khác giờ cao điểm thông thường, nên cần xem xét lịch phục vụ theo nhu cầu thực tế.",
+        "Tập trung hoạt động có thể giúp một số hành khách chuyển tuyến thuận tiện, nhưng dòng người chờ và đi bộ cũng có thể gây xung đột với lối vào cơ sở lân cận.",
+        "Tham vấn cộng đồng và đơn vị sử dụng địa điểm sớm giúp phát hiện những tác động tại chỗ mà kế hoạch vận hành tổng thể có thể bỏ sót."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, thành phố đề xuất Bến xe buýt làm điểm trung chuyển gần phòng khám và một khu có nhiều nhà máy làm việc theo ca. Đơn vị vận tải xây dựng lịch phục vụ, cơ quan công trình công cộng quản lý vỉa hè, còn bệnh nhân và cư dân lo về lối vào phòng khám.",
+        "planning_challenge": "Một điểm trung chuyển có thể giúp nối nhiều hành trình, nhưng mặt bằng quanh đó hạn chế. Nếu lịch chạy, đường đi bộ hoặc tổ chức dòng người không được phối hợp, người đi khám, người làm ca và cư dân có thể chịu bất tiện ngoài dự kiến.",
+        "player_task": "Xác định những phụ thuộc cần được các cơ quan và cộng đồng xử lý cùng nhau, rồi đánh giá một tác động ngoài dự kiến có thể phát sinh khi tập trung hoạt động tại Bến xe buýt.",
+        "constraints": [
+          "Đơn vị vận tải và cơ quan quản lý vỉa hè thuộc các đầu mối khác nhau.",
+          "Ca làm ở khu nhà máy không trùng hoàn toàn với khung giờ đi lại phổ biến.",
+          "Lối vào phòng khám cần thông thoáng cho người đi bộ và người cần hỗ trợ di chuyển.",
+          "Mặt bằng quanh điểm trung chuyển hạn chế, trong khi cư dân cũng sử dụng phố để đi lại hằng ngày."
+        ],
+        "reflection_question": "Nếu việc tập trung tuyến giúp một số hành khách chuyển tuyến dễ hơn nhưng gây bất tiện cho người đến phòng khám, tiêu chí nào nên quyết định cách điều chỉnh kế hoạch?"
+      },
+      "questions": [
+        {
+          "prompt": "Việc phối hợp nào xử lý đúng nhất các phụ thuộc trong hệ thống giao thông công cộng được mô tả?",
+          "explanation": "Lịch phục vụ, lối đi bộ và nhu cầu của cơ sở lân cận phụ thuộc vào nhiều đơn vị. Cùng xây dựng kế hoạch và xác định trách nhiệm giúp tránh trường hợp dịch vụ đã được bố trí nhưng lối tiếp cận hoặc thời gian hoạt động không phù hợp.",
+          "options": [
+            {
+              "text": "Để đơn vị vận tải chốt lịch trước, rồi yêu cầu các cơ quan khác tự thích ứng sau.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua việc các cơ quan khác có thể cần thời gian và quyền hạn riêng để bảo đảm lối đi và hoạt động của phòng khám."
+            },
+            {
+              "text": "Để đơn vị vận tải, cơ quan quản lý vỉa hè, phòng khám và đại diện cư dân cùng rà soát lịch và lối tiếp cận.",
+              "is_correct": true,
+              "feedback": "Đúng. Những bên này cùng phụ thuộc vào cách điểm trung chuyển vận hành, nên cần phối hợp trước khi quyết định được khóa lại."
+            },
+            {
+              "text": "Chỉ hỏi nhà máy về giờ làm rồi coi lịch đó đại diện cho mọi hành khách.",
+              "is_correct": false,
+              "feedback": "Giờ làm ca là một nhu cầu quan trọng nhưng không đại diện cho bệnh nhân và các nhóm đi lại khác."
+            },
+            {
+              "text": "Đánh giá thành công bằng mức thuận tiện chuyển tuyến mà không xem xét ai quản lý lối vào và vỉa hè.",
+              "is_correct": false,
+              "feedback": "Chuyển tuyến thuận tiện không giải quyết được vấn đề nếu đường tiếp cận do bên khác quản lý bị bỏ ngỏ."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố dồn nhiều tuyến và hành khách về Bến xe buýt, hệ quả ngoài dự kiến nào cần được kiểm tra tại chỗ?",
+          "explanation": "Với mặt bằng hạn chế và lối vào phòng khám gần đó, người chờ hoặc đi bộ tập trung có thể ảnh hưởng đến lối tiếp cận của bệnh nhân. Đây là tác động cần kiểm tra, chứ không phải kết quả chắc chắn.",
+          "options": [
+            {
+              "text": "Dòng người và hoạt động chờ có thể làm cản trở lối vào phòng khám hoặc việc đi lại của cư dân.",
+              "is_correct": true,
+              "feedback": "Đúng. Không gian có hạn khiến ảnh hưởng lên các hoạt động lân cận cần được xem xét."
+            },
+            {
+              "text": "Mọi hành khách chắc chắn sẽ chuyển tuyến nhanh hơn và không tạo áp lực lên khu vực xung quanh.",
+              "is_correct": false,
+              "feedback": "Kết nối tốt hơn cho một số người không bảo đảm rằng không gian lân cận sẽ không chịu tác động."
+            },
+            {
+              "text": "Người đi khám sẽ tự chuyển sang đi bằng phương tiện cá nhân, nên không cần đánh giá lối vào.",
+              "is_correct": false,
+              "feedback": "Đây là giả định về lựa chọn của bệnh nhân và bỏ qua nhu cầu giữ lối tiếp cận thông suốt."
+            },
+            {
+              "text": "Tập trung tuyến sẽ loại bỏ nhu cầu phối hợp lịch với khu nhà máy.",
+              "is_correct": false,
+              "feedback": "Vị trí trung chuyển không giải quyết được sự khác biệt về thời gian đi lại của người làm ca."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 16,
+      "title": "Dịch vụ phù hợp với nhiều nhịp sống",
+      "summary": "Ưu tiên thêm chuyến vào giờ đi làm có thể giúp một nhóm hành khách nhưng chưa chắc phục vụ được người cao tuổi, người khuyết tật hoặc người làm ngoài giờ cao điểm. Thành phố cần đánh giá chính sách bằng trải nghiệm tiếp cận các điểm thiết yếu, thay vì chỉ dựa vào tổng lượt sử dụng.",
+      "learning_objectives": [
+        "Đánh giá chính sách giao thông công cộng qua tác động khác nhau giữa các nhóm người và thời điểm đi lại.",
+        "Phân biệt tổng lượt sử dụng với khả năng hoàn thành hành trình thiết yếu một cách hữu ích.",
+        "Chọn chỉ số theo dõi có thể phát hiện chênh lệch về khả năng tiếp cận và độ tin cậy."
+      ],
+      "facts": [
+        "Tăng dịch vụ vào giờ cao điểm có thể hỗ trợ người đi làm thông thường, nhưng không tự đáp ứng nhu cầu đi khám, chăm sóc người thân hoặc làm ca ngoài giờ đó.",
+        "Một điểm dừng gần điểm đến không đồng nghĩa với hành trình dùng được cho tất cả; mặt đường, lối lên xuống và khả năng đi lại của mỗi người đều quan trọng.",
+        "Tổng lượt sử dụng có thể tăng trong khi một số nhóm vẫn khó tới nơi cần đến; kết quả trung bình không cho biết lợi ích được phân bổ ra sao.",
+        "Chỉ số hữu ích cần gắn với mục tiêu chính sách, chẳng hạn khả năng đến điểm thiết yếu vào thời gian cần thiết, và nên được xem theo nhóm người và thời điểm.",
+        "Theo dõi kết quả cần tôn trọng riêng tư; dữ liệu càng chi tiết càng cần được thu thập và báo cáo cẩn trọng."
+      ],
+      "scenario": {
+        "context": "Trong một đô thị thuộc thế giới Eudapolis, thành phố đề xuất dành thêm nguồn lực cho giao thông công cộng vào giờ đi làm và đo thành công chủ yếu bằng tổng lượt lên xe. Người cao tuổi cần đi khám vào ban ngày, người dùng xe lăn gặp vỉa hè không liên tục, còn một số lao động làm ca muộn.",
+        "planning_challenge": "Chính sách có thể ưu tiên hành trình đông người nhưng bỏ sót các lịch sinh hoạt và khả năng di chuyển khác nhau. Thành phố cần biết liệu cách phân bổ này có giúp các nhóm tiếp cận được nơi thiết yếu hay chỉ làm tăng một chỉ số tổng hợp.",
+        "player_task": "Đánh giá chính sách bổ sung dịch vụ giờ đi làm theo mục tiêu tiếp cận công bằng, sau đó chọn chỉ số theo dõi tốt nhất để nhận biết nhóm nào còn gặp khó khăn.",
+        "constraints": [
+          "Ngân sách chỉ cho phép tăng cường một phần dịch vụ trước mắt.",
+          "Nhu cầu đi lại khác nhau theo tuổi, khả năng vận động và thời gian trong ngày.",
+          "Một số vỉa hè trên đường tới các điểm dừng chưa liên tục.",
+          "Tổng lượt sử dụng không cho biết ai đã bỏ lỡ hành trình hoặc không thể sử dụng dịch vụ."
+        ],
+        "reflection_question": "Nếu tổng lượt đi lại tăng nhưng người cao tuổi và người làm ca muộn vẫn khó đến các điểm thiết yếu, thành phố nên điều chỉnh chính sách dựa trên bằng chứng nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Theo mục tiêu phục vụ người có độ tuổi, khả năng di chuyển và lịch sinh hoạt khác nhau, đánh giá nào phù hợp nhất với chính sách ưu tiên giờ đi làm?",
+          "explanation": "Chính sách cần được đánh giá theo khả năng tiếp cận của các nhóm và thời điểm khác nhau, không chỉ theo tổng lượt lên xe. Như vậy mới có thể thấy liệu mục tiêu phục vụ rộng hơn có được đáp ứng hay không.",
+          "options": [
+            {
+              "text": "So sánh tổng lượt lên xe trước và sau, rồi xem mức tăng là bằng chứng chính sách phù hợp với mọi nhóm.",
+              "is_correct": false,
+              "feedback": "Tổng lượt có thể tăng dù người đi khám ban ngày hoặc người làm ca muộn vẫn không được phục vụ tốt."
+            },
+            {
+              "text": "Xem người cao tuổi, người dùng xe lăn và người làm ca muộn có thể tới điểm thiết yếu vào thời gian cần thiết hay không.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách đánh giá này gắn chính sách với nhu cầu và nhóm người được nêu trong tình huống."
+            },
+            {
+              "text": "Đánh giá chính sách chỉ theo trải nghiệm của người đi làm vào giờ cao điểm.",
+              "is_correct": false,
+              "feedback": "Nhóm này quan trọng nhưng không đại diện cho các lịch đi lại và khả năng vận động khác."
+            },
+            {
+              "text": "Coi mọi điểm dừng là dễ sử dụng nếu chúng nằm gần khu dân cư trên bản đồ.",
+              "is_correct": false,
+              "feedback": "Khoảng cách không cho biết liệu vỉa hè, lối tiếp cận và thời gian phục vụ có phù hợp hay không."
+            }
+          ]
+        },
+        {
+          "prompt": "Chỉ số nào hữu ích nhất để theo dõi liệu chính sách có phục vụ được các nhóm khác nhau không?",
+          "explanation": "Tỷ lệ người trong các nhóm được nêu có thể hoàn thành hành trình tới điểm thiết yếu vào thời gian cần thiết gắn trực tiếp với mục tiêu tiếp cận. Xem riêng theo nhóm và thời điểm giúp tránh việc một kết quả trung bình che khuất chênh lệch.",
+          "options": [
+            {
+              "text": "Tổng số lượt lên xe trong một ngày, không phân biệt người đi và thời điểm đi.",
+              "is_correct": false,
+              "feedback": "Chỉ số này không cho biết nhóm nào có thể đi lại vào khung giờ họ cần."
+            },
+            {
+              "text": "Số điểm dừng nhìn thấy trên bản đồ của khu vực, không xét đường tiếp cận.",
+              "is_correct": false,
+              "feedback": "Số điểm dừng không phản ánh khả năng đến điểm dừng hoặc hoàn thành hành trình."
+            },
+            {
+              "text": "Tỷ lệ người cao tuổi, người dùng xe lăn và người làm ca muộn có thể tới điểm thiết yếu vào thời gian cần, xem riêng theo nhóm và thời điểm.",
+              "is_correct": true,
+              "feedback": "Đúng. Chỉ số này theo dõi kết quả tiếp cận cho các nhóm và lịch đi lại mà chính sách có thể bỏ sót."
+            },
+            {
+              "text": "Mức độ hài lòng chung của hành khách mà không ghi nhận nhóm hoặc mục đích chuyến đi.",
+              "is_correct": false,
+              "feedback": "Đánh giá chung có thể hữu ích nhưng khó phát hiện những khác biệt cụ thể giữa các nhóm."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 17,
+      "title": "Không để ứng dụng thành cánh cửa duy nhất",
+      "summary": "Bản đồ số có thể cho thấy dịch vụ đi qua một khu vực mà không chứng minh mọi người ở đó có thể dùng dịch vụ. Khi mất mạng hoặc nền tảng gặp sự cố, người không có điện thoại thông minh và cả những hành khách cần thông tin cập nhật vẫn cần cách tiếp cận khác.",
+      "learning_objectives": [
+        "Phân biệt vùng được đánh dấu trên bản đồ với phạm vi dịch vụ mà cư dân thực sự có thể sử dụng.",
+        "Nhận diện cách dữ liệu thiếu và yêu cầu kỹ thuật số có thể làm một số người bị loại khỏi dịch vụ.",
+        "Đề xuất phương án dự phòng để duy trì thông tin và tiếp cận khi dịch vụ số bị gián đoạn."
+      ],
+      "facts": [
+        "Bản đồ tuyến hoặc dữ liệu đặt chỗ chỉ cho thấy những gì hệ thống ghi nhận; người không dùng ứng dụng có thể vắng khỏi dữ liệu mà vẫn có nhu cầu đi lại.",
+        "Phạm vi dịch vụ không chỉ là tuyến đường đi qua đâu, mà còn phụ thuộc vào việc người dân có thể biết thông tin và sử dụng cách đăng ký phù hợp.",
+        "Phụ thuộc vào một kênh số duy nhất tạo rủi ro loại trừ khi người dùng thiếu thiết bị, kết nối mạng hoặc khả năng sử dụng ứng dụng.",
+        "Khi thông tin số hoặc dịch vụ gặp gián đoạn, kênh thay thế như thông báo tại điểm dừng, hỗ trợ qua điện thoại hoặc hướng dẫn trực tiếp có thể giúp người dân tiếp tục tìm đường đi.",
+        "Dữ liệu cần được đối chiếu với phản hồi từ những người ít xuất hiện trong hồ sơ sử dụng; nếu không, khoảng trống dữ liệu có thể bị hiểu nhầm là không có nhu cầu."
+      ],
+      "scenario": {
+        "context": "Trong một cộng đồng thuộc thế giới Eudapolis, thành phố giới thiệu ứng dụng để tra cứu và đặt dịch vụ giao thông công cộng kết nối với các tuyến chính. Bản đồ ứng dụng thể hiện nhiều khu vực đã được phục vụ, nhưng một số cư dân không có điện thoại thông minh, còn kết nối mạng ở vài khu vực không ổn định.",
+        "planning_challenge": "Thành phố cần biết liệu phạm vi dịch vụ trên bản đồ có phản ánh khả năng sử dụng thực tế hay không. Đồng thời, một đợt gián đoạn nền tảng hoặc mạng có thể khiến hành khách khó biết dịch vụ thay đổi thế nào.",
+        "player_task": "Đánh giá cách xác định phạm vi phục vụ sao cho không bỏ sót người ít dùng công nghệ, rồi chọn phương án duy trì khả năng tiếp cận khi kênh số bị gián đoạn.",
+        "constraints": [
+          "Bản đồ hiện tại chủ yếu dựa trên dữ liệu từ ứng dụng.",
+          "Một số cư dân không có điện thoại thông minh hoặc không thể duy trì kết nối mạng ổn định.",
+          "Thông tin lịch chạy và thay đổi dịch vụ cần đến được với người đang ở tại điểm dừng.",
+          "Thành phố không thể giả định rằng một kênh thông tin duy nhất luôn hoạt động."
+        ],
+        "reflection_question": "Làm thế nào để thành phố biết rằng người ít xuất hiện trong dữ liệu ứng dụng vẫn được tính đến khi đánh giá phạm vi dịch vụ?"
+      },
+      "questions": [
+        {
+          "prompt": "Bằng chứng nào cho biết phạm vi dịch vụ có thể sử dụng được, thay vì chỉ được vẽ trên bản đồ ứng dụng?",
+          "explanation": "Muốn biết dịch vụ có thực sự bao phủ cư dân hay không, cần xem cả khả năng tiếp cận dịch vụ lẫn các cách tra cứu và đăng ký mà người không dùng ứng dụng có thể sử dụng. Dữ liệu ứng dụng đơn lẻ không đại diện cho tất cả cư dân.",
+          "options": [
+            {
+              "text": "Đếm số khu vực được tô trên bản đồ ứng dụng và xem đó là phạm vi phục vụ thực tế.",
+              "is_correct": false,
+              "feedback": "Bản đồ không cho biết người dân ở các khu vực đó có thể tiếp cận thông tin hoặc sử dụng dịch vụ hay không."
+            },
+            {
+              "text": "Đo số lượt mở ứng dụng và suy ra rằng người không mở ứng dụng không có nhu cầu.",
+              "is_correct": false,
+              "feedback": "Người không dùng ứng dụng có thể vẫn cần dịch vụ nhưng không xuất hiện trong dữ liệu này."
+            },
+            {
+              "text": "Đối chiếu nơi dịch vụ có thể tiếp cận với khả năng tra cứu và đăng ký qua kênh số lẫn kênh thay thế.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này đánh giá phạm vi sử dụng thực tế và không loại người thiếu thiết bị hoặc kết nối."
+            },
+            {
+              "text": "Chỉ hỏi những người đã đặt dịch vụ thành công qua ứng dụng xem họ có hài lòng không.",
+              "is_correct": false,
+              "feedback": "Nhóm này không bao gồm những người không thể dùng ứng dụng hoặc không hoàn tất được việc đặt dịch vụ."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu nền tảng số và kết nối mạng cùng gián đoạn trong lúc có thay đổi dịch vụ, phương án nào hỗ trợ tính liên tục tốt nhất?",
+          "explanation": "Nhiều kênh thay thế giúp cả người không dùng ứng dụng lẫn hành khách đang cần thông tin vẫn biết cách tiếp tục hành trình. Chỉ dựa vào ứng dụng sẽ lặp lại chính điểm yếu mà sự cố đã phơi bày.",
+          "options": [
+            {
+              "text": "Duy trì thông tin tại điểm dừng và kênh hỗ trợ thay thế, đồng thời hướng dẫn rõ cách dùng chúng.",
+              "is_correct": true,
+              "feedback": "Đúng. Các kênh không phụ thuộc hoàn toàn vào nền tảng số giúp giảm rủi ro hành khách bị bỏ lại khi có gián đoạn."
+            },
+            {
+              "text": "Yêu cầu tất cả hành khách tiếp tục kiểm tra ứng dụng cho tới khi mạng hoạt động lại.",
+              "is_correct": false,
+              "feedback": "Cách này không giúp được người không có kết nối hoặc người gặp sự cố với chính nền tảng."
+            },
+            {
+              "text": "Chỉ thông báo trên mạng xã hội vì đó là cách gửi tin nhanh nhất.",
+              "is_correct": false,
+              "feedback": "Kênh này vẫn phụ thuộc vào thiết bị và kết nối mà một số cư dân đang thiếu."
+            },
+            {
+              "text": "Xem việc người dân không đặt được dịch vụ trong thời gian gián đoạn là dấu hiệu họ không cần chuyến đi.",
+              "is_correct": false,
+              "feedback": "Không thể dùng dữ liệu bị ảnh hưởng bởi sự cố để kết luận nhu cầu không tồn tại."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 18,
+      "title": "Giữ chỗ cho tương lai trước khi chốt vị trí",
+      "summary": "Một khoản đầu tư giao thông công cộng có thể khóa chặt lựa chọn về mặt bằng và tiến độ nếu được quyết định trước khi các cơ quan phối hợp. Thành phố cần giữ khả năng thích ứng, đồng thời lắng nghe những người sẽ sử dụng và chịu ảnh hưởng trước khi phương án khó đảo ngược được thông qua.",
+      "learning_objectives": [
+        "Xác định những cơ quan cần phối hợp trước khi chốt vị trí và trình tự đầu tư giao thông công cộng.",
+        "Đánh giá cách quyết định sớm có thể làm giảm lựa chọn cho nhu cầu giao thông trong tương lai.",
+        "Xác định thời điểm và cách thức tham gia của cộng đồng để thông tin thực tế ảnh hưởng được đến quyết định."
+      ],
+      "facts": [
+        "Vị trí và thời điểm xây dựng có thể phụ thuộc vào công trình ngầm, đường tiếp cận và hoạt động của các cơ quan khác; quyết định tách rời dễ dẫn đến sửa đổi hoặc chậm trễ.",
+        "Phối hợp trình tự đầu tư có thể giữ lại lựa chọn cho các kết nối tương lai, nhất là khi nhu cầu và điều kiện mặt bằng còn chưa chắc chắn.",
+        "Một quyết định khó đảo ngược nên được xem xét trước khi khóa vị trí hoặc thiết kế, thay vì chỉ xin ý kiến sau khi phương án đã gần như hoàn tất.",
+        "Cư dân và hành khách thường biết những chi tiết sử dụng hằng ngày mà bản vẽ tổng thể không thể hiện, như thời điểm cần đi lại hoặc lối tiếp cận khó dùng.",
+        "Tham gia có ý nghĩa cần bao gồm các nhóm dễ bị bỏ sót và cho họ cơ hội phản hồi các phương án thực sự còn có thể thay đổi."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, một cơ quan muốn chốt vị trí Ga tàu điện ngầm gần khu dân cư đang phát triển. Cơ quan quản lý công trình ngầm cần thời gian phối hợp việc thi công, còn người đi lại và cư dân lo ngại vị trí này có thể ảnh hưởng đến lối tiếp cận và các kết nối sau này.",
+        "planning_challenge": "Nếu chốt vị trí trước khi thống nhất tiến độ với các cơ quan khác, thành phố có thể phải điều chỉnh kế hoạch hoặc làm mất một lựa chọn kết nối trong tương lai. Nếu trì hoãn quá lâu, nhu cầu đi lại hiện tại và cơ hội góp ý của cư dân cũng có thể bị xem nhẹ.",
+        "player_task": "Chọn việc cần phối hợp trước khi chốt vị trí Ga tàu điện ngầm, rồi xác định cách mời cộng đồng tham gia khi vẫn còn những phương án có thể thay đổi.",
+        "constraints": [
+          "Cơ quan giao thông và cơ quan quản lý công trình ngầm có trách nhiệm và lịch làm việc khác nhau.",
+          "Nhu cầu tương lai còn chưa chắc chắn, nhưng một khi vị trí bị khóa thì việc thay đổi có thể khó khăn.",
+          "Cư dân hiện tại cần đi lại trong lúc thành phố lập kế hoạch dài hạn.",
+          "Người làm giờ khác nhau và người gặp trở ngại về đi lại có thể khó tham dự một cuộc họp duy nhất."
+        ],
+        "reflection_question": "Thành phố nên cân bằng thế nào giữa việc ra quyết định kịp thời, giữ lựa chọn cho tương lai và dành đủ thời gian để các nhóm cư dân ảnh hưởng đến phương án?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi chốt vị trí Ga tàu điện ngầm, bước phối hợp nào xử lý tốt nhất sự phụ thuộc giữa các cơ quan và nhu cầu tương lai?",
+          "explanation": "Cần thống nhất tiến độ và các ràng buộc về công trình ngầm, vị trí và lối tiếp cận trước khi khóa lựa chọn. Việc này giảm nguy cơ các cơ quan lập kế hoạch riêng rẽ rồi phải sửa đổi hoặc bỏ lỡ kết nối có ích về sau.",
+          "options": [
+            {
+              "text": "Để cơ quan giao thông chốt vị trí ngay, rồi thông báo cho cơ quan quản lý công trình ngầm sau.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua phụ thuộc về tiến độ và mặt bằng có thể khiến lựa chọn đã chốt khó thực hiện."
+            },
+            {
+              "text": "Để các cơ quan liên quan cùng rà soát tiến độ, ràng buộc mặt bằng và các lựa chọn kết nối trước khi chốt vị trí.",
+              "is_correct": true,
+              "feedback": "Đúng. Phối hợp sớm giúp các bên nhận biết xung đột và giữ lại lựa chọn trước quyết định khó đảo ngược."
+            },
+            {
+              "text": "Chờ cho tới khi nhu cầu tương lai chắc chắn hoàn toàn rồi mới trao đổi giữa các cơ quan.",
+              "is_correct": false,
+              "feedback": "Nhu cầu tương lai có thể còn bất định; chờ chắc chắn tuyệt đối không giải quyết việc các cơ quan cần lập kế hoạch ngay."
+            },
+            {
+              "text": "Chỉ chọn vị trí dựa trên mức thuận tiện hiện tại của khu dân cư, không xét lịch công trình ngầm.",
+              "is_correct": false,
+              "feedback": "Nhu cầu hiện tại quan trọng nhưng không loại bỏ sự phụ thuộc về mặt bằng và tiến độ giữa các cơ quan."
+            }
+          ]
+        },
+        {
+          "prompt": "Cách tổ chức tham gia cộng đồng nào có khả năng ảnh hưởng thực chất nhất đến quyết định vị trí?",
+          "explanation": "Người dân cần được góp ý khi vẫn còn lựa chọn có thể thay đổi, và cách tham gia cần tiếp cận được những người có giờ sinh hoạt hoặc khả năng đi lại khác nhau. Lấy ý kiến sau khi đã khóa phương án khó tạo ảnh hưởng thực tế.",
+          "options": [
+            {
+              "text": "Công bố vị trí đã chốt rồi mời cư dân góp ý về chi tiết không thể làm thay đổi vị trí.",
+              "is_correct": false,
+              "feedback": "Cách này đến quá muộn để cư dân ảnh hưởng đến quyết định chính đang được cân nhắc."
+            },
+            {
+              "text": "Mời đại diện các nhóm cư dân, hành khách và người gặp trở ngại đi lại xem xét các phương án trước khi chốt vị trí.",
+              "is_correct": true,
+              "feedback": "Đúng. Tham gia sớm và có nhiều nhóm giúp thông tin sử dụng hằng ngày tác động đến lựa chọn còn mở."
+            },
+            {
+              "text": "Chỉ mời người có thể dự một cuộc họp vào giờ hành chính để góp ý về phương án.",
+              "is_correct": false,
+              "feedback": "Cách này có thể loại người làm giờ khác hoặc người khó đến địa điểm họp."
+            },
+            {
+              "text": "Chờ xây xong Ga tàu điện ngầm rồi hỏi cư dân xem lối tiếp cận có phù hợp không.",
+              "is_correct": false,
+              "feedback": "Sau khi xây dựng, nhiều quyết định vị trí đã khó thay đổi; phản hồi khi đó không thể ngăn một lựa chọn thiếu phù hợp ngay từ đầu."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

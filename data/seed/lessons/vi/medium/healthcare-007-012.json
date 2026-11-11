@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "healthcare",
+  "language_code": "vi",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0da3008621b257f1006af430538fa887d2aea29d9d3514615d",
+  "lessons": [
+    {
+      "scenario_number": 7,
+      "title": "Chăm sóc sức khỏe theo nhịp làm việc",
+      "summary": "Ở khu vực có nhiều người làm ca, cơ sở y tế gần nơi làm việc chưa chắc dễ tiếp cận với người phải chăm con hoặc sống ở rìa khu dân cư. Quyết định cần cân nhắc cả phạm vi phục vụ, giờ người dân có thể đến và khả năng duy trì nhân lực, đồng thời xem sinh kế địa phương được hỗ trợ ra sao.",
+      "learning_objectives": [
+        "Xác định nhóm cư dân có thể bị bỏ sót khi chỉ xét khoảng cách đến cơ sở y tế.",
+        "So sánh phương án phục vụ người lao động với khả năng bố trí nhân lực và duy trì hoạt động.",
+        "Đề xuất cách duy trì chăm sóc khi một điểm cung cấp dịch vụ tạm gián đoạn."
+      ],
+      "facts": [
+        "Khoảng cách trên bản đồ chỉ là một phần của khả năng tiếp cận: giờ hoạt động, phương tiện đi lại và thời gian người dân rảnh cũng ảnh hưởng đến việc họ có thể sử dụng dịch vụ hay không.",
+        "Một cơ sở có thể tạo việc làm trong lĩnh vực chăm sóc, nhưng lợi ích đó phụ thuộc vào việc có nhân lực phù hợp và kinh phí vận hành lâu dài; xây dựng xong không đồng nghĩa dịch vụ sẽ hoạt động đầy đủ.",
+        "Phân bố dịch vụ theo nơi ở và nơi làm việc có thể giúp nhiều nhóm hơn, nhưng một điểm thuận tiện cho người đi làm vẫn có thể để lại khoảng trống cho người cao tuổi hoặc gia đình ở xa.",
+        "Khi dịch vụ tạm ngưng, thông tin rõ ràng về nơi thay thế và cách chuyển người bệnh có thể giúp người dân tiếp tục được chăm sóc; phương án này cần được thống nhất trước với các cơ sở liên quan."
+      ],
+      "scenario": {
+        "context": "Một thành phố đang mở rộng có khu dân cư quanh chợ và các xưởng nhỏ. Phòng khám hiện có cách xa một số khu nhà, trong khi nhiều lao động làm theo ca khó xin nghỉ; chủ cửa hàng cũng lo nhân viên mất nhiều thời gian đi khám.",
+        "planning_challenge": "Thành phố muốn cải thiện khả năng tiếp cận và hỗ trợ sinh kế địa phương, nhưng nhân lực y tế có hạn. Đặt dịch vụ gần nơi làm việc có thể thuận tiện cho một nhóm mà chưa chắc phục vụ tốt các khu dân cư khác, còn mở rộng hoạt động cần người vận hành ổn định.",
+        "player_task": "So sánh các cách bố trí và tổ chức dịch vụ dựa trên nhóm dân cư được phục vụ, thời gian họ có thể đến và khả năng duy trì hoạt động nếu một điểm phục vụ tạm đóng cửa.",
+        "constraints": [
+          "Nhân lực y tế sẵn có không đủ để vận hành nhiều điểm với lịch hoạt động rộng như nhau.",
+          "Người làm ca khó tiếp cận dịch vụ trong giờ hành chính, nhưng các khu dân cư xa nơi làm việc cũng cần được tính đến.",
+          "Một số hộ kinh doanh nhỏ phụ thuộc vào việc nhân viên không phải nghỉ làm quá lâu để đi khám.",
+          "Việc phân bổ thêm nhân lực cho một điểm mới có thể làm giảm khả năng duy trì dịch vụ ở điểm hiện có."
+        ],
+        "reflection_question": "Nếu phải chọn giữa thuận tiện hơn cho người lao động hiện nay và duy trì dịch vụ ổn định cho các khu dân cư ít được phục vụ, bạn sẽ cân nhắc những ai và những rủi ro nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Muốn đánh giá liệu dịch vụ y tế có bao phủ tốt người làm ca và cư dân ở xa hay không, tiêu chí nào hữu ích nhất?",
+          "explanation": "Cần xem ai có thể đến dịch vụ vào thời gian phù hợp và dịch vụ có thể được vận hành ổn định hay không. Chỉ đo khoảng cách sẽ bỏ qua lịch làm việc và khả năng phục vụ thực tế.",
+          "options": [
+            {
+              "text": "Đếm số cơ sở trên toàn thành phố, không xét giờ hoạt động hay nơi cư dân sinh sống.",
+              "is_correct": false,
+              "feedback": "Số cơ sở tổng thể không cho biết người ở xa hoặc người làm ca có thể tiếp cận dịch vụ hay không."
+            },
+            {
+              "text": "Đối chiếu nơi cư trú và nơi làm việc với thời gian người dân có thể đến, đồng thời xét khả năng bố trí nhân lực.",
+              "is_correct": true,
+              "feedback": "Cách này xét cả vị trí, thời gian tiếp cận và khả năng cung cấp dịch vụ, nên phản ánh rõ hơn những nhóm có thể bị bỏ sót."
+            },
+            {
+              "text": "Chọn địa điểm gần khu làm việc nhất và xem đó là đủ cho mọi nhóm cư dân.",
+              "is_correct": false,
+              "feedback": "Vị trí thuận tiện cho người lao động có thể vẫn quá xa hoặc bất tiện với người sống ở các khu khác."
+            },
+            {
+              "text": "Ưu tiên xây dựng trước rồi đánh giá nhu cầu và khả năng vận hành sau.",
+              "is_correct": false,
+              "feedback": "Cách làm này có nguy cơ tạo cơ sở không phù hợp với nhu cầu hoặc thiếu nhân lực duy trì."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu một điểm chăm sóc phải tạm ngừng hoạt động, cách chuẩn bị nào giúp người dân ít bị gián đoạn nhất?",
+          "explanation": "Thống nhất trước nơi thay thế, cách chuyển người bệnh và cách thông báo giúp duy trì đường tiếp cận dịch vụ khi một điểm gặp sự cố. Chỉ có thêm công trình không tự bảo đảm người dân biết đi đâu hoặc có thể được tiếp nhận.",
+          "options": [
+            {
+              "text": "Chờ điểm đó hoạt động lại rồi mới thông báo cho người dân về lựa chọn khác.",
+              "is_correct": false,
+              "feedback": "Chờ đợi có thể khiến người cần chăm sóc không biết tìm dịch vụ ở đâu trong thời gian gián đoạn."
+            },
+            {
+              "text": "Dồn mọi người đến điểm gần nhất mà không trao đổi trước về khả năng tiếp nhận.",
+              "is_correct": false,
+              "feedback": "Điểm gần nhất có thể không đủ nhân lực hoặc không phù hợp với nhu cầu được chuyển đến."
+            },
+            {
+              "text": "Lập sẵn phương án chuyển người bệnh và thông báo rõ địa điểm thay thế khi dịch vụ gián đoạn.",
+              "is_correct": true,
+              "feedback": "Phương án được chuẩn bị trước giúp người dân và các cơ sở biết cách tiếp tục chăm sóc khi một điểm không hoạt động."
+            },
+            {
+              "text": "Chỉ mở thêm một điểm mới mà không xem xét cách phối hợp giữa các cơ sở.",
+              "is_correct": false,
+              "feedback": "Thêm một địa điểm chưa bảo đảm việc chuyển tiếp, thông tin và nhân lực được phối hợp khi có gián đoạn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 8,
+      "title": "Cơ sở y tế và áp lực lên nguồn nước",
+      "summary": "Một cơ sở y tế có thể cải thiện khả năng chăm sóc nhưng cũng đặt ra yêu cầu về nước sạch, quản lý chất thải và giao thông quanh khu vực. Phối hợp giữa đơn vị y tế, các dịch vụ liên quan và cư dân giúp lựa chọn phương án phù hợp hơn, thay vì chỉ xem xét địa điểm trên giấy.",
+      "learning_objectives": [
+        "Nhận diện các áp lực môi trường và tài nguyên cần xem xét khi quy hoạch dịch vụ y tế.",
+        "Đề xuất cách phối hợp giữa đơn vị y tế và các cơ quan phụ trách tài nguyên, chất thải và quy hoạch.",
+        "Giải thích vai trò của sự tham gia của cộng đồng trong việc so sánh phương án."
+      ],
+      "facts": [
+        "Cơ sở chăm sóc cần kế hoạch phù hợp cho nước sạch và chất thải y tế; xử lý không đầy đủ có thể tạo rủi ro cho môi trường và sức khỏe cộng đồng.",
+        "Trách nhiệm thường liên quan đến nhiều bên: đơn vị y tế hiểu quy trình chăm sóc, còn các đơn vị về nước, chất thải và quy hoạch nắm những điều kiện vận hành khác nhau.",
+        "Một địa điểm thuận tiện cho người bệnh vẫn có thể gây áp lực lên đường phố hoặc nguồn lực tại chỗ; đánh giá nên xem xét cả hoạt động thường ngày, không chỉ việc xây dựng.",
+        "Cư dân có thể cung cấp hiểu biết về những thời điểm thiếu nước, lối đi đông đúc hoặc nhóm khó tiếp cận dịch vụ. Ý kiến cộng đồng bổ sung cho đánh giá chuyên môn, chứ không thay thế việc kiểm tra an toàn."
+      ],
+      "scenario": {
+        "context": "Một cộng đồng đang phát triển gần khu dân cư đông đúc cân nhắc mở thêm dịch vụ y tế. Nguồn nước tại chỗ đôi khi chịu áp lực vào mùa khô, và người sống gần địa điểm dự kiến lo ngại về xe cộ cùng việc xử lý chất thải.",
+        "planning_challenge": "Cần tăng khả năng chăm sóc mà không làm trầm trọng thêm áp lực lên nước, môi trường và khu dân cư. Đơn vị y tế, cơ quan quy hoạch và các đơn vị phụ trách nước, chất thải cần thống nhất cách đánh giá và phân công trách nhiệm.",
+        "player_task": "Đề xuất quy trình phối hợp và tham gia cộng đồng trước khi chọn phương án, nêu rõ bên nào cần cung cấp thông tin và cư dân có thể đóng góp điều gì.",
+        "constraints": [
+          "Nguồn nước tại chỗ có lúc chịu áp lực, nhưng nhu cầu vận hành cụ thể của cơ sở cần được đánh giá thay vì giả định.",
+          "Đơn vị y tế không tự quản lý tất cả hệ thống nước, chất thải và giao thông liên quan đến địa điểm.",
+          "Cư dân muốn được lắng nghe trước khi quyết định, trong khi việc chậm phối hợp có thể trì hoãn cải thiện dịch vụ.",
+          "Các nhóm dân cư không chịu ảnh hưởng giống nhau: người sống sát địa điểm và người cần dịch vụ có thể ưu tiên những điều khác nhau."
+        ],
+        "reflection_question": "Làm thế nào để quyết định vừa đáp ứng nhu cầu chăm sóc, vừa chia sẻ công bằng các rủi ro môi trường và tạo được niềm tin của cộng đồng?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi chọn địa điểm, cách phối hợp nào phù hợp nhất với các áp lực về nước, chất thải và chăm sóc?",
+          "explanation": "Đánh giá chung giúp kết nối chuyên môn chăm sóc với điều kiện về nước, chất thải và quy hoạch, đồng thời làm rõ trách nhiệm. Một bên riêng lẻ khó xem xét đầy đủ các tác động liên quan.",
+          "options": [
+            {
+              "text": "Để đơn vị y tế cùng các bên phụ trách nước, chất thải và quy hoạch đánh giá điều kiện, tác động và trách nhiệm vận hành.",
+              "is_correct": true,
+              "feedback": "Cách phối hợp này đưa các kiến thức và trách nhiệm cần thiết vào quyết định trước khi chọn địa điểm."
+            },
+            {
+              "text": "Để đơn vị quy hoạch chọn địa điểm trước rồi mới báo cho các bên khác biết.",
+              "is_correct": false,
+              "feedback": "Thông báo sau có thể khiến các vấn đề về nước, chất thải hoặc vận hành chỉ được phát hiện khi phương án đã khó thay đổi."
+            },
+            {
+              "text": "Để đơn vị y tế tự quyết định vì cơ sở phục vụ mục tiêu chăm sóc sức khỏe.",
+              "is_correct": false,
+              "feedback": "Mục tiêu chăm sóc quan trọng nhưng không thay thế được chuyên môn về nước, chất thải và điều kiện quy hoạch."
+            },
+            {
+              "text": "Chỉ yêu cầu cư dân bỏ phiếu chọn địa điểm mà không đánh giá điều kiện vận hành.",
+              "is_correct": false,
+              "feedback": "Ý kiến cộng đồng có giá trị, nhưng quyết định vẫn cần kiểm tra các yêu cầu về an toàn và vận hành."
+            }
+          ]
+        },
+        {
+          "prompt": "Cách nào giúp cộng đồng tham gia có ý nghĩa trước khi quyết định về cơ sở y tế?",
+          "explanation": "Tham gia trước khi chốt phương án giúp cư dân nêu trải nghiệm địa phương và so sánh các lựa chọn; đội ngũ chuyên môn vẫn cần đánh giá điều kiện an toàn và vận hành.",
+          "options": [
+            {
+              "text": "Thông báo quyết định đã hoàn tất và mời cư dân góp ý về cách trang trí cơ sở.",
+              "is_correct": false,
+              "feedback": "Góp ý sau khi địa điểm đã được chọn không giúp cộng đồng ảnh hưởng đến những đánh đổi chính."
+            },
+            {
+              "text": "Mời cư dân chọn phương án duy nhất mà không cung cấp thông tin về các tác động cần cân nhắc.",
+              "is_correct": false,
+              "feedback": "Lựa chọn thiếu thông tin khó giúp cư dân đánh giá được các hệ quả và đánh đổi."
+            },
+            {
+              "text": "Chỉ hỏi người sống sát địa điểm, vì những nhóm khác không chịu ảnh hưởng.",
+              "is_correct": false,
+              "feedback": "Người cần dịch vụ và các nhóm ở khu vực khác cũng có thể bị ảnh hưởng bởi khả năng tiếp cận hoặc cách vận hành."
+            },
+            {
+              "text": "Chia sẻ các phương án và vấn đề cần cân nhắc, rồi mời cư dân nêu trải nghiệm và so sánh trước khi quyết định.",
+              "is_correct": true,
+              "feedback": "Cách này cho phép cộng đồng đóng góp thông tin địa phương trước khi lựa chọn, đồng thời giữ chỗ cho đánh giá chuyên môn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 9,
+      "title": "Kết nối dịch vụ mà không đẩy gánh nặng",
+      "summary": "Một địa điểm y tế gần tuyến đi lại có thể rút ngắn hành trình của người bệnh, nhưng nếu luồng xe dồn vào phố ở hoặc làm mất khoảng xanh thì gánh nặng chỉ chuyển sang nơi khác. Cần cân bằng khả năng tiếp cận với mức độ phù hợp của khu đất và tác động môi trường tại chỗ.",
+      "learning_objectives": [
+        "So sánh mức độ phù hợp giữa địa điểm y tế và các khu đất xung quanh.",
+        "Đánh giá cách một phương án kết nối dịch vụ có thể chuyển tác động sang khu dân cư khác.",
+        "Giải thích một đánh đổi môi trường khi lựa chọn địa điểm."
+      ],
+      "facts": [
+        "Gần tuyến đi lại không đồng nghĩa với dễ tiếp cận cho mọi người: lối đi an toàn, khả năng đến từ các khu dân cư khác và cách tổ chức hoạt động cũng quan trọng.",
+        "Tính phù hợp sử dụng đất liên quan đến việc cân nhắc hoạt động của cơ sở với những gì đang diễn ra xung quanh, chẳng hạn sinh hoạt yên tĩnh hoặc luồng xe giao nhận.",
+        "Đưa dịch vụ đến gần một khu vực có thể giảm bất tiện cho người bệnh nhưng tăng lưu lượng hoặc tiếng ồn tại nơi khác; đánh giá nên xét nơi phát sinh và nơi chịu tác động.",
+        "Tận dụng một khu đất đã bị thay đổi có thể tránh mất thêm không gian xanh, nhưng không tự loại bỏ các tác động như giao thông hoặc nhu cầu quản lý môi trường."
+      ],
+      "scenario": {
+        "context": "Hai khu dân cư trong một thành phố bị ngăn cách bởi một hành lang xe cộ đông đúc. Người cao tuổi ở một bên phải đi xa để tiếp cận dịch vụ y tế; một địa điểm gần tuyến đi lại đang được cân nhắc, nhưng bên cạnh có nhà ở và một dải cây xanh được người dân sử dụng.",
+        "planning_challenge": "Địa điểm gần tuyến đi lại có thể kết nối dịch vụ với nhiều người, nhưng luồng xe và hoạt động cơ sở có thể ảnh hưởng đến khu dân cư lân cận. Chọn khu đất khác có thể bảo vệ cây xanh nhưng khiến một số người phải đi xa hơn.",
+        "player_task": "So sánh các phương án theo khả năng tiếp cận từ cả hai khu dân cư, mức độ phù hợp với khu đất xung quanh và cách hạn chế việc chuyển tác động sang nơi khác.",
+        "constraints": [
+          "Người cao tuổi và người đi bộ cần lối tiếp cận an toàn, không chỉ một vị trí gần tuyến xe cộ.",
+          "Khu đất gần tuyến đi lại nằm cạnh nhà ở và dải cây xanh có giá trị sử dụng với cư dân.",
+          "Một khu đất đã được sử dụng trước đây có thể ít ảnh hưởng thêm đến không gian xanh, nhưng vẫn có thể làm tăng hoạt động giao thông.",
+          "Khu đất thay thế xa tuyến đi lại có thể gây bất tiện hơn cho một trong hai khu dân cư."
+        ],
+        "reflection_question": "Bạn sẽ cân nhắc thế nào giữa việc rút ngắn hành trình đến dịch vụ, bảo vệ không gian xanh và tránh làm tăng phiền toái cho khu dân cư sát địa điểm?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi so sánh địa điểm cho cơ sở y tế, lựa chọn nào thể hiện tốt nhất sự phù hợp với khu đất xung quanh?",
+          "explanation": "Địa điểm phù hợp cần tính đến cả khả năng tiếp cận và hoạt động của khu vực lân cận. Tận dụng khu đất đã bị thay đổi và quản lý lối tiếp cận có thể hạn chế xung đột, dù vẫn cần xem xét tác động còn lại.",
+          "options": [
+            {
+              "text": "Chọn khu đất xa các tuyến đi lại để tránh mọi tương tác với người dân.",
+              "is_correct": false,
+              "feedback": "Cách này có thể giảm một số xung đột tại chỗ nhưng làm dịch vụ khó tiếp cận hơn với những người cần sử dụng."
+            },
+            {
+              "text": "Ưu tiên khu đất đã bị thay đổi gần tuyến đi lại, đồng thời tổ chức lối tiếp cận để hạn chế ảnh hưởng đến nhà ở bên cạnh.",
+              "is_correct": true,
+              "feedback": "Phương án này cân nhắc khả năng kết nối, tình trạng khu đất và hoạt động của khu dân cư lân cận."
+            },
+            {
+              "text": "Đặt cơ sở sát khu nhà ở nhất có thể vì mọi cư dân đều sẽ hưởng lợi như nhau.",
+              "is_correct": false,
+              "feedback": "Vị trí gần nhà ở có thể thuận tiện cho một số người nhưng cũng tạo xung đột về hoạt động và không bảo đảm lợi ích như nhau."
+            },
+            {
+              "text": "Chọn dải cây xanh vì đất trống luôn phù hợp hơn đất đã được sử dụng.",
+              "is_correct": false,
+              "feedback": "Đất trống không đương nhiên là lựa chọn phù hợp; việc sử dụng dải cây xanh có thể làm mất giá trị mà cư dân đang được hưởng."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu muốn giữ dải cây xanh nhưng vẫn cải thiện kết nối đến dịch vụ, cách cân nhắc môi trường nào hợp lý nhất?",
+          "explanation": "So sánh khu đất đã bị thay đổi với phương án sử dụng dải cây xanh giúp cân nhắc tác động môi trường mà không bỏ qua khả năng tiếp cận. Dù chọn khu đất nào, vẫn cần xem xét giao thông và ảnh hưởng tại chỗ.",
+          "options": [
+            {
+              "text": "Dùng dải cây xanh vì vị trí gần đó chắc chắn làm giảm mọi tác động môi trường.",
+              "is_correct": false,
+              "feedback": "Vị trí thuận tiện không bảo đảm tác động môi trường sẽ giảm, và việc dùng dải cây xanh có thể làm mất không gian hiện có."
+            },
+            {
+              "text": "Bỏ qua tình trạng khu đất, vì kết nối giao thông là yếu tố duy nhất cần xem xét.",
+              "is_correct": false,
+              "feedback": "Kết nối quan trọng nhưng cách sử dụng đất và ảnh hưởng đến khu vực xung quanh cũng cần được cân nhắc."
+            },
+            {
+              "text": "Chọn khu đất xa nhất để không phát sinh thêm bất kỳ tác động nào tại các khu dân cư.",
+              "is_correct": false,
+              "feedback": "Địa điểm xa có thể khiến người bệnh phải đi lại bất tiện hơn và không nhất thiết loại bỏ các tác động khác."
+            },
+            {
+              "text": "So sánh khu đất đã bị thay đổi với dải cây xanh, cân nhắc khả năng tiếp cận và mức độ mất không gian xanh ở từng phương án.",
+              "is_correct": true,
+              "feedback": "Cách này nhận diện rõ đánh đổi giữa kết nối dịch vụ và bảo vệ không gian xanh, thay vì mặc định một tác động không tồn tại."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 10,
+      "title": "Giữ dịch vụ y tế qua mùa ngập",
+      "summary": "Một đợt ngập có thể cắt đường đến cơ sở y tế ngay khi người cần chăm sóc thường xuyên khó di chuyển nhất. Kế hoạch cần bảo vệ người đang sống tại đây mà không đặt toàn bộ gánh nặng lên cư dân tương lai, đồng thời triển khai theo giai đoạn khi nguồn lực và thông tin về rủi ro còn hạn chế.",
+      "learning_objectives": [
+        "Đánh giá tính công bằng giữa nhu cầu hiện tại và trách nhiệm đối với cư dân tương lai.",
+        "Ưu tiên biện pháp duy trì dịch vụ khi hiểm họa làm gián đoạn tiếp cận.",
+        "Đề xuất trình tự triển khai phù hợp với nguồn lực và thông tin chưa chắc chắn."
+      ],
+      "facts": [
+        "Khi đường đến cơ sở bị ngập, khoảng cách thực tế và khả năng tiếp cận có thể thay đổi; người cần chăm sóc định kỳ hoặc khó tự di chuyển có thể chịu ảnh hưởng nặng hơn.",
+        "Công bằng giữa các thế hệ không chỉ là chia đều chi phí: cần cân nhắc ai được bảo vệ hiện nay, ai phải gánh rủi ro sau này và liệu khoản đầu tư hiện tại có thể duy trì hay không.",
+        "Kế hoạch liên tục như thông tin liên lạc, cách hướng dẫn người dân và phối hợp nơi tiếp nhận thay thế có thể hỗ trợ hoạt động khi việc cải thiện cơ sở vật chất chưa hoàn tất.",
+        "Triển khai theo giai đoạn cho phép xử lý những việc cấp thiết trước, rồi điều chỉnh các quyết định dài hạn khi hiểu rõ hơn về rủi ro và khả năng vận hành; trì hoãn mọi hành động cũng có thể để cư dân hiện tại đối mặt với rủi ro chưa được xử lý."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư thấp trũng có Phòng khám phục vụ người cần chăm sóc định kỳ. Khi mưa lớn, một tuyến đường đến đây có thể bị ngập; người cao tuổi và người không có phương tiện riêng lo không đến được dịch vụ, còn cư dân trẻ hơn quan tâm đến việc khu vực sẽ phát triển ra sao trong tương lai.",
+        "planning_challenge": "Cộng đồng muốn giảm nguy cơ gián đoạn mà không dành toàn bộ nguồn lực cho một giải pháp dài hạn chưa chắc phù hợp khi điều kiện thay đổi. Cần cân bằng việc bảo vệ người đang sống tại đây với trách nhiệm không để các thế hệ sau thừa hưởng rủi ro hoặc chi phí vận hành khó gánh.",
+        "player_task": "Ưu tiên các bước trước mắt và bước tiếp theo để duy trì chăm sóc khi ngập, giải thích cách lựa chọn của bạn tính đến cả nhóm dễ bị ảnh hưởng hiện nay lẫn cư dân tương lai.",
+        "constraints": [
+          "Tuyến đường đến Phòng khám có thể bị ngập, nhưng mức độ và thời điểm gián đoạn không chắc chắn.",
+          "Nhân lực và nguồn lực dành cho chuẩn bị có hạn, nên không thể giải quyết mọi nhu cầu cùng lúc.",
+          "Một số người phụ thuộc vào chăm sóc định kỳ và khó tự tìm phương án thay thế khi đường bị cắt.",
+          "Quyết định dài hạn cần tránh tạo gánh nặng vận hành mà cộng đồng sau này không thể duy trì."
+        ],
+        "reflection_question": "Bạn sẽ phân bổ nguồn lực thế nào để giảm rủi ro ngay cho người dễ bị ảnh hưởng mà vẫn không khóa chặt các thế hệ sau vào một phương án tốn kém hoặc kém phù hợp?"
+      },
+      "questions": [
+        {
+          "prompt": "Nguyên tắc nào thể hiện công bằng giữa cư dân hiện tại và các thế hệ tương lai khi chuẩn bị cho nguy cơ ngập?",
+          "explanation": "Cách tiếp cận công bằng cần tính đến nhóm đang chịu rủi ro, đồng thời xem xét liệu quyết định hôm nay có để lại chi phí hoặc rủi ro khó duy trì cho cư dân sau này hay không.",
+          "options": [
+            {
+              "text": "Dành mọi nguồn lực cho cư dân hiện tại vì những người đến sau có thể tự xử lý vấn đề.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua trách nhiệm không để cư dân tương lai thừa hưởng rủi ro hoặc gánh nặng không bền vững."
+            },
+            {
+              "text": "Trì hoãn mọi hành động cho đến khi biết chắc điều kiện trong tương lai.",
+              "is_correct": false,
+              "feedback": "Rủi ro chưa chắc chắn không xóa bỏ nhu cầu hỗ trợ những người đang có thể mất khả năng tiếp cận dịch vụ."
+            },
+            {
+              "text": "Ưu tiên người dễ bị gián đoạn hiện nay, đồng thời kiểm tra khả năng duy trì và hệ quả lâu dài của mỗi bước.",
+              "is_correct": true,
+              "feedback": "Cách này vừa đáp ứng nhu cầu trước mắt vừa xem xét trách nhiệm và khả năng duy trì cho các thế hệ sau."
+            },
+            {
+              "text": "Chọn phương án dài hạn tốn nhiều nguồn lực nhất để chứng minh rằng tương lai đã được ưu tiên.",
+              "is_correct": false,
+              "feedback": "Mức đầu tư cao không tự bảo đảm công bằng nếu phương án không phù hợp hoặc không thể duy trì."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi nguồn lực hạn chế và mức độ ngập còn chưa chắc chắn, cách triển khai theo giai đoạn nào hợp lý nhất?",
+          "explanation": "Bắt đầu bằng kế hoạch duy trì dịch vụ và hỗ trợ người dễ bị ảnh hưởng giúp xử lý nhu cầu hiện tại. Sau đó có thể dùng thông tin cập nhật để quyết định các cải thiện dài hạn thay vì trì hoãn tất cả hoặc cam kết ngay một giải pháp cố định.",
+          "options": [
+            {
+              "text": "Chờ đến khi nguy cơ được xác định hoàn toàn rồi mới lập bất kỳ kế hoạch nào.",
+              "is_correct": false,
+              "feedback": "Chờ đợi có thể khiến người dân không biết cách tiếp cận chăm sóc khi xảy ra gián đoạn."
+            },
+            {
+              "text": "Triển khai ngay mọi cải thiện dài hạn mà không đánh giá khả năng vận hành hoặc cập nhật thông tin.",
+              "is_correct": false,
+              "feedback": "Cam kết toàn bộ nguồn lực sớm có thể dẫn đến phương án khó duy trì hoặc không phù hợp khi hiểu biết thay đổi."
+            },
+            {
+              "text": "Chỉ tập trung vào truyền thông cho cư dân tương lai và hoãn hỗ trợ người cần chăm sóc hiện tại.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua những người có thể mất khả năng tiếp cận dịch vụ trong đợt ngập gần nhất."
+            },
+            {
+              "text": "Lập trước cách liên lạc và tiếp nhận thay thế, hỗ trợ nhóm dễ bị ảnh hưởng, rồi điều chỉnh bước dài hạn theo đánh giá cập nhật.",
+              "is_correct": true,
+              "feedback": "Trình tự này giải quyết nhu cầu trước mắt và để lại khả năng điều chỉnh quyết định dài hạn theo thông tin mới."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 11,
+      "title": "Từ phòng ngừa đến phục hồi dịch vụ",
+      "summary": "Khi số người cần chăm sóc tăng trong một đợt bệnh theo mùa, chỉ phản ứng lúc dịch vụ đã quá tải có thể bỏ lỡ cơ hội chuẩn bị và duy trì chăm sóc thường ngày. Phân biệt phòng ngừa, chuẩn bị, ứng phó và phục hồi giúp thành phố chọn hành động phù hợp ở từng thời điểm.",
+      "learning_objectives": [
+        "Phân biệt vai trò của phòng ngừa, chuẩn bị, ứng phó và phục hồi trong dịch vụ y tế.",
+        "Giải thích mối liên hệ giữa phòng ngừa, nhu cầu chăm sóc và khả năng đáp ứng.",
+        "Lựa chọn hành động phù hợp khi nhu cầu tăng mà dịch vụ thường ngày vẫn cần được duy trì."
+      ],
+      "facts": [
+        "Phòng ngừa hướng đến giảm những yếu tố có thể làm tăng nhu cầu chăm sóc; điều này có thể hạn chế một phần áp lực nhưng không bảo đảm không ai mắc bệnh.",
+        "Chuẩn bị như thống nhất cách phân loại nhu cầu, thông tin liên lạc và phối hợp chuyển người bệnh giúp các bên sẵn sàng hơn, nhưng không thay thế năng lực ứng phó khi nhu cầu tăng.",
+        "Ứng phó tập trung vào nhu cầu đang diễn ra; nếu chỉ dồn nguồn lực cho giai đoạn này, chăm sóc thường ngày có thể bị gián đoạn.",
+        "Phục hồi bao gồm khôi phục hoạt động thường lệ và xem lại điều gì cần cải thiện. Đây là bước giúp những kinh nghiệm trong đợt cao điểm được dùng để chuẩn bị tốt hơn về sau."
+      ],
+      "scenario": {
+        "context": "Một thành phố ghi nhận nhu cầu chăm sóc tăng trong một đợt bệnh theo mùa. Phòng khám tiếp tục phục vụ các nhu cầu thường ngày, còn nhân viên lo rằng nếu không có kế hoạch rõ ràng, người đến khám tăng và việc chuyển người bệnh sẽ gây áp lực cho dịch vụ.",
+        "planning_challenge": "Thành phố cần vừa giảm những nguyên nhân có thể làm tăng nhu cầu, vừa chuẩn bị để xử lý người cần chăm sóc trong đợt cao điểm. Sau đó, dịch vụ thường ngày cần được khôi phục mà không giả định rằng một đợt như vậy sẽ không lặp lại.",
+        "player_task": "Phân loại hành động phòng ngừa, chuẩn bị, ứng phó và phục hồi, rồi chọn một cách phối hợp các bước khi nhu cầu tăng mà vẫn duy trì chăm sóc thường ngày.",
+        "constraints": [
+          "Nhu cầu tăng trong một khoảng thời gian nhưng mức độ và diễn biến cụ thể chưa được xác định.",
+          "Nhân lực phải cân đối giữa nhu cầu phát sinh và các dịch vụ thường ngày.",
+          "Không phải mọi trường hợp đều có thể được ngăn ngừa, nên vẫn cần phương án ứng phó.",
+          "Quá trình quay lại hoạt động thường lệ cần được tính đến, thay vì kết thúc kế hoạch ngay khi đợt cao điểm qua đi."
+        ],
+        "reflection_question": "Nếu phải dành thời gian của đội ngũ cho cả chăm sóc thường ngày và chuẩn bị cho đợt nhu cầu tăng, bạn sẽ ưu tiên điều gì và làm sao hạn chế việc nhóm khác bị bỏ quên?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao phòng ngừa và chuẩn bị có thể hỗ trợ ứng phó khi nhu cầu chăm sóc tăng, nhưng không thể thay thế ứng phó?",
+          "explanation": "Phòng ngừa có thể giảm một phần những yếu tố góp phần làm tăng nhu cầu, còn chuẩn bị giúp các bên sẵn sàng hơn. Tuy vậy, vẫn có người cần chăm sóc nên phải duy trì khả năng ứng phó.",
+          "options": [
+            {
+              "text": "Vì phòng ngừa có thể giảm một phần nhu cầu, còn chuẩn bị giúp sắp xếp cách ứng phó; cả hai không loại bỏ mọi trường hợp cần chăm sóc.",
+              "is_correct": true,
+              "feedback": "Lập luận này phân biệt tác dụng hỗ trợ của phòng ngừa và chuẩn bị với nhu cầu ứng phó thực tế."
+            },
+            {
+              "text": "Vì chuẩn bị sẽ ngăn mọi người mắc bệnh nên không cần tổ chức ứng phó.",
+              "is_correct": false,
+              "feedback": "Chuẩn bị giúp sẵn sàng hơn nhưng không bảo đảm mọi trường hợp bệnh đều được ngăn chặn."
+            },
+            {
+              "text": "Vì ứng phó chỉ cần thiết sau khi hoạt động thường ngày đã được khôi phục.",
+              "is_correct": false,
+              "feedback": "Ứng phó cần diễn ra khi nhu cầu phát sinh, không phải chỉ sau khi dịch vụ quay lại bình thường."
+            },
+            {
+              "text": "Vì phục hồi thay thế hoàn toàn cho phòng ngừa và chuẩn bị trong các đợt sau.",
+              "is_correct": false,
+              "feedback": "Phục hồi giúp khôi phục dịch vụ và rút kinh nghiệm, nhưng không thay thế các bước cần làm trước khi nhu cầu tăng."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi nhu cầu tăng nhưng Phòng khám vẫn phải duy trì chăm sóc thường ngày, lựa chọn nào cân bằng các giai đoạn tốt nhất?",
+          "explanation": "Kết hợp thông tin phòng ngừa, cách sắp xếp ứng phó và phối hợp chuyển người bệnh giúp xử lý nhu cầu đang tăng trong khi vẫn để ý đến dịch vụ thường ngày. Sau đợt cao điểm, cần khôi phục hoạt động và xem lại kế hoạch.",
+          "options": [
+            {
+              "text": "Dừng mọi chăm sóc thường ngày và chỉ tính đến việc mở rộng cơ sở sau đợt cao điểm.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua những người vẫn cần chăm sóc thường ngày và không chuẩn bị cho nhu cầu trong lúc cao điểm."
+            },
+            {
+              "text": "Thông tin cho cộng đồng về phòng ngừa, thống nhất cách xử lý và chuyển người bệnh, rồi khôi phục dịch vụ thường ngày sau đợt cao điểm.",
+              "is_correct": true,
+              "feedback": "Phương án này kết hợp phòng ngừa, chuẩn bị, ứng phó và phục hồi mà không giả định một bước duy nhất sẽ giải quyết mọi nhu cầu."
+            },
+            {
+              "text": "Chỉ phản ứng với người đến khám ngay lúc đó và không xem xét hoạt động sau đợt cao điểm.",
+              "is_correct": false,
+              "feedback": "Chỉ xử lý tình huống trước mắt bỏ qua chuẩn bị và việc khôi phục, cải thiện dịch vụ sau đó."
+            },
+            {
+              "text": "Chỉ tập trung vào truyền thông phòng ngừa vì các bước khác không còn cần thiết nếu người dân đã được thông báo.",
+              "is_correct": false,
+              "feedback": "Truyền thông có thể hỗ trợ phòng ngừa nhưng không thay thế việc chuẩn bị và chăm sóc những người vẫn cần dịch vụ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "Không để một điểm hỏng làm gián đoạn chăm sóc",
+      "summary": "Nếu một cơ sở y tế là con đường duy nhất đến dịch vụ, sự cố tại đó có thể khiến nhiều người mất khả năng tiếp cận cùng lúc. Dự phòng không nhất thiết có nghĩa là nhân đôi mọi thứ: cần tạo đường thay thế có thể hoạt động, được phối hợp và phù hợp với nguồn nhân lực sẵn có.",
+      "learning_objectives": [
+        "Giải thích khái niệm dự phòng trong tính liên tục của dịch vụ y tế.",
+        "Phân biệt phương án thay thế độc lập với việc chỉ mở rộng một điểm duy nhất.",
+        "So sánh các lựa chọn dựa trên khả năng vận hành và tiếp nhận khi có gián đoạn."
+      ],
+      "facts": [
+        "Dự phòng trong dịch vụ là có đường thay thế thực sự khi một điểm gặp sự cố, chẳng hạn một cơ sở khác hoặc quy trình tiếp nhận và chuyển người bệnh đã được thống nhất.",
+        "Hai địa điểm cùng phụ thuộc vào một nguồn nhân lực hoặc một tuyến tiếp cận dễ gián đoạn có thể không tạo ra sự thay thế hữu ích khi vấn đề xảy ra.",
+        "Mở rộng cơ sở chính có thể hỗ trợ hoạt động thường ngày, nhưng không tự tạo ra lựa chọn khác nếu cơ sở đó tạm ngừng hoạt động.",
+        "Một phương án dự phòng chỉ hữu ích khi nhân lực có thể duy trì, người dân biết cách tiếp cận và cơ sở thay thế có thể phối hợp tiếp nhận phù hợp."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư chủ yếu dựa vào một Phòng khám. Nếu cơ sở này phải đóng cửa tạm thời, cư dân cần đến Bệnh viện ở xa hơn; người cao tuổi và người không có phương tiện riêng đặc biệt lo lắng về việc bị gián đoạn chăm sóc.",
+        "planning_challenge": "Thành phố đang cân nhắc mở thêm một Phòng khám ở khu vực khác hay mở rộng điểm hiện có. Nguồn nhân lực hạn chế, còn việc phối hợp với Bệnh viện và thông báo cho cư dân cần được tính đến để phương án thay thế có thể sử dụng được khi có sự cố.",
+        "player_task": "So sánh hai hướng đầu tư theo khả năng duy trì dịch vụ thường ngày, mức độ độc lập khi một điểm gặp sự cố và tính khả thi về nhân lực, phối hợp và thông tin.",
+        "constraints": [
+          "Nhân lực y tế không đủ để duy trì nhiều địa điểm mà không có kế hoạch phân bổ rõ ràng.",
+          "Bệnh viện hiện có ở xa một số cư dân và có thể không phải lựa chọn thuận tiện cho mọi nhu cầu.",
+          "Mở rộng cơ sở chính có thể cải thiện hoạt động tại đó nhưng không giải quyết việc cơ sở này phải tạm đóng cửa.",
+          "Một địa điểm thay thế chỉ hữu ích nếu người dân biết đến và các cơ sở thống nhất cách phối hợp tiếp nhận."
+        ],
+        "reflection_question": "Bạn sẽ đánh giá thế nào liệu một phương án dự phòng có thực sự giúp người dân tiếp tục được chăm sóc, thay vì chỉ làm tăng số cơ sở trên danh sách?"
+      },
+      "questions": [
+        {
+          "prompt": "Trong kế hoạch duy trì dịch vụ y tế, “dự phòng” có nghĩa gì?",
+          "explanation": "Dự phòng là tạo ra một cách tiếp tục tiếp cận dịch vụ nếu điểm chính gặp sự cố. Phương án đó cần có khả năng vận hành và phối hợp, chứ không chỉ tồn tại trên danh sách quy hoạch.",
+          "options": [
+            {
+              "text": "Tăng quy mô của điểm chính để nơi đó có thể phục vụ nhiều người khi hoạt động bình thường.",
+              "is_correct": false,
+              "feedback": "Tăng quy mô có thể hỗ trợ hoạt động thường ngày nhưng không tạo đường thay thế nếu điểm chính phải ngừng hoạt động."
+            },
+            {
+              "text": "Đưa nhiều dịch vụ vào cùng một địa điểm để tránh phải phối hợp với nơi khác.",
+              "is_correct": false,
+              "feedback": "Tập trung dịch vụ có thể vẫn để mọi người phụ thuộc vào một điểm duy nhất khi xảy ra gián đoạn."
+            },
+            {
+              "text": "Chuẩn bị một đường tiếp cận thay thế có thể vận hành, phối hợp được và người dân biết cách sử dụng.",
+              "is_correct": true,
+              "feedback": "Đây là dự phòng thực chất vì người dân có thể tiếp tục tìm chăm sóc khi điểm chính gặp sự cố."
+            },
+            {
+              "text": "Xây thêm một địa điểm bất kể có nhân lực hoặc cách phối hợp để vận hành hay không.",
+              "is_correct": false,
+              "feedback": "Một địa điểm mới không tạo ra lựa chọn đáng tin cậy nếu không có nhân lực và quy trình phối hợp."
+            }
+          ]
+        },
+        {
+          "prompt": "Với nhân lực hạn chế, cách tiếp cận nào có khả năng tạo tính liên tục tốt hơn nếu Phòng khám chính phải đóng cửa?",
+          "explanation": "Một Phòng khám ở khu vực khác có thể tạo lựa chọn thay thế, nhưng cần được lập kế hoạch cùng nhân lực, cách phối hợp với Bệnh viện và thông tin cho cư dân. Chỉ mở rộng điểm chính không giải quyết việc người dân mất điểm tiếp cận đó khi cơ sở đóng cửa.",
+          "options": [
+            {
+              "text": "Mở rộng Phòng khám hiện có và dựa vào đó như phương án duy nhất trong mọi tình huống.",
+              "is_correct": false,
+              "feedback": "Cơ sở lớn hơn vẫn không hoạt động thay cho điểm chính nếu chính điểm đó phải đóng cửa."
+            },
+            {
+              "text": "Mở thêm một Phòng khám ở nơi khác mà không xác định nhân lực hay cách tiếp nhận người bệnh.",
+              "is_correct": false,
+              "feedback": "Địa điểm thứ hai chưa phải phương án dự phòng hữu ích nếu không thể vận hành hoặc không biết cách phối hợp."
+            },
+            {
+              "text": "Tập trung thêm dịch vụ vào điểm chính, đồng thời chỉ thông báo về Bệnh viện xa khi có sự cố.",
+              "is_correct": false,
+              "feedback": "Cách này vẫn để cư dân phụ thuộc vào một điểm gần và chưa chuẩn bị đủ về lựa chọn thay thế."
+            },
+            {
+              "text": "Xem xét một Phòng khám ở khu vực khác cùng phương án nhân lực, phối hợp với Bệnh viện và hướng dẫn cư dân khi có gián đoạn.",
+              "is_correct": true,
+              "feedback": "Phương án này kết hợp lựa chọn ở địa điểm khác với các điều kiện cần để duy trì tiếp cận khi điểm chính gặp sự cố."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

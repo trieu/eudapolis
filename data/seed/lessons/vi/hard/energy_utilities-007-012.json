@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "energy_utilities",
+  "language_code": "vi",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "094dcf3800f99c485bd273cb4c9ba129c6209a18c080b6315e6bbb1ea518ee70",
+  "response_id": "resp_0f1bdfc42f84c445006af444d4ac9087d29571052ddfe5208c",
+  "lessons": [
+    {
+      "scenario_number": 7,
+      "title": "Nguồn điện ổn định cho sinh kế địa phương",
+      "summary": "Một khu dân cư ven đô có chợ, cơ sở chế biến nhỏ và phòng khám, nhưng nguồn điện không ổn định khiến giờ làm và dịch vụ bị gián đoạn. Quy hoạch cần cải thiện khả năng tiếp cận điện mà không khiến các hộ ít tiếng nói hoặc những nơi làm việc thiết yếu tiếp tục chịu rủi ro khi một phần hệ thống gặp sự cố.",
+      "learning_objectives": [
+        "Xác định nhóm dân cư và hoạt động kinh tế đang chịu gián đoạn điện.",
+        "So sánh mức độ bao phủ dịch vụ giữa các khu vực thay vì chỉ nhìn vào tổng nguồn cung.",
+        "Đề xuất ưu tiên duy trì dịch vụ thiết yếu khi một nguồn hoặc tuyến cấp điện bị gián đoạn."
+      ],
+      "facts": [
+        "Tổng nguồn điện có vẻ dồi dào không đồng nghĩa mọi khu vực đều được phục vụ đáng tin cậy; cần xem xét nơi nào thường mất điện và hoạt động nào bị ảnh hưởng.",
+        "Khả năng tiếp cận phụ thuộc cả vào nguồn điện lẫn việc đưa điện đến nơi sử dụng. Vì vậy, xác định điểm nghẽn trong mạng lưới có thể quan trọng không kém việc xem xét xây thêm nguồn phát.",
+        "Việc làm và sinh kế có thể hưởng lợi từ dịch vụ điện ổn định, nhưng lợi ích không tự phân bố đồng đều: cơ sở lớn có thể thích ứng dễ hơn hộ kinh doanh nhỏ hoặc người lao động theo giờ.",
+        "Khả năng chống chịu là duy trì hoặc khôi phục dịch vụ khi có gián đoạn. Phương án có nguồn thay thế chỉ hữu ích nếu nguồn đó độc lập với nguyên nhân sự cố và có kế hoạch ưu tiên các dịch vụ thiết yếu."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư đang mở rộng có chợ, xưởng chế biến nhỏ và phòng khám phục vụ cả các cụm nhà ở lân cận. Các tiểu thương cho biết mất điện làm hỏng hàng và mất giờ bán; phòng khám cần duy trì một số dịch vụ cơ bản. Thành phố đang cân nhắc cải thiện cấp điện và xem xét Hệ thống điện mặt trời mái nhà tại một số cơ sở.",
+        "planning_challenge": "Cần cải thiện dịch vụ để hỗ trợ việc làm và hoạt động địa phương, đồng thời không chỉ ưu tiên những nơi dễ đầu tư hoặc những cơ sở có tiếng nói mạnh. Một sự cố trên tuyến cấp điện hiện hữu có thể ảnh hưởng cùng lúc đến nhiều hoạt động.",
+        "player_task": "Xác định khu vực và hoạt động cần được ưu tiên sau khi đối chiếu nơi đang thiếu dịch vụ, số nhóm dân cư phụ thuộc vào dịch vụ đó và các phương án duy trì hoạt động khi nguồn cấp bị gián đoạn.",
+        "constraints": [
+          "Các hộ kinh doanh nhỏ khó tự xoay xở khi mất điện kéo dài.",
+          "Phòng khám và chợ cần dịch vụ vào những thời điểm khác nhau, nên một chỉ số tổng quát về mức sử dụng điện có thể che khuất nhu cầu riêng.",
+          "Một số cơ sở có mái phù hợp để xem xét hệ thống điện mặt trời mái nhà, nhưng điều đó không tự giải quyết việc phân phối điện đến mọi khu vực.",
+          "Thành phố chưa biết sự cố tiếp theo sẽ ảnh hưởng tuyến hay khu vực nào."
+        ],
+        "reflection_question": "Nếu cải thiện dịch vụ trước cho các cơ sở tạo nhiều việc làm nhưng vẫn để một số khu dân cư dễ bị gián đoạn, ai sẽ hưởng lợi và ai có thể tiếp tục gánh rủi ro?"
+      },
+      "questions": [
+        {
+          "prompt": "Thành phố muốn đánh giá liệu kế hoạch có cải thiện độ bao phủ dịch vụ cho cả khu dân cư hay không. Bước đánh giá nào phù hợp nhất?",
+          "explanation": "So sánh theo địa điểm, nhóm người sử dụng và mức độ gián đoạn sẽ cho thấy nơi nào thực sự được phục vụ, thay vì để tổng nguồn điện che lấp các khoảng trống địa lý hoặc xã hội.",
+          "options": [
+            {
+              "text": "Đối chiếu các điểm sử dụng thiết yếu và khu vực thường bị gián đoạn với phương án cải thiện dịch vụ tại từng nơi.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này kiểm tra độ bao phủ ở nơi người dân và hoạt động địa phương thực sự cần dịch vụ."
+            },
+            {
+              "text": "Dùng tổng nguồn điện dự kiến làm đại diện cho mức phục vụ của toàn khu.",
+              "is_correct": false,
+              "feedback": "Tổng nguồn cung không cho biết điện có đến được mọi khu vực hoặc có ổn định tại điểm sử dụng hay không."
+            },
+            {
+              "text": "Ưu tiên nơi có nhiều cơ sở kinh doanh lớn vì nơi đó sử dụng dịch vụ dễ quan sát nhất.",
+              "is_correct": false,
+              "feedback": "Cách này có thể bỏ qua hộ kinh doanh nhỏ, phòng khám và các khu dân cư đang chịu gián đoạn."
+            },
+            {
+              "text": "Đếm số công trình năng lượng được đề xuất mà không xét nơi chúng phục vụ.",
+              "is_correct": false,
+              "feedback": "Số công trình không cho biết vị trí nào được cải thiện hay ai còn thiếu dịch vụ."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu một sự cố khiến tuyến cấp điện chính gián đoạn, lựa chọn nào giúp bảo vệ sinh kế và dịch vụ thiết yếu tốt hơn?",
+          "explanation": "Kế hoạch cần xác định trước dịch vụ nào phải được ưu tiên và kiểm tra xem phương án cấp thay thế có tránh được cùng nguyên nhân sự cố hay không; chỉ thêm một nguồn mà vẫn phụ thuộc vào điểm hỏng chung chưa đủ tạo khả năng chống chịu.",
+          "options": [
+            {
+              "text": "Xác định dịch vụ thiết yếu, lập thứ tự ưu tiên duy trì và kiểm tra các phương án cấp thay thế trước khi xảy ra sự cố.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách làm kết hợp ưu tiên rõ ràng với việc kiểm tra tính độc lập của phương án thay thế."
+            },
+            {
+              "text": "Chờ khôi phục tuyến chính rồi mới quyết định dịch vụ nào cần hoạt động trước.",
+              "is_correct": false,
+              "feedback": "Trì hoãn ưu tiên khiến phòng khám và sinh kế có thể chịu gián đoạn lâu hơn trong lúc xử lý sự cố."
+            },
+            {
+              "text": "Chỉ bổ sung nguồn điện tại nơi có nhiều khách hàng, dù các dịch vụ thiết yếu phụ thuộc cùng tuyến.",
+              "is_correct": false,
+              "feedback": "Nhiều khách hàng không đồng nghĩa phương án sẽ duy trì được dịch vụ nếu nguyên nhân sự cố vẫn ảnh hưởng tuyến chung."
+            },
+            {
+              "text": "Giả định rằng có thêm một công trình phát điện thì mọi hoạt động sẽ tiếp tục bình thường.",
+              "is_correct": false,
+              "feedback": "Nguồn phát không tự bảo đảm điện được đưa đến nơi cần dùng hoặc không bị ảnh hưởng bởi cùng một điểm nghẽn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 8,
+      "title": "Cùng quyết định để giảm áp lực môi trường từ năng lượng",
+      "summary": "Một cộng đồng gần khu vực được cân nhắc cho công trình năng lượng lo ngại về phát thải, tiếng ồn, sử dụng đất và áp lực lên tài nguyên. Quyết định tốt cần phối hợp các cơ quan chịu trách nhiệm khác nhau và lắng nghe người dân từ sớm, vì tác động và lợi ích có thể rơi vào những nhóm khác nhau.",
+      "learning_objectives": [
+        "Nhận diện các tác động môi trường và tài nguyên có thể phát sinh ở nhiều giai đoạn của một phương án năng lượng.",
+        "Đánh giá vì sao cơ quan quản lý và đơn vị vận hành cần phối hợp trước khi ra quyết định.",
+        "Đề xuất cách để cộng đồng tham gia có ý nghĩa vào việc so sánh phương án."
+      ],
+      "facts": [
+        "Tác động môi trường không chỉ là phát thải khi sản xuất điện; việc chọn địa điểm, xây dựng, vận hành và xử lý cuối vòng đời cũng có thể tạo áp lực khác nhau.",
+        "Năng lượng hóa thạch có thể hỗ trợ hoạt động kinh tế, nhưng phát thải và ô nhiễm có thể gây chi phí cho cộng đồng xung quanh; mức độ phụ thuộc vào điều kiện và phương án cụ thể.",
+        "Các đánh giá về đất, sức khỏe, môi trường và dịch vụ tiện ích thường thuộc những trách nhiệm khác nhau. Phối hợp giúp phát hiện xung đột và khoảng trống thông tin trước khi quyết định khó đảo ngược.",
+        "Tham gia cộng đồng có ý nghĩa khi người dân được biết các lựa chọn và điểm chưa chắc chắn trước khi quyết định, có cơ hội nêu kinh nghiệm tại chỗ và nhận phản hồi về cách ý kiến được xem xét."
+      ],
+      "scenario": {
+        "context": "Một thành phố đang xem xét phương án cung cấp điện cho khu sản xuất và các khu dân cư gần đó. Một số người ủng hộ vì cơ hội việc làm, trong khi cư dân gần khu đất tiềm năng lo về chất lượng môi trường và việc sử dụng đất. Cơ quan phụ trách năng lượng, quy hoạch đất và môi trường đang có các phần thông tin khác nhau.",
+        "planning_challenge": "Thành phố phải cân nhắc lợi ích của dịch vụ điện và việc làm với tác động môi trường, nhu cầu tài nguyên và sự công bằng trong phân bố ảnh hưởng. Quyết định vội có thể bỏ sót tác động tích lũy hoặc mối lo của cư dân.",
+        "player_task": "Đề xuất cách phối hợp đánh giá các tác động và tổ chức tham gia cộng đồng trước khi chọn phương án, nêu rõ thông tin nào cần được chia sẻ và ai cần có tiếng nói.",
+        "constraints": [
+          "Các cơ quan chưa thống nhất cách chia sẻ thông tin về địa điểm, vận hành và tác động môi trường.",
+          "Cư dân ở gần khu đất có ít thời gian tham gia các cuộc họp ban ngày.",
+          "Chưa đủ thông tin để khẳng định một phương án có tác động thấp hơn trong mọi điều kiện.",
+          "Nhu cầu điện và việc làm đang gây áp lực đòi hỏi quyết định sớm, trong khi một số tác động có thể kéo dài sau khi xây dựng."
+        ],
+        "reflection_question": "Làm thế nào để quyết định vừa ghi nhận nhu cầu việc làm và năng lượng, vừa tránh để cộng đồng ít tiếng nói gánh phần lớn tác động lâu dài?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi chọn phương án, cách phối hợp nào giúp thành phố xem xét tốt hơn các tác động và trách nhiệm liên quan?",
+          "explanation": "Trao đổi thông tin giữa các cơ quan phụ trách năng lượng, đất đai và môi trường giúp đánh giá các tác động liên quan trong cùng một quyết định, thay vì để mỗi cơ quan chỉ nhìn vào phần việc riêng.",
+          "options": [
+            {
+              "text": "Lập quy trình đánh giá chung, chia sẻ dữ liệu và xác định rõ cơ quan nào theo dõi từng tác động.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này nối các phần thông tin và trách nhiệm, đồng thời giúp phát hiện vấn đề bị bỏ sót."
+            },
+            {
+              "text": "Để mỗi cơ quan tự quyết định riêng rồi ghép các kết luận sau khi đã chọn địa điểm.",
+              "is_correct": false,
+              "feedback": "Nếu phối hợp chỉ diễn ra sau lựa chọn, xung đột về đất, môi trường hoặc vận hành có thể đã khó xử lý."
+            },
+            {
+              "text": "Chỉ giao cơ quan năng lượng quyết định vì mục tiêu chính là cung cấp điện.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua các trách nhiệm về sử dụng đất, môi trường và sức khỏe cộng đồng."
+            },
+            {
+              "text": "Chỉ trao đổi khi có khiếu nại, để tránh làm chậm quá trình đánh giá.",
+              "is_correct": false,
+              "feedback": "Chờ có khiếu nại khiến cơ quan có thể bỏ lỡ thông tin sớm về tác động và bất đồng."
+            }
+          ]
+        },
+        {
+          "prompt": "Cách tham gia nào giúp cư dân gần khu đất đóng góp có ý nghĩa trước khi phương án được chọn?",
+          "explanation": "Chia sẻ lựa chọn và điều chưa chắc chắn từ sớm, tạo nhiều cách tham gia phù hợp và phản hồi ý kiến giúp người dân ảnh hưởng đến việc đánh giá mà không giả định rằng một cuộc họp hay một lá phiếu có thể thay thế toàn bộ phân tích.",
+          "options": [
+            {
+              "text": "Công bố các phương án và điểm chưa chắc chắn, tổ chức cơ hội tham gia phù hợp giờ giấc, rồi giải thích ý kiến được xem xét ra sao.",
+              "is_correct": true,
+              "feedback": "Đúng. Người dân có thông tin để góp ý trước quyết định và có thể theo dõi cách phản hồi được xử lý."
+            },
+            {
+              "text": "Thông báo địa điểm đã chọn rồi mới mời cư dân góp ý về các chi tiết nhỏ.",
+              "is_correct": false,
+              "feedback": "Khi lựa chọn chính đã được quyết định, người dân khó góp ý về những đánh đổi quan trọng."
+            },
+            {
+              "text": "Chỉ hỏi ý kiến nhóm có thời gian dự họp vào ban ngày.",
+              "is_correct": false,
+              "feedback": "Cách này loại trừ một số cư dân bị hạn chế thời gian, dù họ có thể chịu tác động trực tiếp."
+            },
+            {
+              "text": "Đưa ra một phương án duy nhất và hỏi cư dân có đồng ý hay không.",
+              "is_correct": false,
+              "feedback": "Một lựa chọn duy nhất không giúp cộng đồng so sánh đánh đổi hoặc chỉ ra phương án khác."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 9,
+      "title": "Kết nối các khu vực mà không chuyển gánh nặng sang nơi khác",
+      "summary": "Các khu dân cư và nơi làm việc ở hai phía một hành lang xanh cần dịch vụ điện đáng tin cậy hơn, nhưng công trình mới có thể gây xung đột với nhà ở hoặc môi trường tại nơi đặt công trình. Quy hoạch cần so sánh sự phù hợp sử dụng đất và tác động của toàn phương án, thay vì giải quyết thiếu hụt ở một khu bằng cách chuyển gánh nặng sang khu khác.",
+      "learning_objectives": [
+        "So sánh các địa điểm tiềm năng dựa trên cách sử dụng đất hiện có và những người có thể chịu ảnh hưởng.",
+        "Phân biệt lợi ích về kết nối dịch vụ với tác động môi trường tại nơi đặt hạ tầng.",
+        "Đánh giá phương án theo cả lợi ích cung cấp điện và nguy cơ chuyển tác động sang cộng đồng khác."
+      ],
+      "facts": [
+        "Tính phù hợp sử dụng đất phụ thuộc vào hoạt động hiện có, người ở gần và giá trị môi trường của địa điểm; một vị trí thuận tiện cho hạ tầng vẫn có thể gây xung đột với nhà ở hoặc không gian sinh thái.",
+        "Kết nối tốt hơn giữa nguồn điện và nơi sử dụng không chỉ là xây thêm công trình: cần xem xét liệu dịch vụ có đến đúng nơi thiếu hụt hay không và công trình có tạo ra tác động không tương xứng tại nơi khác hay không.",
+        "So sánh phương án cần xem xét tổng thể tác động và nơi chịu tác động, thay vì chỉ đếm lợi ích tại khu vực nhận dịch vụ.",
+        "Nguồn điện ít phát thải trong quá trình vận hành có thể giảm một số tác động so với nguồn hóa thạch, nhưng không có nghĩa việc xây dựng và sử dụng đất không gây ảnh hưởng; kết quả phụ thuộc địa điểm và cách triển khai."
+      ],
+      "scenario": {
+        "context": "Một thành phố có khu xưởng ở phía ngoài và các cụm dân cư ở phía trong, giữa hai khu là một hành lang xanh được người dân sử dụng và có giá trị môi trường. Dịch vụ điện đến một số nơi làm việc chưa ổn định. Thành phố đang so sánh khả năng đặt Trạm biến áp gần khu xưởng với các phương án khác, trong khi cư dân gần hành lang xanh lo ngại tác động tích lũy lên khu vực của họ.",
+        "planning_challenge": "Cần cải thiện kết nối dịch vụ tới nơi thiếu điện mà không đặt gánh nặng môi trường hoặc xung đột sử dụng đất lên cộng đồng khác. Phương án thuận tiện cho khu xưởng chưa chắc là phương án phù hợp nhất với toàn thành phố.",
+        "player_task": "So sánh các địa điểm và cách cải thiện kết nối theo mức phục vụ khu vực đang thiếu, sự phù hợp với sử dụng đất xung quanh và tác động môi trường có thể chuyển sang nơi khác.",
+        "constraints": [
+          "Khu xưởng cần dịch vụ đáng tin cậy hơn nhưng các điểm thiếu dịch vụ không nằm cùng một vị trí.",
+          "Hành lang xanh được sử dụng cho sinh hoạt cộng đồng và có giá trị môi trường; mức độ nhạy cảm cụ thể của từng địa điểm chưa được xác định đầy đủ.",
+          "Cư dân ở các khu gần hạ tầng hiện hữu lo ngại việc tập trung thêm tác động trong khu vực của họ.",
+          "Thành phố cần cân nhắc phương án trong điều kiện thông tin về tác động môi trường còn chưa hoàn chỉnh."
+        ],
+        "reflection_question": "Nếu phương án rẻ hoặc thuận tiện hơn cho khu xưởng làm tăng áp lực lên hành lang xanh và cư dân lân cận, tiêu chí nào nên quyết định liệu sự đánh đổi đó có thể chấp nhận được?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi so sánh địa điểm cho hạ tầng nhằm cải thiện dịch vụ điện, lựa chọn nào thể hiện tốt nhất việc xem xét sự phù hợp sử dụng đất?",
+          "explanation": "Đánh giá cả hoạt động hiện có, người dân lân cận, nhu cầu kết nối và giá trị môi trường giúp tránh lựa chọn chỉ thuận lợi cho một khu vực nhưng gây xung đột lớn ở nơi đặt hạ tầng.",
+          "options": [
+            {
+              "text": "So sánh từng địa điểm về khu vực được phục vụ, hoạt động xung quanh và tác động có thể dồn lên cư dân hoặc hành lang xanh.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách so sánh này cân nhắc cả mục đích dịch vụ và sự phù hợp với bối cảnh tại chỗ."
+            },
+            {
+              "text": "Chọn địa điểm gần khu xưởng nhất mà không cần xem xét cư dân và hoạt động quanh đó.",
+              "is_correct": false,
+              "feedback": "Gần nơi cần dịch vụ không tự chứng minh địa điểm phù hợp hoặc công bằng với người sống gần hạ tầng."
+            },
+            {
+              "text": "Ưu tiên địa điểm ít phải thay đổi hoạt động của khu xưởng, dù ảnh hưởng tới khu dân cư lớn hơn.",
+              "is_correct": false,
+              "feedback": "Cách này đặt thuận lợi của một nhóm lên trên tác động tới cộng đồng khác."
+            },
+            {
+              "text": "Chọn nơi có nhiều khoảng đất trống nhất mà không xem xét giá trị sử dụng và sinh thái của đất.",
+              "is_correct": false,
+              "feedback": "Đất trống không đồng nghĩa đất không có giá trị hoặc không nhạy cảm với tác động."
+            }
+          ]
+        },
+        {
+          "prompt": "Thành phố muốn tăng kết nối dịch vụ nhưng tránh chuyển tác động môi trường sang cộng đồng khác. Cách đánh giá nào hợp lý nhất?",
+          "explanation": "Cần cân nhắc đồng thời nơi nhận lợi ích, nơi chịu tác động và loại tác động ở từng giai đoạn. Một phương án có thể giảm một loại tác động nhưng vẫn gây áp lực qua việc sử dụng đất hoặc xây dựng.",
+          "options": [
+            {
+              "text": "Đối chiếu lợi ích cung cấp điện với tác động tại từng địa điểm và xem có phương án đạt mục tiêu với gánh nặng phân bố công bằng hơn không.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này không đánh đồng lợi ích dịch vụ với việc không có tác động môi trường."
+            },
+            {
+              "text": "Chọn phương án được xem là ít phát thải khi vận hành mà không xem xét địa điểm xây dựng.",
+              "is_correct": false,
+              "feedback": "Phát thải vận hành chỉ là một phần; địa điểm và quá trình xây dựng cũng có thể gây tác động."
+            },
+            {
+              "text": "Đánh giá tác động chỉ ở khu vực sẽ nhận điện, không cần xét nơi đặt hạ tầng.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua những người có thể chịu ảnh hưởng tại nơi đặt công trình."
+            },
+            {
+              "text": "Tránh mọi phương án có bất kỳ tác động nào, kể cả khi không xác định được giải pháp thay thế.",
+              "is_correct": false,
+              "feedback": "Mục tiêu là so sánh và giảm tác động có thể tránh được, đồng thời đáp ứng nhu cầu dịch vụ, chứ không giả định có lựa chọn hoàn toàn không tác động."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 10,
+      "title": "Chuẩn bị hệ thống năng lượng cho rủi ro khí hậu và nhu cầu tương lai",
+      "summary": "Một khu vực thấp trong thành phố thường bị ngập sau mưa lớn, trong khi thời tiết nóng làm tăng nhu cầu duy trì các dịch vụ thiết yếu. Quyết định hôm nay cần bảo vệ những người dễ tổn thương mà không chuyển chi phí và rủi ro sang thế hệ sau; triển khai theo giai đoạn có thể giúp điều chỉnh khi thông tin và điều kiện thay đổi.",
+      "learning_objectives": [
+        "Đánh giá sự công bằng giữa các nhóm cư dân hiện tại và các thế hệ tương lai trong lựa chọn hạ tầng năng lượng.",
+        "Ưu tiên các dịch vụ và khu vực dễ bị tổn thương trước các nguy cơ gián đoạn.",
+        "Đề xuất cách triển khai theo giai đoạn có điểm đánh giá và khả năng điều chỉnh."
+      ],
+      "facts": [
+        "Rủi ro đối với hạ tầng phụ thuộc cả vào mối nguy, mức phơi nhiễm của công trình và khả năng phục hồi dịch vụ; chỉ biết khu vực có ngập không đủ để kết luận mọi công trình sẽ bị ảnh hưởng như nhau.",
+        "Công bằng giữa các thế hệ đòi hỏi xem xét ai nhận lợi ích, ai gánh chi phí và tác động kéo dài nào sẽ để lại cho người đến sau, chứ không chỉ so sánh chi phí trước mắt.",
+        "Ưu tiên nơi có người phụ thuộc nhiều vào dịch vụ thiết yếu có thể giảm thiệt hại bất bình đẳng, nhưng cần xem xét cả những nhóm ít có khả năng tự ứng phó.",
+        "Triển khai theo giai đoạn cho phép kiểm tra giả định và điều chỉnh ưu tiên sau khi có thêm thông tin; nếu không theo dõi kết quả và thay đổi kế hoạch, việc chia giai đoạn chỉ có thể trì hoãn rủi ro."
+      ],
+      "scenario": {
+        "context": "Một thành phố có khu dân cư thấp thường bị ngập sau mưa lớn và một phòng khám phục vụ người cao tuổi, người có bệnh nền. Những đợt nóng cũng làm dịch vụ thiết yếu phụ thuộc nhiều hơn vào nguồn điện ổn định. Thành phố đang cân nhắc gia cố các điểm dễ tổn thương, cải thiện nguồn cung và lựa chọn những hạng mục sẽ làm trước.",
+        "planning_challenge": "Nguồn lực và thông tin về mức độ rủi ro của từng điểm đều hạn chế. Làm trước nơi dễ triển khai có thể bỏ lại nhóm cư dân dễ tổn thương; đầu tư dàn trải hoặc cam kết khó điều chỉnh có thể để lại gánh nặng cho người dân trong tương lai.",
+        "player_task": "Chọn nguyên tắc ưu tiên và đề xuất cách chia giai đoạn, trong đó nêu rõ dịch vụ nào cần bảo vệ trước, thông tin nào cần kiểm tra thêm và khi nào nên điều chỉnh kế hoạch.",
+        "constraints": [
+          "Một số hạ tầng và người sử dụng nằm ở khu vực có nguy cơ ngập, nhưng mức phơi nhiễm khác nhau theo địa điểm.",
+          "Phòng khám cần duy trì một số dịch vụ trong đợt nóng, trong khi các hộ có hoàn cảnh khó khăn có ít lựa chọn ứng phó khi mất điện.",
+          "Thành phố chưa chắc chắn về mức độ và thời điểm của các đợt mưa lớn tiếp theo.",
+          "Lựa chọn đầu tư có thể tạo chi phí và tác động môi trường kéo dài, còn trì hoãn hành động có thể để một số nhóm tiếp tục chịu rủi ro."
+        ],
+        "reflection_question": "Làm thế nào để ưu tiên nhu cầu cấp thiết hiện tại mà không để người dân tương lai phải gánh một hệ thống tốn kém, khó điều chỉnh hoặc vẫn dễ tổn thương?"
+      },
+      "questions": [
+        {
+          "prompt": "Thành phố nên dùng nguyên tắc nào để đánh giá công bằng giữa cư dân hiện tại và các thế hệ tương lai?",
+          "explanation": "Cân nhắc phân bố lợi ích, rủi ro và gánh nặng lâu dài giúp bảo vệ người đang cần dịch vụ mà không bỏ qua hậu quả kéo dài cho người đến sau.",
+          "options": [
+            {
+              "text": "Ưu tiên duy trì dịch vụ thiết yếu cho nhóm dễ tổn thương, đồng thời đánh giá chi phí và tác động dài hạn của từng lựa chọn.",
+              "is_correct": true,
+              "feedback": "Đúng. Nguyên tắc này xét cả nhu cầu hiện tại lẫn gánh nặng có thể kéo dài sang tương lai."
+            },
+            {
+              "text": "Chọn phương án có thể khởi công nhanh nhất mà không xét ai đang chịu rủi ro hoặc chi phí dài hạn.",
+              "is_correct": false,
+              "feedback": "Tốc độ triển khai không tự bảo đảm lợi ích được chia sẻ công bằng hoặc rủi ro tương lai được giảm."
+            },
+            {
+              "text": "Dành toàn bộ ưu tiên cho người sử dụng hiện tại, vì hậu quả sau này chưa chắc chắn.",
+              "is_correct": false,
+              "feedback": "Bất định không làm mất đi trách nhiệm xem xét các tác động dài hạn và người sẽ sống với chúng."
+            },
+            {
+              "text": "Trì hoãn mọi hành động cho tới khi có thể dự đoán chính xác đợt ngập tiếp theo.",
+              "is_correct": false,
+              "feedback": "Không thể biết chính xác mọi sự cố; trì hoãn có thể khiến nhóm dễ tổn thương tiếp tục thiếu bảo vệ."
+            }
+          ]
+        },
+        {
+          "prompt": "Với thông tin còn thiếu và rủi ro không giống nhau giữa các khu vực, cách triển khai theo giai đoạn nào hợp lý nhất?",
+          "explanation": "Bắt đầu bằng việc đánh giá và giảm rủi ro cho dịch vụ thiết yếu tại nơi dễ tổn thương, rồi theo dõi và điều chỉnh các giai đoạn sau, giúp hành động kịp thời nhưng vẫn có thể thích ứng với thông tin mới.",
+          "options": [
+            {
+              "text": "Đánh giá các điểm dễ tổn thương, ưu tiên bảo vệ dịch vụ thiết yếu, rồi xem xét kết quả và điều chỉnh các bước tiếp theo.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này kết hợp ưu tiên theo rủi ro với cơ hội học hỏi và điều chỉnh."
+            },
+            {
+              "text": "Chia đều hạng mục cho mọi khu vực ngay từ đầu, bất kể mức độ dễ tổn thương.",
+              "is_correct": false,
+              "feedback": "Phân bổ đồng đều có thể bỏ qua nơi có hậu quả nghiêm trọng hơn nếu dịch vụ bị gián đoạn."
+            },
+            {
+              "text": "Hoãn mọi hạng mục cho đến khi dự báo rủi ro không còn bất định.",
+              "is_correct": false,
+              "feedback": "Bất định thường không biến mất hoàn toàn; chờ chắc chắn tuyệt đối có thể kéo dài rủi ro hiện tại."
+            },
+            {
+              "text": "Thực hiện trước toàn bộ kế hoạch tại nơi thuận tiện nhất rồi mới kiểm tra các giả định.",
+              "is_correct": false,
+              "feedback": "Cách này có thể khóa thành phố vào phương án chưa được kiểm chứng và để nơi rủi ro cao hơn chờ đợi."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 11,
+      "title": "Từ phòng ngừa đến phục hồi sau gián đoạn điện",
+      "summary": "Một đợt mưa lớn làm gián đoạn điện tại khu có phòng khám, chợ và một cụm nhà ở. Phản ứng sau sự cố rất quan trọng, nhưng cần phân biệt với phòng ngừa, chuẩn bị trước và phục hồi để tìm đúng nguyên nhân và tránh lặp lại tổn thất.",
+      "learning_objectives": [
+        "Phân biệt phòng ngừa, chuẩn bị, ứng phó và phục hồi trong quy hoạch dịch vụ năng lượng.",
+        "Giải thích chuỗi nguyên nhân có thể khiến một sự cố điện làm gián đoạn nhiều dịch vụ khác.",
+        "Chọn hành động phù hợp với giai đoạn và mức độ thông tin của tình huống."
+      ],
+      "facts": [
+        "Phòng ngừa nhằm giảm khả năng gián đoạn hoặc mức độ dễ tổn thương trước sự cố; chuẩn bị xác định trước người chịu trách nhiệm, ưu tiên dịch vụ và cách phối hợp khi sự cố xảy ra.",
+        "Ứng phó tập trung vào việc duy trì hoặc khôi phục dịch vụ trong và ngay sau sự cố; phục hồi xem xét cách đưa hệ thống trở lại hoạt động và giảm nguy cơ lặp lại.",
+        "Một mối nguy như mưa lớn không tự giải thích toàn bộ thiệt hại: vị trí hạ tầng, phụ thuộc chung và kế hoạch vận hành cũng ảnh hưởng đến việc sự cố lan sang các dịch vụ khác ra sao.",
+        "Chỉ khôi phục tình trạng cũ có thể giữ nguyên điểm yếu đã góp phần gây gián đoạn; đánh giá sau sự cố giúp xác định điều gì cần thay đổi, dù không bảo đảm loại bỏ mọi rủi ro."
+      ],
+      "scenario": {
+        "context": "Sau mưa lớn, một phần khu dân cư mất điện; phòng khám phải thu hẹp một số dịch vụ và chợ đóng cửa sớm. Thành phố đã có lực lượng ứng phó, nhưng chưa rõ gián đoạn bắt đầu ở đâu, những dịch vụ nào phụ thuộc cùng một điểm cấp điện và việc khôi phục sẽ mất bao lâu.",
+        "planning_challenge": "Thành phố cần xử lý nhu cầu trước mắt đồng thời tìm hiểu vì sao gián đoạn ảnh hưởng nhiều hoạt động. Chỉ tập trung khắc phục tức thời có thể bỏ lỡ cơ hội giảm rủi ro trong những đợt mưa sau.",
+        "player_task": "Phân loại các hành động theo phòng ngừa, chuẩn bị, ứng phó và phục hồi; sau đó chọn hành động tiếp theo phù hợp nhất với thông tin còn chưa đầy đủ.",
+        "constraints": [
+          "Không có thông tin chắc chắn về thời gian mưa lớn tiếp theo.",
+          "Phòng khám cần ưu tiên một số dịch vụ, nhưng việc xác định nguồn cấp thay thế cần phối hợp với đơn vị vận hành.",
+          "Các cơ sở bị ảnh hưởng có thể phụ thuộc vào cùng một điểm hoặc tuyến điện.",
+          "Nhân lực hiện có cần vừa hỗ trợ khôi phục vừa ghi nhận thông tin để tìm nguyên nhân."
+        ],
+        "reflection_question": "Sau khi khôi phục dịch vụ, thành phố nên cân bằng thế nào giữa sửa chữa nhanh và thay đổi những điểm yếu có thể khiến gián đoạn lan rộng lần nữa?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao một sự cố điện tại một điểm có thể khiến nhiều dịch vụ trong khu vực cùng bị gián đoạn?",
+          "explanation": "Nếu nhiều hoạt động cùng phụ thuộc vào một nguồn hoặc tuyến cấp điện dễ bị ảnh hưởng, một sự cố tại điểm chung có thể lan thành gián đoạn rộng. Cần kiểm tra sự phụ thuộc và mức phơi nhiễm thay vì quy mọi hậu quả cho mưa lớn.",
+          "options": [
+            {
+              "text": "Vì nhiều dịch vụ có thể phụ thuộc vào cùng một điểm cấp điện dễ bị ảnh hưởng, khiến sự cố lan sang các hoạt động khác.",
+              "is_correct": true,
+              "feedback": "Đúng. Sự phụ thuộc chung là một cơ chế có thể biến sự cố tại chỗ thành gián đoạn nhiều dịch vụ."
+            },
+            {
+              "text": "Vì mưa lớn luôn làm mọi cơ sở trong thành phố mất điện cùng lúc.",
+              "is_correct": false,
+              "feedback": "Tác động phụ thuộc vào vị trí, mức phơi nhiễm và cách hệ thống được tổ chức; không phải nơi nào cũng bị ảnh hưởng như nhau."
+            },
+            {
+              "text": "Vì phòng khám và chợ sử dụng cùng một loại dịch vụ nên nguyên nhân không cần được kiểm tra.",
+              "is_correct": false,
+              "feedback": "Cùng phụ thuộc vào điện không cho biết cụ thể điểm hỏng hay cách gián đoạn lan rộng."
+            },
+            {
+              "text": "Vì khôi phục chậm là nguyên nhân duy nhất khiến dịch vụ ban đầu bị gián đoạn.",
+              "is_correct": false,
+              "feedback": "Tốc độ khôi phục ảnh hưởng thời gian gián đoạn, nhưng không tự giải thích sự cố bắt đầu từ đâu hoặc lan như thế nào."
+            }
+          ]
+        },
+        {
+          "prompt": "Trong lúc chưa biết thời điểm khôi phục điện, thành phố nên làm gì trước để hỗ trợ người dân và phòng khám?",
+          "explanation": "Xác định dịch vụ thiết yếu, phối hợp với đơn vị vận hành và thông báo tình hình giúp ứng phó có trọng tâm ngay cả khi nguyên nhân chưa rõ; sau đó có thể dùng thông tin thu thập được để phục hồi tốt hơn.",
+          "options": [
+            {
+              "text": "Phối hợp xác định dịch vụ cần duy trì trước, chia sẻ thông tin về tình hình và chuẩn bị phương án hỗ trợ trong lúc khôi phục.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là ứng phó có ưu tiên, đồng thời tránh khẳng định điều chưa biết về thời gian hoặc nguyên nhân."
+            },
+            {
+              "text": "Đợi điều tra xong toàn bộ nguyên nhân rồi mới thông báo hoặc hỗ trợ các cơ sở bị ảnh hưởng.",
+              "is_correct": false,
+              "feedback": "Đợi đủ thông tin có thể làm chậm hỗ trợ trong khi người dân và phòng khám đang cần dịch vụ."
+            },
+            {
+              "text": "Khôi phục điện cho nơi dễ tiếp cận nhất mà không hỏi hoạt động nào thiết yếu.",
+              "is_correct": false,
+              "feedback": "Sự thuận tiện không phải tiêu chí đủ để quyết định ưu tiên khi phòng khám và sinh kế đang bị ảnh hưởng."
+            },
+            {
+              "text": "Xem việc sửa chữa tuyến điện là hoàn tất phục hồi và không cần đánh giá sau sự cố.",
+              "is_correct": false,
+              "feedback": "Sửa chữa giúp khôi phục, nhưng đánh giá sau đó vẫn cần thiết để hiểu điểm yếu và cân nhắc giảm rủi ro lặp lại."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "Duy trì dịch vụ khi một mắt xích năng lượng gặp sự cố",
+      "summary": "Một cụm nhà ở phụ thuộc nhiều vào một tuyến cấp điện; một lần bảo trì hoặc hỏng hóc có thể làm gián đoạn phòng khám và các cơ sở nhỏ. Quy hoạch dự phòng cần xem xét liệu còn nguồn hoặc tuyến thay thế thực sự hoạt động độc lập hay không, đồng thời so sánh độ tin cậy với tác động và tính khả thi của các phương án.",
+      "learning_objectives": [
+        "Giải thích dự phòng trong hệ thống năng lượng bằng mối quan hệ giữa các nguồn, tuyến cấp và điểm phụ thuộc chung.",
+        "Phân biệt sự đa dạng hình thức trên giấy với khả năng duy trì dịch vụ khi một mắt xích gặp sự cố.",
+        "So sánh một phương án tập trung với phương án đa dạng hơn theo tiêu chí liên tục dịch vụ, vận hành và tác động."
+      ],
+      "facts": [
+        "Dự phòng có nghĩa là có cách thay thế để duy trì dịch vụ khi một phần hệ thống ngừng hoạt động; có thêm công trình không đủ nếu mọi phương án vẫn phụ thuộc vào cùng một điểm hỏng.",
+        "Đa dạng nguồn hoặc tuyến có thể giảm phụ thuộc vào một mắt xích, nhưng mức lợi ích còn tùy vào cách các phần được kết nối, vận hành và chịu chung một rủi ro.",
+        "Một phương án tập trung có thể đơn giản hóa một số khía cạnh quản lý, nhưng sự cố tại điểm chung có thể ảnh hưởng nhiều nơi; một phương án phân tán hơn cũng cần phối hợp vận hành và đánh giá tác động tại các địa điểm.",
+        "Khả năng duy trì dịch vụ nên được đánh giá theo các nhu cầu thiết yếu và tình huống gián đoạn cụ thể, không chỉ theo số nguồn hoặc tên công trình."
+      ],
+      "scenario": {
+        "context": "Một cụm nhà ở có phòng khám, cơ sở chế biến thực phẩm nhỏ và các hộ dân đang phụ thuộc chủ yếu vào một tuyến cấp điện. Khi tuyến này cần bảo trì hoặc gặp hỏng hóc, các hoạt động cùng chịu ảnh hưởng. Thành phố đang cân nhắc tiếp tục dựa vào một nguồn tập trung được gia cố hoặc phát triển nguồn và cách kết nối đa dạng hơn.",
+        "planning_challenge": "Cả hai hướng đều có điểm mạnh và giới hạn: dựa vào một nguồn có thể dễ điều phối hơn nhưng giữ lại một điểm phụ thuộc chung; đa dạng hơn có thể giảm một số phụ thuộc nhưng đòi hỏi phối hợp và xem xét địa điểm, tác động và vận hành.",
+        "player_task": "So sánh hai hướng theo khả năng duy trì phòng khám và sinh kế khi một nguồn hoặc tuyến gặp sự cố, đồng thời chỉ ra các phụ thuộc chung và điều kiện vận hành cần kiểm tra.",
+        "constraints": [
+          "Một tuyến cấp điện hiện hữu là mắt xích quan trọng cho nhiều hoạt động.",
+          "Phòng khám và cơ sở chế biến cần dịch vụ ở những thời điểm khác nhau; không thể giả định mọi nhu cầu đều giống nhau.",
+          "Một nguồn bổ sung sẽ không tạo dự phòng hữu hiệu nếu vẫn phụ thuộc vào cùng điểm cấp hoặc cùng nguyên nhân gián đoạn.",
+          "Thành phố chưa có đủ thông tin để xác định phương án nào có thể vận hành độc lập hơn trong mọi tình huống."
+        ],
+        "reflection_question": "Nếu phương án đa dạng hơn làm giảm phụ thuộc chung nhưng khó phối hợp hơn, tiêu chí nào nên quyết định mức dự phòng phù hợp cho khu vực này?"
+      },
+      "questions": [
+        {
+          "prompt": "Trong quy hoạch năng lượng, điều gì phân biệt dự phòng thực sự với việc chỉ có thêm một công trình?",
+          "explanation": "Dự phòng hữu hiệu là khả năng duy trì dịch vụ khi một mắt xích hỏng. Nếu nguồn hoặc tuyến bổ sung vẫn phụ thuộc vào cùng điểm yếu, việc có thêm công trình chưa chắc giúp hệ thống tiếp tục hoạt động.",
+          "options": [
+            {
+              "text": "Có một nguồn hoặc tuyến thay thế có thể duy trì dịch vụ thiết yếu mà không phụ thuộc vào cùng điểm hỏng.",
+              "is_correct": true,
+              "feedback": "Đúng. Tính độc lập với nguyên nhân sự cố là điều làm cho phương án thay thế tạo ra dự phòng thực sự."
+            },
+            {
+              "text": "Có nhiều công trình hơn, bất kể chúng có chung điểm cấp hoặc cùng dễ bị gián đoạn hay không.",
+              "is_correct": false,
+              "feedback": "Số lượng công trình không cho biết chúng có thể thay thế nhau khi một điểm chung gặp sự cố hay không."
+            },
+            {
+              "text": "Có một nguồn chính đủ lớn để phục vụ mọi nhu cầu trong điều kiện bình thường.",
+              "is_correct": false,
+              "feedback": "Phục vụ đủ khi mọi thứ hoạt động không chứng minh dịch vụ sẽ tiếp tục khi nguồn chính gặp sự cố."
+            },
+            {
+              "text": "Có kế hoạch sửa chữa sau khi sự cố xảy ra, dù không có cách duy trì dịch vụ trong lúc sửa.",
+              "is_correct": false,
+              "feedback": "Kế hoạch sửa chữa hỗ trợ phục hồi nhưng không tự tạo lựa chọn thay thế để duy trì dịch vụ."
+            }
+          ]
+        },
+        {
+          "prompt": "Theo tiêu chí duy trì dịch vụ thiết yếu khi một mắt xích gặp sự cố, cách so sánh hai phương án nào thuyết phục nhất?",
+          "explanation": "Cần kiểm tra phụ thuộc chung và khả năng vận hành trong tình huống gián đoạn cụ thể. Phương án đa dạng hơn chỉ có lợi nếu các thành phần có thể duy trì dịch vụ khi tuyến hoặc nguồn chính gặp sự cố; phương án tập trung cần được đánh giá theo cùng tiêu chí.",
+          "options": [
+            {
+              "text": "Kiểm tra, với từng phương án, liệu phòng khám và cơ sở nhỏ có thể tiếp tục nhận dịch vụ khi nguồn hoặc tuyến chính gặp sự cố hay không.",
+              "is_correct": true,
+              "feedback": "Đúng. Cùng một tiêu chí về tính liên tục giúp so sánh thực chất thay vì giả định một kiểu tổ chức luôn tốt hơn."
+            },
+            {
+              "text": "Chọn phương án tập trung vì ít đầu mối quản lý hơn, mà không kiểm tra điểm phụ thuộc chung.",
+              "is_correct": false,
+              "feedback": "Dễ quản lý không cho biết dịch vụ có tiếp tục khi nguồn hoặc tuyến chính ngừng hoạt động hay không."
+            },
+            {
+              "text": "Chọn phương án đa dạng hơn chỉ vì có nhiều loại công trình, dù chưa rõ chúng có thể hỗ trợ nhau khi gián đoạn.",
+              "is_correct": false,
+              "feedback": "Nhiều loại công trình không bảo đảm các nguồn có thể thay thế hoặc độc lập về kết nối và rủi ro."
+            },
+            {
+              "text": "So sánh hai phương án theo số lượng công trình thay vì hoạt động nào được duy trì khi có sự cố.",
+              "is_correct": false,
+              "feedback": "Số công trình không trả lời câu hỏi quan trọng là dịch vụ thiết yếu có tiếp tục đến người dùng hay không."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

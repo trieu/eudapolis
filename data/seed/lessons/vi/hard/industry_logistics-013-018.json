@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "industry_logistics",
+  "language_code": "vi",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_05b20ca2ab9ba693006af436d34c8c87d2b1f4dfbe426f11c2",
+  "lessons": [
+    {
+      "scenario_number": 13,
+      "title": "Giữ lối đi, giữ nhịp khu phố",
+      "summary": "Kho hàng có thể đem việc làm đến gần khu dân cư, nhưng xe tải và lối vào hàng hóa có thể cắt ngang những tuyến người dân dùng hằng ngày. Bài học này đặt trọng tâm vào việc giữ kết nối an toàn mà không bỏ qua nhu cầu vận hành và tác động môi trường của hoạt động logistics.",
+      "learning_objectives": [
+        "Nhận diện cách luồng xe hàng có thể làm giảm khả năng tiếp cận các điểm sinh hoạt thường ngày.",
+        "So sánh rủi ro theo tuyến đường, thời điểm và nhóm cư dân bị ảnh hưởng.",
+        "Ưu tiên một bước lập kế hoạch dựa trên mức độ phơi nhiễm và nhu cầu đi lại thiết yếu."
+      ],
+      "facts": [
+        "Khoảng cách gần nơi làm việc không đồng nghĩa với khả năng tiếp cận tốt: lối đi bị xe tải cắt ngang hoặc thiếu chỗ sang đường an toàn có thể khiến việc đi bộ trở nên khó khăn.",
+        "Đánh giá luồng xe trên toàn mạng lưới đường giúp tránh giảm xung đột ở một điểm nhưng lại chuyển xe, tiếng ồn hoặc khói thải sang tuyến khác.",
+        "Lợi ích việc làm và gánh nặng giao thông có thể rơi vào những nhóm khác nhau; tổng lợi ích của khu vực không cho biết ai đang chịu rủi ro lớn nhất.",
+        "Cách bố trí công trình không tự bảo đảm khu phố vẫn kết nối thuận tiện. Lịch giao nhận, hướng dẫn vận hành và việc duy trì lối đi cũng ảnh hưởng đến kết quả."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố đang xem xét đặt Kho hàng ở rìa khu dân cư. Công nhân làm ca mong có việc gần nhà; phụ huynh, người cao tuổi và người đi chợ thường dùng một tuyến đường duy nhất, nơi lối vào xe hàng sẽ giao cắt với đường đi bộ.",
+        "planning_challenge": "Thành phố cần cân bằng cơ hội việc làm và vận chuyển hàng hóa với khả năng đi lại an toàn, sự gắn kết của khu phố và nguy cơ tiếng ồn, khí thải tăng quanh tuyến dân cư.",
+        "player_task": "Hãy xác định rủi ro kết nối cần xử lý trước, rồi ưu tiên cách dùng thời gian phối hợp có hạn để bảo vệ tuyến đi bộ thiết yếu mà vẫn duy trì hoạt động giao nhận.",
+        "constraints": [
+          "Chỉ có một tuyến đi bộ thuận tiện nối khu dân cư với điểm xe buýt và chợ.",
+          "Đường vào dự kiến của xe hàng dùng chung một đoạn đường hẹp với người đi bộ.",
+          "Giờ đi học, đi chợ và đổi ca có thể trùng với giờ xe hàng đến.",
+          "Không có tuyến đường thay thế sẵn sàng; đổi hướng xe có thể chuyển ảnh hưởng sang khu dân cư khác."
+        ],
+        "reflection_question": "Nếu việc bảo vệ một tuyến đi bộ khiến xe hàng phải đổi giờ hoặc đổi đường, bạn sẽ cân nhắc lợi ích và gánh nặng của các nhóm cư dân ở những tuyến khác như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi chọn biện pháp, rủi ro nào cần được chẩn đoán đầu tiên để hiểu liệu khu phố có còn tiếp cận thuận tiện hay không?",
+          "explanation": "Cần xem nơi và thời điểm luồng xe hàng giao cắt với tuyến đi bộ thiết yếu, đồng thời xác định ai sử dụng tuyến đó. Chỉ nhìn số việc làm hoặc khoảng cách đến Kho hàng sẽ bỏ sót rào cản tiếp cận và mức phơi nhiễm không đồng đều.",
+          "options": [
+            {
+              "text": "So sánh số việc làm dự kiến với tổng số cư dân trong toàn thành phố.",
+              "is_correct": false,
+              "feedback": "So sánh này không cho biết người dân có thể đi lại an toàn qua lối xe hàng hay nhóm nào thường xuyên gặp xung đột."
+            },
+            {
+              "text": "Lập bản đồ các điểm giao cắt, thời điểm sử dụng và nhóm người cần tuyến đi bộ đó.",
+              "is_correct": true,
+              "feedback": "Cách này làm rõ cả vị trí lẫn thời gian rủi ro, giúp ưu tiên tuyến phục vụ nhu cầu đi lại thiết yếu thay vì dựa vào số liệu tổng quát."
+            },
+            {
+              "text": "Ước tính mức độ thuận tiện chỉ bằng khoảng cách từ nhà đến Kho hàng.",
+              "is_correct": false,
+              "feedback": "Khoảng cách gần không phản ánh việc lối đi có bị xe tải cắt ngang hay người đi bộ có tuyến an toàn hay không."
+            },
+            {
+              "text": "Đánh giá khả năng giao nhận chỉ theo lượng hàng mà cơ sở dự kiến tiếp nhận.",
+              "is_correct": false,
+              "feedback": "Lượng hàng có thể liên quan đến vận hành nhưng không xác định được rủi ro đối với việc đi bộ và sinh hoạt khu phố."
+            }
+          ]
+        },
+        {
+          "prompt": "Thời gian phối hợp của thành phố có hạn. Nếu tiêu chí ưu tiên là giảm nguy cơ cho người cần tuyến đi bộ thiết yếu, nên dành thời gian trước tiên cho việc nào?",
+          "explanation": "Lập bản đồ điểm xung đột rồi phối hợp bảo vệ lối đi và điều chỉnh lịch giao nhận giải quyết trực tiếp rủi ro đã xác định. Việc này cũng giúp cân nhắc vận hành logistics thay vì mặc định rằng chỉ cần ngăn xe hàng là đủ.",
+          "options": [
+            {
+              "text": "Tập trung quảng bá cơ hội việc làm trước khi tìm hiểu luồng xe trên tuyến đi bộ.",
+              "is_correct": false,
+              "feedback": "Thông tin việc làm có ích nhưng không xử lý rủi ro giao cắt đang ảnh hưởng đến khả năng tiếp cận hằng ngày."
+            },
+            {
+              "text": "Ưu tiên nhận thêm hàng vào giờ cao điểm để cơ sở sớm đạt công suất vận hành mong muốn.",
+              "is_correct": false,
+              "feedback": "Cách này đặt mục tiêu vận hành lên trước mà chưa kiểm tra tác động của giờ cao điểm lên người đi bộ."
+            },
+            {
+              "text": "Xác định điểm và giờ xung đột, rồi phối hợp phương án lối đi an toàn cùng lịch giao nhận phù hợp.",
+              "is_correct": true,
+              "feedback": "Đây là bước ưu tiên dựa trên mức độ phơi nhiễm và nhu cầu đi lại, đồng thời xem xét cách duy trì hoạt động giao hàng."
+            },
+            {
+              "text": "Dồn mọi xe hàng sang một tuyến khác trước khi hỏi cư dân tuyến đó thường đi lại khi nào.",
+              "is_correct": false,
+              "feedback": "Chuyển luồng xe mà không kiểm tra tuyến nhận xe có thể chỉ chuyển rủi ro sang một nhóm cư dân khác."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 14,
+      "title": "Việc làm gần nhà, nhà ở còn vừa túi",
+      "summary": "Một Trung tâm phân phối có thể đem cơ hội việc làm đến gần cư dân, nhưng khu vực lân cận cũng có thể phải gánh thêm giao thông và áp lực lên nhà ở giá thấp. Quyết định công bằng cần xem ai tiếp cận được lợi ích, ai chịu tác động và liệu cư dân hiện tại còn có thể sống gần nơi làm việc về lâu dài hay không.",
+      "learning_objectives": [
+        "So sánh cách phân bố lợi ích việc làm và gánh nặng môi trường giữa các nhóm cư dân.",
+        "Đánh giá nguy cơ loại trừ hoặc dịch chuyển mà không coi đó là kết quả chắc chắn.",
+        "Nêu một hệ quả dài hạn có thể xảy ra khi phát triển công nghiệp thiếu biện pháp bảo vệ cư dân."
+      ],
+      "facts": [
+        "Việc làm ở gần khu dân cư chỉ tạo cơ hội tiếp cận nếu cư dân có thể đi đến nơi làm việc và đáp ứng các điều kiện tuyển dụng; vị trí gần không bảo đảm lợi ích được chia đều.",
+        "Ô nhiễm, tiếng ồn và xe tải có thể tập trung quanh một số tuyến hoặc nhóm nhà ở. Số liệu trung bình của toàn thành phố có thể che khuất các gánh nặng cục bộ.",
+        "Hoạt động công nghiệp có thể làm tăng sức ép lên đất và nhà ở trong một số bối cảnh, nhưng mức độ và diễn biến phụ thuộc thị trường cùng quyết định địa phương; không nên xem dịch chuyển là tất yếu.",
+        "Nếu người thuê nhà hoặc cơ sở nhỏ phải rời đi, lợi ích việc làm tại chỗ có thể kém hữu ích với họ, đồng thời hành trình đi làm có thể dài hơn."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố cân nhắc đặt Trung tâm phân phối cạnh khu nhà thuê giá thấp và một dãy cơ sở kinh doanh nhỏ. Một số người dân muốn có việc gần nhà, trong khi người thuê và chủ cơ sở nhỏ lo rằng xe hàng, tiếng ồn và sức ép lên chi phí sinh sống sẽ phân bổ không công bằng.",
+        "planning_challenge": "Thành phố cần cân bằng việc làm và giá trị kinh tế với khả năng duy trì nhà ở vừa túi tiền, hoạt động kinh doanh nhỏ và môi trường sống của những người hiện đang ở gần địa điểm dự kiến.",
+        "player_task": "Hãy so sánh các phương án theo tiêu chí lợi ích việc làm và gánh nặng không bị dồn vào một nhóm; đồng thời chỉ ra hệ quả dài hạn cần được tính đến trước khi chốt địa điểm và cách vận hành.",
+        "constraints": [
+          "Địa điểm dự kiến nằm sát khu nhà thuê, còn lựa chọn thay thế chưa được xác định.",
+          "Tuyến xe hàng đi qua đường dân cư mà người thuê nhà và khách của các cơ sở nhỏ thường sử dụng.",
+          "Thành phố chưa biết có bao nhiêu cư dân địa phương sẽ tiếp cận được việc làm tại Trung tâm phân phối.",
+          "Cư dân thuê nhà và chủ cơ sở nhỏ có ít thời gian tham gia các cuộc họp ban ngày."
+        ],
+        "reflection_question": "Bạn sẽ cân nhắc thế nào nếu phương án tạo việc làm tại chỗ nhưng có nguy cơ khiến một số cư dân hiện tại khó tiếp tục sống hoặc kinh doanh gần đó?"
+      },
+      "questions": [
+        {
+          "prompt": "Phương án nào thể hiện đánh giá công bằng không gian và xã hội tốt nhất trước khi quyết định địa điểm?",
+          "explanation": "Đánh giá công bằng cần cho thấy lợi ích việc làm và gánh nặng giao thông, tiếng ồn được phân bố ra sao giữa người thuê nhà, lao động và các nhóm khác. Chỉ số tổng của toàn thành phố không cho thấy liệu một khu dân cư đang phải chịu phần lớn tác động hay không.",
+          "options": [
+            {
+              "text": "Đối chiếu khả năng tiếp cận việc làm và mức phơi nhiễm giao thông theo từng khu vực, đồng thời tìm cách tránh dồn tác động lên người thuê nhà.",
+              "is_correct": true,
+              "feedback": "Cách này xem xét cả lợi ích lẫn gánh nặng theo nơi ở và nhóm người, qua đó làm rõ ai thực sự được hưởng lợi và ai chịu ảnh hưởng."
+            },
+            {
+              "text": "Chọn địa điểm có thể xử lý nhiều hàng hóa nhất, rồi dùng số việc làm toàn thành phố để đại diện cho mức công bằng.",
+              "is_correct": false,
+              "feedback": "Tổng số việc làm không cho biết người dân quanh địa điểm có tiếp cận được việc làm hay đang gánh nhiều tác động hơn nơi khác."
+            },
+            {
+              "text": "Đánh giá công bằng chỉ bằng khoảng cách giữa Trung tâm phân phối và khu nhà thuê.",
+              "is_correct": false,
+              "feedback": "Khoảng cách không đo được mức phơi nhiễm, khả năng đi làm hay liệu lợi ích và chi phí có tập trung vào cùng một nhóm."
+            },
+            {
+              "text": "Ưu tiên giảm xe trên một tuyến bất kể lượng xe và tác động chuyển sang khu dân cư nào.",
+              "is_correct": false,
+              "feedback": "Giảm ảnh hưởng ở một tuyến có thể chuyển xe và gánh nặng sang nơi khác; đánh giá công bằng cần xem toàn bộ khu vực liên quan."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố cho phép hoạt động phát triển mà không theo dõi sức ép lên nhà ở và cơ sở nhỏ, hệ quả dài hạn nào cần được xem xét?",
+          "explanation": "Trong một số bối cảnh, hoạt động mới có thể góp phần làm tăng sức ép lên đất và nhà ở. Nếu cư dân hoặc cơ sở nhỏ phải rời đi, họ có thể không còn tiếp cận được việc làm địa phương và phải di chuyển xa hơn; đây là nguy cơ cần theo dõi, không phải kết quả chắc chắn.",
+          "options": [
+            {
+              "text": "Cư dân hiện tại chắc chắn sẽ tiếp cận được mọi việc làm mới vì nơi làm việc ở gần nhà.",
+              "is_correct": false,
+              "feedback": "Vị trí gần không bảo đảm người dân đáp ứng điều kiện tuyển dụng hoặc có thể duy trì chỗ ở gần nơi làm việc."
+            },
+            {
+              "text": "Tác động lên nhà ở sẽ tự biến mất ngay khi Trung tâm phân phối đi vào hoạt động.",
+              "is_correct": false,
+              "feedback": "Không có cơ sở để cho rằng áp lực lên nhà ở tự chấm dứt; các thay đổi có thể tiếp diễn và cần được quan sát."
+            },
+            {
+              "text": "Tổng số việc làm có thể tăng, nên việc cư dân hoặc cơ sở nhỏ phải rời đi không còn đáng xem xét.",
+              "is_correct": false,
+              "feedback": "Lợi ích tổng thể không xóa bỏ hậu quả đối với những người mất chỗ ở, sinh kế hoặc khả năng tiếp cận việc làm tại chỗ."
+            },
+            {
+              "text": "Một số cư dân hoặc cơ sở nhỏ có thể phải chuyển đi, làm lợi ích việc làm tại chỗ kém tiếp cận và hành trình đi làm dài hơn.",
+              "is_correct": true,
+              "feedback": "Đây là một hệ quả dài hạn có thể xảy ra nếu sức ép lên nhà ở và kinh doanh không được xem xét, đồng thời không khẳng định nó chắc chắn sẽ xảy ra."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 15,
+      "title": "Phối hợp trước khi mở luồng hàng",
+      "summary": "Một khu công nghiệp cũ được đề xuất chuyển thành nơi lưu trữ và phân phối hàng, nhưng tình trạng đất và khả năng đáp ứng của đường sá, tiện ích còn chưa rõ. Quyết định chỉ bền vững khi các cơ quan, đơn vị vận hành và cộng đồng cùng xem xét những phụ thuộc lẫn nhau, thay vì giải quyết từng vấn đề riêng rẽ.",
+      "learning_objectives": [
+        "Xác định những quyết định của cơ quan và đơn vị vận hành cần được phối hợp trước khi triển khai.",
+        "Giải thích vì sao thông tin về đất, tiện ích và luồng xe có thể làm thay đổi trình tự quyết định.",
+        "Phân tích cách một biện pháp giảm tác động ở nơi này có thể chuyển tác động sang nơi khác."
+      ],
+      "facts": [
+        "Một địa điểm công nghiệp chỉ có thể vận hành phù hợp khi các quyết định về đất, đường vận chuyển, tiện ích và bảo vệ môi trường được xem xét cùng nhau.",
+        "Nếu tình trạng đất chưa rõ, việc đánh giá trước khi chốt phương án giúp tránh cam kết dựa trên giả định chưa được kiểm chứng; phạm vi xử lý cần tùy theo kết quả đánh giá.",
+        "Nhà vận hành và nhà cung cấp dịch vụ có thông tin về lịch, tuyến và nhu cầu hoạt động, còn cư dân và người lao động có hiểu biết về những tác động thường nhật mà dữ liệu vận hành có thể bỏ sót.",
+        "Quy định hạn chế xe ở một tuyến có thể khiến xe chuyển sang tuyến khác hoặc dồn vào thời điểm khác. Đánh giá cần theo dõi hệ quả trên toàn khu vực, không chỉ nơi áp dụng quy định."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố muốn tái sử dụng một khu đất công nghiệp cũ cho hoạt động kho bãi và vận chuyển. Tình trạng đất chưa được làm rõ; cư dân gần đó lo về xe hàng, còn nhà vận hành cần biết khả năng kết nối đường và tiện ích trước khi lập kế hoạch.",
+        "planning_challenge": "Các quyết định về đánh giá và xử lý đất, tuyến xe, tiện ích và bảo vệ khu dân cư phụ thuộc lẫn nhau. Nếu một bên chốt trước, phương án có thể tạo chi phí hoặc rủi ro cho bên khác.",
+        "player_task": "Hãy xác định những bên cần phối hợp trước khi cam kết phương án, rồi đánh giá một biện pháp hạn chế xe theo tiêu chí không chuyển gánh nặng sang khu dân cư khác.",
+        "constraints": [
+          "Tình trạng đất cũ chưa được xác định đầy đủ.",
+          "Đường hiện có đi qua cả khu dân cư và khu vực có hoạt động kinh doanh.",
+          "Khả năng đáp ứng của tiện ích và tính phù hợp của các tuyến xe chưa được xác minh.",
+          "Người lao động và cư dân có lịch sinh hoạt khác nhau, nhưng chưa có kênh phối hợp thường xuyên với nhà vận hành."
+        ],
+        "reflection_question": "Nếu biện pháp bảo vệ một khu phố làm tăng xe hoặc tiếng ồn ở nơi khác, bạn sẽ thiết kế cách phối hợp và xem xét lại quyết định ra sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi thành phố cam kết sử dụng khu đất, cách phối hợp nào giải quyết tốt nhất các phụ thuộc giữa những quyết định liên quan?",
+          "explanation": "Đánh giá đất, khả năng đáp ứng của tiện ích và lựa chọn tuyến xe có thể làm thay đổi tính khả thi của nhau. Phối hợp liên ngành với nhà vận hành và những người chịu ảnh hưởng giúp các quyết định được đưa ra dựa trên thông tin chung, thay vì giả định rời rạc.",
+          "options": [
+            {
+              "text": "Để nhà vận hành chọn tuyến trước, rồi yêu cầu các cơ quan khác điều chỉnh theo lựa chọn đó.",
+              "is_correct": false,
+              "feedback": "Cách này chốt một yếu tố quan trọng trước khi biết tình trạng đất, tiện ích và tác động tới các khu dân cư."
+            },
+            {
+              "text": "Chỉ tham vấn cư dân sau khi phương án đất và tuyến vận chuyển đã được quyết định.",
+              "is_correct": false,
+              "feedback": "Tham vấn muộn hạn chế khả năng sử dụng hiểu biết của cư dân để định hình các quyết định còn phụ thuộc lẫn nhau."
+            },
+            {
+              "text": "Lập quy trình chung để cơ quan phụ trách đất, môi trường, đường và tiện ích phối hợp với nhà vận hành cùng cộng đồng bị ảnh hưởng.",
+              "is_correct": true,
+              "feedback": "Quy trình chung giúp đối chiếu thông tin và trình tự giữa các lĩnh vực, đồng thời đưa kinh nghiệm của người chịu tác động vào lúc phương án còn có thể điều chỉnh."
+            },
+            {
+              "text": "Cho từng cơ quan tự đánh giá phần việc của mình và chỉ tổng hợp kết quả sau khi hoàn tất.",
+              "is_correct": false,
+              "feedback": "Đánh giá riêng lẻ có thể bỏ sót xung đột và phụ thuộc giữa tình trạng đất, tuyến xe và năng lực tiện ích."
+            }
+          ]
+        },
+        {
+          "prompt": "Thành phố hạn chế xe hàng trên tuyến chính để giảm ảnh hưởng đến một khu phố. Phân tích nào giúp phát hiện hệ quả ngoài dự kiến tốt nhất?",
+          "explanation": "Hạn chế trên một tuyến có thể làm xe chuyển sang tuyến dân cư khác hoặc tập trung vào thời điểm khác. Đánh giá các thay đổi theo mạng lưới đường và phối hợp với những nơi nhận luồng xe sẽ cho biết liệu gánh nặng có được giảm hay chỉ bị chuyển đi.",
+          "options": [
+            {
+              "text": "Kiểm tra xem số xe trên tuyến chính có giảm, rồi kết luận biện pháp đã giải quyết vấn đề.",
+              "is_correct": false,
+              "feedback": "Chỉ kiểm tra tuyến bị hạn chế sẽ bỏ qua khả năng xe và tác động chuyển sang đường khác."
+            },
+            {
+              "text": "Theo dõi thay đổi về luồng xe và thời điểm hoạt động trên các tuyến lân cận, rồi cùng cư dân và nhà vận hành xem xét điều chỉnh.",
+              "is_correct": true,
+              "feedback": "Cách này kiểm tra hệ quả ngoài khu vực áp dụng quy định và tạo cơ hội điều chỉnh khi phát hiện gánh nặng bị chuyển dịch."
+            },
+            {
+              "text": "Giữ nguyên quy định bất kể xe đổi tuyến hay người dân ở nơi khác báo cáo tác động.",
+              "is_correct": false,
+              "feedback": "Không xem xét phản hồi và thay đổi trên mạng lưới có thể khiến một biện pháp tốt cho nơi này gây hại cho nơi khác."
+            },
+            {
+              "text": "Tăng số chuyến xe để hoàn thành giao nhận nhanh hơn trong khung giờ được phép.",
+              "is_correct": false,
+              "feedback": "Tăng chuyến có thể làm trầm trọng thêm áp lực giao thông và không cho biết tác động đã chuyển sang tuyến nào."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 16,
+      "title": "Lịch xe phù hợp với nhịp sống",
+      "summary": "Một tuyến xe hàng đi chung với đường đến trường, lối đi của người cao tuổi và hành trình của người lao động khuyết tật. Một chính sách tốt cần giảm xung đột mà không đẩy tiếng ồn, xe tải hoặc rào cản tiếp cận sang nhóm người và thời điểm khác.",
+      "learning_objectives": [
+        "Đánh giá chính sách điều phối xe hàng dựa trên tác động tới các nhóm có lịch trình và khả năng đi lại khác nhau.",
+        "Phân biệt khả năng tiếp cận thực tế với việc chỉ có một lối đi được ghi nhận trên sơ đồ.",
+        "Chọn chỉ báo có thể phát hiện xung đột và chênh lệch giữa các thời điểm, tuyến đường hoặc nhóm người."
+      ],
+      "facts": [
+        "Một lối đi chỉ hữu ích nếu người dùng có khả năng đi qua thực tế; vỉa hè bị xe chắn hoặc lối sang đường không phù hợp có thể loại trừ người dùng dù tuyến vẫn tồn tại.",
+        "Quy định giờ xe có thể giảm xung đột vào một số thời điểm nhưng cũng có thể dồn tiếng ồn hoặc giao thông sang buổi tối hay một tuyến khác.",
+        "Người cao tuổi, trẻ em, người khuyết tật, người chăm sóc và lao động theo ca có lịch trình cũng như nhu cầu đi lại khác nhau; một mức trung bình có thể che lấp trải nghiệm của họ.",
+        "Chỉ báo hữu ích gắn với mục tiêu chính sách, chẳng hạn tình trạng xung đột hoặc lối đi bị cản trở theo thời điểm và vị trí. Lượng hàng được giao không tự cho biết đường đi có an toàn và dễ tiếp cận hay không."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một Nhà máy và khu vực giao nhận nằm cạnh khu dân cư. Trẻ em đi học, người cao tuổi đi chợ, công nhân khuyết tật và lao động đổi ca cùng dùng một lối đi gần đường xe hàng.",
+        "planning_challenge": "Thành phố đang xem xét cấm xe tải trong toàn bộ buổi sáng để giảm xung đột vào giờ đi học. Tuy nhiên, thay đổi giờ có thể khiến xe dồn sang buổi tối; lối đi hiện tại cũng cần sử dụng được với những người có khả năng di chuyển khác nhau.",
+        "player_task": "Hãy đánh giá đề xuất theo tiêu chí giảm xung đột cho các nhóm dễ bị ảnh hưởng mà không chuyển gánh nặng sang giờ hoặc tuyến khác, rồi chọn chỉ báo phù hợp để theo dõi kết quả.",
+        "constraints": [
+          "Lối đi bộ và đường xe hàng giao cắt tại một điểm thường được sử dụng.",
+          "Giờ đi học và thời điểm đổi ca có thể trùng nhau.",
+          "Không phải mọi người đều có thể dùng một lối đi hẹp hoặc bị xe chắn.",
+          "Không có tuyến thay thế sẵn sàng, trong khi người dân cũng quan ngại tiếng ồn vào buổi tối."
+        ],
+        "reflection_question": "Nếu điều chỉnh giờ giao nhận làm một nhóm đi lại thuận lợi hơn nhưng khiến nhóm khác chịu thêm tiếng ồn hoặc bất tiện, bạn sẽ cân bằng và xem xét lại chính sách thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Thành phố đề xuất cấm xe tải suốt buổi sáng. Cách đánh giá chính sách nào phù hợp nhất với tiêu chí vừa bảo vệ người đi lại vừa tránh chuyển tác động?",
+          "explanation": "Một lệnh cấm theo khung giờ có thể hữu ích ở nơi và thời điểm cụ thể, nhưng chưa chắc phù hợp nếu xe dồn sang giờ tối hoặc tuyến khác. Đánh giá theo lịch sinh hoạt và khả năng tiếp cận thực tế giúp chính sách tránh tạo lợi ích cho một nhóm bằng cách chuyển gánh nặng cho nhóm khác.",
+          "options": [
+            {
+              "text": "Thông qua lệnh cấm ngay vì giảm xe buổi sáng luôn đồng nghĩa với giảm rủi ro cho mọi người.",
+              "is_correct": false,
+              "feedback": "Giảm xe vào một thời điểm không cho biết xe có chuyển sang thời điểm hoặc tuyến gây ảnh hưởng đến nhóm khác hay không."
+            },
+            {
+              "text": "Đánh giá chính sách chỉ bằng mức độ đáp ứng lịch giao hàng của Nhà máy.",
+              "is_correct": false,
+              "feedback": "Khả năng vận hành là một yếu tố, nhưng tiêu chí này bỏ qua an toàn, khả năng tiếp cận và ảnh hưởng đến cư dân."
+            },
+            {
+              "text": "Giữ nguyên giờ xe hiện tại và chỉ yêu cầu người đi bộ tự tránh thời điểm giao hàng.",
+              "is_correct": false,
+              "feedback": "Cách này đặt trách nhiệm lên người đi bộ, kể cả người có ít lựa chọn về giờ hoặc tuyến đi lại, thay vì đánh giá chính sách vận hành."
+            },
+            {
+              "text": "Đối chiếu giờ đi lại của các nhóm với lịch xe, thử phương án phù hợp tại chỗ và kiểm tra xem xe có dồn sang nơi hoặc giờ khác không.",
+              "is_correct": true,
+              "feedback": "Cách này kiểm tra cả mục tiêu an toàn lẫn hệ quả chuyển dịch, đồng thời tính đến sự khác nhau về lịch trình và khả năng đi lại."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố muốn biết lối đi có thực sự an toàn và dễ tiếp cận hơn sau khi điều chỉnh lịch xe, chỉ báo nào hữu ích nhất?",
+          "explanation": "Ghi nhận tình trạng xung đột và lối đi bị cản trở theo thời điểm, vị trí và nhóm người sử dụng sẽ cho biết ai còn gặp khó khăn. Chỉ số giao hàng hoặc tổng lượng xe riêng lẻ không đo được khả năng đi lại thực tế.",
+          "options": [
+            {
+              "text": "Ghi nhận xung đột hoặc lối đi bị cản trở theo thời điểm, vị trí và nhóm người sử dụng.",
+              "is_correct": true,
+              "feedback": "Chỉ báo này gắn trực tiếp với mục tiêu chính sách và giúp nhận ra vấn đề vẫn còn ở những thời điểm hoặc nhóm cụ thể."
+            },
+            {
+              "text": "Theo dõi tổng lượng hàng được giao qua Nhà máy trong mỗi giai đoạn.",
+              "is_correct": false,
+              "feedback": "Lượng hàng cho biết hoạt động vận hành nhưng không cho biết người đi bộ có gặp xung đột hoặc bị cản trở hay không."
+            },
+            {
+              "text": "Đếm số lao động làm việc tại Nhà máy mà không phân biệt cách họ đi lại.",
+              "is_correct": false,
+              "feedback": "Tổng số lao động không phản ánh tình trạng của lối đi, sự khác nhau về khả năng di chuyển hoặc thời điểm có xung đột."
+            },
+            {
+              "text": "Ghi nhận số phương tiện đã đăng ký hoạt động mà không xem xét tuyến và giờ chúng đi qua.",
+              "is_correct": false,
+              "feedback": "Số phương tiện đăng ký không cho biết xe thực sự đi qua đâu, vào lúc nào, hay có ảnh hưởng đến người đi bộ hay không."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 17,
+      "title": "Dịch vụ số không bỏ quên người dùng",
+      "summary": "Một Trung tâm phân phối dùng nền tảng trực tuyến để thông báo lịch nhận hàng và cơ hội việc làm, nhưng không phải nhà cung cấp nhỏ hay người lao động nào cũng có thiết bị, kết nối hoặc kỹ năng cần thiết. Dữ liệu số cũng có thể bỏ sót hoạt động ngoài nền tảng, nên quy hoạch cần tính đến cả khả năng tiếp cận lẫn phương án khi dịch vụ gián đoạn.",
+      "learning_objectives": [
+        "Phân biệt mức độ phủ trên nền tảng số với khả năng tiếp cận dịch vụ của người dùng ngoài thực tế.",
+        "Xác định nhóm và hoạt động có thể bị thiếu khỏi dữ liệu số.",
+        "Đề xuất cách duy trì dịch vụ thiết yếu khi hệ thống đặt lịch trực tuyến bị gián đoạn."
+      ],
+      "facts": [
+        "Một dịch vụ xuất hiện trực tuyến không có nghĩa mọi người đều dùng được; thiết bị, kết nối, ngôn ngữ và khả năng sử dụng đều ảnh hưởng đến khả năng tiếp cận.",
+        "Dữ liệu từ người dùng nền tảng chỉ mô tả những hoạt động được ghi nhận trên nền tảng đó; người làm việc hoặc kinh doanh ngoài hệ thống có thể bị bỏ sót.",
+        "Đối chiếu thông tin số với kênh điện thoại, trao đổi trực tiếp và phản hồi của nhóm ít được ghi nhận giúp nhận diện khoảng trống dữ liệu.",
+        "Khả năng chống gián đoạn phụ thuộc vào quy trình dự phòng đã được các bên biết và phối hợp, không chỉ vào việc có một nền tảng số. Quy trình thủ công cũng cần cân nhắc ưu tiên, liên lạc và ghi nhận các giao dịch."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố có Trung tâm phân phối gửi lịch nhận hàng và thông tin việc làm chủ yếu qua mạng. Một số nhà cung cấp nhỏ, tài xế và người tìm việc ít có kết nối ổn định hoặc khó dùng hệ thống; thành phố lại dựa nhiều vào dữ liệu nền tảng để hiểu hoạt động quanh khu vực.",
+        "planning_challenge": "Thành phố cần đánh giá liệu dịch vụ có thực sự đến được các nhóm liên quan và chuẩn bị khi hệ thống đặt lịch ngừng hoạt động, mà không xem những gì thiếu khỏi dữ liệu là những gì không tồn tại.",
+        "player_task": "Hãy đánh giá độ bao phủ thực tế của dịch vụ, xác định ai có thể bị bỏ sót, rồi chọn phương án duy trì phối hợp giao nhận khi nền tảng số gián đoạn.",
+        "constraints": [
+          "Thông tin lịch nhận hàng và tuyển dụng chủ yếu được đăng trên nền tảng trực tuyến.",
+          "Một số nhà cung cấp nhỏ không dùng nền tảng và không xuất hiện trong dữ liệu thành phố.",
+          "Kết nối mạng không ổn định ở một số nơi, còn khả năng tiếp cận hỗ trợ trực tiếp chưa rõ.",
+          "Giao nhận phụ thuộc vào sự phối hợp giữa Trung tâm phân phối, tài xế và nhà cung cấp."
+        ],
+        "reflection_question": "Nếu thành phố dùng dữ liệu số để định hướng đầu tư, làm thế nào để tránh khiến các nhóm ít được ghi nhận ngày càng khó được phục vụ?"
+      },
+      "questions": [
+        {
+          "prompt": "Để đánh giá dịch vụ có bao phủ được các nhà cung cấp và người lao động bị hạn chế tiếp cận số hay không, thành phố nên làm gì?",
+          "explanation": "Sự hiện diện của nền tảng chỉ thể hiện một phần dịch vụ. Kết hợp kênh không trực tuyến với việc hỏi những nhóm có thể vắng mặt trong dữ liệu sẽ giúp đánh giá khả năng tiếp cận thực tế thay vì chỉ đếm tài khoản hoặc lượt sử dụng.",
+          "options": [
+            {
+              "text": "Coi mọi nhóm đều được phục vụ nếu nền tảng có thể truy cập từ điện thoại thông minh.",
+              "is_correct": false,
+              "feedback": "Có thể truy cập về mặt kỹ thuật không đồng nghĩa mọi người có thiết bị, kết nối ổn định hoặc khả năng sử dụng dịch vụ."
+            },
+            {
+              "text": "Duy trì kênh điện thoại hoặc trực tiếp, rồi đối chiếu thông tin đó với phản hồi của nhóm ít xuất hiện trong dữ liệu số.",
+              "is_correct": true,
+              "feedback": "Cách này bổ sung con đường tiếp cận cho người ngoài nền tảng và giúp thành phố nhận ra khoảng trống do dữ liệu số tạo ra."
+            },
+            {
+              "text": "Dùng số lượt đăng nhập làm đại diện cho tất cả nhà cung cấp và người tìm việc trong khu vực.",
+              "is_correct": false,
+              "feedback": "Lượt đăng nhập chỉ phản ánh người đã dùng nền tảng, không cho biết ai không thể hoặc không muốn sử dụng nó."
+            },
+            {
+              "text": "Chỉ khảo sát các doanh nghiệp thường xuyên gửi dữ liệu điện tử cho thành phố.",
+              "is_correct": false,
+              "feedback": "Cách chọn này tiếp tục bỏ sót chính những người và đơn vị ít hiện diện trong dữ liệu trực tuyến."
+            }
+          ]
+        },
+        {
+          "prompt": "Nền tảng đặt lịch ngừng hoạt động trong lúc nhiều nhà cung cấp cần giao hàng. Phương án nào giúp dịch vụ duy trì phối hợp tốt nhất mà không phụ thuộc hoàn toàn vào hệ thống số?",
+          "explanation": "Một quy trình dự phòng qua điện thoại hoặc liên hệ trực tiếp, được thống nhất giữa các bên, giúp phối hợp trong thời gian gián đoạn. Ghi lại lịch và ưu tiên sau đó cũng hỗ trợ xử lý công bằng, giảm nhầm lẫn khi khôi phục hệ thống.",
+          "options": [
+            {
+              "text": "Yêu cầu mọi nhà cung cấp chờ đến khi nền tảng hoạt động lại, dù không biết thời điểm khôi phục.",
+              "is_correct": false,
+              "feedback": "Phương án này không cung cấp cách phối hợp khi dịch vụ gián đoạn và có thể loại trừ những đơn vị không thể chờ."
+            },
+            {
+              "text": "Tiếp tục dựa vào dữ liệu trực tuyến gần nhất như thể dữ liệu đó vẫn phản ánh chính xác lịch hiện tại.",
+              "is_correct": false,
+              "feedback": "Dữ liệu cũ có thể không thể hiện các thay đổi trong lúc gián đoạn, dẫn đến nhầm lẫn trong giao nhận."
+            },
+            {
+              "text": "Kích hoạt đầu mối điện thoại hoặc trực tiếp đã thống nhất, phối hợp lịch và ưu tiên rồi ghi nhận giao dịch để đối chiếu sau.",
+              "is_correct": true,
+              "feedback": "Cách này tạo đường phối hợp thay thế, giúp các bên biết liên hệ ở đâu và giữ lại thông tin cần thiết khi hệ thống trở lại."
+            },
+            {
+              "text": "Để từng nhà cung cấp tự chọn giờ đến mà không liên hệ với Trung tâm phân phối.",
+              "is_correct": false,
+              "feedback": "Thiếu phối hợp có thể gây ùn ứ hoặc xung đột lịch, nên không tạo được phương án dự phòng có tổ chức."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 18,
+      "title": "Đầu tư theo bước, giữ lựa chọn mở",
+      "summary": "Một thành phố muốn phát triển khu công nghiệp và logistics theo từng giai đoạn, nhưng quyết định sớm về khu đất hoặc tuyến vận chuyển có thể hạn chế lựa chọn cho các nhu cầu tương lai. Phối hợp thể chế và sự tham gia thực chất của cộng đồng trước khi chốt các bước khó đảo ngược giúp thành phố vừa đáp ứng nhu cầu hiện tại vừa giữ khả năng điều chỉnh.",
+      "learning_objectives": [
+        "Xác định các cơ quan và đơn vị cần phối hợp trước khi cam kết một giai đoạn phát triển.",
+        "So sánh quyết định dễ điều chỉnh với quyết định có thể khóa chặt lựa chọn tương lai.",
+        "Đề xuất cách đưa người lao động và cư dân vào quyết định khi phương án còn có thể thay đổi."
+      ],
+      "facts": [
+        "Trình tự đầu tư có ý nghĩa vì quyết định sớm về đất hoặc đường có thể làm thay đổi chi phí và khả năng thực hiện các bước tiếp theo.",
+        "Phối hợp giữa quy hoạch sử dụng đất, giao thông, tiện ích và cơ quan môi trường giúp phát hiện sớm các phụ thuộc; thông tin từ đơn vị vận hành làm rõ nhu cầu logistics nhưng không thay thế góc nhìn cộng đồng.",
+        "Khi còn bất định, chia quyết định thành các giai đoạn có điểm xem xét lại có thể giữ lựa chọn mở hơn so với cam kết tất cả ngay từ đầu.",
+        "Tham gia cộng đồng có ích nhất khi bắt đầu trước khi phương án bị chốt. Nêu rõ ý kiến nào đã ảnh hưởng đến quyết định giúp phân biệt tham gia thực chất với thông báo sau khi lựa chọn đã hoàn tất."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố dự định mở rộng khu vực dành cho Xưởng sản xuất và Kho hàng theo nhiều giai đoạn. Các cơ quan phụ trách đất, đường và tiện ích chưa thống nhất thứ tự đầu tư; công nhân và cư dân gần đó lo rằng tuyến vận chuyển sẽ ảnh hưởng đến đường đi hằng ngày và những khu nhà có thể phát triển sau này.",
+        "planning_challenge": "Thành phố cần đáp ứng nhu cầu việc làm và vận chuyển hiện tại nhưng tránh chốt sớm một địa điểm hoặc tuyến xe khiến các nhu cầu tương lai khó được đáp ứng. Các lựa chọn về hạ tầng, vận hành và môi trường phụ thuộc vào nhau.",
+        "player_task": "Hãy đề xuất cách phối hợp các bên trước khi cam kết bước khó đảo ngược và xác định khi nào, bằng cách nào, người lao động cùng cư dân có thể tác động thực sự đến quyết định.",
+        "constraints": [
+          "Các cơ quan phụ trách đất, giao thông và tiện ích chưa thống nhất trình tự hành động.",
+          "Chỉ có một số ít tuyến đường có thể phục vụ xe hàng; những tuyến đó cũng được cư dân sử dụng.",
+          "Nhu cầu việc làm hiện tại tạo áp lực phải quyết định sớm, trong khi nhu cầu nhà ở và đi lại tương lai còn chưa chắc chắn.",
+          "Người lao động làm theo ca và nhiều cư dân khó tham dự các cuộc họp tổ chức vào giờ hành chính."
+        ],
+        "reflection_question": "Bạn sẽ xác định điểm nào cần quyết định sớm và điểm nào nên để mở, để vừa đáp ứng nhu cầu hiện tại vừa không khóa chặt lựa chọn của thế hệ sau?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi thành phố cam kết địa điểm và tuyến vận chuyển cho giai đoạn đầu, cách phối hợp thể chế nào phù hợp nhất?",
+          "explanation": "Đất, giao thông và tiện ích có quan hệ phụ thuộc, còn đánh giá môi trường và nhu cầu vận hành có thể làm thay đổi phương án. Một quy trình chung với các bên liên quan giúp kiểm tra những phụ thuộc đó trước khi đưa ra cam kết khó đảo ngược.",
+          "options": [
+            {
+              "text": "Lập nhóm phối hợp giữa các cơ quan về đất, đường, tiện ích và môi trường cùng đơn vị vận hành, thống nhất các điểm cần kiểm tra trước mỗi giai đoạn.",
+              "is_correct": true,
+              "feedback": "Cách này kết nối những quyết định phụ thuộc nhau và tạo cơ hội xem xét lại trước khi thành phố tiến tới cam kết khó điều chỉnh."
+            },
+            {
+              "text": "Để cơ quan quy hoạch đất chốt địa điểm trước, rồi các cơ quan khác tìm cách thích ứng sau.",
+              "is_correct": false,
+              "feedback": "Chốt địa điểm riêng lẻ có thể bỏ qua khả năng kết nối đường, tiện ích hoặc yêu cầu môi trường làm thay đổi tính khả thi."
+            },
+            {
+              "text": "Chỉ yêu cầu đơn vị vận hành đưa ra tuyến xe tối ưu cho hoạt động của mình.",
+              "is_correct": false,
+              "feedback": "Đơn vị vận hành có thông tin quan trọng nhưng không thể một mình cân nhắc các phụ thuộc thể chế và tác động đến cư dân."
+            },
+            {
+              "text": "Hoàn tất toàn bộ đầu tư ngay để tránh phải điều chỉnh kế hoạch ở các giai đoạn sau.",
+              "is_correct": false,
+              "feedback": "Cam kết tất cả cùng lúc có thể khóa chặt lựa chọn khi nhu cầu tương lai và các phụ thuộc vẫn chưa rõ."
+            }
+          ]
+        },
+        {
+          "prompt": "Thành phố muốn nhận ý kiến cộng đồng về vị trí Kho hàng và tuyến xe khi cả hai phương án vẫn còn thay đổi được. Cách tham gia nào có khả năng ảnh hưởng thực chất nhất?",
+          "explanation": "Mời người lao động và cư dân tham gia trước khi chốt phương án, bằng hình thức phù hợp với lịch sinh hoạt của họ, giúp kiến thức về các tuyến đi lại và tác động thường nhật có thể thay đổi quyết định. Phản hồi rõ về cách ý kiến được dùng giúp tránh tham gia mang tính hình thức.",
+          "options": [
+            {
+              "text": "Gửi thông báo sau khi địa điểm và tuyến xe đã được chọn, rồi ghi nhận ý kiến cho hồ sơ.",
+              "is_correct": false,
+              "feedback": "Thông báo sau khi lựa chọn hoàn tất không tạo cơ hội thực tế để cộng đồng định hình quyết định."
+            },
+            {
+              "text": "Chỉ mời đại diện đơn vị vận hành dự họp vì họ hiểu rõ nhất hoạt động logistics.",
+              "is_correct": false,
+              "feedback": "Thông tin vận hành quan trọng, nhưng cách này bỏ qua trải nghiệm đi lại và sinh hoạt của người lao động cùng cư dân."
+            },
+            {
+              "text": "Tổ chức một cuộc họp duy nhất trong giờ hành chính và xem số người tham dự là đại diện cho toàn cộng đồng.",
+              "is_correct": false,
+              "feedback": "Thời điểm và hình thức này có thể loại trừ người làm theo ca hoặc khó tham dự, nên số người có mặt không bảo đảm đại diện đầy đủ."
+            },
+            {
+              "text": "Tham vấn sớm qua nhiều hình thức và thời điểm, cùng cộng đồng rà soát tuyến đi lại, rồi công khai ý kiến nào đã làm thay đổi hoặc không làm thay đổi phương án.",
+              "is_correct": true,
+              "feedback": "Cách này mở cơ hội tham gia trước khi chốt quyết định, tiếp cận người có lịch sinh hoạt khác nhau và cho thấy rõ ảnh hưởng của ý kiến cộng đồng."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,525 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "sanitation_waste",
+  "language_code": "en",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_079ce25220f00038006af42320f11887d297bc444bcaca8a9c",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "Find the Collection Bottleneck First",
+      "summary": "Recurring sewage backups do not always mean the treatment plant needs expansion: waste can also be blocked or diluted before it reaches the plant. Residents need a response that addresses the observed failure while keeping uncertainty about storm flows in view.",
+      "learning_objectives": [
+        "Distinguish a collection-system bottleneck from a treatment-capacity problem using local evidence.",
+        "Explain how stormwater entering damaged pipes can contribute to sewage backups.",
+        "Prioritize an initial intervention and identify what evidence should guide later investment."
+      ],
+      "facts": [
+        "Collection pipes carry wastewater to treatment; a blockage, leak, or limited route can prevent effective service even when a treatment plant has room to process more.",
+        "Rainwater entering cracked or poorly sealed wastewater pipes can create short-lived surges, so storm-related backups may have a different cause from persistent dry-weather overload.",
+        "Plant performance records and inspections of pipes answer different questions; neither should be treated as a complete diagnosis by itself.",
+        "Repairing a bottleneck may improve service, but new connections or repairs can reveal other weak points, so follow-up monitoring matters.",
+        "Road access and construction disruption affect when repairs can occur and which residents face disruption during the work."
+      ],
+      "scenario": {
+        "context": "In a low-lying residential district of a growing city in Eudapolis, residents report sewage backing up in homes after heavy rain. Dry-weather records show the wastewater treatment process is operating without clear signs of overload, while inspections have found damaged joints and blockages in a shared collection trunk beneath a busy road.",
+        "planning_challenge": "The city must decide whether to direct its first major effort toward more treatment capacity or toward the collection system. Stormwater entering damaged pipes may contribute to surges, but the trunk is difficult to reach and the records do not establish that it is the only cause.",
+        "player_task": "Identify the most important gap indicated by the evidence, then choose a first step that addresses it while gathering enough information to judge whether treatment capacity also needs attention.",
+        "constraints": [
+          "The damaged trunk runs beneath a busy road, so repairs require careful coordination and may disrupt access.",
+          "Storm-related surges are irregular, making it difficult to diagnose the system from dry-weather records alone.",
+          "The treatment process appears able to handle ordinary dry-weather flows, but storm-flow evidence is incomplete.",
+          "Residents continue to face backups while inspection and repair work is planned."
+        ],
+        "reflection_question": "How would you balance quick relief for residents against the risk of investing in repairs that do not address every cause of the backups?"
+      },
+      "questions": [
+        {
+          "prompt": "Why do the reported backups point first toward the collection system rather than clearly proving that the treatment plant needs expansion?",
+          "explanation": "Inspections found damaged joints and blockages in the route carrying wastewater, while dry-weather records do not show clear treatment overload. Rain entering damaged pipes may add surges, so the collection system is the best-supported initial diagnosis, though more evidence is still needed.",
+          "options": [
+            {
+              "text": "Because treatment plants do not affect sewage backups in homes.",
+              "is_correct": false,
+              "feedback": "Treatment and collection are connected parts of the service; this answer overlooks that plant limits can matter, even though the evidence here points more directly to the collection trunk."
+            },
+            {
+              "text": "Because damaged, blocked pipes and stormwater entry can restrict or surge flows before they reach treatment.",
+              "is_correct": true,
+              "feedback": "This links the observed pipe defects and storm-related pattern to a plausible collection-system bottleneck without claiming that the plant can never be a problem."
+            },
+            {
+              "text": "Because dry-weather records prove the whole system has enough capacity in every condition.",
+              "is_correct": false,
+              "feedback": "Dry-weather records do not establish how the system behaves during storms, when additional water may enter damaged pipes."
+            },
+            {
+              "text": "Because backups after rain always mean that household drains are the only cause.",
+              "is_correct": false,
+              "feedback": "The inspections identify defects in a shared trunk, and the storm pattern does not justify assigning the cause only to household drains."
+            }
+          ]
+        },
+        {
+          "prompt": "What is the strongest first planning decision given the evidence and the uncertainty?",
+          "explanation": "Targeted inspection and repair of the documented collection defects directly responds to the strongest evidence. Monitoring flows during wet conditions can then help determine whether treatment capacity or other parts of the system also need investment.",
+          "options": [
+            {
+              "text": "Expand treatment capacity immediately and postpone further inspection of the trunk.",
+              "is_correct": false,
+              "feedback": "This may not address the documented blockages or stormwater entry, and it commits to expansion before the main bottleneck is understood."
+            },
+            {
+              "text": "Prioritize targeted trunk inspection and repair, then use wet-weather monitoring to reassess plant capacity.",
+              "is_correct": true,
+              "feedback": "This addresses the known collection problem while preserving a way to test whether treatment limits also contribute."
+            },
+            {
+              "text": "Stop wastewater service in the district until all storm-related causes are known.",
+              "is_correct": false,
+              "feedback": "This would leave residents without service and is not necessary to begin targeted diagnosis and repair."
+            },
+            {
+              "text": "Treat the dry-weather records as conclusive and make no changes to the system.",
+              "is_correct": false,
+              "feedback": "The records do not explain the reported storm-related backups, and inspections have already identified defects that warrant attention."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Make Waste Collection Reach the Hillside",
+      "summary": "A service can exist nearby on a map while remaining out of reach for residents who cannot safely get to it. The planning choice is between extending collection vehicles into difficult lanes and creating accessible local handoff points with dependable onward service.",
+      "learning_objectives": [
+        "Distinguish geographic proximity from practical access to waste services.",
+        "Compare route extension with local collection points using residents' mobility and operating conditions.",
+        "Identify how onward collection reliability affects whether a local service point is useful."
+      ],
+      "facts": [
+        "Proximity describes distance; access also depends on terrain, mobility, opening times, safety, and whether a person can carry material to the service.",
+        "A drop-off point can reduce the distance residents travel, but it only works as intended if it is usable and waste is regularly collected from it.",
+        "Vehicle access may be limited by narrow or steep streets; forcing larger collection vehicles onto unsuitable routes can create safety and operational problems.",
+        "Collection arrangements should account for people with limited mobility, irregular work schedules, and households without a vehicle.",
+        "Averages across a district can hide blocks where service is difficult to reach or repeatedly missed."
+      ],
+      "scenario": {
+        "context": "In a hillside neighborhood of a city in Eudapolis, a recycling center is located beside the main road, where collection vehicles already travel. Many homes are reached by steep, narrow lanes, and older residents and people with limited mobility say the walk to the center is difficult. Waste left in the lanes can obstruct access for neighbors.",
+        "planning_challenge": "The city must improve access without creating unsafe vehicle movements or leaving local collection points overflowing. Extending vehicle routes and providing neighborhood handoff points are both plausible, but each depends on the street layout and dependable collection.",
+        "player_task": "Compare route extension with accessible local handoff points, and choose an approach that improves practical access while accounting for safe and reliable onward collection.",
+        "constraints": [
+          "Steep, narrow lanes limit the safe movement of collection vehicles.",
+          "The main-road recycling center is difficult to reach on foot for some residents.",
+          "There is little spare public space for local handoff points.",
+          "A local point would not help if waste is left there without reliable onward collection.",
+          "Residents have different mobility and work-schedule needs."
+        ],
+        "reflection_question": "Who might still be excluded by your preferred approach, and how would you find out before settling the service plan?"
+      },
+      "questions": [
+        {
+          "prompt": "What best explains why a nearby recycling center may still be inaccessible to some hillside residents?",
+          "explanation": "Distance alone does not determine access. Steep routes, limited mobility, and the ability to carry materials can make a nearby facility difficult to use, even when it is technically available to the neighborhood.",
+          "options": [
+            {
+              "text": "A service is accessible whenever its location is inside the same neighborhood.",
+              "is_correct": false,
+              "feedback": "This treats proximity as equivalent to access and overlooks terrain, mobility, and the effort required to reach the service."
+            },
+            {
+              "text": "Terrain, mobility, and the ability to carry materials can prevent residents from using a nearby service.",
+              "is_correct": true,
+              "feedback": "This recognizes that practical access depends on the route and on residents' ability to use it, not just map distance."
+            },
+            {
+              "text": "The only access issue is whether the center accepts recyclable materials.",
+              "is_correct": false,
+              "feedback": "Accepted materials matter, but this overlooks the stated physical barriers between homes and the center."
+            },
+            {
+              "text": "Residents who cannot walk to the center can always use the collection vehicles themselves.",
+              "is_correct": false,
+              "feedback": "The scenario does not establish that residents can use those vehicles, and the vehicles cannot safely enter every lane."
+            }
+          ]
+        },
+        {
+          "prompt": "Which approach best fits the narrow lanes and residents' mobility needs, provided the city can maintain regular collection from local points?",
+          "explanation": "Accessible neighborhood handoff points can reduce the travel burden without sending unsuitable vehicles through narrow lanes. Their usefulness depends on siting them accessibly and ensuring reliable onward collection.",
+          "options": [
+            {
+              "text": "Send the largest available collection vehicles through every lane, regardless of street conditions.",
+              "is_correct": false,
+              "feedback": "This may create safety and operating problems where streets are steep and narrow, and does not account for vehicle access limits."
+            },
+            {
+              "text": "Create accessible local handoff points and schedule dependable onward collection from them.",
+              "is_correct": true,
+              "feedback": "This addresses the walking barrier while recognizing that local points only work if waste is regularly moved onward."
+            },
+            {
+              "text": "Keep service only at the main-road center and ask every household to carry materials there.",
+              "is_correct": false,
+              "feedback": "This preserves the existing barrier for residents who cannot manage the walk or carry."
+            },
+            {
+              "text": "Place a handoff point wherever space is available and leave collection timing undecided.",
+              "is_correct": false,
+              "feedback": "A point placed without regard to access may remain unusable, and uncertain onward collection can lead to accumulation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Match New Connections to Real Capacity",
+      "summary": "A city can have broad service coverage in its older center while new neighborhoods remain unserved and the treatment system has little room for additional flow. Planning must consider both who lacks service and whether the whole route from homes to treatment can handle new demand.",
+      "learning_objectives": [
+        "Compare unserved population needs with the condition and reach of existing wastewater services.",
+        "Explain why adding connections can increase risk when treatment headroom is uncertain.",
+        "Prioritize a phased investment using exposure, coverage, and system capacity evidence."
+      ],
+      "facts": [
+        "Service coverage and treatment capacity are different: a neighborhood can lack connections even when a plant has spare capacity, or added connections can strain a plant that is already near its practical limit.",
+        "Nominal capacity is not the same as effective service; condition, maintenance, flow variation, and operating reliability can affect what a system can handle.",
+        "Rainwater entering wastewater pipes can increase flows, so dry-weather demand alone may not show the pressure the system faces at other times.",
+        "Extending collection without checking downstream capacity may shift a service gap into an overload problem rather than resolve it.",
+        "Prioritization should consider where lack of service creates the greatest health or environmental exposure, alongside the feasibility and readiness of the whole system."
+      ],
+      "scenario": {
+        "context": "A growing city in Eudapolis has a wastewater treatment plant that operates close to its practical limit during ordinary conditions. Older central neighborhoods have sewer connections, while a fast-growing district outside the existing network relies on less reliable sanitation. Records show higher and more variable flows during wet weather, and residents are asking for service soon.",
+        "planning_challenge": "The city can begin extending collection to the unserved district or first improve its understanding of treatment headroom and wet-weather flows. Broadly connecting the district could reduce current service gaps, but may add pressure to a system with uncertain capacity.",
+        "player_task": "Choose a first-phase priority that reduces the most urgent service risk without assuming the plant can safely accept all new flows; explain what evidence should guide the next phase.",
+        "constraints": [
+          "The treatment plant is already close to its practical limit under ordinary conditions.",
+          "The unserved district is growing and has fewer reliable sanitation options than the center.",
+          "Wet-weather flows vary, and their sources are not fully understood.",
+          "Available resources cannot support every network extension and plant improvement at once.",
+          "A targeted first phase must connect to a downstream system capable of handling its added flow."
+        ],
+        "reflection_question": "How would you decide which residents should receive the earliest service if waiting for complete capacity information also prolongs existing sanitation risks?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the main risk of extending the network broadly before checking treatment headroom and wet-weather flows?",
+          "explanation": "New connections add wastewater to the same downstream system. Because the plant is already near its practical limit and wet-weather flows vary, expansion without a capacity check could worsen reliability rather than deliver dependable service.",
+          "options": [
+            {
+              "text": "It would guarantee that the unserved district receives reliable service immediately.",
+              "is_correct": false,
+              "feedback": "A pipe connection alone cannot guarantee reliable service if the downstream plant or collection system cannot handle the added flow."
+            },
+            {
+              "text": "It could add demand to a system already near its limit and make service less reliable.",
+              "is_correct": true,
+              "feedback": "This recognizes that coverage gains must be matched to effective downstream capacity, including variable flows."
+            },
+            {
+              "text": "It would reduce wet-weather flows because more homes would use the network.",
+              "is_correct": false,
+              "feedback": "Connecting homes does not by itself explain or eliminate rainwater entering pipes or other sources of variable flow."
+            },
+            {
+              "text": "It would affect only the new district and could not influence existing service.",
+              "is_correct": false,
+              "feedback": "The new connections would share downstream infrastructure with existing users, so system pressure could affect more than the new district."
+            }
+          ]
+        },
+        {
+          "prompt": "Given the limited resources, which first-phase decision best balances urgent need with the capacity uncertainty?",
+          "explanation": "A targeted phase for the highest-risk unserved areas can address urgent needs while limiting added flow until the city checks downstream capacity. Monitoring and staged decisions allow later expansion to reflect actual system conditions.",
+          "options": [
+            {
+              "text": "Connect every household in the district at once and address capacity only if failures occur.",
+              "is_correct": false,
+              "feedback": "This assumes the system can absorb the added demand and waits for service failure before responding to an identified risk."
+            },
+            {
+              "text": "Target the highest-risk unserved blocks, verify downstream headroom, and phase further connections using flow evidence.",
+              "is_correct": true,
+              "feedback": "This prioritizes residents with the greatest service need while matching expansion to verified system capability."
+            },
+            {
+              "text": "Direct all resources to the treatment plant and postpone any assessment of unserved residents.",
+              "is_correct": false,
+              "feedback": "This may improve capacity but leaves current sanitation exposure unexamined and does not identify which connections are most urgent."
+            },
+            {
+              "text": "Extend collection only to the easiest-to-reach blocks, without considering their need or downstream capacity.",
+              "is_correct": false,
+              "feedback": "Ease of construction alone ignores unequal risk and could still add flows the system cannot reliably handle."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Choose a Waste Site Without Exporting Its Burden",
+      "summary": "A waste facility can improve service while also placing traffic and other potential impacts near its neighbors. Choosing a site means weighing reliable access against existing burdens and environmental vulnerability, while asking who benefits and who bears the consequences over time.",
+      "learning_objectives": [
+        "Compare candidate waste-facility locations using access, exposure, and existing land-use burdens.",
+        "Assess how site decisions can distribute benefits and disadvantages unequally.",
+        "Identify a long-term service or land-use consequence of siting near a vulnerable route or community."
+      ],
+      "facts": [
+        "Facility siting affects more than the facility parcel: truck routes and nearby homes, schools, and public spaces can shape who experiences disruption.",
+        "Potential effects such as noise, odor, and traffic depend on design and operation, so they should be assessed rather than assumed to be identical at every site.",
+        "Choosing a site near an already burdened community can concentrate impacts even when the facility serves a wider population.",
+        "A site with a flood-prone access route may face interruptions to collection or operations; route resilience matters alongside distance to users.",
+        "Early engagement with nearby residents can reveal local access patterns and concerns that a citywide average or map may miss."
+      ],
+      "scenario": {
+        "context": "A city in Eudapolis needs a new waste facility to serve several neighborhoods. One candidate site is beside a reliable all-weather road but near a lower-income residential area and a school that already experiences heavy truck traffic. Another is farther from homes but depends on an access road that floods during some storms and runs beside a sensitive stream corridor. Residents want dependable service and a fair say in the decision.",
+        "planning_challenge": "The city must choose a site that can support reliable service without concentrating additional burdens on neighbors or creating a fragile route. Neither candidate is free of concerns, and potential operational effects need assessment rather than assumption.",
+        "player_task": "Compare both sites using reliable access, existing neighborhood burdens, and exposure to flooding; recommend a site-selection process and safeguards that make the trade-off visible to affected residents.",
+        "constraints": [
+          "The reliable-road site is close to housing and a school with existing truck traffic.",
+          "The more distant site's access road can flood and runs beside a sensitive stream corridor.",
+          "The city has few suitable parcels and cannot avoid all nearby land uses.",
+          "Truck routes affect neighborhoods beyond the facility boundary.",
+          "Residents have different levels of influence and exposure to the siting decision."
+        ],
+        "reflection_question": "If both sites retain meaningful drawbacks, what evidence and resident input should determine which burden is acceptable, and how could that choice shape the area over time?"
+      },
+      "questions": [
+        {
+          "prompt": "Which approach best evaluates whether the reliable-road site would distribute impacts fairly?",
+          "explanation": "Fairness requires examining who already experiences truck traffic and who would face additional exposure, not just whether the site is easy to reach. Nearby residents' knowledge and the effects along routes are relevant to the decision.",
+          "options": [
+            {
+              "text": "Select the site with the shortest route because efficient access benefits the whole city.",
+              "is_correct": false,
+              "feedback": "Shorter routes may support service, but this ignores the existing burden on nearby residents and the route's local effects."
+            },
+            {
+              "text": "Map existing and proposed exposure for nearby homes, the school, and truck routes, and include affected residents in comparing sites and safeguards.",
+              "is_correct": true,
+              "feedback": "This makes unequal exposure visible and gives the people most affected a role in evaluating the trade-off."
+            },
+            {
+              "text": "Assume the site is fair if the facility serves every neighborhood.",
+              "is_correct": false,
+              "feedback": "Broad service benefits do not mean that local burdens are shared fairly by the neighbors closest to the facility and routes."
+            },
+            {
+              "text": "Choose the more distant site solely because fewer homes are nearby.",
+              "is_correct": false,
+              "feedback": "That overlooks flood-prone access and the stream corridor, both of which affect the site's suitability and potential consequences."
+            }
+          ]
+        },
+        {
+          "prompt": "What long-term consequence should receive particular attention if the city chooses the more distant site?",
+          "explanation": "The site's access road can flood, so collection and operations may be interrupted when the route is unusable. Long-term planning should assess route resilience and the stream corridor rather than treating distance from homes as the only siting criterion.",
+          "options": [
+            {
+              "text": "The facility would necessarily eliminate all truck traffic near homes.",
+              "is_correct": false,
+              "feedback": "The facility still needs routes serving neighborhoods, so its more distant location does not eliminate truck traffic or its distribution."
+            },
+            {
+              "text": "Flooding on the access road could interrupt service and make the stream-side location a continuing vulnerability.",
+              "is_correct": true,
+              "feedback": "This considers the site's long-term operational dependence on a flood-prone route and its nearby environmental sensitivity."
+            },
+            {
+              "text": "The site would become easier to reach as surrounding neighborhoods grow.",
+              "is_correct": false,
+              "feedback": "Growth does not by itself resolve flooding or establish that the route will remain dependable."
+            },
+            {
+              "text": "The city could ignore the route because only the facility parcel determines long-term suitability.",
+              "is_correct": false,
+              "feedback": "Access routes are essential to facility operation and can affect surrounding communities and the stream corridor."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Plan for the Years After Construction",
+      "summary": "Building treatment capacity does not by itself provide dependable sanitation: collection, trained staff, maintenance, and reliable operations must work together. A construction-first decision can create an asset the city struggles to operate, or divert attention from weaknesses that already affect residents.",
+      "learning_objectives": [
+        "Describe how collection, treatment, staffing, and maintenance depend on one another.",
+        "Evaluate whether a proposed expansion is supported by a credible operating and lifecycle plan.",
+        "Identify a potential unintended consequence of prioritizing construction over upkeep."
+      ],
+      "facts": [
+        "Wastewater service depends on a chain of collection, treatment, and safe ongoing operation; weakness in one part can limit the benefit of investment in another.",
+        "Construction funding and lifecycle resources are different commitments: staff, maintenance, parts, and reliable operating support are needed after a facility is built.",
+        "Maintenance backlogs can reduce reliability over time, while a new asset can add responsibilities rather than remove existing ones.",
+        "Expanding treatment without checking collection and operating capacity may leave the city unable to deliver the intended service consistently.",
+        "Phasing investment around workforce and maintenance readiness can reduce the risk of building more infrastructure than the city can sustain."
+      ],
+      "scenario": {
+        "context": "A city in Eudapolis is considering expanding its wastewater treatment plant as new housing is planned. The existing plant experiences occasional outages linked to a maintenance backlog and difficulty retaining trained operators. Collection pipes also need repairs. Construction funding is available for an expansion, but the city has not yet confirmed stable support for long-term staffing, parts, and upkeep.",
+        "planning_challenge": "Residents want service for new homes, while existing users need more dependable operation now. The city must decide whether to start expansion immediately, address maintenance and workforce gaps first, or phase both efforts around a credible operating plan.",
+        "player_task": "Judge what readiness conditions should be met before committing to expansion, and recommend how to sequence construction, collection-system work, staffing, and maintenance.",
+        "constraints": [
+          "The current plant has a maintenance backlog and occasional outages.",
+          "The city has difficulty retaining trained operators.",
+          "Collection pipes also need repair, so treatment is not the only system dependency.",
+          "Construction funding is available, but stable long-term operating support is uncertain.",
+          "New housing will add pressure for service while existing residents rely on the current system."
+        ],
+        "reflection_question": "What would count as a responsible point to begin construction, and how would you respond if workforce or maintenance readiness fell behind the building schedule?"
+      },
+      "questions": [
+        {
+          "prompt": "Why should the city assess collection, staffing, and maintenance before assuming an expanded plant will improve service?",
+          "explanation": "Treatment capacity only contributes to reliable service when wastewater can reach the plant and the facility can be operated and maintained. Weaknesses in collection or staffing can limit the value of new construction.",
+          "options": [
+            {
+              "text": "Because wastewater plants can operate without staff if they have enough physical capacity.",
+              "is_correct": false,
+              "feedback": "This overlooks the trained operators and ongoing maintenance needed to keep treatment reliable."
+            },
+            {
+              "text": "Because collection and ongoing operation determine whether additional treatment capacity can be used reliably.",
+              "is_correct": true,
+              "feedback": "This recognizes the linked system: wastewater must arrive, and people and maintenance resources must support treatment over time."
+            },
+            {
+              "text": "Because repairing collection pipes always removes the need for treatment capacity.",
+              "is_correct": false,
+              "feedback": "Collection repairs may address one dependency, but they do not replace treatment or prove that capacity is sufficient."
+            },
+            {
+              "text": "Because maintenance matters only during construction and not after a facility opens.",
+              "is_correct": false,
+              "feedback": "Maintenance is an ongoing need; the scenario specifically identifies a backlog and outages in existing operations."
+            }
+          ]
+        },
+        {
+          "prompt": "What unintended consequence could follow if the city puts its available attention into expansion before addressing the existing operating gaps?",
+          "explanation": "Expansion may add a facility that is difficult to staff and maintain, while existing outages and collection needs remain unresolved. This is a risk to assess, not a guaranteed outcome, and supports linking construction decisions to lifecycle readiness.",
+          "options": [
+            {
+              "text": "The new capacity would automatically resolve operator shortages at the existing plant.",
+              "is_correct": false,
+              "feedback": "Construction does not itself provide trained staff or remove the difficulties retaining operators."
+            },
+            {
+              "text": "The city could add maintenance and staffing responsibilities while existing service weaknesses continue or worsen.",
+              "is_correct": true,
+              "feedback": "This identifies how prioritizing construction without operating readiness can burden limited capacity and leave current problems unresolved."
+            },
+            {
+              "text": "The existing plant would stop requiring maintenance once an expansion begins.",
+              "is_correct": false,
+              "feedback": "Expansion does not eliminate the ongoing maintenance needs of existing infrastructure."
+            },
+            {
+              "text": "Collection pipes would repair themselves as the treatment plant grows.",
+              "is_correct": false,
+              "feedback": "Treatment construction does not repair collection pipes, which remain a separate part of the service chain."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Protect Residents Before Penalizing Disposal",
+      "summary": "Enforcement can discourage unsafe disposal, but penalties alone are unfair when some households cannot reliably reach or receive the official service. Protecting vulnerable residents means pairing policy with usable collection and checking whether service and exposure improve across different neighborhoods.",
+      "learning_objectives": [
+        "Evaluate whether a waste-disposal policy is fair when service access is unequal.",
+        "Explain why enforcement should be paired with a reliable and accessible alternative.",
+        "Select an indicator that can reveal unequal service reliability across neighborhoods."
+      ],
+      "facts": [
+        "Rules against unsafe disposal are more equitable when residents have a practical way to use the designated service; otherwise, enforcement can penalize people for a service gap they cannot control.",
+        "Missed collection can lead households to seek other disposal options, but the response should address both behavior and the reliability of the service offered.",
+        "A citywide average can conceal neighborhoods where pickups are repeatedly missed or exposure to accumulating waste is concentrated.",
+        "Tracking scheduled pickups completed by neighborhood can reveal service reliability; breaking results down by access conditions helps identify unequal patterns.",
+        "Monitoring should guide adjustments and protect privacy; collecting unnecessary personal details can undermine trust without improving service decisions."
+      ],
+      "scenario": {
+        "context": "In a low-lying neighborhood of a city in Eudapolis, waste sometimes accumulates after collection vehicles miss narrow, unpaved lanes. Older residents and renters live near some of the affected blocks. The city proposes fines for leaving waste outside official sites, but the nearest site is difficult for some households to reach and residents say missed pickups are common.",
+        "planning_challenge": "The city needs to reduce unsafe disposal without punishing people who lack a reliable, accessible service. It must decide whether to proceed with enforcement as proposed and how to tell whether a revised approach actually reduces unequal exposure.",
+        "player_task": "Evaluate the proposed policy and recommend a fair service-and-enforcement approach, then choose a monitoring indicator that can reveal whether the most affected blocks receive more reliable collection.",
+        "constraints": [
+          "Collection vehicles cannot reliably enter every narrow, unpaved lane.",
+          "Some residents have limited mobility or cannot easily reach the official site.",
+          "Waste accumulation is concentrated in particular blocks rather than evenly distributed.",
+          "The city needs to reduce unsafe disposal while maintaining public trust.",
+          "Monitoring must identify unequal service without collecting unnecessary personal information."
+        ],
+        "reflection_question": "How should the city adjust its policy if the citywide service average improves but the most vulnerable blocks continue to experience missed pickups?"
+      },
+      "questions": [
+        {
+          "prompt": "Which policy response is fairest when some households cannot reliably reach official disposal sites and their lanes are frequently missed?",
+          "explanation": "Enforcement is more equitable when residents have a workable alternative. Pairing accessible collection with clear rules addresses service barriers as well as unsafe disposal, rather than penalizing households for conditions the city has not resolved.",
+          "options": [
+            {
+              "text": "Apply fines immediately and leave collection arrangements unchanged.",
+              "is_correct": false,
+              "feedback": "This ignores the stated access and missed-pickup barriers, so some households could be penalized without a reliable alternative."
+            },
+            {
+              "text": "Improve accessible collection for missed blocks, explain the rules, and use enforcement in a way that accounts for service barriers.",
+              "is_correct": true,
+              "feedback": "This combines a usable service with clear expectations and avoids treating unequal access as if it were simply a resident choice."
+            },
+            {
+              "text": "Remove all disposal rules and stop collecting from the affected neighborhood.",
+              "is_correct": false,
+              "feedback": "This would abandon both service and protection from unsafe disposal rather than address the policy's access problem."
+            },
+            {
+              "text": "Require every household to travel to the official site, regardless of mobility or route conditions.",
+              "is_correct": false,
+              "feedback": "This repeats the access barrier described in the scenario and does not provide a practical alternative for every resident."
+            }
+          ]
+        },
+        {
+          "prompt": "Which indicator would best show whether collection reliability is improving fairly across the affected area?",
+          "explanation": "Comparing the share of scheduled pickups completed in each neighborhood, with results considered alongside access conditions, can expose persistent service gaps that a citywide average might hide. It measures service delivery without requiring unnecessary household-level personal data.",
+          "options": [
+            {
+              "text": "The total amount of waste collected across the entire city.",
+              "is_correct": false,
+              "feedback": "A citywide total can rise while pickups remain unreliable in the most affected blocks, so it does not reveal distribution."
+            },
+            {
+              "text": "The share of scheduled pickups completed in each neighborhood, compared over time and interpreted with access conditions.",
+              "is_correct": true,
+              "feedback": "This directly tracks reliability and allows the city to see whether difficult-to-serve areas are being left behind."
+            },
+            {
+              "text": "The number of fines issued across the city, without recording where collection was missed.",
+              "is_correct": false,
+              "feedback": "Fines measure enforcement activity, not whether reliable service reaches vulnerable or underserved blocks."
+            },
+            {
+              "text": "The distance between the official site and the city center.",
+              "is_correct": false,
+              "feedback": "This single distance does not show whether residents can reach the site or whether scheduled collections are completed."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

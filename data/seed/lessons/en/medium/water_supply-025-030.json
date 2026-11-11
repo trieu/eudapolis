@@ -1,0 +1,520 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "water_supply",
+  "language_code": "en",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0dc9c96cd6f52e80006af41b1baba487d28136b87909e7cf70",
+  "lessons": [
+    {
+      "scenario_number": 25,
+      "title": "Listen Before Choosing the Water Fix",
+      "summary": "Residents in an older neighbourhood report unreliable water, but the cause could lie at the source, in treatment, storage, or the pipes that carry water to homes. Bringing resident experience together with technical checks can help the city choose a response that solves the right problem rather than shifting it elsewhere.",
+      "learning_objectives": [
+        "Identify the connected stages that affect water service from source to tap.",
+        "Compare resident reports with infrastructure and source information when diagnosing interruptions.",
+        "Evaluate how a supply project could have unintended effects if distribution and maintenance are neglected."
+      ],
+      "facts": [
+        "Reliable service depends on a chain: a suitable source, effective treatment, storage where needed, and a functioning distribution network. A weak link can limit the benefit of improvements elsewhere.",
+        "Residents can reveal patterns that citywide records miss, such as which blocks experience interruptions and how those interruptions affect daily routines. Reports are most useful when compared with technical inspections and service records.",
+        "More treatment or storage does not by itself repair leaking or damaged pipes. If water cannot be delivered reliably through the network, added supply may not improve service for the households that need it most.",
+        "A citywide average can hide unequal service. Reviewing interruptions by neighbourhood and household circumstances can help planners notice who is being left behind."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, households in an older residential neighbourhood report frequent water interruptions while the city considers new facilities for the expanding edge. Renters, local shopkeepers, and a nearby clinic describe different effects, but existing records show service patterns mainly at a broad citywide scale.",
+        "planning_challenge": "The city must decide whether its first priority should be added treatment or storage, repairs to the distribution network, or a broader diagnosis. It needs to avoid choosing an attractive project before understanding why households are losing service.",
+        "player_task": "Plan a resident-inclusive diagnosis that combines household reports with checks of source conditions, treatment, storage, and pipes. Use the findings to compare where an added facility or network repair would address the actual cause of interruptions.",
+        "constraints": [
+          "Seasonal source quantity and quality have not been documented consistently.",
+          "Some older pipes lie beneath busy streets, making inspection and repair disruptive.",
+          "Residents have different schedules and levels of access to city meetings, so consultation could miss some affected households.",
+          "The city has limited staff time for both diagnosis and ongoing maintenance."
+        ],
+        "reflection_question": "How would you make sure residents who are hardest to reach still influence the decision, and what might be missed if the city relies only on its existing records?"
+      },
+      "questions": [
+        {
+          "prompt": "Before selecting a water treatment plant, water tower, or pipe repairs, which diagnosis best accounts for the system dependencies?",
+          "explanation": "The best diagnosis traces water from source through treatment and any storage to the distribution network, while comparing technical evidence with residents' reports. Improvements to one stage may not solve a problem caused by another.",
+          "options": [
+            {
+              "text": "Trace source, treatment, storage, distribution, and maintenance together, then compare the findings with residents' reports.",
+              "is_correct": true,
+              "feedback": "Correct. This checks the connected stages and uses local experience to identify where service is failing."
+            },
+            {
+              "text": "Choose the stage residents mention most often and assume it is the cause of every interruption.",
+              "is_correct": false,
+              "feedback": "Resident reports are valuable, but interruptions may have causes elsewhere in the system; verify them with inspections and service information."
+            },
+            {
+              "text": "Add treatment capacity first, since a larger treatment facility will resolve interruptions throughout the network.",
+              "is_correct": false,
+              "feedback": "Treatment can help when treatment is the limiting stage, but it does not repair a source problem or damaged distribution pipes."
+            },
+            {
+              "text": "Compare only the city's total water supply with its total demand, without mapping neighbourhood service.",
+              "is_correct": false,
+              "feedback": "A citywide balance can miss local failures and unequal access, which are central to the residents' reports."
+            }
+          ]
+        },
+        {
+          "prompt": "The city adds treatment capacity without checking the older pipes. Which unintended consequence is most plausible?",
+          "explanation": "Added treatment may not reach households reliably if the distribution network remains damaged. The project could consume attention and resources while the original neighbourhood service problem continues.",
+          "options": [
+            {
+              "text": "The new capacity may not improve service for households whose pipes still cannot deliver water reliably.",
+              "is_correct": true,
+              "feedback": "Correct. More treated water does not fix a weak link in the distribution network."
+            },
+            {
+              "text": "The new facility will ensure that every neighbourhood receives equally reliable service.",
+              "is_correct": false,
+              "feedback": "Equal service does not follow automatically from added treatment; local network condition and operation still matter."
+            },
+            {
+              "text": "The city will no longer need to monitor its water source or maintain other infrastructure.",
+              "is_correct": false,
+              "feedback": "Treatment capacity does not remove the need to protect the source or maintain the rest of the system."
+            },
+            {
+              "text": "Residents' reports will become unnecessary because facility capacity is a complete measure of access.",
+              "is_correct": false,
+              "feedback": "Facility capacity does not show whether water reaches homes consistently or how interruptions affect residents."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 26,
+      "title": "Protect Supply Without Passing On the Burden",
+      "summary": "A city facing dry periods is considering limits on nonessential water use and rainwater harvesting at public facilities. The immediate goal is to ease pressure on the source, but a durable policy must also protect basic access and leave future residents with a system the city can maintain.",
+      "learning_objectives": [
+        "Evaluate a water-use policy using source protection, equitable access, and ongoing operation as criteria.",
+        "Distinguish a completed project from evidence that water management is improving.",
+        "Select a monitoring indicator that can signal pressure on future supply."
+      ],
+      "facts": [
+        "A policy that reduces some uses may ease pressure on a source, but its effects depend on local demand, source conditions, and how the policy is applied.",
+        "Rules can burden households differently when some have fewer options to change their water use. Protecting basic needs and reviewing who bears the burden are part of evaluating a policy.",
+        "Rainwater harvesting can provide a supplementary source where local rainfall, storage, and safe use arrangements support it; it should not be assumed to replace a dependable main supply.",
+        "Monitoring a source's condition over time can reveal emerging pressure that a count of completed projects or a single annual supply total may not show.",
+        "Building and operating infrastructure are separate obligations: future residents inherit maintenance needs as well as any immediate service benefits."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, the main water source has shown signs of seasonal stress, and residents are concerned about restrictions during dry periods. The city is considering rules for nonessential use and rainwater harvesting at public facilities, while planning for households that will need service in the future.",
+        "planning_challenge": "The city must judge whether the proposed policy protects the source without unfairly limiting basic household needs or creating facilities it cannot operate and maintain.",
+        "player_task": "Compare the policy's expected effects on source pressure, household access, and ongoing upkeep. Recommend a monitoring approach that can help the city adjust the policy before future supply becomes less dependable.",
+        "constraints": [
+          "Source conditions are recorded inconsistently across seasons.",
+          "Households have unequal ability to change water use or install their own collection systems.",
+          "Rainfall varies, so harvested water may not be available when demand is greatest.",
+          "Staff responsible for policy enforcement also have essential maintenance duties."
+        ],
+        "reflection_question": "What would make the policy fair to current households while ensuring future residents do not inherit a depleted source or neglected infrastructure?"
+      },
+      "questions": [
+        {
+          "prompt": "Which approach gives the city the strongest basis for evaluating its proposed dry-period water-use policy?",
+          "explanation": "A sound evaluation checks whether the policy protects the source while maintaining basic access and manageable operating obligations. This makes both immediate benefits and burdens visible.",
+          "options": [
+            {
+              "text": "Review source conditions, basic household access, who bears restrictions, and the staff needed to maintain the approach.",
+              "is_correct": true,
+              "feedback": "Correct. These criteria assess source protection alongside equity and the ability to sustain the policy."
+            },
+            {
+              "text": "Judge success only by how quickly the city announces the restrictions.",
+              "is_correct": false,
+              "feedback": "An announcement does not show whether source pressure changed or whether residents can still meet basic needs."
+            },
+            {
+              "text": "Apply the same restrictions to every household and treat identical rules as proof of fairness.",
+              "is_correct": false,
+              "feedback": "Identical rules can affect households differently when their needs and options differ."
+            },
+            {
+              "text": "Count rainwater harvesting installations and assume that each one replaces dependable source water.",
+              "is_correct": false,
+              "feedback": "Installation counts do not establish how much usable water is available or whether it is available during dry periods."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city wants an early signal that dry-period pressure on the main source may be increasing, which indicator is most useful?",
+          "explanation": "Tracking the source's level through dry periods, interpreted alongside withdrawals and local conditions, can reveal whether pressure is building. It should be considered with access measures rather than treated as a complete picture of service.",
+          "options": [
+            {
+              "text": "The trend in the main source's level during dry periods.",
+              "is_correct": true,
+              "feedback": "Correct. A changing source level can flag pressure on future supply, especially when interpreted in context."
+            },
+            {
+              "text": "The number of policy notices sent to households.",
+              "is_correct": false,
+              "feedback": "Notices measure administrative activity, not whether the source is under less or more pressure."
+            },
+            {
+              "text": "The number of rainwater harvesting installations completed.",
+              "is_correct": false,
+              "feedback": "Installations show construction activity, but not source condition or how much water the systems actually provide."
+            },
+            {
+              "text": "The city's total annual water supply, without noting when or where it was available.",
+              "is_correct": false,
+              "feedback": "An annual total can conceal dry-period stress and differences in local availability."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 27,
+      "title": "Keep Safe Water Within Reach During Recovery",
+      "summary": "Flooding has made one treatment site inaccessible and damaged parts of a low-lying distribution network. The city must maintain safe water access during the disruption and recover in a way that does not leave less visible neighbourhoods without support.",
+      "learning_objectives": [
+        "Assess which residents and essential destinations are covered by a water-continuity plan.",
+        "Compare emergency options based on safe access, operational reliability, and recovery needs.",
+        "Explain why backup arrangements need quality checks and clear communication."
+      ],
+      "facts": [
+        "Service coverage is about who can obtain usable water, not simply where infrastructure exists. Mapping households and essential destinations can expose gaps hidden by citywide totals.",
+        "An emergency plan is more resilient when it does not depend entirely on the same site, route, or service process that has been disrupted.",
+        "Stored or alternative water still needs safe handling and, where appropriate, treatment and quality checks. A backup source is not automatically safe to drink.",
+        "Recovery includes restoring routine maintenance and service information, not only reopening the facility that was interrupted.",
+        "Clear communication helps residents understand where safe water is available and what to do if access changes."
+      ],
+      "scenario": {
+        "context": "In a river-adjacent city in Eudapolis, flooding has made a treatment site inaccessible and disrupted water service in a low-lying residential area. Older residents, a clinic, and a temporary community shelter need safe water while crews assess damage and plan repairs.",
+        "planning_challenge": "The city must direct limited emergency support to people and essential destinations that lack reliable access, while avoiding unsafe substitutes and preparing for a recovery that can withstand further disruption.",
+        "player_task": "Map which households and essential destinations can still reach safe water, identify coverage gaps, and compare contingency arrangements that remain workable if the disrupted site or route is unavailable.",
+        "constraints": [
+          "Flooding has affected road access to some neighbourhoods and facilities.",
+          "The extent of damage to the distribution network is not yet known.",
+          "Emergency staff and safe-water testing capacity are limited.",
+          "Some residents have mobility or communication barriers that make collection points harder to use."
+        ],
+        "reflection_question": "How would you balance rapid access for the greatest number of people with the need to reach residents who cannot easily travel or receive emergency messages?"
+      },
+      "questions": [
+        {
+          "prompt": "Which assessment best shows whether the emergency water plan covers the people who need it?",
+          "explanation": "Coverage should be checked by identifying who can actually reach safe water, including households and essential destinations with access barriers. Counting facilities alone does not reveal whether service is usable.",
+          "options": [
+            {
+              "text": "Map households and essential destinations that can reach safe water, and identify those cut off by damage or access barriers.",
+              "is_correct": true,
+              "feedback": "Correct. This focuses on real access and makes gaps visible for residents with different needs."
+            },
+            {
+              "text": "Count the water facilities still standing and assume nearby residents can use them.",
+              "is_correct": false,
+              "feedback": "A standing facility may be inaccessible, inoperative, or unable to serve the people who need it."
+            },
+            {
+              "text": "Measure only the city's total stored water without checking where it is available.",
+              "is_correct": false,
+              "feedback": "A citywide total does not show whether water can reach isolated neighbourhoods or essential destinations."
+            },
+            {
+              "text": "Prioritize the neighbourhood with the most visible damage and leave other coverage checks until recovery.",
+              "is_correct": false,
+              "feedback": "Visible damage matters, but less visible access gaps can also put residents at risk during the disruption."
+            }
+          ]
+        },
+        {
+          "prompt": "The treatment site remains inaccessible for several days. Which contingency is most resilient?",
+          "explanation": "A resilient plan provides safe alternatives that do not all depend on the disrupted site or route, and it checks water quality and communicates access clearly. This reduces the chance that one failure leaves residents without usable water.",
+          "options": [
+            {
+              "text": "Arrange safe alternative supply and access routes, with quality checks and clear instructions for residents.",
+              "is_correct": true,
+              "feedback": "Correct. This addresses both the disruption and the need for water to remain safe and reachable."
+            },
+            {
+              "text": "Wait to distribute water until the original site is fully restored.",
+              "is_correct": false,
+              "feedback": "Waiting leaves residents without a continuity arrangement during the period when service is disrupted."
+            },
+            {
+              "text": "Send all residents to the nearest collection point, without checking whether the route is passable.",
+              "is_correct": false,
+              "feedback": "A collection point is not a usable alternative if residents cannot safely reach it."
+            },
+            {
+              "text": "Use any available water source immediately and postpone quality checks until after recovery.",
+              "is_correct": false,
+              "feedback": "An available source is not necessarily safe; delayed checks can expose residents to avoidable health risks."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 28,
+      "title": "Make Water Performance Visible Across Neighbourhoods",
+      "summary": "The utility, public health staff, and local councils hold different pieces of information about interruptions and water quality. Agreeing on useful measures and sharing responsibility can make problems easier to address, while residents can help the city see where official records fail to reflect daily experience.",
+      "learning_objectives": [
+        "Identify how shared definitions and responsibilities support coordinated water service monitoring.",
+        "Choose indicators that distinguish reliable access from infrastructure activity.",
+        "Describe how residents can contribute evidence to a planning decision."
+      ],
+      "facts": [
+        "Agencies cannot compare or act on service information reliably if they use different definitions for an interruption or a quality concern. Shared definitions make coordination more meaningful.",
+        "A useful monitoring system connects an indicator to a responsible person or institution and to a response when the indicator raises concern.",
+        "Measures of construction or total city supply do not necessarily show whether water is safe and dependable at household level.",
+        "Disaggregating service information by neighbourhood can reveal unequal outcomes that a citywide average conceals.",
+        "Residents can help validate where interruptions occur and how they affect daily life; their reports complement, rather than replace, technical water-quality checks."
+      ],
+      "scenario": {
+        "context": "In a residential city in Eudapolis, the water utility records outages, public health staff receive quality concerns, and local councils hear residents' accounts of interruptions. Their reports use different terms and are not regularly compared. Residents in several neighbourhoods say the citywide picture does not match their experience.",
+        "planning_challenge": "The city needs indicators that support coordinated action and reveal unequal service, while deciding how residents should contribute to choosing and interpreting those indicators.",
+        "player_task": "Propose a small set of meaningful service measures, shared definitions, and agency responsibilities. Include a process for residents to help verify whether the measures reflect access across neighbourhoods.",
+        "constraints": [
+          "Agencies collect information on different schedules and define service problems differently.",
+          "Some neighbourhoods have fewer residents able to attend in-person meetings.",
+          "Water-quality testing requires qualified staff and cannot be replaced by informal reports.",
+          "Staff time is limited, so the measures must support decisions rather than create unnecessary reporting work."
+        ],
+        "reflection_question": "How can the city use residents' experience to improve its measures while keeping technical safety decisions accountable and evidence-based?"
+      },
+      "questions": [
+        {
+          "prompt": "Which arrangement is most likely to help the utility, public health staff, and local councils act on water-service problems together?",
+          "explanation": "Shared definitions, regular information exchange, and clear responsibilities connect monitoring to action. Without them, separate records may remain difficult to compare or use.",
+          "options": [
+            {
+              "text": "Agree on shared terms, exchange relevant records, and assign responsibility for reviewing concerns and responding.",
+              "is_correct": true,
+              "feedback": "Correct. It makes information comparable and clarifies who is expected to act on it."
+            },
+            {
+              "text": "Let each agency keep its own definitions and compare reports only after a major failure.",
+              "is_correct": false,
+              "feedback": "Different definitions make comparison difficult, and waiting for a major failure limits earlier response."
+            },
+            {
+              "text": "Ask one agency to collect all information but give the others no role in reviewing or responding.",
+              "is_correct": false,
+              "feedback": "Central collection alone does not ensure that relevant expertise is used or that responsibilities are clear."
+            },
+            {
+              "text": "Replace agency information with a single citywide satisfaction score.",
+              "is_correct": false,
+              "feedback": "A broad score can hide where problems occur and does not replace service or water-quality information."
+            }
+          ]
+        },
+        {
+          "prompt": "The city is choosing how residents should take part in selecting water-service indicators. Which process is most useful?",
+          "explanation": "Residents can help identify overlooked interruption patterns and judge whether measures reflect access in their neighbourhoods. Technical testing remains necessary for water safety, so participation should complement it.",
+          "options": [
+            {
+              "text": "Ask residents to review proposed measures and report where they fail to capture lived access, alongside technical checks.",
+              "is_correct": true,
+              "feedback": "Correct. This uses residents' knowledge to improve relevance without substituting it for technical evidence."
+            },
+            {
+              "text": "Let residents replace all professional water-quality testing with informal observations.",
+              "is_correct": false,
+              "feedback": "Resident observations are valuable but cannot replace qualified testing needed to assess water quality."
+            },
+            {
+              "text": "Invite only people who can attend the first in-person meeting to define the indicators.",
+              "is_correct": false,
+              "feedback": "That approach can exclude residents with barriers to attending and leave important experiences unrepresented."
+            },
+            {
+              "text": "Ask residents to approve indicators only after the city has finalized its monitoring system.",
+              "is_correct": false,
+              "feedback": "Late approval gives residents little chance to identify gaps in the proposed measures."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 29,
+      "title": "Weigh the Land and Environmental Costs of Supply",
+      "summary": "A coastal city is comparing a desalination plant with rainwater harvesting as it plans for changing water needs. Each approach has different land, operating, and environmental considerations, so the city must judge compatibility with nearby uses rather than treating added supply as impact-free.",
+      "learning_objectives": [
+        "Compare water-supply options using explicit land-use and service criteria.",
+        "Identify how a proposed facility may conflict with nearby uses or sensitive environments.",
+        "Evaluate environmental trade-offs without assuming that any source is impact-free."
+      ],
+      "facts": [
+        "Land-use compatibility involves more than finding an available parcel: planners should consider access to relevant infrastructure, nearby residents and activities, and sensitive environmental areas.",
+        "Desalination can provide a source that does not rely on rainfall, but its suitability depends on local conditions and the arrangements for energy use and handling concentrated salty by-products.",
+        "Rainwater harvesting can supplement supply where rainfall, storage, and safe-use arrangements support it, but its availability may vary with the seasons.",
+        "Comparing options against common criteria—such as dependable service, environmental effects, land needs, and long-term operation—makes trade-offs clearer.",
+        "A site that appears suitable on a land-use map may still create concerns for nearby communities or ecosystems; local review can expose those concerns before a decision is fixed."
+      ],
+      "scenario": {
+        "context": "A growing coastal city in Eudapolis is considering a desalination plant on an industrial waterfront parcel and rainwater harvesting at public facilities. The waterfront is near a sensitive coastal habitat and residential areas, while rainfall varies across the year and the city expects water demand to change.",
+        "planning_challenge": "The city must compare the options for dependable supply and land-use fit while considering energy needs, environmental effects, and the limits of a rainfall-dependent supplement.",
+        "player_task": "Compare the options using shared criteria for service, land compatibility, environmental effects, and ongoing operation. Identify the information and community input needed before recommending a location or a combination of approaches.",
+        "constraints": [
+          "The proposed waterfront site is near both homes and a sensitive habitat.",
+          "The city has not yet completed a local review of possible effects from handling concentrated salty by-products.",
+          "Rainfall is variable, so harvested water may not match demand in every season.",
+          "Energy availability and long-term operating responsibilities must be considered alongside construction."
+        ],
+        "reflection_question": "How would you decide whether the benefit of a more dependable supply justifies its local environmental and land-use burdens, and whose perspectives should shape that judgment?"
+      },
+      "questions": [
+        {
+          "prompt": "Which approach best evaluates whether the proposed desalination site is compatible with surrounding land uses?",
+          "explanation": "Compatibility should be assessed using the site's connections, nearby residents and activities, and environmental sensitivities, with local review before the city commits. An available parcel alone does not establish that the location is appropriate.",
+          "options": [
+            {
+              "text": "Review access and infrastructure needs, nearby uses, community concerns, and the habitat before deciding on the site.",
+              "is_correct": true,
+              "feedback": "Correct. This considers how the site fits into its surroundings and what local effects need assessment."
+            },
+            {
+              "text": "Select the parcel because industrial land is automatically suitable for any water facility.",
+              "is_correct": false,
+              "feedback": "An industrial designation does not remove possible conflicts with homes, infrastructure needs, or sensitive environments."
+            },
+            {
+              "text": "Place the facility as close as possible to homes to guarantee convenient service.",
+              "is_correct": false,
+              "feedback": "Proximity alone does not establish compatibility or address environmental and operational considerations."
+            },
+            {
+              "text": "Avoid reviewing nearby uses because a water-supply project benefits the whole city.",
+              "is_correct": false,
+              "feedback": "Citywide benefits do not make local effects irrelevant to the people and ecosystems near a proposed site."
+            }
+          ]
+        },
+        {
+          "prompt": "Which environmental trade-off should the city include when comparing desalination with rainwater harvesting?",
+          "explanation": "Desalination may diversify supply but can involve energy use and concentrated salty by-products that require careful local assessment. Rainwater harvesting has different limits, including variable availability, so neither option should be treated as impact-free.",
+          "options": [
+            {
+              "text": "Assess desalination's energy needs and by-product handling, while also considering rainfall variability for harvesting.",
+              "is_correct": true,
+              "feedback": "Correct. This compares relevant environmental considerations for both options without assuming their effects are identical."
+            },
+            {
+              "text": "Assume desalination has no environmental consequences because it does not depend on rainfall.",
+              "is_correct": false,
+              "feedback": "Independence from rainfall does not eliminate energy needs or questions about handling concentrated salty by-products."
+            },
+            {
+              "text": "Treat rainwater harvesting as impact-free because it collects water that falls locally.",
+              "is_correct": false,
+              "feedback": "Rainwater availability varies, and collection still needs appropriate storage and safe-use arrangements."
+            },
+            {
+              "text": "Compare only the amount of land each option occupies and ignore how it operates.",
+              "is_correct": false,
+              "feedback": "Land needs matter, but operating demands and environmental effects are also part of the trade-off."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 30,
+      "title": "Build a Water Strategy That Lasts",
+      "summary": "A growing city must plan for new homes without leaving current residents with unreliable service or future residents with a stressed source and neglected pipes. An integrated strategy connects land growth, water supply, maintenance, and monitoring, then phases decisions so later steps respond to evidence.",
+      "learning_objectives": [
+        "Evaluate how current water decisions distribute benefits and obligations across generations.",
+        "Identify dependencies between growth, source protection, infrastructure upkeep, and other city systems.",
+        "Propose a phased strategy that uses monitoring and review to guide later decisions."
+      ],
+      "facts": [
+        "Intergenerational fairness includes preserving source conditions and maintaining infrastructure, not only building enough capacity for current demand.",
+        "New development can increase demand for water and related services. Coordinating land-use decisions with source and network planning can help avoid commitments the system cannot reliably support.",
+        "Water infrastructure depends on ongoing operation and maintenance; postponing those obligations can shift costs and service problems to future residents.",
+        "A phased strategy can begin with diagnosis and maintenance, then review source and service information before committing to later expansion. The sequence should be adjusted to local conditions rather than follow a fixed formula.",
+        "Water planning connects with other systems, including energy for operations and wastewater management. Decisions made without those dependencies in view can create new pressures elsewhere."
+      ],
+      "scenario": {
+        "context": "A growing city in Eudapolis is planning new housing while residents in established neighbourhoods report aging pipes and occasional interruptions. The main source is subject to seasonal variation, and the city must also coordinate water operations with energy services and wastewater management.",
+        "planning_challenge": "The city must decide how to serve current residents and accommodate growth without passing deferred maintenance, source stress, or poorly coordinated operating needs to future residents.",
+        "player_task": "Set out a long-term sequence that links source and network assessments, necessary maintenance, housing decisions, and monitoring. Specify what evidence the city should review before it proceeds to later supply or development steps.",
+        "constraints": [
+          "The condition of some distribution infrastructure is uncertain, and repairs could disrupt busy neighbourhood streets.",
+          "Seasonal source information is incomplete, complicating decisions about future demand.",
+          "Energy and wastewater services have their own planning and maintenance schedules.",
+          "Housing needs are immediate, but rapid commitments could outlast the city's ability to maintain water services.",
+          "Residents differ in their current access to reliable water and in their ability to participate in planning."
+        ],
+        "reflection_question": "Which obligations should the city meet first so that growth benefits current residents without leaving future generations to bear hidden costs or risks?"
+      },
+      "questions": [
+        {
+          "prompt": "Which decision best reflects intergenerational fairness in the city's water strategy?",
+          "explanation": "Fairness across generations means meeting current needs while protecting the source and maintaining the system future residents will inherit. It avoids shifting foreseeable service and upkeep burdens forward.",
+          "options": [
+            {
+              "text": "Protect basic service now while maintaining the network and source before making growth commitments the city cannot sustain.",
+              "is_correct": true,
+              "feedback": "Correct. This recognizes both current access and the source and maintenance obligations inherited by future residents."
+            },
+            {
+              "text": "Direct all resources to new supply capacity and leave existing pipe upkeep for a later generation.",
+              "is_correct": false,
+              "feedback": "Deferring known maintenance can pass deteriorating infrastructure and service problems to future residents."
+            },
+            {
+              "text": "Stop all housing growth indefinitely, regardless of future source and service evidence.",
+              "is_correct": false,
+              "feedback": "A permanent stop does not evaluate how growth might be supported responsibly as evidence and conditions change."
+            },
+            {
+              "text": "Prioritize current service by drawing on the source without tracking its condition over time.",
+              "is_correct": false,
+              "feedback": "Current access matters, but failing to monitor the source can conceal costs that future residents may inherit."
+            }
+          ]
+        },
+        {
+          "prompt": "The city wants to phase its strategy while information about pipes and seasonal source conditions is incomplete. Which sequence is most useful?",
+          "explanation": "A staged approach begins by improving knowledge of the system and addressing maintenance needs, then uses source and service monitoring to guide later commitments. This allows decisions to respond to uncertainty rather than assuming future conditions.",
+          "options": [
+            {
+              "text": "Assess source and network conditions, address priority maintenance, monitor service, and review evidence before later expansion.",
+              "is_correct": true,
+              "feedback": "Correct. This sequence links early action to evidence that can guide later development and supply decisions."
+            },
+            {
+              "text": "Commit to all planned expansion first and collect source and network information after construction.",
+              "is_correct": false,
+              "feedback": "Committing before understanding constraints risks locking the city into decisions that the system may not support."
+            },
+            {
+              "text": "Wait for perfect information before doing maintenance or monitoring any aspect of water service.",
+              "is_correct": false,
+              "feedback": "Uncertainty calls for useful assessment and monitoring, not postponing all practical work until information is perfect."
+            },
+            {
+              "text": "Build one new facility and treat its completion as evidence that long-term water planning is finished.",
+              "is_correct": false,
+              "feedback": "A completed facility does not resolve source, distribution, operating, or future-demand questions."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "emergency_response",
+  "language_code": "en",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_00b07ca92f712b17006af4241aae9c87d288e628b11cc63c36",
+  "lessons": [
+    {
+      "scenario_number": 25,
+      "title": "Residents Map the Missing Links",
+      "summary": "A response facility can be close on a map yet hard to reach when roads flood or daily traffic blocks access. Residents’ experiences can reveal these gaps and help compare options, while planners also need to consider how a chosen route might affect the neighborhood. The goal is to strengthen the whole response chain, not just add a building.",
+      "learning_objectives": [
+        "Identify resident experiences that may reveal gaps hidden by citywide records.",
+        "Compare response locations by usable routes, supplies, and access for different groups.",
+        "Describe a possible unintended effect of directing emergency traffic through a busy neighborhood."
+      ],
+      "facts": [
+        "Proximity is not the same as access: a nearby facility may be difficult to reach if a road floods, a crossing is blocked, or a route is inaccessible to some residents.",
+        "Emergency response depends on a chain of steps: a need must be reported, responders dispatched, a passable route found, and suitable staff and supplies available. A weak link can limit the usefulness of the rest.",
+        "Residents can identify time-specific barriers, such as school pickup congestion or routes that are hard to use with mobility aids. Their accounts add context to incident records but should not be treated as representing every resident.",
+        "Concentrating services in one location can simplify coordination, but relying on a single route or site can leave other areas vulnerable when that link is disrupted."
+      ],
+      "scenario": {
+        "context": "In a low-lying neighborhood in Eudapolis, residents report that an underpass floods during heavy rain and that the main street becomes crowded during school pickup and market hours. The city’s incident records mostly describe conditions on ordinary days. Older residents, parents, and people who use mobility aids want a stronger voice in how response needs are assessed.",
+        "planning_challenge": "The city is considering an Emergency response center near the main street. That location appears convenient, but its routes may be unreliable in bad weather and emergency traffic could compete with everyday neighborhood access.",
+        "player_task": "Decide how to involve residents in diagnosing access problems and compare the proposed location with alternatives using route reliability, access for different users, and the availability of staff and supplies as criteria.",
+        "constraints": [
+          "The underpass is a known point of flooding, but the frequency and duration of closures are not yet well documented.",
+          "The main street serves the market and school, so emergency traffic may affect other essential trips.",
+          "The city has limited records from peak travel periods and should not assume one resident group describes everyone's needs.",
+          "The available sites differ in access, but the scenario provides no guarantee that any one site will remain reachable in every emergency."
+        ],
+        "reflection_question": "How might resident input change which route or site the city prioritizes, and whose needs could still be missed?"
+      },
+      "questions": [
+        {
+          "prompt": "The proposed Emergency response center is near the main street, but the underpass on its usual approach floods. Which assessment best recognizes the system dependencies of response?",
+          "explanation": "A useful assessment looks beyond distance to whether responders can travel, communicate, and access the staff and supplies needed under relevant conditions. Resident accounts can help identify when routes fail.",
+          "options": [
+            {
+              "text": "Select the site closest to the largest number of homes, then assume responders can use the usual road.",
+              "is_correct": false,
+              "feedback": "This treats proximity as reliable access and leaves the known flood-prone route unexamined."
+            },
+            {
+              "text": "Compare reachable routes in different conditions and check how dispatch, communications, staffing, and supplies connect to each site.",
+              "is_correct": true,
+              "feedback": "This examines the linked steps that determine whether a nearby facility can provide a usable response."
+            },
+            {
+              "text": "Choose the location with the most visible building, because residents will then know where to seek help.",
+              "is_correct": false,
+              "feedback": "Visibility may help recognition, but it does not establish that emergency calls, routes, staff, or supplies will function together."
+            },
+            {
+              "text": "Use the citywide average travel time as the only test, since neighborhood-level differences can be reviewed later.",
+              "is_correct": false,
+              "feedback": "A citywide average can conceal a flooded approach or longer delays for particular residents."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city directs emergency vehicles to the center through the busy main street, what unintended consequence should planners consider?",
+          "explanation": "A route chosen to connect a response facility may also affect everyday movement. Considering market and school access helps planners identify and reduce conflicts rather than assuming the route serves only responders.",
+          "options": [
+            {
+              "text": "Emergency traffic could compete with market and school access, so residents should help identify alternative routes or times to manage conflict.",
+              "is_correct": true,
+              "feedback": "This identifies a plausible spillover effect and includes affected residents in assessing ways to address it."
+            },
+            {
+              "text": "The center will necessarily make the main street safer for every user because emergency vehicles use it.",
+              "is_correct": false,
+              "feedback": "A response route does not by itself guarantee safer or easier everyday access."
+            },
+            {
+              "text": "The only possible consequence is a change in the city’s incident records, so the street’s daily use need not be reviewed.",
+              "is_correct": false,
+              "feedback": "This overlooks potential conflicts with daily trips and access to local services."
+            },
+            {
+              "text": "The city should avoid asking residents about route effects because emergency access is solely a technical matter.",
+              "is_correct": false,
+              "feedback": "Technical route analysis matters, but residents can identify recurring barriers and conflicts that records may miss."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 26,
+      "title": "Today’s Coverage, Tomorrow’s Obligations",
+      "summary": "A growing city needs emergency access now, but development in exposed areas can leave future residents with risks and service obligations that are difficult to undo. A proposed growth policy should be judged by whether it reduces exposure and supports reliable access, not by whether it merely adds a response facility. Monitoring should reveal whether the policy works for different neighborhoods over time.",
+      "learning_objectives": [
+        "Evaluate a growth policy against both current response needs and future risk.",
+        "Distinguish a facility investment from a broader reduction in residents’ exposure.",
+        "Choose a monitoring indicator that reveals whether access remains usable in relevant hazard conditions."
+      ],
+      "facts": [
+        "Emergency facilities can support response, but they do not remove the hazards that residents or responders may face along routes or at destinations.",
+        "A policy that guides new development away from exposed locations can reduce future service burdens, but its design must also address the needs of people already living in vulnerable areas.",
+        "Buildings require ongoing staffing, upkeep, supplies, and dependable access; counting construction alone does not show whether service can be sustained.",
+        "Monitoring should measure conditions related to the policy’s purpose. Tracking route closures and differences between neighborhoods can be more informative than counting facilities or relying on a citywide average."
+      ],
+      "scenario": {
+        "context": "A growing city in Eudapolis has established neighborhoods near a flood-prone river corridor and is considering housing expansion on the same fringe. Residents want faster help now, while planners are concerned that new development could leave future residents and responders dependent on routes that flood.",
+        "planning_challenge": "The city is weighing a new Emergency response center against a proposed policy requiring new development plans to demonstrate usable emergency access during relevant flood conditions and to account for ongoing route upkeep. The center could address some current needs, but it would not by itself make exposed development safer.",
+        "player_task": "Evaluate whether the proposed policy fairly balances current response needs with future obligations, then select an indicator that would reveal whether emergency access is actually improving across affected neighborhoods.",
+        "constraints": [
+          "Some existing households need better service even if future growth is directed away from the river corridor.",
+          "Flood conditions vary, and the city lacks complete records of when key routes become unusable.",
+          "The proposed center would require continuing staffing, supplies, and access, not only construction.",
+          "A citywide measure could hide persistent route problems in the most exposed neighborhoods."
+        ],
+        "reflection_question": "How should the city balance immediate improvements for current residents against avoiding risks and upkeep burdens that future residents may inherit?"
+      },
+      "questions": [
+        {
+          "prompt": "Which approach best evaluates the proposed access policy against the city’s present and future needs?",
+          "explanation": "The policy is strongest when it addresses future exposure and usable routes without treating those measures as a substitute for improving service for existing residents. It also recognizes the continuing obligations associated with a response facility.",
+          "options": [
+            {
+              "text": "Approve the Emergency response center and assume its presence makes additional access planning unnecessary.",
+              "is_correct": false,
+              "feedback": "A facility does not ensure that routes remain usable or prevent new development from increasing exposure."
+            },
+            {
+              "text": "Direct all effort to future growth and defer service improvements for residents already in the flood-prone corridor.",
+              "is_correct": false,
+              "feedback": "This may address future exposure but leaves current residents’ response needs unresolved."
+            },
+            {
+              "text": "Require usable access plans for new development while separately identifying service improvements and upkeep needs for existing neighborhoods.",
+              "is_correct": true,
+              "feedback": "This addresses future risk without abandoning current residents and recognizes that facilities need ongoing support."
+            },
+            {
+              "text": "Judge the policy by how many new facilities are built, regardless of route conditions or who can reach them.",
+              "is_correct": false,
+              "feedback": "Facility counts do not show whether access works or whether the policy reduces risk equitably."
+            }
+          ]
+        },
+        {
+          "prompt": "Which indicator would best show whether the proposed policy is improving emergency access under flood conditions?",
+          "explanation": "Tracking whether key routes remain usable during relevant conditions, with results distinguished by neighborhood, tests the policy’s access purpose and can reveal unequal outcomes. A construction count or undifferentiated average cannot do that.",
+          "options": [
+            {
+              "text": "The number of response facilities constructed across the city, without recording route conditions.",
+              "is_correct": false,
+              "feedback": "This records an input, not whether residents and responders can use routes during flooding."
+            },
+            {
+              "text": "The citywide average travel time during ordinary conditions, without separating neighborhoods or flood events.",
+              "is_correct": false,
+              "feedback": "This may conceal flood-related closures and persistent disadvantages in particular areas."
+            },
+            {
+              "text": "The number of development plans submitted, regardless of their access provisions or eventual route conditions.",
+              "is_correct": false,
+              "feedback": "Plan submissions say little about whether emergency access is usable in practice."
+            },
+            {
+              "text": "Whether designated emergency routes remain usable during relevant flood conditions, recorded by neighborhood and event.",
+              "is_correct": true,
+              "feedback": "This directly monitors access under the conditions the policy is meant to address and can reveal unequal performance."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 27,
+      "title": "Keeping Response Moving Across the River",
+      "summary": "A river crossing can connect emergency services to residents in ordinary conditions and become a bottleneck during a flood. Planning must examine who can actually be reached, then prepare for the possibility that a key service or route is unavailable. Coverage and continuity depend on networks, supplies, and workable alternatives—not simply the number of facilities.",
+      "learning_objectives": [
+        "Assess emergency service coverage using route conditions rather than straight-line distance.",
+        "Identify a critical dependency that could interrupt response during a flood.",
+        "Compare continuity measures that support essential services during disruption and recovery."
+      ],
+      "facts": [
+        "Service coverage is about who can be reached under relevant conditions, not merely how close a facility appears on a map.",
+        "A route that serves a district in normal conditions may fail during a flood; an alternate route is useful only if it is itself passable and suitable for the service.",
+        "Distributed supplies or an alternate response arrangement can reduce reliance on one link, but they require clear coordination and ongoing readiness.",
+        "Recovery planning includes restoring access and essential services after the immediate event; temporary arrangements should not be mistaken for a permanent solution."
+      ],
+      "scenario": {
+        "context": "In a river city in Eudapolis, an Ambulance depot on one bank serves neighborhoods on both sides. The main bridge is the usual route to the eastern neighborhoods and can close during flooding. A longer road is available, but it passes through a low area that may also be affected. Residents want assurance that medical response and supply deliveries can continue during a closure.",
+        "planning_challenge": "The city must decide how to assess coverage and maintain essential emergency services if the bridge, the longer road, or the depot’s usual access is disrupted.",
+        "player_task": "Compare a route-based coverage assessment with a continuity plan that considers alternate access, coordination, and the location or availability of emergency supplies.",
+        "constraints": [
+          "The bridge closure can isolate the usual route to the eastern neighborhoods.",
+          "The alternate road is longer and may be affected by the same flood conditions.",
+          "The Ambulance depot’s staff and supplies are not useful to an isolated area if responders cannot reach it or travel onward.",
+          "Any backup arrangement must remain coordinated with the city’s wider response and recovery work."
+        ],
+        "reflection_question": "Which residents are most exposed if both routes fail, and what backup could reduce that risk without creating a new single point of failure?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the best way to judge whether emergency service coverage reaches the eastern neighborhoods during a flood?",
+          "explanation": "Coverage should be evaluated through routes that remain usable in the conditions that matter, not through distance alone. Considering alternate routes and the ability to access staff and supplies reveals where service may fail.",
+          "options": [
+            {
+              "text": "Measure the distance from the Ambulance depot to each neighborhood in a straight line.",
+              "is_correct": false,
+              "feedback": "Straight-line distance ignores the river crossing and flood-related route closures."
+            },
+            {
+              "text": "Compare usable routes during flood conditions and identify whether staff and supplies can reach and serve each neighborhood.",
+              "is_correct": true,
+              "feedback": "This tests actual access and the operational links needed for coverage under the relevant conditions."
+            },
+            {
+              "text": "Count the emergency buildings on both riverbanks without checking their access routes.",
+              "is_correct": false,
+              "feedback": "A building count does not show whether a service can reach residents when a crossing fails."
+            },
+            {
+              "text": "Use ordinary-day travel conditions as the coverage standard because flood closures are temporary.",
+              "is_correct": false,
+              "feedback": "Temporary closures can still interrupt essential response when residents need it most."
+            }
+          ]
+        },
+        {
+          "prompt": "If the bridge closes and the alternate road is also affected, which plan best supports resilience while service is disrupted?",
+          "explanation": "A resilient plan anticipates more than one failure, maintains coordination, and considers how supplies and response arrangements can serve isolated residents. It also needs a way to restore regular access after the event.",
+          "options": [
+            {
+              "text": "Rely on the longer road alone, without checking whether it remains usable in the same flood conditions.",
+              "is_correct": false,
+              "feedback": "The alternate route may share the same hazard, so naming it as a backup does not ensure continuity."
+            },
+            {
+              "text": "Keep all supplies at the Ambulance depot and wait for the bridge to reopen before responding east of the river.",
+              "is_correct": false,
+              "feedback": "This leaves isolated residents without a planned response during the disruption."
+            },
+            {
+              "text": "Plan an alternate response arrangement, consider accessible emergency supplies, coordinate responsibilities, and include steps to restore regular service.",
+              "is_correct": true,
+              "feedback": "This addresses immediate continuity, the dependencies between services, and the transition into recovery."
+            },
+            {
+              "text": "Add a second facility near the river and assume it will remain accessible without reviewing its routes.",
+              "is_correct": false,
+              "feedback": "A new facility may face the same access problem if its routes and operating links are not assessed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 28,
+      "title": "Measure the Handoffs, Hear the Residents",
+      "summary": "Emergency performance can look adequate in a citywide report while residents in some areas experience delays between agencies or barriers to reaching help. Useful monitoring needs shared definitions and indicators that reveal how services connect, not just how many incidents were handled. Residents can help select and interpret measures, while privacy and unequal representation require care.",
+      "learning_objectives": [
+        "Distinguish indicators of coordination from simple counts of activity.",
+        "Recommend a shared approach for agencies to record and review service handoffs.",
+        "Explain how community participation can improve monitoring while protecting privacy."
+      ],
+      "facts": [
+        "When agencies use different definitions or records, comparisons can be misleading; agreeing on what an event and a handoff mean is a first step toward useful joint monitoring.",
+        "A measure of coordination should follow connections between services, such as whether important information and responsibilities reach the next responder, rather than count each agency’s activity separately.",
+        "Citywide averages can hide differences between neighborhoods and groups. Disaggregating results can expose gaps, but very detailed records may raise privacy concerns.",
+        "Residents can help identify meaningful indicators and explain unexpected patterns. Participation is most useful when affected groups can influence the choice and interpretation of measures, not only comment afterward."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, the Emergency response center, Ambulance depot, and Rescue station keep separate records. Residents in apartment blocks report that responders sometimes struggle to enter buildings, while agencies cannot tell whether delays occur during dispatch, a handoff, or site access. The city wants a shared monitoring approach.",
+        "planning_challenge": "Agencies need indicators that reveal coordination problems without confusing them with individual agency workloads. Residents need a meaningful role in deciding what counts as successful access, and detailed records must not expose private information.",
+        "player_task": "Choose a way for institutions to coordinate their monitoring and involve residents in selecting and interpreting indicators of service performance.",
+        "constraints": [
+          "Agencies currently use different terms and timestamps for stages of a response.",
+          "Some access barriers are specific to buildings or neighborhoods and may disappear in citywide averages.",
+          "Sharing detailed incident records can create privacy concerns.",
+          "Residents who face access barriers may not be represented if the city relies only on general public meetings."
+        ],
+        "reflection_question": "How can the city make performance measures useful to residents and agencies without exposing private information or allowing the loudest voices to define success?"
+      },
+      "questions": [
+        {
+          "prompt": "Which first step would make an indicator of coordination between the three emergency services most useful?",
+          "explanation": "Shared definitions and records of key handoffs let agencies examine how work moves between them. Separate activity totals do not reveal whether information and responsibility were transferred effectively.",
+          "options": [
+            {
+              "text": "Agree on common definitions and record key handoffs consistently, then review the results jointly.",
+              "is_correct": true,
+              "feedback": "This creates comparable information about the connections between agencies and supports shared diagnosis."
+            },
+            {
+              "text": "Ask each agency to publish its own incident total using its existing definition.",
+              "is_correct": false,
+              "feedback": "Separate totals may count events differently and do not reveal coordination at handoffs."
+            },
+            {
+              "text": "Use the citywide average response time as the sole measure of coordination.",
+              "is_correct": false,
+              "feedback": "An average may obscure both agency handoff problems and uneven access between neighborhoods."
+            },
+            {
+              "text": "Count how many emergency buildings the city has and treat that as evidence of coordinated service.",
+              "is_correct": false,
+              "feedback": "Facility counts say nothing about whether agencies share information or responsibilities effectively."
+            }
+          ]
+        },
+        {
+          "prompt": "How should the city involve residents when choosing and interpreting indicators of building access?",
+          "explanation": "Residents who experience access barriers can help define what a useful measure captures and interpret patterns that records alone may not explain. Broad, accessible participation and privacy safeguards reduce the risks of excluding people or exposing personal details.",
+          "options": [
+            {
+              "text": "Let agencies finalize all indicators first, then inform residents after the measures are in use.",
+              "is_correct": false,
+              "feedback": "This gives residents no influence over whether the measures capture the barriers they experience."
+            },
+            {
+              "text": "Ask only residents who attended the last public meeting to choose the indicator for everyone.",
+              "is_correct": false,
+              "feedback": "A single meeting may not include people most affected by building access barriers or represent varied needs."
+            },
+            {
+              "text": "Invite affected residents through accessible ways to help choose and interpret measures, while limiting identifying details in shared reports.",
+              "is_correct": true,
+              "feedback": "This gives affected residents a meaningful role and recognizes the need to protect privacy."
+            },
+            {
+              "text": "Publish every detailed incident record so residents can draw their own conclusions without agency involvement.",
+              "is_correct": false,
+              "feedback": "Detailed records may compromise privacy, and interpreting them without shared definitions can lead to misleading conclusions."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 29,
+      "title": "Choosing a Site Without Shifting the Harm",
+      "summary": "A supply depot must be reachable when it is needed, but a convenient site may conflict with nearby land uses or damage places with environmental value. Comparing sites against clear criteria can make the trade-offs visible and prevent a response improvement from simply moving harm elsewhere. The city also needs to account for uncertainty before committing to a location.",
+      "learning_objectives": [
+        "Compare emergency facility sites using access, surrounding land uses, and hazard exposure.",
+        "Identify an environmental impact that may result from either siting strategy.",
+        "Recommend how to manage uncertainty before making a long-term site decision."
+      ],
+      "facts": [
+        "Land-use compatibility includes whether a facility can operate alongside nearby homes, businesses, and public spaces, as well as whether its access routes remain suitable during emergencies.",
+        "A previously developed parcel may reduce pressure on an undisturbed area, but past uses can leave environmental conditions that need assessment before a new use is chosen.",
+        "Wetland areas can support habitat and affect how water moves locally; impacts depend on site conditions, so planners should examine the proposed footprint and access route rather than assume the effect.",
+        "Comparing alternatives with the same criteria helps reveal when one option reduces an impact at the site but transfers it to a road, green space, or neighboring community."
+      ],
+      "scenario": {
+        "context": "A growing city in Eudapolis is choosing a site for an Emergency supply depot. One candidate is near a wetland edge and close to neighborhoods that need supplies, but access could be affected by flooding. The other is a previously paved industrial parcel with more dependable road connections, but it is farther from those neighborhoods and its past environmental condition is uncertain. Reaching it may also require work beside a tree-lined drainage corridor.",
+        "planning_challenge": "The city must compare access and land-use compatibility without overlooking environmental effects or assuming that a previously developed site is automatically safe.",
+        "player_task": "Compare both sites using hazard access, nearby uses, service needs, and the likely environmental footprint; identify what should be checked before committing to either option.",
+        "constraints": [
+          "The wetland-edge site is closer to residents but may have flood-related access limitations and environmental effects.",
+          "The paved parcel has stronger road connections, but distance may affect how supplies reach some neighborhoods.",
+          "The industrial parcel’s environmental condition has not been established.",
+          "Access work near the drainage corridor could affect trees or other local environmental features."
+        ],
+        "reflection_question": "If neither site avoids all harm, which impacts should carry the most weight, and how could the city avoid transferring an environmental burden to a different neighborhood?"
+      },
+      "questions": [
+        {
+          "prompt": "Which approach best assesses land-use compatibility before choosing a site for the Emergency supply depot?",
+          "explanation": "A sound comparison considers nearby uses, dependable access in relevant conditions, and the parcel’s environmental condition. The previously paved site may be suitable, but its uncertain past condition must be checked rather than assumed away.",
+          "options": [
+            {
+              "text": "Choose the wetland-edge site because it is closest to residents, without reviewing flood access or surrounding land uses.",
+              "is_correct": false,
+              "feedback": "Proximity alone does not establish compatibility or reliable access, and this overlooks possible wetland effects."
+            },
+            {
+              "text": "Choose the paved parcel immediately because previous development proves it is environmentally suitable.",
+              "is_correct": false,
+              "feedback": "Prior development does not establish current environmental conditions, and it does not resolve the access route’s effects."
+            },
+            {
+              "text": "Compare each parcel’s nearby uses and hazard access, and assess the paved site’s past condition and proposed access work before deciding.",
+              "is_correct": true,
+              "feedback": "This applies consistent siting criteria while addressing the important uncertainties at both locations."
+            },
+            {
+              "text": "Select whichever site has the shortest ordinary-day trip and review its surroundings only after construction.",
+              "is_correct": false,
+              "feedback": "This defers essential compatibility and hazard checks until after a difficult-to-reverse decision."
+            }
+          ]
+        },
+        {
+          "prompt": "What is the strongest way to assess the environmental trade-off between the two candidate sites?",
+          "explanation": "The city should compare the full footprint of both options, including the depot and its access, and investigate uncertain conditions. This avoids treating protection at one site as sufficient if impacts are simply shifted to a wetland, drainage corridor, or nearby residents.",
+          "options": [
+            {
+              "text": "Compare the depot footprint and access work at both sites, investigate uncertain conditions, and consider avoiding or reducing impacts before choosing.",
+              "is_correct": true,
+              "feedback": "This evaluates the overall environmental consequences rather than focusing on just the building or one site."
+            },
+            {
+              "text": "Use the paved parcel without further review because previously developed land cannot have environmental impacts.",
+              "is_correct": false,
+              "feedback": "Past development does not rule out existing contamination or impacts from new access work."
+            },
+            {
+              "text": "Use the wetland-edge site because any environmental effect is acceptable when the depot serves an emergency purpose.",
+              "is_correct": false,
+              "feedback": "Emergency value matters, but it does not make environmental impacts irrelevant or inevitable."
+            },
+            {
+              "text": "Compare only the building footprint, since roads and drainage features are separate from the site decision.",
+              "is_correct": false,
+              "feedback": "Access work can create part of the environmental impact, so excluding it would make the comparison incomplete."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 30,
+      "title": "Build a Response System for the Long Term",
+      "summary": "A growing city’s emergency strategy depends on more than response buildings: land use, transport, drainage, communications, and ongoing operations shape whether services reach people. Decisions made now can leave future residents with either safer options or inherited risks and maintenance burdens. A phased plan can address urgent gaps while preserving choices as conditions and evidence change.",
+      "learning_objectives": [
+        "Identify dependencies between emergency response and other city systems.",
+        "Evaluate who benefits from and who inherits the risks and upkeep of a long-term strategy.",
+        "Propose a phased approach with indicators for reviewing later decisions."
+      ],
+      "facts": [
+        "Emergency services depend on connected systems: land-use decisions affect where people and facilities are located, while transport, communications, drainage, and supplies can affect whether response remains possible.",
+        "Intergenerational fairness asks not only who receives a benefit today, but also who may face future hazard exposure, service gaps, or upkeep responsibilities.",
+        "A new facility can be difficult to use if access or communications are unreliable; planning these dependencies together can reduce the risk of investing in an isolated solution.",
+        "Phasing can address urgent needs first while keeping later choices open. Review points should use evidence about access, readiness, and changing conditions rather than presume a fixed future outcome."
+      ],
+      "scenario": {
+        "context": "A fast-growing city in Eudapolis is planning for neighborhoods that face both heat and seasonal flooding. Current residents in an older district report unreliable emergency access, while planned growth on the fringe would rely on roads near flood-prone land. The city is considering an Emergency response center and Emergency supply depot as part of a wider plan involving streets, drainage, communications, and future land use.",
+        "planning_challenge": "The city must meet current needs without locking future residents into exposed locations, a single access route, or facilities whose ongoing operation is not supported by the surrounding systems.",
+        "player_task": "Set a long-term priority that is fair to current and future residents, then propose a sequence of actions and review indicators that allow the city to adapt as it learns more.",
+        "constraints": [
+          "The older district has immediate access concerns, while the fringe faces uncertain future development and hazard conditions.",
+          "Some planned roads pass near flood-prone land and may depend on drainage and maintenance decisions.",
+          "Emergency facilities require dependable access, communications, staffing, supplies, and continued upkeep.",
+          "The city cannot know every future condition now, so irreversible commitments may limit later choices."
+        ],
+        "reflection_question": "How should the city weigh a visible improvement for current residents against risks, maintenance responsibilities, and choices inherited by future residents?"
+      },
+      "questions": [
+        {
+          "prompt": "Which priority best reflects intergenerational fairness in the city’s long-term emergency strategy?",
+          "explanation": "Fairness includes addressing current access gaps without transferring avoidable exposure and unsupported upkeep obligations to future residents. Coordinating facilities with safe access and land-use decisions supports both time horizons.",
+          "options": [
+            {
+              "text": "Build the planned facilities first and leave future residents to address any route or upkeep problems.",
+              "is_correct": false,
+              "feedback": "This may deliver a visible asset now but transfers unresolved access and operating burdens to later residents."
+            },
+            {
+              "text": "Address current residents’ access needs while avoiding new development patterns that leave future residents dependent on exposed routes.",
+              "is_correct": true,
+              "feedback": "This recognizes present needs and seeks to prevent avoidable long-term risks from being inherited."
+            },
+            {
+              "text": "Focus only on future fringe development and defer the older district’s current access problems.",
+              "is_correct": false,
+              "feedback": "Planning for the future does not justify leaving current residents without attention to urgent access concerns."
+            },
+            {
+              "text": "Choose the strategy with the most facilities, regardless of whether transport, drainage, or upkeep can support them.",
+              "is_correct": false,
+              "feedback": "Facility numbers do not show whether services can function or whether future residents can sustain them."
+            }
+          ]
+        },
+        {
+          "prompt": "Which phasing approach best keeps the strategy adaptable while addressing current service needs?",
+          "explanation": "An adaptable sequence addresses known access concerns first, coordinates each stage with supporting systems, and uses observed readiness and access conditions to guide later commitments. This avoids treating uncertain future conditions as guaranteed.",
+          "options": [
+            {
+              "text": "Commit immediately to all fringe facilities and roads, then review the plan only after the entire network is built.",
+              "is_correct": false,
+              "feedback": "This creates a large commitment before the city can learn whether routes and supporting systems are adequate."
+            },
+            {
+              "text": "Delay every action until future flood and heat conditions can be predicted with certainty.",
+              "is_correct": false,
+              "feedback": "Certainty is not available, and delay leaves known current access concerns unaddressed."
+            },
+            {
+              "text": "Build only the Emergency response center first and treat later transport, drainage, and communications planning as optional.",
+              "is_correct": false,
+              "feedback": "A facility can be isolated from the systems it needs if supporting access and communications are postponed indefinitely."
+            },
+            {
+              "text": "Address the older district’s documented access needs, coordinate early actions with supporting systems, and review later stages using access and readiness evidence.",
+              "is_correct": true,
+              "feedback": "This responds to current needs while preserving the ability to adjust later decisions as evidence and conditions change."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

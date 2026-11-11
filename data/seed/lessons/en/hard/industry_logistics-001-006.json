@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "industry_logistics",
+  "language_code": "en",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_065a4c938d9e705f006af41f87acfc87d283b3f5539422605c",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "Fix the Freight Link Before Expanding Output",
+      "summary": "A growing industrial area has jobs and production space, but deliveries are delayed where freight traffic shares a constrained street with homes and a school. The planning question is whether the city needs more industrial space or a safer, more dependable connection for the activity it already has.",
+      "learning_objectives": [
+        "Identify evidence that distinguishes a freight-access problem from a shortage of production space.",
+        "Explain how a shared transport bottleneck can disrupt industrial operations and affect nearby residents.",
+        "Prioritize a planning response that addresses the diagnosed constraint before adding demand."
+      ],
+      "facts": [
+        "A transport bottleneck can leave workplaces unable to move goods reliably even when buildings and workers are available; adding production space may increase pressure on the same constrained route.",
+        "Delivery delays alone do not prove that a street is the cause. Comparing when delays occur with route conditions, loading queues, and workplace reports can help distinguish access problems from staffing or facility problems.",
+        "Freight routes that pass homes or schools can impose noise, traffic, or air-quality burdens on people who do not receive the direct economic benefit. Route planning should consider who is exposed as well as how efficiently goods move.",
+        "A freight connection is useful only if it works with the surrounding street network and can be maintained and operated. A planned route that lacks those supporting conditions may not provide dependable access."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, factories and warehouses employ local residents and supply nearby businesses. Workers report that shipments are often delayed where freight vehicles, school traffic, and residents share a narrow street. Families living along that street are concerned about traffic and noise.",
+        "planning_challenge": "The city must decide whether to encourage more industrial activity or first address the shared freight-access constraint, while avoiding a response that transfers the burden to another residential street.",
+        "player_task": "Identify the most important gap to investigate first, then choose a planning response that improves reliable freight access without assuming that more production space will solve the delays.",
+        "constraints": [
+          "The existing industrial area has little room for new development.",
+          "The street used by freight traffic also serves homes and a school.",
+          "A possible alternative route passes near another residential area.",
+          "The city has limited staff time to assess routes and coordinate changes."
+        ],
+        "reflection_question": "How would you decide whether a freight-access improvement is worth pursuing if it reduces delays on one route but changes traffic and exposure elsewhere?"
+      },
+      "questions": [
+        {
+          "prompt": "Factories report shipment delays, and freight vehicles queue where they share a constrained street with school and residential traffic. Why might adding another factory fail to address the main problem?",
+          "explanation": "The evidence points to a possible shared-route bottleneck. Adding production could increase demand on that same route without improving its ability to serve existing workplaces reliably.",
+          "options": [
+            {
+              "text": "It could add freight demand without improving the constrained route.",
+              "is_correct": true,
+              "feedback": "Correct. More production may add pressure to the route, while the reported access constraint remains unresolved."
+            },
+            {
+              "text": "It would make the route less important by creating more jobs.",
+              "is_correct": false,
+              "feedback": "Jobs matter, but their creation does not remove the reported freight delays or change the route's constraints."
+            },
+            {
+              "text": "It would show that the delays are caused only by too few warehouses.",
+              "is_correct": false,
+              "feedback": "The reports do not establish that warehouse space is the cause; route conditions, loading, and operations also need consideration."
+            },
+            {
+              "text": "It would guarantee that deliveries are spread more evenly across the day.",
+              "is_correct": false,
+              "feedback": "Adding a factory does not guarantee a change in delivery timing and could increase traffic during already busy periods."
+            }
+          ]
+        },
+        {
+          "prompt": "Before encouraging further industrial growth, which decision best responds to the evidence while limiting the risk of shifting the burden to another neighborhood?",
+          "explanation": "A route assessment and coordinated access plan directly investigate the suspected constraint and compare effects on both residential areas before committing to additional demand or a route change.",
+          "options": [
+            {
+              "text": "Assess freight delays and residential impacts on both routes, then coordinate an access plan.",
+              "is_correct": true,
+              "feedback": "Correct. This addresses the suspected bottleneck while checking whether a change would transfer traffic impacts to other residents."
+            },
+            {
+              "text": "Approve more factories first and use future shipment reports to decide whether the street is constrained.",
+              "is_correct": false,
+              "feedback": "This adds potential demand before investigating the reported constraint, increasing the chance that delays and exposure worsen."
+            },
+            {
+              "text": "Move all freight to the alternative route because it avoids the school street.",
+              "is_correct": false,
+              "feedback": "Avoiding one sensitive location may still shift traffic burdens to another residential area; that route needs assessment too."
+            },
+            {
+              "text": "Reduce industrial activity until all freight delays have disappeared.",
+              "is_correct": false,
+              "feedback": "This may harm jobs without diagnosing whether route management or another targeted response could address the problem."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Jobs Nearby Are Not Jobs Within Reach",
+      "summary": "A warehouse and workshops offer work near a residential district, yet many residents cannot reliably reach them for early or late shifts. This lesson separates physical proximity from practical access and asks the city to weigh transport connections against where future jobs are located.",
+      "learning_objectives": [
+        "Distinguish proximity to an industrial workplace from reliable access to its jobs.",
+        "Compare approaches to improving access for workers with different schedules and travel needs.",
+        "Evaluate how a job-location decision may affect freight activity and nearby residents."
+      ],
+      "facts": [
+        "A workplace can be geographically close but practically inaccessible if travel options do not match shift times, safe walking routes, mobility needs, or workers' ability to afford the trip.",
+        "Improving access to an existing job cluster can benefit multiple employers, but it depends on services and safe connections being available when workers need them.",
+        "Locating new employment closer to residents may shorten some commutes, but it does not automatically connect them to existing jobs or resolve differences in qualifications and shift schedules.",
+        "Industrial access planning should consider both worker journeys and freight movement. A change that makes a workplace easier to reach for workers can still create new conflicts with homes or delivery routes."
+      ],
+      "scenario": {
+        "context": "A residential district in a city in Eudapolis is near a warehouse and several workshops. Some residents want those jobs, but public transport stops running before late shifts end, and the walking route crosses a busy freight street. Employers need workers across several shifts, while residents who use mobility aids say the route is especially difficult.",
+        "planning_challenge": "The city is considering support for a shift-time transport and safe-access connection to the existing workplaces, or encouraging a future workshop in a vacant parcel closer to homes. Land for either choice is limited, and residents are concerned that bringing more industrial activity closer could increase freight exposure.",
+        "player_task": "Compare the two approaches using reliable access across shifts, who benefits, and the risk of adding freight activity near homes as decision criteria.",
+        "constraints": [
+          "Existing transport service does not cover all shift times.",
+          "The walking route to current jobs crosses a busy freight street.",
+          "The vacant parcel near homes has limited space and is also considered for community use.",
+          "Employers need workers with varied schedules and job skills."
+        ],
+        "reflection_question": "How should the city balance making existing jobs reachable with locating future work closer to residents who currently face difficult journeys?"
+      },
+      "questions": [
+        {
+          "prompt": "Which statement best explains the difference between a nearby industrial workplace and an accessible one?",
+          "explanation": "Proximity describes distance, while access depends on whether people can make the journey safely and reliably at the times and in the ways they need.",
+          "options": [
+            {
+              "text": "A nearby workplace is accessible only if workers can reach it safely and reliably at their shift times.",
+              "is_correct": true,
+              "feedback": "Correct. Distance alone does not show whether transport schedules, safe routes, and mobility needs make a job reachable."
+            },
+            {
+              "text": "A nearby workplace is accessible whenever it can be seen from the residential district.",
+              "is_correct": false,
+              "feedback": "Visibility does not establish a safe route, suitable transport, or a workable journey at different shift times."
+            },
+            {
+              "text": "A nearby workplace is accessible whenever it offers more jobs than the district has residents.",
+              "is_correct": false,
+              "feedback": "The number of jobs does not explain whether residents can reach them or meet their requirements."
+            },
+            {
+              "text": "A nearby workplace is accessible whenever its freight vehicles can reach the site.",
+              "is_correct": false,
+              "feedback": "Freight access serves goods movement, not workers' journeys; the two may require different routes and schedules."
+            }
+          ]
+        },
+        {
+          "prompt": "The city wants to improve reliable access for current residents across different shifts while avoiding added freight activity beside homes. Which approach best fits that criterion?",
+          "explanation": "A shift-time connection and safe walking access address the specific barriers to current workplaces without requiring more industrial activity beside homes. The city would still need to confirm that the service can meet different workers' needs.",
+          "options": [
+            {
+              "text": "Develop shift-time transport and a safe route to the existing job cluster.",
+              "is_correct": true,
+              "feedback": "Correct. This directly addresses the schedule and route barriers identified for current jobs while avoiding new industrial activity beside homes."
+            },
+            {
+              "text": "Place the next workshop on the vacant parcel without changing transport access.",
+              "is_correct": false,
+              "feedback": "A closer workplace may help some journeys, but it leaves the stated shift-time barriers unresolved and may increase activity near homes."
+            },
+            {
+              "text": "Extend daytime transport service but leave late-shift travel unchanged.",
+              "is_correct": false,
+              "feedback": "This would not address the main mismatch between transport hours and the shifts residents are trying to reach."
+            },
+            {
+              "text": "Improve freight access to the warehouse and assume workers will use it too.",
+              "is_correct": false,
+              "feedback": "Freight improvements do not provide a safe or reliable journey for workers and may add conflict on the shared street."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Find the Real Limit Before Adding Capacity",
+      "summary": "A citywide increase in deliveries is putting pressure on a distribution center, but queues and late deliveries do not reveal whether the problem is facility capacity, route coverage, or access. The city must diagnose the limiting link before using scarce planning resources to expand or redirect services.",
+      "learning_objectives": [
+        "Identify how demand, geographic coverage, and effective operating capacity can create different kinds of service pressure.",
+        "Assess uncertainty about the cause of delivery delays before recommending an expansion.",
+        "Prioritize information gathering or investment using a clear diagnosis criterion."
+      ],
+      "facts": [
+        "Rising demand can strain a distribution service, but the cause may be insufficient handling space, a route bottleneck, staffing, or a mismatch between where goods are needed and where service is available.",
+        "Nominal capacity is not the same as effective service: a facility's theoretical ability to handle goods may not be realized if workers, loading access, operating arrangements, or connected routes are inadequate.",
+        "Coverage is about which areas can be served reliably, not just how much a facility can process. A single well-equipped location may still leave distant or poorly connected businesses with weak service.",
+        "Queues and late deliveries are warning signs, not a complete diagnosis. Looking at when and where delays occur can help distinguish a facility constraint from a route or coverage problem."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, shops and repair businesses in several neighborhoods depend on deliveries from a distribution center near the industrial area. As demand rises, drivers report queues at some times, while businesses in more distant neighborhoods report late or inconsistent service. Workers at the center say the arrival of vehicles is uneven.",
+        "planning_challenge": "The city has planning resources for one major next step: study the pattern of delays, prepare a proposal to expand the center, or explore an additional service location. Each could be useful under different conditions, but the current reports do not identify the main constraint.",
+        "player_task": "Choose how to distinguish demand pressure from gaps in coverage or effective capacity, then prioritize the next step using the evidence needed to avoid a poorly targeted investment.",
+        "constraints": [
+          "The center is the main shared distribution location for several neighborhoods.",
+          "Reports describe both queues near the center and inconsistent service farther away.",
+          "The industrial area has limited land for expansion.",
+          "The city cannot advance a major study and a major facility proposal at the same time."
+        ],
+        "reflection_question": "If the evidence points to both a facility constraint and uneven geographic coverage, what should the city prioritize first, and whose needs might that leave unmet?"
+      },
+      "questions": [
+        {
+          "prompt": "Given the reports of both queues near the center and inconsistent service farther away, what is the most important risk in immediately expanding the center?",
+          "explanation": "The reports do not establish that the center itself is the only constraint. Expansion could consume scarce land and resources while leaving route, staffing, or coverage problems unresolved.",
+          "options": [
+            {
+              "text": "The city could expand the facility while the main cause of unreliable service lies elsewhere.",
+              "is_correct": true,
+              "feedback": "Correct. Queues and distant service gaps may have different causes, so the city should not assume that facility size alone is the limiting factor."
+            },
+            {
+              "text": "The city could make delivery demand disappear by providing more building space.",
+              "is_correct": false,
+              "feedback": "More space does not remove demand; it may allow more activity, while access and service patterns still matter."
+            },
+            {
+              "text": "The city could prove that distant businesses no longer need deliveries.",
+              "is_correct": false,
+              "feedback": "An expansion cannot show that need has changed, and the reports indicate that distant businesses already experience service problems."
+            },
+            {
+              "text": "The city could guarantee that all delivery queues will occur at the same time.",
+              "is_correct": false,
+              "feedback": "Expansion does not guarantee a uniform arrival pattern; timing and operational factors remain relevant."
+            }
+          ]
+        },
+        {
+          "prompt": "With resources available for one major next step, which choice best supports a well-targeted decision about capacity and coverage?",
+          "explanation": "A focused study of where and when delays occur, alongside loading and operating conditions, can help determine whether expansion, better access, or a different service pattern addresses the actual constraint.",
+          "options": [
+            {
+              "text": "Map delays by time and location, and check facility, loading, staffing, and route conditions.",
+              "is_correct": true,
+              "feedback": "Correct. This gathers evidence that can distinguish a capacity problem from operational, access, or coverage constraints before a large commitment."
+            },
+            {
+              "text": "Expand the center immediately because queues prove its total capacity is inadequate.",
+              "is_correct": false,
+              "feedback": "Queues are a warning sign but do not prove that the facility's total capacity is the only or main cause."
+            },
+            {
+              "text": "Open a second location solely because distant businesses report late deliveries.",
+              "is_correct": false,
+              "feedback": "A second location may improve coverage, but the reports do not yet show whether location is the cause or whether routes and operations are responsible."
+            },
+            {
+              "text": "Focus only on average delivery times across the whole city.",
+              "is_correct": false,
+              "feedback": "A citywide average can hide time-specific queues and neighborhoods with consistently weak service."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Share the Benefits, Do Not Shift the Burden",
+      "summary": "A vacant parcel between homes and an industrial area could support new workplaces or help protect residents from freight impacts. The city must consider who receives jobs, who bears exposure, and whether a short-term separation policy could push industrial activity and its costs farther away over time.",
+      "learning_objectives": [
+        "Evaluate the spatial distribution of industrial benefits and burdens across neighborhoods.",
+        "Compare land-use choices using both job access and exposure as decision criteria.",
+        "Explain a possible long-term consequence of separating industry from homes without considering wider travel patterns."
+      ],
+      "facts": [
+        "Citywide averages can conceal unequal outcomes: residents beside freight routes may face more traffic and disturbance even when the overall city benefits from industrial employment.",
+        "A land-use buffer or separation can reduce direct conflicts at one edge, but its value depends on what happens to freight routes, job locations, and other nearby communities.",
+        "Locating jobs near residents may improve access for some workers, while placing additional industrial activity beside homes can increase exposure and land-use conflict.",
+        "Long-term decisions should examine where activity is likely to move, not only whether one parcel is protected. Moving work farther from residents can increase travel distances for workers or freight, though the outcome depends on routes and travel patterns."
+      ],
+      "scenario": {
+        "context": "A residential neighborhood beside an established industrial area in a city in Eudapolis has experienced frequent freight traffic. Many residents want more distance from truck activity, while others rely on nearby industrial jobs. A vacant parcel between the homes and the industrial area is being considered for a buffer and community space or for a workshop with job opportunities.",
+        "planning_challenge": "The city must decide how to use the parcel and manage the industrial edge. Protecting nearby homes matters, but pushing all new activity farther away could weaken local job access or transfer freight burdens to another neighborhood.",
+        "player_task": "Compare parcel and edge-management choices using two criteria: whether they reduce concentrated exposure for nearby residents and whether workers can still reach industrial jobs without creating new burdens elsewhere.",
+        "constraints": [
+          "Residents beside the existing freight route already experience more traffic than neighborhoods farther away.",
+          "Some households depend on nearby industrial employment.",
+          "The vacant parcel cannot fully serve both as a substantial buffer and as a worksite.",
+          "A more distant industrial area has weaker connections to residential neighborhoods."
+        ],
+        "reflection_question": "How should the city respond if protecting one neighborhood with strict separation would make jobs less reachable or shift freight activity toward residents elsewhere?"
+      },
+      "questions": [
+        {
+          "prompt": "Which approach best evaluates whether the industrial edge is spatially equitable?",
+          "explanation": "Equity requires looking at where exposure and benefits fall, including access to jobs, rather than relying on a citywide average or assuming every neighborhood has the same experience.",
+          "options": [
+            {
+              "text": "Compare neighborhood-level exposure and job access, including who lives beside freight routes.",
+              "is_correct": true,
+              "feedback": "Correct. This reveals whether burdens and benefits are concentrated and whether affected residents can reach the jobs associated with the industrial area."
+            },
+            {
+              "text": "Use the city's total number of industrial jobs as the only measure of fairness.",
+              "is_correct": false,
+              "feedback": "Total jobs do not show who can reach them or which residents bear the nearby freight impacts."
+            },
+            {
+              "text": "Treat the industrial edge as equitable whenever the vacant parcel receives a new use.",
+              "is_correct": false,
+              "feedback": "The presence of a new use says nothing by itself about who benefits, who remains exposed, or whether burdens are transferred."
+            },
+            {
+              "text": "Compare only average freight activity across the whole city.",
+              "is_correct": false,
+              "feedback": "A citywide average can hide neighborhoods with concentrated exposure along particular routes."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city creates a strict buffer on this parcel and moves all future industrial activity farther away, what longer-term consequence should it examine?",
+          "explanation": "Separation may protect the immediate edge, but more distant jobs or facilities could make work harder to reach or shift freight movement toward other communities. These outcomes are possible and should be assessed rather than assumed.",
+          "options": [
+            {
+              "text": "Whether longer distances could weaken job access or transfer freight impacts to other neighborhoods.",
+              "is_correct": true,
+              "feedback": "Correct. This considers the wider effects of where activity moves, rather than treating protection on one parcel as the only outcome that matters."
+            },
+            {
+              "text": "Whether a buffer guarantees that industrial employment will increase citywide.",
+              "is_correct": false,
+              "feedback": "A buffer does not guarantee job growth; it changes land-use relationships and may also affect access and operations."
+            },
+            {
+              "text": "Whether moving activity away will ensure that freight impacts disappear.",
+              "is_correct": false,
+              "feedback": "Impacts may be reduced in one location but could remain or shift along different routes and communities."
+            },
+            {
+              "text": "Whether the parcel's current vacancy means nearby residents have no land-use concerns.",
+              "is_correct": false,
+              "feedback": "Vacancy does not indicate that residents are unaffected; existing freight routes and future land-use choices still matter."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Plan for the Work That Keeps Industry Running",
+      "summary": "A city is considering a new distribution center while existing industrial facilities and freight connections already require maintenance. Construction can create new capacity and jobs, but long-term service depends on staff, operating arrangements, and upkeep that continue after a project opens.",
+      "learning_objectives": [
+        "Identify the operational and infrastructure dependencies of an industrial expansion.",
+        "Distinguish construction decisions from ongoing maintenance and operating responsibilities.",
+        "Analyze how an expansion could create unintended strain elsewhere in the industrial system."
+      ],
+      "facts": [
+        "Industrial buildings depend on more than land and construction: reliable access, utilities, workers, equipment upkeep, and clear operating responsibilities can all affect whether a facility serves its intended purpose.",
+        "Building a facility and sustaining its operations are different planning tasks. Maintenance staffing, funding, and responsibility need attention over the facility's life, not only during approval.",
+        "Repair capacity can support continued use of equipment and facilities, but adding or expanding industrial activity may also increase the workload for people responsible for maintenance and connected infrastructure.",
+        "Expanding one part of a logistics system can create unintended pressure elsewhere, such as more wear on freight routes or competition for staff. These effects depend on local operations and should be monitored rather than assumed."
+      ],
+      "scenario": {
+        "context": "A city in Eudapolis is considering a distribution center intended to support employers and delivery services. Existing industrial sites report maintenance backlogs, and the staff who inspect freight routes and coordinate infrastructure work are already stretched. A repair workshop serves local businesses, but its operators are concerned that growth could increase demand for repair work faster than the city and employers can support it.",
+        "planning_challenge": "The city must decide whether to advance the distribution center now, first strengthen maintenance and operating arrangements, or phase the project so that supporting systems can keep pace. Delaying may postpone jobs and service improvements; proceeding without support may leave new and existing assets less dependable.",
+        "player_task": "Identify the dependencies needed for reliable operation, then choose a planning sequence that accounts for maintenance capacity and the possibility of added pressure on existing services.",
+        "constraints": [
+          "Maintenance and route-inspection staff have limited time.",
+          "Existing facilities already have unresolved upkeep needs.",
+          "The distribution center would rely on freight connections and supporting utilities.",
+          "The city can phase the project but cannot expand all supporting services at once."
+        ],
+        "reflection_question": "What evidence would convince you that the city is ready to expand, and how would you protect existing industrial workers and services if added demand exceeds expectations?"
+      },
+      "questions": [
+        {
+          "prompt": "Before advancing the distribution center, which set of dependencies should the city assess as part of a reliable operating plan?",
+          "explanation": "The facility depends on people, access, utilities, and ongoing upkeep as well as construction. Assessing these connected needs can reveal whether it can operate without weakening existing services.",
+          "options": [
+            {
+              "text": "Maintenance responsibilities and staffing, utility connections, freight access, and operating arrangements.",
+              "is_correct": true,
+              "feedback": "Correct. These are connected requirements for sustained operation, and they reveal whether the project is supported beyond its construction phase."
+            },
+            {
+              "text": "Construction completion and the number of jobs announced for the opening.",
+              "is_correct": false,
+              "feedback": "These do not show whether the facility can be maintained, supplied, accessed, or operated reliably over time."
+            },
+            {
+              "text": "The appearance of the building and whether its site is currently vacant.",
+              "is_correct": false,
+              "feedback": "A vacant site and suitable appearance do not establish the operating and maintenance support the facility will need."
+            },
+            {
+              "text": "Whether the city can postpone all maintenance until the facility is fully operating.",
+              "is_correct": false,
+              "feedback": "Deferring upkeep can leave existing and new infrastructure vulnerable to interruptions and does not resolve limited maintenance capacity."
+            }
+          ]
+        },
+        {
+          "prompt": "Suppose the center opens successfully, but maintenance staffing and route inspections remain unchanged. Which unintended consequence is most important to monitor?",
+          "explanation": "Additional logistics activity could increase demands on routes and upkeep, making it harder to maintain reliable service across both new and existing facilities. The scale and location of any effect would depend on actual operations.",
+          "options": [
+            {
+              "text": "Added activity could strain route upkeep and maintenance capacity for existing as well as new sites.",
+              "is_correct": true,
+              "feedback": "Correct. A project can function initially yet increase workloads that undermine the reliability of the wider industrial system over time."
+            },
+            {
+              "text": "The center would automatically eliminate the maintenance backlog at other sites.",
+              "is_correct": false,
+              "feedback": "Opening a new facility does not resolve existing upkeep needs or provide additional maintenance capacity by itself."
+            },
+            {
+              "text": "The repair workshop would no longer be needed because all equipment would be new.",
+              "is_correct": false,
+              "feedback": "New construction does not remove maintenance needs at existing workplaces or guarantee that equipment will not require repair."
+            },
+            {
+              "text": "Freight activity would necessarily decline because the city added a distribution center.",
+              "is_correct": false,
+              "feedback": "A new center does not guarantee lower freight activity; it may change where and how activity occurs."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Reduce Exposure Without Exporting the Risk",
+      "summary": "A freight route passes homes where children, older residents, and workers on foot are especially concerned about vehicle activity and idling. The city needs a policy that reduces concentrated exposure without simply shifting it to another vulnerable neighborhood, and it needs a way to see whether the policy is working fairly.",
+      "learning_objectives": [
+        "Evaluate whether an industrial-transport policy reduces concentrated exposure or transfers it elsewhere.",
+        "Compare monitoring indicators for their ability to reveal unequal impacts over time and place.",
+        "Account for uncertainty and affected groups when adjusting a policy."
+      ],
+      "facts": [
+        "A policy can reduce exposure in one location while shifting traffic or idling to another. Evaluating the full route and affected communities helps reveal whether a change reduces or redistributes risk.",
+        "Vulnerability depends on who is exposed and the conditions around them; a citywide average may conceal heavier burdens for children, older residents, or people who must walk near freight activity.",
+        "Monitoring by place and time can show whether a policy changes patterns for the people it is meant to protect. A single total count may miss night-time or neighborhood-specific effects.",
+        "An indicator is useful when it matches the policy's goal, can be collected consistently, and supports adjustments. One measure alone may not capture every aspect of exposure or residents' experience."
+      ],
+      "scenario": {
+        "context": "A freight route in a city in Eudapolis passes homes, a school, and a walking route used by older residents. Families report concerns about vehicles idling near the school, while shift workers rely on the nearby industrial area for jobs. A proposed restriction could redirect vehicles to a route near another neighborhood with fewer safe walking connections.",
+        "planning_challenge": "The city must evaluate a freight policy that reduces exposure for vulnerable residents without transferring the problem to people elsewhere or making industrial jobs and deliveries impractical.",
+        "player_task": "Choose a policy approach that can be evaluated and adjusted, and select an indicator that reveals whether freight exposure is becoming less concentrated or merely moving between neighborhoods.",
+        "constraints": [
+          "The current route passes sensitive places used by children and older residents.",
+          "The proposed alternative route is also near homes and has limited safe walking connections.",
+          "Industrial employers depend on deliveries and provide jobs to nearby residents.",
+          "The city does not yet have consistent location- and time-specific records of freight activity."
+        ],
+        "reflection_question": "If monitoring shows lower exposure near the school but higher exposure along the alternative route, how should the city decide whether to keep, revise, or replace the policy?"
+      },
+      "questions": [
+        {
+          "prompt": "Which policy approach best reduces unequal exposure while allowing the city to detect whether burdens are being shifted?",
+          "explanation": "A monitored route and idling plan can target the stated concern while checking effects across both routes and involving affected residents. This makes it possible to adjust the approach if it transfers rather than reduces the burden.",
+          "options": [
+            {
+              "text": "Pilot a route and idling plan, assess both neighborhoods, and adjust it with affected residents.",
+              "is_correct": true,
+              "feedback": "Correct. This evaluates reductions and possible burden shifts together, rather than treating improvement in one location as sufficient."
+            },
+            {
+              "text": "Move all freight to the alternative route and assess only the original neighborhood.",
+              "is_correct": false,
+              "feedback": "This may reduce activity near the school but does not check whether exposure is transferred to residents along the alternative route."
+            },
+            {
+              "text": "Keep routes unchanged and rely on citywide industrial employment as proof of public benefit.",
+              "is_correct": false,
+              "feedback": "Employment matters, but it does not show whether vulnerable residents remain exposed to freight activity."
+            },
+            {
+              "text": "Restrict deliveries everywhere without checking effects on workers or essential goods movement.",
+              "is_correct": false,
+              "feedback": "A broad restriction may create serious access problems and still may not target or measure the unequal exposure described."
+            }
+          ]
+        },
+        {
+          "prompt": "Which indicator would best show whether the policy reduces unequal freight exposure rather than simply shifting it?",
+          "explanation": "Recording freight vehicle counts and idling time by location and time on both routes makes it possible to compare changes where vulnerable residents are exposed and detect a transfer of activity.",
+          "options": [
+            {
+              "text": "Freight vehicle counts and idling time by location and time on both routes.",
+              "is_correct": true,
+              "feedback": "Correct. This can reveal where and when exposure-related activity changes, including whether one neighborhood's improvement coincides with another's increase."
+            },
+            {
+              "text": "The total number of industrial jobs in the city each year.",
+              "is_correct": false,
+              "feedback": "Job totals do not show where freight activity occurs or whether exposure is redistributed between neighborhoods."
+            },
+            {
+              "text": "The number of freight buildings approved across the city.",
+              "is_correct": false,
+              "feedback": "Approvals do not establish actual traffic or idling patterns along the affected routes."
+            },
+            {
+              "text": "The average number of vehicle trips across all city streets.",
+              "is_correct": false,
+              "feedback": "A citywide average can hide time-specific changes and concentrated burdens on the routes near vulnerable residents."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

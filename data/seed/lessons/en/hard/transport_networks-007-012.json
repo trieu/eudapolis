@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "transport_networks",
+  "language_code": "en",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_012519f98ad44cca006af41fef870c87d2badb7342275c2f96",
+  "lessons": [
+    {
+      "scenario_number": 7,
+      "title": "Reaching Jobs Beyond the River",
+      "summary": "A growing city’s river crossing connects outer neighbourhoods to a market and nearby employers, but workers on late shifts cannot rely on every available route. The planning challenge is to improve access to livelihoods while avoiding a network that fails everyone when its main crossing closes.",
+      "learning_objectives": [
+        "Compare route access for workers and businesses across neighbourhoods and travel times.",
+        "Identify how a disruption to a shared crossing can affect jobs and deliveries.",
+        "Prioritize a transport improvement using both everyday access and continuity criteria."
+      ],
+      "facts": [
+        "Service coverage is about whether people can complete useful journeys, not simply whether a road or terminal is nearby. Transfers, route continuity, operating times, and access to the final destination all matter.",
+        "A citywide average can hide gaps: workers on late shifts or residents in less-connected neighbourhoods may have much worse access than the typical traveler.",
+        "A connection can widen economic opportunity when workers can reach jobs reliably and local producers can move goods; building a route alone does not guarantee that employers or customers are reachable at useful times.",
+        "A backup route improves resilience only if it can serve relevant trips during the disruption. A second link that depends on the same crossing or is unavailable at key times may offer little continuity."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, the existing Bridge is the main route from outer neighbourhoods across a river to a market district and nearby employers. Some residents work late shifts, and small producers need to deliver goods. A Ferry terminal offers another crossing during the day, but its service does not cover all shift times.",
+        "planning_challenge": "The city can prioritize better everyday connections to the employment district or improve the usefulness of the alternate crossing. The main Bridge carries most trips, while late-shift workers and producers are poorly served by the daytime alternative.",
+        "player_task": "Choose what evidence and priority should guide the first transport improvement, considering who can reach jobs and markets in ordinary conditions and when the main crossing is disrupted.",
+        "constraints": [
+          "The river means most current trips depend on the Bridge.",
+          "The Ferry terminal’s service times do not match every work shift.",
+          "Workers and producers start trips from several outer neighbourhoods, not one central point.",
+          "Funding and staff time are limited, so the city must choose a first priority."
+        ],
+        "reflection_question": "Whose access to work or markets might improve least under your choice, and what could the city do to avoid leaving them behind?"
+      },
+      "questions": [
+        {
+          "prompt": "Which assessment would best show whether a proposed connection improves service coverage for workers and producers?",
+          "explanation": "Comparing complete journeys from different neighbourhoods at relevant work and delivery times reveals who can actually reach jobs and markets. A single average distance or a count of nearby infrastructure can conceal gaps in route continuity and timing.",
+          "options": [
+            {
+              "text": "Count how many transport links lie within a short distance of the market district.",
+              "is_correct": false,
+              "feedback": "This counts nearby links but does not show whether outer residents can use them to reach jobs or markets at the times they need."
+            },
+            {
+              "text": "Compare door-to-door routes from each neighbourhood to jobs and markets at shift and delivery times, including the crossings and transfers required.",
+              "is_correct": true,
+              "feedback": "This tests actual access across places and times, rather than assuming that proximity to a link equals useful service."
+            },
+            {
+              "text": "Measure the average trip distance from the city centre to the river.",
+              "is_correct": false,
+              "feedback": "A central average leaves out the outer neighbourhoods and says little about reaching employment or delivery destinations."
+            },
+            {
+              "text": "Estimate how many additional vehicles could use the main Bridge during the busiest period.",
+              "is_correct": false,
+              "feedback": "More vehicle capacity might help some trips, but it does not establish whether underserved workers or producers gain access."
+            }
+          ]
+        },
+        {
+          "prompt": "If the Bridge closes unexpectedly, which approach is most likely to keep essential work and market trips possible?",
+          "explanation": "A continuity plan should make an alternative useful for the trips affected by the closure and recognize that the daytime Ferry terminal may not operate in all conditions. Planning a fallback for when that alternative is unavailable is more resilient than relying on the main crossing alone.",
+          "options": [
+            {
+              "text": "Direct all travelers to wait until the Bridge reopens, keeping the normal route unchanged.",
+              "is_correct": false,
+              "feedback": "This offers no continuity during the closure and can interrupt work and deliveries for as long as the crossing is unavailable."
+            },
+            {
+              "text": "Prepare to use the Ferry terminal for trips it can serve, coordinate usable access and times, and establish a further fallback for conditions when it cannot operate.",
+              "is_correct": true,
+              "feedback": "This makes use of a distinct crossing while accounting for its schedule and the possibility that it too may be unavailable."
+            },
+            {
+              "text": "Improve the approach to the Bridge so that normal trips can move through it more quickly.",
+              "is_correct": false,
+              "feedback": "A better approach may help in ordinary conditions, but it does not provide a route across the river when the Bridge itself closes."
+            },
+            {
+              "text": "Prioritize deliveries to the market and assume workers can adjust their travel independently.",
+              "is_correct": false,
+              "feedback": "This protects one kind of trip while overlooking workers who may have few alternatives or fixed shift times."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 8,
+      "title": "Who Shares the Cost of a Freight Route?",
+      "summary": "A proposed freight connection could ease truck traffic on residential streets, but its effects may reach wetland, nearby homes, and water systems. Good planning requires agencies to coordinate around shared impacts and gives affected people a meaningful role before the alignment is settled.",
+      "learning_objectives": [
+        "Identify environmental and resource pressures that may extend beyond a transport project’s users.",
+        "Explain why agencies need to coordinate when transport choices affect water, land, and residents.",
+        "Select a participation process that can influence a planning decision before it is finalized."
+      ],
+      "facts": [
+        "Environmental externalities are effects borne by people or places beyond the project’s direct users. A route may save time for freight operators while increasing noise, emissions, runoff, or land take elsewhere.",
+        "Paved surfaces and altered land can change where rainwater flows. The size and location of effects depend on local conditions, so transport and water planning should examine the same proposed alignments.",
+        "Agencies can miss connected impacts when each reviews only its own responsibilities. Sharing assumptions and comparing alternatives together can reveal conflicts before a route is chosen.",
+        "Community participation is more useful when people can compare real alternatives early, understand likely trade-offs, and see how their concerns affected the decision; announcing a settled plan is not the same as involving them."
+      ],
+      "scenario": {
+        "context": "A freight district in a city in Eudapolis is served by trucks that pass homes on their way to a wider road. A proposed connector could divert some of that traffic, but one possible alignment crosses wetland near the city edge. Residents worry about noise and water impacts, while freight workers want a dependable route.",
+        "planning_challenge": "Transport planners, water managers, and environmental staff hold different parts of the relevant information. They must compare the relief for residential streets with possible land, runoff, and habitat impacts without treating any one agency’s priorities as the whole decision.",
+        "player_task": "Decide how to organize the comparison of route options and involve affected people before selecting an alignment.",
+        "constraints": [
+          "Transport and water responsibilities sit in different offices with separate planning schedules.",
+          "The wetland’s response to changes in runoff is uncertain.",
+          "Residents, freight workers, and environmental groups have different concerns and do not all support the same route.",
+          "The city has a decision timetable, but the alignment has not yet been selected."
+        ],
+        "reflection_question": "How could the city make its decision understandable to people who benefit from the connector and those who may bear its environmental or neighbourhood costs?"
+      },
+      "questions": [
+        {
+          "prompt": "Before choosing an alignment, which approach best addresses the need for institutional coordination?",
+          "explanation": "A joint comparison lets transport, water, and environmental staff consider connected consequences using shared assumptions. Separate reviews may overlook how route design, runoff, land, and nearby residents affect one another.",
+          "options": [
+            {
+              "text": "Ask the transport office to choose its preferred alignment and notify the other offices afterward.",
+              "is_correct": false,
+              "feedback": "This makes coordination a late-stage notification and may leave water or environmental concerns out of the route comparison."
+            },
+            {
+              "text": "Have transport, water, and environmental staff compare the alternatives together, sharing assumptions and identifying impacts that cross their responsibilities.",
+              "is_correct": true,
+              "feedback": "This brings linked impacts into the decision before an alignment is settled and makes differences in assumptions visible."
+            },
+            {
+              "text": "Let each office assess its own impacts separately and combine only the final recommendations.",
+              "is_correct": false,
+              "feedback": "Separate assessments can use inconsistent assumptions and miss interactions between traffic, runoff, land, and neighbourhood effects."
+            },
+            {
+              "text": "Ask freight operators to select the route, then invite agencies to propose mitigation afterward.",
+              "is_correct": false,
+              "feedback": "Freight needs matter, but choosing first can prevent agencies from considering whether another alignment avoids wider harms."
+            }
+          ]
+        },
+        {
+          "prompt": "Which participation process gives affected communities a meaningful chance to shape the route decision?",
+          "explanation": "People need to be involved while options remain open, with enough information to compare trade-offs and a clear account of how input is considered. That is more substantive than presenting a finished plan or collecting comments without explaining their role.",
+          "options": [
+            {
+              "text": "Present the selected route at a public meeting and collect comments about construction details.",
+              "is_correct": false,
+              "feedback": "By then, residents may be unable to influence the central choice of alignment or its main trade-offs."
+            },
+            {
+              "text": "Share comparable information about route options early, invite residents and freight workers to identify concerns, and explain how the input changed or did not change the decision.",
+              "is_correct": true,
+              "feedback": "This gives affected people a chance to raise issues while alternatives are open and makes the response to their input visible."
+            },
+            {
+              "text": "Ask residents to vote on a route using a brief description, without presenting likely impacts or alternatives.",
+              "is_correct": false,
+              "feedback": "A vote without comparable information makes it hard for participants to judge who benefits and who may bear costs."
+            },
+            {
+              "text": "Ask technical staff to identify the preferred route and use public feedback only to plan construction notices.",
+              "is_correct": false,
+              "feedback": "Construction communication is useful, but it does not allow communities to influence the underlying route decision."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 9,
+      "title": "Connecting the Freight District Without Exporting Harm",
+      "summary": "A connector could take heavy traffic away from a school street, but a route that solves one local problem can create another for nearby homes or open land. Comparing land-use compatibility and environmental effects together helps the city improve connections without simply shifting burdens elsewhere.",
+      "learning_objectives": [
+        "Compare how proposed routes fit with nearby homes, schools, employment areas, and open land.",
+        "Evaluate how traffic relief in one location may create environmental costs in another.",
+        "Prioritize a connection that serves its purpose while limiting transferred harms."
+      ],
+      "facts": [
+        "Land-use compatibility asks whether a route fits the places around it and the activities those places need. A corridor beside employment uses may still need safeguards where it meets homes or schools.",
+        "A route can redistribute traffic rather than eliminate it. Planners should identify where vehicles would go, who would be exposed, and whether access to sensitive destinations would change.",
+        "Using an established corridor may avoid new land conversion, but it is not automatically harmless: added traffic can still bring noise, safety concerns, and local air pollution.",
+        "Environmental comparisons should consider both direct and displaced effects, including land conversion and habitat interruption. The preferred choice depends on local conditions and on which impacts the decision is meant to limit."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, trucks serving an employment district pass a school on a local street. Both proposed connectors could divert through-trucks from that street. One follows an established employment-area corridor with a buffer between it and nearby homes; the other crosses wetland and open land to avoid built-up areas.",
+        "planning_challenge": "The city wants a useful freight connection without moving serious traffic exposure to another sensitive place or causing avoidable damage to open land. Neither option removes all transport impacts.",
+        "player_task": "Compare the routes using nearby land uses and environmental effects, then prioritize the approach that meets the connection goal while avoiding the clearest preventable harm.",
+        "constraints": [
+          "The school street currently experiences through-truck traffic.",
+          "Homes are near parts of the established employment-area corridor, though a buffer separates them from its main stretch.",
+          "The alternative route crosses wetland and open land.",
+          "The city must preserve freight access while addressing the concerns of residents and school users."
+        ],
+        "reflection_question": "If the established corridor reduces land conversion but leaves some homes near traffic, what safeguards or further evidence would make that trade-off acceptable?"
+      },
+      "questions": [
+        {
+          "prompt": "Which test best evaluates land-use compatibility for the two connector options?",
+          "explanation": "A sound comparison considers the route’s relationship to freight uses, homes, schools, and open land, including where sensitive uses meet the corridor. This avoids treating either a short route or a route away from buildings as automatically suitable.",
+          "options": [
+            {
+              "text": "Choose the alignment with the fewest turns, regardless of the nearby uses.",
+              "is_correct": false,
+              "feedback": "A direct route may be convenient for vehicles but can still conflict with homes, schools, or other land uses."
+            },
+            {
+              "text": "Compare how each alignment serves the employment district while affecting nearby homes, the school street, and open land, including points where uses meet.",
+              "is_correct": true,
+              "feedback": "This tests whether the connection fits its surroundings and identifies where protections or design changes may be needed."
+            },
+            {
+              "text": "Select the route with the greatest distance from all existing buildings.",
+              "is_correct": false,
+              "feedback": "Distance from buildings alone overlooks whether the route crosses sensitive open land or shifts impacts to other places."
+            },
+            {
+              "text": "Assess only whether freight operators can reach the wider road from the district.",
+              "is_correct": false,
+              "feedback": "Freight access is important, but this leaves out the compatibility of the route with neighbours and other land uses."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city’s environmental priority is to avoid unnecessary wetland loss without worsening exposure at the school, which choice is best supported by the scenario?",
+          "explanation": "The established employment-area corridor is buffered from nearby homes along its main stretch and avoids the wetland crossing. It still requires attention to local effects, so choosing it with safeguards addresses the stated priorities without assuming that impacts disappear.",
+          "options": [
+            {
+              "text": "Use the wetland route because it avoids the school street, without considering land conversion.",
+              "is_correct": false,
+              "feedback": "This addresses the school-street problem but overlooks the stated concern about wetland and open-land impacts."
+            },
+            {
+              "text": "Prioritize the established employment-area corridor and assess safeguards at its residential interfaces, while checking that truck relief at the school street is maintained.",
+              "is_correct": true,
+              "feedback": "This avoids the described wetland crossing while explicitly managing the remaining risk to nearby homes and school users."
+            },
+            {
+              "text": "Keep trucks on the school street because every new connector has some environmental effect.",
+              "is_correct": false,
+              "feedback": "This avoids new land conversion but leaves the current exposure at the school unaddressed rather than comparing ways to reduce harm."
+            },
+            {
+              "text": "Choose whichever route has the smallest footprint on a planning map, without checking where that footprint falls.",
+              "is_correct": false,
+              "feedback": "A small footprint can still affect a particularly sensitive place; location and the people or habitats affected matter."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 10,
+      "title": "Sharing the Burden of a Flood-Prone Crossing",
+      "summary": "A river crossing serves residents now, but its approach is vulnerable to flooding and the scale of future risk is uncertain. Fair planning weighs today’s access against future maintenance and disruption, then stages action so urgent needs are addressed without locking later generations into a poorly tested choice.",
+      "learning_objectives": [
+        "Evaluate who benefits from a transport investment and who may bear its risks or upkeep over time.",
+        "Compare immediate needs with uncertain future disruption when judging intergenerational fairness.",
+        "Sequence near-term actions and longer-term decisions to preserve options and continuity."
+      ],
+      "facts": [
+        "Intergenerational fairness considers how today’s benefits, risks, and maintenance responsibilities affect people who will rely on or pay for infrastructure later.",
+        "A transport project can improve average access while leaving people who depend on one vulnerable route exposed. Assessing who uses the link and who loses access during closure makes unequal effects visible.",
+        "Uncertainty about future hazards is not a reason to ignore risk. It supports checking assumptions, monitoring conditions, and avoiding choices that are difficult to adapt when better information arrives.",
+        "Phased planning can pair immediate, useful steps with later decisions informed by new evidence. Early phases should not become an excuse to delay urgent protection or leave essential trips without a contingency."
+      ],
+      "scenario": {
+        "context": "A riverfront city in Eudapolis relies on an existing Bridge whose low-lying approach has closed during intense rain. Residents use it to reach work and services. Future flood conditions are uncertain, and a more distant route on higher ground would require substantial land commitments.",
+        "planning_challenge": "The city cannot fund major reinforcement and a full route relocation at the same time. Reinforcement may serve current residents sooner, while relocating could reduce some future exposure but affect land uses and still require long-term upkeep.",
+        "player_task": "Choose a fair decision rule and sequence for near-term access, risk information, and any later major investment.",
+        "constraints": [
+          "The Bridge is an important everyday connection for current residents.",
+          "The approach has experienced rain-related closures, but future hazard conditions are uncertain.",
+          "A higher-ground route would require land commitments and could affect current land users.",
+          "The city must spread major investment over time and cannot complete both major options at once."
+        ],
+        "reflection_question": "How should today’s residents, future users, and people affected by the higher-ground route share the benefits, risks, and costs of the city’s decision?"
+      },
+      "questions": [
+        {
+          "prompt": "Which decision rule best reflects intergenerational fairness in this situation?",
+          "explanation": "A fair assessment considers present access as well as who bears future disruption, upkeep, and land impacts. It also recognizes that uncertainty affects future users and should be addressed rather than hidden behind a single current benefit measure.",
+          "options": [
+            {
+              "text": "Choose the option with the greatest immediate travel benefit, leaving future maintenance and risk for later budgets.",
+              "is_correct": false,
+              "feedback": "This prioritizes current gains while transferring potentially important costs and disruption to future residents."
+            },
+            {
+              "text": "Compare who gains access now, who faces disruption or land impacts, and who will carry future upkeep and risk under each option.",
+              "is_correct": true,
+              "feedback": "This makes the distribution of benefits and burdens across both people and time part of the decision."
+            },
+            {
+              "text": "Select the higher-ground route because any future hazard makes continued use of the Bridge unfair.",
+              "is_correct": false,
+              "feedback": "This treats uncertain future conditions as certain and overlooks land impacts, current needs, and the route’s own long-term responsibilities."
+            },
+            {
+              "text": "Defer all investment until future flood conditions are known with certainty.",
+              "is_correct": false,
+              "feedback": "Waiting for certainty can leave current users exposed and may not be practical when future conditions remain uncertain."
+            }
+          ]
+        },
+        {
+          "prompt": "Which sequence best balances immediate continuity with the uncertainty around a major long-term choice?",
+          "explanation": "Useful near-term actions can address current access and prepare for closures while the city improves its risk understanding. Staging a later major decision around updated evidence preserves flexibility without treating future analysis as a substitute for action now.",
+          "options": [
+            {
+              "text": "Commit immediately to full relocation and postpone access planning until the new route is complete.",
+              "is_correct": false,
+              "feedback": "This leaves current users without a continuity plan and commits land before the city has addressed its uncertainty."
+            },
+            {
+              "text": "Address current route condition and closure planning now, improve hazard and land-impact information, and set a review point for choosing a larger investment.",
+              "is_correct": true,
+              "feedback": "This responds to present needs while allowing later investment to reflect better evidence and the effects of available choices."
+            },
+            {
+              "text": "Spend the available funds only on improving the Bridge approach and assume that future closures will be manageable.",
+              "is_correct": false,
+              "feedback": "This may help the current route but neither prepares for disruption nor tests whether the approach remains suitable over time."
+            },
+            {
+              "text": "Wait for additional hazard information before maintaining the current route or preparing for closures.",
+              "is_correct": false,
+              "feedback": "New information can improve a major choice, but it does not remove the need to address current access and disruption risks."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 11,
+      "title": "From Runoff to a Closed Road",
+      "summary": "A low road approach to a Bridge closes after intense rain, interrupting access to work and essential services. Thinking across prevention, preparedness, response, and recovery helps the city reduce avoidable disruption while still planning for closures it cannot prevent.",
+      "learning_objectives": [
+        "Trace how a known transport vulnerability can lead to disruption for residents.",
+        "Distinguish prevention, preparedness, response, and recovery actions.",
+        "Select a plan that reduces repeated closures and maintains essential access when they occur."
+      ],
+      "facts": [
+        "Prevention reduces exposure or vulnerability before a disruption, such as addressing a known weak point; it can lower risk but cannot guarantee that a route will remain open.",
+        "Preparedness happens before an event and makes response more organized. It can include identifying usable detours, deciding who communicates closures, and agreeing how essential trips will be handled.",
+        "Response is the action taken during disruption to protect people and maintain critical access. Recovery restores the route or service and can use what happened to improve future planning.",
+        "Cause-and-effect reasoning distinguishes the hazard from the conditions that turn it into a wider problem. A rain event may trigger a closure, while vulnerable drainage or a lack of alternative routes can determine how many people are affected."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, inspection of a low road approach to the Bridge found that runoff concentrates at one vulnerable segment during intense rain. When the segment closes, residents in a nearby district lose their main route to jobs and essential services; there is no convenient detour.",
+        "planning_challenge": "The city has limited maintenance staff and cannot guarantee that the route will remain open in every storm. It must reduce recurring vulnerability while preparing for, responding to, and recovering from closures.",
+        "player_task": "Choose a transport plan that addresses the identified cause of disruption and maintains essential access if prevention is not enough.",
+        "constraints": [
+          "Runoff concentrates at a known vulnerable road segment.",
+          "The Bridge approach is the district’s main connection, with no convenient detour.",
+          "Maintenance crews and planning funds are limited.",
+          "Rain severity and the duration of any future closure are uncertain."
+        ],
+        "reflection_question": "How should the city decide which route weaknesses to address first when it cannot prevent every closure and different residents depend on the road in different ways?"
+      },
+      "questions": [
+        {
+          "prompt": "Which explanation best traces how the reported problem becomes a wider disruption for residents?",
+          "explanation": "The scenario identifies concentrated runoff at a vulnerable segment as a contributor to closure, while dependence on one main route spreads the effects to people trying to reach jobs and services. The hazard and the network’s vulnerability both shape the outcome.",
+          "options": [
+            {
+              "text": "Intense rain alone explains the closure and its effects, so the route’s condition and alternatives do not matter.",
+              "is_correct": false,
+              "feedback": "Rain is the trigger, but this overlooks the known vulnerable segment and the lack of a convenient detour that increase the disruption."
+            },
+            {
+              "text": "Runoff at a vulnerable segment can close the approach, and dependence on that route then interrupts access to jobs and services.",
+              "is_correct": true,
+              "feedback": "This links the reported physical vulnerability to closure and then to the wider consequences for residents."
+            },
+            {
+              "text": "Limited maintenance staff cause the rain, which then makes every route in the city unusable.",
+              "is_correct": false,
+              "feedback": "Staff limits affect what the city can address, but they do not cause the rain or establish that all routes fail."
+            },
+            {
+              "text": "Residents’ need to travel causes the approach to close, so reducing trips is the only relevant response.",
+              "is_correct": false,
+              "feedback": "Travel needs explain why closure matters, not why the vulnerable segment closes or how infrastructure planning can reduce disruption."
+            }
+          ]
+        },
+        {
+          "prompt": "The city wants to reduce repeat closures while keeping essential trips possible if the road still closes. Which plan best meets both aims?",
+          "explanation": "Addressing the known runoff vulnerability is a preventive step; planning detours and communications is preparedness; coordinating access during closure is response; and reviewing the event during recovery can inform future work. No single phase guarantees that disruption will be avoided.",
+          "options": [
+            {
+              "text": "Focus only on repairs after each closure and resume normal operations without reviewing the cause.",
+              "is_correct": false,
+              "feedback": "Repairs can restore access, but this approach does not address the known vulnerability or prepare for the next closure."
+            },
+            {
+              "text": "Maintain the vulnerable segment, prepare a usable closure and detour plan, coordinate essential access during an event, and review what happened afterward.",
+              "is_correct": true,
+              "feedback": "This combines prevention, preparedness, response, and recovery while recognizing that closures may still occur."
+            },
+            {
+              "text": "Publish a warning when rain begins and assume that notification alone will keep essential journeys possible.",
+              "is_correct": false,
+              "feedback": "Warnings help people prepare, but they do not address the road vulnerability or ensure an alternative for essential trips."
+            },
+            {
+              "text": "Build a replacement route immediately and stop planning for closures on the existing connection.",
+              "is_correct": false,
+              "feedback": "A replacement may be worth evaluating, but the scenario offers no basis for assuming it can be completed immediately or needs no continuity planning."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "A Backup That Fails Differently",
+      "summary": "A river crossing can become a single point of failure when its approaches are exposed to the same hazard. Redundancy is not simply a second link: it is an alternative that can still reach important destinations when the primary route fails, while recognizing its own operating limits.",
+      "learning_objectives": [
+        "Explain how independent routes differ from added capacity on a vulnerable route.",
+        "Identify shared failure points that can make apparent backups ineffective.",
+        "Compare two plausible continuity options using the disruption conditions that matter."
+      ],
+      "facts": [
+        "Redundancy means having an alternative way to maintain a service when a primary part fails; adding capacity to the same exposed route does not necessarily create an alternative.",
+        "A backup is useful only when it reaches important destinations and its approaches and operations are likely to remain available during the disruption in question.",
+        "Routes can fail together when they share a vulnerable approach, location, or supporting service. Planning should examine these dependencies rather than count links alone.",
+        "Different modes and routes have different limits. A diverse option may reduce exposure to one hazard while remaining vulnerable to another, so continuity planning should include contingencies and not promise uninterrupted service."
+      ],
+      "scenario": {
+        "context": "A river city in Eudapolis depends on one Bridge to connect a residential district with a hospital and employment area. Both approaches to the Bridge are low-lying and can flood together. A proposed Ferry terminal would have access from higher ground that remains passable in river flooding, but ferry operations would suspend in high winds.",
+        "planning_challenge": "The city must choose how to improve continuity for river-flood disruptions without assuming that one backup can handle every condition. A second Bridge using the same low-lying approaches is also under consideration.",
+        "player_task": "Compare the options against the stated flood and wind conditions, and choose a continuity approach that provides a genuinely different route while accounting for its limits.",
+        "constraints": [
+          "The Bridge is the current connection to important destinations.",
+          "Both Bridge approaches share exposure to river flooding.",
+          "The proposed Ferry terminal can be reached over higher ground during river flooding.",
+          "Ferry operations would suspend in high winds, and the city cannot plan as if either option is always available."
+        ],
+        "reflection_question": "How should the city balance the cost and land implications of a more independent backup against the risk that the backup will be unavailable under a different hazard?"
+      },
+      "questions": [
+        {
+          "prompt": "Which statement best describes effective redundancy for the city’s river crossing?",
+          "explanation": "A useful backup provides another way to reach important destinations when the primary route fails. If both links depend on approaches exposed to the same flooding, adding a link may not protect continuity during that hazard.",
+          "options": [
+            {
+              "text": "A second link is redundant whenever it increases the number of transport structures, even if both use the same vulnerable approaches.",
+              "is_correct": false,
+              "feedback": "Counting structures does not show whether either route will remain usable during the same disruption."
+            },
+            {
+              "text": "A backup is more effective when it can reach important destinations through an approach or operation less exposed to the primary route’s likely failure.",
+              "is_correct": true,
+              "feedback": "This focuses on continuity and different failure exposure rather than the number of links alone."
+            },
+            {
+              "text": "Redundancy means increasing traffic capacity on the primary Bridge so more travelers can use it before a closure.",
+              "is_correct": false,
+              "feedback": "More capacity may help in ordinary conditions, but it does not provide an alternative when the Bridge or its approaches fail."
+            },
+            {
+              "text": "A route is redundant only if it remains available during every possible hazard and operating condition.",
+              "is_correct": false,
+              "feedback": "No route can be assumed to work under every condition; planning should identify which risks an option reduces and what limits remain."
+            }
+          ]
+        },
+        {
+          "prompt": "If the priority is maintaining access during river flooding, which comparison best supports a decision between the two proposals?",
+          "explanation": "The second Bridge shares the low-lying approaches that are described as flooding together, while the Ferry terminal’s higher-ground access remains passable in river flooding. The ferry is therefore the more independent option for this specific hazard, though a separate plan is needed for high winds.",
+          "options": [
+            {
+              "text": "Choose the second Bridge because two bridges are always more reliable than one, regardless of shared approaches.",
+              "is_correct": false,
+              "feedback": "The scenario says both low-lying approaches can flood together, so the second Bridge may share the primary route’s failure."
+            },
+            {
+              "text": "Prioritize the Ferry terminal as a flood-diverse backup and separately plan for high-wind periods when ferry operations stop.",
+              "is_correct": true,
+              "feedback": "This matches the stated flood conditions while accounting for the ferry’s distinct wind-related limitation."
+            },
+            {
+              "text": "Choose the Ferry terminal as the sole solution for every disruption because its access remains passable during river flooding.",
+              "is_correct": false,
+              "feedback": "Its approach helps during river flooding, but the scenario explicitly says operations stop in high winds."
+            },
+            {
+              "text": "Keep the current Bridge as the only route and rely on travelers to find alternatives during closures.",
+              "is_correct": false,
+              "feedback": "This leaves continuity to individuals even though the scenario identifies a shared flood exposure and important destinations."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

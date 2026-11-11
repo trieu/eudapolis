@@ -1,0 +1,508 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "emergency_response",
+  "language_code": "vi",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_072030ed63646a2f006af42b6c2a5c87d281a41377192a84b3",
+  "lessons": [
+    {
+      "scenario_number": 7,
+      "title": "Giữ an toàn cho nơi làm việc và nơi ở",
+      "summary": "Ở một thành phố trong thế giới Eudapolis, người lao động tại khu xưởng và chợ phụ thuộc vào tuyến đường có thể bị ngập để tiếp cận dịch vụ ứng phó. Khi xem xét phạm vi phục vụ, cần tính cả nơi mọi người làm việc lẫn nơi họ sinh sống, đồng thời tránh để một cây cầu trở thành điểm đứt gãy duy nhất.",
+      "learning_objectives": [
+        "Xác định những nhóm người và địa điểm cần được dịch vụ ứng phó tiếp cận.",
+        "So sánh phạm vi phục vụ dựa trên cả vị trí lẫn độ tin cậy của đường đi.",
+        "Chọn một phương án giúp duy trì khả năng tiếp cận khi một tuyến đường bị gián đoạn."
+      ],
+      "facts": [
+        "Phạm vi phục vụ trên bản đồ không đồng nghĩa với khả năng tiếp cận thực tế: cầu, đường thấp hoặc ùn tắc có thể làm chậm việc ứng cứu.",
+        "Nhu cầu ứng phó xuất hiện ở cả nơi cư dân sinh sống và nơi người lao động, khách hàng tụ tập trong ngày.",
+        "Một tuyến đường ngắn nhưng dễ bị gián đoạn có thể kém hữu ích hơn tuyến thay thế dài hơn nhưng vẫn đi được khi có sự cố.",
+        "Dịch vụ ứng phó đáng tin cậy có thể giúp người lao động và cơ sở kinh doanh trở lại hoạt động sau sự cố, nhưng bản thân dịch vụ không bảo đảm kinh tế địa phương sẽ phát triển."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố có khu dân cư ở phía tây và các xưởng thủ công cùng khu chợ ở phía đông. Trạm cứu hỏa hiện có ở gần khu dân cư; nhiều người làm việc phía đông cho biết việc tiếp cận hỗ trợ có thể bị chậm khi cây cầu thấp nối hai khu vực bị ngập.",
+        "planning_challenge": "Thành phố muốn cải thiện khả năng ứng cứu mà không bỏ sót cư dân hoặc người đang làm việc ở khu chợ và các xưởng.",
+        "player_task": "Ưu tiên cách bố trí điểm ứng phó và tuyến tiếp cận để phục vụ được cả khu dân cư lẫn nơi làm việc, kể cả khi cây cầu thấp bị đóng.",
+        "constraints": [
+          "Trạm cứu hỏa hiện có gần khu dân cư phía tây.",
+          "Cây cầu thấp là tuyến đi trực tiếp giữa hai khu vực và có thể bị ngập.",
+          "Các xưởng và khu chợ tập trung người lao động, nhưng không phải ai cũng sống gần đó."
+        ],
+        "reflection_question": "Nếu phải chọn giữa tuyến đến khu xưởng ngắn hơn nhưng dễ bị ngập và tuyến thay thế ổn định hơn nhưng xa hơn, bạn sẽ cân nhắc nhu cầu của người lao động và cư dân như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi đánh giá phạm vi phục vụ cho thành phố này, tiêu chí nào phù hợp nhất?",
+          "explanation": "Đánh giá cả khu dân cư và nơi làm việc, đồng thời xem tuyến đi có còn sử dụng được khi cầu thấp bị ngập hay không, giúp nhận diện phạm vi phục vụ thực tế.",
+          "options": [
+            {
+              "text": "Tính đến cả khu dân cư, khu làm việc và khả năng đi lại khi cầu thấp bị ngập.",
+              "is_correct": true,
+              "feedback": "Đúng. Phạm vi phục vụ phải tính đến nơi mọi người có mặt và liệu họ có thể tiếp cận dịch vụ trong điều kiện gián đoạn hay không."
+            },
+            {
+              "text": "Chỉ ưu tiên khu dân cư vì phần lớn người lao động trở về đó sau giờ làm.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua người lao động và khách hàng có mặt tại khu xưởng, khu chợ trong ngày."
+            },
+            {
+              "text": "Chọn địa điểm sát khu xưởng nhất mà không cần xem tuyến đường qua cầu.",
+              "is_correct": false,
+              "feedback": "Vị trí gần nơi làm việc không bảo đảm tiếp cận được nếu tuyến đường duy nhất có thể bị ngập."
+            },
+            {
+              "text": "Ước lượng phạm vi phục vụ chỉ bằng khoảng cách trên bản đồ.",
+              "is_correct": false,
+              "feedback": "Khoảng cách không cho biết đường có bị chặn, khó đi hoặc mất kết nối khi có sự cố hay không."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu cây cầu thấp bị ngập và tuyến chính bị đóng, phương án nào giúp duy trì khả năng ứng phó tốt hơn?",
+          "explanation": "Một tuyến tiếp cận thay thế không phụ thuộc vào cây cầu giúp dịch vụ có lựa chọn khi tuyến chính bị gián đoạn.",
+          "options": [
+            {
+              "text": "Xác định và duy trì một tuyến tiếp cận thay thế không đi qua cây cầu thấp.",
+              "is_correct": true,
+              "feedback": "Đúng. Tuyến độc lập với điểm nghẽn chính giúp giảm nguy cơ mất hoàn toàn đường tiếp cận khi cầu bị đóng."
+            },
+            {
+              "text": "Tiếp tục dựa vào cây cầu nhưng chọn điểm ứng phó gần phía đông hơn.",
+              "is_correct": false,
+              "feedback": "Đặt điểm gần hơn không giải quyết được việc cây cầu có thể bị đóng."
+            },
+            {
+              "text": "Chỉ mở rộng phạm vi trên bản đồ quanh Trạm cứu hỏa hiện có.",
+              "is_correct": false,
+              "feedback": "Vẽ phạm vi rộng hơn không tạo ra đường đi thay thế khi tuyến thực tế bị gián đoạn."
+            },
+            {
+              "text": "Chờ cầu khô rồi mới xác định cách hỗ trợ khu xưởng.",
+              "is_correct": false,
+              "feedback": "Chờ đợi không duy trì được khả năng tiếp cận trong lúc tuyến chính đang bị đóng."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 8,
+      "title": "Chọn vị trí kho, lắng nghe khu phố",
+      "summary": "Một thành phố trong thế giới Eudapolis đang cân nhắc nơi đặt Kho vật tư khẩn cấp gần một khu vườn cộng đồng và con kênh. Quyết định cần phối hợp giữa các đơn vị liên quan và lắng nghe người sống, làm việc tại chỗ để giảm nguy cơ gây áp lực lên đất, đường sá và môi trường xung quanh.",
+      "learning_objectives": [
+        "Nhận diện những ảnh hưởng của việc chọn địa điểm ứng phó lên đất và khu vực lân cận.",
+        "Xác định các đơn vị cần phối hợp trước khi chốt vị trí.",
+        "Nêu cách cộng đồng địa phương có thể đóng góp thông tin hữu ích cho quyết định."
+      ],
+      "facts": [
+        "Một công trình và hoạt động đi kèm có thể làm thay đổi cách sử dụng đất, giao thông hoặc dòng nước; mức ảnh hưởng phụ thuộc vào vị trí và cách thiết kế.",
+        "Tác động không dừng ở ranh giới khu đất: thay đổi thoát nước hay thêm chuyến xe có thể ảnh hưởng đến các hộ và hoạt động ở gần đó.",
+        "Phối hợp với đơn vị phụ trách đường sá và thoát nước giúp phát hiện những vướng mắc mà một nhóm ứng phó không thể tự giải quyết.",
+        "Người dân và người sử dụng khu vực thường biết những lối đi, điểm ngập hoặc giờ cao điểm trong sinh hoạt; tham gia ý kiến bổ sung hiểu biết đó nhưng không thay thế việc xem xét kỹ thuật."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố đang tìm vị trí cho Kho vật tư khẩn cấp. Một khu đất cạnh khu vườn cộng đồng nằm gần con kênh; một khu đất khác đã được lát ở gần đường chính nhưng cần phối hợp với đơn vị quản lý đường và thoát nước. Người làm vườn lo mất không gian sinh hoạt, còn cư dân gần kênh quan tâm đến tình trạng ngập và lối đi khi có sự cố.",
+        "planning_challenge": "Thành phố cần chọn vị trí thuận tiện cho ứng phó mà không bỏ qua ảnh hưởng lên không gian xanh, thoát nước và sinh hoạt của khu phố.",
+        "player_task": "Trước khi đề xuất vị trí cuối cùng, hãy xác định ai cần phối hợp và cách lấy ý kiến của những người chịu ảnh hưởng trực tiếp.",
+        "constraints": [
+          "Khu đất cạnh khu vườn có thể ảnh hưởng đến không gian xanh và gần khu vực có nguy cơ ngập.",
+          "Khu đất đã lát gần đường chính cần được đơn vị phụ trách đường sá và thoát nước xem xét.",
+          "Người sử dụng khu vườn và cư dân ven kênh có những mối quan tâm khác nhau về địa điểm."
+        ],
+        "reflection_question": "Bạn sẽ cân nhắc ý kiến cộng đồng và đánh giá chuyên môn như thế nào nếu hai nguồn thông tin nêu ra những ưu tiên khác nhau?"
+      },
+      "questions": [
+        {
+          "prompt": "Ai nên được phối hợp để đánh giá các vấn đề về tiếp cận và thoát nước trước khi chốt vị trí kho?",
+          "explanation": "Cùng xem xét với các đơn vị ứng phó, đường sá và thoát nước giúp kết nối yêu cầu của dịch vụ với điều kiện thực tế tại khu đất.",
+          "options": [
+            {
+              "text": "Các đơn vị ứng phó cùng đơn vị phụ trách đường sá và thoát nước.",
+              "is_correct": true,
+              "feedback": "Đúng. Việc phối hợp này giúp đánh giá cả khả năng tiếp cận lẫn ảnh hưởng lên hệ thống thoát nước."
+            },
+            {
+              "text": "Chỉ đơn vị quản lý khu vườn cộng đồng.",
+              "is_correct": false,
+              "feedback": "Đơn vị này có thể làm rõ giá trị của khu vườn nhưng không thể một mình đánh giá đường sá và thoát nước."
+            },
+            {
+              "text": "Chỉ nhóm ứng phó, vì vị trí kho thuộc lĩnh vực khẩn cấp.",
+              "is_correct": false,
+              "feedback": "Cách làm này bỏ qua các cơ quan quản lý những hệ thống mà vị trí kho có thể ảnh hưởng."
+            },
+            {
+              "text": "Chỉ đơn vị phụ trách đường sá, không cần xem xét thoát nước.",
+              "is_correct": false,
+              "feedback": "Đường đi quan trọng, nhưng gần kênh và nguy cơ ngập cũng khiến thoát nước cần được xem xét."
+            }
+          ]
+        },
+        {
+          "prompt": "Cách nào giúp người dân và người sử dụng khu vườn tham gia có ý nghĩa vào quyết định?",
+          "explanation": "Trao đổi tại chỗ trước khi chốt vị trí giúp người dân chia sẻ điểm ngập, lối đi và nhu cầu sinh hoạt để nhóm lập kế hoạch đưa vào đánh giá.",
+          "options": [
+            {
+              "text": "Mời cư dân và người sử dụng khu vườn chỉ ra những vấn đề tại chỗ trước khi lựa chọn địa điểm.",
+              "is_correct": true,
+              "feedback": "Đúng. Người thường xuyên sử dụng khu vực có thể cung cấp thông tin về các tuyến đi và vấn đề sinh hoạt mà bản đồ có thể không thể hiện."
+            },
+            {
+              "text": "Công bố địa điểm đã chọn rồi chỉ nhận góp ý về cách đặt biển báo.",
+              "is_correct": false,
+              "feedback": "Khi vị trí đã được chốt, cộng đồng khó góp phần nhận diện những lựa chọn tốt hơn."
+            },
+            {
+              "text": "Chỉ hỏi những người sống cạnh khu đất đã lát.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua người sử dụng khu vườn và cư dân ven kênh, dù họ cũng có thể chịu ảnh hưởng."
+            },
+            {
+              "text": "Bỏ qua ý kiến cư dân nếu họ không phải chuyên gia về ứng phó.",
+              "is_correct": false,
+              "feedback": "Người dân không thay thế chuyên môn kỹ thuật, nhưng hiểu biết thực tế của họ vẫn giúp phát hiện vấn đề địa phương."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 9,
+      "title": "Kết nối nhanh mà vẫn giữ không gian xanh",
+      "summary": "Một khu dân cư trong thế giới Eudapolis cần kết nối tốt hơn với phòng khám và các tuyến đi lại chính để hỗ trợ ứng phó. Vị trí thuận tiện không chỉ là vị trí gần nhất: cần tương thích với các hoạt động xung quanh và cân nhắc liệu tuyến đường mới có gây tổn hại không cần thiết cho không gian xanh hay không.",
+      "learning_objectives": [
+        "So sánh mức độ phù hợp của các vị trí dịch vụ với những hoạt động lân cận.",
+        "Cân nhắc sự đánh đổi giữa khả năng tiếp cận và ảnh hưởng môi trường.",
+        "Chọn phương án cải thiện kết nối mà không chuyển vấn đề sang khu vực khác."
+      ],
+      "facts": [
+        "Vị trí gần điểm cần phục vụ chưa chắc phù hợp nếu lối vào xung đột với trường học, nhà ở yên tĩnh hoặc hoạt động khác.",
+        "Tiếp cận hiệu quả phụ thuộc vào đường đi có thể sử dụng, không chỉ khoảng cách giữa hai địa điểm.",
+        "Tận dụng đất đã được lát có thể tránh việc chuyển đổi một dải cây xanh, dù tuyến đi có thể dài hơn.",
+        "Không gian cây xanh có thể hỗ trợ bóng mát và thấm nước; tác động thực tế khi thay đổi khu đất còn tùy vào điều kiện tại chỗ."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một khu dân cư trên sườn dốc muốn kết nối thuận tiện hơn với phòng khám. Thành phố đang cân nhắc vị trí cho Trạm cứu hộ và tuyến tiếp cận: một phương án dùng khu đất dịch vụ đã lát gần đường hiện có, phương án khác tạo lối đi thẳng hơn qua dải cây xanh cạnh trường học.",
+        "planning_challenge": "Cần cải thiện khả năng tiếp cận cho ứng phó mà không tạo xung đột không cần thiết với trường học, nhà ở hoặc môi trường địa phương.",
+        "player_task": "Chọn nguyên tắc ưu tiên vị trí và tuyến tiếp cận, cân bằng giữa khả năng đi lại, sự phù hợp với khu vực xung quanh và việc bảo vệ cây xanh.",
+        "constraints": [
+          "Khu đất đã lát gần đường hiện có phù hợp với hoạt động dịch vụ nhưng tuyến đi từ đó dài hơn.",
+          "Lối đi thẳng qua dải cây xanh có thể cần dọn cây và đi sát trường học.",
+          "Cả hai phương án đều có thể tạo kết nối, nhưng ảnh hưởng lên môi trường và hoạt động lân cận khác nhau."
+        ],
+        "reflection_question": "Bạn sẽ xử lý thế nào nếu tuyến ít ảnh hưởng đến cây xanh dài hơn, nhưng cư dân lo ngại việc đi xa hơn có thể làm chậm ứng phó?"
+      },
+      "questions": [
+        {
+          "prompt": "Nguyên tắc nào phù hợp nhất khi chọn vị trí Trạm cứu hộ trong khu vực này?",
+          "explanation": "Một khu đất dịch vụ gần đường hiện có có thể phù hợp hơn với hoạt động ứng phó, miễn là tuyến tiếp cận vẫn khả thi và không tạo trở ngại cho các khu vực lân cận.",
+          "options": [
+            {
+              "text": "Ưu tiên khu đất dịch vụ gần đường hiện có và kiểm tra rằng tuyến đi vẫn đáp ứng nhu cầu tiếp cận.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này xem xét cả tính tương thích sử dụng đất lẫn khả năng tiếp cận thực tế."
+            },
+            {
+              "text": "Chọn điểm gần trường học nhất, bất kể lối vào có cắt qua khuôn viên hay không.",
+              "is_correct": false,
+              "feedback": "Khoảng cách gần không bù được xung đột với hoạt động của trường học hoặc vấn đề về lối vào."
+            },
+            {
+              "text": "Chọn lối đi thẳng qua dải cây xanh vì đường ngắn luôn là lựa chọn tốt nhất.",
+              "is_correct": false,
+              "feedback": "Đường ngắn không tự động là lựa chọn phù hợp nếu gây mất cây xanh hoặc ảnh hưởng hoạt động lân cận."
+            },
+            {
+              "text": "Đặt trạm sâu trong khu dân cư để ở gần nhà hơn, dù thiếu lối tiếp cận thuận tiện.",
+              "is_correct": false,
+              "feedback": "Gần nhà không đủ nếu tuyến đường không thuận tiện hoặc vị trí không phù hợp với hoạt động ứng phó."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu cả hai tuyến đều có thể tiếp cận được, phương án nào cân nhắc tốt hơn tác động môi trường?",
+          "explanation": "Sử dụng khu đất đã lát có thể tránh dọn cây và thay đổi dải đất xanh; cần tiếp tục kiểm tra xem tuyến dài hơn có đáp ứng nhu cầu đi lại hay không.",
+          "options": [
+            {
+              "text": "Xem xét tuyến qua khu đất đã lát để tránh dọn cây, đồng thời xác nhận tuyến dài hơn vẫn khả thi.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án này cân bằng việc bảo vệ cây xanh với yêu cầu duy trì tiếp cận, thay vì mặc định tuyến ngắn nhất luôn tốt nhất."
+            },
+            {
+              "text": "Chọn tuyến qua dải cây xanh mà không đánh giá việc mất cây hoặc ảnh hưởng đến trường học.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua tác động môi trường và sự xung đột có thể xảy ra với hoạt động gần đó."
+            },
+            {
+              "text": "Chọn tuyến dài hơn chỉ vì nó đã được lát, dù tuyến đó không thể tiếp cận khu dân cư.",
+              "is_correct": false,
+              "feedback": "Bảo vệ cây xanh không có ý nghĩa nếu tuyến được chọn không phục vụ được nơi cần tiếp cận."
+            },
+            {
+              "text": "Bỏ qua tình trạng cây xanh vì mọi tác động môi trường đều không liên quan đến ứng phó.",
+              "is_correct": false,
+              "feedback": "Các lựa chọn về ứng phó vẫn có thể ảnh hưởng đến đất, cây xanh và khu vực lân cận."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 10,
+      "title": "Ưu tiên người đang gặp rủi ro hôm nay",
+      "summary": "Một thành phố trong thế giới Eudapolis cần chuẩn bị cho nguy cơ mưa lớn có thể làm gián đoạn đường ở khu vực thấp, trong khi khu dân cư tiếp tục mở rộng. Kế hoạch công bằng cần hỗ trợ những người đang dễ bị ảnh hưởng hiện nay mà vẫn để lại năng lực và lựa chọn cho cư dân tương lai; triển khai theo giai đoạn giúp thành phố học hỏi và điều chỉnh.",
+      "learning_objectives": [
+        "Đánh giá sự công bằng giữa nhu cầu hiện tại và nhu cầu của cư dân tương lai.",
+        "Đề xuất các bước chuẩn bị được triển khai theo thứ tự hợp lý.",
+        "Xác định thời điểm cần xem xét lại kế hoạch khi điều kiện thay đổi."
+      ],
+      "facts": [
+        "Ưu tiên rủi ro hiện tại có thể bảo vệ những người dễ bị ảnh hưởng, nhưng kế hoạch cũng cần tính đến việc dịch vụ sẽ được duy trì như thế nào về sau.",
+        "Một khu vực đông dân trong tương lai không nên là lý do để trì hoãn hỗ trợ cho cư dân đang gặp rủi ro hôm nay.",
+        "Triển khai theo giai đoạn có thể kết hợp hành động chuẩn bị sớm với quyết định dài hạn cần thêm thông tin.",
+        "Việc xem xét lại kế hoạch sau khi có thông tin mới giúp điều chỉnh địa điểm hoặc tuyến tiếp cận; không có kế hoạch nào loại bỏ hoàn toàn sự không chắc chắn."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố có khu dân cư thấp từng bị gián đoạn đường đi sau mưa lớn. Người cao tuổi ở đó lo ngại việc tiếp cận hỗ trợ, còn một khu mới đang mở rộng ở vùng cao hơn có thể làm thay đổi nhu cầu trong tương lai. Thành phố đang xem xét Kho vật tư khẩn cấp và cách tiếp cận các khu dân cư.",
+        "planning_challenge": "Nguồn lực lập kế hoạch có hạn, nên thành phố phải cân bằng việc cải thiện khả năng ứng phó cho cư dân hiện tại với việc chuẩn bị cho nhu cầu tương lai.",
+        "player_task": "Chọn cách triển khai theo giai đoạn vừa giải quyết lỗ hổng tiếp cận hiện nay vừa giữ khả năng điều chỉnh khi thành phố phát triển.",
+        "constraints": [
+          "Đường vào khu dân cư thấp từng bị gián đoạn sau mưa lớn.",
+          "Người cao tuổi ở khu vực này cần được tính đến trong kế hoạch tiếp cận.",
+          "Khu dân cư mới có thể làm thay đổi nhu cầu, nhưng quy mô và vị trí của nhu cầu tương lai chưa chắc chắn."
+        ],
+        "reflection_question": "Khi phải chọn thứ tự hành động, làm thế nào để hỗ trợ người đang gặp rủi ro mà không khóa chặt thành phố vào một phương án có thể không còn phù hợp sau này?"
+      },
+      "questions": [
+        {
+          "prompt": "Phương án nào thể hiện sự công bằng tốt hơn giữa cư dân hiện tại và cư dân tương lai?",
+          "explanation": "Ưu tiên cải thiện tiếp cận cho nhóm đang gặp rủi ro, đồng thời duy trì lựa chọn điều chỉnh cho khu vực đang phát triển, vừa không bỏ quên người hiện tại vừa có tính đến nhu cầu về sau.",
+          "options": [
+            {
+              "text": "Giải quyết trước vấn đề tiếp cận của cư dân đang gặp rủi ro và giữ khả năng điều chỉnh khi khu mới phát triển.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án này đáp ứng nhu cầu hiện hữu mà không xem nhẹ những thay đổi có thể xảy ra trong tương lai."
+            },
+            {
+              "text": "Chỉ phục vụ khu dân cư mới vì nơi đó có thể đông hơn về sau.",
+              "is_correct": false,
+              "feedback": "Cách này trì hoãn hỗ trợ cho những người đang sống ở khu vực có đường đi dễ bị gián đoạn."
+            },
+            {
+              "text": "Chỉ phục vụ khu vực hiện tại và không xem xét lại kế hoạch khi thành phố mở rộng.",
+              "is_correct": false,
+              "feedback": "Bảo vệ cư dân hiện tại là cần thiết, nhưng bỏ qua thay đổi về dân cư có thể khiến dịch vụ không còn phù hợp."
+            },
+            {
+              "text": "Chờ đến khi khu mới phát triển hoàn chỉnh rồi mới quyết định mọi biện pháp.",
+              "is_correct": false,
+              "feedback": "Trì hoãn toàn bộ hành động không giải quyết lỗ hổng tiếp cận đang ảnh hưởng đến cư dân hiện nay."
+            }
+          ]
+        },
+        {
+          "prompt": "Cách triển khai theo giai đoạn nào phù hợp nhất khi nhu cầu tương lai còn chưa chắc chắn?",
+          "explanation": "Bắt đầu bằng việc cải thiện khả năng tiếp cận và chuẩn bị cho khu vực đang gặp rủi ro, sau đó xem xét lại vị trí và nhu cầu khi có thêm thông tin, giúp kế hoạch vừa hành động vừa thích ứng.",
+          "options": [
+            {
+              "text": "Cải thiện việc tiếp cận và chuẩn bị trước, rồi đánh giá lại nhu cầu khi khu dân cư phát triển.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách làm này hỗ trợ cư dân hiện tại và cho phép điều chỉnh bước tiếp theo dựa trên điều kiện thực tế."
+            },
+            {
+              "text": "Chọn ngay một địa điểm cố định chỉ dựa trên dự đoán về khu dân cư mới.",
+              "is_correct": false,
+              "feedback": "Quyết định dài hạn dựa trên nhu cầu chưa chắc chắn có thể không giải quyết được vấn đề đang tồn tại."
+            },
+            {
+              "text": "Hoãn mọi bước chuẩn bị cho đến khi có thể biết chính xác nhu cầu tương lai.",
+              "is_correct": false,
+              "feedback": "Không thể biết chắc mọi nhu cầu về sau, và việc chờ đợi sẽ bỏ qua rủi ro hiện nay."
+            },
+            {
+              "text": "Chỉ cải thiện lối đi cho khu vực thấp rồi xem đó là kế hoạch hoàn chỉnh vĩnh viễn.",
+              "is_correct": false,
+              "feedback": "Biện pháp ban đầu có thể hữu ích, nhưng kế hoạch vẫn cần được xem xét khi dân cư và điều kiện thay đổi."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 11,
+      "title": "Chuẩn bị trước, ứng phó đúng lúc",
+      "summary": "Một khu dân cư trong thế giới Eudapolis đã gặp tình trạng đường bị ngập sau mưa lớn, khiến việc hỗ trợ có thể chậm lại. Ứng phó khẩn cấp hiệu quả hơn khi kết hợp giảm mức phơi nhiễm, chuẩn bị trước, hành động trong sự cố và phục hồi sau đó, thay vì chỉ trông chờ vào phản ứng tức thời.",
+      "learning_objectives": [
+        "Phân biệt các giai đoạn phòng ngừa, chuẩn bị, ứng phó và phục hồi.",
+        "Giải thích mối liên hệ giữa tuyến đường bị gián đoạn và việc tiếp cận hỗ trợ.",
+        "Chọn một quyết định kết hợp chuẩn bị trước sự cố với hành động trong và sau sự cố."
+      ],
+      "facts": [
+        "Phòng ngừa tìm cách hạn chế việc con người và dịch vụ bị đặt vào nguy cơ; phòng ngừa không thể loại bỏ mọi thiên tai.",
+        "Chuẩn bị trước như xác định tuyến có thể dùng và thống nhất cách liên lạc giúp các đơn vị sẵn sàng hành động khi sự cố xảy ra.",
+        "Ứng phó tập trung vào hỗ trợ trong lúc sự cố diễn ra, còn phục hồi khôi phục dịch vụ và rút kinh nghiệm sau đó.",
+        "Nếu đường vào khu dân cư bị chặn, người ứng cứu có thể khó đến nơi hơn; xác định trước lựa chọn đi lại giúp giảm sự phụ thuộc vào một tuyến."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, cư dân của một khu phố thấp cho biết mưa lớn từng làm ngập tuyến đường chính. Thành phố đang rà soát kế hoạch ứng phó; một số người muốn tập trung vào điều động nhanh khi ngập, còn những người khác muốn chuẩn bị tuyến đi thay thế và kế hoạch khôi phục dịch vụ sau sự cố.",
+        "planning_challenge": "Thành phố cần tránh lệ thuộc hoàn toàn vào ứng phó tức thời, nhưng cũng phải bảo đảm có cách hỗ trợ khi sự cố thực sự xảy ra.",
+        "player_task": "Chọn một kế hoạch kết nối việc giảm nguy cơ, chuẩn bị trước, ứng phó trong sự cố và phục hồi sau đó.",
+        "constraints": [
+          "Tuyến đường chính qua khu phố thấp từng bị ngập.",
+          "Không thể ngăn mưa lớn xảy ra.",
+          "Người dân cần biết cách nhận hỗ trợ khi tuyến quen thuộc không sử dụng được."
+        ],
+        "reflection_question": "Nếu một biện pháp giúp chuẩn bị tốt hơn nhưng không ngăn được ngập, bạn sẽ giải thích giá trị của nó với cư dân như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao xác định trước một tuyến thay thế có thể giúp hỗ trợ cư dân khi đường chính bị ngập?",
+          "explanation": "Khi tuyến chính bị chặn, tuyến thay thế đã được xác định có thể giúp người ứng cứu duy trì đường tiếp cận thay vì phải tìm phương án trong lúc sự cố diễn ra.",
+          "options": [
+            {
+              "text": "Vì tuyến đã được xem xét trước có thể giảm sự phụ thuộc vào con đường đang bị ngập.",
+              "is_correct": true,
+              "feedback": "Đúng. Chuẩn bị tuyến thay thế giúp ứng phó ít bị lệ thuộc vào một điểm nghẽn, dù vẫn cần kiểm tra tuyến đó có sử dụng được hay không."
+            },
+            {
+              "text": "Vì có tuyến thay thế sẽ ngăn mưa lớn làm ngập con đường chính.",
+              "is_correct": false,
+              "feedback": "Tuyến thay thế hỗ trợ việc tiếp cận, nhưng không ngăn được mưa hay việc đường chính bị ngập."
+            },
+            {
+              "text": "Vì chỉ cần xác định tuyến thay thế là mọi cư dân đều được hỗ trợ ngay lập tức.",
+              "is_correct": false,
+              "feedback": "Tuyến thay thế có thể cải thiện khả năng tiếp cận, nhưng không bảo đảm mọi người sẽ nhận hỗ trợ ngay."
+            },
+            {
+              "text": "Vì tuyến thay thế khiến các đơn vị không cần phối hợp trong sự cố.",
+              "is_correct": false,
+              "feedback": "Đường đi chỉ là một phần của ứng phó; các đơn vị vẫn cần phối hợp và liên lạc."
+            }
+          ]
+        },
+        {
+          "prompt": "Kế hoạch nào kết hợp các giai đoạn ứng phó một cách cân bằng nhất?",
+          "explanation": "Kế hoạch tốt không chỉ điều động khi ngập: kế hoạch còn giảm phơi nhiễm, chuẩn bị tuyến và cách liên lạc, phối hợp hỗ trợ trong sự cố, rồi khôi phục dịch vụ và rút kinh nghiệm.",
+          "options": [
+            {
+              "text": "Tránh làm tăng rủi ro ở khu vực dễ ngập, chuẩn bị tuyến và liên lạc, phối hợp ứng phó rồi xem xét cách khôi phục dịch vụ.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án này kết nối giảm nguy cơ, chuẩn bị, ứng phó và phục hồi thay vì dựa vào một giai đoạn duy nhất."
+            },
+            {
+              "text": "Chỉ tập trung điều động nhanh khi ngập và bỏ qua việc chuẩn bị tuyến đi.",
+              "is_correct": false,
+              "feedback": "Điều động là cần thiết, nhưng thiếu chuẩn bị có thể khiến các đơn vị phụ thuộc vào tuyến đường đang bị ngập."
+            },
+            {
+              "text": "Chỉ xây dựng kế hoạch phục hồi sau sự cố và không chuẩn bị cho lúc ngập.",
+              "is_correct": false,
+              "feedback": "Phục hồi rất quan trọng nhưng không giúp tổ chức việc tiếp cận và hỗ trợ trong lúc sự cố diễn ra."
+            },
+            {
+              "text": "Chỉ chuyển mọi hoạt động ứng phó ra khỏi thành phố để không cần kế hoạch địa phương.",
+              "is_correct": false,
+              "feedback": "Cách này không giải quyết việc hỗ trợ cư dân tại chỗ hoặc những tuyến đường có thể bị gián đoạn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "Không để một điểm hỏng làm tê liệt hỗ trợ",
+      "summary": "Một thành phố trong thế giới Eudapolis đang dựa nhiều vào một đầu mối điều phối ứng phó, nhưng liên lạc với đầu mối này có thể bị gián đoạn khi có bão. Tạo phương án dự phòng không có nghĩa là nhân đôi mọi thứ; điều quan trọng là có một cách thay thế độc lập, được thống nhất trước và vẫn có thể sử dụng khi hệ thống chính gặp sự cố.",
+      "learning_objectives": [
+        "Giải thích ý nghĩa của tính dự phòng trong dịch vụ ứng phó.",
+        "Phân biệt phương án dự phòng độc lập với việc chỉ tăng cường một điểm duy nhất.",
+        "So sánh các lựa chọn duy trì hoạt động khi đầu mối chính bị gián đoạn."
+      ],
+      "facts": [
+        "Một điểm hỏng duy nhất là một bộ phận mà nếu bị gián đoạn có thể làm ngừng hoặc hạn chế toàn bộ hoạt động phụ thuộc vào nó.",
+        "Tính dự phòng là có phương án thay thế có thể sử dụng khi một phần thiết yếu gặp sự cố; phương án đó cần đủ độc lập với điểm hỏng chính.",
+        "Nhiều phương án dự phòng trên giấy không giúp ích nếu cùng phụ thuộc vào một tuyến đường hoặc một kênh liên lạc dễ bị gián đoạn.",
+        "Duy trì và thông báo rõ cách kích hoạt phương án thay thế giúp các đơn vị biết phải làm gì; dự phòng vẫn không bảo đảm mọi gián đoạn đều được loại bỏ."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố có một đầu mối điều phối chính cho các dịch vụ ứng phó. Khi bão làm gián đoạn kênh liên lạc của đầu mối này, các đơn vị khác có thể khó biết ai đang điều phối. Thành phố đang cân nhắc tăng cường đầu mối hiện có hoặc thống nhất trước một điểm phối hợp thay thế với cách liên lạc độc lập.",
+        "planning_challenge": "Thành phố cần duy trì phối hợp khi đầu mối chính gặp sự cố mà không tạo ra một phương án dự phòng cũng phụ thuộc vào cùng điểm yếu.",
+        "player_task": "So sánh hai cách tiếp cận và ưu tiên phương án giúp các đơn vị tiếp tục phối hợp khi đầu mối chính mất liên lạc.",
+        "constraints": [
+          "Hiện hoạt động điều phối dựa nhiều vào một đầu mối chính.",
+          "Kênh liên lạc của đầu mối có thể bị gián đoạn khi bão xảy ra.",
+          "Điểm phối hợp thay thế cần có cách liên lạc và phân công được thống nhất trước."
+        ],
+        "reflection_question": "Một phương án dự phòng cần được kiểm tra và duy trì ra sao để không chỉ tồn tại trên giấy?"
+      },
+      "questions": [
+        {
+          "prompt": "Trong quy hoạch ứng phó, phương án dự phòng có ý nghĩa gì?",
+          "explanation": "Phương án dự phòng là một lựa chọn thay thế đủ độc lập để duy trì hoạt động khi bộ phận chính bị gián đoạn, chứ không chỉ là tăng thêm nguồn lực tại cùng một điểm dễ bị ảnh hưởng.",
+          "options": [
+            {
+              "text": "Có cách thay thế độc lập để tiếp tục hoạt động khi đầu mối chính bị gián đoạn.",
+              "is_correct": true,
+              "feedback": "Đúng. Điểm cốt yếu là phương án thay thế không phụ thuộc hoàn toàn vào chính điểm đang gặp sự cố."
+            },
+            {
+              "text": "Tăng cường đầu mối chính để đầu mối đó luôn hoạt động trong mọi tình huống.",
+              "is_correct": false,
+              "feedback": "Tăng cường một điểm có thể hữu ích, nhưng vẫn để toàn bộ hoạt động phụ thuộc vào điểm duy nhất đó."
+            },
+            {
+              "text": "Tạo thêm một phương án trên giấy mà không cần thống nhất cách kích hoạt.",
+              "is_correct": false,
+              "feedback": "Nếu các đơn vị không biết khi nào và bằng cách nào sử dụng phương án, nó có thể không duy trì được hoạt động."
+            },
+            {
+              "text": "Đặt mọi hoạt động ở cùng một nơi để các đơn vị dễ tìm nhau.",
+              "is_correct": false,
+              "feedback": "Tập trung ở một nơi có thể thuận tiện trong điều kiện bình thường nhưng cũng tạo điểm phụ thuộc chung."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi kênh liên lạc của đầu mối chính bị gián đoạn, nên chọn cách tiếp cận nào?",
+          "explanation": "Thống nhất một điểm phối hợp thay thế và kênh liên lạc độc lập giúp các đơn vị có thể tiếp tục phối hợp mà không cần chờ đầu mối chính hoạt động trở lại.",
+          "options": [
+            {
+              "text": "Thống nhất trước điểm phối hợp thay thế, kênh liên lạc độc lập và trách nhiệm của các đơn vị.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này tạo đường tiếp tục phối hợp khi đầu mối chính mất liên lạc và làm rõ ai sẽ thực hiện vai trò nào."
+            },
+            {
+              "text": "Chỉ nâng cấp kênh liên lạc của đầu mối chính và không chuẩn bị phương án thay thế.",
+              "is_correct": false,
+              "feedback": "Cải thiện kênh chính có thể hữu ích nhưng không giải quyết được tình huống kênh đó vẫn bị gián đoạn."
+            },
+            {
+              "text": "Chờ các đơn vị tự tìm nhau sau khi mất liên lạc với đầu mối chính.",
+              "is_correct": false,
+              "feedback": "Không thống nhất trước địa điểm và trách nhiệm có thể khiến việc phối hợp chậm hoặc rời rạc."
+            },
+            {
+              "text": "Chuyển mọi liên lạc sang một kênh khác nhưng giữ nguyên đầu mối duy nhất.",
+              "is_correct": false,
+              "feedback": "Kênh mới có thể giúp phần liên lạc, nhưng vẫn cần cách thay thế nếu đầu mối duy nhất không thể điều phối."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

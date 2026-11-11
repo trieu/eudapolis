@@ -1,0 +1,506 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "transport_networks",
+  "language_code": "vi",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0fbd105ec188cdaa006af427bfbd5087d28f215e820a5d2b73",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "Cây cầu thiếu giữa hai bờ",
+      "summary": "Một khu dân cư mới bị ngăn cách với các dịch vụ thiết yếu bởi dòng sông, nên cư dân phải đi vòng đến cây cầu duy nhất. Bài học giúp người chơi phân biệt thiếu kết nối với thiếu đường rộng, rồi cân nhắc lợi ích của một lối qua sông gần hơn cùng nhu cầu nối lối đó với mạng lưới hiện có.",
+      "learning_objectives": [
+        "Xác định khoảng trống kết nối gây bất tiện cho cư dân.",
+        "Giải thích vì sao thiếu điểm qua sông có thể dồn chuyến đi lên một tuyến hiện có.",
+        "Ưu tiên cải thiện kết nối dựa trên nhu cầu và điều kiện tại chỗ."
+      ],
+      "facts": [
+        "Khoảng cách nhìn trên bản đồ không luôn phản ánh quãng đường thực đi: sông có thể buộc cư dân đi vòng xa để tới một điểm qua sông.",
+        "Khi nhiều chuyến đi phải dùng chung một cây cầu hoặc đường dẫn, ùn tắc có thể tập trung ở đó; việc mở rộng một đoạn đường khác có thể không xử lý đúng nguyên nhân.",
+        "Một cây cầu mới chỉ cải thiện khả năng tiếp cận nếu đường dẫn hai đầu nối được với nơi người dân cần đến. Vị trí cầu cũng có thể chiếm đất và làm tăng giao thông ở khu vực lân cận."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, một khu dân cư mới nằm bên kia sông so với khu khám chữa bệnh và nơi làm việc. Cư dân hiện phải đi vòng đến cây cầu duy nhất, khiến những chuyến đi thường ngày mất thêm thời gian.",
+        "planning_challenge": "Thành phố cần quyết định có nên ưu tiên điểm kết nối qua sông gần khu dân cư hay tiếp tục cải thiện các tuyến đường xa hơn. Đất ven sông có hạn và một số vị trí có nhà ở gần bờ.",
+        "player_task": "Xác định liệu khoảng trống qua sông có phải vấn đề giao thông chính hay không, rồi chọn hướng ưu tiên có khả năng nối khu dân cư với các tuyến hiện có.",
+        "constraints": [
+          "Dòng sông chỉ có một số vị trí phù hợp để bố trí điểm qua.",
+          "Nhà ở ven sông khiến việc chọn đường dẫn có thể ảnh hưởng trực tiếp đến cư dân.",
+          "Cây cầu hiện có vẫn phục vụ các khu vực khác và không thể bị xem như một tuyến có thể bỏ qua."
+        ],
+        "reflection_question": "Nếu có thêm một điểm qua sông, khu vực nào sẽ được lợi nhiều nhất, và ai có thể phải chịu thêm giao thông hoặc mất đất?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao việc thiếu điểm qua sông gần khu dân cư có thể làm chuyến đi hằng ngày lâu hơn?",
+          "explanation": "Khi không có lối qua gần đó, cư dân phải đi vòng đến cây cầu duy nhất. Điều này làm tăng quãng đường và có thể tập trung thêm chuyến đi trên tuyến dẫn tới cầu.",
+          "options": [
+            {
+              "text": "Vì cư dân phải đi vòng đến điểm qua sông duy nhất đang có.",
+              "is_correct": true,
+              "feedback": "Đúng. Sông làm gián đoạn đường đi trực tiếp, nên thiếu điểm qua gần đó buộc người dân đi vòng."
+            },
+            {
+              "text": "Vì mọi con đường trong khu dân cư đều tự động trở nên hẹp hơn.",
+              "is_correct": false,
+              "feedback": "Thiếu điểm qua sông không làm thay đổi độ rộng của mọi con đường; vấn đề chính là đường đi vòng."
+            },
+            {
+              "text": "Vì khu khám chữa bệnh và nơi làm việc sẽ chuyển sang bờ bên kia.",
+              "is_correct": false,
+              "feedback": "Đề bài không nói các điểm đến sẽ di chuyển. Khoảng cách tăng vì lối qua sông ở xa."
+            },
+            {
+              "text": "Vì xây thêm một cây cầu luôn làm toàn bộ chuyến đi nhanh hơn.",
+              "is_correct": false,
+              "feedback": "Một cây cầu có thể cải thiện kết nối, nhưng hiệu quả còn phụ thuộc vào vị trí và các đường dẫn hai đầu."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu cần ưu tiên một việc để giảm quãng đường đi vòng của khu dân cư mới, lựa chọn nào phù hợp nhất?",
+          "explanation": "Một điểm qua sông gần khu dân cư, có đường dẫn kết nối với mạng lưới hiện tại, trực tiếp giải quyết khoảng trống được mô tả. Việc chỉ cải thiện đường ở xa không xử lý nguyên nhân này.",
+          "options": [
+            {
+              "text": "Xem xét điểm qua sông gần khu dân cư và bảo đảm có đường dẫn nối vào mạng lưới hiện có.",
+              "is_correct": true,
+              "feedback": "Đúng. Lựa chọn này xử lý trở ngại qua sông và tính đến kết nối hai đầu."
+            },
+            {
+              "text": "Mở rộng một đoạn đường xa khu dân cư mà không thay đổi lối qua sông.",
+              "is_correct": false,
+              "feedback": "Đường rộng hơn ở nơi khác không làm quãng đường vòng qua sông ngắn lại."
+            },
+            {
+              "text": "Ngừng duy trì cây cầu hiện có để người dân tìm tuyến khác.",
+              "is_correct": false,
+              "feedback": "Cây cầu hiện tại vẫn phục vụ các khu vực khác; bỏ duy trì có thể làm giảm kết nối thay vì cải thiện nó."
+            },
+            {
+              "text": "Chỉ đánh giá số nhà ở trong khu mới mà không xem đường đi tới các điểm qua sông.",
+              "is_correct": false,
+              "feedback": "Quy mô dân cư là thông tin hữu ích, nhưng không cho biết trở ngại kết nối khiến chuyến đi bị vòng xa."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Gần bến phà nhưng khó tiếp cận",
+      "summary": "Một bến phà nằm gần khu dân cư, nhưng lối đi dốc và gồ ghề khiến nhiều người khó sử dụng. Bài học nhấn mạnh rằng ở gần một dịch vụ không đồng nghĩa với tiếp cận được dịch vụ, và việc cải thiện đoạn nối cuối có thể đáng cân nhắc hơn một công trình mới.",
+      "learning_objectives": [
+        "Phân biệt khoảng cách đến điểm giao thông với khả năng tiếp cận thực tế.",
+        "Nhận diện rào cản trên lối đi ảnh hưởng không đồng đều đến các nhóm cư dân.",
+        "So sánh cải thiện đường tiếp cận với việc bổ sung một điểm kết nối mới."
+      ],
+      "facts": [
+        "Khả năng tiếp cận phụ thuộc vào cả quãng đường, độ an toàn và tính liên tục của lối đi, chứ không chỉ khoảng cách trên bản đồ.",
+        "Một lối dốc, gồ ghề hoặc thiếu chỗ qua đường an toàn có thể là rào cản lớn hơn với người cao tuổi, người khuyết tật và người chăm sóc trẻ nhỏ.",
+        "Sửa đoạn đường nối đến một điểm giao thông hiện có đôi khi giúp nhiều người sử dụng được dịch vụ hơn mà không cần thêm điểm kết nối; lựa chọn phù hợp còn tùy địa hình và nhu cầu đi lại."
+      ],
+      "scenario": {
+        "context": "Trong một cộng đồng ven sông thuộc thế giới Eudapolis, Bến phà nằm gần khu nhà ở. Tuy vậy, lối xuống bến dốc và gồ ghề; người cao tuổi và người dùng xe lăn thường khó đi đến nơi lên phà.",
+        "planning_challenge": "Cư dân cần tiếp cận bến an toàn hơn. Thành phố có thể cải thiện lối đi hiện tại hoặc tìm vị trí để bố trí thêm một Bến phà, nhưng đất ven sông hạn chế.",
+        "player_task": "So sánh hai hướng trên dựa vào rào cản thực tế của cư dân và xác định liệu vấn đề chính là thiếu điểm kết nối hay lối tiếp cận chưa phù hợp.",
+        "constraints": [
+          "Đất bằng phẳng gần bờ sông có ít.",
+          "Lối hiện tại dốc và không phù hợp với một số người đi lại.",
+          "Cư dân cần tiếp cận bến mà không phải đi một tuyến vòng xa."
+        ],
+        "reflection_question": "Nếu cải thiện lối đi cho nhóm gặp khó khăn nhất, điều đó có thể ảnh hưởng thế nào đến cách cư dân khác sử dụng khu vực ven sông?"
+      },
+      "questions": [
+        {
+          "prompt": "Điều gì cho thấy cư dân gần Bến phà vẫn chưa chắc tiếp cận được dịch vụ?",
+          "explanation": "Khoảng cách gần không đủ để bảo đảm khả năng sử dụng. Lối dốc và gồ ghề là rào cản cụ thể, nhất là với người cao tuổi và người dùng xe lăn.",
+          "options": [
+            {
+              "text": "Lối xuống bến dốc và gồ ghề khiến một số người khó đi đến nơi lên phà.",
+              "is_correct": true,
+              "feedback": "Đúng. Điều kiện của toàn bộ lối đi quyết định khả năng tiếp cận, không chỉ khoảng cách đến bến."
+            },
+            {
+              "text": "Bến phà nằm gần khu nhà ở nên mọi cư dân đều dễ sử dụng.",
+              "is_correct": false,
+              "feedback": "Gần về vị trí không loại bỏ rào cản do dốc và mặt đường gồ ghề."
+            },
+            {
+              "text": "Chỉ người đi làm mới cần sử dụng một điểm giao thông ven sông.",
+              "is_correct": false,
+              "feedback": "Đề bài nêu nhiều nhóm cư dân; nhu cầu đi lại không chỉ giới hạn ở người đi làm."
+            },
+            {
+              "text": "Thêm một điểm qua sông chắc chắn sẽ giải quyết mọi khó khăn trên lối đi hiện tại.",
+              "is_correct": false,
+              "feedback": "Một điểm mới không tự sửa được lối tiếp cận; vị trí và đường nối đến đó vẫn cần được xem xét."
+            }
+          ]
+        },
+        {
+          "prompt": "Với rào cản được mô tả, nên ưu tiên hướng nào trước?",
+          "explanation": "Khó khăn cụ thể nằm trên lối đi đến Bến phà hiện có. Cải thiện lối này có thể giúp những người đang bị cản trở tiếp cận điểm kết nối, trong khi xây thêm Bến phà chưa chắc giải quyết được vấn đề nếu đường tới đó vẫn khó đi.",
+          "options": [
+            {
+              "text": "Cải thiện lối đi đến Bến phà hiện có để người đi lại an toàn và dễ dàng hơn.",
+              "is_correct": true,
+              "feedback": "Đúng. Hướng này giải quyết trực tiếp rào cản đang ngăn một số cư dân sử dụng bến."
+            },
+            {
+              "text": "Bố trí thêm Bến phà ở một nơi khác mà chưa xem xét lối đi đến nơi mới.",
+              "is_correct": false,
+              "feedback": "Thêm điểm kết nối có thể hữu ích, nhưng không bảo đảm người cần hỗ trợ tiếp cận được điểm đó."
+            },
+            {
+              "text": "Chỉ đặt biển chỉ dẫn ở đầu khu dân cư và giữ nguyên lối dốc.",
+              "is_correct": false,
+              "feedback": "Biển chỉ dẫn không loại bỏ trở ngại về độ dốc và mặt đường."
+            },
+            {
+              "text": "Chuyển tất cả chuyến đi của cư dân sang cây cầu ở xa mà không cải thiện lối đi.",
+              "is_correct": false,
+              "feedback": "Đề bài không cho biết tuyến thay thế sẽ dễ tiếp cận hơn; đi vòng xa cũng không xử lý rào cản tại bến."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Nơi đông dân, lối vào đang nghẽn",
+      "summary": "Một khu dân cư đang mở rộng khiến ngày càng nhiều người dùng chung đường dẫn tới cây cầu. Hàng xe thường hình thành trước cầu trong giờ cao điểm, dù xe qua cầu vẫn di chuyển được; bài học giúp người chơi tìm đúng điểm nghẽn thay vì giả định rằng mọi nơi đều thiếu năng lực phục vụ.",
+      "learning_objectives": [
+        "Phân biệt nhu cầu đi lại, mức độ bao phủ tuyến và điểm nghẽn về năng lực phục vụ.",
+        "Dùng dấu hiệu tại chỗ để xác định rủi ro ùn tắc.",
+        "Ưu tiên một cải thiện giao thông theo tiêu chí giảm ùn tắc lặp lại."
+      ],
+      "facts": [
+        "Số cư dân không cho biết mọi người đi cùng lúc hay sử dụng cùng một tuyến; nhu cầu có thể tập trung theo địa điểm và thời gian.",
+        "Hàng xe hình thành trước cầu trong khi xe qua cầu vẫn lưu thông gợi ý cần xem xét đường dẫn hoặc nút giao trước khi kết luận chính cây cầu là điểm nghẽn.",
+        "Một tuyến có thể phục vụ nhiều người ở khu này nhưng vẫn để khu khác đi vòng xa. Vì vậy, mức độ bao phủ và khả năng phục vụ tại giờ cao điểm là hai câu hỏi khác nhau."
+      ],
+      "scenario": {
+        "context": "Ở rìa một thành phố thuộc thế giới Eudapolis, khu dân cư đang phát triển và nhiều chuyến đi qua cùng một cây cầu. Vào giờ đi học và đi làm, xe thường xếp hàng ở đường dẫn trước cầu, trong khi xe trên cầu vẫn di chuyển; một cụm nhà ở xa hơn phải đi vòng.",
+        "planning_challenge": "Nguồn lực quy hoạch hiện chỉ đủ để ưu tiên một cải thiện trước mắt. Thành phố cần cân nhắc giảm ùn tắc lặp lại tại đường dẫn hay rút ngắn đường đi vòng cho cụm nhà ở xa.",
+        "player_task": "Dựa vào nơi hàng xe hình thành và tiêu chí giảm ùn tắc giờ cao điểm cho người đang qua cầu, chọn vị trí cần ưu tiên khảo sát và cải thiện trước.",
+        "constraints": [
+          "Nhu cầu qua cầu tăng cùng sự phát triển của khu dân cư.",
+          "Hàng xe xuất hiện trước cầu, không phải trên cầu theo quan sát hiện có.",
+          "Cụm nhà ở xa vẫn phải đi vòng nếu chưa có cải thiện kết nối.",
+          "Nguồn lực quy hoạch chỉ đủ ưu tiên một việc trước mắt."
+        ],
+        "reflection_question": "Nếu ưu tiên giảm ùn tắc ở đường dẫn trước, làm sao để nhu cầu kết nối của cụm nhà ở xa không bị bỏ quên về lâu dài?"
+      },
+      "questions": [
+        {
+          "prompt": "Dấu hiệu nào đáng chú ý nhất khi chẩn đoán rủi ro giao thông trong tình huống này?",
+          "explanation": "Hàng xe nằm trước cầu, còn xe trên cầu vẫn di chuyển. Điều đó hướng sự chú ý đến đường dẫn hoặc nút giao, thay vì mặc định rằng bản thân cầu không đủ khả năng phục vụ.",
+          "options": [
+            {
+              "text": "Hàng xe lặp lại ở đường dẫn trước cầu trong giờ cao điểm.",
+              "is_correct": true,
+              "feedback": "Đúng. Vị trí hàng xe giúp xác định nơi cần xem xét trước khi chọn giải pháp."
+            },
+            {
+              "text": "Cụm nhà ở xa phải đi vòng, nên chính mặt cầu chắc chắn là điểm nghẽn.",
+              "is_correct": false,
+              "feedback": "Đường đi vòng cho thấy vấn đề bao phủ kết nối, nhưng không chứng minh cầu là nơi gây ùn tắc."
+            },
+            {
+              "text": "Khu dân cư đang phát triển, nên mọi tuyến đường trong thành phố đều đã quá tải.",
+              "is_correct": false,
+              "feedback": "Dân số tăng có thể làm nhu cầu tăng, nhưng không cho biết mọi tuyến đều quá tải."
+            },
+            {
+              "text": "Xe trên cầu vẫn di chuyển, nên không còn rủi ro giao thông ở đường dẫn.",
+              "is_correct": false,
+              "feedback": "Xe lưu thông trên cầu không xóa đi hàng xe được quan sát ở phía trước cầu."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu mục tiêu trước mắt là giảm hàng xe lặp lại của những người qua cầu, nên ưu tiên nguồn lực vào đâu?",
+          "explanation": "Hàng xe được quan sát ở đường dẫn trước cầu, trong khi xe trên cầu vẫn di chuyển. Ưu tiên khảo sát và xử lý khu vực đường dẫn phù hợp hơn với tiêu chí đã nêu so với mở rộng cầu hoặc chỉ tập trung vào tuyến đi vòng ở xa.",
+          "options": [
+            {
+              "text": "Khảo sát và cải thiện đường dẫn hoặc nút giao nơi hàng xe hình thành.",
+              "is_correct": true,
+              "feedback": "Đúng. Việc ưu tiên bám sát vị trí của vấn đề và mục tiêu giảm ùn tắc trước mắt."
+            },
+            {
+              "text": "Mở rộng cây cầu trước, dù quan sát cho thấy xe trên cầu vẫn lưu thông.",
+              "is_correct": false,
+              "feedback": "Mở rộng cầu có thể không xử lý được hàng xe đang hình thành ở đường dẫn."
+            },
+            {
+              "text": "Chỉ làm một tuyến mới cho cụm nhà ở xa mà không xem xét hàng xe giờ cao điểm.",
+              "is_correct": false,
+              "feedback": "Tuyến mới có thể cải thiện mức độ bao phủ, nhưng không trực tiếp nhắm vào điểm nghẽn được ưu tiên trong câu hỏi."
+            },
+            {
+              "text": "Đánh giá toàn bộ dự án chỉ bằng số cư dân, không khảo sát thời điểm và vị trí ùn tắc.",
+              "is_correct": false,
+              "feedback": "Số cư dân không cho biết hàng xe xuất hiện ở đâu hoặc khi nào."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Tuyến hàng hóa qua khu dân cư",
+      "summary": "Một Cảng cần tuyến kết nối cho hàng hóa, nhưng đường ngắn nhất đi qua khu dân cư nơi người dân đã chịu nhiều giao thông. Tuyến vòng qua khu công nghiệp xa hơn; bài học đặt trọng tâm vào cách phân bổ lợi ích và gánh nặng, cũng như những hệ quả lâu dài của việc chọn một hành lang giao thông.",
+      "learning_objectives": [
+        "Nhận diện nhóm cư dân có thể chịu thêm gánh nặng từ một tuyến hàng hóa.",
+        "So sánh các phương án theo vị trí dân cư và hoạt động lân cận.",
+        "Giải thích cách một lựa chọn tuyến đường có thể giới hạn lựa chọn sử dụng đất về sau."
+      ],
+      "facts": [
+        "Tuyến giao thông tạo lợi ích kết nối nhưng cũng phân bổ tiếng ồn, rủi ro an toàn và các tác động khác theo không gian; mức độ ảnh hưởng tùy điều kiện địa phương.",
+        "Một tuyến ngắn không tự động là phương án công bằng hơn. Cần xem ai đã chịu gánh nặng giao thông và ai hưởng lợi từ kết nối mới.",
+        "Dành đất lâu dài cho một hành lang giao thông có thể khiến việc đổi mục đích sử dụng đất hoặc tổ chức lại đường phố về sau khó hơn, dù quy hoạch ban đầu có lý do chính đáng."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, Cảng cần kết nối thuận tiện hơn với các tuyến vận tải. Đường ngắn nhất đi qua một khu dân cư có trẻ em thường đi bộ; cư dân nơi đây đã sống gần dòng xe hàng hóa. Một tuyến vòng qua khu công nghiệp dài hơn và có ít nhà ở sát đường hơn.",
+        "planning_challenge": "Thành phố phải cân bằng sự thuận tiện cho việc vận chuyển với việc tránh dồn thêm gánh nặng lên cư dân vốn đã chịu nhiều giao thông. Hành lang đường cũng sẽ chiếm đất có thể được dùng cho hoạt động khác.",
+        "player_task": "So sánh hai hướng tuyến theo tiêu chí hạn chế gánh nặng mới cho khu dân cư đã bị ảnh hưởng, đồng thời cân nhắc tác động lâu dài của việc dành đất cho tuyến đường.",
+        "constraints": [
+          "Tuyến ngắn đi sát nhà ở và lối đi bộ của trẻ em.",
+          "Tuyến vòng qua khu công nghiệp dài hơn nhưng có ít nhà ở gần đường hơn.",
+          "Đất dành cho tuyến đường không thể đồng thời dùng cho các hoạt động khác.",
+          "Cảng vẫn cần một kết nối đáng tin cậy với mạng lưới vận tải."
+        ],
+        "reflection_question": "Tuyến đường nào có thể chia sẻ lợi ích và gánh nặng công bằng hơn, và quyết định đó sẽ ảnh hưởng ra sao đến lựa chọn sử dụng đất trong tương lai?"
+      },
+      "questions": [
+        {
+          "prompt": "Nếu tiêu chí là tránh dồn thêm giao thông lên cư dân đã chịu nhiều nhất, cách chọn tuyến nào hợp lý hơn?",
+          "explanation": "Tuyến qua khu công nghiệp dài hơn nhưng có ít nhà ở sát đường, trong khi tuyến ngắn đi qua khu dân cư vốn đã chịu giao thông. Theo tiêu chí đã nêu, tuyến khu công nghiệp hạn chế việc tập trung thêm gánh nặng lên nhóm đó.",
+          "options": [
+            {
+              "text": "Ưu tiên khảo sát tuyến qua khu công nghiệp dù hành trình dài hơn.",
+              "is_correct": true,
+              "feedback": "Đúng. Lựa chọn này xét đến nơi cư dân sống và gánh nặng giao thông hiện có, thay vì chỉ tối ưu độ ngắn."
+            },
+            {
+              "text": "Chọn tuyến ngắn qua khu dân cư vì khoảng cách là tiêu chí duy nhất cần xét.",
+              "is_correct": false,
+              "feedback": "Độ dài quan trọng nhưng không phản ánh việc cư dân gần tuyến đang chịu gánh nặng ra sao."
+            },
+            {
+              "text": "Chọn tuyến qua khu dân cư vì trẻ em đi bộ ở đó nên xe hàng hóa sẽ tự đi chậm lại.",
+              "is_correct": false,
+              "feedback": "Sự hiện diện của trẻ em không bảo đảm xe đi chậm; cần xem xét an toàn và mức tiếp xúc với giao thông."
+            },
+            {
+              "text": "Bỏ qua cả hai tuyến và không xem xét kết nối của Cảng.",
+              "is_correct": false,
+              "feedback": "Cảng vẫn cần kết nối; bài toán là so sánh các phương án và gánh nặng của chúng."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu chọn tuyến ngắn xuyên khu dân cư, hệ quả lâu dài nào cần được cân nhắc nhất?",
+          "explanation": "Dành một hành lang cho giao thông hàng hóa có thể kéo dài tác động lên khu dân cư và làm việc thay đổi tổ chức đường phố hoặc sử dụng đất về sau khó hơn. Đây là khả năng cần cân nhắc, không phải kết quả chắc chắn.",
+          "options": [
+            {
+              "text": "Tuyến có thể duy trì gánh nặng giao thông gần nhà ở và thu hẹp lựa chọn sử dụng đất sau này.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án ngắn có thể để lại những hệ quả kéo dài về môi trường sống và tính linh hoạt quy hoạch."
+            },
+            {
+              "text": "Khu dân cư chắc chắn sẽ không còn người sinh sống ngay khi tuyến được chọn.",
+              "is_correct": false,
+              "feedback": "Đề bài không cho cơ sở để kết luận cư dân sẽ rời đi; cần tránh khẳng định chắc chắn như vậy."
+            },
+            {
+              "text": "Tuyến đường sẽ tự động chuyển toàn bộ giao thông hàng hóa sang khu công nghiệp.",
+              "is_correct": false,
+              "feedback": "Chọn tuyến qua khu dân cư không tự tạo ra một tuyến thay thế hoặc chuyển hướng giao thông."
+            },
+            {
+              "text": "Việc dành đất cho đường sẽ không ảnh hưởng đến bất kỳ lựa chọn sử dụng đất nào khác.",
+              "is_correct": false,
+              "feedback": "Đất có giới hạn; dành đất cho một hành lang có thể làm giảm lựa chọn sử dụng đất khác."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Kết nối sân bay cần được duy trì",
+      "summary": "Một Sân bay phụ thuộc vào con đường vào chính đang cần bảo trì, trong khi thành phố cũng muốn mở tuyến kết nối mới qua một khu dân cư yên tĩnh. Bài học nhắc người chơi tính cả việc vận hành và duy trì sau xây dựng, đồng thời nhận diện những hệ quả có thể phát sinh khi giao thông được chuyển sang một tuyến mới.",
+      "learning_objectives": [
+        "Giải thích mối phụ thuộc giữa điểm giao thông và các tuyến đường kết nối.",
+        "So sánh nhu cầu xây mới với công việc bảo trì thường xuyên.",
+        "Nhận diện một hệ quả ngoài dự kiến có thể xuất hiện khi mở tuyến kết nối mới."
+      ],
+      "facts": [
+        "Một công trình giao thông không bảo đảm hành trình thuận tiện nếu các đoạn đường nối đến đó bị gián đoạn hoặc khó sử dụng.",
+        "Bảo trì và vận hành cần được tính sau giai đoạn xây dựng; trì hoãn bảo trì có thể làm giảm độ tin cậy của tuyến, tùy tình trạng và điều kiện địa phương.",
+        "Tuyến mới có thể làm thay đổi hướng đi của giao thông, tạo thêm nhu cầu bảo trì hoặc đưa xe đến gần nhóm cư dân khác. Vì vậy, đánh giá vòng đời cần xét cả xây dựng lẫn những việc phải duy trì về sau."
+      ],
+      "scenario": {
+        "context": "Ở rìa một thành phố thuộc thế giới Eudapolis, Sân bay chỉ có một đường vào chính. Đoạn đường này cần được bảo trì; cùng lúc, thành phố đang cân nhắc một đường kết nối mới chạy qua khu dân cư yên tĩnh. Đội bảo trì hiện có thể ưu tiên một việc trước.",
+        "planning_challenge": "Thành phố cần giữ kết nối đến Sân bay đáng tin cậy mà không bỏ qua chi phí công việc duy trì về sau hoặc tác động của tuyến mới lên cư dân sống dọc đường.",
+        "player_task": "Xác định sự phụ thuộc giữa Sân bay và đường vào hiện có, rồi cân nhắc việc nào cần được ưu tiên trước khi quyết định mở tuyến mới.",
+        "constraints": [
+          "Sân bay hiện phụ thuộc vào một đường vào chính.",
+          "Đoạn đường vào cần được bảo trì.",
+          "Đội bảo trì chỉ đủ ưu tiên một việc trước mắt.",
+          "Tuyến mới được đề xuất sẽ đi qua khu dân cư yên tĩnh."
+        ],
+        "reflection_question": "Nếu tuyến mới giúp tăng lựa chọn kết nối nhưng làm thay đổi lưu lượng gần nhà ở, thành phố nên theo dõi điều gì trước khi mở rộng thêm?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao tình trạng của đường vào hiện có cần được xem xét trước khi chỉ tập trung vào một tuyến mới?",
+          "explanation": "Sân bay phụ thuộc vào đường vào chính đang cần bảo trì. Kết nối mới không tự sửa tuyến mà người dùng hiện phải dựa vào, nên cần xem xét độ tin cậy của cả mạng lưới tiếp cận.",
+          "options": [
+            {
+              "text": "Vì khả năng tiếp cận Sân bay vẫn phụ thuộc vào đường vào đang cần bảo trì.",
+              "is_correct": true,
+              "feedback": "Đúng. Một điểm đến giao thông cần các tuyến kết nối sử dụng được, không chỉ một công trình riêng lẻ."
+            },
+            {
+              "text": "Vì xây tuyến mới luôn làm đường cũ không còn cần bảo trì.",
+              "is_correct": false,
+              "feedback": "Tuyến mới không tự bảo trì hoặc thay thế hoàn toàn đường vào hiện có."
+            },
+            {
+              "text": "Vì bảo trì chỉ cần thực hiện trước khi có bất kỳ công trình giao thông nào.",
+              "is_correct": false,
+              "feedback": "Bảo trì là nhu cầu có thể tiếp tục trong quá trình sử dụng, không chỉ là bước trước xây dựng."
+            },
+            {
+              "text": "Vì Sân bay không cần đường kết nối nếu có thêm một tuyến trên bản đồ.",
+              "is_correct": false,
+              "feedback": "Một tuyến được vẽ ra không bảo đảm có đường tiếp cận phù hợp hoặc giải quyết tình trạng của tuyến hiện có."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu mở tuyến mới qua khu dân cư mà chưa đánh giá thay đổi lưu lượng, hệ quả ngoài dự kiến nào đáng chú ý?",
+          "explanation": "Tuyến mới có thể làm giao thông chuyển sang đường gần nhà ở, gây thêm tiếng ồn hoặc nhu cầu bảo trì tại khu dân cư. Đây là rủi ro cần xem xét, không phải kết quả chắc chắn.",
+          "options": [
+            {
+              "text": "Một phần giao thông có thể chuyển đến gần cư dân và làm tăng nhu cầu duy trì tuyến mới.",
+              "is_correct": true,
+              "feedback": "Đúng. Tuyến mới có thể thay đổi nơi xe đi qua, đồng thời tạo thêm công việc duy trì."
+            },
+            {
+              "text": "Mọi xe sẽ tự động tiếp tục dùng đường cũ dù tuyến mới đã mở.",
+              "is_correct": false,
+              "feedback": "Không thể giả định hành vi giao thông sẽ không thay đổi khi có một lựa chọn mới."
+            },
+            {
+              "text": "Khu dân cư chắc chắn sẽ không còn ảnh hưởng từ bất kỳ phương tiện nào.",
+              "is_correct": false,
+              "feedback": "Mở tuyến mới không bảo đảm loại bỏ giao thông hoặc tác động gần khu dân cư."
+            },
+            {
+              "text": "Đội bảo trì sẽ tự động có thêm nguồn lực chỉ vì có thêm một tuyến.",
+              "is_correct": false,
+              "feedback": "Đề bài nêu nguồn lực bảo trì hạn chế; xây thêm tuyến không tự làm tăng nguồn lực đó."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Giữ an toàn cho người đi bộ gần ga hàng hóa",
+      "summary": "Xe hàng đi qua một con phố có trường học và nơi ở của người cao tuổi để tới Ga hàng hóa. Một lệnh cấm vào giờ học có thể giảm tiếp xúc tại một điểm nhưng chuyển xe sang phố khác; bài học tập trung vào đánh giá chính sách theo nhóm dễ bị ảnh hưởng và theo dõi đúng nơi, đúng thời điểm.",
+      "learning_objectives": [
+        "Đánh giá liệu một chính sách giao thông có giảm hay chỉ chuyển rủi ro sang nhóm khác.",
+        "Nhận diện nhóm dễ bị ảnh hưởng và nơi họ thường xuyên tiếp xúc với xe hàng.",
+        "Chọn chỉ báo theo dõi được mức tiếp xúc theo địa điểm và thời gian."
+      ],
+      "facts": [
+        "Số liệu trung bình trên toàn thành phố có thể che khuất việc một nhóm cư dân tiếp xúc với xe cộ nhiều hơn ở một con phố cụ thể.",
+        "Hạn chế xe tại một nơi có thể hữu ích, nhưng nếu xe chuyển sang tuyến khác gần nhóm dễ bị ảnh hưởng thì gánh nặng chỉ thay đổi vị trí.",
+        "Một chỉ báo hữu ích cần gắn với mục tiêu chính sách, như theo dõi lượt xe hàng qua điểm gần trường vào giờ học, thay vì chỉ đếm tổng lượt xe trên toàn thành phố."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, xe hàng đi từ Ga hàng hóa qua con phố có trường học và khu nhà ở của người cao tuổi. Thành phố đang xem xét cấm xe hàng đi trên phố này vào giờ học; một tuyến thay thế chạy qua khu công nghiệp nhưng dài hơn.",
+        "planning_challenge": "Cần bảo vệ người đi bộ dễ bị tổn thương mà không chỉ chuyển xe sang một tuyến khác chưa được đánh giá. Việc giao hàng vẫn cần tiếp tục đến Ga hàng hóa.",
+        "player_task": "Đánh giá chính sách theo tiêu chí giảm tiếp xúc của trẻ em và người cao tuổi, đồng thời chọn chỉ báo có thể cho biết xe hàng có bị chuyển sang nơi khác hay không.",
+        "constraints": [
+          "Trẻ em đi bộ gần trường vào giờ học.",
+          "Người cao tuổi sống gần một phần tuyến hiện tại.",
+          "Tuyến thay thế qua khu công nghiệp dài hơn.",
+          "Việc vận chuyển hàng hóa đến Ga hàng hóa vẫn cần được duy trì."
+        ],
+        "reflection_question": "Làm sao để bảo vệ người đi bộ tại trường mà không khiến một nhóm cư dân dễ bị ảnh hưởng khác phải chịu thêm giao thông?"
+      },
+      "questions": [
+        {
+          "prompt": "Chính sách nào phù hợp nhất với mục tiêu bảo vệ người đi bộ mà vẫn xem xét nguy cơ chuyển xe sang nơi khác?",
+          "explanation": "Chỉ cấm xe trên một con phố có thể chuyển rủi ro sang tuyến khác. Dùng tuyến thay thế qua khu công nghiệp và theo dõi giao thông gần các nhóm dễ bị ảnh hưởng sẽ giúp đánh giá chính sách toàn diện hơn.",
+          "options": [
+            {
+              "text": "Hướng xe hàng qua tuyến khu công nghiệp và theo dõi lưu lượng gần trường cùng khu nhà ở.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án này giảm phụ thuộc vào phố gần trường và kiểm tra xem gánh nặng có chuyển sang nơi khác không."
+            },
+            {
+              "text": "Cấm xe trên phố gần trường mà không xem xét tuyến xe sẽ đi thay thế.",
+              "is_correct": false,
+              "feedback": "Lệnh cấm có thể giảm xe tại một điểm, nhưng bỏ qua khả năng chuyển giao thông sang nơi khác."
+            },
+            {
+              "text": "Giữ nguyên mọi tuyến và chỉ thông báo cho học sinh tự tránh xe.",
+              "is_correct": false,
+              "feedback": "Cách này đặt gánh nặng lên người đi bộ thay vì đánh giá cách tổ chức giao thông hàng hóa."
+            },
+            {
+              "text": "Chuyển xe hàng sang đường gần khu nhà ở của người cao tuổi mà không theo dõi tác động.",
+              "is_correct": false,
+              "feedback": "Việc chuyển tuyến có thể làm một nhóm khác chịu thêm rủi ro và không có cách kiểm tra hiệu quả."
+            }
+          ]
+        },
+        {
+          "prompt": "Chỉ báo nào hữu ích nhất để biết chính sách có giảm tiếp xúc với xe hàng ở thời điểm trẻ em đi học hay không?",
+          "explanation": "Đếm lượt xe hàng tại các điểm gần trường theo thời gian học tập gắn trực tiếp với nhóm và thời điểm chính sách muốn bảo vệ. Số trung bình toàn thành phố có thể che khuất nơi xe được chuyển đến.",
+          "options": [
+            {
+              "text": "Số lượt xe hàng đi qua các điểm gần trường vào giờ học, theo từng tuyến.",
+              "is_correct": true,
+              "feedback": "Đúng. Chỉ báo này gắn với địa điểm và thời điểm cần bảo vệ, đồng thời giúp nhận ra xe có chuyển tuyến hay không."
+            },
+            {
+              "text": "Tổng số phương tiện trên toàn thành phố tính trung bình trong cả ngày.",
+              "is_correct": false,
+              "feedback": "Số trung bình rộng có thể không cho thấy xe hàng gần trường vào giờ học tăng hay giảm."
+            },
+            {
+              "text": "Số người sống trong thành phố mà không xét nơi họ đi bộ.",
+              "is_correct": false,
+              "feedback": "Quy mô dân số không đo được mức tiếp xúc của người đi bộ với xe hàng tại điểm cụ thể."
+            },
+            {
+              "text": "Số chuyến hàng đến Ga hàng hóa mà không xét tuyến đường hoặc thời điểm.",
+              "is_correct": false,
+              "feedback": "Số chuyến đến ga không cho biết xe đi qua trường hay khu nhà ở vào lúc nào."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

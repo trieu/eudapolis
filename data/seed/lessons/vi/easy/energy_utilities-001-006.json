@@ -1,0 +1,510 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "energy_utilities",
+  "language_code": "vi",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_07227537da50993a006af42b078da887d29af47a8b7224608a",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "Tìm đúng điểm nghẽn điện trong khu dân cư",
+      "summary": "Một khu dân cư thường mất điện dù nguồn điện chung của thành phố vẫn đáp ứng nhu cầu thông thường. Trước khi đề xuất thêm nguồn phát, người quy hoạch cần xác định điện đang bị gián đoạn ở khâu nào.",
+      "learning_objectives": [
+        "Phân biệt thiếu nguồn phát điện với trục trặc trong mạng lưới phân phối.",
+        "Dùng vị trí của sự cố để nhận diện một điểm nghẽn dịch vụ có khả năng xảy ra.",
+        "Ưu tiên bước xử lý phù hợp với nguyên nhân được ghi nhận."
+      ],
+      "facts": [
+        "Có đủ điện được phát ra không đồng nghĩa mọi khu dân cư đều nhận được điện ổn định; điện còn phải đi qua mạng lưới phân phối.",
+        "Trạm biến áp điều chỉnh điện áp để đưa điện vào các phần khác nhau của mạng lưới. Thiết bị hoặc đường dây phân phối gặp trục trặc có thể gây gián đoạn cục bộ.",
+        "Nếu sự cố tập trung ở một khu vực trong khi các khu khác vẫn được phục vụ, vấn đề tại mạng lưới địa phương đáng được kiểm tra trước khi kết luận rằng thành phố thiếu nguồn phát.",
+        "Nhà máy điện mới có thể không giải quyết được một điểm nghẽn ở đường dây hoặc trạm biến áp; chẩn đoán trước giúp chọn đúng loại can thiệp."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, các hộ gia đình và xưởng nhỏ ở một khu dân cư thường bị gián đoạn điện. Báo cáo vận hành cho biết nguồn điện của thành phố đáp ứng nhu cầu thông thường, còn những khu vực khác ít gặp sự cố hơn.",
+        "planning_challenge": "Thiết bị tại trạm biến áp gần khu dân cư đã cũ và đường dây phân phối trong khu vực cũng cần được kiểm tra. Thành phố phải quyết định nên xử lý điểm nghẽn địa phương hay ưu tiên thêm nguồn điện mới.",
+        "player_task": "Xác định nguyên nhân có khả năng cần kiểm tra trước và chọn bước quy hoạch phù hợp với các dấu hiệu đã nêu.",
+        "constraints": [
+          "Sự cố tập trung chủ yếu quanh một khu dân cư.",
+          "Nguồn điện chung đáp ứng nhu cầu thông thường theo báo cáo vận hành.",
+          "Tình trạng của trạm biến áp và đường dây địa phương chưa được kiểm tra đầy đủ."
+        ],
+        "reflection_question": "Nếu kiểm tra cho thấy cả mạng lưới địa phương lẫn nguồn điện đều có vấn đề, bạn sẽ cân nhắc thứ tự xử lý ra sao để cư dân sớm có dịch vụ ổn định hơn?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao sự cố tập trung ở khu dân cư này khiến mạng lưới phân phối địa phương đáng được kiểm tra trước?",
+          "explanation": "Khi nguồn điện chung vẫn đáp ứng nhu cầu thông thường và sự cố tập trung ở một khu vực, điểm nghẽn tại trạm biến áp hoặc đường dây địa phương có thể giải thích tình trạng đó tốt hơn việc thiếu điện trên toàn thành phố.",
+          "options": [
+            {
+              "text": "Vì sự cố cục bộ có thể bắt nguồn từ trạm biến áp hoặc đường dây phục vụ khu vực đó.",
+              "is_correct": true,
+              "feedback": "Đúng. Phân phối điện qua mạng lưới địa phương có thể bị gián đoạn riêng ở một khu vực dù nguồn điện chung vẫn đủ."
+            },
+            {
+              "text": "Vì mọi lần mất điện trong khu dân cư đều chứng minh toàn thành phố thiếu nguồn phát.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Một sự cố tập trung không tự chứng minh thiếu nguồn điện trên toàn thành phố; cần xem xét mạng lưới địa phương."
+            },
+            {
+              "text": "Vì xây thêm nhà máy điện chắc chắn sẽ sửa được thiết bị phân phối đã cũ.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Nhà máy điện bổ sung nguồn phát nhưng không tự sửa trạm biến áp hay đường dây bị trục trặc."
+            },
+            {
+              "text": "Vì các khu vực khác ít mất điện nên khu dân cư này không cần được khảo sát.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Sự khác biệt giữa các khu vực là lý do để kiểm tra tình trạng mạng lưới tại nơi đang gặp sự cố."
+            }
+          ]
+        },
+        {
+          "prompt": "Bước quy hoạch nào phù hợp nhất với những thông tin hiện có?",
+          "explanation": "Kiểm tra trạm biến áp và đường dây trước giúp thành phố xác định liệu điểm nghẽn nằm ở khâu phân phối hay không, rồi mới lựa chọn biện pháp xử lý. Xây thêm nguồn phát khi chưa chẩn đoán có thể bỏ sót nguyên nhân địa phương.",
+          "options": [
+            {
+              "text": "Kiểm tra trạm biến áp và đường dây địa phương, rồi xác định phần nào cần sửa chữa.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là bước chẩn đoán trực tiếp vào khu vực có sự cố mà không giả định trước nguyên nhân."
+            },
+            {
+              "text": "Ưu tiên xây nhà máy điện mới trước khi khảo sát mạng lưới đang bị gián đoạn.",
+              "is_correct": false,
+              "feedback": "Chưa phù hợp. Nguồn phát mới có thể không giúp nếu điện bị nghẽn ở trạm biến áp hoặc đường dây."
+            },
+            {
+              "text": "Ngừng kiểm tra khu vực này vì báo cáo cho biết nguồn điện chung vẫn đủ.",
+              "is_correct": false,
+              "feedback": "Chưa phù hợp. Nguồn điện chung đủ không có nghĩa khu dân cư nhận được điện ổn định."
+            },
+            {
+              "text": "Chuyển mọi hoạt động của khu dân cư sang dùng điện mái nhà ngay lập tức.",
+              "is_correct": false,
+              "feedback": "Chưa phù hợp. Hệ thống điện mặt trời mái nhà không thay thế việc chẩn đoán sự cố trong mạng lưới chung."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Ai thực sự tiếp cận được điện mặt trời?",
+      "summary": "Một chương trình điện mặt trời mái nhà có vẻ dễ triển khai ở nơi có nhiều mái nhà phù hợp, nhưng không phải cư dân nào cũng có quyền quyết định việc lắp đặt. Quy hoạch cần xem xét ai có thể tham gia và ai có nguy cơ chỉ đứng ngoài hưởng lợi ít hơn.",
+      "learning_objectives": [
+        "Giải thích vì sao khoảng cách gần một dịch vụ không đồng nghĩa với khả năng tiếp cận dịch vụ đó.",
+        "Nhận diện cách quyền sở hữu và loại hình nhà ở ảnh hưởng đến việc sử dụng điện mặt trời mái nhà.",
+        "So sánh hai cách triển khai chương trình theo mức độ bao gồm các nhóm cư dân."
+      ],
+      "facts": [
+        "Tiếp cận một dịch vụ không chỉ là sống gần nơi cung cấp; khả năng tham gia, quyền quyết định và sự phù hợp với hoàn cảnh của cư dân cũng quan trọng.",
+        "Người thuê nhà thường không tự quyết định việc thay đổi mái nhà, ngay cả khi họ sống trong tòa nhà có mái phù hợp.",
+        "Một chương trình chỉ hướng đến chủ nhà có thể bỏ sót người thuê nhà và những hộ sống trong nhà không có mái phù hợp.",
+        "Điện mặt trời mái nhà có thể bổ sung cho hệ thống điện chung, nhưng không tự bảo đảm mọi cư dân đều được tham gia hoặc nhận lợi ích như nhau."
+      ],
+      "scenario": {
+        "context": "Trong một khu dân cư thuộc một thành phố của Eudapolis, nhiều hộ sống trong căn hộ thuê, còn một số hộ khác sở hữu nhà riêng có mái phù hợp. Cư dân thuê nhà muốn có thêm lựa chọn điện sạch nhưng không thể tự quyết định việc lắp đặt trên mái tòa nhà.",
+        "planning_challenge": "Thành phố đang cân nhắc mở chương trình hỗ trợ Hệ thống điện mặt trời mái nhà. Cách làm chỉ tập trung vào chủ nhà có thể đơn giản hơn, nhưng có nguy cơ loại nhiều hộ thuê nhà khỏi quá trình tham gia.",
+        "player_task": "So sánh cách triển khai chỉ dành cho nhà riêng với cách phối hợp cùng chủ tòa nhà và cư dân thuê nhà để chọn hướng tiếp cận bao quát hơn.",
+        "constraints": [
+          "Không phải hộ gia đình nào cũng sở hữu mái nhà.",
+          "Việc lắp đặt trên mái tòa nhà cần có sự phối hợp với người có quyền quyết định về công trình.",
+          "Các hộ thuê nhà vẫn phụ thuộc vào hệ thống điện chung."
+        ],
+        "reflection_question": "Bạn sẽ cân bằng thế nào giữa việc triển khai nhanh ở những mái nhà sẵn có và việc tạo cơ hội tham gia cho cư dân thuê nhà?"
+      },
+      "questions": [
+        {
+          "prompt": "Trong tình huống này, hiểu đúng nhất về khả năng tiếp cận chương trình là gì?",
+          "explanation": "Cư dân có thể sống trong khu vực có chương trình nhưng vẫn không thể tham gia nếu họ không có quyền quyết định đối với mái nhà. Vì vậy, cần xét cả quyền tiếp cận thực tế chứ không chỉ vị trí.",
+          "options": [
+            {
+              "text": "Cư dân có thể tham gia và hưởng lợi trên thực tế, chứ không chỉ sống gần mái nhà phù hợp.",
+              "is_correct": true,
+              "feedback": "Đúng. Khả năng tham gia phụ thuộc cả vào quyền quyết định và hoàn cảnh của cư dân."
+            },
+            {
+              "text": "Mọi cư dân đều tiếp cận được chương trình nếu tòa nhà của họ có mái nhà.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Người thuê nhà có thể không có quyền quyết định việc lắp đặt dù tòa nhà có mái phù hợp."
+            },
+            {
+              "text": "Chỉ cần xây hệ thống điện mặt trời mái nhà là mọi hộ đều tự động tham gia.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Việc có công trình không tự giải quyết được rào cản về quyền sử dụng hoặc quyền quyết định."
+            },
+            {
+              "text": "Cư dân thuê nhà không cần được xem xét vì họ vẫn dùng điện từ hệ thống chung.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Việc dùng hệ thống chung không có nghĩa họ có cơ hội tham gia bình đẳng vào chương trình."
+            }
+          ]
+        },
+        {
+          "prompt": "Cách triển khai nào có khả năng mở rộng cơ hội tham gia cho nhiều nhóm cư dân hơn?",
+          "explanation": "Phối hợp với chủ tòa nhà và cư dân thuê nhà giúp nhận diện những mái phù hợp, đồng thời đưa nhóm thường bị bỏ qua vào quá trình quyết định. Cách này không giả định rằng mọi nhà riêng đều đại diện cho nhu cầu của cả khu.",
+          "options": [
+            {
+              "text": "Chỉ hỗ trợ chủ nhà riêng có mái phù hợp vì việc phối hợp sẽ đơn giản hơn.",
+              "is_correct": false,
+              "feedback": "Chưa phù hợp. Cách này có thể triển khai đơn giản hơn nhưng bỏ sót nhiều cư dân thuê nhà."
+            },
+            {
+              "text": "Phối hợp với chủ tòa nhà và cư dân thuê nhà để xem xét các mái phù hợp và cách tham gia.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách làm này xét đến cả điều kiện công trình lẫn quyền lợi của người thuê nhà."
+            },
+            {
+              "text": "Tập trung toàn bộ chương trình vào một khu chỉ có nhà riêng mà không hỏi ý kiến cư dân.",
+              "is_correct": false,
+              "feedback": "Chưa phù hợp. Việc chỉ chọn một nhóm nhà ở và bỏ qua ý kiến cư dân không giải quyết được chênh lệch cơ hội tham gia."
+            },
+            {
+              "text": "Ngừng xem xét điện mặt trời mái nhà vì một số hộ không sở hữu mái nhà.",
+              "is_correct": false,
+              "feedback": "Chưa phù hợp. Sự tồn tại của rào cản là lý do để cân nhắc cách phối hợp bao quát hơn, không phải để bỏ qua mọi cơ hội."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Theo kịp khu dân cư đang mở rộng",
+      "summary": "Một khu dân cư mới phát triển nhanh ở rìa thành phố, trong khi mạng lưới điện tại đó chưa theo kịp. So sánh nhu cầu mới với nơi nào đã được kết nối giúp thành phố ưu tiên đúng phần việc thay vì chỉ nhìn vào tổng lượng điện của toàn đô thị.",
+      "learning_objectives": [
+        "Nhận diện rủi ro khi dân cư tăng nhanh hơn phạm vi phục vụ của mạng lưới điện.",
+        "Phân biệt mở rộng kết nối với bổ sung nguồn phát.",
+        "Ưu tiên khảo sát và xử lý khu vực có dấu hiệu thiếu dịch vụ."
+      ],
+      "facts": [
+        "Tăng dân số có thể làm tăng nhu cầu điện, nhưng mức độ tăng còn tùy vào sinh hoạt và hoạt động của cư dân.",
+        "Tổng nguồn điện của thành phố không cho biết mọi khu dân cư đã có đường dây kết nối phù hợp.",
+        "Khu vực mới chưa được kết nối đầy đủ có thể đối mặt với dịch vụ thiếu ổn định, nhất là khi mạng lưới địa phương đã có dấu hiệu quá tải.",
+        "So sánh nơi ở mới, mạng lưới hiện có và thời điểm nhu cầu tăng giúp ưu tiên mở rộng dịch vụ theo nhu cầu thực tế."
+      ],
+      "scenario": {
+        "context": "Ở rìa một thành phố trong thế giới Eudapolis, nhiều gia đình mới chuyển đến một khu dân cư đang mở rộng. Một phần nhà ở chưa được kết nối đầy đủ; tại những đoạn cuối của mạng lưới gần đó, điện áp đôi lúc giảm vào thời điểm nhiều hộ sử dụng điện.",
+        "planning_challenge": "Nguồn điện chung của thành phố đáp ứng nhu cầu thông thường, nhưng mạng lưới ở rìa đô thị còn thưa và khu dân cư tiếp tục phát triển. Thành phố phải chọn liệu nên ưu tiên mở rộng kết nối địa phương hay bổ sung nguồn phát trước.",
+        "player_task": "Xác định rủi ro nếu dân cư tiếp tục tăng mà mạng lưới không được mở rộng, rồi chọn khu vực nên được ưu tiên khảo sát và phục vụ.",
+        "constraints": [
+          "Một số nhà mới chưa được kết nối đầy đủ với mạng lưới điện.",
+          "Mạng lưới ở rìa đô thị có dấu hiệu giảm chất lượng dịch vụ vào giờ sử dụng cao.",
+          "Nguồn điện chung đáp ứng nhu cầu thông thường, nhưng tình trạng mạng lưới địa phương chưa được khảo sát đầy đủ."
+        ],
+        "reflection_question": "Nếu tốc độ xây nhà và tốc độ mở rộng mạng lưới tiếp tục khác nhau, những hộ đến sau có thể chịu ảnh hưởng lâu dài như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Rủi ro nào cần được lưu ý nhất nếu khu dân cư tiếp tục tăng mà kết nối điện không theo kịp?",
+          "explanation": "Nhu cầu tại khu mới có thể tăng trong khi một số hộ chưa được kết nối và mạng lưới gần đó đã có dấu hiệu giảm chất lượng dịch vụ. Điều này có thể làm chênh lệch tiếp cận và nguy cơ gián đoạn trầm trọng hơn.",
+          "options": [
+            {
+              "text": "Nhiều hộ mới có thể thiếu kết nối hoặc nhận dịch vụ kém ổn định hơn.",
+              "is_correct": true,
+              "feedback": "Đúng. Dân cư tăng mà mạng lưới không theo kịp có thể khiến các hộ mới thiếu kết nối hoặc gặp dịch vụ không ổn định."
+            },
+            {
+              "text": "Mọi hộ mới chắc chắn sẽ được phục vụ tốt vì nguồn điện chung hiện đáp ứng nhu cầu thông thường.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Nguồn điện chung không bảo đảm rằng mạng lưới địa phương đã kết nối được mọi hộ."
+            },
+            {
+              "text": "Việc phát triển khu dân cư sẽ tự làm mạng lưới điện ở đó mạnh hơn.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Xây thêm nhà không tự mở rộng đường dây hoặc cải thiện thiết bị phân phối."
+            },
+            {
+              "text": "Chỉ các hộ ở khu trung tâm mới có thể bị ảnh hưởng bởi nhu cầu tăng ở rìa đô thị.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Dấu hiệu được nêu nằm ở rìa đô thị, nơi mạng lưới địa phương đang phục vụ khu mới."
+            }
+          ]
+        },
+        {
+          "prompt": "Với thông tin hiện có, nên ưu tiên bước nào trước?",
+          "explanation": "Các dấu hiệu cho thấy vấn đề cần làm rõ là phạm vi kết nối và tình trạng mạng lưới ở khu dân cư mới. Khảo sát và mở rộng kết nối tại đó phù hợp hơn việc bổ sung nguồn phát khi nguồn chung đã đáp ứng nhu cầu thông thường.",
+          "options": [
+            {
+              "text": "Khảo sát các hộ chưa được kết nối và ưu tiên mở rộng mạng lưới tại khu dân cư mới.",
+              "is_correct": true,
+              "feedback": "Đúng. Bước này tập trung vào nơi đang thiếu kết nối và kiểm tra dấu hiệu giảm chất lượng dịch vụ."
+            },
+            {
+              "text": "Xây thêm nguồn phát trên toàn thành phố mà chưa khảo sát mạng lưới ở rìa đô thị.",
+              "is_correct": false,
+              "feedback": "Chưa phù hợp. Nguồn phát mới có thể không giúp các hộ chưa được nối vào mạng lưới địa phương."
+            },
+            {
+              "text": "Chỉ tiếp tục cấp điện cho khu trung tâm vì khu này đã có mạng lưới hiện hữu.",
+              "is_correct": false,
+              "feedback": "Chưa phù hợp. Cách này bỏ qua các hộ mới chưa được kết nối và có nguy cơ làm chênh lệch dịch vụ kéo dài."
+            },
+            {
+              "text": "Chờ đến khi toàn bộ nhà ở khu mới hoàn thành rồi mới kiểm tra nhu cầu điện.",
+              "is_correct": false,
+              "feedback": "Chưa phù hợp. Trì hoãn khảo sát có thể khiến mạng lưới tiếp tục tụt lại khi cư dân đã chuyển đến."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Chọn vị trí điện không dồn gánh nặng",
+      "summary": "Một nhà máy điện dùng nhiên liệu hóa thạch có thể hỗ trợ hoạt động kinh tế, nhưng vị trí của nó cũng ảnh hưởng đến cư dân và những mục đích sử dụng đất khác. Quyết định cần nhìn cả ai nhận lợi ích, ai có thể chịu tác động và cơ hội sử dụng khu đất trong tương lai.",
+      "learning_objectives": [
+        "Xác định nhóm cư dân có thể chịu tác động nhiều hơn từ một lựa chọn vị trí.",
+        "So sánh lợi ích cung cấp điện với các nhu cầu sử dụng đất lân cận.",
+        "Nêu một hệ quả dài hạn của việc dành đất cho hạ tầng năng lượng."
+      ],
+      "facts": [
+        "Một công trình có thể phục vụ cả thành phố nhưng tác động tại chỗ của nó thường gần nhất với những người sống hoặc làm việc quanh vị trí đó.",
+        "Việc phân bố công trình và các tác động có thể làm lợi ích và gánh nặng rơi vào những nhóm cư dân khác nhau.",
+        "Nhà máy điện dùng nhiên liệu hóa thạch có thể làm tăng phát thải và ô nhiễm; mức độ ảnh hưởng phụ thuộc vào điều kiện cụ thể và cách vận hành.",
+        "Dành đất cho một công trình năng lượng có thể hạn chế những lựa chọn sử dụng đất khác về sau, chẳng hạn nhà ở hoặc không gian xanh."
+      ],
+      "scenario": {
+        "context": "Một thành phố trong Eudapolis cần thêm hạ tầng điện cho các cơ sở sản xuất. Một vị trí được đề xuất nằm sát khu nhà ở có thu nhập thấp; một vị trí khác xa khu dân cư hơn nhưng đang được quy hoạch cho nhà ở và công viên.",
+        "planning_challenge": "Nhà máy điện được đề xuất sẽ dùng nhiên liệu hóa thạch và có thể tạo phát thải. Thành phố phải cân nhắc nhu cầu cung cấp điện, người sống gần công trình và giá trị lâu dài của khu đất dự kiến dành cho nhà ở, công viên.",
+        "player_task": "So sánh các vị trí dựa trên nhóm cư dân có thể chịu tác động, nhu cầu sử dụng đất khác và cách người dân quanh khu vực được tham gia quyết định.",
+        "constraints": [
+          "Vị trí gần khu nhà ở có thể đặt gánh nặng tại chỗ lên các hộ sống sát công trình.",
+          "Vị trí xa khu dân cư hơn đang được dành cho nhà ở và công viên trong tương lai.",
+          "Thành phố cần hạ tầng phục vụ hoạt động kinh tế, nhưng chưa đánh giá đầy đủ tác động tại từng vị trí."
+        ],
+        "reflection_question": "Nếu một vị trí đáp ứng nhu cầu điện trước mắt nhưng làm giảm lựa chọn nhà ở hoặc không gian xanh về sau, bạn sẽ cân nhắc những nhóm cư dân và nhu cầu nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Tiêu chí nào giúp đánh giá công bằng hơn giữa hai vị trí đề xuất?",
+          "explanation": "Đánh giá công bằng cần xem lợi ích cung cấp điện đi đến đâu và ai có thể chịu tác động tại chỗ, đồng thời lắng nghe cư dân liên quan. Chỉ nhìn vào lợi ích chung của thành phố có thể che khuất gánh nặng tập trung ở một khu dân cư.",
+          "options": [
+            {
+              "text": "Xem xét ai nhận lợi ích và ai có thể chịu tác động tại từng vị trí, đồng thời lắng nghe cư dân quanh đó.",
+              "is_correct": true,
+              "feedback": "Đúng. Tiêu chí này xem xét cách phân bố cả lợi ích lẫn gánh nặng, thay vì chỉ xét lợi ích chung."
+            },
+            {
+              "text": "Chọn vị trí gần khu nhà ở có thu nhập thấp vì nhóm này ít có khả năng phản đối.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Khả năng lên tiếng yếu hơn không phải lý do công bằng để đặt gánh nặng lên một nhóm cư dân."
+            },
+            {
+              "text": "Chọn vị trí có thể xây nhanh nhất mà không cần xem ai sống gần đó.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Tốc độ triển khai không thay thế việc đánh giá tác động tại chỗ và sự tham gia của cư dân."
+            },
+            {
+              "text": "Chỉ xét lượng điện thành phố cần mà không cân nhắc mục đích hiện tại của khu đất.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Cách này bỏ qua cả những người chịu tác động lân cận lẫn nhà ở và công viên dự kiến."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố dùng vị trí đang dành cho nhà ở và công viên để đặt nhà máy điện, hệ quả dài hạn nào cần được cân nhắc?",
+          "explanation": "Chọn khu đất đó có thể làm mất hoặc trì hoãn những lựa chọn nhà ở và không gian xanh đã được dự kiến. Một quyết định sử dụng đất hôm nay có thể giới hạn cách thành phố phát triển về sau.",
+          "options": [
+            {
+              "text": "Thành phố có thể mất hoặc trì hoãn cơ hội phát triển nhà ở và không gian xanh tại khu đất đó.",
+              "is_correct": true,
+              "feedback": "Đúng. Dành khu đất cho nhà máy có thể thu hẹp những lựa chọn sử dụng đất khác trong tương lai."
+            },
+            {
+              "text": "Khu đất chắc chắn vẫn có thể dùng đồng thời cho nhà ở, công viên và nhà máy mà không cần điều chỉnh.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Các mục đích sử dụng đất có thể cạnh tranh và cần được đánh giá, không thể mặc định cùng tồn tại."
+            },
+            {
+              "text": "Việc xây dựng sẽ tự bảo đảm rằng cư dân lân cận không chịu tác động nào.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Lựa chọn vị trí không tự loại bỏ các tác động có thể phát sinh quanh công trình."
+            },
+            {
+              "text": "Quyết định vị trí chỉ ảnh hưởng đến việc cung cấp điện trong ngắn hạn, không ảnh hưởng đến sử dụng đất sau này.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Dành đất cho hạ tầng có thể làm thay đổi những lựa chọn phát triển của khu vực trong thời gian dài."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Bảo dưỡng trước khi mở rộng nguồn điện",
+      "summary": "Thêm nguồn điện mới không tự bảo đảm điện đến được các hộ nếu trạm biến áp và mạng lưới phân phối chưa được bảo dưỡng. Kế hoạch vòng đời cần tính cả công trình, nhân lực vận hành và công việc duy trì dịch vụ sau khi xây dựng.",
+      "learning_objectives": [
+        "Mô tả sự phụ thuộc giữa nguồn phát, trạm biến áp và mạng lưới phân phối.",
+        "Phân biệt xây dựng công trình với duy trì hoạt động của hệ thống.",
+        "Nhận diện hệ quả ngoài dự kiến khi ưu tiên mở rộng mà bỏ dở bảo dưỡng."
+      ],
+      "facts": [
+        "Điện được phát ra cần đi qua thiết bị và đường dây phù hợp mới đến được các hộ sử dụng.",
+        "Trạm biến áp và mạng lưới cần được kiểm tra, bảo dưỡng và sửa chữa; việc xây dựng ban đầu không thay thế các hoạt động này.",
+        "Năng lực vận hành phụ thuộc không chỉ vào công trình đã xây mà còn vào nhân lực và khả năng thực hiện công việc thường xuyên.",
+        "Nếu nguồn phát được mở rộng nhưng điểm nghẽn phân phối vẫn tồn tại, cư dân có thể chưa nhận được dịch vụ tốt hơn như mong đợi."
+      ],
+      "scenario": {
+        "context": "Một thành phố đang phát triển trong thế giới Eudapolis có Nhà máy điện mặt trời và một mạng lưới trạm biến áp. Cư dân ở một số khu vực đôi lúc bị gián đoạn điện; đội ngũ bảo dưỡng đang thiếu thời gian và một trạm biến áp địa phương chưa được kiểm tra theo kế hoạch.",
+        "planning_challenge": "Thành phố cân nhắc xây dựng thêm Tua-bin gió, nhưng cũng cần bố trí nhân lực để kiểm tra trạm biến áp và mạng lưới hiện có. Nguồn phát mới có thể phục vụ mục tiêu cung cấp điện, song việc duy trì dịch vụ hiện tại cũng chưa được bảo đảm.",
+        "player_task": "Đánh giá những phần của hệ thống phụ thuộc lẫn nhau và đề xuất thứ tự ưu tiên giữa bảo dưỡng mạng lưới với mở rộng nguồn phát.",
+        "constraints": [
+          "Một trạm biến áp địa phương chưa được kiểm tra theo kế hoạch.",
+          "Đội ngũ bảo dưỡng có thời gian hạn chế.",
+          "Cư dân ở một số khu vực đã gặp gián đoạn điện.",
+          "Thành phố muốn xem xét thêm nguồn phát nhưng chưa xác định rõ nguyên nhân các sự cố."
+        ],
+        "reflection_question": "Nếu chọn bảo dưỡng trước, bạn sẽ giải thích thế nào về việc trì hoãn một dự án mới; còn nếu chọn mở rộng trước, bạn sẽ bảo đảm mạng lưới hiện hữu không bị bỏ quên ra sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao bảo dưỡng trạm biến áp và mạng lưới liên quan đến khả năng sử dụng nguồn điện mới?",
+          "explanation": "Nguồn phát chỉ là một phần của hệ thống. Điện vẫn phải được truyền qua thiết bị và đường dây phân phối đang hoạt động phù hợp để đến được người sử dụng.",
+          "options": [
+            {
+              "text": "Vì nguồn điện cần mạng lưới và trạm biến áp hoạt động phù hợp để được phân phối đến các hộ.",
+              "is_correct": true,
+              "feedback": "Đúng. Bảo dưỡng thiết bị phân phối giúp duy trì mắt xích cần thiết giữa nguồn phát và người sử dụng."
+            },
+            {
+              "text": "Vì xây thêm nguồn phát sẽ tự sửa được trạm biến áp chưa được kiểm tra.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Công trình phát điện mới không tự thực hiện việc kiểm tra hay sửa chữa trạm biến áp hiện hữu."
+            },
+            {
+              "text": "Vì mạng lưới phân phối không cần được kiểm tra sau khi đã được xây dựng.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Thiết bị và đường dây cần được duy trì trong quá trình vận hành."
+            },
+            {
+              "text": "Vì chỉ có nguồn phát mới quyết định việc cư dân có nhận được điện hay không.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Khả năng phân phối qua trạm biến áp và đường dây cũng ảnh hưởng đến việc điện đến được các hộ."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố xây thêm nguồn phát nhưng tiếp tục trì hoãn bảo dưỡng, hệ quả ngoài dự kiến nào có thể xảy ra?",
+          "explanation": "Nguồn phát mới không loại bỏ điểm nghẽn ở trạm biến áp hoặc mạng lưới chưa được kiểm tra. Vì vậy, công suất phát tăng thêm có thể không chuyển thành dịch vụ ổn định hơn cho các khu vực đang gặp sự cố.",
+          "options": [
+            {
+              "text": "Cư dân vẫn có thể gặp gián đoạn nếu mạng lưới phân phối đang có vấn đề.",
+              "is_correct": true,
+              "feedback": "Đúng. Mở rộng nguồn phát không bảo đảm giải quyết được sự cố ở khâu phân phối."
+            },
+            {
+              "text": "Các trạm biến áp sẽ tự được bảo dưỡng vì thành phố đã có thêm nguồn điện.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Bảo dưỡng vẫn cần nhân lực và kế hoạch riêng; nguồn phát mới không tự thay thế công việc đó."
+            },
+            {
+              "text": "Những khu vực chưa được kiểm tra chắc chắn sẽ không còn bị gián đoạn.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Chưa có căn cứ để kết luận rằng thêm nguồn phát sẽ khắc phục sự cố ở các khu vực đó."
+            },
+            {
+              "text": "Thành phố sẽ không còn cần nhân lực vận hành cho hạ tầng điện hiện có.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Hạ tầng hiện có vẫn cần được vận hành, kiểm tra và bảo dưỡng."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Đo mức phơi nhiễm tại nơi cư dân sống",
+      "summary": "Một báo cáo trung bình cho toàn thành phố có thể che khuất những khác biệt giữa khu dân cư gần nhà máy điện và phần còn lại của đô thị. Muốn bảo vệ nhóm dễ bị tổn thương, chính sách cần xem xét tác động tại nơi họ sống và theo dõi kết quả đủ cụ thể để nhận ra bất bình đẳng.",
+      "learning_objectives": [
+        "Đánh giá liệu một chính sách có nhận diện được nhóm cư dân chịu rủi ro cao hơn hay không.",
+        "Giải thích vì sao số liệu trung bình toàn thành phố có thể bỏ sót điểm nóng tại địa phương.",
+        "Chọn chỉ số theo dõi phản ánh tình trạng của khu dân cư chịu tác động."
+      ],
+      "facts": [
+        "Mức phơi nhiễm có thể khác nhau giữa các khu vực; kết quả trung bình toàn thành phố không nhất thiết mô tả được nơi gần một nguồn phát thải.",
+        "Trẻ em, người lớn tuổi và người có vấn đề sức khỏe có thể dễ bị tổn thương hơn trước một số tác động môi trường.",
+        "Điều kiện nhà ở và khả năng chuyển đi có thể làm một số hộ khó tránh khỏi rủi ro tại nơi sinh sống.",
+        "Chỉ số theo dõi hữu ích cần phản ánh điều cư dân đang trải nghiệm tại khu vực chịu tác động, thay vì chỉ đếm số công trình hoặc dùng một con số gộp."
+      ],
+      "scenario": {
+        "context": "Một khu nhà cho thuê có thu nhập thấp nằm gần Nhà máy điện dùng nhiên liệu hóa thạch của một thành phố trong Eudapolis. Nơi đây có trẻ em và người lớn tuổi; cư dân lo ngại về chất lượng không khí. Thành phố đang xem xét đề xuất báo cáo chất lượng không khí trung bình cho toàn đô thị mỗi năm.",
+        "planning_challenge": "Báo cáo toàn thành phố có thể bỏ qua khác biệt giữa khu gần nhà máy và những khu vực khác. Thành phố cần cân nhắc cách đánh giá đề xuất và chọn thông tin theo dõi có thể phản ánh tình hình của những cư dân dễ bị tổn thương.",
+        "player_task": "Đánh giá liệu báo cáo gộp có đủ để nhận diện rủi ro không đều hay không, rồi chọn một chỉ số theo dõi phù hợp cho khu dân cư chịu tác động.",
+        "constraints": [
+          "Cư dân ở gần nhà máy không nhất thiết có mức phơi nhiễm giống những nơi khác trong thành phố.",
+          "Một số hộ thuê nhà có thể khó tự quyết định chuyển đi.",
+          "Đề xuất hiện tại chỉ nêu báo cáo trung bình toàn thành phố, chưa nêu cách theo dõi riêng khu dân cư.",
+          "Chưa có số liệu cụ thể để kết luận mức độ tác động tại địa phương."
+        ],
+        "reflection_question": "Nếu kết quả theo dõi cho thấy một khu vực chịu gánh nặng lớn hơn, thành phố nên cân nhắc thay đổi chính sách và cách tham gia của cư dân ra sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Đánh giá nào phù hợp nhất với đề xuất chỉ công bố chất lượng không khí trung bình toàn thành phố?",
+          "explanation": "Số liệu gộp có thể không cho thấy tình hình riêng của khu nhà gần nhà máy. Chính sách cần bổ sung việc theo dõi tại khu dân cư chịu tác động và lắng nghe những người sống ở đó để có cơ sở xem xét biện pháp bảo vệ.",
+          "options": [
+            {
+              "text": "Đề xuất chưa đủ; cần theo dõi tại khu dân cư chịu tác động và xem xét tiếng nói của cư dân nơi đó.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này giúp nhận diện khác biệt tại địa phương và không bỏ qua nhóm cư dân dễ bị tổn thương."
+            },
+            {
+              "text": "Đề xuất đã đủ vì một số liệu trung bình luôn thể hiện chính xác tình hình của mọi khu vực.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Trung bình toàn thành phố có thể che khuất mức độ khác nhau giữa các khu dân cư."
+            },
+            {
+              "text": "Đề xuất đã đủ nếu chỉ đếm tổng số nhà máy điện trong thành phố.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Số công trình không cho biết cư dân ở một khu vực cụ thể đang tiếp xúc với điều kiện không khí ra sao."
+            },
+            {
+              "text": "Đề xuất nên bỏ qua các hộ thuê nhà vì họ không sở hữu khu đất quanh nhà máy.",
+              "is_correct": false,
+              "feedback": "Chưa đúng. Người thuê nhà vẫn sống trong khu vực và có thể chịu tác động, dù họ không sở hữu đất."
+            }
+          ]
+        },
+        {
+          "prompt": "Chỉ số nào hữu ích nhất để theo dõi liệu khu dân cư gần nhà máy có đang chịu gánh nặng khác biệt?",
+          "explanation": "Đo chất lượng không khí định kỳ tại khu dân cư chịu tác động giúp theo dõi điều kiện ngay nơi cư dân sinh sống. Có thể so sánh kết quả theo khu vực và theo thời gian mà không suy diễn rằng một số liệu toàn thành phố đại diện cho mọi người.",
+          "options": [
+            {
+              "text": "Các kết quả đo chất lượng không khí định kỳ tại khu dân cư gần nhà máy, được báo cáo riêng theo khu vực.",
+              "is_correct": true,
+              "feedback": "Đúng. Chỉ số này tập trung vào nơi cư dân có thể chịu tác động và giúp nhận ra khác biệt giữa các khu vực."
+            },
+            {
+              "text": "Tổng số công trình năng lượng được xây trong toàn thành phố.",
+              "is_correct": false,
+              "feedback": "Chưa phù hợp. Số công trình không đo được điều kiện không khí tại nơi cư dân đang sống."
+            },
+            {
+              "text": "Một số liệu trung bình gộp cho toàn thành phố mà không tách khu vực.",
+              "is_correct": false,
+              "feedback": "Chưa phù hợp. Số liệu gộp có thể che khuất tình trạng riêng của khu vực gần nhà máy."
+            },
+            {
+              "text": "Số người chuyển đến toàn thành phố, không phân biệt nơi họ sinh sống.",
+              "is_correct": false,
+              "feedback": "Chưa phù hợp. Thay đổi dân số không trực tiếp cho biết mức phơi nhiễm không khí tại khu dân cư chịu tác động."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

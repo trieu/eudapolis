@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "sanitation_waste",
+  "language_code": "vi",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "094dcf3800f99c485bd273cb4c9ba129c6209a18c080b6315e6bbb1ea518ee70",
+  "response_id": "resp_0393f2e8b02e346c006af443d1331c87d28dcb49f4965e07b3",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "Đường ống còn thiếu trước khi mở rộng nhà máy",
+      "summary": "Một nhà máy xử lý nước thải không thể làm sạch phần nước thải chưa được thu gom và dẫn tới đó. Thành phố cần xác định liệu điểm nghẽn chính là năng lực xử lý hay mạng lưới phục vụ còn bỏ sót các khu dân cư, rồi chọn trình tự đầu tư phù hợp.",
+      "learning_objectives": [
+        "Phân biệt khoảng trống thu gom với thiếu năng lực xử lý.",
+        "Giải thích cách nước thải chưa được dẫn tới nơi xử lý có thể gây ô nhiễm.",
+        "Đề xuất thứ tự đầu tư có xét đến năng lực thực tế của toàn hệ thống."
+      ],
+      "facts": [
+        "Xây thêm năng lực xử lý không tự động giảm lượng nước thải xả ra môi trường nếu hộ dân chưa được nối với hệ thống thu gom.",
+        "Phạm vi phục vụ trên bản đồ không cho biết mọi hộ đều có kết nối hoạt động; cần xác minh tình trạng đường ống và điểm xả thực tế.",
+        "Mưa lớn có thể đưa nước mưa vào đường ống nước thải, làm tăng lưu lượng cần xử lý đúng lúc hệ thống chịu áp lực cao.",
+        "Mở rộng kết nối có thể cải thiện vệ sinh, nhưng nếu năng lực xử lý không đủ trong điều kiện thực tế thì rủi ro tràn hoặc xả chưa xử lý có thể tăng."
+      ],
+      "scenario": {
+        "context": "Một thành phố đang phát triển đã có Nhà máy xử lý nước thải. Một số khu dân cư ở vùng thấp vẫn dùng bể tự hoại hoặc xả nước sinh hoạt vào mương; người dân gần mương lo ngại mùi và nguồn nước bẩn sau mưa.",
+        "planning_challenge": "Thành phố phải chọn giữa mở rộng nhà máy và khắc phục khoảng trống thu gom ở các khu dân cư. Mở rộng xử lý có thể cần thiết, nhưng chưa chắc giúp những hộ chưa được kết nối.",
+        "player_task": "Xác định điểm nghẽn quan trọng nhất bằng cách đối chiếu nơi phát sinh nước thải, tình trạng thu gom và khả năng xử lý trong điều kiện mưa; đề xuất bước đầu tư tiếp theo.",
+        "constraints": [
+          "Mạng lưới đường ống đã cũ và chưa phủ tới mọi khu dân cư.",
+          "Mưa lớn có thể làm nước mưa xâm nhập vào hệ thống nước thải.",
+          "Năng lực xử lý hiện có chưa được xác minh trong điều kiện thời tiết bất lợi.",
+          "Nguồn lực quy hoạch và thi công không đủ để đồng thời mở rộng mọi tuyến và nhà máy."
+        ],
+        "reflection_question": "Nếu ưu tiên kết nối các khu dân cư trước, điều gì cần được kiểm tra để việc mở rộng phục vụ không chuyển rủi ro từ mương ô nhiễm sang quá tải hệ thống xử lý?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao chỉ mở rộng Nhà máy xử lý nước thải có thể không giải quyết được nước thải chảy vào mương?",
+          "explanation": "Năng lực xử lý chỉ có ích đối với nước thải được thu gom và dẫn tới nhà máy. Nếu các khu dân cư chưa có kết nối, nước thải của họ vẫn có thể đi vào mương.",
+          "options": [
+            {
+              "text": "Vì nhà máy xử lý không tự thu gom nước thải từ các hộ chưa kết nối.",
+              "is_correct": true,
+              "feedback": "Đúng. Thu gom và xử lý là các khâu phụ thuộc lẫn nhau; thiếu kết nối thì nước thải không đến được nhà máy."
+            },
+            {
+              "text": "Vì nước thải ở khu dân cư thường tự sạch hơn khi chảy qua mương.",
+              "is_correct": false,
+              "feedback": "Không có cơ sở để giả định mương làm sạch nước thải; dòng chảy có thể đưa chất ô nhiễm tới nơi khác."
+            },
+            {
+              "text": "Vì nhà máy chỉ có tác dụng khi mọi hộ trong thành phố cùng xả nước vào một thời điểm.",
+              "is_correct": false,
+              "feedback": "Điều này bỏ qua vấn đề chính là đường thu gom và kết nối, không phải mọi hộ phải xả đồng thời."
+            },
+            {
+              "text": "Vì mở rộng nhà máy luôn làm lượng nước thải phát sinh trong khu dân cư tăng lên.",
+              "is_correct": false,
+              "feedback": "Mở rộng năng lực xử lý không nhất thiết làm tăng nước thải phát sinh; câu trả lời nhầm lẫn năng lực xử lý với nhu cầu."
+            }
+          ]
+        },
+        {
+          "prompt": "Thành phố nên chọn bước nào trước để giảm lượng nước thải chưa được xử lý mà không tạo áp lực chưa kiểm soát lên hệ thống?",
+          "explanation": "Ưu tiên xác minh và cải thiện thu gom tại nơi chưa được phục vụ, đồng thời kiểm tra năng lực xử lý trong điều kiện mưa, giúp thành phố nối các khâu theo trình tự có căn cứ.",
+          "options": [
+            {
+              "text": "Mở rộng nhà máy ngay và giả định các khu dân cư sẽ tự được kết nối sau đó.",
+              "is_correct": false,
+              "feedback": "Cách này có thể để nguyên khoảng trống thu gom; nhà máy mở rộng không thay thế đường ống tới khu dân cư."
+            },
+            {
+              "text": "Đóng các mương đang nhận nước thải mà chưa có phương án thu gom thay thế.",
+              "is_correct": false,
+              "feedback": "Việc này có thể khiến nước thải ứ đọng hoặc chuyển sang điểm xả khác thay vì được xử lý."
+            },
+            {
+              "text": "Xác minh các điểm xả và tình trạng kết nối, ưu tiên tuyến thu gom cần thiết, rồi đối chiếu lưu lượng với năng lực xử lý.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách làm xử lý nguyên nhân gần nhất và kiểm tra để các bước mở rộng không vượt quá khả năng của toàn hệ thống."
+            },
+            {
+              "text": "Chuyển toàn bộ nguồn lực sang sửa mương vì mọi vấn đề bắt nguồn từ nước mưa.",
+              "is_correct": false,
+              "feedback": "Mưa có thể làm tình hình nặng hơn, nhưng nước thải chưa được thu gom vẫn là một nguyên nhân cần giải quyết."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Dịch vụ gần trên bản đồ nhưng xa với người đi bộ",
+      "summary": "Một cơ sở xử lý rác ở rìa đô thị không đảm bảo mọi cư dân đều có thể đưa rác tới dịch vụ một cách thuận tiện. Bài học là xem xét khả năng tiếp cận thực tế—đường đi, lịch thu gom và hạn chế đi lại—thay vì chỉ đo khoảng cách.",
+      "learning_objectives": [
+        "Phân biệt khoảng cách tới cơ sở với khả năng tiếp cận dịch vụ.",
+        "Nhận diện nhóm cư dân chịu thêm gánh nặng khi cách tổ chức thu gom không phù hợp.",
+        "So sánh điều chỉnh vận hành với mở rộng năng lực xử lý theo nhu cầu cụ thể."
+      ],
+      "facts": [
+        "Gần một cơ sở trên bản đồ không đồng nghĩa với tiếp cận thuận tiện nếu đường hẹp, dốc, khó đi hoặc lịch phục vụ không phù hợp.",
+        "Khả năng tiếp cận còn phụ thuộc vào việc người dân có thể đưa rác tới điểm nhận hay có dịch vụ thu gom tới gần nơi ở.",
+        "Nếu việc vận chuyển rác quá bất tiện với người cao tuổi hoặc người hạn chế vận động, rác có thể bị để sai nơi; kết quả phụ thuộc vào điều kiện địa phương và cách tổ chức dịch vụ.",
+        "Mở rộng năng lực xử lý ở cuối tuyến không tự khắc phục việc cư dân không thể đưa rác vào tuyến thu gom."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư trên sườn dốc có nhiều ngõ hẹp, nơi xe thu gom lớn khó đi vào. Người cao tuổi và người hạn chế vận động phải mang rác ra đường chính; một số túi rác bị bỏ lại gần mương. Cơ sở xử lý rác của thành phố nằm xa khu vực này.",
+        "planning_challenge": "Thành phố cân nhắc điều chỉnh tuyến và lịch thu gom, bố trí các điểm tiếp nhận dễ tiếp cận hơn, hoặc dành nguồn lực để mở rộng cơ sở xử lý rác. Các lựa chọn tác động tới những vấn đề khác nhau trong chuỗi dịch vụ.",
+        "player_task": "So sánh các phương án theo tiêu chí giảm gánh nặng tiếp cận cho cư dân và hạn chế rác bị bỏ sai nơi; xác định bước nào giải quyết đúng khoảng trống trước mắt.",
+        "constraints": [
+          "Ngõ hẹp và dốc hạn chế việc phương tiện thu gom đi sâu vào khu dân cư.",
+          "Một số cư dân khó mang rác đi xa hoặc đúng khung giờ cố định.",
+          "Không gian dành cho điểm tiếp nhận gần nhà ở bị hạn chế.",
+          "Nhân lực vận hành có hạn, trong khi cơ sở xử lý hiện tại ở xa khu vực."
+        ],
+        "reflection_question": "Nếu bố trí điểm tiếp nhận mới thuận tiện cho đa số cư dân, làm thế nào để tránh khiến một nhóm cư dân khác phải chịu tiếng ồn, mùi hoặc lượng rác tập trung lớn hơn?"
+      },
+      "questions": [
+        {
+          "prompt": "Cách hiểu nào phân biệt đúng giữa việc một cơ sở ở gần và việc cư dân thực sự tiếp cận được dịch vụ?",
+          "explanation": "Tiếp cận không chỉ là khoảng cách địa lý: đường đi, phương thức thu gom, thời gian phục vụ và khả năng di chuyển của cư dân đều ảnh hưởng đến việc họ có dùng được dịch vụ hay không.",
+          "options": [
+            {
+              "text": "Cơ sở càng gần thì mọi cư dân đều tiếp cận được, bất kể đường đi và lịch thu gom.",
+              "is_correct": false,
+              "feedback": "Cách hiểu này chỉ xét khoảng cách và bỏ qua các rào cản đi lại hoặc vận hành trong tình huống."
+            },
+            {
+              "text": "Tiếp cận phụ thuộc vào việc dịch vụ có thể đến với cư dân hoặc họ có thể tới điểm nhận một cách phù hợp.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là cách nhìn xét khả năng sử dụng thực tế, không chỉ vị trí trên bản đồ."
+            },
+            {
+              "text": "Tiếp cận chỉ được quyết định bởi lượng rác cơ sở có thể xử lý.",
+              "is_correct": false,
+              "feedback": "Năng lực xử lý không cho biết cư dân có thể đưa rác vào tuyến dịch vụ hay không."
+            },
+            {
+              "text": "Tiếp cận được đảm bảo nếu cư dân biết cơ sở xử lý nằm ở đâu.",
+              "is_correct": false,
+              "feedback": "Biết vị trí không xóa bỏ những trở ngại về đường đi, thời gian hoặc khả năng di chuyển."
+            }
+          ]
+        },
+        {
+          "prompt": "Để giảm rác bị bỏ lại trong ngõ và gánh nặng cho cư dân hạn chế đi lại, phương án nào phù hợp nhất với nguyên nhân đã nêu?",
+          "explanation": "Điều chỉnh tuyến, lịch thu gom hoặc bố trí điểm tiếp nhận dễ đi tới nhắm trực tiếp vào rào cản giữa nơi ở và dịch vụ. Mở rộng cơ sở xử lý không tự giải quyết khoảng trống tiếp cận đó.",
+          "options": [
+            {
+              "text": "Mở rộng Cơ sở xử lý rác nhưng giữ nguyên tuyến và cách thu gom hiện nay.",
+              "is_correct": false,
+              "feedback": "Cách này có thể tăng năng lực ở cuối tuyến nhưng không giúp cư dân vượt qua ngõ dốc hoặc lịch phục vụ bất tiện."
+            },
+            {
+              "text": "Đóng các điểm tiếp nhận gần khu dân cư để tập trung rác về một nơi xa hơn.",
+              "is_correct": false,
+              "feedback": "Việc tập trung có thể làm tăng quãng đường mà nhóm đang gặp khó khăn phải đi."
+            },
+            {
+              "text": "Thay đổi cách tổ chức thu gom và lựa chọn điểm tiếp nhận dễ tiếp cận, sau đó theo dõi nơi còn bị bỏ sót.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án xử lý rào cản sử dụng dịch vụ và cho phép điều chỉnh tiếp nếu vẫn còn khu vực khó tiếp cận."
+            },
+            {
+              "text": "Yêu cầu mọi hộ tự đưa rác tới cơ sở xử lý vào cùng một giờ cố định.",
+              "is_correct": false,
+              "feedback": "Cách này đặt thêm gánh nặng lên cư dân, đặc biệt là những người khó đi lại, mà không khắc phục điều kiện đường sá."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Năng lực còn trống khi trời khô chưa nói lên rủi ro khi mưa",
+      "summary": "Khi dân số tăng và nước mưa xâm nhập đường ống, nhu cầu xử lý có thể khác đáng kể giữa thời tiết khô và mưa. Thành phố cần xem đồng thời ai đã được phục vụ, lượng nước thải thực tế và năng lực hữu dụng, rồi phân bổ nguồn lực để giảm rủi ro mà không bỏ qua khu dân cư chưa được kết nối.",
+      "learning_objectives": [
+        "Đánh giá rủi ro khi nhu cầu tăng trong khi phạm vi phục vụ còn thiếu.",
+        "Phân biệt năng lực danh nghĩa với năng lực có thể duy trì trong điều kiện vận hành bất lợi.",
+        "Ưu tiên bước đầu tư dựa trên mức độ rủi ro và độ tin cậy của thông tin."
+      ],
+      "facts": [
+        "Năng lực danh nghĩa của nhà máy không nhất thiết phản ánh lượng nước thải có thể xử lý ổn định khi lưu lượng tăng do mưa hoặc xâm nhập nước mưa.",
+        "Phạm vi kết nối và năng lực xử lý là hai vấn đề khác nhau: mở rộng kết nối có thể giúp thêm cư dân nhưng cũng làm tăng lượng nước cần xử lý.",
+        "Dân số và nhu cầu dịch vụ có thể tăng nhanh hơn mạng lưới; bản đồ kết nối cần được đối chiếu với những khu đang phát triển và nơi có điểm xả.",
+        "Sửa nguyên nhân làm tăng lưu lượng không cần thiết có thể giảm áp lực, nhưng không thay thế việc phục vụ các khu dân cư chưa được kết nối."
+      ],
+      "scenario": {
+        "context": "Một thành phố đang mở rộng về phía rìa đô thị. Khu trung tâm đã nối với Nhà máy xử lý nước thải, nhưng nhiều hộ mới ở vùng rìa chưa được phục vụ. Trong các đợt mưa, nước mưa lọt vào một số tuyến ống và nhà máy khó duy trì xử lý ổn định; cư dân gần các điểm tràn lo ngại nước bẩn lan ra khu ở.",
+        "planning_challenge": "Thành phố có thể ưu tiên mở rộng kết nối, khảo sát và sửa các tuyến làm nước mưa xâm nhập, hoặc tăng năng lực xử lý. Mỗi hướng có ích nhưng có thể làm chệch nguồn lực khỏi một mắt xích rủi ro khác.",
+        "player_task": "Xác định rủi ro cấp thiết nhất bằng cách xét đồng thời khu vực chưa được phục vụ, lưu lượng khi mưa và khả năng xử lý; đề xuất cách phân bổ nguồn lực theo giai đoạn.",
+        "constraints": [
+          "Nhu cầu nước thải đang tăng ở các khu dân cư mới.",
+          "Một số tuyến ống cho nước mưa xâm nhập vào hệ thống nước thải.",
+          "Nhà máy vận hành ổn định hơn khi trời khô so với lúc mưa.",
+          "Nguồn lực khảo sát, sửa chữa và mở rộng kết nối đều có giới hạn."
+        ],
+        "reflection_question": "Nếu ưu tiên sửa các điểm nước mưa xâm nhập trước, thành phố nên dùng thông tin nào để bảo đảm các khu dân cư chưa được phục vụ không tiếp tục bị trì hoãn vô thời hạn?"
+      },
+      "questions": [
+        {
+          "prompt": "Rủi ro nào cần được chẩn đoán thay vì chỉ nhìn vào năng lực xử lý được báo cáo trong điều kiện trời khô?",
+          "explanation": "Khi nước mưa xâm nhập làm tăng lưu lượng, năng lực còn dư trong điều kiện khô có thể không phản ánh khả năng xử lý ổn định lúc mưa. Kết nối mới cũng có thể làm tăng thêm nhu cầu.",
+          "options": [
+            {
+              "text": "Nhà máy có thể chịu áp lực khi mưa, trong khi khu dân cư mới chưa kết nối vẫn tạo ra nước thải chưa được thu gom.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là rủi ro kết hợp giữa lưu lượng tăng lúc mưa và khoảng trống phục vụ ở khu dân cư mới."
+            },
+            {
+              "text": "Mọi hộ đã kết nối chắc chắn được phục vụ ổn định chỉ vì nhà máy còn năng lực lúc trời khô.",
+              "is_correct": false,
+              "feedback": "Câu trả lời suy rộng từ điều kiện khô và bỏ qua lưu lượng tăng khi mưa."
+            },
+            {
+              "text": "Khu dân cư chưa kết nối không tạo ra rủi ro môi trường cho tới khi thành phố xây thêm nhà máy.",
+              "is_correct": false,
+              "feedback": "Nước thải chưa được thu gom có thể đi vào môi trường trước khi một nhà máy mới được xây dựng."
+            },
+            {
+              "text": "Mưa chỉ ảnh hưởng đến nước thoát trên mặt đường, không thể làm thay đổi lưu lượng vào hệ thống nước thải.",
+              "is_correct": false,
+              "feedback": "Tình huống nêu rõ nước mưa xâm nhập vào một số tuyến ống, nên cần kiểm tra ảnh hưởng đó."
+            }
+          ]
+        },
+        {
+          "prompt": "Với nguồn lực hạn chế, thành phố nên ưu tiên hướng nào để giảm rủi ro mà vẫn lập kế hoạch phục vụ các hộ chưa kết nối?",
+          "explanation": "Khảo sát và sửa các điểm xâm nhập có thể giảm áp lực không cần thiết khi mưa; việc mở rộng kết nối nên được triển khai theo giai đoạn gắn với năng lực xử lý đã kiểm chứng, thay vì giả định công suất trời khô đủ dùng.",
+          "options": [
+            {
+              "text": "Mở rộng mọi kết nối ngay và coi năng lực xử lý lúc trời khô là mức bảo đảm cho mọi điều kiện.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua rủi ro lưu lượng tăng khi mưa và có thể đưa thêm nhu cầu vào hệ thống đang chịu áp lực."
+            },
+            {
+              "text": "Chỉ xây thêm nhà máy, không khảo sát các tuyến ống hoặc các hộ chưa được phục vụ.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua cả nguyên nhân làm tăng lưu lượng lẫn nhu cầu của cư dân chưa kết nối."
+            },
+            {
+              "text": "Khảo sát và ưu tiên sửa điểm xâm nhập, đồng thời lập thứ tự kết nối dựa trên năng lực xử lý đã kiểm tra trong điều kiện bất lợi.",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án vừa giảm một nguồn áp lực có thể sửa, vừa gắn mở rộng phục vụ với năng lực thực tế."
+            },
+            {
+              "text": "Dừng mọi kế hoạch kết nối mới cho tới khi có thể xác định chắc chắn nhu cầu trong tương lai.",
+              "is_correct": false,
+              "feedback": "Chờ đợi tuyệt đối có thể kéo dài tình trạng chưa được phục vụ; lập kế hoạch theo giai đoạn vẫn có thể tiến hành khi còn bất định."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Chọn vị trí xử lý rác mà không dồn gánh nặng lên một khu dân cư",
+      "summary": "Một cơ sở xử lý rác có thể phục vụ toàn thành phố nhưng làm phát sinh gánh nặng khác nhau cho cư dân gần cơ sở và trên tuyến xe vận chuyển. Quyết định công bằng cần xem ai chịu tác động, rủi ro dài hạn và cách quy hoạch giữ khoảng đệm, chứ không chỉ so sánh khoảng cách vận chuyển.",
+      "learning_objectives": [
+        "Đánh giá cách lợi ích và gánh nặng của vị trí xử lý rác phân bố giữa các nhóm cư dân.",
+        "So sánh tác động của vị trí cơ sở với tác động của tuyến vận chuyển.",
+        "Giải thích một hệ quả dài hạn của việc bố trí cơ sở sát khu ở hoặc thiếu phương án dự phòng."
+      ],
+      "facts": [
+        "Khoảng cách vận chuyển ngắn hơn có thể thuận tiện cho hoạt động, nhưng không đủ để quyết định vị trí công bằng nếu một nhóm cư dân phải chịu phần lớn tiếng ồn, mùi hoặc xe cộ.",
+        "Tác động có thể phát sinh cả nơi đặt cơ sở lẫn dọc tuyến xe; đánh giá một địa điểm cần tính đến cả hai không gian.",
+        "Khoảng đệm và cách sử dụng đất quanh cơ sở có thể giúp hạn chế xung đột, nhưng hiệu quả tùy thuộc vào vận hành và điều kiện tại chỗ.",
+        "Khi khu dân cư phát triển sát một cơ sở, việc đảo ngược xung đột sử dụng đất về sau có thể khó hơn; quy hoạch cần xem xét cả khả năng mở rộng nhà ở và tuyến vận chuyển."
+      ],
+      "scenario": {
+        "context": "Một thành phố cần chọn vị trí cho Cơ sở xử lý rác. Một khu đất gần khu dân cư thu nhập thấp và trường học giúp rút ngắn tuyến xe; khu đất công nghiệp xa hơn ít sát nhà ở hơn, nhưng xe phải đi qua một khu chợ đông người và một đoạn đường dễ ngập. Cư dân ở cả hai khu vực lo ngại mình sẽ phải gánh phần bất tiện.",
+        "planning_challenge": "Chọn khu đất gần có thể đặt gánh nặng lâu dài lên cư dân sát cơ sở; chọn khu đất xa có thể chuyển rủi ro giao thông và gián đoạn vận chuyển sang các cộng đồng dọc đường.",
+        "player_task": "So sánh hai địa điểm bằng tiêu chí phân bố công bằng tác động, an toàn và độ tin cậy của tuyến vận chuyển; nêu điều kiện quy hoạch cần có trước khi quyết định.",
+        "constraints": [
+          "Khu đất gần có trường học và nhà ở hiện hữu ở cạnh.",
+          "Khu đất xa hơn đòi hỏi tuyến xe qua khu chợ và đoạn đường dễ ngập.",
+          "Cả hai khu vực đều đã có cư dân hoặc hoạt động sinh kế có thể bị ảnh hưởng.",
+          "Đất trống hạn chế, còn quy hoạch tương lai có thể làm thay đổi cách các khu vực được sử dụng."
+        ],
+        "reflection_question": "Nếu một địa điểm giảm tác động cho khu dân cư cạnh cơ sở nhưng tăng rủi ro cho người đi chợ dọc tuyến xe, thành phố nên xác định và phân chia trách nhiệm giảm thiểu như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Đánh giá nào thể hiện tốt nhất công bằng không gian khi thành phố so sánh hai địa điểm?",
+          "explanation": "Công bằng không chỉ là chọn vị trí có khoảng cách trung bình thấp hơn. Cần xác định nhóm nào chịu tác động tại cơ sở và dọc tuyến, nhất là nơi đã có nhiều hạn chế hoặc nhóm dễ bị ảnh hưởng.",
+          "options": [
+            {
+              "text": "So sánh khoảng cách vận chuyển trung bình và chọn địa điểm ngắn nhất mà không xét các khu dân cư.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua việc tác động có thể tập trung lên cư dân cạnh cơ sở hoặc trên tuyến xe."
+            },
+            {
+              "text": "Đánh giá ai có thể chịu tác động ở cả hai địa điểm và trên tuyến, rồi xem các biện pháp giảm thiểu có khả thi không.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách đánh giá này xét nơi gánh nặng thực sự có thể xuất hiện và khả năng giảm bớt gánh nặng đó."
+            },
+            {
+              "text": "Chọn địa điểm có diện tích đất trống lớn nhất, vì diện tích tự quyết định mức độ công bằng.",
+              "is_correct": false,
+              "feedback": "Diện tích không cho biết ai sống hoặc làm việc gần đó, cũng không cho biết tuyến xe đi qua đâu."
+            },
+            {
+              "text": "Dùng mức trung bình toàn thành phố để kết luận hai địa điểm ảnh hưởng ngang nhau.",
+              "is_correct": false,
+              "feedback": "Trung bình toàn thành phố có thể che khuất việc một nhóm nhỏ phải chịu phần lớn tác động."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố chọn khu đất gần khu dân cư chỉ vì tuyến xe ngắn hơn, hệ quả dài hạn nào cần được cân nhắc?",
+          "explanation": "Khu ở có thể phát triển sát cơ sở theo thời gian, khiến xung đột về tiếng ồn, mùi hoặc hoạt động vận chuyển khó xử lý hơn. Khoảng đệm và quy hoạch sử dụng đất dài hạn giúp thành phố không chỉ giải quyết lợi ích trước mắt.",
+          "options": [
+            {
+              "text": "Tuyến xe ngắn hơn đảm bảo sẽ không có xung đột với cư dân trong tương lai.",
+              "is_correct": false,
+              "feedback": "Khoảng cách vận chuyển không quyết định việc khu ở có phát triển gần cơ sở hay tác động vận hành sẽ ra sao."
+            },
+            {
+              "text": "Cư dân gần cơ sở chắc chắn được hưởng lợi nhiều hơn nên không cần xem xét lại vị trí.",
+              "is_correct": false,
+              "feedback": "Không thể giả định lợi ích và gánh nặng tự cân bằng; cần đánh giá theo điều kiện cụ thể."
+            },
+            {
+              "text": "Phát triển nhà ở gần cơ sở có thể làm xung đột sử dụng đất khó đảo ngược, nên cần xem xét khoảng đệm và quy hoạch khu vực từ sớm.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là hệ quả dài hạn có thể xuất hiện khi quyết định vị trí và phát triển đô thị không được phối hợp."
+            },
+            {
+              "text": "Chọn khu đất gần sẽ loại bỏ mọi vấn đề phát sinh trên các tuyến vận chuyển khác của thành phố.",
+              "is_correct": false,
+              "feedback": "Tuyến ngắn hơn không loại bỏ các tác động tại nơi đặt cơ sở hoặc trên phần tuyến vẫn còn hoạt động."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Trung tâm tái chế cần cả khâu vận hành lẫn bảo trì",
+      "summary": "Tăng năng lực của Trung tâm tái chế không đồng nghĩa với việc lượng vật liệu thu hồi sẽ tăng nếu rác đầu vào lẫn tạp chất hoặc thiết bị và nhân lực không thể duy trì hoạt động. Quy hoạch vòng đời cần cân bằng xây dựng, thu gom phù hợp, bảo trì thường xuyên và nơi tiếp nhận vật liệu sau phân loại.",
+      "learning_objectives": [
+        "Xác định các mắt xích phụ thuộc lẫn nhau trong một hệ thống tái chế.",
+        "Phân biệt mở rộng cơ sở với bảo đảm vận hành và bảo trì lâu dài.",
+        "Phân tích hệ quả ngoài dự kiến khi tăng năng lực xử lý mà không cải thiện khâu thu gom."
+      ],
+      "facts": [
+        "Một cơ sở xử lý vật liệu tái chế phụ thuộc vào nguồn đầu vào có thể phân loại được; vật liệu lẫn nhiều tạp chất có thể bị loại bỏ hoặc làm khó các bước tiếp theo.",
+        "Năng lực xây dựng không đồng nghĩa với dịch vụ hữu hiệu nếu thiếu nhân lực được đào tạo, bảo trì thiết bị và tổ chức thu gom phù hợp.",
+        "Bảo trì định kỳ có thể giúp giảm gián đoạn, nhưng mức độ cải thiện phụ thuộc vào tình trạng thiết bị, kỹ năng và nguồn cung phụ tùng.",
+        "Nếu năng lực tiếp nhận tăng mà khâu phân loại tại nguồn hoặc nơi tiếp nhận vật liệu sau phân loại không theo kịp, tồn đọng và chất thải loại bỏ có thể tăng thay vì giảm."
+      ],
+      "scenario": {
+        "context": "Một thành phố cân nhắc mở rộng Trung tâm tái chế. Hiện rác thường được thu gom lẫn lộn, thiết bị hiện có đã bị hoãn bảo trì và đội ngũ vận hành thiếu thời gian đào tạo. Công nhân lo thiết bị hay ngừng hoạt động; cư dân gần trung tâm phản ánh các đợt tồn đọng rác.",
+        "planning_challenge": "Mở rộng có thể tạo thêm khả năng tiếp nhận, nhưng thành phố cũng cần cải thiện chất lượng rác đầu vào, bảo trì và năng lực vận hành. Nguồn lực chỉ đủ tập trung trước mắt vào một số việc.",
+        "player_task": "Đánh giá các phụ thuộc trong toàn chuỗi tái chế và quyết định nên chuẩn bị điều kiện vận hành, bảo trì hay mở rộng cơ sở trước; nêu nguy cơ ngoài dự kiến của lựa chọn đó.",
+        "constraints": [
+          "Rác đầu vào hiện chưa được phân loại nhất quán.",
+          "Bảo trì thiết bị hiện có đã bị trì hoãn.",
+          "Nhân lực cần thời gian đào tạo nhưng cũng phải duy trì hoạt động thường ngày.",
+          "Nguồn lực trước mắt không đủ để đồng thời mở rộng cơ sở và giải quyết mọi thiếu hụt vận hành."
+        ],
+        "reflection_question": "Nếu thành phố trì hoãn mở rộng để củng cố vận hành, làm thế nào để bảo đảm quyết định đó không trở thành lý do kéo dài tình trạng thiếu dịch vụ cho các khu dân cư?"
+      },
+      "questions": [
+        {
+          "prompt": "Yếu tố nào cho thấy mở rộng Trung tâm tái chế phụ thuộc vào nhiều khâu ngoài công trình?",
+          "explanation": "Trung tâm chỉ có thể hoạt động hữu hiệu khi có đầu vào phù hợp, nhân lực và bảo trì đủ mức, cùng một đầu ra có nơi tiếp nhận. Nếu thiếu những khâu đó, năng lực được xây dựng có thể không chuyển thành dịch vụ ổn định.",
+          "options": [
+            {
+              "text": "Cần phối hợp chất lượng rác đầu vào, người vận hành, bảo trì thiết bị và nơi tiếp nhận vật liệu sau phân loại.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là các mắt xích phụ thuộc lẫn nhau quyết định việc cơ sở có thể vận hành thành dịch vụ hữu hiệu hay không."
+            },
+            {
+              "text": "Chỉ cần xây thêm diện tích, vì các khâu thu gom và bảo trì tự điều chỉnh sau đó.",
+              "is_correct": false,
+              "feedback": "Cách này giả định các vấn đề vận hành sẽ tự biến mất, trong khi tình huống cho biết chúng đã tồn tại."
+            },
+            {
+              "text": "Chỉ cần tuyên truyền người dân, vì chất lượng đầu vào không ảnh hưởng tới việc phân loại.",
+              "is_correct": false,
+              "feedback": "Tuyên truyền có thể giúp phân loại, nhưng chất lượng đầu vào vẫn ảnh hưởng đến việc tiếp nhận và xử lý vật liệu."
+            },
+            {
+              "text": "Chỉ cần bảo trì thiết bị, vì nhân lực và nơi tiếp nhận vật liệu không liên quan tới hoạt động của trung tâm.",
+              "is_correct": false,
+              "feedback": "Bảo trì quan trọng nhưng không thay thế nhân lực vận hành hoặc các khâu cần có trước và sau cơ sở."
+            }
+          ]
+        },
+        {
+          "prompt": "Hệ quả ngoài dự kiến nào có thể xảy ra nếu mở rộng trung tâm nhưng vẫn thu gom rác lẫn lộn và trì hoãn bảo trì?",
+          "explanation": "Năng lực tiếp nhận lớn hơn không sửa được tình trạng vật liệu lẫn tạp chất hoặc thiết bị hoạt động thiếu ổn định. Vì thế, lượng vật liệu bị loại bỏ hoặc tồn đọng có thể tăng, làm cư dân gần cơ sở tiếp tục chịu phiền toái.",
+          "options": [
+            {
+              "text": "Rác lẫn lộn tự trở thành vật liệu tái chế chất lượng cao khi được đưa tới cơ sở lớn hơn.",
+              "is_correct": false,
+              "feedback": "Kích thước cơ sở không tự làm sạch hoặc phân loại chất lượng đầu vào."
+            },
+            {
+              "text": "Thiết bị mới chắc chắn loại bỏ nhu cầu bảo trì và đào tạo nhân lực.",
+              "is_correct": false,
+              "feedback": "Công trình hoặc thiết bị mới vẫn cần người vận hành và kế hoạch bảo trì phù hợp."
+            },
+            {
+              "text": "Vật liệu bị loại bỏ hoặc tồn đọng có thể tăng, khiến gián đoạn và phiền toái quanh cơ sở tiếp diễn.",
+              "is_correct": true,
+              "feedback": "Đúng. Mở rộng một khâu mà không xử lý các phụ thuộc khác có thể làm vấn đề hiện hữu kéo dài hoặc nặng thêm."
+            },
+            {
+              "text": "Mọi rác thu gom lẫn lộn sẽ tự chuyển sang xử lý ở một nơi khác mà không cần điều phối.",
+              "is_correct": false,
+              "feedback": "Câu trả lời giả định có sẵn một phương án tiếp nhận thay thế, điều mà tình huống không cho biết."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Theo dõi rủi ro nơi người dân dễ bị phơi nhiễm nhất",
+      "summary": "Một dịch vụ vệ sinh môi trường đồng đều trên giấy vẫn có thể bỏ lại những khu vực thấp trũng, nơi cư dân khó di chuyển và nước bẩn dễ tràn vào nhà. Chính sách cần ưu tiên nơi rào cản tiếp cận và mức phơi nhiễm cùng xuất hiện, đồng thời theo dõi kết quả theo từng khu vực thay vì chỉ nhìn số trung bình toàn thành phố.",
+      "learning_objectives": [
+        "Đánh giá chính sách theo mức độ giảm phơi nhiễm không đồng đều.",
+        "Giải thích vì sao số liệu trung bình toàn thành phố có thể che khuất nhóm bị bỏ sót.",
+        "Chọn chỉ số theo dõi phản ánh rủi ro thực tế và cho phép so sánh giữa các khu vực."
+      ],
+      "facts": [
+        "Phân bổ dịch vụ chỉ theo số hộ trên tuyến có thể bỏ qua nơi người dân chịu phơi nhiễm cao hơn hoặc gặp nhiều trở ngại khi tiếp cận.",
+        "Kết hợp thông tin về sự cố, điều kiện ngập và nhóm cư dân bị ảnh hưởng giúp đánh giá chính sách sát với rủi ro hơn là chỉ đếm lượng rác được thu gom toàn thành phố.",
+        "Số trung bình có thể cải thiện trong khi một số khu vực vẫn thường xuyên bị bỏ lỡ; cần phân tách kết quả theo địa bàn và bảo vệ quyền riêng tư.",
+        "Chỉ số hữu ích cần gắn với mục tiêu chính sách và có thể hướng tới hành động; theo dõi sự cố tràn gần khu ở có thể giúp nhận diện nơi cần cải thiện dịch vụ."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư thu nhập thấp nằm sát mương thoát nước, nơi rác thường tích tụ sau mưa. Đường vào thấp trũng đôi khi khó đi, khiến lịch thu gom bị gián đoạn; người cao tuổi và người hạn chế vận động khó tự mang rác ra khỏi khu vực. Thành phố đang xem xét cách ưu tiên dịch vụ.",
+        "planning_challenge": "Nếu phân bổ tuyến đồng đều theo số hộ, khu vực dễ bị ngập và khó tiếp cận có thể tiếp tục chịu rủi ro cao hơn. Tuy nhiên, ưu tiên một khu vực cũng đòi hỏi theo dõi xem dịch vụ có thực sự giảm phơi nhiễm hay chỉ chuyển vấn đề sang nơi khác.",
+        "player_task": "Đánh giá một chính sách ưu tiên khu vực có đồng thời rào cản tiếp cận và nguy cơ phơi nhiễm; chọn chỉ số để kiểm tra kết quả theo từng khu vực mà vẫn bảo vệ thông tin cá nhân.",
+        "constraints": [
+          "Mưa lớn có thể làm đường vào khu dân cư khó tiếp cận.",
+          "Rác gần mương có thể tiếp xúc với khu ở khi nước tràn.",
+          "Một số cư dân khó tự mang rác tới điểm thu gom.",
+          "Số liệu trung bình toàn thành phố không cho biết khu vực nào thường xuyên bị bỏ lỡ."
+        ],
+        "reflection_question": "Nếu theo dõi sự cố theo từng khu vực cho thấy rủi ro giảm ở nơi được ưu tiên nhưng tăng dọc tuyến hoặc ở nơi khác, thành phố nên điều chỉnh chính sách ra sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Chính sách nào có cơ sở tốt nhất để đánh giá việc giảm phơi nhiễm cho cư dân dễ bị ảnh hưởng?",
+          "explanation": "Chính sách cần ưu tiên nơi mức phơi nhiễm cao đi cùng rào cản tiếp cận, đồng thời đánh giá kết quả theo khu vực. Chỉ tăng hiệu quả trung bình hoặc dựa vào phản ánh tự phát có thể bỏ sót người ít có khả năng lên tiếng.",
+          "options": [
+            {
+              "text": "Phân bổ dịch vụ theo số hộ trên mỗi tuyến và xem mức trung bình toàn thành phố là đủ.",
+              "is_correct": false,
+              "feedback": "Cách này có thể giữ nguyên bất bình đẳng nếu khu vực rủi ro cao cần hỗ trợ nhiều hơn nhưng có ít hộ hơn."
+            },
+            {
+              "text": "Ưu tiên các khu vực có cả trở ngại tiếp cận lẫn dấu hiệu phơi nhiễm, rồi kiểm tra kết quả theo địa bàn.",
+              "is_correct": true,
+              "feedback": "Đúng. Chính sách nhắm vào nơi các yếu tố rủi ro chồng lấn và cho phép kiểm chứng ai thực sự được hưởng lợi."
+            },
+            {
+              "text": "Chỉ phục vụ những khu vực có nhiều phản ánh nhất, không cần xem các khu vực ít tiếng nói.",
+              "is_correct": false,
+              "feedback": "Số phản ánh có thể phụ thuộc vào khả năng tiếp cận kênh phản ánh, nên không đại diện đầy đủ cho mức rủi ro."
+            },
+            {
+              "text": "Chuyển dịch vụ khỏi khu vực ngập để giảm việc vận hành gặp khó khăn.",
+              "is_correct": false,
+              "feedback": "Cách này có thể làm cư dân ở nơi dễ tổn thương tiếp tục thiếu dịch vụ và chịu phơi nhiễm lớn hơn."
+            }
+          ]
+        },
+        {
+          "prompt": "Chỉ số nào phù hợp nhất để kiểm tra liệu chính sách có giảm phơi nhiễm không đồng đều sau mưa?",
+          "explanation": "Theo dõi tần suất sự cố tiếp xúc với khu ở theo từng địa bàn và đặt trong bối cảnh mưa giúp phát hiện nơi rủi ro còn cao, thay vì để số trung bình che khuất chênh lệch.",
+          "options": [
+            {
+              "text": "Tổng lượng rác được xử lý trên toàn thành phố, không phân biệt địa điểm xảy ra sự cố.",
+              "is_correct": false,
+              "feedback": "Tổng lượng xử lý không cho biết rác hoặc nước bẩn còn tràn gần khu dân cư nào."
+            },
+            {
+              "text": "Mức chi tiêu cho vệ sinh môi trường của toàn thành phố trong một kỳ.",
+              "is_correct": false,
+              "feedback": "Chi tiêu không đo trực tiếp dịch vụ có giảm sự cố và phơi nhiễm tại khu dân cư hay không."
+            },
+            {
+              "text": "Số người tham gia các buổi họp về vệ sinh môi trường, gộp chung toàn thành phố.",
+              "is_correct": false,
+              "feedback": "Mức tham gia không phản ánh trực tiếp việc rác hoặc nước bẩn có còn tràn tới khu ở hay không."
+            },
+            {
+              "text": "Tần suất rác hoặc nước bẩn tràn tiếp xúc khu dân cư sau mưa, được ghi nhận theo từng khu vực.",
+              "is_correct": true,
+              "feedback": "Đúng. Chỉ số này theo dõi sự cố gắn với phơi nhiễm và cho thấy khu vực nào có thể vẫn cần hỗ trợ."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

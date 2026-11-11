@@ -1,0 +1,519 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "industry_logistics",
+  "language_code": "vi",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0fa8603dc63207e9006af42ec4b6fc87d293e94bc674443092",
+  "lessons": [
+    {
+      "scenario_number": 7,
+      "title": "Việc làm gần hơn, sinh kế vững hơn",
+      "summary": "Một khu vực công nghiệp có thể tạo việc làm nhưng cơ hội ấy chỉ hữu ích nếu người lao động và cơ sở kinh doanh nhỏ có thể tiếp cận các dịch vụ cần thiết. Bài học này giúp cân nhắc độ bao phủ của dịch vụ logistics cùng khả năng duy trì hoạt động khi một tuyến hoặc điểm phục vụ bị gián đoạn.",
+      "learning_objectives": [
+        "Xác định nhóm dân cư và cơ sở kinh doanh chưa tiếp cận thuận tiện dịch vụ logistics.",
+        "So sánh độ bao phủ thực tế của các phương án bố trí dịch vụ.",
+        "Đề xuất phương án duy trì hoạt động khi một tuyến vận chuyển bị gián đoạn."
+      ],
+      "facts": [
+        "Có công trình ở gần trên bản đồ không đồng nghĩa với tiếp cận thuận tiện: tuyến đường, thời gian đi lại, khả năng sử dụng và nhu cầu của người dùng đều ảnh hưởng đến mức độ tiếp cận.",
+        "Dịch vụ logistics có thể hỗ trợ việc làm và hoạt động của doanh nghiệp địa phương, nhưng lợi ích phụ thuộc vào việc người lao động và doanh nghiệp có thể tiếp cận cơ hội đó hay không.",
+        "Tập trung dịch vụ tại một điểm có thể đơn giản hóa việc phối hợp, nhưng khiến nhiều người dùng phụ thuộc vào cùng một địa điểm hoặc tuyến đường.",
+        "Phương án thay thế chỉ tăng khả năng chống gián đoạn khi có thể phục vụ nhu cầu thiết yếu trong tình huống gián đoạn; một tuyến khác nhưng cùng phụ thuộc vào cây cầu bị đóng có thể không giúp ích."
+      ],
+      "scenario": {
+        "context": "Một thành phố đang mở rộng khu công nghiệp và logistics. Kho hàng hiện tập trung gần khu vực trung tâm; các cơ sở sản xuất nhỏ ở rìa thành phố nói rằng việc gửi hàng và tìm dịch vụ sửa chữa mất nhiều thời gian. Người lao động ở khu dân cư xa cũng muốn có thêm cơ hội việc làm gần nơi ở.",
+        "planning_challenge": "Thành phố cần cải thiện khả năng tiếp cận các dịch vụ hỗ trợ việc làm và sản xuất mà không tạo thêm luồng xe tải đi qua khu dân cư hoặc phụ thuộc quá nhiều vào một tuyến đường.",
+        "player_task": "So sánh việc tiếp tục tập trung dịch vụ tại khu trung tâm với việc bố trí thêm một điểm phục vụ gần các cơ sở sản xuất ở rìa thành phố. Ưu tiên phương án cải thiện tiếp cận cho nhóm đang thiếu dịch vụ và có kế hoạch thay thế khi tuyến chính bị gián đoạn.",
+        "constraints": [
+          "Khu dân cư nằm sát một số hành lang đường có xe tải lưu thông.",
+          "Các doanh nghiệp nhỏ cần tiếp cận dịch vụ nhưng khó chuyển địa điểm sản xuất.",
+          "Cây cầu trên tuyến chính đôi khi phải đóng để sửa chữa.",
+          "Đất phù hợp gần khu sản xuất có hạn, và người lao động cần tiếp tục tiếp cận các việc làm hiện có."
+        ],
+        "reflection_question": "Làm thế nào để mở rộng cơ hội việc làm cho người dân ở xa mà không chuyển gánh nặng giao thông và ô nhiễm sang khu dân cư khác?"
+      },
+      "questions": [
+        {
+          "prompt": "Để đánh giá liệu dịch vụ logistics có bao phủ tốt các cơ sở sản xuất nhỏ ở rìa thành phố hay không, nên xem xét điều gì?",
+          "explanation": "Độ bao phủ cần được đánh giá qua khả năng tiếp cận thực tế của nhóm cần dịch vụ, chứ không chỉ qua vị trí công trình. Tuyến đường và nhu cầu của người dùng cho biết liệu dịch vụ có hỗ trợ sinh kế hay không.",
+          "options": [
+            {
+              "text": "Đối chiếu nhu cầu của các cơ sở với tuyến đi và khả năng tiếp cận dịch vụ của họ",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này xem xét cả nhóm cần dịch vụ lẫn khả năng họ thực sự sử dụng dịch vụ đó."
+            },
+            {
+              "text": "Đếm số công trình hiện có mà không xét vị trí các cơ sở cần dùng",
+              "is_correct": false,
+              "feedback": "Số lượng công trình không cho biết các cơ sở ở xa có thể tiếp cận thuận tiện hay không."
+            },
+            {
+              "text": "Ưu tiên đặt mọi dịch vụ gần khu trung tâm vì nơi đó đã có hoạt động kinh tế",
+              "is_correct": false,
+              "feedback": "Phương án này có thể củng cố điểm tập trung hiện hữu nhưng bỏ qua nhu cầu chưa được đáp ứng ở rìa thành phố."
+            },
+            {
+              "text": "Đánh giá độ bao phủ chỉ bằng khoảng cách trên bản đồ giữa công trình và khu sản xuất",
+              "is_correct": false,
+              "feedback": "Khoảng cách gần không bảo đảm có tuyến đi phù hợp hoặc người dùng có thể tiếp cận dịch vụ."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu cây cầu trên tuyến chính đóng cửa, lựa chọn nào giúp các cơ sở nhỏ duy trì tiếp cận dịch vụ tốt hơn?",
+          "explanation": "Một phương án dự phòng hữu ích phải tránh được điểm gián đoạn và có thể phục vụ nhu cầu thiết yếu trong lúc tuyến chính không sử dụng được. Chỉ chuyển hướng qua một tuyến phụ thuộc vào cùng cây cầu không tạo ra tính liên tục.",
+          "options": [
+            {
+              "text": "Bố trí một phương án phục vụ thay thế có tuyến tiếp cận không phụ thuộc vào cây cầu",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án này giảm sự phụ thuộc vào cùng một điểm nghẽn và có thể giúp hoạt động tiếp tục khi cầu đóng."
+            },
+            {
+              "text": "Tập trung thêm hàng hóa tại kho hiện có để mọi cơ sở vẫn dùng một tuyến",
+              "is_correct": false,
+              "feedback": "Tăng lượng hàng ở cùng điểm không giải quyết việc tuyến tiếp cận điểm đó bị gián đoạn."
+            },
+            {
+              "text": "Chuyển mọi chuyến xe sang đường dân cư rồi quay lại tuyến chính phía bên kia cầu",
+              "is_correct": false,
+              "feedback": "Lộ trình này vẫn phụ thuộc vào cây cầu và có thể chuyển thêm gánh nặng giao thông sang cư dân."
+            },
+            {
+              "text": "Hoãn mọi dịch vụ sửa chữa và giao nhận cho đến khi cây cầu mở lại",
+              "is_correct": false,
+              "feedback": "Việc hoãn có thể làm gián đoạn sinh kế và sản xuất; phương án dự phòng cần duy trì những dịch vụ cần thiết."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 8,
+      "title": "Cùng quản lý áp lực từ khu công nghiệp",
+      "summary": "Mở rộng công nghiệp có thể tạo cơ hội kinh tế nhưng cũng làm tăng áp lực lên giao thông, nước và môi trường xung quanh. Khi nhiều cơ quan và cộng đồng cùng chịu ảnh hưởng, phối hợp trách nhiệm và lắng nghe người dân từ sớm giúp quyết định ít bỏ sót hệ quả hơn.",
+      "learning_objectives": [
+        "Nhận diện các áp lực môi trường và tài nguyên có thể phát sinh từ hoạt động công nghiệp, logistics.",
+        "Xác định những cơ quan và nhóm cộng đồng cần phối hợp trước khi ra quyết định.",
+        "Đánh giá cách sự tham gia của cộng đồng có thể cải thiện lựa chọn quy hoạch."
+      ],
+      "facts": [
+        "Tác động của hoạt động công nghiệp có thể lan qua nhiều hệ thống: xe hàng ảnh hưởng đến giao thông, còn nhu cầu tài nguyên và chất thải cần được xem xét cùng cơ quan phụ trách môi trường và dịch vụ đô thị.",
+        "Phân công rõ ai theo dõi, ai chia sẻ thông tin và ai xử lý vấn đề giúp tránh khoảng trống trách nhiệm giữa các cơ quan.",
+        "Một cuộc tham vấn có ý nghĩa cần diễn ra khi còn có thể xem xét các phương án, không chỉ sau khi lựa chọn gần như đã được quyết định.",
+        "Người dân và người lao động có thể nhận biết các bất tiện theo thời gian hoặc theo địa điểm mà đánh giá tổng quát dễ bỏ qua; ý kiến của họ bổ sung thông tin nhưng không thay thế việc kiểm tra chuyên môn.",
+        "Các biện pháp kiểm soát có thể giảm một số tác động, nhưng hiệu quả phụ thuộc vào điều kiện địa phương và việc thực hiện, theo dõi liên tục."
+      ],
+      "scenario": {
+        "context": "Một thành phố đang xem xét mở rộng khu có nhà máy và kho hàng. Cư dân gần đó lo về xe tải và nguồn nước; người lao động quan tâm đến việc làm ổn định. Cơ quan quy hoạch, giao thông và môi trường đều có trách nhiệm liên quan, nhưng hiện chưa thống nhất cách chia sẻ thông tin và xử lý phản ánh.",
+        "planning_challenge": "Thành phố cần xác định cách xem xét dự án để các vấn đề giao thông, sử dụng tài nguyên và tác động lên cộng đồng không bị đánh giá tách rời hoặc đẩy trách nhiệm qua lại giữa các cơ quan.",
+        "player_task": "Đề xuất quy trình phối hợp giữa các cơ quan và cách để cư dân, người lao động cùng cơ sở kinh doanh góp ý trước khi chọn phương án mở rộng.",
+        "constraints": [
+          "Thông tin về giao thông, nước và hoạt động sản xuất đang do các cơ quan khác nhau quản lý.",
+          "Cư dân sống gần khu vực dự án nhưng lịch làm việc khiến họ khó tham gia các buổi họp ban ngày.",
+          "Người lao động muốn bảo vệ cơ hội việc làm và lo rằng phản đối dự án sẽ khiến tiếng nói của họ bị bỏ qua.",
+          "Thành phố cần đưa ra định hướng nhưng chưa có đủ thông tin để khẳng định mọi tác động sẽ được loại bỏ."
+        ],
+        "reflection_question": "Làm thế nào để vừa xem xét nghiêm túc quan ngại của cư dân, vừa không bỏ qua sinh kế của người lao động và lợi ích kinh tế của khu vực?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi quyết định mở rộng khu công nghiệp, cách phối hợp nào giúp giảm nguy cơ bỏ sót tác động liên ngành?",
+          "explanation": "Các cơ quan cần thống nhất cách chia sẻ thông tin, trách nhiệm theo dõi và xử lý vấn đề, đồng thời xem xét các hệ thống liên quan cùng nhau. Cách làm này giảm nguy cơ mỗi cơ quan chỉ nhìn một phần của vấn đề.",
+          "options": [
+            {
+              "text": "Thống nhất trách nhiệm và chia sẻ thông tin giữa các cơ quan quy hoạch, giao thông và môi trường",
+              "is_correct": true,
+              "feedback": "Đúng. Phối hợp giúp kết nối các tác động liên quan và làm rõ đơn vị chịu trách nhiệm theo dõi hoặc phản hồi."
+            },
+            {
+              "text": "Để từng cơ quan quyết định riêng trong phạm vi nhiệm vụ mà không trao đổi dữ liệu",
+              "is_correct": false,
+              "feedback": "Cách này dễ bỏ qua tác động vượt qua ranh giới giữa các lĩnh vực và tạo khoảng trống trách nhiệm."
+            },
+            {
+              "text": "Giao toàn bộ việc đánh giá cho cơ quan môi trường, không cần cơ quan khác tham gia",
+              "is_correct": false,
+              "feedback": "Tác động còn liên quan đến giao thông, quy hoạch và sinh kế nên một cơ quan khó bao quát mọi khía cạnh."
+            },
+            {
+              "text": "Chỉ phối hợp giữa các cơ quan sau khi khu mở rộng đã đi vào hoạt động",
+              "is_correct": false,
+              "feedback": "Phối hợp muộn làm giảm khả năng cân nhắc phương án khác trước khi quyết định được thực hiện."
+            }
+          ]
+        },
+        {
+          "prompt": "Cách nào tạo điều kiện để cư dân và người lao động tham gia thực chất vào lựa chọn phương án mở rộng?",
+          "explanation": "Tham gia có ý nghĩa khi mọi người nhận được thông tin dễ hiểu và có cơ hội góp ý trước khi lựa chọn được chốt. Cần tính đến khác biệt về lịch làm việc và lợi ích giữa các nhóm.",
+          "options": [
+            {
+              "text": "Công bố các phương án và đánh đổi từ sớm, tổ chức cách góp ý phù hợp với lịch của nhiều nhóm",
+              "is_correct": true,
+              "feedback": "Đúng. Người tham gia có thể nêu vấn đề và so sánh phương án khi quyết định vẫn còn khả năng thay đổi."
+            },
+            {
+              "text": "Chỉ gửi thông báo về phương án đã chọn sau khi các cơ quan hoàn tất quyết định",
+              "is_correct": false,
+              "feedback": "Thông báo sau quyết định không tạo cơ hội để ý kiến cộng đồng ảnh hưởng đến lựa chọn."
+            },
+            {
+              "text": "Chỉ mời cư dân sống sát dự án và không hỏi ý kiến người lao động",
+              "is_correct": false,
+              "feedback": "Cư dân chịu một số tác động trực tiếp, nhưng người lao động cũng có lợi ích và hiểu biết cần được xem xét."
+            },
+            {
+              "text": "Tổ chức một buổi họp ban ngày duy nhất và coi việc vắng mặt là không có ý kiến",
+              "is_correct": false,
+              "feedback": "Lịch họp có thể loại trừ người làm ca hoặc có trách nhiệm chăm sóc, nên sự vắng mặt không thể được hiểu là đồng thuận."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 9,
+      "title": "Kết nối hàng hóa, không chuyển gánh nặng",
+      "summary": "Kết nối tốt hơn giữa nơi sản xuất và nơi phân phối có thể hỗ trợ hoạt động kinh tế, nhưng tuyến hàng hóa cũng có thể làm xáo trộn khu dân cư hoặc khu vực tự nhiên. Bài học này tập trung vào sự tương thích giữa sử dụng đất và cách so sánh các đánh đổi môi trường của những tuyến khả thi.",
+      "learning_objectives": [
+        "Đánh giá mức độ tương thích giữa hoạt động logistics và các khu vực lân cận.",
+        "So sánh các phương án kết nối dựa trên khả năng tiếp cận và tác động lên cộng đồng.",
+        "Nhận diện khi một phương án giảm tác động ở nơi này nhưng chuyển áp lực sang nơi khác."
+      ],
+      "facts": [
+        "Sự tương thích về sử dụng đất phụ thuộc vào hoạt động, cường độ giao thông và những gì diễn ra xung quanh; không thể kết luận chỉ từ nhãn của một khu đất.",
+        "Tuyến đi qua khu dân cư có thể làm tăng tiếng ồn và xung đột giao thông, trong khi tuyến tránh khu dân cư vẫn có thể gây tác động lên đất tự nhiên hoặc nguồn nước.",
+        "Một tuyến kết nối chỉ có ích nếu phục vụ được các điểm cần kết nối mà không tạo ra điểm nghẽn mới hoặc khiến cộng đồng khác phải gánh tác động không được xem xét.",
+        "Đánh giá môi trường nên xem xét cả tác động riêng lẻ lẫn tác động tích lũy với hoạt động hiện có; sử dụng hành lang đã bị xáo trộn có thể tránh một số áp lực mới nhưng không tự động loại bỏ mọi ảnh hưởng.",
+        "Tham khảo người sống và làm việc dọc các tuyến dự kiến có thể giúp phát hiện những thời điểm hoặc địa điểm dễ bị ảnh hưởng mà sơ đồ tổng quát không thể hiện."
+      ],
+      "scenario": {
+        "context": "Một thành phố muốn cải thiện kết nối giữa khu sản xuất và các kho hàng. Tuyến ngắn nhất đi qua khu dân cư có trường học và cửa hàng nhỏ; tuyến khác tránh khu dân cư nhưng đi gần một hành lang thoát nước và đất ven bờ. Các doanh nghiệp muốn giao nhận ổn định, còn cư dân lo rằng vấn đề chỉ bị chuyển từ nơi này sang nơi khác.",
+        "planning_challenge": "Cần lựa chọn cách kết nối hỗ trợ logistics mà không tạo xung đột sử dụng đất rõ rệt hoặc bỏ qua chi phí môi trường của tuyến thay thế.",
+        "player_task": "So sánh hai hướng kết nối, đánh giá mức độ tương thích với khu vực lân cận và đề xuất cách chọn hoặc điều chỉnh tuyến dựa trên việc giảm tác động tổng thể, không chỉ rút ngắn hành trình.",
+        "constraints": [
+          "Tuyến qua khu dân cư có người đi bộ và hoạt động thương mại hằng ngày.",
+          "Tuyến thay thế đi gần hành lang thoát nước và đất ven bờ có vai trò môi trường.",
+          "Doanh nghiệp cần kết nối đáng tin cậy giữa nơi sản xuất và nơi lưu trữ hàng.",
+          "Các biện pháp giảm ảnh hưởng tại một đoạn tuyến không nhất thiết xử lý được tác động ở đoạn khác."
+        ],
+        "reflection_question": "Nếu không có tuyến nào hoàn toàn không gây ảnh hưởng, tiêu chí nào nên được ưu tiên để tránh việc cộng đồng ít có tiếng nói phải gánh phần lớn tác động?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi đánh giá mức độ tương thích của tuyến xe hàng với sử dụng đất, cách tiếp cận nào phù hợp nhất?",
+          "explanation": "Tính tương thích phải được xem xét theo hoạt động thực tế quanh tuyến, người sử dụng không gian và tác động của xe hàng. Chọn tuyến chỉ vì gần hoặc vì đã có hoạt động công nghiệp có thể bỏ qua xung đột tại những đoạn cụ thể.",
+          "options": [
+            {
+              "text": "Đối chiếu hoạt động xe hàng với khu dân cư, hoạt động thường ngày và đặc điểm từng đoạn tuyến",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này giúp nhận diện xung đột cụ thể và so sánh cách giảm ảnh hưởng ở những nơi khác nhau."
+            },
+            {
+              "text": "Chọn tuyến ngắn nhất vì tuyến ngắn luôn phù hợp với mọi khu vực xung quanh",
+              "is_correct": false,
+              "feedback": "Tuyến ngắn có thể đi qua nơi nhạy cảm hoặc tạo xung đột lớn với sinh hoạt của cư dân."
+            },
+            {
+              "text": "Chọn tuyến gần khu sản xuất nhất mà không xem xét nơi tuyến đi qua",
+              "is_correct": false,
+              "feedback": "Điểm đầu thuận tiện không bảo đảm tuyến kết nối tương thích với khu dân cư hoặc các khu vực khác."
+            },
+            {
+              "text": "Coi mọi tuyến ngoài ranh giới khu sản xuất là không phù hợp như nhau",
+              "is_correct": false,
+              "feedback": "Các khu vực bên ngoài khác nhau về sử dụng đất và mức độ nhạy cảm; cần đánh giá theo bối cảnh cụ thể."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu tuyến tránh khu dân cư đi gần hành lang thoát nước, quyết định nào cân nhắc đánh đổi môi trường tốt hơn?",
+          "explanation": "Tránh tác động lên khu dân cư không có nghĩa là tuyến thay thế không có chi phí. So sánh cần xem cả ảnh hưởng lên hành lang thoát nước, tác động cộng dồn và khả năng điều chỉnh, thay vì chỉ chuyển gánh nặng sang một khu vực khác.",
+          "options": [
+            {
+              "text": "Đánh giá tác động lên hành lang thoát nước và cộng đồng dọc cả hai tuyến trước khi chọn hoặc điều chỉnh",
+              "is_correct": true,
+              "feedback": "Đúng. So sánh toàn tuyến giúp nhận diện nơi chịu tác động và tránh coi việc chuyển tuyến là đã giải quyết vấn đề."
+            },
+            {
+              "text": "Chọn tuyến ven bờ ngay vì không đi qua khu dân cư",
+              "is_correct": false,
+              "feedback": "Lựa chọn này bỏ qua giá trị và chức năng của hành lang thoát nước cũng như tác động lên khu vực đó."
+            },
+            {
+              "text": "Chọn tuyến qua khu dân cư ngay vì đất ven bờ không nên được xem xét",
+              "is_correct": false,
+              "feedback": "Phương án này không cân nhắc cách giảm ảnh hưởng đến cư dân hoặc liệu có thể điều chỉnh tuyến khác."
+            },
+            {
+              "text": "Chọn tuyến có ít điểm rẽ nhất mà không cần xem xét đặc điểm môi trường",
+              "is_correct": false,
+              "feedback": "Số điểm rẽ không cho biết tuyến có gây áp lực lên nguồn nước hay cộng đồng hay không."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 10,
+      "title": "Chuẩn bị logistics cho những năm tới",
+      "summary": "Một khu logistics nằm ở vùng trũng có thể bị gián đoạn khi mưa lớn, nhưng di dời ngay cũng có thể ảnh hưởng đến người lao động và việc làm hiện tại. Quyết định công bằng cần bảo vệ người đang phụ thuộc vào khu vực này mà không để thế hệ sau gánh rủi ro và chi phí bảo trì bị bỏ quên.",
+      "learning_objectives": [
+        "Đánh giá cách rủi ro hiện tại và tương lai ảnh hưởng khác nhau đến các thế hệ.",
+        "So sánh các biện pháp chuẩn bị theo mức độ cấp thiết và tính khả thi.",
+        "Đề xuất một lộ trình triển khai theo giai đoạn có theo dõi và điều chỉnh."
+      ],
+      "facts": [
+        "Một quyết định quy hoạch có thể tạo lợi ích trước mắt nhưng để lại chi phí bảo trì hoặc rủi ro gián đoạn cho người sử dụng trong tương lai.",
+        "Công bằng giữa các thế hệ không có nghĩa là bỏ qua sinh kế hiện tại; cần xem ai nhận lợi ích, ai chịu rủi ro và ai có trách nhiệm duy trì biện pháp bảo vệ.",
+        "Chuẩn bị cho rủi ro nên xem xét các mắt xích phụ thuộc lẫn nhau, chẳng hạn khả năng tiếp cận khu vực, hoạt động của kho và sự an toàn của người lao động.",
+        "Triển khai theo giai đoạn có thể giúp xử lý nhu cầu cấp thiết trước, thu thập thông tin khi điều kiện thay đổi và điều chỉnh bước sau; tiến độ cần được xem xét lại nếu rủi ro hoặc tác động khác với dự kiến.",
+        "Một phương án bảo vệ chỉ hữu ích lâu dài nếu có người chịu trách nhiệm vận hành, bảo trì và thông báo khi điều kiện khiến phương án không còn phù hợp."
+      ],
+      "scenario": {
+        "context": "Một khu công nghiệp và kho hàng trong thành phố nằm ở vùng trũng; mưa lớn có thể làm một tuyến tiếp cận bị gián đoạn. Người lao động và doanh nghiệp phụ thuộc vào hoạt động hiện có, trong khi cư dân ở gần và các thế hệ tương lai có thể chịu hậu quả nếu rủi ro và việc bảo trì không được xử lý.",
+        "planning_challenge": "Thành phố phải giảm nguy cơ gián đoạn và bảo vệ người lao động mà không cam kết một giải pháp tốn nguồn lực ngay lập tức hoặc để lại nghĩa vụ không rõ ràng cho tương lai.",
+        "player_task": "Chọn thứ tự triển khai các bước chuẩn bị cho khu vực, giải thích cách bảo vệ nhu cầu hiện tại và cách đánh giá, điều chỉnh lộ trình khi có thêm thông tin.",
+        "constraints": [
+          "Khu vực dễ bị ảnh hưởng khi mưa lớn, nhưng mức độ và thời điểm gián đoạn không thể khẳng định trước.",
+          "Tuyến tiếp cận hiện tại phục vụ cả hoạt động logistics lẫn người lao động.",
+          "Nguồn lực trước mắt hạn chế, nên không thể thực hiện mọi thay đổi cùng lúc.",
+          "Một số phương án có thể cần bảo trì lâu dài và ảnh hưởng đến cư dân lân cận."
+        ],
+        "reflection_question": "Làm thế nào để quyết định hôm nay vừa bảo vệ việc làm và an toàn hiện tại, vừa không chuyển phần rủi ro hoặc nghĩa vụ bảo trì sang những người đến sau?"
+      },
+      "questions": [
+        {
+          "prompt": "Tiêu chí nào thể hiện công bằng giữa người lao động hiện nay và các thế hệ tương lai khi chuẩn bị cho nguy cơ gián đoạn?",
+          "explanation": "Công bằng cần xem xét cả sinh kế hiện tại lẫn rủi ro và nghĩa vụ được để lại cho tương lai. Chỉ bảo vệ một phía hoặc bỏ qua chi phí duy trì đều có thể tạo ra gánh nặng không công bằng.",
+          "options": [
+            {
+              "text": "Bảo vệ nhu cầu thiết yếu hiện tại, đồng thời xác định ai chịu trách nhiệm duy trì và giảm rủi ro về sau",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này tính đến cả lợi ích hiện tại lẫn hậu quả và nghĩa vụ dài hạn."
+            },
+            {
+              "text": "Ưu tiên mọi hoạt động hiện nay vì lợi ích tương lai chưa thể biết chắc",
+              "is_correct": false,
+              "feedback": "Bất định không làm mất đi trách nhiệm xem xét rủi ro dài hạn và chi phí bảo trì."
+            },
+            {
+              "text": "Dừng mọi hoạt động ngay để loại bỏ toàn bộ rủi ro cho người đến sau",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua tác động lên việc làm và sinh kế hiện tại, đồng thời không chứng minh rằng mọi rủi ro sẽ được loại bỏ."
+            },
+            {
+              "text": "Xây dựng biện pháp bảo vệ một lần rồi không cần xác định trách nhiệm bảo trì",
+              "is_correct": false,
+              "feedback": "Thiếu trách nhiệm bảo trì có thể khiến biện pháp suy giảm và để lại rủi ro cho người sử dụng sau này."
+            }
+          ]
+        },
+        {
+          "prompt": "Với nguồn lực hạn chế và thông tin về nguy cơ còn chưa chắc chắn, lộ trình nào phù hợp nhất?",
+          "explanation": "Triển khai theo giai đoạn giúp ưu tiên việc cần làm trước, theo dõi điều kiện và điều chỉnh bước tiếp theo khi có thêm thông tin. Đây không phải là lý do để trì hoãn mọi hành động cần thiết.",
+          "options": [
+            {
+              "text": "Trước hết xác định điểm dễ gián đoạn và trách nhiệm ứng phó, sau đó thực hiện các bước tiếp theo có theo dõi",
+              "is_correct": true,
+              "feedback": "Đúng. Lộ trình này gắn việc ưu tiên với thông tin cần thiết và cho phép điều chỉnh khi điều kiện thay đổi."
+            },
+            {
+              "text": "Thực hiện mọi thay đổi cùng lúc rồi kết thúc việc theo dõi sau khi hoàn thành",
+              "is_correct": false,
+              "feedback": "Cách làm này không phù hợp với nguồn lực hạn chế và không giúp điều chỉnh nếu rủi ro khác với dự kiến."
+            },
+            {
+              "text": "Chờ đến khi xảy ra gián đoạn lớn mới bắt đầu xác định điểm yếu và phân công trách nhiệm",
+              "is_correct": false,
+              "feedback": "Chờ đến lúc khủng hoảng mới lập kế hoạch có thể làm tăng thời gian gián đoạn và giảm khả năng bảo vệ người lao động."
+            },
+            {
+              "text": "Chọn một biện pháp cố định ngay và không xem xét lại dù điều kiện thay đổi",
+              "is_correct": false,
+              "feedback": "Thông tin mới có thể làm thay đổi ưu tiên, nên lộ trình cần có bước theo dõi và xem xét lại."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 11,
+      "title": "Từ phòng ngừa đến phục hồi hoạt động",
+      "summary": "Sự cố tại một cơ sở công nghiệp có thể ảnh hưởng đến người lao động, cư dân và môi trường xung quanh. Phân biệt phòng ngừa, chuẩn bị, ứng phó và phục hồi giúp thành phố chọn hành động phù hợp ở từng thời điểm, thay vì trông chờ một kế hoạch ứng phó duy nhất.",
+      "learning_objectives": [
+        "Phân biệt phòng ngừa, chuẩn bị, ứng phó và phục hồi trong bối cảnh công nghiệp.",
+        "Giải thích mối liên hệ giữa việc quản lý nguyên nhân và mức độ ảnh hưởng khi có sự cố.",
+        "Lựa chọn hành động phù hợp theo giai đoạn và nhu cầu của cộng đồng."
+      ],
+      "facts": [
+        "Phòng ngừa nhằm giảm khả năng xảy ra sự cố hoặc hạn chế nguồn gây hại; kiểm tra cách lưu trữ và xử lý vật liệu có thể là một phần của việc này.",
+        "Chuẩn bị diễn ra trước sự cố, chẳng hạn xác định người liên hệ, tuyến thông báo và cách phối hợp khi hoạt động bị gián đoạn.",
+        "Ứng phó là hành động trong và ngay sau sự cố để bảo vệ con người, kiểm soát tình huống và cung cấp thông tin cần thiết.",
+        "Phục hồi có thể gồm đánh giá hậu quả, xử lý ô nhiễm nếu có và khôi phục hoạt động an toàn; khởi động lại sớm không đồng nghĩa với đã phục hồi đầy đủ.",
+        "Kế hoạch ứng phó không thay thế phòng ngừa: một kế hoạch tốt có thể giảm thiệt hại nhưng không tự nó loại bỏ nguyên nhân của sự cố."
+      ],
+      "scenario": {
+        "context": "Trong một khu công nghiệp của thành phố, một số cơ sở sử dụng vật liệu có thể gây hại nếu bị rò rỉ. Cư dân gần đó lo rằng chất tràn có thể theo đường thoát nước; người lao động muốn biết phải làm gì nếu cơ sở phải tạm ngừng hoạt động. Thành phố cần kết nối công tác quản lý của doanh nghiệp với dịch vụ ứng cứu và thông tin cộng đồng.",
+        "planning_challenge": "Nguồn lực có hạn nên thành phố cần chọn cách kết hợp phòng ngừa, chuẩn bị, ứng phó và phục hồi, thay vì chỉ tập trung vào một giai đoạn.",
+        "player_task": "Xác định các hành động cần ưu tiên trước sự cố và nêu cách quyết định chuyển từ ứng phó sang phục hồi sau khi một vụ rò rỉ giả định xảy ra.",
+        "constraints": [
+          "Đường thoát nước có thể dẫn chất tràn ra khỏi khu công nghiệp.",
+          "Các cơ sở có quy trình và vật liệu khác nhau nên một kế hoạch chung cần được điều chỉnh theo từng nơi.",
+          "Người lao động và cư dân cần nhận thông tin dễ hiểu, nhưng không phải ai cũng có thể tham dự họp trực tiếp.",
+          "Thành phố chưa biết chắc liệu từng cơ sở có kiểm soát mọi nguồn rủi ro hay không."
+        ],
+        "reflection_question": "Nếu biện pháp phòng ngừa làm tăng công việc quản lý thường xuyên cho doanh nghiệp, thành phố nên cân bằng chi phí đó với nguy cơ và nhu cầu phục hồi như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao kiểm tra cách lưu trữ vật liệu và đường thoát nước trước khi xảy ra sự cố là biện pháp phòng ngừa?",
+          "explanation": "Việc kiểm tra trước sự cố có thể giúp nhận diện và xử lý nguyên nhân hoặc đường lan truyền tiềm tàng. Kế hoạch ứng phó vẫn cần thiết, nhưng chỉ chuẩn bị phản ứng không giải quyết nguyên nhân ban đầu.",
+          "options": [
+            {
+              "text": "Vì nó có thể giúp phát hiện và giảm nguy cơ rò rỉ hoặc lan chất tràn trước khi có sự cố",
+              "is_correct": true,
+              "feedback": "Đúng. Kiểm tra trước sự cố hướng vào nguyên nhân và khả năng chất gây hại lan ra môi trường."
+            },
+            {
+              "text": "Vì nó khôi phục ngay hoạt động sản xuất sau khi sự cố đã xảy ra",
+              "is_correct": false,
+              "feedback": "Khôi phục hoạt động thuộc giai đoạn phục hồi và còn phụ thuộc vào việc đánh giá an toàn sau sự cố."
+            },
+            {
+              "text": "Vì nó thay thế việc thông báo và phối hợp khi cần ứng phó khẩn cấp",
+              "is_correct": false,
+              "feedback": "Phòng ngừa có thể giảm rủi ro nhưng không loại bỏ nhu cầu ứng phó nếu sự cố vẫn xảy ra."
+            },
+            {
+              "text": "Vì nó chỉ cần được thực hiện sau khi cư dân đã báo cáo thiệt hại",
+              "is_correct": false,
+              "feedback": "Chờ đến khi có thiệt hại mới kiểm tra sẽ bỏ lỡ mục tiêu nhận diện rủi ro trước sự cố."
+            }
+          ]
+        },
+        {
+          "prompt": "Sau khi một vụ rò rỉ giả định đã được kiểm soát và người dân được thông báo, bước quy hoạch nào phù hợp nhất tiếp theo?",
+          "explanation": "Sau ứng phó cần đánh giá hậu quả và điều kiện an toàn, xử lý tác động còn lại nếu có, rồi mới khôi phục hoạt động phù hợp. Việc mở cửa ngay mà chưa kiểm tra có thể bỏ sót ảnh hưởng chưa được giải quyết.",
+          "options": [
+            {
+              "text": "Đánh giá khu vực và tác động còn lại, xử lý những vấn đề cần thiết rồi mới xem xét khôi phục hoạt động",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là cách chuyển có trách nhiệm từ ứng phó sang phục hồi mà vẫn xem xét an toàn và hậu quả."
+            },
+            {
+              "text": "Mở lại mọi hoạt động ngay khi chất tràn không còn nhìn thấy",
+              "is_correct": false,
+              "feedback": "Không nhìn thấy chất tràn không chứng minh rằng khu vực đã được đánh giá hoặc an toàn để hoạt động trở lại."
+            },
+            {
+              "text": "Kết thúc mọi thông tin với cư dân vì tình huống khẩn cấp đã qua",
+              "is_correct": false,
+              "feedback": "Cư dân có thể cần cập nhật về đánh giá, tác động còn lại và quá trình phục hồi."
+            },
+            {
+              "text": "Chỉ thay đổi tuyến xe hàng mà không xem xét nguồn rò rỉ hoặc khu vực bị ảnh hưởng",
+              "is_correct": false,
+              "feedback": "Điều chỉnh tuyến có thể liên quan đến giao thông, nhưng không xử lý nguyên nhân và hậu quả của chính sự cố."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 12,
+      "title": "Nhiều đường lui cho dòng hàng hóa",
+      "summary": "Khi một điểm phân phối hoặc tuyến tiếp cận bị gián đoạn, các cơ sở phụ thuộc vào đó có thể mất khả năng giao nhận. Dự phòng thực sự không chỉ là có thêm công trình; cần có một lựa chọn thay thế có thể hoạt động trong cùng tình huống gián đoạn và không tạo ra gánh nặng mới cho cộng đồng khác.",
+      "learning_objectives": [
+        "Giải thích vì sao dự phòng cần một phương án thay thế thực sự có thể sử dụng.",
+        "So sánh các phương án duy trì dịch vụ logistics khi một tuyến bị đóng.",
+        "Đánh giá tác động của phương án dự phòng lên những cộng đồng và tuyến đường khác."
+      ],
+      "facts": [
+        "Dự phòng là khả năng thay thế một mắt xích quan trọng khi nó không hoạt động; chỉ tăng lượng hàng tại cùng một điểm không nhất thiết tạo ra lựa chọn thay thế.",
+        "Các phương án dự phòng có thể gồm tuyến hoặc địa điểm khác, nhưng cần kiểm tra xem chúng có phụ thuộc vào cùng điểm nghẽn hay cùng gặp một dạng gián đoạn không.",
+        "Duy trì dịch vụ không chỉ là giữ hàng hóa ở đâu đó; người dùng cần có cách tiếp cận và quy trình phối hợp phù hợp khi phương án chính không sử dụng được.",
+        "Phân tán hoạt động có thể cải thiện tính liên tục nhưng cũng có thể tăng luồng xe hoặc áp lực lên khu vực mới, nên cần xem xét các tác động phân bố.",
+        "Kế hoạch liên tục cần xác định ai quyết định chuyển sang phương án thay thế và cách thông báo cho người lao động, doanh nghiệp và cộng đồng bị ảnh hưởng."
+      ],
+      "scenario": {
+        "context": "Một thành phố có một trung tâm phân phối phục vụ nhiều cơ sở nhỏ. Sau khi tuyến đường chính bị hư hại, hàng hóa khó tiếp cận trung tâm trong thời gian sửa chữa. Một kho thứ hai có thể đặt trên quỹ đất hạn chế: một vị trí vẫn phụ thuộc vào cây cầu trên tuyến chính, còn vị trí khác có lối tiếp cận không qua cầu nhưng gần khu dân cư.",
+        "planning_challenge": "Thành phố cần tăng tính liên tục của hoạt động logistics mà không nhầm lẫn giữa việc có thêm kho với việc có một phương án thay thế hoạt động được, và không bỏ qua tác động giao thông lên cư dân.",
+        "player_task": "So sánh hai vị trí cho phương án dự phòng. Chọn cách giảm phụ thuộc vào điểm nghẽn đồng thời xem xét luồng xe, người dùng dịch vụ và cách thông báo khi phải chuyển sang phương án thay thế.",
+        "constraints": [
+          "Tuyến chính và cây cầu có thể cùng bị gián đoạn trong một đợt sửa chữa.",
+          "Quỹ đất phù hợp cho kho hàng có hạn.",
+          "Vị trí có lối đi không qua cầu gần nhà ở và có thể tạo thêm giao thông ở khu vực đó.",
+          "Các cơ sở nhỏ cần biết trước cách tiếp cận dịch vụ khi trung tâm phân phối chính không hoạt động."
+        ],
+        "reflection_question": "Nếu một phương án dự phòng độc lập hơn làm tăng giao thông gần khu dân cư, thành phố nên cân nhắc biện pháp nào để tính liên tục không đạt được bằng cách đẩy chi phí sang cư dân?"
+      },
+      "questions": [
+        {
+          "prompt": "Điều gì làm cho một phương án logistics được xem là dự phòng thực sự khi tuyến chính bị gián đoạn?",
+          "explanation": "Dự phòng cần một lựa chọn có thể duy trì dịch vụ và không phụ thuộc vào cùng điểm nghẽn. Chỉ thêm hàng hoặc thêm công trình mà vẫn phải đi qua tuyến bị đóng không đảm bảo tính liên tục.",
+          "options": [
+            {
+              "text": "Có một cách tiếp cận hoặc điểm phục vụ thay thế có thể hoạt động khi mắt xích chính không dùng được",
+              "is_correct": true,
+              "feedback": "Đúng. Phương án thay thế cần khả thi trong chính tình huống khiến phương án chính bị gián đoạn."
+            },
+            {
+              "text": "Có thêm một kho hàng nhưng kho đó vẫn chỉ tiếp cận được qua cây cầu bị đóng",
+              "is_correct": false,
+              "feedback": "Kho mới vẫn phụ thuộc vào cùng điểm nghẽn nên có thể không duy trì được dịch vụ."
+            },
+            {
+              "text": "Tăng lượng hàng tại trung tâm phân phối chính để mọi cơ sở vẫn phụ thuộc vào một điểm",
+              "is_correct": false,
+              "feedback": "Tăng lượng hàng không giải quyết khả năng tiếp cận trung tâm khi tuyến đường bị gián đoạn."
+            },
+            {
+              "text": "Thông báo cho doanh nghiệp rằng họ cần tự tìm tuyến khác sau khi sự cố xảy ra",
+              "is_correct": false,
+              "feedback": "Thông báo đơn lẻ không tạo ra một tuyến hoặc cách phục vụ thay thế đã được xem xét trước."
+            }
+          ]
+        },
+        {
+          "prompt": "Hai vị trí kho khả thi: vị trí A gần trung tâm hiện tại nhưng vẫn phụ thuộc vào cây cầu; vị trí B có lối tiếp cận khác nhưng gần khu dân cư. Cách so sánh nào hợp lý nhất?",
+          "explanation": "Vị trí B giảm phụ thuộc vào cây cầu, nhưng có thể làm tăng tác động giao thông lên cư dân. Cần so sánh tính độc lập của phương án, khả năng phục vụ và cách giảm hoặc theo dõi tác động, thay vì chỉ tối ưu một tiêu chí.",
+          "options": [
+            {
+              "text": "So sánh khả năng duy trì dịch vụ khi cầu đóng và tác động giao thông của vị trí B lên cư dân",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này cân nhắc cả tính liên tục lẫn nguy cơ chuyển gánh nặng sang khu dân cư."
+            },
+            {
+              "text": "Chọn vị trí A vì gần trung tâm hiện tại, dù vẫn phụ thuộc vào cây cầu",
+              "is_correct": false,
+              "feedback": "Vị trí gần không giải quyết điểm yếu chung là phụ thuộc vào cây cầu."
+            },
+            {
+              "text": "Chọn vị trí B ngay vì lối đi khác luôn quan trọng hơn mọi tác động lên cư dân",
+              "is_correct": false,
+              "feedback": "Lối tiếp cận độc lập có giá trị, nhưng tác động giao thông đến khu dân cư cũng cần được xem xét và giảm thiểu."
+            },
+            {
+              "text": "Chọn vị trí có diện tích lớn hơn mà không so sánh tuyến tiếp cận",
+              "is_correct": false,
+              "feedback": "Diện tích không cho biết liệu phương án có hoạt động khi cầu đóng hoặc ảnh hưởng đến cộng đồng ra sao."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

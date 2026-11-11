@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "flood_protection",
+  "language_code": "vi",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0fd91c8e00a9b211006af4340a00a087d288efd00f46e545e5",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "Tìm đúng điểm nghẽn của dòng thoát nước",
+      "summary": "Một khu dân cư vẫn ngập dù đã có cống, vì nước chỉ thoát được khi cả tuyến dẫn và cửa xả hoạt động thông suốt. Xác định đúng điểm nghẽn giúp thành phố chọn việc cần làm trước, thay vì đầu tư thêm công trình không giải quyết nguyên nhân.",
+      "learning_objectives": [
+        "Phân biệt tình trạng thiếu công trình với tình trạng công trình hiện có hoạt động kém.",
+        "Giải thích cách một điểm tắc ở cuối tuyến có thể khiến nước ứ đọng ở thượng nguồn.",
+        "Ưu tiên một hành động phù hợp với nguyên nhân ngập đã xác định."
+      ],
+      "facts": [
+        "Cống thu nước trên đường không thể thoát hiệu quả nếu kênh dẫn hoặc cửa xả phía sau bị bồi lắng, tắc nghẽn hay quá hẹp so với dòng nước cần tiếp nhận.",
+        "Nước đọng lặp lại ở nhiều điểm nối vào cùng một tuyến có thể là dấu hiệu của nút thắt chung, chứ không nhất thiết là nhiều cống hỏng riêng lẻ.",
+        "Nạo vét hay khơi thông có thể cải thiện dòng chảy tại chỗ, nhưng cần xem nước sẽ đi đâu tiếp theo để tránh chuyển vấn đề xuống khu vực hạ lưu.",
+        "Xây thêm công trình không thay thế việc kiểm tra và bảo trì; lợi ích thực tế còn tùy tình trạng tuyến thoát nước và điều kiện mưa, địa hình."
+      ],
+      "scenario": {
+        "context": "Trong một khu dân cư thấp trũng của thành phố ở Eudapolis, nước thường đọng quanh một nút giao sau mưa. Cống ven đường vẫn hiện diện, nhưng người dân cho biết nước rút chậm và tuyến kênh phía sau khu phố có đoạn bị bồi lắng.",
+        "planning_challenge": "Thành phố cần xác định liệu vấn đề chính là thiếu năng lực thoát nước hay một điểm nghẽn trên tuyến hiện có. Kinh phí đầu tư có hạn, trong khi cư dân muốn giảm ngập sớm mà không làm tăng rủi ro cho khu vực hạ lưu.",
+        "player_task": "Chọn điểm cần kiểm tra và xử lý trước dựa trên đường đi của nước, rồi quyết định có cần đề xuất công trình mới sau khi đánh giá tuyến hiện có hay không.",
+        "constraints": [
+          "Các cống ven đường đã được xây dựng nhưng chưa có đánh giá gần đây về cửa xả.",
+          "Kênh phía sau khu phố tiếp nhận nước từ nhiều đường nhánh.",
+          "Khu vực hạ lưu cũng có nhà ở và có thể chịu ảnh hưởng nếu dòng nước được dẫn xuống nhanh hơn.",
+          "Ngân sách cho khảo sát và cải tạo không đủ để xử lý mọi vị trí cùng lúc."
+        ],
+        "reflection_question": "Nếu khơi thông tuyến kênh giúp khu phố này thoát nước nhanh hơn nhưng có thể làm tăng dòng chảy xuống hạ lưu, bạn sẽ cân nhắc những thông tin và biện pháp phối hợp nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Cống trên đường vẫn có nhưng nước ở nhiều điểm cùng rút chậm; đoạn kênh nhận nước phía sau lại bị bồi lắng. Cách giải thích nhân quả nào hợp lý nhất?",
+          "explanation": "Một điểm nghẽn phía sau có thể làm chậm cả tuyến, khiến nước từ nhiều cống nhánh không thoát được. Vì vậy cần kiểm tra khả năng dẫn và xả của tuyến chung, không chỉ nhìn từng miệng cống.",
+          "options": [
+            {
+              "text": "Các cống vẫn có mặt nên chắc chắn đủ khả năng thoát nước.",
+              "is_correct": false,
+              "feedback": "Có công trình không đồng nghĩa với công trình đang hoạt động hiệu quả; đoạn kênh bồi lắng có thể cản dòng nước."
+            },
+            {
+              "text": "Đoạn kênh bồi lắng có thể làm chậm dòng thoát từ nhiều cống phía trước.",
+              "is_correct": true,
+              "feedback": "Đây là mối liên hệ hợp lý: một điểm nghẽn chung có thể gây ứ nước ở nhiều nhánh nối vào tuyến."
+            },
+            {
+              "text": "Nước rút chậm chứng tỏ mọi khu phố trong thành phố đều thiếu cống.",
+              "is_correct": false,
+              "feedback": "Dữ kiện chỉ cho thấy một vấn đề trên tuyến phục vụ khu vực này, chưa đủ để kết luận toàn thành phố thiếu cống."
+            },
+            {
+              "text": "Chỉ cần mưa lớn hơn thường lệ thì tình trạng bồi lắng không còn liên quan.",
+              "is_correct": false,
+              "feedback": "Mưa có thể làm tình trạng nặng hơn, nhưng không loại trừ việc bồi lắng đang cản khả năng thoát nước."
+            }
+          ]
+        },
+        {
+          "prompt": "Khảo sát xác nhận đoạn kênh phía sau khu phố bị bồi lắng, còn các cống nhánh không có dấu hiệu hư hỏng. Bước ưu tiên nào phù hợp nhất?",
+          "explanation": "Xử lý và đánh giá lại điểm nghẽn đã được xác nhận là bước trực tiếp gắn với nguyên nhân. Sau đó, thành phố có thể xem xét công trình mới nếu tuyến vẫn không đáp ứng nhu cầu và đã đánh giá tác động hạ lưu.",
+          "options": [
+            {
+              "text": "Khơi thông đoạn kênh, theo dõi dòng thoát và kiểm tra ảnh hưởng tới hạ lưu.",
+              "is_correct": true,
+              "feedback": "Hành động này nhắm đúng điểm nghẽn đã xác nhận và vẫn tính đến nơi nước được dẫn tới."
+            },
+            {
+              "text": "Xây thêm cống ở mọi con đường trước khi kiểm tra lại tuyến kênh.",
+              "is_correct": false,
+              "feedback": "Thêm cống nhánh có thể không giúp nếu điểm nghẽn phía sau vẫn còn."
+            },
+            {
+              "text": "Đặt một trạm bơm chống ngập ở nút giao mà không xem xét cửa xả.",
+              "is_correct": false,
+              "feedback": "Bơm nước tới một tuyến nhận nước đang bị cản trở có thể không giải quyết được nút thắt của toàn hệ thống."
+            },
+            {
+              "text": "Chuyển toàn bộ dòng nước sang khu dân cư hạ lưu để giữ đường phố khô ráo.",
+              "is_correct": false,
+              "feedback": "Cách này chuyển rủi ro sang cư dân khác thay vì xử lý nguyên nhân và phối hợp thoát nước."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Bảo vệ đến được những ai?",
+      "summary": "Một công trình gần nhà không đồng nghĩa mọi hộ đều được bảo vệ: hiệu quả phụ thuộc vào hướng nước, phạm vi che chắn và các khu vực nằm ngoài phạm vi đó. Thành phố cần phân biệt ngập do nước sông tràn với nước mưa đọng cục bộ để lựa chọn giải pháp công bằng và phù hợp.",
+      "learning_objectives": [
+        "Giải thích vì sao khoảng cách tới công trình không đủ để chứng minh một hộ được bảo vệ.",
+        "Phân biệt phạm vi bảo vệ trước nước sông với giải pháp cho nước mưa đọng tại chỗ.",
+        "So sánh hai cách tiếp cận dựa trên nguồn gây ngập và nhóm cư dân được hưởng lợi."
+      ],
+      "facts": [
+        "Khả năng một hộ được bảo vệ phụ thuộc vào việc công trình có chặn hoặc kiểm soát đúng đường nước gây ngập hay không, chứ không chỉ vào khoảng cách đến công trình.",
+        "Đê chắn lũ có thể hữu ích với nguy cơ nước sông tràn ở khu vực được bảo vệ, nhưng không tự động giải quyết nước mưa tích tụ ở phía sau hoặc ngoài phạm vi che chắn.",
+        "Hồ điều tiết nước mưa có thể tạo chỗ lưu giữ nước mưa tại khu vực phù hợp; hiệu quả phụ thuộc vào vị trí, điều kiện địa hình và khả năng vận hành, bảo trì.",
+        "Bản đồ phạm vi phục vụ cần thể hiện cả nơi được hưởng lợi và nơi có thể còn rủi ro, nhất là các khu thấp trũng hoặc bị ngăn cách bởi đường sá."
+      ],
+      "scenario": {
+        "context": "Một thành phố ở Eudapolis cân nhắc bảo vệ khu trung tâm ven sông bằng đê chắn lũ. Ở phía sau khu trung tâm, một cụm nhà thuê thấp trũng thường bị đọng nước mưa; cư dân tại đây phải đi vòng qua một tuyến đường lớn để tới khu vực có hệ thống thoát nước tốt hơn.",
+        "planning_challenge": "Đê có thể giảm nguy cơ nước sông tràn vào khu vực nằm trong phạm vi bảo vệ, nhưng chưa chắc xử lý được nước mưa đọng ở cụm nhà phía sau. Thành phố phải so sánh phương án bảo vệ theo tuyến với giải pháp xử lý nước tại khu thấp trũng, trong khi đất trống hạn chế.",
+        "player_task": "Xác định nhóm dân cư nào được mỗi phương án bảo vệ và chọn cách so sánh hai phương án theo nguồn gây ngập, phạm vi phục vụ và khả năng tiếp cận an toàn.",
+        "constraints": [
+          "Nguy cơ tràn từ sông và tình trạng đọng nước mưa có nguồn gốc khác nhau.",
+          "Đất trống gần cụm nhà thấp trũng có thể dùng cho hồ điều tiết nước mưa nhưng cũng được cư dân sử dụng làm không gian sinh hoạt.",
+          "Một tuyến đường lớn khiến việc đi lại giữa cụm nhà và các dịch vụ ở trung tâm khó khăn hơn.",
+          "Kinh phí đầu tư và năng lực bảo trì không đủ để xây dựng mọi phương án cùng lúc."
+        ],
+        "reflection_question": "Khi một phương án bảo vệ phần đông cư dân nhưng để lại một cụm nhà ít được tiếp cận dịch vụ, bạn sẽ cân nhắc công bằng và thứ tự đầu tư như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Một hộ ở gần đê chắn lũ nhưng nằm ngoài khu vực được đê bảo vệ và thường ngập do nước mưa đọng. Kết luận nào đúng nhất về khả năng được bảo vệ của hộ này?",
+          "explanation": "Sự bảo vệ phụ thuộc vào đường nước gây ngập và phạm vi công trình tác động tới, không phải chỉ vào khoảng cách. Đê nhằm ứng phó với nguy cơ nước sông tràn không tự động xử lý nước mưa đọng ngoài phạm vi đó.",
+          "options": [
+            {
+              "text": "Hộ đó chắc chắn được bảo vệ vì ở gần công trình.",
+              "is_correct": false,
+              "feedback": "Khoảng cách gần không chứng minh hộ nằm trong phạm vi bảo vệ hoặc công trình xử lý đúng nguồn gây ngập."
+            },
+            {
+              "text": "Hộ đó có thể vẫn gặp ngập vì nguồn và đường nước gây ngập nằm ngoài phạm vi đê.",
+              "is_correct": true,
+              "feedback": "Đây là cách đánh giá đúng: cần xét phạm vi che chắn và phân biệt nước sông với nước mưa đọng."
+            },
+            {
+              "text": "Hộ đó chỉ được bảo vệ nếu có lối đi bộ trực tiếp tới đê.",
+              "is_correct": false,
+              "feedback": "Lối đi tới công trình không quyết định công trình có kiểm soát được đường nước gây ngập hay không."
+            },
+            {
+              "text": "Đê chắn lũ luôn xử lý được mọi dạng ngập trong khu vực lân cận.",
+              "is_correct": false,
+              "feedback": "Một công trình không mặc nhiên giải quyết được các nguồn ngập khác nhau hoặc những nơi ngoài phạm vi phục vụ."
+            }
+          ]
+        },
+        {
+          "prompt": "Đê chắn lũ được đề xuất cho khu trung tâm ven sông, còn cụm nhà phía sau thường ngập do nước mưa đọng. Cách so sánh hai phương án nào giúp ra quyết định hợp lý nhất?",
+          "explanation": "Cần đối chiếu từng giải pháp với nguồn gây ngập và xác định ai nằm trong phạm vi hưởng lợi. Đê có thể phù hợp với nguy cơ nước sông, còn hồ điều tiết nước mưa có thể phù hợp hơn với nước mưa tại chỗ nếu địa điểm và điều kiện vận hành thích hợp.",
+          "options": [
+            {
+              "text": "Chọn đê vì một công trình lớn chắc chắn bảo vệ mọi khu phố cùng lúc.",
+              "is_correct": false,
+              "feedback": "Quy mô công trình không cho biết nó xử lý được nước mưa đọng ở ngoài phạm vi bảo vệ hay không."
+            },
+            {
+              "text": "Chọn hồ điều tiết chỉ vì cụm nhà cần thêm không gian sinh hoạt.",
+              "is_correct": false,
+              "feedback": "Không gian sinh hoạt là một lợi ích cần cân nhắc, nhưng quyết định còn phải xét khả năng xử lý nguồn ngập và vị trí phù hợp."
+            },
+            {
+              "text": "Đối chiếu nguồn gây ngập, phạm vi được bảo vệ và nhóm cư dân hưởng lợi của từng phương án.",
+              "is_correct": true,
+              "feedback": "So sánh theo nguyên nhân và phạm vi giúp tránh nhầm lẫn giữa bảo vệ ven sông với xử lý nước mưa tại chỗ."
+            },
+            {
+              "text": "Chọn phương án đặt gần khu trung tâm nhất để cư dân dễ nhìn thấy công trình.",
+              "is_correct": false,
+              "feedback": "Vị trí dễ nhìn thấy không thay thế việc xác định nơi có rủi ro và đường đi của nước."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Nhu cầu tăng nhanh, phạm vi phục vụ chưa theo kịp",
+      "summary": "Dân số tăng có thể làm nhiều người cùng chịu rủi ro, nhưng số dân đông không phải yếu tố duy nhất quyết định nơi cần ưu tiên. Thành phố cần đặt nhu cầu dân cư cạnh mức phơi nhiễm và khoảng trống trong phạm vi thoát nước để phân bổ nguồn lực có căn cứ.",
+      "learning_objectives": [
+        "Nhận diện khu vực có rủi ro cao khi nhu cầu dân cư tăng nhanh hơn phạm vi phục vụ.",
+        "So sánh mật độ dân cư với địa hình, mức phơi nhiễm và tình trạng hạ tầng.",
+        "Đề xuất thứ tự ưu tiên dựa trên mức độ rủi ro và nhóm người chịu ảnh hưởng."
+      ],
+      "facts": [
+        "Nhiều cư dân hơn trong khu vực có nguy cơ có thể làm tăng số người bị ảnh hưởng, nhưng không tự nó cho biết mức độ ngập hay khả năng thoát nước.",
+        "Đánh giá rủi ro cần xem nơi ở có thấp trũng hoặc gần đường nước, cư dân có được hệ thống phục vụ hay không, và họ có thể tiếp cận hỗ trợ ra sao.",
+        "Phạm vi công trình trên bản đồ không đồng nghĩa với dịch vụ hiệu quả: điểm nghẽn, bảo trì và đường thoát phía sau đều có thể hạn chế kết quả.",
+        "Ưu tiên dựa chỉ trên số đơn khiếu nại có thể bỏ sót nơi người dân ít có điều kiện báo cáo hoặc nơi chưa có dịch vụ để nhận ra vấn đề."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư mới đang mở rộng ở rìa thành phố trong Eudapolis. Một phần khu vực nằm trên nền đất thấp; dân số tăng khiến ngày càng nhiều hộ sống gần các tuyến thoát nước hiện có, nhưng một số dãy nhà chưa được phục vụ rõ ràng. Người cao tuổi trong khu thường khó di chuyển khi đường bị ngập.",
+        "planning_challenge": "Thành phố có nguồn lực khảo sát và lập kế hoạch hạn chế, cần chọn nơi ưu tiên giữa khu mới đông dân đang phát triển và một khu cũ có nhiều phản ánh ngập. Số dân, mức phơi nhiễm và phạm vi hạ tầng không trùng nhau hoàn toàn.",
+        "player_task": "Chọn tiêu chí để chẩn đoán khu vực cần ưu tiên, sau đó đề xuất khu vực nên được khảo sát hoặc cải thiện trước dựa trên dân số, địa hình và khoảng trống phục vụ.",
+        "constraints": [
+          "Dữ liệu hiện có về số hộ và tình trạng ngập chưa đầy đủ ở khu mới.",
+          "Một phần cư dân mới sống trên nền thấp trũng, nhưng không phải toàn bộ khu mở rộng đều có cùng mức rủi ro.",
+          "Tuyến thoát nước hiện hữu phục vụ một số dãy nhà nhưng chưa được kiểm tra khả năng hoạt động đến cửa xả.",
+          "Nguồn lực khảo sát ban đầu chỉ đủ tập trung vào một số khu vực."
+        ],
+        "reflection_question": "Nếu dữ liệu ban đầu thiếu nhất ở nơi có nhiều cư dân dễ bị ảnh hưởng, bạn sẽ cân bằng nhu cầu khảo sát thêm với việc cải thiện hạ tầng ngay như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Khu vực nào cần được xem là có nguy cơ cần khảo sát ưu tiên nhất?",
+          "explanation": "Sự kết hợp giữa dân cư đông, địa hình thấp trũng và phạm vi thoát nước chưa rõ tạo căn cứ mạnh hơn để khảo sát so với chỉ dựa vào số dân hoặc số phản ánh.",
+          "options": [
+            {
+              "text": "Khu đông dân nhất, dù nằm trên nền cao và đã được kiểm tra tuyến thoát nước.",
+              "is_correct": false,
+              "feedback": "Số dân quan trọng nhưng chưa đủ để xác định rủi ro nếu địa hình và tình trạng phục vụ khác nhau."
+            },
+            {
+              "text": "Khu có ít phản ánh nhất, vì ít phản ánh nghĩa là ngập ít.",
+              "is_correct": false,
+              "feedback": "Thiếu phản ánh có thể do người dân ít có điều kiện báo cáo hoặc dữ liệu chưa đầy đủ."
+            },
+            {
+              "text": "Các dãy nhà thấp trũng đông cư dân nhưng chưa rõ có được tuyến thoát nước phục vụ hiệu quả hay không.",
+              "is_correct": true,
+              "feedback": "Lựa chọn này kết hợp mức phơi nhiễm, số người có thể bị ảnh hưởng và khoảng trống thông tin về dịch vụ."
+            },
+            {
+              "text": "Khu có tuyến thoát nước dài nhất, bất kể dân cư và điều kiện địa hình.",
+              "is_correct": false,
+              "feedback": "Chiều dài tuyến không cho biết nơi nào có nhiều người phơi nhiễm hoặc dịch vụ đang thiếu."
+            }
+          ]
+        },
+        {
+          "prompt": "Nguồn lực khảo sát ban đầu chỉ đủ tập trung vào một nơi. Khu thấp trũng đông dân ở khu mới chưa rõ mức phục vụ, còn khu cũ có nhiều phản ánh nhưng đã có tuyến thoát nước được kiểm tra. Nên ưu tiên gì?",
+          "explanation": "Khảo sát khu thấp trũng đông dân có thể làm rõ khoảng trống dịch vụ và rủi ro chưa được ghi nhận. Quyết định này xét đồng thời mức phơi nhiễm, số người có thể chịu ảnh hưởng và sự thiếu chắc chắn về phạm vi phục vụ.",
+          "options": [
+            {
+              "text": "Dồn toàn bộ nguồn lực vào khu có nhiều phản ánh nhất, không cần xét mức phục vụ hiện có.",
+              "is_correct": false,
+              "feedback": "Phản ánh là thông tin hữu ích nhưng không thay thế việc so sánh mức rủi ro và tình trạng hạ tầng."
+            },
+            {
+              "text": "Ưu tiên khảo sát các dãy nhà thấp trũng đông dân chưa rõ phạm vi phục vụ, rồi dùng kết quả để chọn cải thiện.",
+              "is_correct": true,
+              "feedback": "Cách này nhắm vào nơi vừa có mức phơi nhiễm đáng kể vừa có khoảng trống thông tin quan trọng cho quyết định."
+            },
+            {
+              "text": "Chia nguồn lực đều cho mọi khu vực mà không xét địa hình hay dân cư.",
+              "is_correct": false,
+              "feedback": "Chia đều có thể bỏ qua khác biệt lớn về rủi ro và nhu cầu giữa các khu vực."
+            },
+            {
+              "text": "Chỉ đầu tư vào tuyến thoát nước mới trước khi xác định khu nào chưa được phục vụ.",
+              "is_correct": false,
+              "feedback": "Xây mới trước khi biết nơi thiếu dịch vụ có thể không nhắm đúng nhu cầu hoặc nguyên nhân."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Giữ không gian cho nước và cho cư dân",
+      "summary": "Một vùng thấp ven dòng nước có thể vừa là nơi sinh kế, vừa là không gian cần giữ để hạn chế xây dựng ở nơi dễ ngập. Quy hoạch phải cân bằng khả năng dành chỗ cho nước với nhu cầu nhà ở, tiếp cận không gian xanh và sự công bằng giữa các khu dân cư.",
+      "learning_objectives": [
+        "Đánh giá cách bố trí không gian thoát lũ ảnh hưởng khác nhau tới các nhóm cư dân.",
+        "So sánh nhu cầu nhà ở, sinh kế và việc duy trì một vùng có thể ngập.",
+        "Giải thích hậu quả dài hạn của việc xây dựng trong khu vực thường có nước dâng."
+      ],
+      "facts": [
+        "Giữ lại một phần vùng thấp làm không gian mở có thể hạn chế việc đặt thêm nhà ở vào nơi dễ ngập và tạo chỗ cho nước, nhưng hiệu quả phụ thuộc vào địa hình và cách quản lý.",
+        "Một công viên vùng ngập lũ cần được thiết kế để không làm mất chức năng không gian cho nước; việc có tên là công viên không tự bảo đảm khả năng giảm ngập.",
+        "Lợi ích không công bằng nếu một khu được hưởng không gian xanh và giảm rủi ro trong khi cư dân lân cận vẫn khó tiếp cận hoặc chịu tác động của dòng nước.",
+        "Xây nhà ở trong vùng thường ngập có thể làm tăng số người và tài sản phơi nhiễm, đồng thời khiến thành phố khó điều chỉnh sử dụng đất về sau."
+      ],
+      "scenario": {
+        "context": "Một vùng đất thấp gần dòng nước trong thành phố ở Eudapolis hiện được một số hộ trồng rau theo mùa. Thành phố cân nhắc giữ một phần làm công viên vùng ngập lũ; cư dân khu nhà ở đông đúc bên cạnh muốn có không gian xanh dễ tiếp cận, trong khi nhu cầu nhà ở cũng đang tăng.",
+        "planning_challenge": "Dành đất cho vùng ngập lũ có thể bảo toàn không gian cho nước và tạo tiện ích công cộng, nhưng có thể ảnh hưởng tới sinh kế hiện tại. Nếu chuyển toàn bộ đất thành nhà ở, thành phố có thể đưa thêm cư dân vào vùng phơi nhiễm và giảm lựa chọn sử dụng đất về lâu dài.",
+        "player_task": "Đề xuất cách bố trí và tiếp cận công viên vùng ngập lũ sao cho vẫn giữ được chức năng không gian cho nước, đồng thời cân nhắc sinh kế và nhu cầu của khu dân cư lân cận.",
+        "constraints": [
+          "Một phần đất thấp thường nhận nước khi mực nước dâng, nhưng mức độ và thời điểm thay đổi theo điều kiện địa phương.",
+          "Các hộ trồng rau phụ thuộc vào khu đất này và cần được tính đến trong quyết định sử dụng đất.",
+          "Khu dân cư đông đúc bên cạnh hiện thiếu không gian mở dễ tiếp cận.",
+          "Đường lớn và ranh đất hiện hữu có thể khiến lối vào công viên thuận tiện hơn cho một số cư dân so với những người khác."
+        ],
+        "reflection_question": "Bạn sẽ đánh đổi thế nào giữa giữ đất cho nước, bảo vệ sinh kế hiện tại và tạo không gian công cộng công bằng cho các khu dân cư?"
+      },
+      "questions": [
+        {
+          "prompt": "Quy hoạch công viên vùng ngập lũ chỉ bố trí lối vào thuận tiện từ khu nhà ở khá giả; cư dân đông đúc bên kia đường lớn khó tiếp cận. Điều chỉnh nào cải thiện công bằng mà vẫn giữ mục tiêu quy hoạch?",
+          "explanation": "Cải thiện lối tiếp cận cho khu dân cư đang thiếu không gian xanh giúp phân phối lợi ích công bằng hơn, trong khi vẫn có thể giữ phần đất thấp làm không gian cho nước.",
+          "options": [
+            {
+              "text": "Giữ nguyên lối vào vì công viên nằm gần mọi khu dân cư trên bản đồ.",
+              "is_correct": false,
+              "feedback": "Khoảng cách trên bản đồ không phản ánh đầy đủ rào cản đi lại do đường lớn và vị trí lối vào."
+            },
+            {
+              "text": "Bổ sung lối tiếp cận an toàn từ khu dân cư ít được phục vụ, đồng thời giữ phần đất cần thiết cho nước.",
+              "is_correct": true,
+              "feedback": "Cách này xem xét ai tiếp cận được lợi ích công cộng mà không bỏ qua chức năng không gian cho nước."
+            },
+            {
+              "text": "Chuyển toàn bộ công viên thành nhà ở để đáp ứng nhu cầu nhà ở trước mắt.",
+              "is_correct": false,
+              "feedback": "Phương án này có thể đưa thêm cư dân vào vùng phơi nhiễm và loại bỏ không gian mở dự kiến dành cho nước."
+            },
+            {
+              "text": "Đóng công viên với mọi cư dân để tránh phải xử lý khác biệt về tiếp cận.",
+              "is_correct": false,
+              "feedback": "Đóng cửa không giải quyết sự bất bình đẳng mà còn loại bỏ lợi ích công cộng của công viên."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố chuyển phần lớn vùng đất thấp thường nhận nước thành nhà ở, hệ quả dài hạn nào cần được cân nhắc nhất?",
+          "explanation": "Xây dựng có thể làm tăng số cư dân và tài sản nằm trong vùng phơi nhiễm, đồng thời thu hẹp lựa chọn giữ không gian cho nước. Mức độ tác động tùy địa hình và điều kiện cụ thể, nhưng quyết định sử dụng đất có thể khó đảo ngược.",
+          "options": [
+            {
+              "text": "Nhu cầu bảo trì thoát nước sẽ biến mất vì nhà ở thay thế đất trống.",
+              "is_correct": false,
+              "feedback": "Xây nhà không loại bỏ nước mưa hay nhu cầu vận hành và bảo trì hạ tầng."
+            },
+            {
+              "text": "Mọi cư dân sẽ được bảo vệ như nhau vì nhà ở mới tạo ra khu dân cư đồng nhất.",
+              "is_correct": false,
+              "feedback": "Nhà ở mới không tự bảo đảm mức phơi nhiễm, khả năng tiếp cận dịch vụ hay năng lực ứng phó của các hộ là như nhau."
+            },
+            {
+              "text": "Khu đất chắc chắn sẽ không còn ngập sau khi được xây dựng.",
+              "is_correct": false,
+              "feedback": "Xây dựng không bảo đảm loại bỏ nguy cơ ngập; kết quả còn phụ thuộc điều kiện địa phương và hạ tầng."
+            },
+            {
+              "text": "Có thể tăng số người phơi nhiễm và làm giảm không gian có thể dành cho nước trong tương lai.",
+              "is_correct": true,
+              "feedback": "Đây là hệ quả dài hạn cần cân nhắc vì sử dụng đất có thể làm tăng mức phơi nhiễm và thu hẹp các lựa chọn quy hoạch sau này."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Tính cả bảo trì vào kế hoạch thoát nước",
+      "summary": "Trạm bơm hay kênh mới chỉ là một phần của dịch vụ thoát nước; nhân lực, điện và bảo trì cũng quyết định hệ thống có hoạt động khi cần hay không. Thành phố cần so sánh đầu tư mới với khả năng duy trì toàn bộ tuyến và xem nước được đưa tới đâu.",
+      "learning_objectives": [
+        "Nêu các phụ thuộc vận hành có thể ảnh hưởng đến hoạt động của hệ thống bơm và thoát nước.",
+        "So sánh đầu tư xây dựng với nguồn lực bảo trì trong suốt vòng đời công trình.",
+        "Nhận diện nguy cơ chuyển ngập tới khu vực khác khi tăng khả năng bơm hoặc dẫn nước."
+      ],
+      "facts": [
+        "Trạm bơm cần điều kiện vận hành phù hợp, trong đó nguồn điện, nhân lực và bảo trì có thể ảnh hưởng đến khả năng hoạt động; xây dựng xong không đồng nghĩa dịch vụ luôn sẵn sàng.",
+        "Một trạm bơm không thể tự giải quyết điểm nghẽn ở kênh nhận nước hoặc cửa xả; các phần của tuyến cần được xem như một hệ thống liên kết.",
+        "Kế hoạch vòng đời cần tính cả kiểm tra, sửa chữa và nguồn lực vận hành, không chỉ quyết định xây dựng ban đầu.",
+        "Tăng tốc độ bơm hoặc dẫn nước có thể làm thay đổi thời điểm và lượng nước tới hạ lưu; tác động thực tế phụ thuộc điều kiện tuyến nhận nước và cần được đánh giá."
+      ],
+      "scenario": {
+        "context": "Một khu thấp trũng trong thành phố ở Eudapolis đã có trạm bơm và kênh thoát nước, nhưng đội bảo trì phải phục vụ nhiều khu vực. Cư dân muốn xây thêm trạm bơm để giảm thời gian đường bị ngập; khu dân cư hạ lưu lo rằng nước sẽ tới kênh của họ nhanh hơn.",
+        "planning_challenge": "Thành phố phải lựa chọn giữa mở rộng năng lực bơm và củng cố vận hành, bảo trì các công trình hiện có. Nguồn điện đôi khi gián đoạn, còn tình trạng kênh nhận nước chưa được kiểm tra đầy đủ.",
+        "player_task": "Đánh giá các phụ thuộc giữa trạm bơm, nguồn điện, bảo trì và kênh hạ lưu; sau đó đề xuất thứ tự hành động và cách xem xét tác động ngoài khu vực được bơm.",
+        "constraints": [
+          "Đội bảo trì hiện có ít thời gian để kiểm tra thêm công trình mới.",
+          "Nguồn điện có thể gián đoạn và chưa có phương án vận hành thay thế được xác nhận.",
+          "Khả năng tiếp nhận của đoạn kênh hạ lưu chưa được đánh giá gần đây.",
+          "Cư dân ở khu thấp trũng cần giảm ngập, trong khi cư dân hạ lưu không muốn rủi ro bị chuyển sang khu mình."
+        ],
+        "reflection_question": "Nếu thành phố chỉ đủ nguồn lực để ưu tiên một việc trước mắt, bạn sẽ chọn tăng năng lực bơm hay củng cố độ tin cậy của hệ thống hiện có, và cần thêm bằng chứng nào để bảo vệ quyết định?"
+      },
+      "questions": [
+        {
+          "prompt": "Thành phố đang xem xét thêm trạm bơm, nhưng nguồn điện đôi khi gián đoạn và kênh nhận nước chưa được kiểm tra. Nhận định nào mô tả đúng nhất các phụ thuộc của hệ thống?",
+          "explanation": "Bơm cần điều kiện vận hành, bảo trì và tuyến nhận nước phù hợp. Nếu một mắt xích không hoạt động, thêm công suất bơm chưa chắc cải thiện dịch vụ như mong muốn.",
+          "options": [
+            {
+              "text": "Cần đánh giá nguồn điện, năng lực bảo trì và khả năng tiếp nhận của kênh cùng với đề xuất trạm bơm.",
+              "is_correct": true,
+              "feedback": "Đây là cách nhìn hệ thống: công trình mới phụ thuộc vào vận hành và các đoạn nối tiếp nhận nước."
+            },
+            {
+              "text": "Chỉ cần xây trạm bơm, vì các điều kiện vận hành không ảnh hưởng tới thoát nước.",
+              "is_correct": false,
+              "feedback": "Nguồn điện và bảo trì có thể ảnh hưởng đến khả năng vận hành, nên không thể bỏ qua."
+            },
+            {
+              "text": "Chỉ cần kiểm tra kênh hạ lưu, vì trạm bơm không cần nhân lực hay bảo trì.",
+              "is_correct": false,
+              "feedback": "Kênh nhận nước là một phụ thuộc, nhưng không phải phụ thuộc duy nhất; công trình bơm cũng cần được vận hành và bảo trì."
+            },
+            {
+              "text": "Trì hoãn mọi kiểm tra cho đến khi trạm bơm mới hoạt động.",
+              "is_correct": false,
+              "feedback": "Chờ đến sau khi xây dựng mới tìm hiểu các điều kiện có thể khiến thành phố bỏ sót rủi ro quan trọng."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu tăng cường bơm nước khỏi khu thấp trũng trước khi đánh giá kênh hạ lưu, hệ quả ngoài dự kiến nào cần được xem xét?",
+          "explanation": "Nước được bơm ra khỏi một khu vực vẫn phải đi tới nơi tiếp nhận. Nếu dòng nước tới nhanh hơn hoặc nhiều hơn khả năng xử lý của tuyến hạ lưu, rủi ro có thể bị chuyển thay vì được giải quyết; điều này cần được đánh giá chứ không thể khẳng định chắc chắn sẽ xảy ra.",
+          "options": [
+            {
+              "text": "Mọi khu vực hạ lưu sẽ chắc chắn khô ráo hơn vì nước được bơm đi.",
+              "is_correct": false,
+              "feedback": "Bơm khỏi một nơi không bảo đảm nước biến mất; điều kiện của tuyến tiếp nhận vẫn quan trọng."
+            },
+            {
+              "text": "Nhu cầu bảo trì sẽ giảm tự động vì trạm bơm mới thay thế toàn bộ hệ thống cũ.",
+              "is_correct": false,
+              "feedback": "Công trình mới không tự loại bỏ nhu cầu kiểm tra, bảo trì các phần còn lại của hệ thống."
+            },
+            {
+              "text": "Dòng nước nhanh hơn có thể gây thêm áp lực cho kênh hạ lưu, nên cần đánh giá trước.",
+              "is_correct": true,
+              "feedback": "Phương án này nhận diện khả năng chuyển rủi ro và nêu đúng nhu cầu kiểm tra tuyến nhận nước."
+            },
+            {
+              "text": "Người dân khu thấp trũng sẽ không còn cần thông tin về ngập sau khi có máy bơm.",
+              "is_correct": false,
+              "feedback": "Một trạm bơm không loại bỏ mọi bất định hay nhu cầu chuẩn bị, nhất là khi điều kiện vận hành có thể thay đổi."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Ưu tiên bảo vệ người chịu rủi ro cao",
+      "summary": "Chỉ nhìn vào giá trị tài sản hoặc số đơn bồi thường có thể bỏ sót người thuê nhà, người cao tuổi và hộ ít khả năng tự phục hồi sau ngập. Thành phố cần đánh giá chính sách theo mức phơi nhiễm và năng lực ứng phó, rồi theo dõi xem lợi ích có đến được các nhóm dễ bị tổn thương hay không.",
+      "learning_objectives": [
+        "Đánh giá liệu tiêu chí phân bổ đầu tư có bỏ sót nhóm dễ bị tổn thương hay không.",
+        "Đề xuất cách kết hợp mức phơi nhiễm với khả năng ứng phó khi ưu tiên bảo vệ.",
+        "Chọn chỉ báo theo dõi có thể bộc lộ khác biệt về rủi ro giữa các nhóm cư dân."
+      ],
+      "facts": [
+        "Giá trị tài sản và số đơn yêu cầu bồi thường không phản ánh đầy đủ số người phơi nhiễm hoặc khả năng phục hồi; người thuê nhà và hộ không có bảo hiểm có thể ít được thể hiện trong dữ liệu.",
+        "Ưu tiên bảo vệ cần xem xét nơi dễ ngập, số người có thể chịu ảnh hưởng và khả năng tiếp cận hỗ trợ, thay vì chỉ dùng một chỉ số kinh tế.",
+        "Số công trình hoàn thành cho biết tiến độ xây dựng nhưng không tự chứng minh cư dân đã giảm ngập hay dịch vụ hoạt động ổn định.",
+        "Theo dõi tình trạng ngập và gián đoạn dịch vụ theo khu vực và nhóm cư dân giúp nhận ra chênh lệch mà số trung bình toàn thành phố có thể che khuất."
+      ],
+      "scenario": {
+        "context": "Một thành phố ở Eudapolis đang lập thứ tự đầu tư chống ngập. Một số khu nhà cũ có nhiều người cao tuổi và người thuê nhà, trong đó nhiều người khó di chuyển khi đường ngập. Dữ liệu hiện có chủ yếu ghi nhận thiệt hại tài sản và yêu cầu bồi thường.",
+        "planning_challenge": "Chính sách hiện tại có thể ưu tiên nơi có nhiều yêu cầu bồi thường nhất, nhưng dễ bỏ sót hộ không có bảo hiểm hoặc ít khả năng báo cáo. Thành phố cần cân nhắc tiêu chí công bằng và cách kiểm tra xem các biện pháp có thực sự giảm gián đoạn cho nhóm chịu rủi ro cao hay không.",
+        "player_task": "Đánh giá chính sách phân bổ hiện tại, đề xuất tiêu chí ưu tiên bao gồm mức phơi nhiễm và khả năng ứng phó, rồi chọn một chỉ báo theo dõi có thể so sánh kết quả giữa các nhóm cư dân.",
+        "constraints": [
+          "Hồ sơ bồi thường không bao phủ đầy đủ người thuê nhà và hộ không có bảo hiểm.",
+          "Một số cư dân cao tuổi hoặc khó di chuyển khó rời nhà khi đường bị ngập.",
+          "Dữ liệu về độ sâu và thời gian ngập chưa được ghi nhận đồng đều giữa các khu.",
+          "Nguồn lực đầu tư hạn chế nên thành phố phải giải thích rõ vì sao chọn khu vực này trước khu vực khác."
+        ],
+        "reflection_question": "Làm thế nào để phân bổ nguồn lực công bằng khi dữ liệu về nhóm ít có khả năng báo cáo còn thiếu, mà vẫn giữ quyết định dựa trên bằng chứng?"
+      },
+      "questions": [
+        {
+          "prompt": "Chính sách hiện ưu tiên khu vực có nhiều hồ sơ bồi thường nhất. Đánh giá nào phù hợp nhất với mục tiêu giảm rủi ro bất bình đẳng?",
+          "explanation": "Hồ sơ bồi thường có thể bỏ sót người thuê nhà và hộ không có bảo hiểm. Bổ sung mức phơi nhiễm, số người chịu ảnh hưởng và khả năng ứng phó giúp chính sách nhận diện nhu cầu rộng hơn.",
+          "options": [
+            {
+              "text": "Giữ nguyên tiêu chí vì hồ sơ bồi thường phản ánh đầy đủ mọi nhóm bị ngập.",
+              "is_correct": false,
+              "feedback": "Dữ kiện cho biết một số nhóm có thể ít xuất hiện trong hồ sơ, nên tiêu chí này có nguy cơ bỏ sót họ."
+            },
+            {
+              "text": "Ưu tiên nơi có giá trị tài sản cao nhất, bất kể ai sinh sống ở đó.",
+              "is_correct": false,
+              "feedback": "Giá trị tài sản không cho biết đầy đủ số người phơi nhiễm hay khả năng tự ứng phó của cư dân."
+            },
+            {
+              "text": "Chỉ ưu tiên nơi có nhiều người cao tuổi, không cần xem xét mức phơi nhiễm.",
+              "is_correct": false,
+              "feedback": "Tình trạng dễ bị tổn thương quan trọng, nhưng cần kết hợp với nguy cơ ngập và phạm vi bảo vệ."
+            },
+            {
+              "text": "Kết hợp mức phơi nhiễm, số người chịu ảnh hưởng và khả năng ứng phó, đồng thời xem xét những nhóm ít có hồ sơ bồi thường.",
+              "is_correct": true,
+              "feedback": "Cách này bù đắp giới hạn của dữ liệu hiện có và xem xét cả nguy cơ lẫn khả năng phục hồi của cư dân."
+            }
+          ]
+        },
+        {
+          "prompt": "Thành phố muốn biết liệu các biện pháp chống ngập có giảm gián đoạn một cách công bằng hay không. Chỉ báo nào hữu ích nhất?",
+          "explanation": "Theo dõi tần suất hoặc thời gian gián đoạn do ngập, phân tách theo khu vực và nhóm cư dân, giúp phát hiện khác biệt mà số công trình hoàn thành hoặc mức trung bình chung có thể che khuất.",
+          "options": [
+            {
+              "text": "Tổng số công trình chống ngập đã xây dựng, không cần xem nơi nào được phục vụ.",
+              "is_correct": false,
+              "feedback": "Số công trình cho biết hoạt động xây dựng, nhưng không cho biết nhóm nào còn bị ngập hoặc gián đoạn."
+            },
+            {
+              "text": "Tần suất hoặc thời gian gián đoạn do ngập theo khu vực và nhóm cư dân dễ bị tổn thương.",
+              "is_correct": true,
+              "feedback": "Chỉ báo này gắn với trải nghiệm của cư dân và cho phép nhận diện chênh lệch giữa các nhóm."
+            },
+            {
+              "text": "Mức trung bình toàn thành phố về thiệt hại tài sản, không phân tách theo khu vực.",
+              "is_correct": false,
+              "feedback": "Số trung bình có thể che khuất tình trạng nghiêm trọng ở một khu hoặc một nhóm dân cư."
+            },
+            {
+              "text": "Số hộ có tên trong hồ sơ bồi thường của các năm trước.",
+              "is_correct": false,
+              "feedback": "Chỉ số này có thể tiếp tục bỏ sót người thuê nhà và hộ không có bảo hiểm, đồng thời không trực tiếp theo dõi gián đoạn hiện tại."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

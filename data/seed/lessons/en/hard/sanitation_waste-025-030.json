@@ -1,0 +1,520 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "sanitation_waste",
+  "language_code": "en",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0f750ab124a573fb006af4234948ec87d2aafb45ef07177205",
+  "lessons": [
+    {
+      "scenario_number": 25,
+      "title": "Listen Before Expanding the Sewer System",
+      "summary": "Residents can often pinpoint service gaps that citywide maps miss, but their reports need to be considered alongside how wastewater is collected and treated. The planning challenge is to respond to urgent problems without moving pollution elsewhere or investing in only one part of a connected system.",
+      "learning_objectives": [
+        "Compare residents’ reports with service and operational information to diagnose gaps.",
+        "Identify dependencies between wastewater collection, treatment, and safe discharge.",
+        "Evaluate how a proposed intervention could shift risks to another neighbourhood."
+      ],
+      "facts": [
+        "Resident reports can reveal when and where failures occur, but people with fewer ways to report problems may be underrepresented; use several ways to gather input.",
+        "Wastewater service depends on a chain: sewage must be collected, conveyed to treatment, treated, and discharged or otherwise managed appropriately.",
+        "Adding or extending collection can fail to improve outcomes if treatment or ongoing operations are not able to manage the additional flow.",
+        "Citywide service averages can hide neighbourhoods that remain unconnected or experience repeated failures; examine outcomes by place and by group.",
+        "A remedy that reduces visible problems in one location may transfer untreated discharges or nuisance to another, so assess the whole service path."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, residents of low-lying neighbourhoods report recurring sewage backups and dirty water entering a drainage channel. Some streets have collection connections while nearby households do not. Residents say the problems worsen at particular times, but city records describe service mostly in citywide totals.",
+        "planning_challenge": "The city must decide whether to extend collection, address failures in the existing system, or improve treatment and operations. Residents want relief soon, while planners need to avoid sending more wastewater into a system that cannot manage it safely.",
+        "player_task": "Compare resident-reported locations and timing with collection coverage, system condition, treatment operations, and discharge observations. Recommend which linked parts of the service should be investigated or addressed first, and explain how residents will help evaluate the alternatives.",
+        "constraints": [
+          "Staff and funding are limited, so the city cannot investigate every location at once.",
+          "Some low-lying streets are difficult to access for inspection, and residents’ reports are unevenly represented in existing records.",
+          "Collection, treatment, and discharge are managed by different teams with incomplete shared information.",
+          "Residents need timely action, but a quick fix in one neighbourhood could shift problems downstream."
+        ],
+        "reflection_question": "How would you balance residents’ urgent reports with uncertainty about the causes, and what would convince you that an intervention had improved the whole service rather than shifted the problem?"
+      },
+      "questions": [
+        {
+          "prompt": "Residents report backups in connected homes, while an outfall shows signs of pollution and some nearby households lack connections. Which diagnosis best accounts for the system dependencies?",
+          "explanation": "Comparing collection coverage and condition with treatment operations and discharge evidence helps locate where the service chain is failing. Resident knowledge helps direct and interpret that investigation.",
+          "options": [
+            {
+              "text": "Extend collection wherever households lack a connection, then assess treatment later.",
+              "is_correct": false,
+              "feedback": "This addresses an access gap but may send more wastewater into a system whose treatment and operating arrangements have not been checked."
+            },
+            {
+              "text": "Combine residents’ reports with checks of collection, treatment operations, and discharge conditions before choosing linked interventions.",
+              "is_correct": true,
+              "feedback": "This examines the connected service chain and uses local knowledge to guide a diagnosis rather than assuming one component explains every problem."
+            },
+            {
+              "text": "Improve treatment operations first and assume that will resolve backups and gaps in collection.",
+              "is_correct": false,
+              "feedback": "Treatment may be part of the problem, but it cannot by itself connect unserved households or repair failures in the collection system."
+            },
+            {
+              "text": "Use citywide service totals to rank neighbourhoods and investigate only the lowest-scoring area.",
+              "is_correct": false,
+              "feedback": "Averages can hide local failures and uneven reporting, so they are not enough to explain the specific backups and pollution described."
+            }
+          ]
+        },
+        {
+          "prompt": "The city extends collection in one area before confirming the receiving system’s treatment and operating arrangements. What unintended consequence should planners consider?",
+          "explanation": "More collection can be beneficial only if the rest of the service chain can manage what it receives. Otherwise, the intervention could shift untreated releases or other failures downstream rather than resolving them.",
+          "options": [
+            {
+              "text": "The new connections will ensure that all wastewater is safely managed, regardless of treatment conditions.",
+              "is_correct": false,
+              "feedback": "Connections improve access, but they do not guarantee that wastewater will be treated or safely managed afterward."
+            },
+            {
+              "text": "Additional wastewater could add pressure to an inadequately prepared system and shift pollution risks to downstream communities.",
+              "is_correct": true,
+              "feedback": "This recognizes a plausible unintended consequence and shows why collection plans should be coordinated with treatment and operations."
+            },
+            {
+              "text": "Residents in the newly connected area will stop reporting service problems, so monitoring will no longer be needed there.",
+              "is_correct": false,
+              "feedback": "Connections do not eliminate the need to monitor service; ongoing failures or unequal outcomes could otherwise go unnoticed."
+            },
+            {
+              "text": "A downstream discharge issue would prove that residents’ reports about backups were inaccurate.",
+              "is_correct": false,
+              "feedback": "Both problems may be real and related. Treating them as mutually exclusive would weaken diagnosis and community trust."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 26,
+      "title": "Reduce Waste Without Passing the Burden On",
+      "summary": "A policy that reduces waste today can benefit future residents, but only if collection and safe handling remain dependable. The city must judge immediate convenience against long-term obligations and make sure apparent progress is not simply uncollected waste or a burden shifted to another community.",
+      "learning_objectives": [
+        "Evaluate a waste policy for present benefits, long-term obligations, and distribution of burdens.",
+        "Select an indicator that reflects policy outcomes without concealing service failures.",
+        "Explain why implementation and continued operation matter alongside policy design."
+      ],
+      "facts": [
+        "Waste reduction policies can lessen the amount needing disposal, but their results depend on whether residents can use practical collection and sorting services.",
+        "A fall in waste reaching disposal is not proof of prevention if collection has become unreliable or waste is being handled unsafely elsewhere.",
+        "Tracking outcomes by neighbourhood can reveal whether access to collection and the policy’s benefits are uneven.",
+        "The burdens of a waste system include continued operation and maintenance, not only the initial decision to build or expand facilities.",
+        "Policies should be reviewed over time because changes in household practices, growth, and service reliability may alter their effects."
+      ],
+      "scenario": {
+        "context": "A growing city in Eudapolis relies heavily on sending mixed household waste to a waste facility. Residents want reliable collection and less litter now, while city staff note that future residents will inherit the consequences of continued disposal and the work of maintaining services.",
+        "planning_challenge": "The city is considering a policy to reduce avoidable waste and encourage sorting, while maintaining dependable collection and safe handling. A simple reduction in recorded disposal could look successful even if waste is missed or shifted elsewhere.",
+        "player_task": "Assess whether the proposed policy protects both current service and future residents. Recommend a monitoring indicator and explain how it would be checked for uneven access or uncollected waste.",
+        "constraints": [
+          "Residents have different access to space and time for sorting, so a policy may not be equally practical for everyone.",
+          "Collection teams have limited capacity to change service arrangements all at once.",
+          "The city has incomplete information about waste that is missed or handled outside recorded routes.",
+          "Future waste volumes and residents’ participation are uncertain, so the policy will need review."
+        ],
+        "reflection_question": "What immediate inconvenience or cost would you consider acceptable to reduce the burden on future residents, and how would you ensure that burden is not simply shifted onto less-served neighbourhoods?"
+      },
+      "questions": [
+        {
+          "prompt": "Which policy approach best balances a near-term improvement with the city’s responsibility to future residents?",
+          "explanation": "A sound approach seeks to reduce waste while preserving dependable collection and safe handling. It also checks who can participate and whether any burden is being displaced rather than reduced.",
+          "options": [
+            {
+              "text": "Keep the current disposal approach unchanged so residents face no new expectations.",
+              "is_correct": false,
+              "feedback": "This may preserve convenience in the short term, but it does not address the long-term burden or test alternatives."
+            },
+            {
+              "text": "Reduce avoidable waste while maintaining reliable collection, checking who can participate, and reviewing where residual waste goes.",
+              "is_correct": true,
+              "feedback": "This links immediate service, fairness, and long-term waste reduction, while allowing the city to detect displacement or unequal effects."
+            },
+            {
+              "text": "Set a citywide reduction target and judge success only by the amount recorded at the waste facility.",
+              "is_correct": false,
+              "feedback": "Recorded disposal alone can fall because of missed collection or unrecorded handling, not because waste was prevented."
+            },
+            {
+              "text": "Ask residents to sort more waste but postpone changes to collection and safe handling until participation rises.",
+              "is_correct": false,
+              "feedback": "The policy could place responsibility on residents without providing the service arrangements needed to make participation practical."
+            }
+          ]
+        },
+        {
+          "prompt": "The city wants to know whether its policy is reducing the amount requiring disposal without mistaking missed collection for success. Which indicator is most useful?",
+          "explanation": "Tracking residual waste sent for disposal over time helps measure the intended change. Checking it alongside missed-collection reports and differences between neighbourhoods helps reveal whether a lower recorded amount reflects service failure instead.",
+          "options": [
+            {
+              "text": "The number of public messages praising the policy, counted across the whole city.",
+              "is_correct": false,
+              "feedback": "Public response can offer useful context, but it does not directly show how much waste is still being sent for disposal or missed by collection."
+            },
+            {
+              "text": "The trend in residual waste sent for disposal, interpreted alongside missed-collection reports and neighbourhood access.",
+              "is_correct": true,
+              "feedback": "This focuses on the policy’s intended outcome while checking whether apparent progress hides unreliable or unequal service."
+            },
+            {
+              "text": "The number of households that say they intend to sort waste in the future.",
+              "is_correct": false,
+              "feedback": "Intentions do not establish what happens to waste or whether collection and handling are dependable."
+            },
+            {
+              "text": "The total amount collected, without distinguishing where it came from or what happened afterward.",
+              "is_correct": false,
+              "feedback": "A citywide collection total can hide uneven service and does not indicate whether waste was reduced or safely handled."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 27,
+      "title": "Keep Sanitation Going Through a Flood",
+      "summary": "A flood can interrupt the roads and facilities that sanitation services depend on, putting some residents at greater risk than others. Recovery planning should identify who has lost safe service and prepare workable alternatives, rather than assuming that restoring one damaged asset will restore service for everyone.",
+      "learning_objectives": [
+        "Assess service coverage by identifying residents who lack safe sanitation during disruption.",
+        "Compare recovery priorities using access, vulnerability, and service dependencies.",
+        "Choose a contingency approach that supports safe service during a prolonged interruption."
+      ],
+      "facts": [
+        "The location of a facility does not show who can access its service; coverage depends on connections, routes, and whether operations can continue.",
+        "Averages can conceal neighbourhoods with no safe alternative, so recovery priorities should consider who is affected and how long service has been unavailable.",
+        "A single interruption can disrupt multiple linked steps, such as collection, transport, treatment, and safe handling.",
+        "Pre-arranged contingency responsibilities and communication can make it easier to coordinate an emergency response, though they cannot remove all disruption.",
+        "Temporary arrangements need safeguards and a clear path back to normal service so that short-term measures do not create lasting health or environmental problems."
+      ],
+      "scenario": {
+        "context": "After heavy flooding in a city in Eudapolis, a damaged access road interrupts service to a wastewater treatment facility. Some neighbourhoods still have functioning collection routes, while low-lying homes and a care home report backups. Repairs may take time, and residents need clear information about safe sanitation options.",
+        "planning_challenge": "The city must restore essential service while avoiding a recovery plan that serves accessible areas first and leaves isolated residents without safe alternatives. It also needs to manage wastewater safely while normal operations are disrupted.",
+        "player_task": "Prioritize recovery using a map of affected households, routes, and available safe alternatives. Recommend a contingency plan for a prolonged interruption and identify who must coordinate it.",
+        "constraints": [
+          "Flood damage makes some roads and inspection locations inaccessible.",
+          "The treatment facility’s normal operation is interrupted, and the repair timeline is uncertain.",
+          "Residents differ in their ability to travel or manage temporary sanitation arrangements.",
+          "Emergency teams, service operators, and community support groups have separate responsibilities and need to coordinate."
+        ],
+        "reflection_question": "How should the city balance restoring its main facility with providing safe alternatives for people who remain cut off, especially if the disruption lasts longer than expected?"
+      },
+      "questions": [
+        {
+          "prompt": "Which information should guide the city’s first recovery priorities if the goal is to restore safe sanitation fairly?",
+          "explanation": "Mapping which residents lack safe service, where alternatives are unavailable, and which routes remain usable helps target support based on actual coverage rather than the visibility of damaged infrastructure.",
+          "options": [
+            {
+              "text": "Repair the most visible damaged site first, then estimate which neighbourhoods may still need help.",
+              "is_correct": false,
+              "feedback": "Visible damage matters, but this approach may delay assistance to residents whose lack of safe service is less visible."
+            },
+            {
+              "text": "Map affected households and service routes, identify who lacks a safe alternative, and prioritize support using that coverage information.",
+              "is_correct": true,
+              "feedback": "This focuses on who is actually without service and accounts for access and alternative options when setting priorities."
+            },
+            {
+              "text": "Restore service first in neighbourhoods closest to the facility, regardless of whether other areas have alternatives.",
+              "is_correct": false,
+              "feedback": "Proximity does not guarantee access or measure need; distant or isolated residents may have fewer safe options."
+            },
+            {
+              "text": "Divide response effort evenly across all neighbourhoods without checking where service was interrupted.",
+              "is_correct": false,
+              "feedback": "Equal effort on paper can leave people with the most serious or prolonged service gaps without enough support."
+            }
+          ]
+        },
+        {
+          "prompt": "If normal treatment remains unavailable for an uncertain period, which plan is the strongest resilience measure?",
+          "explanation": "A prepared contingency should specify safe temporary handling, a workable alternative where available, responsibilities, communication, and a route back to normal service. This limits reliance on improvised or unsafe responses.",
+          "options": [
+            {
+              "text": "Ask each neighbourhood to store wastewater until the main facility is repaired, without coordinating storage or pickup.",
+              "is_correct": false,
+              "feedback": "Uncoordinated storage can create safety and environmental risks, especially for residents with limited space or support."
+            },
+            {
+              "text": "Activate a coordinated contingency that uses verified safe alternatives or controlled temporary handling, with clear responsibilities and public updates.",
+              "is_correct": true,
+              "feedback": "This provides a managed response for the interruption while recognizing that safe handling, coordination, and communication are all necessary."
+            },
+            {
+              "text": "Send all wastewater through the nearest available route and rely on operators to resolve problems as they arise.",
+              "is_correct": false,
+              "feedback": "An unverified route may transfer risk and offers no clear plan for residents or operators during a prolonged disruption."
+            },
+            {
+              "text": "Wait for the damaged access road to reopen before arranging any alternative service.",
+              "is_correct": false,
+              "feedback": "Waiting may prolong unsafe conditions for residents whose service has already been interrupted."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 28,
+      "title": "Make Service Indicators Useful to Everyone",
+      "summary": "A city dashboard can create confidence without showing whether sanitation works from collection through treatment. Useful monitoring depends on agencies agreeing what they measure and on residents helping interpret gaps that formal records may miss.",
+      "learning_objectives": [
+        "Identify how shared definitions and responsibilities support coordinated service monitoring.",
+        "Compare indicators for whether they show effective service rather than activity alone.",
+        "Design a decision process that uses residents’ knowledge alongside operational records."
+      ],
+      "facts": [
+        "An activity count, such as pickups recorded, does not by itself show whether waste reached safe handling or whether wastewater was treated.",
+        "Agencies need shared definitions, timing, and responsibility for data across a service chain; otherwise, their separate measures may not fit together.",
+        "Complaints can reveal recurring problems, but low complaint counts may reflect barriers to reporting rather than good service.",
+        "Residents can identify route, timing, and access issues that formal records may overlook, and participation should include groups who face barriers to attending.",
+        "Indicators are most useful when they prompt a review and response, not when they are treated as a complete description of service quality."
+      ],
+      "scenario": {
+        "context": "A city in Eudapolis is building a service dashboard after residents report missed waste collections and wastewater problems. The collection team records completed routes, the treatment operator records facility activity, and neighbourhood offices log complaints using different definitions and reporting periods.",
+        "planning_challenge": "The city needs measures that show whether service is working across institutional boundaries. It is also considering route and schedule changes, but residents know that some streets and collection times are poorly represented in the current records.",
+        "player_task": "Recommend how agencies should coordinate a meaningful set of service indicators, then design a way for affected residents to inform the route and schedule decision before it is finalized.",
+        "constraints": [
+          "Departments use inconsistent definitions and reporting periods.",
+          "Complaint records are sparse in neighbourhoods where residents face language or access barriers.",
+          "Route changes may improve access in one area while disrupting service timing in another.",
+          "Staff time for data coordination and public engagement is limited."
+        ],
+        "reflection_question": "How would you keep indicators comparable over time while allowing residents to challenge what the numbers appear to say?"
+      },
+      "questions": [
+        {
+          "prompt": "The collection team and treatment operator report different measures using inconsistent definitions. What should the city do first to make system-wide monitoring useful?",
+          "explanation": "Shared definitions, responsibilities, and review procedures let teams connect information across service stages and identify where a failure occurs. Without that coordination, separate measures may give a misleading picture.",
+          "options": [
+            {
+              "text": "Publish both sets of measures immediately and let residents decide how to reconcile them.",
+              "is_correct": false,
+              "feedback": "Residents’ perspectives matter, but inconsistent measures cannot reliably describe the service chain without institutional coordination."
+            },
+            {
+              "text": "Agree on shared definitions, reporting periods, and responsible teams, then review linked measures across collection and treatment.",
+              "is_correct": true,
+              "feedback": "This creates a coherent basis for comparing service stages and assigning follow-up when the measures reveal a gap."
+            },
+            {
+              "text": "Use only the collection team’s completed-route count because it is easiest to obtain.",
+              "is_correct": false,
+              "feedback": "Completed routes do not show what happens after collection or whether the wider service is effective."
+            },
+            {
+              "text": "Replace all operational measures with complaint counts to give community experience priority.",
+              "is_correct": false,
+              "feedback": "Complaints are valuable evidence, but barriers to reporting and differences in access mean they cannot stand in for all service information."
+            }
+          ]
+        },
+        {
+          "prompt": "The city is considering new collection routes and schedules. Which process best uses community participation in that decision?",
+          "explanation": "Residents can identify practical access and timing problems before changes are finalized. Combining that knowledge with operational review, and explaining how feedback affected the decision, supports a more informed and accountable choice.",
+          "options": [
+            {
+              "text": "Choose the routes using existing records, then tell residents what schedule they must follow.",
+              "is_correct": false,
+              "feedback": "This misses residents’ local knowledge and gives them no chance to identify problems before the decision is fixed."
+            },
+            {
+              "text": "Invite affected residents, including people facing reporting barriers, to review route options and describe access problems before the city decides.",
+              "is_correct": true,
+              "feedback": "This includes people with relevant local knowledge early enough to inform the choice, while leaving the city responsible for evaluating the options."
+            },
+            {
+              "text": "Ask only residents who regularly attend city meetings to select the routes for all neighbourhoods.",
+              "is_correct": false,
+              "feedback": "Meeting attendees may not represent people who face barriers or have different collection needs."
+            },
+            {
+              "text": "Let residents submit complaints after the new routes begin and use those reports as the only review method.",
+              "is_correct": false,
+              "feedback": "Post-change complaints can help, but relying on them alone misses the chance to prevent foreseeable access problems and may exclude quieter groups."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 29,
+      "title": "Choose a Waste Site With Clear Criteria",
+      "summary": "A proposed recycling center could support waste sorting, but its location affects neighbouring uses, travel routes, and the environment. Comparing sites requires explicit criteria: a compatible use and convenient access do not erase local exposure, while avoiding one impact can create another.",
+      "learning_objectives": [
+        "Compare proposed sites using surrounding land uses, access, and nearby residents.",
+        "Evaluate environmental trade-offs without assuming recycling eliminates other impacts.",
+        "State conditions and uncertainties that should influence a siting recommendation."
+      ],
+      "facts": [
+        "A site’s compatibility depends on its surroundings and the activities it brings, including vehicle movements and possible nuisance; a land-use label alone is not enough.",
+        "Good access can reduce some travel burdens, but routes and nearby residents also matter when evaluating a site.",
+        "A site near sensitive habitat may pose different environmental concerns from one near homes; neither should be dismissed without considering local conditions.",
+        "Recycling can reduce the amount sent for disposal if materials are collected and processed effectively, but it does not automatically cancel transport or site impacts.",
+        "A transparent comparison identifies criteria, affected groups, possible mitigations, and uncertainties before a site is selected."
+      ],
+      "scenario": {
+        "context": "A city in Eudapolis is considering a recycling center. One candidate parcel is in an established industrial area beside an existing freight corridor, but homes are nearby. Another is farther from homes but near a wetland, and heavy trucks would need to pass through residential streets to reach it. Residents and environmental groups have asked the city to explain how it will compare the options.",
+        "planning_challenge": "The city wants a site that fits surrounding land uses and can be reached reliably, while avoiding undue exposure for residents and protecting sensitive habitat. No option avoids every concern.",
+        "player_task": "Compare the two candidate sites using land-use compatibility, access, resident exposure, and habitat protection. Recommend a site or identify what evidence and safeguards are needed before making a choice.",
+        "constraints": [
+          "The industrial parcel is near homes, so access advantages do not remove the need to assess local exposure.",
+          "The farther parcel is near a wetland, and its truck route would pass through residential streets.",
+          "The city has not yet completed site-specific environmental and traffic assessments.",
+          "Residents and environmental groups disagree about which impacts deserve priority."
+        ],
+        "reflection_question": "Which impacts should carry the most weight in your comparison, and how should the city respond if later evidence changes its understanding of either site?"
+      },
+      "questions": [
+        {
+          "prompt": "Using surrounding uses and access as the land-use compatibility criteria, which conclusion is most defensible about the candidate sites?",
+          "explanation": "The industrial parcel is more consistent with the existing industrial setting and freight access, but nearby homes still require careful assessment and safeguards. Compatibility is a reasoned comparison, not proof that a site has no impacts.",
+          "options": [
+            {
+              "text": "The farther parcel is automatically the best fit because it is not beside an industrial area.",
+              "is_correct": false,
+              "feedback": "Distance from industry alone does not establish compatibility; the wetland and residential truck route also matter."
+            },
+            {
+              "text": "The industrial parcel appears more compatible with existing use and freight access, subject to evaluating and addressing effects on nearby homes.",
+              "is_correct": true,
+              "feedback": "This uses the stated land-use and access criteria while recognizing that proximity to residents remains an important constraint."
+            },
+            {
+              "text": "Either parcel is equally compatible because both are outside the city center.",
+              "is_correct": false,
+              "feedback": "Being outside the center does not address the different neighbouring uses, access routes, or affected groups."
+            },
+            {
+              "text": "The wetland-adjacent parcel is the only compatible choice because it is farther from homes.",
+              "is_correct": false,
+              "feedback": "This overlooks habitat concerns and the proposed truck route through residential streets."
+            }
+          ]
+        },
+        {
+          "prompt": "How should the city compare the environmental trade-off between the industrial parcel and the farther parcel?",
+          "explanation": "A defensible comparison considers habitat disturbance, vehicle travel, and effects on nearby residents together. Expected recycling benefits do not guarantee that these other impacts will be outweighed.",
+          "options": [
+            {
+              "text": "Assume the recycling center’s environmental benefit makes either site preferable to continued disposal.",
+              "is_correct": false,
+              "feedback": "Recycling may reduce disposal when the service works effectively, but that does not establish that a particular site’s impacts are acceptable."
+            },
+            {
+              "text": "Compare site-specific habitat, travel, and resident-exposure effects, then choose only if the preferred site can meet the city’s stated safeguards.",
+              "is_correct": true,
+              "feedback": "This evaluates multiple environmental and community effects instead of treating one benefit or one harm as decisive by itself."
+            },
+            {
+              "text": "Choose the wetland-adjacent parcel because fewer nearby homes means there are no environmental trade-offs.",
+              "is_correct": false,
+              "feedback": "Sensitive habitat can be affected even where fewer people live nearby, and the truck route creates additional impacts."
+            },
+            {
+              "text": "Choose the industrial parcel because existing freight access proves that its vehicle impacts will be negligible.",
+              "is_correct": false,
+              "feedback": "Existing access may help, but it does not prove that added travel or effects on nearby residents are negligible."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 30,
+      "title": "Build Sanitation Into the City’s Future",
+      "summary": "A growing city must coordinate housing expansion with the collection, treatment, and waste services residents will rely on for decades. A fair long-term strategy serves people facing gaps now, accounts for ongoing operations, and stages future changes so that one system does not fall behind another.",
+      "learning_objectives": [
+        "Evaluate who benefits now and who may inherit deferred service and maintenance burdens.",
+        "Compare phased strategies that coordinate land growth with sanitation services.",
+        "Identify review evidence that could guide later stages when future conditions are uncertain."
+      ],
+      "facts": [
+        "Expanding housing without planning collection and treatment can leave residents with access to homes but not dependable sanitation.",
+        "A long-term plan should account for ongoing operations and maintenance, not only initial construction decisions.",
+        "Intergenerational fairness includes addressing current service gaps while avoiding plans that leave future residents with deferred risks or obligations.",
+        "Phasing allows a city to learn from service performance before committing to later steps, but only if review findings can change the plan.",
+        "Coordination across housing, collection, treatment, and waste handling can reduce the risk that one system becomes a bottleneck while another expands."
+      ],
+      "scenario": {
+        "context": "A growing city in Eudapolis is planning new housing at its edge while some established neighbourhoods still experience unreliable sanitation and waste collection. Planners expect continued growth but are uncertain about its pace. Existing staff and service arrangements are already stretched, and future residents will depend on decisions made today.",
+        "planning_challenge": "The city must connect housing growth to sanitation and waste services without neglecting current residents or leaving future generations with under-maintained systems. The sequence matters because housing, collection, treatment, and ongoing operations depend on one another.",
+        "player_task": "Propose a long-term strategy that identifies who should receive attention first, how housing and service investments should be coordinated, and what evidence should guide later phases.",
+        "constraints": [
+          "Available staff and funding cannot support every improvement at once.",
+          "Some established neighbourhoods have current service gaps while growth is being planned elsewhere.",
+          "The pace and location of future growth are uncertain.",
+          "Treatment, collection, housing, and waste operations are managed through different plans and teams."
+        ],
+        "reflection_question": "How would you balance urgent improvements for current residents with investment for future residents, and what would make you revise the sequence as conditions change?"
+      },
+      "questions": [
+        {
+          "prompt": "Which strategy best meets an intergenerational fairness criterion that protects both current residents and people who will live in the city later?",
+          "explanation": "Fairness requires addressing present service gaps without creating deferred operational burdens for the future. Coordinating growth with service provision and ongoing care avoids treating future residents as an afterthought.",
+          "options": [
+            {
+              "text": "Direct all available attention to new housing so future residents have places to live, and revisit current service gaps later.",
+              "is_correct": false,
+              "feedback": "This gives future growth priority but leaves current residents with known problems and may allow them to worsen."
+            },
+            {
+              "text": "Address urgent existing gaps while coordinating new housing with collection, treatment, and plans for continued operation.",
+              "is_correct": true,
+              "feedback": "This recognizes needs across generations and links new development to the services and ongoing responsibilities it requires."
+            },
+            {
+              "text": "Focus only on current service repairs and make no provision for the sanitation needs of planned growth.",
+              "is_correct": false,
+              "feedback": "This responds to current needs but risks leaving future residents without services designed alongside their homes."
+            },
+            {
+              "text": "Build as much service infrastructure as possible now and leave operating arrangements for a later administration.",
+              "is_correct": false,
+              "feedback": "Initial construction alone does not ensure dependable service; postponing operations can shift obligations and risks to future residents."
+            }
+          ]
+        },
+        {
+          "prompt": "Given limited staff and uncertain growth, which sequence is most useful for a phased long-term plan?",
+          "explanation": "A staged plan should address urgent service gaps, coordinate each housing phase with the collection and treatment arrangements it needs, and use observed performance to guide what comes next. This supports adjustment without assuming future conditions are certain.",
+          "options": [
+            {
+              "text": "Complete all planned housing first, then use later service complaints to decide what sanitation is needed.",
+              "is_correct": false,
+              "feedback": "This risks creating service gaps before they are assessed and makes residents bear the consequences of delayed coordination."
+            },
+            {
+              "text": "Review current gaps and operating capacity, coordinate the next housing and service steps, then use observed performance to shape later phases.",
+              "is_correct": true,
+              "feedback": "This connects immediate needs with growth, allows service dependencies to be considered, and uses evidence to adapt future decisions."
+            },
+            {
+              "text": "Expand treatment first to cover any possible growth, then postpone collection and operations planning until demand is clear.",
+              "is_correct": false,
+              "feedback": "Treatment alone may not serve residents without collection connections or adequate ongoing operations, and the scale of future growth is uncertain."
+            },
+            {
+              "text": "Choose one fixed sequence now and continue it unchanged even if growth or service performance differs from expectations.",
+              "is_correct": false,
+              "feedback": "An unchangeable sequence ignores uncertainty and prevents the city from learning from the results of earlier phases."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

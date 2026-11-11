@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "healthcare",
+  "language_code": "vi",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "094dcf3800f99c485bd273cb4c9ba129c6209a18c080b6315e6bbb1ea518ee70",
+  "response_id": "resp_031f9f5f5ee59261006af4400edda087d2994706e06aacec56",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "Khi phòng khám gần nhà vẫn chưa khép được khoảng cách cấp cứu",
+      "summary": "Một phòng khám mới giúp người dân ở rìa thành phố tiếp cận chăm sóc thường ngày gần hơn, nhưng người cần chuyển lên bệnh viện vẫn mất nhiều thời gian. Bài học là tìm đúng mắt xích đang cản trở dịch vụ trước khi kết luận thành phố cần thêm công trình.",
+      "learning_objectives": [
+        "Phân biệt thiếu cơ sở chăm sóc với thiếu khả năng tiếp cận hoặc chuyển tuyến.",
+        "Phân tích cách giao thông, thời gian hoạt động và nhân lực ảnh hưởng đến dịch vụ thực tế.",
+        "Ưu tiên bước lập kế hoạch dựa trên điểm nghẽn được xác định."
+      ],
+      "facts": [
+        "Số cơ sở trên bản đồ không cho biết người dân có thể hoàn tất cả hành trình chăm sóc hay không; chuyến đi đến nơi khám và chuyến chuyển tuyến đều quan trọng.",
+        "Khi nhu cầu vượt quá phạm vi chăm sóc của một cơ sở, việc phối hợp chuyển tuyến và đi lại có thể quyết định người bệnh có tiếp cận được dịch vụ phù hợp hay không.",
+        "Một cơ sở ở gần có thể vẫn khó sử dụng nếu giờ hoạt động không phù hợp với lịch của cư dân hoặc nhân lực không đủ để duy trì dịch vụ.",
+        "Khảo sát hành trình vào các thời điểm thường xảy ra nhu cầu cao có thể phân biệt vấn đề về đường đi với vấn đề về năng lực phục vụ; hai nguyên nhân này cần những cách xử lý khác nhau."
+      ],
+      "scenario": {
+        "context": "Ở một thành phố đang phát triển thuộc thế giới Eudapolis, khu dân cư mới nằm xa bệnh viện ở trung tâm. Phòng khám trong khu đã giúp một số gia đình tiếp cận chăm sóc ban đầu, nhưng người làm ca tối và người cần chuyển lên bệnh viện cho biết xe buýt không đều, còn đường chính thường đông vào giờ cao điểm.",
+        "planning_challenge": "Thành phố phải xác định liệu khoảng trống lớn nhất là thiếu thêm cơ sở, khó đi đến bệnh viện khi cần chuyển tuyến, hay thời gian và nhân lực phục vụ chưa phù hợp. Ngân sách đầu tư và đội ngũ y tế đều có giới hạn.",
+        "player_task": "Chẩn đoán mắt xích đang gây cản trở lớn nhất dựa trên hành trình chăm sóc của cư dân, rồi chọn bước ưu tiên để kiểm chứng hoặc xử lý điểm nghẽn đó trước khi quyết định xây thêm cơ sở.",
+        "constraints": [
+          "Đường đến bệnh viện thường ùn tắc vào những giờ nhiều người đi lại.",
+          "Xe buýt không chạy đều vào buổi tối, khi một số cư dân tan ca.",
+          "Phòng khám có đội ngũ giới hạn và không thay thế được mọi dịch vụ cần tại bệnh viện.",
+          "Nguồn lực dành cho xây dựng và cải thiện hoạt động dịch vụ đều có giới hạn."
+        ],
+        "reflection_question": "Nếu cải thiện việc chuyển tuyến khiến nhiều người đến bệnh viện thuận lợi hơn, thành phố nên cân nhắc thế nào để không bỏ qua nhu cầu chăm sóc thường ngày của những cư dân ít có phương tiện đi lại?"
+      },
+      "questions": [
+        {
+          "prompt": "Vì sao việc mở thêm một phòng khám gần khu dân cư chưa chắc giải quyết được khó khăn của người cần chuyển lên bệnh viện?",
+          "explanation": "Nếu điểm nghẽn nằm ở chuyến đi đến bệnh viện hoặc sự phối hợp chuyển tuyến, thêm một cơ sở gần nhà không tự khắc khắc phục được hành trình đó. Cần chẩn đoán cả chuỗi tiếp cận dịch vụ.",
+          "options": [
+            {
+              "text": "Vì phòng khám gần nhà không tự giải quyết được chuyến đi và phối hợp chuyển tuyến đến bệnh viện.",
+              "is_correct": true,
+              "feedback": "Đúng. Cơ sở gần hơn có thể cải thiện một phần tiếp cận, nhưng không loại bỏ trở ngại ở những bước tiếp theo của hành trình chăm sóc."
+            },
+            {
+              "text": "Vì cứ có thêm phòng khám thì nhu cầu tại bệnh viện chắc chắn sẽ tăng.",
+              "is_correct": false,
+              "feedback": "Lựa chọn này giả định một kết quả chắc chắn và bỏ qua câu hỏi chính: người bệnh có đi được đến bệnh viện khi cần hay không."
+            },
+            {
+              "text": "Vì phòng khám chỉ có ích khi mọi cư dân đều sống sát cơ sở đó.",
+              "is_correct": false,
+              "feedback": "Khoảng cách quan trọng, nhưng khả năng đi lại, giờ hoạt động và loại dịch vụ cần dùng cũng ảnh hưởng đến việc tiếp cận."
+            },
+            {
+              "text": "Vì xây thêm cơ sở luôn làm giảm số nhân viên sẵn có tại bệnh viện.",
+              "is_correct": false,
+              "feedback": "Nhân lực có thể là một ràng buộc, nhưng không thể kết luận việc phân bổ nhân viên sẽ luôn diễn ra như vậy nếu chưa kiểm tra kế hoạch vận hành."
+            }
+          ]
+        },
+        {
+          "prompt": "Thành phố nên ưu tiên bước nào trước khi quyết định xây thêm một cơ sở, nếu cư dân báo khó đến bệnh viện sau khi được phòng khám chuyển tuyến?",
+          "explanation": "Đánh giá hành trình chuyển tuyến và tính phù hợp của phương tiện, giờ hoạt động, cùng phối hợp giữa các cơ sở giúp xác định đúng trở ngại trước khi cam kết xây dựng.",
+          "options": [
+            {
+              "text": "Theo dõi hành trình chuyển tuyến và phối hợp giờ phục vụ, phương tiện đi lại giữa phòng khám với bệnh viện.",
+              "is_correct": true,
+              "feedback": "Đúng. Bước này kiểm tra trực tiếp điểm nghẽn được cư dân phản ánh và tạo căn cứ để so sánh giải pháp vận hành với xây dựng."
+            },
+            {
+              "text": "Chọn một vị trí xây bệnh viện mới mà không xem xét nhu cầu chuyển tuyến.",
+              "is_correct": false,
+              "feedback": "Lựa chọn này cam kết nguồn lực lớn trước khi xác định vấn đề nằm ở vị trí, giao thông hay phối hợp dịch vụ."
+            },
+            {
+              "text": "Đếm số tòa nhà chăm sóc sức khỏe trong khu vực rồi xem đó là thước đo tiếp cận.",
+              "is_correct": false,
+              "feedback": "Số lượng cơ sở không cho biết cư dân có thể đi đến nơi phù hợp và hoàn tất việc chuyển tuyến hay không."
+            },
+            {
+              "text": "Đóng phòng khám để mọi người đi thẳng đến bệnh viện.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua vai trò chăm sóc thường ngày của phòng khám và có thể khiến một hành trình vốn khó khăn trở nên nặng nề hơn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Bên kia con sông: gần trên bản đồ, xa trong đời sống",
+      "summary": "Một cơ sở y tế nằm không xa khu dân cư, nhưng con sông, tuyến xe buýt và giờ mở cửa khiến người già và người khuyết tật khó sử dụng dịch vụ. Bài học tập trung vào khác biệt giữa khoảng cách địa lý và khả năng tiếp cận thực tế, đồng thời so sánh giải pháp kết nối với mở thêm cơ sở.",
+      "learning_objectives": [
+        "Giải thích vì sao gần về địa lý không đồng nghĩa với dễ tiếp cận.",
+        "So sánh giải pháp về địa điểm với giải pháp về giao thông và giờ phục vụ.",
+        "Đánh giá lựa chọn theo nhu cầu của nhóm gặp nhiều trở ngại nhất và khả năng duy trì nhân lực."
+      ],
+      "facts": [
+        "Khoảng cách đường chim bay không phản ánh thời gian, độ an toàn hay mức thuận tiện của hành trình thực tế.",
+        "Lối đi, phương tiện, giờ hoạt động và khả năng di chuyển của mỗi người cùng ảnh hưởng đến tiếp cận; cùng một địa điểm có thể dễ dùng với nhóm này nhưng khó với nhóm khác.",
+        "Mở thêm cơ sở có thể giảm quãng đường cho một số cư dân, nhưng dịch vụ chỉ hữu ích nếu có nhân lực và lịch hoạt động phù hợp.",
+        "Cải thiện kết nối đến cơ sở hiện có có thể phục vụ nhiều khu vực, nhưng cần kiểm tra xem phương án đó có phù hợp với người hạn chế khả năng đi lại hay không."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, một phòng khám nằm cách khu dân cư bên kia sông không xa. Tuy nhiên, lối qua sông ưu tiên xe cơ giới, xe buýt kết thúc chuyến sớm, và người cao tuổi hoặc người dùng dụng cụ hỗ trợ đi lại phải nhờ người thân đưa đón.",
+        "planning_challenge": "Thành phố cân nhắc mở thêm một phòng khám ở phía bên kia sông hoặc cải thiện việc đi đến phòng khám hiện có và điều chỉnh giờ phục vụ. Đội ngũ có thể tuyển dụng thêm còn hạn chế, nên cả hai cách đều cần xem xét khả năng duy trì dịch vụ.",
+        "player_task": "So sánh hai hướng theo khả năng giúp người cao tuổi và người hạn chế di chuyển tiếp cận dịch vụ thực tế, không chỉ theo khoảng cách đến cơ sở.",
+        "constraints": [
+          "Lối qua sông hiện thuận tiện cho xe hơn người đi bộ.",
+          "Xe buýt không phục vụ một số thời điểm mà cư dân cần đi khám.",
+          "Việc tuyển thêm nhân viên cho một cơ sở mới chưa được bảo đảm.",
+          "Nhu cầu đi lại của người dân khác nhau, và một giải pháp chung có thể không phù hợp với tất cả."
+        ],
+        "reflection_question": "Nếu cải thiện tuyến đi lại giúp phần đông cư dân nhưng vẫn không phù hợp với người khó tự di chuyển, thành phố nên điều chỉnh ưu tiên ra sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Trong tình huống này, khái niệm nào mô tả đúng nhất việc tiếp cận dịch vụ y tế?",
+          "explanation": "Tiếp cận không chỉ là cơ sở gần bao nhiêu; nó còn phụ thuộc vào việc người dân có thể đi đến đó an toàn, vào giờ phù hợp và với khả năng di chuyển của họ hay không.",
+          "options": [
+            {
+              "text": "Khả năng hoàn tất hành trình đến dịch vụ phù hợp, xét cả đường đi, phương tiện, giờ phục vụ và nhu cầu di chuyển.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách hiểu này bao quát các trở ngại khiến một cơ sở gần trên bản đồ vẫn khó sử dụng."
+            },
+            {
+              "text": "Khoảng cách thẳng từ nơi ở đến cơ sở gần nhất, không xét những yếu tố khác.",
+              "is_correct": false,
+              "feedback": "Khoảng cách thẳng bỏ qua con sông, phương tiện không phù hợp và thời gian cơ sở phục vụ."
+            },
+            {
+              "text": "Số cơ sở y tế có trong khu vực, bất kể người dân có đến được hay không.",
+              "is_correct": false,
+              "feedback": "Đếm cơ sở không cho biết dịch vụ có sẵn và đến được với những người cần nó hay không."
+            },
+            {
+              "text": "Mức độ thuận tiện của tuyến đi lại đối với người có thể lái xe.",
+              "is_correct": false,
+              "feedback": "Giao thông thuận lợi cho người lái xe chưa chắc giúp người cao tuổi hoặc người hạn chế di chuyển tiếp cận dịch vụ."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu tiêu chí là cải thiện tiếp cận cho người khó đi lại mà vẫn tính đến hạn chế nhân lực, cách so sánh nào hợp lý nhất?",
+          "explanation": "Cải thiện tuyến đi và giờ phục vụ có thể tận dụng cơ sở hiện có, nhưng cần kiểm tra xem người hạn chế di chuyển có dùng được phương án đó không. Mở thêm phòng khám có thể rút ngắn đường đi, song cần tính đến nhân lực để vận hành.",
+          "options": [
+            {
+              "text": "Đánh giá một phương án đi lại và giờ phục vụ phù hợp với người hạn chế di chuyển, rồi so với khả năng bố trí nhân lực cho cơ sở mới.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này so sánh lợi ích tiếp cận và điều kiện duy trì của cả hai hướng thay vì mặc định một hướng luôn tốt hơn."
+            },
+            {
+              "text": "Mở ngay phòng khám mới vì khoảng cách địa lý là yếu tố duy nhất quyết định tiếp cận.",
+              "is_correct": false,
+              "feedback": "Cơ sở gần hơn có thể hữu ích, nhưng lựa chọn này bỏ qua khả năng vận hành và các rào cản trên hành trình."
+            },
+            {
+              "text": "Chỉ cải thiện tuyến xe buýt, dù lối đi qua sông vẫn không phù hợp với người dùng dụng cụ hỗ trợ.",
+              "is_correct": false,
+              "feedback": "Tuyến xe buýt tốt hơn không giải quyết được toàn bộ hành trình nếu các chặng khác vẫn không thể sử dụng."
+            },
+            {
+              "text": "Giữ nguyên giờ và đường đi vì phòng khám đã nằm gần khu dân cư trên bản đồ.",
+              "is_correct": false,
+              "feedback": "Vị trí gần không chứng minh rằng cư dân có thể đến nơi an toàn hoặc vào thời điểm cần thiết."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Bản đồ phủ kín nhưng giờ cao điểm vẫn thiếu chăm sóc",
+      "summary": "Một khu vực có phòng khám và nằm trong vùng được xem là đã có dịch vụ, nhưng dân số cao tuổi cùng lượng lao động thời vụ làm nhu cầu biến động. Bài học là không nhầm mức bao phủ trên bản đồ với năng lực phục vụ hữu hiệu, đặc biệt khi nhân lực và nhu cầu thay đổi theo thời điểm.",
+      "learning_objectives": [
+        "Phân biệt phạm vi địa lý phục vụ với năng lực đáp ứng nhu cầu.",
+        "Nhận diện rủi ro khi giờ cao điểm và nhóm dân cư khác nhau không được thể hiện trong số trung bình.",
+        "Ưu tiên nguồn lực dựa trên mức thiếu hụt dịch vụ và tính khả thi vận hành."
+      ],
+      "facts": [
+        "Bản đồ cho biết ai ở gần cơ sở, nhưng không cho biết cơ sở có đủ nhân lực và thời gian phục vụ khi nhu cầu tăng hay không.",
+        "Nhu cầu trung bình có thể che khuất thời điểm quá tải hoặc nhóm cần dịch vụ nhiều hơn; lập kế hoạch cần xem xét cách nhu cầu phân bố.",
+        "Xây thêm cơ sở không tự giải quyết tình trạng thiếu nhân lực nếu cùng một nguồn lao động phải chia cho nhiều nơi.",
+        "Điều chỉnh phân bổ nhân lực theo thời điểm có thể giúp xử lý một phần áp lực, nhưng cần bảo đảm không làm suy yếu dịch vụ thiết yếu ở nơi khác."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, một phòng khám phục vụ khu dân cư có nhiều người cao tuổi. Vào một số mùa, lao động thời vụ và gia đình họ cũng đến khu vực; cư dân cho biết thời gian chờ tăng, trong khi bản đồ quy hoạch vẫn thể hiện khu vực nằm gần cơ sở y tế.",
+        "planning_challenge": "Thành phố phải xác định liệu rủi ro chính là thiếu cơ sở, thiếu nhân lực vào thời điểm đông người, hay nhu cầu chăm sóc của các nhóm dân cư chưa được tính đúng. Bệnh viện ở xa cũng đang tiếp nhận các trường hợp cần chuyển tuyến.",
+        "player_task": "So sánh nhu cầu theo nhóm và thời điểm với năng lực hoạt động thực tế, sau đó ưu tiên sử dụng nguồn lực mà không mặc định rằng xây thêm phòng khám sẽ giải quyết được tình trạng quá tải.",
+        "constraints": [
+          "Lượng người cần dịch vụ thay đổi theo mùa và thời điểm.",
+          "Người cao tuổi có thể cần chăm sóc thường xuyên hơn, nhưng nhu cầu của họ không giống nhau.",
+          "Nguồn nhân lực y tế có hạn và khó tăng ngay.",
+          "Bệnh viện ở xa, nên các trường hợp cần chuyển tuyến còn phụ thuộc vào việc đi lại."
+        ],
+        "reflection_question": "Nếu tập trung nhân lực vào giờ cao điểm giúp giảm chờ đợi lúc đó nhưng làm lịch phục vụ ở thời điểm khác kém thuận lợi, thành phố nên cân bằng các nhu cầu này thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Rủi ro nào có thể bị bỏ sót nếu thành phố chỉ nhìn vào bản đồ cho thấy khu dân cư đã nằm gần phòng khám?",
+          "explanation": "Phạm vi địa lý không cho biết năng lực thực tế của phòng khám vào thời điểm có nhiều người cần chăm sóc. Thiếu nhân lực hoặc nhu cầu tăng theo mùa vẫn có thể tạo ra khoảng trống dịch vụ.",
+          "options": [
+            {
+              "text": "Phòng khám có thể ở gần nhưng không đủ nhân lực hoặc thời gian phục vụ khi nhu cầu tập trung.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là rủi ro về năng lực và thời điểm, không thể thấy chỉ bằng khoảng cách trên bản đồ."
+            },
+            {
+              "text": "Mọi cư dân trong khu vực sẽ có cùng nhu cầu và dùng dịch vụ vào cùng thời điểm.",
+              "is_correct": false,
+              "feedback": "Nhu cầu khác nhau giữa các nhóm và thay đổi theo thời gian; không nên giả định cư dân đồng nhất."
+            },
+            {
+              "text": "Khoảng cách địa lý sẽ tự tăng lên khi có thêm lao động thời vụ.",
+              "is_correct": false,
+              "feedback": "Dân số tăng có thể làm nhu cầu dịch vụ tăng, nhưng không làm thay đổi khoảng cách địa lý hiện có."
+            },
+            {
+              "text": "Bệnh viện ở xa khiến phòng khám có thể cung cấp mọi dịch vụ cần thiết.",
+              "is_correct": false,
+              "feedback": "Khoảng cách đến bệnh viện không mở rộng phạm vi chăm sóc của phòng khám và có thể khiến chuyển tuyến khó hơn."
+            }
+          ]
+        },
+        {
+          "prompt": "Với nhân lực hạn chế và nhu cầu tăng vào những thời điểm nhất định, ưu tiên nào có cơ sở nhất trước khi xây thêm phòng khám?",
+          "explanation": "Đánh giá nhu cầu theo thời điểm và bố trí nhân lực phù hợp có thể xử lý điểm quá tải đã quan sát được. Cần đồng thời kiểm tra ảnh hưởng đến dịch vụ ở thời điểm khác và chỉ cân nhắc xây thêm khi dữ liệu cho thấy vấn đề không thể giải quyết bằng cách vận hành phù hợp.",
+          "options": [
+            {
+              "text": "Xem xét phân bổ nhân lực theo thời điểm đông người, đồng thời theo dõi dịch vụ có bị hụt vào thời điểm khác hay không.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này nhắm đến nguyên nhân có thể thay đổi, đồng thời kiểm tra nguy cơ chuyển sự thiếu hụt sang thời điểm khác."
+            },
+            {
+              "text": "Xây thêm phòng khám ngay vì bản đồ bao phủ không phản ánh được hàng chờ.",
+              "is_correct": false,
+              "feedback": "Hàng chờ cho thấy cần điều tra năng lực, nhưng không tự chứng minh rằng xây thêm là giải pháp khả thi khi nhân lực đang hạn chế."
+            },
+            {
+              "text": "Chỉ phục vụ nhóm đông nhất và ngừng xem xét nhu cầu của người cao tuổi.",
+              "is_correct": false,
+              "feedback": "Ưu tiên theo số lượng đơn thuần có thể làm nhu cầu chăm sóc thường xuyên của nhóm dễ bị tổn thương bị bỏ qua."
+            },
+            {
+              "text": "Dựa vào số người sống gần phòng khám để kết luận khu vực đã được phục vụ đầy đủ.",
+              "is_correct": false,
+              "feedback": "Số người ở gần không cho biết họ có được phục vụ đúng lúc hay cơ sở có đủ năng lực hoạt động."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Chọn địa điểm phòng khám giữa trung tâm đông đúc và khu dân cư ít được phục vụ",
+      "summary": "Một lô đất thuận tiện cho nhiều người nằm cạnh chợ và tuyến xe đông, còn lô khác gần nhóm cư dân ít được phục vụ nhưng có kết nối đi lại yếu hơn. Bài học là công bằng không chỉ là tối đa hóa số người ở gần cơ sở: quy hoạch cần xem ai đang gặp nhiều trở ngại và việc lựa chọn địa điểm sẽ tạo ra hệ quả nào lâu dài.",
+      "learning_objectives": [
+        "So sánh lợi ích tiếp cận giữa các nhóm cư dân khi cân nhắc địa điểm.",
+        "Đánh giá ảnh hưởng của giao thông và hoạt động lân cận đến khả năng sử dụng dịch vụ.",
+        "Giải thích một hệ quả lâu dài có thể phát sinh nếu chọn địa điểm mà không xử lý kết nối."
+      ],
+      "facts": [
+        "Một địa điểm phục vụ được nhiều người không nhất thiết cải thiện tiếp cận cho nhóm vốn phải đi xa hoặc ít có phương tiện.",
+        "Công bằng không đòi hỏi mọi khu vực nhận cùng một giải pháp; cần xem ai đang gặp trở ngại lớn và nguyên nhân là gì.",
+        "Hoạt động lân cận như giao thông đông có thể làm cho hành trình đi bộ khó khăn hơn, dù cơ sở nằm gần nơi ở hoặc điểm trung chuyển.",
+        "Nếu chọn địa điểm gần một khu dân cư ít được phục vụ nhưng kết nối kém, khoảng cách ngắn hơn vẫn có thể không chuyển thành khả năng tiếp cận tốt hơn."
+      ],
+      "scenario": {
+        "context": "Một thành phố thuộc thế giới Eudapolis cần chọn địa điểm cho một phòng khám. Lô đất cạnh chợ và điểm trung chuyển thuận tiện cho nhiều người, nhưng gần tuyến xe tải và lối đi bộ đông. Lô khác gần khu dân cư thu nhập thấp ít cơ sở chăm sóc hơn, song tuyến xe buýt đến đó không thuận tiện; cư dân ở đây thường phụ thuộc vào người thân để đi khám.",
+        "planning_challenge": "Thành phố phải cân bằng khả năng phục vụ số đông, nhu cầu của nhóm hiện ít được phục vụ, an toàn và thuận tiện của hành trình, cùng tác động của các hoạt động lân cận. Quỹ đất phù hợp có giới hạn.",
+        "player_task": "So sánh hai địa điểm theo mức cải thiện tiếp cận của nhóm gặp nhiều trở ngại nhất, rồi nêu điều kiện kết nối hoặc tổ chức không gian cần được giải quyết để lựa chọn có ý nghĩa trong thực tế.",
+        "constraints": [
+          "Chỉ có một lô đất có thể được ưu tiên cho dự án này.",
+          "Lô gần chợ có lượng người đi lại cao và chịu ảnh hưởng của giao thông xe tải.",
+          "Khu dân cư ít được phục vụ có tuyến xe buýt kém thuận tiện và nhiều cư dân cần người đưa đón.",
+          "Địa điểm gần khu dân cư không tự bảo đảm rằng đường đi hoặc giờ phục vụ sẽ phù hợp với mọi người."
+        ],
+        "reflection_question": "Nếu chọn lô đất giúp nhiều người đến gần hơn nhưng nhóm khó tiếp cận nhất vẫn phải phụ thuộc vào người đưa đón, thành phố nên tính công bằng của quyết định đó ra sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Tiêu chí nào phản ánh công bằng không gian tốt nhất khi thành phố so sánh hai địa điểm phòng khám?",
+          "explanation": "Đánh giá công bằng cần xem ai hiện ít được phục vụ và liệu nhóm đó có thể thực sự đến được cơ sở hay không, thay vì chỉ đếm tổng số người ở gần.",
+          "options": [
+            {
+              "text": "So sánh mức giảm trở ngại cho nhóm ít được phục vụ, đồng thời xem xét đường đi và khả năng sử dụng thực tế.",
+              "is_correct": true,
+              "feedback": "Đúng. Tiêu chí này đặt nhu cầu của nhóm gặp trở ngại vào trọng tâm mà vẫn kiểm tra tính khả thi của tiếp cận."
+            },
+            {
+              "text": "Chọn địa điểm có nhiều người đi ngang nhất, không cần xem họ có nhu cầu hoặc có thể sử dụng dịch vụ hay không.",
+              "is_correct": false,
+              "feedback": "Lưu lượng người qua lại không cho biết ai đang thiếu dịch vụ hoặc nhóm dễ bị bỏ lại có tiếp cận được hay không."
+            },
+            {
+              "text": "Chọn lô đất gần khu dân cư thu nhập thấp mà không xem xét tuyến đi lại.",
+              "is_correct": false,
+              "feedback": "Vị trí gần hơn có thể có lợi, nhưng kết nối kém vẫn có thể giữ nguyên trở ngại đi khám."
+            },
+            {
+              "text": "Chọn lô đất có giao thông xe cộ thuận tiện nhất cho người lái xe.",
+              "is_correct": false,
+              "feedback": "Tiêu chí này bỏ qua người không có xe và các rủi ro trên hành trình đi bộ."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố chọn địa điểm gần khu dân cư ít được phục vụ nhưng không cải thiện kết nối, hệ quả lâu dài nào cần được lưu ý nhất?",
+          "explanation": "Khoảng cách ngắn hơn không bảo đảm người dân đi khám được nếu tuyến xe buýt và hành trình vẫn bất tiện. Khi đó, cơ sở có thể không xóa được chênh lệch tiếp cận mà quyết định ban đầu muốn giải quyết.",
+          "options": [
+            {
+              "text": "Người dân vẫn có thể phụ thuộc vào người đưa đón, nên lợi ích của địa điểm mới không đến được đầy đủ với nhóm cần ưu tiên.",
+              "is_correct": true,
+              "feedback": "Đúng. Hệ quả này nối trực tiếp lựa chọn địa điểm với trở ngại đi lại còn tồn tại."
+            },
+            {
+              "text": "Mọi cư dân sẽ có cùng khả năng sử dụng phòng khám vì cơ sở đã nằm trong khu dân cư.",
+              "is_correct": false,
+              "feedback": "Vị trí trong khu vực không loại bỏ khác biệt về phương tiện, khả năng di chuyển hay điều kiện tuyến đường."
+            },
+            {
+              "text": "Lưu lượng xe tải sẽ tự giảm khi có phòng khám ở gần đó.",
+              "is_correct": false,
+              "feedback": "Không có căn cứ để giả định một cơ sở y tế sẽ làm thay đổi lưu lượng xe tải."
+            },
+            {
+              "text": "Kết nối đi lại không còn quan trọng sau khi có thêm một cơ sở.",
+              "is_correct": false,
+              "feedback": "Địa điểm mới không thay thế nhu cầu có hành trình phù hợp để đến đó."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Không chỉ xây xong: kế hoạch vòng đời cho dịch vụ y tế",
+      "summary": "Một bệnh viện cần được duy tu trong khi khu dân cư mới đang hình thành và thành phố cân nhắc mở phòng khám. Nếu chỉ tính lúc xây dựng, thành phố có thể không duy trì được nhân lực và hoạt động cần thiết sau đó. Bài học là lập kế hoạch cho cả vòng đời dịch vụ và xem các cơ sở phụ thuộc lẫn nhau ra sao.",
+      "learning_objectives": [
+        "Mô tả các điều kiện vận hành cần thiết để một cơ sở tiếp tục cung cấp dịch vụ.",
+        "Phân tích sự phụ thuộc giữa nhân lực, duy tu, nguồn cung và chuyển tuyến.",
+        "Nhận diện hệ quả ngoài dự kiến khi mở rộng mà không bảo đảm năng lực vận hành."
+      ],
+      "facts": [
+        "Xây dựng tạo ra nơi cung cấp dịch vụ, nhưng duy tu và nhân lực liên tục quyết định cơ sở có thể hoạt động phù hợp theo thời gian hay không.",
+        "Dịch vụ y tế phụ thuộc vào nhiều yếu tố có liên hệ, như nhân lực, tình trạng cơ sở, nguồn cung cần thiết và phối hợp chuyển tuyến.",
+        "Thêm một địa điểm phục vụ có thể làm tăng khả năng tiếp cận, nhưng nếu đội ngũ không tăng tương ứng thì cần xem xét nguy cơ phân tán nhân lực hiện có.",
+        "Kế hoạch theo giai đoạn có thể giúp thành phố gắn từng bước mở rộng với khả năng duy trì, đồng thời điều chỉnh khi nhu cầu và điều kiện vận hành thay đổi."
+      ],
+      "scenario": {
+        "context": "Trong một thành phố thuộc thế giới Eudapolis, bệnh viện hiện có cần được duy tu. Một khu dân cư mới đang phát triển, và cư dân đề nghị có phòng khám gần nhà hơn. Thành phố có thể dành nguồn lực cho một dự án đầu tư, nhưng đội ngũ y tế sẵn có cũng phải duy trì các dịch vụ đang hoạt động.",
+        "planning_challenge": "Mở phòng khám có thể cải thiện khoảng cách cho cư dân mới, trong khi trì hoãn duy tu có thể làm suy yếu hoạt động hiện tại. Thành phố chưa chắc tuyển được đủ nhân lực để vận hành thêm cơ sở ngay.",
+        "player_task": "Đề xuất cách sắp xếp các bước đầu tư và chuẩn bị vận hành sao cho mở rộng dịch vụ gắn với nhân lực, duy tu và phối hợp chuyển tuyến có thể duy trì được.",
+        "constraints": [
+          "Nguồn lực đầu tư hiện chỉ đủ ưu tiên một dự án lớn.",
+          "Bệnh viện cần duy tu để tiếp tục hỗ trợ các dịch vụ đang hoạt động.",
+          "Khả năng tuyển thêm nhân viên chưa chắc chắn.",
+          "Khu dân cư mới xa bệnh viện, nhưng nhu cầu cụ thể của cư dân chưa được khảo sát đầy đủ."
+        ],
+        "reflection_question": "Nếu ưu tiên duy tu trước khiến cư dân mới phải chờ lâu hơn để có dịch vụ gần nhà, thành phố nên công khai và xem xét lại các tiêu chí nào theo thời gian?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi lập kế hoạch vòng đời cho cơ sở y tế, thành phố cần xem xét những yếu tố nào cùng nhau?",
+          "explanation": "Một cơ sở chỉ tạo ra dịch vụ bền vững khi điều kiện vận hành đi cùng công trình. Nhân lực, duy tu, nguồn cung và phối hợp chuyển tuyến có thể ảnh hưởng lẫn nhau.",
+          "options": [
+            {
+              "text": "Nhu cầu dịch vụ, nhân lực, duy tu, nguồn cung cần thiết và phối hợp với các cơ sở khác.",
+              "is_correct": true,
+              "feedback": "Đúng. Đây là cách nhìn hệ thống, thay vì xem việc hoàn thành xây dựng là mục tiêu duy nhất."
+            },
+            {
+              "text": "Chi phí xây dựng ban đầu và ngày hoàn thành công trình.",
+              "is_correct": false,
+              "feedback": "Hai yếu tố này quan trọng nhưng không cho biết cơ sở có đủ điều kiện hoạt động sau khi xây xong hay không."
+            },
+            {
+              "text": "Số cơ sở trong thành phố, không cần xét tình trạng hoặc nguồn lực của từng nơi.",
+              "is_correct": false,
+              "feedback": "Số lượng không cho biết cơ sở có được duy tu, có nhân lực hay phối hợp được với nhau hay không."
+            },
+            {
+              "text": "Khoảng cách từ khu dân cư mới đến bệnh viện, không cần xem xét năng lực vận hành.",
+              "is_correct": false,
+              "feedback": "Khoảng cách giúp nhận diện nhu cầu tiếp cận nhưng không thay thế việc kiểm tra khả năng duy trì dịch vụ."
+            }
+          ]
+        },
+        {
+          "prompt": "Điều gì có thể xảy ra ngoài dự kiến nếu thành phố mở phòng khám mà chưa giải quyết được thiếu hụt nhân lực?",
+          "explanation": "Nếu đội ngũ có giới hạn, việc bố trí người cho cơ sở mới có thể làm giảm nguồn lực ở nơi khác, hoặc khiến dịch vụ tại địa điểm mới không duy trì được. Đây là rủi ro cần kiểm tra, không phải kết quả chắc chắn.",
+          "options": [
+            {
+              "text": "Nhân lực có thể bị phân tán, làm suy yếu dịch vụ ở bệnh viện hoặc khiến phòng khám mới khó duy trì.",
+              "is_correct": true,
+              "feedback": "Đúng. Lựa chọn này nhận ra sự phụ thuộc giữa mở rộng địa điểm và nguồn lực vận hành, đồng thời không khẳng định hệ quả là chắc chắn."
+            },
+            {
+              "text": "Nhân lực sẽ tự tăng lên vì có thêm địa điểm cung cấp dịch vụ.",
+              "is_correct": false,
+              "feedback": "Một công trình mới không tự tạo ra nhân viên; cần có kế hoạch tuyển dụng và duy trì đội ngũ."
+            },
+            {
+              "text": "Duy tu bệnh viện không còn cần thiết vì phòng khám mới có thể thay thế mọi dịch vụ.",
+              "is_correct": false,
+              "feedback": "Phòng khám không mặc nhiên thay thế vai trò và các dịch vụ hiện có của bệnh viện."
+            },
+            {
+              "text": "Cư dân mới chắc chắn không cần dịch vụ khi có kế hoạch xây dựng phòng khám.",
+              "is_correct": false,
+              "feedback": "Kế hoạch xây dựng không xóa bỏ nhu cầu chăm sóc; cần khảo sát nhu cầu và khả năng tiếp cận thực tế."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Bảo vệ người dễ tổn thương bằng cách đo đúng mức tiếp cận",
+      "summary": "Trong một khu dân cư nóng bức, người cao tuổi sống một mình và người có bệnh mạn tính có thể khó tìm trợ giúp khi điều kiện thời tiết khắc nghiệt. Thành phố đang thử một chính sách liên hệ và hỗ trợ tiếp cận dịch vụ qua các cơ sở hiện có; để đánh giá công bằng, cần biết nhóm có nguy cơ có thực sự được tiếp cận hay không, chứ không chỉ đếm lượt khám chung.",
+      "learning_objectives": [
+        "Đánh giá chính sách y tế theo khả năng tiếp cận của nhóm dễ tổn thương.",
+        "Phân biệt mức sử dụng dịch vụ chung với mức độ bao phủ những người có nguy cơ cao.",
+        "Chọn chỉ báo theo dõi phản ánh được cả khả năng tiếp cận và mục tiêu của chính sách."
+      ],
+      "facts": [
+        "Nguy cơ sức khỏe và khả năng tự tìm trợ giúp không phân bố đồng đều; người cao tuổi sống một mình hoặc người khó di chuyển có thể gặp trở ngại khác với cư dân khác.",
+        "Chính sách có nhiều lượt sử dụng tổng thể vẫn có thể chưa tiếp cận được nhóm cần hỗ trợ nhất.",
+        "Đánh giá cần đối chiếu nhóm được chính sách hướng đến với nhóm thực sự nhận được liên hệ hoặc dịch vụ, đồng thời xem xét những người bị bỏ sót.",
+        "Một chỉ báo hữu ích cần gắn với mục tiêu đã nêu của chính sách; số cơ sở hoặc tổng lượt khám riêng lẻ không thể hiện đầy đủ tính công bằng."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư trong thành phố thuộc thế giới Eudapolis thường trải qua những đợt nóng kéo dài. Người cao tuổi sống một mình và người mắc bệnh mạn tính có thể khó tự đi đến cơ sở y tế khi thời tiết khắc nghiệt. Thành phố đang thử chính sách chủ động liên hệ nhóm có nguy cơ và hướng dẫn họ tiếp cận dịch vụ tại các cơ sở hiện có.",
+        "planning_challenge": "Thành phố cần đánh giá chính sách có tiếp cận được đúng nhóm cần bảo vệ hay không, trong khi nhân lực liên hệ có hạn và một số cư dân khó trả lời điện thoại hoặc tự đi lại. Tổng lượt khám tăng hay giảm không đủ để kết luận nhóm dễ tổn thương được phục vụ tốt hơn.",
+        "player_task": "Đề xuất cách đánh giá chính sách theo mức tiếp cận của nhóm có nguy cơ, rồi chọn một chỉ báo theo dõi có thể giúp phát hiện ai đang bị bỏ sót.",
+        "constraints": [
+          "Một số cư dân sống một mình và có thể không dễ liên lạc.",
+          "Thời tiết khắc nghiệt có thể làm việc đi lại khó khăn hơn.",
+          "Nhân lực dành cho liên hệ chủ động có giới hạn.",
+          "Số lượt khám chung không cho biết người có nguy cơ đã được tiếp cận hay chưa."
+        ],
+        "reflection_question": "Nếu chính sách tiếp cận được nhiều người nhưng vẫn bỏ sót cư dân khó liên lạc nhất, thành phố nên thay đổi cách hỗ trợ thế nào mà không làm quá tải đội ngũ?"
+      },
+      "questions": [
+        {
+          "prompt": "Cách đánh giá nào phù hợp nhất để biết chính sách chủ động liên hệ có bảo vệ được nhóm dễ tổn thương hay không?",
+          "explanation": "Đánh giá cần xem chính nhóm được nhắm đến có nhận được liên hệ hoặc tiếp cận dịch vụ hay không. Tổng lượt khám có thể tăng mà vẫn che giấu việc một số cư dân cần hỗ trợ nhất bị bỏ sót.",
+          "options": [
+            {
+              "text": "Đối chiếu những người thuộc nhóm có nguy cơ với những người thực sự được liên hệ hoặc tiếp cận dịch vụ, rồi tìm hiểu các trường hợp bị bỏ sót.",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này kiểm tra chính sách có đến được nhóm mục tiêu và giúp nhận diện trở ngại còn tồn tại."
+            },
+            {
+              "text": "Chỉ so sánh tổng lượt khám tại các cơ sở trước và sau khi áp dụng chính sách.",
+              "is_correct": false,
+              "feedback": "Tổng lượt khám không cho biết người có nguy cơ đã được phục vụ hay phần tăng đến từ nhóm khác."
+            },
+            {
+              "text": "Đếm số cơ sở y tế trong thành phố mà không xem ai sử dụng được chúng.",
+              "is_correct": false,
+              "feedback": "Số cơ sở không phản ánh việc liên hệ chủ động có đến được người khó tự tiếp cận hay không."
+            },
+            {
+              "text": "Hỏi riêng những cư dân dễ liên lạc xem họ có hài lòng với chính sách không.",
+              "is_correct": false,
+              "feedback": "Ý kiến người dùng dễ liên lạc có giá trị nhưng không thể đại diện cho người khó liên lạc, vốn có thể là nhóm bị bỏ sót."
+            }
+          ]
+        },
+        {
+          "prompt": "Chỉ báo nào hữu ích nhất để theo dõi liệu chính sách có tiếp cận được người cao tuổi sống một mình trong khu vực có nguy cơ?",
+          "explanation": "Chỉ báo gắn trực tiếp với nhóm mục tiêu và mục đích liên hệ của chính sách giúp phát hiện mức độ bỏ sót. Thành phố cần xác định rõ danh sách và cách liên hệ để diễn giải chỉ báo có ý nghĩa.",
+          "options": [
+            {
+              "text": "Tỷ lệ người cao tuổi sống một mình thuộc nhóm có nguy cơ được liên hệ hoặc tiếp cận dịch vụ trong khoảng thời gian chính sách cam kết.",
+              "is_correct": true,
+              "feedback": "Đúng. Chỉ báo này tập trung vào nhóm ưu tiên và đo mức độ chính sách thực sự vươn tới họ."
+            },
+            {
+              "text": "Tổng số lượt khám tại mọi cơ sở, không phân biệt nhóm cư dân.",
+              "is_correct": false,
+              "feedback": "Tổng lượt khám có thể tăng mà không cho biết người cao tuổi sống một mình có được tiếp cận hay không."
+            },
+            {
+              "text": "Số phòng khám trong khu vực, không tính việc các cơ sở có liên hệ với cư dân hay không.",
+              "is_correct": false,
+              "feedback": "Số cơ sở không đo được hoạt động liên hệ hoặc mức tiếp cận của nhóm mục tiêu."
+            },
+            {
+              "text": "Mức độ hài lòng của những cư dân tự đến được cơ sở, không phân biệt hoàn cảnh.",
+              "is_correct": false,
+              "feedback": "Sự hài lòng của người đã tự đến được không cho biết những người khó đi lại hoặc khó liên lạc có bị bỏ sót hay không."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

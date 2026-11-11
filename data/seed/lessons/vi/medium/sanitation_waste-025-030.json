@@ -1,0 +1,515 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "sanitation_waste",
+  "language_code": "vi",
+  "difficulty": "medium",
+  "scenario_numbers": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_09ae3cc29ecabb89006af432950b0087d298b4ecea481d84b7",
+  "lessons": [
+    {
+      "scenario_number": 25,
+      "title": "Nghe cư dân trước khi nối dòng thải",
+      "summary": "Một khu dân cư thường xuyên gặp rác tồn đọng và nước thải chảy vào mương, nhưng người dân cũng lo xe thu gom sẽ gây thêm tiếng ồn trên phố nhỏ. Mời cư dân cùng xác định điểm nghẽn giúp thành phố chọn giải pháp xử lý cả nguyên nhân lẫn những tác động có thể chuyển sang khu vực khác.",
+      "learning_objectives": [
+        "Xác định các khâu cần phối hợp để nước thải được thu gom và xử lý.",
+        "So sánh thông tin từ cư dân với dữ liệu vận hành khi chẩn đoán vấn đề.",
+        "Nhận diện một hệ quả ngoài dự kiến của việc thay đổi tuyến thu gom."
+      ],
+      "facts": [
+        "Người dân thường nhận biết sớm những vấn đề như điểm rác bị bỏ sót, cống có mùi hoặc thời điểm nước tràn; thông tin này hữu ích nhất khi được đối chiếu với ghi chép vận hành.",
+        "Nhà máy xử lý nước thải chỉ góp phần giải quyết ô nhiễm khi nước thải được dẫn tới đó qua mạng lưới phù hợp và có người duy trì, vận hành các khâu liên quan.",
+        "Mở rộng thu gom mà không tính đường đi và thời gian xe hoạt động có thể giảm rác tồn đọng ở một nơi nhưng làm tăng tiếng ồn, giao thông hoặc phiền toái tại nơi khác.",
+        "Có dịch vụ gần nhà không đồng nghĩa mọi hộ đều tiếp cận được dịch vụ: lối vào, lịch thu gom và tình trạng kết nối cũng ảnh hưởng đến việc sử dụng thực tế."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một khu dân cư nằm dọc con mương đang phát triển. Cư dân phản ánh rác thường lưu lại ở một số ngõ và nước thải có lúc chảy ra mương; nhóm thu gom cho biết xe khó vào các ngõ hẹp. Một số gia đình gần tuyến đường chính lo xe rác sẽ đi qua thường xuyên hơn.",
+        "planning_challenge": "Thành phố cần giảm rác tồn đọng và ô nhiễm nước, đồng thời tránh chuyển bất tiện từ các ngõ nhỏ sang những hộ sống ven đường chính.",
+        "player_task": "Đề xuất cách cùng cư dân kiểm tra các điểm thiếu dịch vụ, rồi chọn phương án cần ưu tiên: cải thiện thu gom và kết nối đường ống, hay xây thêm khâu xử lý trước khi xác nhận mạng lưới dẫn nước thải đã đáp ứng.",
+        "constraints": [
+          "Một số ngõ hẹp khiến xe thu gom khó tiếp cận.",
+          "Dữ liệu về điểm bỏ sót chưa được đối chiếu với phản ánh của cư dân.",
+          "Tuyến xe mới có thể làm tăng hoạt động trên đường gần nhà ở.",
+          "Nước thải cần được thu gom và vận hành qua nhiều khâu trước khi được xử lý."
+        ],
+        "reflection_question": "Cư dân ở những khu vực khác nhau nên tham gia quyết định tuyến thu gom ra sao để giảm ô nhiễm mà không dồn gánh nặng lên một nhóm hộ?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi ưu tiên xây Nhà máy xử lý nước thải, thành phố cần kiểm tra điều gì để xác định hệ thống có thể đưa nước thải tới nơi xử lý?",
+          "explanation": "Cần kiểm tra sự kết nối giữa hộ dân, mạng lưới thu gom và khâu vận hành. Một cơ sở xử lý không giải quyết được nước thải nếu dòng thải không được dẫn tới đó hoặc các khâu liên quan không được duy trì.",
+          "options": [
+            {
+              "text": "Đối chiếu kết nối và mạng lưới thu gom với kế hoạch vận hành các khâu liên quan.",
+              "is_correct": true,
+              "feedback": "Đúng: cách này kiểm tra các phụ thuộc cần thiết giữa nơi phát sinh nước thải, khâu thu gom và khâu xử lý."
+            },
+            {
+              "text": "Chọn vị trí xây dựng gần khu dân cư nhất để cơ sở xử lý dễ được nhìn thấy.",
+              "is_correct": false,
+              "feedback": "Vị trí dễ nhận biết không cho biết nước thải có được dẫn tới cơ sở hay không."
+            },
+            {
+              "text": "Chỉ kiểm tra lượng nước thải chảy ra mương vào một thời điểm.",
+              "is_correct": false,
+              "feedback": "Một lần quan sát có thể bỏ sót sự khác nhau theo thời gian và không cho biết các hộ có kết nối với mạng lưới hay không."
+            },
+            {
+              "text": "Tăng số xe thu gom rác rắn trước khi xem xét mạng lưới nước thải.",
+              "is_correct": false,
+              "feedback": "Thu gom rác rắn là vấn đề liên quan nhưng không xác nhận được đường đi của nước thải tới khâu xử lý."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố gom xe vào một tuyến đường chính để giảm số ngõ bị bỏ sót, hệ quả ngoài dự kiến nào cần được xem xét?",
+          "explanation": "Thay đổi tuyến có thể cải thiện thu gom ở ngõ nhỏ nhưng tập trung xe và tiếng ồn gần các hộ khác. Đánh giá cả khu vực được lợi lẫn khu vực chịu thêm bất tiện giúp tránh chỉ chuyển vấn đề.",
+          "options": [
+            {
+              "text": "Tuyến đường chính chắc chắn sẽ hết ùn tắc vì xe không vào ngõ nhỏ.",
+              "is_correct": false,
+              "feedback": "Phương án này giả định tác động giao thông chắc chắn biến mất, dù xe có thể làm tăng hoạt động trên tuyến chính."
+            },
+            {
+              "text": "Một số hộ ven đường chính có thể chịu thêm tiếng ồn hoặc lưu lượng xe.",
+              "is_correct": true,
+              "feedback": "Đúng: đây là gánh nặng có thể phát sinh khi việc thu gom được tập trung vào một tuyến."
+            },
+            {
+              "text": "Nước thải sẽ được xử lý tốt hơn chỉ nhờ thay đổi đường đi của xe rác.",
+              "is_correct": false,
+              "feedback": "Tuyến xe thu gom rác không tự tạo kết nối cần thiết cho hệ thống nước thải."
+            },
+            {
+              "text": "Cư dân ở ngõ nhỏ sẽ không còn cần được hỏi về chất lượng dịch vụ.",
+              "is_correct": false,
+              "feedback": "Thay đổi tuyến không xác nhận rằng dịch vụ đã đến được mọi hộ; cần tiếp tục kiểm tra trải nghiệm thực tế."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 26,
+      "title": "Dịch vụ hôm nay, trách nhiệm ngày mai",
+      "summary": "Một thành phố muốn giảm rác và nước thải chưa xử lý ngay, nhưng các quyết định hôm nay cũng tạo ra trách nhiệm duy trì dịch vụ về sau. Bài học giúp cân nhắc chính sách không chỉ theo kết quả trước mắt mà còn theo khả năng vận hành lâu dài và mức phục vụ giữa các khu vực.",
+      "learning_objectives": [
+        "Đánh giá chính sách theo cả lợi ích hiện tại và nghĩa vụ duy trì trong tương lai.",
+        "Phân biệt hoạt động xây dựng với việc duy trì dịch vụ thường xuyên.",
+        "Chọn chỉ báo phản ánh kết quả xử lý và chênh lệch giữa các khu vực."
+      ],
+      "facts": [
+        "Một đợt dọn sạch có thể loại bỏ rác đang tồn đọng, nhưng nếu không cải thiện khâu thu gom thường xuyên thì nguyên nhân khiến rác quay lại vẫn còn.",
+        "Chính sách mở rộng hạ tầng cần tính đến người vận hành, bảo trì và các khâu tiếp nhận dòng thải; nếu không, lợi ích dự kiến có thể khó duy trì.",
+        "Chỉ báo về lượng công trình đã xây là thông tin về đầu vào, không cho biết dịch vụ có được sử dụng và vận hành hiệu quả hay không.",
+        "Chia kết quả theo khu vực giúp nhận ra trường hợp mức phục vụ chung có vẻ tốt nhưng một số khu dân cư vẫn bị bỏ sót."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố có các khu nhà ở cũ và khu dân cư mới đang hình thành. Thành phố có thể tập trung vào một chiến dịch dọn rác trước mắt, hoặc đặt điều kiện để mọi kế hoạch mở rộng thu gom và xử lý kèm phương án vận hành. Cư dân ở khu cũ lo rằng dịch vụ sau chiến dịch sẽ lại thưa thớt.",
+        "planning_challenge": "Thành phố phải cải thiện vệ sinh sớm mà không để các quyết định hiện tại tạo ra công trình hoặc cam kết dịch vụ khó duy trì cho những người sống ở đây về sau.",
+        "player_task": "Chọn tiêu chí đánh giá chính sách và đề xuất một chỉ báo định kỳ cho biết rác, nước thải có thực sự được thu gom và xử lý ở các khu vực khác nhau hay không.",
+        "constraints": [
+          "Chiến dịch dọn rác có thể tạo kết quả dễ thấy nhưng không tự bảo đảm dịch vụ tiếp diễn.",
+          "Kế hoạch mở rộng cần có người phụ trách vận hành và bảo trì.",
+          "Thông tin tổng hợp toàn thành phố có thể che khuất khác biệt giữa khu cũ và khu mới.",
+          "Thành phố cần theo dõi kết quả bằng dữ liệu có thể thu thập thường xuyên."
+        ],
+        "reflection_question": "Khi nguồn lực hiện tại có hạn, thành phố nên cân bằng lợi ích vệ sinh trước mắt với nghĩa vụ duy trì dịch vụ cho các thế hệ cư dân sau như thế nào?"
+      },
+      "questions": [
+        {
+          "prompt": "Chính sách nào cân bằng tốt nhất nhu cầu cải thiện vệ sinh hiện tại với trách nhiệm duy trì dịch vụ trong tương lai?",
+          "explanation": "Gắn kế hoạch mở rộng với trách nhiệm vận hành và bảo trì giúp thành phố xem xét liệu dịch vụ có thể tiếp tục hoạt động sau xây dựng hay không, đồng thời vẫn cho phép xử lý nhu cầu cấp thiết.",
+          "options": [
+            {
+              "text": "Chỉ tổ chức một đợt dọn sạch để thành phố có kết quả nhanh.",
+              "is_correct": false,
+              "feedback": "Đợt dọn sạch có thể giúp trước mắt nhưng không giải quyết việc thu gom thường xuyên hay duy trì dịch vụ."
+            },
+            {
+              "text": "Trì hoãn mọi cải thiện cho đến khi có thể giải quyết tất cả vấn đề cùng lúc.",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua nhu cầu hiện tại và không cần thiết để bảo đảm các dự án sau này có phương án vận hành."
+            },
+            {
+              "text": "Yêu cầu kế hoạch mở rộng nêu rõ trách nhiệm vận hành, bảo trì và khu vực được phục vụ.",
+              "is_correct": true,
+              "feedback": "Đúng: chính sách này xem xét khả năng duy trì lợi ích và tránh chỉ tính đến lúc xây dựng."
+            },
+            {
+              "text": "Đánh giá chính sách chỉ bằng số công trình được khởi công.",
+              "is_correct": false,
+              "feedback": "Số công trình khởi công không cho biết dịch vụ có hoạt động, được duy trì hay phân bố công bằng hay không."
+            }
+          ]
+        },
+        {
+          "prompt": "Thành phố cần một chỉ báo định kỳ để biết chính sách có cải thiện kết quả dịch vụ giữa các khu vực hay không. Nên theo dõi điều gì?",
+          "explanation": "Theo dõi mức nước thải được thu gom và xử lý đúng quy trình, đồng thời tách theo khu vực, phản ánh kết quả dịch vụ thực tế và có thể làm lộ ra nơi còn thiếu phục vụ.",
+          "options": [
+            {
+              "text": "Tỷ lệ nước thải được thu gom và xử lý đúng quy trình, phân theo khu vực.",
+              "is_correct": true,
+              "feedback": "Đúng: chỉ báo này gần với kết quả cần đạt và cho thấy liệu lợi ích có đến được các khu vực khác nhau hay không."
+            },
+            {
+              "text": "Số buổi họp về vệ sinh đã được tổ chức trong thành phố.",
+              "is_correct": false,
+              "feedback": "Số buổi họp cho biết hoạt động tham vấn, nhưng không cho biết nước thải được thu gom và xử lý ra sao."
+            },
+            {
+              "text": "Số cơ sở xử lý đã được đưa vào kế hoạch xây dựng.",
+              "is_correct": false,
+              "feedback": "Kế hoạch xây dựng là thông tin về dự định, không phải kết quả dịch vụ đang được cung cấp."
+            },
+            {
+              "text": "Lượng rác được thu gom trong toàn thành phố mà không phân theo khu vực.",
+              "is_correct": false,
+              "feedback": "Tổng lượng có thể che khuất những khu vực vẫn bị bỏ sót và không phản ánh riêng việc xử lý nước thải."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 27,
+      "title": "Giữ dịch vụ vệ sinh khi đường bị chia cắt",
+      "summary": "Một khu dân cư có thể mất đường tiếp cận trong đợt mưa lớn, đúng lúc nhu cầu thu gom rác và thoát nước tăng lên. Thành phố cần biết dịch vụ thực sự đến được hộ nào và chuẩn bị cách duy trì an toàn khi một tuyến hoặc một khâu vận hành bị gián đoạn.",
+      "learning_objectives": [
+        "Đánh giá mức độ bao phủ dịch vụ dựa trên khả năng tiếp cận thực tế của hộ dân.",
+        "So sánh phương án duy trì dịch vụ khi tuyến thu gom bị gián đoạn.",
+        "Xác định cách ưu tiên hỗ trợ mà không chuyển rủi ro sang cộng đồng khác."
+      ],
+      "facts": [
+        "Bản đồ có tuyến hoặc cơ sở phục vụ không chứng minh rằng mọi hộ đều tiếp cận được dịch vụ khi đường vào bị chặn.",
+        "Trong gián đoạn, việc xác định khu vực, nhóm cư dân và khâu dịch vụ bị ảnh hưởng giúp ưu tiên ứng phó có căn cứ.",
+        "Phương án dự phòng cần người phụ trách, thông tin được chia sẻ và quy trình an toàn; chỉ có tuyến thay thế trên bản đồ chưa chắc đủ.",
+        "Dồn rác hoặc nước thải sang nơi khác để giải quyết khẩn cấp có thể tạo rủi ro mới, nên khâu lưu giữ, vận chuyển và xử lý cần được phối hợp."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố có khu nhà ở nằm sau con đường thường bị ngập. Đợt mưa lớn làm xe thu gom không vào được một số ngõ; một tuyến khác vẫn thông nhưng đang phục vụ nhiều hộ. Nhân viên vệ sinh và cư dân đều cần biết khu nào có thể nhận hỗ trợ trước.",
+        "planning_challenge": "Thành phố phải duy trì thu gom rác và thoát nước trong thời gian tiếp cận bị hạn chế, đồng thời tránh để rác tồn lâu hoặc đẩy chất thải đến khu dân cư khác mà không có cách xử lý an toàn.",
+        "player_task": "Xác định cách đánh giá độ bao phủ dịch vụ thực tế trong tình huống này và chọn nguyên tắc chuẩn bị để ứng phó nếu tuyến thu gom hoặc khâu xử lý bị gián đoạn.",
+        "constraints": [
+          "Một số ngõ bị chia cắt khi mưa lớn.",
+          "Tuyến thay thế có giới hạn về khả năng tiếp cận và đã phục vụ nhiều hộ.",
+          "Thành phố chưa biết rõ hộ nào còn nhận được dịch vụ trong đợt gián đoạn.",
+          "Chất thải tạm thời lưu giữ hoặc chuyển đi vẫn cần được quản lý an toàn."
+        ],
+        "reflection_question": "Khi không thể phục vụ mọi nơi cùng lúc, thành phố nên ưu tiên theo mức độ rủi ro, khả năng tiếp cận hay mức độ thiếu dịch vụ kéo dài ra sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Cách nào đánh giá đúng nhất độ bao phủ dịch vụ thu gom trong lúc một số ngõ bị ngập?",
+          "explanation": "Độ bao phủ nên phản ánh hộ nào thực sự được phục vụ trong điều kiện hiện tại, không chỉ việc hộ đó nằm gần một tuyến hoặc cơ sở trên bản đồ.",
+          "options": [
+            {
+              "text": "Đếm các tuyến thu gom được vẽ trên bản đồ trước khi mưa.",
+              "is_correct": false,
+              "feedback": "Bản đồ tuyến trước mưa không cho biết xe hiện có thể đi qua hay hộ dân có nhận dịch vụ hay không."
+            },
+            {
+              "text": "Ghi nhận các hộ thực sự được tiếp cận, các hộ bị gián đoạn và thời gian gián đoạn theo khu vực.",
+              "is_correct": true,
+              "feedback": "Đúng: thông tin này phân biệt độ bao phủ trên giấy với dịch vụ người dân thực sự nhận được."
+            },
+            {
+              "text": "Chỉ hỏi người sống gần tuyến đường thay thế.",
+              "is_correct": false,
+              "feedback": "Cách hỏi này bỏ sót các hộ ở ngõ bị chia cắt, vốn có thể là nhóm thiếu dịch vụ nhất."
+            },
+            {
+              "text": "Coi mọi hộ trong khu vực thành phố là đã được phục vụ nếu có một cơ sở xử lý.",
+              "is_correct": false,
+              "feedback": "Có cơ sở xử lý không đồng nghĩa rác hoặc nước thải từ từng hộ có thể được thu gom tới đó."
+            }
+          ]
+        },
+        {
+          "prompt": "Để tăng khả năng duy trì dịch vụ nếu tuyến thu gom hoặc một khâu xử lý bị gián đoạn, thành phố nên ưu tiên chuẩn bị điều gì?",
+          "explanation": "Kế hoạch dự phòng có người chịu trách nhiệm, tuyến hoặc cách tổ chức thay thế, thông tin phối hợp và biện pháp quản lý an toàn giúp ứng phó có trật tự mà không tạo rủi ro mới.",
+          "options": [
+            {
+              "text": "Dồn toàn bộ chất thải sang tuyến đang thông mà không xem xét nơi tiếp nhận.",
+              "is_correct": false,
+              "feedback": "Cách này có thể quá tải tuyến thay thế và chuyển gánh nặng sang khu vực khác."
+            },
+            {
+              "text": "Chờ tuyến bị gián đoạn hoàn toàn rồi mới quyết định ai phụ trách.",
+              "is_correct": false,
+              "feedback": "Chưa phân công trước dễ làm chậm phối hợp trong lúc cư dân cần dịch vụ."
+            },
+            {
+              "text": "Tạm ngừng mọi thông báo cho cư dân để tránh tạo thêm việc cho nhân viên.",
+              "is_correct": false,
+              "feedback": "Thiếu thông tin khiến người dân khó biết nơi nào có dịch vụ và cách báo các điểm rủi ro."
+            },
+            {
+              "text": "Thống nhất trước người phụ trách, cách chuyển hướng dịch vụ và quy trình xử lý chất thải an toàn.",
+              "is_correct": true,
+              "feedback": "Đúng: chuẩn bị trước cả trách nhiệm, phối hợp và an toàn giúp dịch vụ có thể thích ứng khi một khâu gặp sự cố."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 28,
+      "title": "Đo đúng để phối hợp đúng",
+      "summary": "Các đơn vị của một thành phố đang ghi nhận riêng lẻ việc thu gom rác, tình trạng cống và phản ánh của cư dân, nên khó biết dịch vụ trục trặc ở đâu. Chọn chỉ báo có ý nghĩa và phối hợp chia sẻ thông tin với cộng đồng giúp quyết định dựa trên trải nghiệm thực tế thay vì chỉ dựa vào hồ sơ của từng đơn vị.",
+      "learning_objectives": [
+        "Giải thích vì sao các đơn vị cần thống nhất cách ghi nhận dịch vụ.",
+        "Chọn chỉ báo phản ánh chất lượng dịch vụ thay vì chỉ đếm hoạt động.",
+        "Đề xuất vai trò phù hợp cho cộng đồng trong việc đánh giá và điều chỉnh dịch vụ."
+      ],
+      "facts": [
+        "Khi các đơn vị dùng định nghĩa khác nhau cho cùng một vấn đề, dữ liệu khó so sánh và trách nhiệm xử lý có thể không rõ.",
+        "Chỉ báo hữu ích cần gắn với mục tiêu dịch vụ, được ghi nhận lặp lại và có thể giúp quyết định hành động tiếp theo.",
+        "Đếm số lần kiểm tra hoặc số cuộc họp không cho biết trực tiếp liệu rác có được thu gom hay cống có còn tràn.",
+        "Cư dân có thể giúp xác nhận thời điểm và vị trí xảy ra vấn đề, nhưng không nên bị giao trách nhiệm thay cho đơn vị cung cấp dịch vụ."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố ghi nhận tình trạng rác bỏ sót và nước tràn qua cống ở một số khu phố. Đơn vị thu gom lưu hồ sơ tuyến xe, nhóm thoát nước ghi nhận tình trạng cống, còn cư dân gửi phản ánh qua các kênh khác nhau. Nhân viên ở mỗi nhóm cho biết dữ liệu khó ghép lại.",
+        "planning_challenge": "Thành phố cần theo dõi việc vệ sinh và thoát nước một cách có ích cho quyết định, đồng thời phối hợp các đơn vị và để cư dân góp thông tin mà không đẩy trách nhiệm vận hành sang họ.",
+        "player_task": "Đề xuất cách thống nhất ghi nhận giữa các đơn vị và chọn một chỉ báo định kỳ để theo dõi; nêu cách cư dân có thể giúp xác minh vấn đề trước khi thành phố điều chỉnh dịch vụ.",
+        "constraints": [
+          "Các đơn vị đang dùng hồ sơ và cách phân loại khác nhau.",
+          "Phản ánh của cư dân không phải lúc nào cũng ghi rõ thời gian hoặc vị trí.",
+          "Một chỉ báo quá chung có thể che khuất điểm nóng ở từng khu phố.",
+          "Nhân viên cần dữ liệu đủ rõ để xác định đơn vị nào xử lý bước tiếp theo."
+        ],
+        "reflection_question": "Làm thế nào để chia sẻ dữ liệu và tiếp nhận phản ánh của cư dân mà vẫn bảo vệ tính công bằng, sự riêng tư và trách nhiệm rõ ràng của các đơn vị?"
+      },
+      "questions": [
+        {
+          "prompt": "Để theo dõi các điểm rác bị bỏ sót và cống tràn, cách phối hợp nào giúp dữ liệu có thể dùng chung và dẫn tới hành động?",
+          "explanation": "Thống nhất định nghĩa và thời điểm ghi nhận, phân công đơn vị chịu trách nhiệm từng bước, rồi cùng xem xét dữ liệu giúp nối phản ánh với hoạt động xử lý.",
+          "options": [
+            {
+              "text": "Thống nhất cách ghi vị trí và sự cố, phân công đầu mối xử lý, rồi cùng rà soát dữ liệu định kỳ.",
+              "is_correct": true,
+              "feedback": "Đúng: cách này làm dữ liệu dễ so sánh hơn và giúp biết ai chịu trách nhiệm hành động tiếp theo."
+            },
+            {
+              "text": "Để mỗi đơn vị tiếp tục dùng cách ghi riêng và chỉ chia sẻ kết quả cuối năm.",
+              "is_correct": false,
+              "feedback": "Cách này làm chậm việc nhận ra vấn đề và giữ nguyên khó khăn khi so sánh hồ sơ."
+            },
+            {
+              "text": "Chỉ giao cho cư dân tự lập danh sách và xử lý mọi sự cố họ phát hiện.",
+              "is_correct": false,
+              "feedback": "Cư dân có thể cung cấp thông tin, nhưng trách nhiệm vận hành và xử lý vẫn thuộc về các đơn vị liên quan."
+            },
+            {
+              "text": "Chọn đơn vị có nhiều nhân viên nhất làm nơi lưu mọi hồ sơ, không cần thống nhất cách ghi.",
+              "is_correct": false,
+              "feedback": "Một nơi lưu trữ chung không giải quyết việc dữ liệu được phân loại khác nhau hoặc trách nhiệm xử lý không rõ."
+            }
+          ]
+        },
+        {
+          "prompt": "Cư dân nên tham gia quyết định theo cách nào để thành phố hiểu rõ các điểm dịch vụ còn thiếu?",
+          "explanation": "Cho cư dân góp ý về vị trí, thời điểm và ảnh hưởng của sự cố, rồi đối chiếu với ghi nhận vận hành, giúp quyết định phản ánh trải nghiệm thực tế mà vẫn giữ trách nhiệm cho đơn vị cung cấp dịch vụ.",
+          "options": [
+            {
+              "text": "Chỉ mời cư dân góp ý sau khi mọi thay đổi dịch vụ đã được quyết định.",
+              "is_correct": false,
+              "feedback": "Tham vấn sau quyết định khó giúp người dân tác động đến việc chọn vấn đề hoặc phương án."
+            },
+            {
+              "text": "Yêu cầu cư dân tự kiểm tra và chịu trách nhiệm cho chất lượng dịch vụ trong khu phố.",
+              "is_correct": false,
+              "feedback": "Cách này chuyển trách nhiệm vận hành khỏi các đơn vị có thẩm quyền cung cấp dịch vụ."
+            },
+            {
+              "text": "Mời cư dân xác định nơi, thời điểm và nhóm bị ảnh hưởng, rồi đối chiếu ý kiến với dữ liệu vận hành.",
+              "is_correct": true,
+              "feedback": "Đúng: cư dân bổ sung hiểu biết tại chỗ, còn dữ liệu vận hành giúp kiểm tra và chuyển thông tin thành quyết định."
+            },
+            {
+              "text": "Chỉ lấy ý kiến của các hộ sống gần cơ sở xử lý vì họ dễ liên hệ nhất.",
+              "is_correct": false,
+              "feedback": "Cách này có thể bỏ qua các hộ ở xa cơ sở nhưng vẫn gặp vấn đề thu gom hoặc thoát nước."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 29,
+      "title": "Chọn vị trí xử lý, cân cả hành trình",
+      "summary": "Một thành phố đang cân nhắc cách tổ chức xử lý rác giữa khu dân cư, hành lang dịch vụ và các khu vực xa trung tâm. Vị trí phù hợp không chỉ là nơi có đất trống: thành phố cần xem xét cách sử dụng đất xung quanh, đường vận chuyển và nguy cơ tác động tới nguồn nước, đồng thời so sánh rõ ai được lợi và ai chịu bất tiện.",
+      "learning_objectives": [
+        "So sánh địa điểm dựa trên khả năng tương thích với sử dụng đất xung quanh.",
+        "Đánh giá tác động môi trường của toàn bộ hành trình thu gom và xử lý.",
+        "Nêu tiêu chí để lựa chọn giữa tập trung xử lý và các điểm trung chuyển phân tán."
+      ],
+      "facts": [
+        "Đất trống không mặc nhiên là địa điểm phù hợp: nhà ở lân cận, đường tiếp cận, dòng nước và hoạt động xung quanh đều ảnh hưởng đến mức tương thích.",
+        "Một cơ sở tập trung có thể thuận tiện cho tổ chức xử lý nhưng làm thay đổi cự ly và lưu lượng vận chuyển; cần đánh giá tác động trên cả tuyến đường.",
+        "Các điểm trung chuyển gần nơi phát sinh rác có thể rút ngắn một số chặng, nhưng cũng có thể làm tăng hoạt động xe tại nhiều khu vực.",
+        "So sánh phương án nên dùng cùng tiêu chí và xem xét rủi ro, lợi ích lẫn nhóm chịu tác động; không nên mặc định một kiểu bố trí luôn tốt hơn."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố xem xét hai cách tổ chức xử lý rác: đưa rác tới một địa điểm tập trung trong hành lang dịch vụ, hoặc dùng các điểm trung chuyển nhỏ gần một số khu dân cư. Địa điểm tập trung có đường vận tải thuận tiện nhưng khiến các khu xa hơn phải di chuyển lâu; điểm nhỏ giảm một số chặng dài nhưng có thể tăng xe qua phố ở gần.",
+        "planning_challenge": "Thành phố phải chọn cách bố trí phù hợp với khu đất và hạn chế tác động lên người dân, giao thông và môi trường nước mà vẫn có thể tổ chức thu gom, vận chuyển và xử lý.",
+        "player_task": "So sánh các phương án theo tiêu chí tương thích sử dụng đất, khả năng tiếp cận, tác động trên tuyến vận chuyển và nguy cơ ảnh hưởng tới khu dân cư hoặc nguồn nước; sau đó nêu phương án cần xem xét ưu tiên.",
+        "constraints": [
+          "Hành lang dịch vụ có đường tiếp cận thuận tiện nhưng nằm gần một số hoạt động hiện hữu.",
+          "Một số khu dân cư ở xa địa điểm tập trung.",
+          "Điểm trung chuyển gần nhà ở có thể làm tăng xe cộ tại các phố lân cận.",
+          "Thành phố cần xem xét nguy cơ rác hoặc nước thải tác động tới mương và khu vực sinh sống."
+        ],
+        "reflection_question": "Nếu giảm được quãng đường vận chuyển cho một số khu vực nhưng tăng hoạt động xe hoặc nguy cơ ô nhiễm ở nơi khác, thành phố nên cân nhắc và phân bổ gánh nặng ra sao?"
+      },
+      "questions": [
+        {
+          "prompt": "Khi đánh giá địa điểm cho một cơ sở xử lý rác, tiêu chí nào phản ánh tốt nhất sự tương thích với sử dụng đất?",
+          "explanation": "Cần xem xét cùng lúc các khu đất và hoạt động xung quanh, đường tiếp cận, nhà ở và nguồn nước; chỉ nhìn vào việc khu đất đang trống sẽ bỏ qua những xung đột có thể phát sinh.",
+          "options": [
+            {
+              "text": "Chọn khu đất trống gần nhất mà không cần xem xét khu vực xung quanh.",
+              "is_correct": false,
+              "feedback": "Đất trống vẫn có thể gần nhà ở, nguồn nước hoặc hoạt động không phù hợp với việc xử lý."
+            },
+            {
+              "text": "Chọn địa điểm có ít người đi ngang qua nhất, bất kể đường vận chuyển và dòng nước.",
+              "is_correct": false,
+              "feedback": "Ít người đi ngang không cho biết xe có thể tiếp cận tốt hay rủi ro môi trường nước có được kiểm soát."
+            },
+            {
+              "text": "Chọn vị trí gần các khu dân cư nhất để rút ngắn mọi tuyến thu gom.",
+              "is_correct": false,
+              "feedback": "Rút ngắn một số tuyến có thể làm tăng xung đột với nhà ở và bỏ qua các khu vực khác."
+            },
+            {
+              "text": "So sánh khu vực xung quanh, đường tiếp cận, nhà ở và nguồn nước theo cùng tiêu chí.",
+              "is_correct": true,
+              "feedback": "Đúng: đánh giá toàn cảnh sử dụng đất giúp nhận ra cả khả năng phục vụ lẫn xung đột tiềm tàng."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi so sánh một cơ sở tập trung với nhiều điểm trung chuyển, cách đánh giá môi trường nào hợp lý nhất?",
+          "explanation": "Tác động có thể xuất hiện ở những đoạn khác nhau của hành trình. So sánh cả vận chuyển, hoạt động xe tại khu dân cư và nguy cơ ảnh hưởng tới nước giúp tránh chỉ chuyển tác động từ nơi này sang nơi khác.",
+          "options": [
+            {
+              "text": "Coi cơ sở tập trung luôn ít gây tác động vì có ít địa điểm hơn.",
+              "is_correct": false,
+              "feedback": "Ít địa điểm không đảm bảo tác động thấp nếu xe phải đi xa hơn hoặc tập trung hoạt động trên một tuyến."
+            },
+            {
+              "text": "So sánh tác động của toàn bộ tuyến vận chuyển và từng địa điểm lên cư dân, giao thông và nguồn nước.",
+              "is_correct": true,
+              "feedback": "Đúng: cách này xét cả tác động ở nơi xử lý lẫn tác động dọc các tuyến và tại điểm trung chuyển."
+            },
+            {
+              "text": "Chỉ tính quãng đường từ khu dân cư gần nhất tới địa điểm xử lý.",
+              "is_correct": false,
+              "feedback": "Một tuyến đơn lẻ không đại diện cho hành trình từ các khu vực khác hoặc các điểm trung chuyển."
+            },
+            {
+              "text": "Chọn nhiều điểm nhỏ vì chúng luôn giảm ô nhiễm giao thông.",
+              "is_correct": false,
+              "feedback": "Nhiều điểm nhỏ có thể giảm một số chặng dài nhưng cũng có thể tăng hoạt động xe tại nhiều phố."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 30,
+      "title": "Xếp bước để không dồn gánh nặng",
+      "summary": "Một thành phố đang mở rộng, trong khi một số khu dân cư hiện hữu còn thiếu thu gom và thoát nước. Kế hoạch dài hạn cần phối hợp các khâu vệ sinh, xử lý và thoát nước theo thứ tự hợp lý, nhưng cũng phải công bằng với cư dân hôm nay thay vì chỉ dành nguồn lực cho khu vực phát triển mới.",
+      "learning_objectives": [
+        "Đánh giá tính công bằng giữa nhu cầu của cư dân hiện tại và lợi ích dài hạn.",
+        "Xác định các phụ thuộc giữa thu gom, xử lý rác, nước thải và thoát nước.",
+        "Đề xuất các giai đoạn triển khai có thể xem xét và điều chỉnh theo kết quả."
+      ],
+      "facts": [
+        "Kế hoạch dài hạn cần tính cả cư dân hiện tại lẫn những người sẽ sống trong thành phố về sau; trì hoãn dịch vụ cơ bản ở một khu vực có thể kéo dài gánh nặng cho chính nhóm đó.",
+        "Thoát nước, thu gom chất thải và xử lý có liên hệ với nhau, nhưng mỗi khâu giải quyết vấn đề khác nhau; một hạng mục riêng lẻ không thay thế toàn bộ hệ thống.",
+        "Phân kỳ đầu tư cho phép thành phố kiểm tra nhu cầu và năng lực vận hành giữa các bước, thay vì cam kết mọi hạng mục trước khi biết các khâu liên quan đã sẵn sàng chưa.",
+        "Theo dõi kết quả theo khu vực sau mỗi giai đoạn giúp điều chỉnh thứ tự ưu tiên khi nhu cầu hoặc điều kiện vận hành khác với dự kiến."
+      ],
+      "scenario": {
+        "context": "Trong thế giới Eudapolis, một thành phố đang phát triển có khu nhà ở mới, khu dân cư lâu năm và một nhánh mương thường nhận nước tràn sau mưa. Khu mới mong có hệ thống vệ sinh phục vụ khi dân số tăng, còn cư dân lâu năm cho biết việc thu gom và thoát nước hiện tại chưa ổn định.",
+        "planning_challenge": "Thành phố cần một chiến lược kết nối dịch vụ rác, nước thải và thoát nước theo thời gian, không để nhu cầu cấp thiết của cư dân hiện hữu bị gác lại hoặc tạo ra hệ thống mới thiếu các khâu vận hành.",
+        "player_task": "Chọn nguyên tắc phân bổ công bằng giữa các khu vực và đề xuất thứ tự các giai đoạn triển khai, kèm cách kiểm tra xem mỗi giai đoạn có cải thiện dịch vụ thực tế hay không.",
+        "constraints": [
+          "Khu dân cư lâu năm đang có các điểm thiếu dịch vụ.",
+          "Khu mới cần tính đến nhu cầu khi tiếp tục phát triển.",
+          "Các hạng mục phụ thuộc vào mạng lưới thu gom, cơ sở xử lý và người vận hành.",
+          "Tình trạng mương và khả năng thoát nước có thể ảnh hưởng đến các khu vực khác nhau.",
+          "Thành phố phải xem xét kết quả từng bước trước khi điều chỉnh bước tiếp theo."
+        ],
+        "reflection_question": "Thành phố nên giải thích và điều chỉnh thứ tự đầu tư như thế nào để cư dân hiện tại không phải gánh phần lớn rủi ro trong khi vẫn chuẩn bị dịch vụ cho tương lai?"
+      },
+      "questions": [
+        {
+          "prompt": "Nguyên tắc nào thể hiện công bằng giữa cư dân hiện tại và các thế hệ cư dân tương lai?",
+          "explanation": "Kết hợp xử lý thiếu hụt dịch vụ hiện tại với kế hoạch vận hành và mở rộng cho tương lai giúp tránh cả hai cực: bỏ quên nhóm đang chịu bất lợi hoặc xây dựng mà không tính đến người sẽ cần duy trì hệ thống.",
+          "options": [
+            {
+              "text": "Dành mọi nguồn lực cho khu mới vì khu vực đó có thể phát triển lâu dài.",
+              "is_correct": false,
+              "feedback": "Cách này có thể để cư dân lâu năm tiếp tục chịu thiếu dịch vụ và rủi ro hiện có."
+            },
+            {
+              "text": "Ưu tiên các thiếu hụt dịch vụ cấp thiết, đồng thời lập kế hoạch mở rộng có tính đến vận hành lâu dài.",
+              "is_correct": true,
+              "feedback": "Đúng: cách tiếp cận này cân nhắc công bằng cho cư dân hiện tại mà không bỏ qua nhu cầu của thành phố trong tương lai."
+            },
+            {
+              "text": "Chỉ xử lý nhu cầu của cư dân hiện tại và không xem xét nhu cầu phát sinh về sau.",
+              "is_correct": false,
+              "feedback": "Bỏ qua phát triển tương lai có thể khiến dịch vụ mới không theo kịp nhu cầu và tiếp tục tạo thiếu hụt."
+            },
+            {
+              "text": "Chia nguồn lực đều cho mọi khu vực mà không xét mức thiếu dịch vụ hoặc khả năng vận hành.",
+              "is_correct": false,
+              "feedback": "Chia đều không nhất thiết công bằng khi mức thiếu hụt và điều kiện phục vụ giữa các khu vực khác nhau."
+            }
+          ]
+        },
+        {
+          "prompt": "Thành phố muốn triển khai theo giai đoạn để liên kết thu gom, xử lý và thoát nước mà vẫn có thể điều chỉnh theo kết quả. Cách sắp xếp nào hợp lý nhất?",
+          "explanation": "Bắt đầu bằng việc xác định thiếu hụt và bảo đảm các khâu thu gom, vận hành cần thiết, rồi mở rộng các hạng mục liên quan theo kết quả theo dõi giúp thành phố phát hiện điểm nghẽn trước khi nhân rộng.",
+          "options": [
+            {
+              "text": "Xác định điểm thiếu dịch vụ và phụ thuộc giữa các khâu, cải thiện bước cần thiết trước, rồi đánh giá để mở rộng.",
+              "is_correct": true,
+              "feedback": "Đúng: triển khai theo nhu cầu và phụ thuộc, kèm đánh giá giữa các bước, tạo cơ hội điều chỉnh kế hoạch."
+            },
+            {
+              "text": "Xây toàn bộ cơ sở xử lý trước rồi mới kiểm tra mạng lưới thu gom có kết nối hay không.",
+              "is_correct": false,
+              "feedback": "Nếu thiếu kết nối hoặc phương án vận hành, cơ sở mới có thể không giải quyết được vấn đề của các hộ."
+            },
+            {
+              "text": "Chỉ mở rộng dịch vụ ở khu mới và chờ xem các khu lâu năm có tự cải thiện hay không.",
+              "is_correct": false,
+              "feedback": "Cách này không giải quyết thiếu hụt đã biết và có thể làm chênh lệch dịch vụ kéo dài."
+            },
+            {
+              "text": "Hoàn tất một hạng mục thoát nước rồi coi như đã xử lý xong cả vấn đề rác và nước thải.",
+              "is_correct": false,
+              "feedback": "Thoát nước có liên quan nhưng không thay thế việc thu gom và xử lý chất thải."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,515 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "water_supply",
+  "language_code": "en",
+  "difficulty": "hard",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0f20341e7c33cdd3006af422c61c0087d2860cc06f00b092fe",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "When Treated Water Still Does Not Reach Homes",
+      "summary": "A steady supply leaving a treatment plant does not guarantee dependable water at every tap. The key planning judgment is to locate the weak link between treatment and households before investing in more production capacity, while accounting for the people already affected by interruptions.",
+      "learning_objectives": [
+        "Distinguish a source or treatment shortfall from a distribution or storage problem.",
+        "Use the timing and location of service complaints to identify a likely infrastructure gap.",
+        "Prioritize evidence-led investigation and repair before expanding capacity without a diagnosis."
+      ],
+      "facts": [
+        "Water service depends on a chain: a reliable source, treatment, storage where needed, and distribution to homes. A weakness at any point can limit service even when other parts are functioning.",
+        "Intermittent service concentrated at the far end of a network can point to distribution problems, but pressure, storage, operating practices, and local demand also need checking before choosing a fix.",
+        "Reports of leaks are evidence to investigate, not proof that every interruption has the same cause. Mapping and inspecting confirmed faults helps direct maintenance where it can improve service.",
+        "A treatment plant’s output is not the same as water reliably available at household taps. Expanding treatment may not solve a problem caused by damaged mains or inadequate distribution."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, a residential district at the edge of the service area has frequent evening interruptions. The treatment plant reports steady output and acceptable water quality, while residents and repair crews have reported leaks along older distribution mains. A nearby clinic needs dependable service for daily care.",
+        "planning_challenge": "The city must decide whether the main gap is water production or the infrastructure that carries and stores treated water. It has limited engineering and maintenance staff, and delaying action leaves households and the clinic exposed to interruptions.",
+        "player_task": "Choose what to investigate and prioritize first, using the difference between plant performance and household experience to identify the most likely service gap.",
+        "constraints": [
+          "The source and treatment output appear steady, but the condition of the older mains has not been fully verified.",
+          "Leak reports are concentrated in part of the district, while interruptions are reported more broadly at peak-use times.",
+          "Maintenance crews are already handling routine work, so extensive inspections and repairs must be phased.",
+          "The clinic needs continuity while the city diagnoses the wider network."
+        ],
+        "reflection_question": "If inspections find both localized leaks and weak service at the district’s farthest homes, how would you balance urgent repairs with changes intended to improve reliability across the whole area?"
+      },
+      "questions": [
+        {
+          "prompt": "The treatment plant reports steady output, but homes at the network’s edge lose water during evening peaks and crews have recorded leaks on older mains. What is the strongest initial explanation to investigate?",
+          "explanation": "The contrast between steady plant output and interruptions concentrated at the network edge makes distribution performance a leading possibility. Checking mains, pressure, and storage can test that explanation before the city assumes it needs more treatment capacity.",
+          "options": [
+            {
+              "text": "The city is producing too little treated water for any neighborhood.",
+              "is_correct": false,
+              "feedback": "This may be possible, but steady plant output and edge-focused interruptions point to checking distribution and peak conditions before concluding that production is the main gap."
+            },
+            {
+              "text": "The distribution network or its storage may be limiting delivery, especially at peak use.",
+              "is_correct": true,
+              "feedback": "This fits the reported pattern and directs investigation toward the part of the service chain most clearly in question, without treating the diagnosis as certain."
+            },
+            {
+              "text": "The water source must be unsafe, so the treatment process should be replaced.",
+              "is_correct": false,
+              "feedback": "The scenario reports acceptable water quality. A quality failure is not supported by the available evidence and would not by itself explain the location and timing of interruptions."
+            },
+            {
+              "text": "The district’s households must be using water irresponsibly.",
+              "is_correct": false,
+              "feedback": "Peak demand may matter, but blaming households does not investigate the reported leaks or establish why service fails at the network edge."
+            }
+          ]
+        },
+        {
+          "prompt": "Which first-phase decision best addresses the likely gap while avoiding an unsupported expansion of treatment capacity?",
+          "explanation": "The city should verify the suspected bottlenecks and repair confirmed faults, while checking pressure and storage conditions. This responds to the observed service problem and preserves the option of expanding treatment later if evidence shows that production is also insufficient.",
+          "options": [
+            {
+              "text": "Inspect the affected mains and delivery conditions, then repair confirmed faults before deciding on expansion.",
+              "is_correct": true,
+              "feedback": "This links action to evidence, addresses the likely distribution problem, and leaves room to reconsider treatment capacity if later findings support it."
+            },
+            {
+              "text": "Expand treatment immediately because every interruption proves the plant is too small.",
+              "is_correct": false,
+              "feedback": "An interruption does not identify its cause. More treatment may leave households without dependable service if the distribution system is the limiting link."
+            },
+            {
+              "text": "Build a water tower without checking network conditions or storage needs.",
+              "is_correct": false,
+              "feedback": "Storage may help in some settings, but selecting it without diagnosing pressure, leaks, and existing storage risks treating the wrong problem."
+            },
+            {
+              "text": "Wait until the entire network fails before assigning crews to reported leaks.",
+              "is_correct": false,
+              "feedback": "This avoids acting on unverified reports, but it ignores the value of timely inspection and leaves residents and the clinic exposed to known service concerns."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Nearby Pipes, Distant Access",
+      "summary": "A water main passing near a community does not mean its residents can obtain safe, reliable water at home. The city must address both physical connection barriers and the limits of alternatives that depend on rainfall, while deciding what can provide dependable access through dry periods.",
+      "learning_objectives": [
+        "Explain why proximity to a water main is different from effective household access.",
+        "Compare network extension with local rainwater collection against a stated reliability goal.",
+        "Identify how terrain, tenure, and household connection barriers can affect who benefits from infrastructure."
+      ],
+      "facts": [
+        "Access involves more than distance to a main: a household also needs a usable connection, safe service, and a route for reporting or resolving problems.",
+        "A network extension can support year-round service when the source and system have adequate capacity, but steep terrain, road access, easements, and household connection barriers can affect its feasibility.",
+        "Rainwater harvesting can provide a local supplement and may reduce reliance on a distant connection, but its usefulness depends on rainfall patterns, adequate storage, and safe handling or treatment.",
+        "A nearby communal supply point may shorten some trips without giving residents the convenience or reliability of a household connection; the city should assess who can reach and use it."
+      ],
+      "scenario": {
+        "context": "In a hillside community in Eudapolis, a trunk water main runs along the road below many homes, yet numerous households still carry water from a shared collection point. Residents include older people and renters who have limited control over household upgrades. The city has assessed its broader source as adequate for the community, but a direct extension would require difficult work on steep streets.",
+        "planning_challenge": "The city is weighing a phased extension of the water network, including help with household connections, against shared Rainwater harvesting installations. It needs to improve access without assuming that proximity, a shared point, or seasonal rain alone will meet everyone’s needs.",
+        "player_task": "Compare the two approaches against the goal of safe, dependable household access through dry periods, and identify which barriers must be addressed for the preferred approach to reach residents fairly.",
+        "constraints": [
+          "Steep streets make network construction and maintenance more complicated than along the existing road.",
+          "Some renters cannot authorize changes to the homes where they live, creating a barrier even if a main is extended nearby.",
+          "Shared rainwater collection could help locally, but rainfall and the ability to store and handle water safely vary over time.",
+          "The city has limited crews and cannot complete every connection and local installation at once."
+        ],
+        "reflection_question": "If a network extension reaches most homes but leaves renters and the steepest streets behind, what combination of interim support and follow-up planning would make access fairer?"
+      },
+      "questions": [
+        {
+          "prompt": "The trunk main is nearby, but many households still carry water from a shared point. Which statement best explains the difference between proximity and access?",
+          "explanation": "Infrastructure nearby is not effective access unless households can connect to it and obtain safe, dependable service. Connection barriers and the usability of shared alternatives matter as much as distance.",
+          "options": [
+            {
+              "text": "Nearby infrastructure guarantees access, so the remaining problem is residents’ awareness of the main.",
+              "is_correct": false,
+              "feedback": "Knowing where a main is does not create a household connection or make water dependable and usable at home."
+            },
+            {
+              "text": "Access depends on usable connections and reliable service, not just the distance to a main.",
+              "is_correct": true,
+              "feedback": "This recognizes the distinction at the center of the scenario and directs attention to both infrastructure and barriers faced by households."
+            },
+            {
+              "text": "A shared collection point provides the same access as a household connection if it is open to everyone.",
+              "is_correct": false,
+              "feedback": "A shared point may help, but travel, mobility, queues, and the need to carry water can make access unequal or less convenient."
+            },
+            {
+              "text": "Access is determined only by whether the city has enough water at its source.",
+              "is_correct": false,
+              "feedback": "Source adequacy is important, but the scenario shows that connection, terrain, and household circumstances can still prevent residents from receiving service."
+            }
+          ]
+        },
+        {
+          "prompt": "The city’s source has been assessed as adequate, and its goal is safe, dependable household access through dry periods. Which approach is the strongest fit?",
+          "explanation": "A phased network extension with help addressing household connection barriers is better suited to dependable household access when source adequacy is established. Rainwater harvesting can complement that work, but its seasonal availability and safe storage needs make it a less reliable sole basis for year-round service.",
+          "options": [
+            {
+              "text": "Phase a network extension and address connection barriers, using rainwater collection as a possible supplement.",
+              "is_correct": true,
+              "feedback": "This matches the year-round household-access goal while recognizing the need to include residents who could otherwise be left behind."
+            },
+            {
+              "text": "Rely only on shared Rainwater harvesting installations because they avoid difficult street work.",
+              "is_correct": false,
+              "feedback": "They may help some residents, but rainfall and safe storage limit their reliability as the sole source of year-round household access."
+            },
+            {
+              "text": "Extend the main along the road but leave household connections entirely to individual residents.",
+              "is_correct": false,
+              "feedback": "This could leave renters and households unable to arrange upgrades without effective access, despite the apparent extension."
+            },
+            {
+              "text": "Keep the shared collection point and assume that being closer to it will resolve the access gap.",
+              "is_correct": false,
+              "feedback": "A closer point may reduce some travel, but it does not provide a reliable household connection or address the needs of people who cannot easily carry water."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Coverage Is Not the Same as Capacity",
+      "summary": "A service map can show that nearly all homes are connected while hiding when and where water becomes unreliable. The city must weigh uncertain growth and dry-season supply against confirmed network losses, so that scarce resources reduce immediate risk without locking in an untested forecast.",
+      "learning_objectives": [
+        "Distinguish mapped connection coverage from dependable service under peak and dry-season conditions.",
+        "Diagnose how demand growth, source variability, and network losses can interact to create supply risk.",
+        "Prioritize a first investment that responds to known problems while improving the evidence for later capacity decisions."
+      ],
+      "facts": [
+        "Connection coverage describes who is linked to a network; it does not show how often water reaches each household or whether service is reliable during peak demand.",
+        "Average demand can conceal seasonal or daily peaks. A system with adequate performance in ordinary conditions may still struggle when demand rises or source availability falls.",
+        "Water can be lost before reaching users, so treating all water produced as water effectively available to households can overstate service capacity.",
+        "Demand forecasts and source conditions are uncertain. Phasing investment and monitoring actual service can reduce the risk of expanding the wrong part of the system."
+      ],
+      "scenario": {
+        "context": "In a fast-growing city in Eudapolis, nearly all homes in a large district appear on the water-connection map, but residents near the edge report dry-season interruptions. Routine records suggest the treatment plant has some operating margin in ordinary conditions; however, the source varies in dry periods, and recent audits confirm recurring leaks in parts of the distribution network. Future growth estimates are uncertain.",
+        "planning_challenge": "The city has one first-phase investment slot. It could address known network losses, expand treatment capacity, or improve monitoring of seasonal source conditions and actual demand. Choosing only from the coverage map risks overlooking when service is least dependable.",
+        "player_task": "Diagnose the most important near-term risk and select a first-phase priority that uses confirmed evidence while preserving a sound basis for later capacity decisions.",
+        "constraints": [
+          "Dry-season source availability is less predictable than ordinary-season supply.",
+          "The audits confirm recurring leaks, but do not establish that losses explain every interruption.",
+          "Growth estimates differ, so projected future demand is uncertain.",
+          "The city has limited funds and technical staff for the first phase, while residents need improvement before the next dry period."
+        ],
+        "reflection_question": "What evidence would persuade you to shift a later investment from network repairs and monitoring toward expanded treatment, and how would you account for households still experiencing interruptions?"
+      },
+      "questions": [
+        {
+          "prompt": "Nearly all homes are mapped as connected, but edge neighborhoods face dry-season interruptions, the source varies in dry periods, and audits confirm recurring leaks. What is the clearest risk diagnosis?",
+          "explanation": "Mapped connections do not guarantee dependable service. Source variability and confirmed losses may combine with seasonal demand to erode the operating margin, so risk should be assessed at the time and place service is most constrained.",
+          "options": [
+            {
+              "text": "The coverage map proves that the district has adequate service capacity in every season.",
+              "is_correct": false,
+              "feedback": "A connection map does not show whether water reaches homes reliably during dry periods or peak demand."
+            },
+            {
+              "text": "Dry-season reliability may be threatened by interacting source variability, losses, and changing demand.",
+              "is_correct": true,
+              "feedback": "This accounts for the confirmed leaks and seasonal uncertainty without claiming that one factor explains every interruption."
+            },
+            {
+              "text": "The treatment plant must be the only bottleneck because residents report interruptions.",
+              "is_correct": false,
+              "feedback": "The scenario identifies other plausible contributors and does not establish that treatment capacity alone is limiting service."
+            },
+            {
+              "text": "The city has too many connections, so it should disconnect edge households to preserve capacity.",
+              "is_correct": false,
+              "feedback": "This would shift the burden to households and ignores the need to investigate losses, seasonal supply, and fair service."
+            }
+          ]
+        },
+        {
+          "prompt": "With one first-phase investment slot, which choice best reduces known risk while avoiding an unsupported long-term capacity forecast?",
+          "explanation": "Repairing confirmed leaks addresses a documented loss, while monitoring source conditions and actual demand helps determine whether future treatment expansion is justified. This is a more evidence-led sequence than making a large capacity decision from uncertain projections alone.",
+          "options": [
+            {
+              "text": "Repair confirmed leak locations and strengthen dry-season demand and source monitoring before deciding on expansion.",
+              "is_correct": true,
+              "feedback": "This responds to a known problem and improves the evidence needed for a later decision about treatment or other capacity."
+            },
+            {
+              "text": "Expand treatment capacity immediately using the highest growth estimate as a certain forecast.",
+              "is_correct": false,
+              "feedback": "Growth estimates are uncertain, and extra treatment would not necessarily resolve losses in the distribution network."
+            },
+            {
+              "text": "Use the connection map as proof of sufficient service and spend the investment slot elsewhere.",
+              "is_correct": false,
+              "feedback": "The map omits interruptions and seasonal reliability, so it cannot establish that the water system is meeting residents’ needs."
+            },
+            {
+              "text": "Build additional storage without checking the source, the network losses, or the timing of interruptions.",
+              "is_correct": false,
+              "feedback": "Storage may be useful in some circumstances, but the city needs to know whether the main constraints are supply, losses, timing, or a combination."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Choosing a Site Without Shifting the Burden",
+      "summary": "A water facility can serve a city while placing construction and operating burdens close to particular neighbors. The city must compare those burdens with long-term service continuity, especially because one candidate site is exposed to periodic flooding and the consequences of a site failure would reach households across the network.",
+      "learning_objectives": [
+        "Compare how the benefits and burdens of a proposed water facility are distributed across neighborhoods.",
+        "Apply spatial equity criteria alongside access, environmental exposure, and service-continuity needs.",
+        "Explain how flood exposure at a facility site could affect long-term water reliability."
+      ],
+      "facts": [
+        "Spatial equity asks who receives a service and who bears its effects, rather than treating a citywide benefit as proof that every neighborhood is treated fairly.",
+        "Construction access, traffic, and ongoing maintenance needs can affect nearby residents; the scale of any effects depends on the facility, its design, and local conditions.",
+        "A site exposed to flooding can create a risk to service continuity if essential equipment or access is disrupted. The degree of risk depends on exposure and the measures available to reduce it.",
+        "Comparing sites should consider both cumulative neighborhood burdens and the people who depend on the facility. A seemingly quieter or more remote location is not automatically the fairer or safer choice."
+      ],
+      "scenario": {
+        "context": "A growing city in Eudapolis needs to select a site for a Water treatment plant. One candidate is an industrial parcel on higher ground beside a lower-income residential area; construction vehicles would share a narrow route used by residents. Another parcel is farther from homes but lies near a river and is mapped as sometimes inundated. The facility is intended to support service across the city.",
+        "planning_challenge": "Choosing the industrial parcel could concentrate another construction burden near residents who already have limited alternatives for local travel. Choosing the river-edge parcel could reduce nearby residential disruption but may expose a facility needed for citywide service to flooding. Neither site has yet been fully assessed.",
+        "player_task": "Compare the sites using explicit criteria for equitable distribution of burdens, safe access for construction and maintenance, and long-term continuity of water service before making a siting recommendation.",
+        "constraints": [
+          "The higher-ground parcel has a constrained vehicle route that residents also depend on.",
+          "The nearby residential area has fewer alternative walking routes during construction work.",
+          "The river-edge parcel has known flood exposure, but its level of operational risk and feasible protections have not been established.",
+          "The city needs the facility, but there is not enough evidence to treat either site as risk-free."
+        ],
+        "reflection_question": "How would you decide whether protections and meaningful resident involvement make the higher-ground site acceptable, or whether flood risk makes the river-edge site too consequential for essential service?"
+      },
+      "questions": [
+        {
+          "prompt": "Which review best addresses spatial and social equity before the city chooses a site?",
+          "explanation": "Equity requires comparing who receives the citywide benefit with who bears construction and ongoing burdens, including existing local disadvantages. Residents’ experience and access needs should inform that comparison rather than being treated as incidental.",
+          "options": [
+            {
+              "text": "Compare existing neighborhood burdens and expected impacts at each site, with affected residents helping shape mitigation.",
+              "is_correct": true,
+              "feedback": "This evaluates how burdens are distributed and gives affected people a meaningful role, while still allowing the city to assess operational needs."
+            },
+            {
+              "text": "Choose the parcel with the shortest distance to the river, regardless of who lives beside it.",
+              "is_correct": false,
+              "feedback": "Distance to a source may matter to planning, but it does not assess neighborhood burdens, flood exposure, or construction access."
+            },
+            {
+              "text": "Choose whichever parcel requires the least discussion with residents.",
+              "is_correct": false,
+              "feedback": "Avoiding discussion may make a decision faster, but it cannot reveal how local access or existing disadvantages shape the burden."
+            },
+            {
+              "text": "Assume the citywide benefit makes the local effects equally fair at both sites.",
+              "is_correct": false,
+              "feedback": "A shared benefit does not mean that construction and operational burdens are shared equally among neighborhoods."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city’s priority is dependable service over the facility’s long life, what should it do about the river-edge parcel before committing to it?",
+          "explanation": "Because the site is known to experience inundation and the facility supports citywide service, the city should establish the practical flood risk to the facility and its access, and determine whether protections are credible. A site decision that ignores this uncertainty could create avoidable interruptions later.",
+          "options": [
+            {
+              "text": "Assess flood exposure and access disruption, then compare feasible protections with the continuity risk before selecting the site.",
+              "is_correct": true,
+              "feedback": "This connects the known exposure to the long-term service criterion and avoids assuming either that flooding is harmless or that protection is impossible."
+            },
+            {
+              "text": "Select the river-edge parcel immediately because being near a river guarantees a dependable water supply.",
+              "is_correct": false,
+              "feedback": "The scenario does not establish that the site ensures reliable supply, and proximity does not remove the risk of facility or access disruption."
+            },
+            {
+              "text": "Select the higher-ground parcel automatically because elevation resolves all equity and access concerns.",
+              "is_correct": false,
+              "feedback": "Higher ground may reduce one concern, but the shared narrow route and nearby residents’ burdens still need assessment and mitigation."
+            },
+            {
+              "text": "Ignore the flood mapping because the facility is needed by the whole city.",
+              "is_correct": false,
+              "feedback": "The citywide importance of the facility makes continuity risks more consequential, not less important to examine."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "A New Source Needs a Whole-System Plan",
+      "summary": "A Desalination plant could add another source of water, but construction alone does not ensure dependable service. The city must plan for energy, skilled operation, distribution, and ongoing maintenance, while guarding against the possibility that apparent abundance could encourage demand to grow beyond a resilient level.",
+      "learning_objectives": [
+        "Identify the operational and infrastructure dependencies of a proposed desalination facility.",
+        "Distinguish the decision to construct a facility from the ability to operate and maintain it reliably.",
+        "Analyze how added supply could influence later demand and drought resilience."
+      ],
+      "facts": [
+        "In real-world systems, desalination generally depends on energy, suitable intake and treatment processes, skilled operators, and plans for handling concentrated residuals. The importance of each dependency varies by design and location.",
+        "A new source does not ensure household service if the distribution network is unreliable or if ongoing operation and maintenance cannot be sustained.",
+        "Lifecycle planning considers construction as well as staff, maintenance, replacement needs, environmental management, and continuity under disruptions.",
+        "Added supply can reduce immediate pressure, but it may also make water-intensive development seem easier to support. If demand grows, the added supply may not leave as much protection against future shortages as expected; this response is possible, not automatic."
+      ],
+      "scenario": {
+        "context": "A coastal city in Eudapolis is considering a Desalination plant as a second source because its existing supply is less dependable in dry periods. The proposed facility would depend on a power connection that has experienced outages, and the city has few staff with relevant operating experience. Some distribution mains also need repair, while nearby coastal habitat requires careful attention in siting and operations.",
+        "planning_challenge": "The city must decide whether to advance the facility now, phase it alongside workforce and network preparation, or wait for stronger operating arrangements. Residents want greater dry-period reliability, but a facility that cannot be maintained or connected to dependable service could fall short of that goal.",
+        "player_task": "Evaluate which dependencies should be addressed before and alongside construction, and identify a safeguard against the possibility that added supply encourages demand to grow beyond the city’s long-term resilience.",
+        "constraints": [
+          "Power interruptions could affect consistent operation, and the city has not established how continuity would be managed.",
+          "The current workforce has limited experience operating this type of facility.",
+          "Distribution repairs compete for staff and resources with work on the proposed source.",
+          "Intake and residual-management choices must be assessed in relation to nearby coastal habitat.",
+          "Future demand is uncertain, so the city cannot assume new supply will remain an unused reserve."
+        ],
+        "reflection_question": "How could the city secure the benefits of an additional source without allowing new development or deferred maintenance to weaken resilience during future dry periods?"
+      },
+      "questions": [
+        {
+          "prompt": "Which set of dependencies should the city assess as part of deciding whether it can operate a Desalination plant reliably?",
+          "explanation": "A facility’s reliability depends on more than its construction. The city needs to understand whether power, intake and residual management, skilled operation, maintenance, and the distribution network can support dependable service together.",
+          "options": [
+            {
+              "text": "Power continuity, intake and residual management, trained operators, maintenance, and the network that delivers water.",
+              "is_correct": true,
+              "feedback": "This treats the proposed facility as part of a service system and includes both operating needs and the route from production to residents."
+            },
+            {
+              "text": "The construction site and initial engineering design alone.",
+              "is_correct": false,
+              "feedback": "Siting and design matter, but this overlooks ongoing staffing, maintenance, power, environmental management, and distribution needs."
+            },
+            {
+              "text": "The city’s current water demand alone, without checking the facility’s operating conditions.",
+              "is_correct": false,
+              "feedback": "Demand helps determine need, but it cannot show whether the city can operate and maintain the facility reliably."
+            },
+            {
+              "text": "The power connection alone, because solving power interruptions guarantees household service.",
+              "is_correct": false,
+              "feedback": "Power is an important dependency, but it does not address trained staff, maintenance, environmental management, or distribution repairs."
+            }
+          ]
+        },
+        {
+          "prompt": "Suppose the new source reduces dry-period pressure for a time. Which unintended consequence should the city monitor without assuming it will happen?",
+          "explanation": "A greater sense of supply security could encourage more water-intensive development or use. If demand grows, the city may consume some of the resilience it hoped to gain, so demand and maintenance should remain part of long-term planning.",
+          "options": [
+            {
+              "text": "Water-intensive growth could absorb some of the added supply and reduce the future reserve for dry periods.",
+              "is_correct": true,
+              "feedback": "This identifies a plausible second-order effect while recognizing that it depends on later development and demand decisions."
+            },
+            {
+              "text": "The facility will inevitably eliminate all future water shortages, so monitoring demand becomes unnecessary.",
+              "is_correct": false,
+              "feedback": "Added supply cannot guarantee that sources, operations, and demand will remain balanced under every future condition."
+            },
+            {
+              "text": "The new source will automatically cause the distribution network’s leaks to stop.",
+              "is_correct": false,
+              "feedback": "A separate supply source does not repair damaged mains or remove the need for ongoing network maintenance."
+            },
+            {
+              "text": "Any increase in water use proves that the facility should be shut down immediately.",
+              "is_correct": false,
+              "feedback": "A demand increase warrants evaluation, but the city should compare benefits, resilience, and alternatives rather than treating one change as automatic grounds for closure."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Protecting Households During Seasonal Shortages",
+      "summary": "A uniform restriction can sound fair while placing the greatest burden on households least able to store water or travel for it. The city needs a policy that safeguards basic household needs and a monitoring approach that reveals whether vulnerable residents still experience longer or more frequent interruptions.",
+      "learning_objectives": [
+        "Evaluate a shortage policy by how it protects basic needs and distributes burdens.",
+        "Explain why uniform rules can create unequal effects for households with different storage, mobility, or care needs.",
+        "Select a privacy-conscious indicator that measures service interruptions across neighborhoods and vulnerable groups."
+      ],
+      "facts": [
+        "Equal rules do not always produce equal effects: households with little storage, limited mobility, or essential care needs may have fewer ways to cope with the same interruption.",
+        "A shortage policy can distinguish essential household needs from more discretionary uses, while reviewing how restrictions and support affect different residents.",
+        "A shared water point may provide an alternative but does not guarantee access for people who cannot travel to it or carry water safely.",
+        "Citywide averages can hide unequal service. Tracking interruption frequency and duration by neighborhood and relevant household needs can reveal patterns, provided the city protects residents’ privacy."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, dry-season supply sometimes requires temporary restrictions. A proposed schedule would apply the same limits to every neighborhood. Older residents, people with mobility limitations, and renters in homes without reliable storage say they have fewer ways to cope when water is unavailable. The city has limited staff for outreach and can collect voluntary, privacy-protected reports about household service.",
+        "planning_challenge": "The city needs to conserve water while protecting basic household needs and avoiding a policy whose burdens fall hardest on residents with the fewest alternatives. It also needs a way to check whether its policy improves access rather than only reducing overall use.",
+        "player_task": "Evaluate the proposed restrictions against an approach that protects basic household needs and offers targeted support, then select an indicator that can reveal unequal service interruptions without exposing personal information.",
+        "constraints": [
+          "Dry-season source availability can vary, so the city cannot promise that restrictions will never be needed.",
+          "Households differ in storage, mobility, and ability to collect water from a shared point.",
+          "Outreach staff are limited, so support must be prioritized without excluding residents who do not self-identify.",
+          "The city can collect voluntary household reports but must protect privacy and avoid relying only on citywide averages."
+        ],
+        "reflection_question": "How should the city adjust its restrictions or support if monitoring shows that interruptions remain concentrated among residents with mobility or care needs?"
+      },
+      "questions": [
+        {
+          "prompt": "Which policy approach best evaluates fairness while conserving water during a dry-season shortage?",
+          "explanation": "The city should protect basic household needs and assess whether restrictions impose heavier burdens on people with fewer coping options. Targeted support can complement conservation, while monitoring is needed because no policy guarantees equal outcomes by itself.",
+          "options": [
+            {
+              "text": "Apply identical restrictions to every household and treat equal rules as proof of equal burden.",
+              "is_correct": false,
+              "feedback": "The same restriction can affect households differently when storage, mobility, and care needs vary."
+            },
+            {
+              "text": "Protect basic household needs, restrict more discretionary uses, and target support to households with fewer coping options.",
+              "is_correct": true,
+              "feedback": "This balances conservation with the scenario’s equity concern and recognizes that assistance may be needed to make access practical."
+            },
+            {
+              "text": "Exempt all households from restrictions and rely only on voluntary conservation.",
+              "is_correct": false,
+              "feedback": "This may fail to manage a genuine shortage and does not ensure that vulnerable households receive dependable service."
+            },
+            {
+              "text": "Direct every affected household to the shared water point instead of adapting the policy.",
+              "is_correct": false,
+              "feedback": "A shared point may not be usable by residents with mobility limitations or by people unable to carry water safely."
+            }
+          ]
+        },
+        {
+          "prompt": "Which monitoring indicator would best reveal whether interruptions are falling fairly across the city?",
+          "explanation": "Tracking both frequency and duration of interruptions at household level, broken down by neighborhood and relevant needs, can expose unequal patterns that a citywide average conceals. Privacy protections are essential when collecting sensitive information.",
+          "options": [
+            {
+              "text": "The total volume of water produced by the city, reported as one citywide figure.",
+              "is_correct": false,
+              "feedback": "Production is useful system information, but it does not show which households experience interruptions or whether burdens are unequal."
+            },
+            {
+              "text": "The number of new infrastructure projects completed in each year.",
+              "is_correct": false,
+              "feedback": "Project counts show activity, not whether residents receive reliable service or who remains exposed to interruptions."
+            },
+            {
+              "text": "The frequency and duration of household interruptions, summarized by neighborhood and relevant needs with privacy safeguards.",
+              "is_correct": true,
+              "feedback": "This measures residents’ actual service experience and can reveal unequal outcomes without requiring public identification of individual households."
+            },
+            {
+              "text": "The average number of reported interruptions across the entire city, without separating neighborhoods.",
+              "is_correct": false,
+              "feedback": "A citywide average can improve while a smaller group continues to experience much worse service, so it is not enough to evaluate fairness."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

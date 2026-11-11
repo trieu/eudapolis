@@ -1,0 +1,513 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "energy_utilities",
+  "language_code": "vi",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0bcf3bed8214c889006af42b4e340487d28b3d34720583812f",
+  "lessons": [
+    {
+      "scenario_number": 25,
+      "title": "Hỏi cư dân trước khi nâng cấp điện",
+      "summary": "Một khu dân cư đang phát triển gặp gián đoạn điện, nhưng cư dân và cơ sở dịch vụ không chịu ảnh hưởng giống nhau. Lắng nghe người dân và tìm đúng mắt xích cần cải thiện giúp thành phố chọn giải pháp hữu ích thay vì chỉ xây thêm nguồn điện.",
+      "learning_objectives": [
+        "Xác định nhóm cư dân và dịch vụ bị ảnh hưởng bởi gián đoạn điện.",
+        "Mô tả mối liên hệ giữa nguồn điện và mạng lưới đưa điện đến nơi sử dụng.",
+        "So sánh phương án sau khi kết hợp ý kiến cư dân với thông tin về điểm nghẽn."
+      ],
+      "facts": [
+        "Nguồn phát điện không tự bảo đảm điện đến được người sử dụng; mạng lưới truyền tải và phân phối cũng phải hoạt động phù hợp.",
+        "Cùng một sự cố có thể gây hậu quả khác nhau: một hộ gia đình có thể điều chỉnh sinh hoạt, trong khi phòng khám cần điện liên tục cho dịch vụ thiết yếu.",
+        "Ý kiến từ người thuê nhà, người cao tuổi và các nhóm khác có thể cho thấy những nhu cầu mà việc chỉ hỏi chủ nhà hoặc cơ sở lớn bỏ sót.",
+        "Một giải pháp chỉ tập trung vào nguồn điện có thể không cải thiện tình hình nếu nguyên nhân chính nằm ở mạng lưới kết nối hoặc phân phối."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư trong một thành phố đang phát triển báo cáo tình trạng gián đoạn điện vào buổi tối. Phòng khám, cửa hàng thực phẩm và các hộ gia đình đều cần điện, nhưng người thuê nhà cho biết họ ít có tiếng nói trong các cuộc họp về nâng cấp khu phố.",
+        "planning_challenge": "Thành phố đang cân nhắc lắp Hệ thống điện mặt trời mái nhà trên một số công trình công cộng hoặc ưu tiên cải thiện mạng lưới điện. Chưa rõ vấn đề chính là thiếu nguồn điện hay việc đưa điện đến các khu vực bị ảnh hưởng.",
+        "player_task": "Quyết định cần hỏi cư dân nào và cần kiểm tra thông tin gì trước khi chọn ưu tiên giữa hai hướng giải quyết.",
+        "constraints": [
+          "Tình trạng của mạng lưới điện tại các khu vực bị ảnh hưởng chưa được xác định đầy đủ.",
+          "Một số mái nhà có thể không phù hợp để lắp đặt, nên cần đánh giá trước khi chọn phương án.",
+          "Người thuê nhà và các dịch vụ thiết yếu có thể có nhu cầu khác với chủ sở hữu công trình."
+        ],
+        "reflection_question": "Làm thế nào để bảo đảm tiếng nói của những người ít tham gia các cuộc họp vẫn ảnh hưởng đến lựa chọn và lợi ích lâu dài của khu phố?"
+      },
+      "questions": [
+        {
+          "prompt": "Trước khi chọn phương án, thành phố cần kiểm tra điều gì để hiểu mối phụ thuộc giữa nguồn điện và dịch vụ của khu dân cư?",
+          "explanation": "Cần xác định cả tình trạng nguồn điện lẫn khả năng của mạng lưới đưa điện đến các hộ và dịch vụ bị ảnh hưởng. Nếu điểm nghẽn nằm ở mạng lưới, chỉ bổ sung nguồn điện có thể không giải quyết được gián đoạn.",
+          "options": [
+            {
+              "text": "Đối chiếu nơi có nguồn điện với tình trạng kết nối và khu vực bị gián đoạn",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này giúp xác định liệu vấn đề nằm ở nguồn điện, mạng lưới hay khả năng cung cấp đến nơi cần dùng."
+            },
+            {
+              "text": "Chỉ đếm số công trình công cộng có thể lắp điện mặt trời",
+              "is_correct": false,
+              "feedback": "Số công trình phù hợp mái nhà không cho biết mạng lưới có đưa điện đến các hộ và dịch vụ đang bị ảnh hưởng hay không."
+            },
+            {
+              "text": "Chỉ hỏi cửa hàng lớn xem họ có muốn dùng thêm điện không",
+              "is_correct": false,
+              "feedback": "Nhu cầu của cửa hàng là một phần thông tin, nhưng không cho biết tình trạng kết nối hay trải nghiệm của hộ gia đình và phòng khám."
+            },
+            {
+              "text": "Chọn phương án có tên gọi gợi ý tạo ra nhiều điện hơn",
+              "is_correct": false,
+              "feedback": "Tên của một phương án không cho biết nguyên nhân gián đoạn hoặc khả năng phục vụ khu vực cần ưu tiên."
+            }
+          ]
+        },
+        {
+          "prompt": "Nếu thành phố chỉ lắp Hệ thống điện mặt trời mái nhà trên công trình công cộng mà chưa hỏi cư dân, hệ quả ngoài dự kiến nào cần lưu ý nhất?",
+          "explanation": "Cư dân thuê nhà có thể không được hưởng lợi trực tiếp hoặc không được tính đến khi xác định nhu cầu, dù họ cũng chịu ảnh hưởng của gián đoạn điện. Tham vấn rộng hơn giúp nhận diện sự phân bổ lợi ích không đồng đều này.",
+          "options": [
+            {
+              "text": "Nhu cầu của người thuê nhà có thể bị bỏ qua khi đánh giá ai được hưởng lợi",
+              "is_correct": true,
+              "feedback": "Đúng. Chỉ tập trung vào công trình công cộng có thể bỏ sót trải nghiệm và nhu cầu của cư dân, đặc biệt là người thuê nhà."
+            },
+            {
+              "text": "Mọi hộ trong khu vực chắc chắn sẽ có điện ổn định hơn",
+              "is_correct": false,
+              "feedback": "Không thể kết luận như vậy nếu chưa biết phương án có giải quyết đúng điểm nghẽn và phục vụ các hộ hay không."
+            },
+            {
+              "text": "Ý kiến cư dân không còn cần thiết vì phương án đã được chọn",
+              "is_correct": false,
+              "feedback": "Quyết định chọn một phương án không làm mất đi nhu cầu cần hiểu ai được lợi, ai bị ảnh hưởng và vì sao."
+            },
+            {
+              "text": "Các dịch vụ thiết yếu sẽ tự động có thêm điện vào mọi thời điểm",
+              "is_correct": false,
+              "feedback": "Phương án không tự bảo đảm dịch vụ liên tục; kết quả còn tùy điều kiện nguồn điện và mạng lưới."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 26,
+      "title": "Giữ việc làm, giảm gánh nặng mai sau",
+      "summary": "Các cơ sở sản xuất cần nguồn điện đáng tin cậy để duy trì việc làm, nhưng lựa chọn dựa nhiều vào nhiên liệu hóa thạch có thể làm tăng phát thải và ô nhiễm. Một chính sách tốt cần cân nhắc nhu cầu hiện tại cùng trách nhiệm với cư dân tương lai, rồi theo dõi xem chính sách có đạt mục tiêu hay không.",
+      "learning_objectives": [
+        "So sánh lợi ích cung cấp điện trước mắt với tác động có thể kéo dài trong tương lai.",
+        "Đánh giá một chính sách dựa trên cả độ tin cậy của dịch vụ và gánh nặng môi trường.",
+        "Chọn một chỉ số phù hợp để theo dõi kết quả của chính sách."
+      ],
+      "facts": [
+        "Nguồn điện có thể hỗ trợ hoạt động kinh tế, nhưng việc mở rộng nguồn dựa vào nhiên liệu hóa thạch có thể làm tăng phát thải và ô nhiễm.",
+        "Trì hoãn mọi quyết định về nguồn điện cũng có thể gây khó khăn cho các dịch vụ và cơ sở sản xuất; cân bằng không đồng nghĩa với mặc định dừng xây dựng.",
+        "Theo dõi phát thải gắn với mỗi đơn vị điện cung cấp giúp đánh giá thay đổi về cường độ phát thải, thay vì chỉ nhìn tổng lượng điện.",
+        "Chỉ số hữu ích cần gắn với mục tiêu chính sách; nên xem xét độ tin cậy của dịch vụ bên cạnh tác động môi trường để tránh cải thiện một mặt bằng cách bỏ qua mặt khác."
+      ],
+      "scenario": {
+        "context": "Một thành phố trong Eudapolis có các xưởng sản xuất nhỏ tạo việc làm cho cư dân. Nhu cầu điện đang tăng, và thành phố cân nhắc mở rộng nguồn cung bằng phương án sử dụng nhiên liệu hóa thạch, trong khi một số cư dân lo ngại phát thải và ô nhiễm sẽ ảnh hưởng đến các thế hệ sau.",
+        "planning_challenge": "Thành phố cần đáp ứng nhu cầu điện hiện tại mà không để mục tiêu duy trì hoạt động kinh tế khiến tác động môi trường dài hạn bị bỏ qua.",
+        "player_task": "Đánh giá hướng chính sách nên ưu tiên và chọn một chỉ số giúp theo dõi liệu lựa chọn đó có hạn chế gánh nặng môi trường trong khi vẫn phục vụ nhu cầu điện hay không.",
+        "constraints": [
+          "Các xưởng và dịch vụ cần nguồn điện đáng tin cậy để duy trì hoạt động.",
+          "Phát thải và ô nhiễm có thể ảnh hưởng lâu dài đến cư dân hiện tại và tương lai.",
+          "Thành phố chưa có đủ thông tin để khẳng định một phương án nguồn điện sẽ đáp ứng mọi nhu cầu.",
+          "Chính sách cần được đánh giá theo thời gian, thay vì chỉ dựa vào lợi ích ban đầu."
+        ],
+        "reflection_question": "Thành phố nên điều chỉnh chính sách ra sao nếu nguồn điện đáng tin cậy hơn nhưng gánh nặng phát thải lại tăng?"
+      },
+      "questions": [
+        {
+          "prompt": "Chính sách nào cân bằng tốt nhất nhu cầu điện và trách nhiệm với các thế hệ sau?",
+          "explanation": "Đánh giá định kỳ cả độ tin cậy của nguồn điện và tác động phát thải giúp duy trì các dịch vụ cần thiết mà không mặc nhiên chấp nhận gánh nặng môi trường ngày càng tăng.",
+          "options": [
+            {
+              "text": "Đáp ứng nhu cầu trước mắt, đồng thời theo dõi phát thải và định kỳ xem xét các lựa chọn nguồn điện",
+              "is_correct": true,
+              "feedback": "Đúng. Chính sách này tính đến nhu cầu hiện tại nhưng vẫn tạo cơ hội điều chỉnh khi có thông tin về tác động dài hạn."
+            },
+            {
+              "text": "Mở rộng nguồn điện sử dụng nhiên liệu hóa thạch mà không đặt mục tiêu xem xét lại",
+              "is_correct": false,
+              "feedback": "Cách này có thể đáp ứng nhu cầu trước mắt nhưng bỏ qua khả năng phát thải và ô nhiễm kéo dài."
+            },
+            {
+              "text": "Dừng mọi kế hoạch nguồn điện mới để tránh mọi nguy cơ phát thải",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua nhu cầu duy trì điện cho cơ sở sản xuất và dịch vụ; chưa có đủ căn cứ để coi dừng hoàn toàn là lựa chọn tốt nhất."
+            },
+            {
+              "text": "Chọn chính sách chỉ dựa trên số việc làm hiện có",
+              "is_correct": false,
+              "feedback": "Việc làm quan trọng, nhưng tiêu chí này không xét độ tin cậy của dịch vụ hoặc gánh nặng môi trường cho cư dân tương lai."
+            }
+          ]
+        },
+        {
+          "prompt": "Muốn theo dõi liệu chính sách có giảm gánh nặng phát thải mà vẫn cung cấp điện hay không, chỉ số nào hữu ích nhất?",
+          "explanation": "Lượng phát thải gắn với mỗi đơn vị điện cung cấp cho biết mức phát thải trên lượng điện được phục vụ. Chỉ số này cần được xem cùng thông tin về độ tin cậy để thành phố không đánh giá tác động môi trường tách rời chất lượng dịch vụ.",
+          "options": [
+            {
+              "text": "Lượng phát thải gắn với mỗi đơn vị điện được cung cấp theo thời gian",
+              "is_correct": true,
+              "feedback": "Đúng. Chỉ số này liên hệ phát thải với lượng điện phục vụ, phù hợp để theo dõi thay đổi của cường độ phát thải."
+            },
+            {
+              "text": "Số cơ sở sản xuất đang hoạt động trong thành phố",
+              "is_correct": false,
+              "feedback": "Số cơ sở cho biết một phần hoạt động kinh tế, nhưng không cho biết mức phát thải liên quan đến điện."
+            },
+            {
+              "text": "Số công trình có kế hoạch sử dụng điện",
+              "is_correct": false,
+              "feedback": "Kế hoạch sử dụng điện không đo được phát thải thực tế gắn với lượng điện được cung cấp."
+            },
+            {
+              "text": "Diện tích đất dành cho các hạng mục điện",
+              "is_correct": false,
+              "feedback": "Diện tích đất không trực tiếp cho biết mức phát thải trên lượng điện được cung cấp."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 27,
+      "title": "Giữ điện cho dịch vụ thiết yếu",
+      "summary": "Một đợt mưa lớn làm gián đoạn điện ở một phần khu dân cư, trong đó có nơi cung cấp dịch vụ thiết yếu. Việc xác định ai đang thiếu dịch vụ và chuẩn bị cách ứng phó khi mạng lưới bị gián đoạn giúp thành phố ưu tiên phục hồi theo nhu cầu của người dân.",
+      "learning_objectives": [
+        "Xác định những hộ và dịch vụ thiết yếu chưa được phục vụ khi điện bị gián đoạn.",
+        "Phân biệt phạm vi tiếp cận dịch vụ với tổng số hạng mục điện trong thành phố.",
+        "Đề xuất cách duy trì hoặc khôi phục dịch vụ quan trọng khi một phần mạng lưới gặp sự cố."
+      ],
+      "facts": [
+        "Đếm số công trình điện không cho biết dịch vụ có đến được các hộ và cơ sở đang cần điện hay không; cần xem xét phạm vi phục vụ thực tế.",
+        "Khi xảy ra sự cố, cùng một khu vực mất điện có thể ảnh hưởng khác nhau đến phòng khám, trạm bơm nước và hộ gia đình.",
+        "Khả năng phục hồi phụ thuộc không chỉ vào nguồn điện mà còn vào cách nhận diện sự cố, phối hợp khôi phục và ưu tiên các dịch vụ thiết yếu.",
+        "Một phương án dự phòng có ích khi được lập kế hoạch để duy trì hoặc khôi phục dịch vụ quan trọng; không thể mặc định một công trình mới tự giải quyết được mọi loại gián đoạn."
+      ],
+      "scenario": {
+        "context": "Sau một đợt mưa lớn, một phần khu dân cư trong thành phố bị gián đoạn điện. Phòng khám và trạm bơm nước ở một số khu vực cần hoạt động để phục vụ cư dân, trong đó có người cao tuổi và các hộ sống xa trung tâm.",
+        "planning_challenge": "Thành phố phải xác định nơi nào đang thiếu dịch vụ điện thiết yếu và cách phối hợp phục hồi khi một phần mạng lưới bị gián đoạn.",
+        "player_task": "Ưu tiên thông tin cần thu thập để xác định phạm vi dịch vụ bị ảnh hưởng, rồi đề xuất cách bảo vệ các dịch vụ thiết yếu trong thời gian khôi phục.",
+        "constraints": [
+          "Mưa lớn có thể khiến việc kiểm tra và sửa chữa một số khu vực khó khăn hơn.",
+          "Không phải mọi hộ và cơ sở đều chịu ảnh hưởng giống nhau khi mất điện.",
+          "Nguồn lực ứng phó cần ưu tiên các dịch vụ thiết yếu và các nhóm dễ bị tổn thương.",
+          "Chưa rõ sự cố nằm ở khâu nào của mạng lưới."
+        ],
+        "reflection_question": "Nếu phải khôi phục dịch vụ theo từng bước, thành phố nên cân nhắc thế nào giữa nhu cầu cấp bách và việc không để các khu vực xa trung tâm bị bỏ lại?"
+      },
+      "questions": [
+        {
+          "prompt": "Thông tin nào giúp thành phố đánh giá phạm vi phục vụ điện trong lúc khắc phục sự cố?",
+          "explanation": "Cần biết hộ gia đình và cơ sở thiết yếu nào đang mất dịch vụ, ở đâu và có thể tiếp cận phương án hỗ trợ nào. Tổng số công trình hoặc mức trung bình toàn thành phố không cho thấy những nơi cụ thể đang bị bỏ sót.",
+          "options": [
+            {
+              "text": "Danh sách khu vực, hộ và cơ sở thiết yếu đang mất điện hoặc thiếu phương án hỗ trợ",
+              "is_correct": true,
+              "feedback": "Đúng. Thông tin này cho thấy phạm vi dịch vụ bị ảnh hưởng và giúp xác định nơi cần ưu tiên."
+            },
+            {
+              "text": "Tổng số công trình điện trong toàn thành phố",
+              "is_correct": false,
+              "feedback": "Tổng số công trình không cho biết điện có đến được những hộ và cơ sở đang bị mất dịch vụ hay không."
+            },
+            {
+              "text": "Số hộ gia đình trong khu vực không bị ảnh hưởng",
+              "is_correct": false,
+              "feedback": "Thông tin về khu vực không bị ảnh hưởng không giúp xác định nơi đang cần khôi phục dịch vụ."
+            },
+            {
+              "text": "Mức điện trung bình của toàn thành phố trước đợt mưa",
+              "is_correct": false,
+              "feedback": "Mức trung bình trước sự cố không chỉ ra vị trí hoặc nhóm cư dân đang thiếu điện sau sự cố."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi một phần mạng lưới bị gián đoạn, cách ứng phó nào giúp tăng khả năng duy trì dịch vụ thiết yếu?",
+          "explanation": "Ưu tiên khôi phục phòng khám và trạm bơm nước, đồng thời phối hợp phương án hỗ trợ tạm thời, giúp tập trung vào dịch vụ mà cư dân cần trong lúc sửa chữa. Chỉ bổ sung nguồn điện mới không bảo đảm xử lý được vị trí hoặc nguyên nhân của sự cố.",
+          "options": [
+            {
+              "text": "Xác định dịch vụ thiết yếu bị ảnh hưởng, phối hợp hỗ trợ tạm thời và khôi phục mạng lưới theo ưu tiên",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này kết hợp xác định nhu cầu, duy trì dịch vụ thiết yếu và xử lý sự cố của mạng lưới."
+            },
+            {
+              "text": "Chờ đến khi toàn bộ khu vực hết mưa rồi mới tìm hiểu dịch vụ nào bị ảnh hưởng",
+              "is_correct": false,
+              "feedback": "Trì hoãn đánh giá có thể khiến các dịch vụ thiết yếu và cư dân dễ bị tổn thương không được hỗ trợ kịp thời."
+            },
+            {
+              "text": "Chỉ bổ sung nguồn phát điện mà không kiểm tra điểm gián đoạn",
+              "is_correct": false,
+              "feedback": "Nếu sự cố nằm ở mạng lưới, thêm nguồn điện không tự khắc phục đường kết nối bị gián đoạn."
+            },
+            {
+              "text": "Khôi phục điện trước cho các khu vực có nhiều công trình nhất",
+              "is_correct": false,
+              "feedback": "Số công trình không phản ánh mức độ thiết yếu của dịch vụ hoặc nhu cầu của cư dân bị ảnh hưởng."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 28,
+      "title": "Đo đúng để phối hợp sửa đúng",
+      "summary": "Một khu phố muốn cải thiện dịch vụ điện, nhưng cơ quan quản lý và đơn vị cung cấp chưa dùng chung cách ghi nhận sự cố. Thống nhất chỉ số và lắng nghe cư dân giúp các bên hiểu vấn đề giống nhau trước khi chọn hướng cải thiện.",
+      "learning_objectives": [
+        "Chọn chỉ số phản ánh chất lượng dịch vụ điện mà cư dân thực sự trải nghiệm.",
+        "Mô tả cách các cơ quan và đơn vị cung cấp có thể phối hợp dữ liệu và trách nhiệm.",
+        "Giải thích cách sự tham gia của cộng đồng có thể cải thiện quyết định."
+      ],
+      "facts": [
+        "Chỉ số cần phản ánh mục tiêu cần cải thiện; số công trình điện hiện có không tự cho biết mức độ gián đoạn mà cư dân gặp phải.",
+        "Các đơn vị có thể ghi nhận sự cố theo cách khác nhau; cách định nghĩa và chia sẻ thông tin thống nhất giúp so sánh tình hình rõ hơn.",
+        "Cơ quan quản lý và đơn vị cung cấp cần thống nhất ai thu thập dữ liệu, ai phản hồi và cách chuyển thông tin thành hành động.",
+        "Cư dân có thể chỉ ra những lần mất điện hoặc nhóm bị ảnh hưởng mà hồ sơ hành chính chưa phản ánh đầy đủ."
+      ],
+      "scenario": {
+        "context": "Một khu dân cư trong thành phố thường phản ánh tình trạng điện chập chờn. Đơn vị cung cấp điện ghi nhận sự cố, còn chính quyền địa phương tiếp nhận ý kiến của cư dân, nhưng hai bên chưa dùng chung cách theo dõi.",
+        "planning_challenge": "Các bên cần chọn cách đo chất lượng dịch vụ và xác định ưu tiên cải thiện mà không bỏ qua những hộ ít có cơ hội gửi phản ánh.",
+        "player_task": "Đề xuất một chỉ số dễ hiểu, cách phối hợp ghi nhận dữ liệu và một hình thức để cư dân tham gia trước khi quyết định ưu tiên.",
+        "constraints": [
+          "Hồ sơ của đơn vị cung cấp và phản ánh của cư dân hiện chưa được tổng hợp cùng nhau.",
+          "Một số cư dân ít sử dụng các kênh phản ánh trực tuyến.",
+          "Thành phố cần chỉ số cho thấy trải nghiệm dịch vụ, không chỉ số lượng công trình điện.",
+          "Các bên cần xác định rõ trách nhiệm theo dõi và phản hồi."
+        ],
+        "reflection_question": "Nếu số liệu chính thức và trải nghiệm của cư dân khác nhau, thành phố nên làm gì để quyết định vừa đáng tin cậy vừa công bằng?"
+      },
+      "questions": [
+        {
+          "prompt": "Để chính quyền địa phương và đơn vị cung cấp phối hợp theo dõi gián đoạn điện, bước nào hữu ích nhất?",
+          "explanation": "Khi các bên thống nhất cách ghi nhận sự cố, chia sẻ dữ liệu và phân công trách nhiệm phản hồi, họ có thể cùng xác định vấn đề và theo dõi tiến triển thay vì làm việc với những hồ sơ không thể so sánh.",
+          "options": [
+            {
+              "text": "Thống nhất cách ghi nhận sự cố, chia sẻ dữ liệu và phân công người chịu trách nhiệm phản hồi",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này tạo nền tảng để các bên hiểu chung tình hình và biến thông tin thành hành động."
+            },
+            {
+              "text": "Để mỗi bên tự dùng chỉ số riêng và chỉ so sánh kết quả vào cuối năm",
+              "is_correct": false,
+              "feedback": "Chỉ số khác nhau gây khó khăn khi đối chiếu sự cố và có thể làm chậm việc phát hiện vấn đề."
+            },
+            {
+              "text": "Chỉ dùng số công trình điện do đơn vị cung cấp thống kê",
+              "is_correct": false,
+              "feedback": "Số công trình không phản ánh việc cư dân có bị gián đoạn điện hay không."
+            },
+            {
+              "text": "Chuyển toàn bộ trách nhiệm cho cư dân tự báo cáo sự cố",
+              "is_correct": false,
+              "feedback": "Phản ánh của cư dân hữu ích nhưng không thay thế trách nhiệm phối hợp và theo dõi của các đơn vị liên quan."
+            }
+          ]
+        },
+        {
+          "prompt": "Trước khi chọn khu vực ưu tiên cải thiện, cách nào giúp cư dân tham gia có ý nghĩa nhất?",
+          "explanation": "Mời cư dân từ những khu vực khác nhau chia sẻ trải nghiệm trước khi chốt ưu tiên giúp phát hiện những vấn đề mà dữ liệu hiện có có thể bỏ sót. Cách tham gia cần phù hợp với người không dùng kênh trực tuyến.",
+          "options": [
+            {
+              "text": "Tổ chức cách lấy ý kiến dễ tiếp cận và dùng phản hồi cùng dữ liệu sự cố để chọn ưu tiên",
+              "is_correct": true,
+              "feedback": "Đúng. Kết hợp trải nghiệm cư dân với dữ liệu giúp quyết định phản ánh tốt hơn nhu cầu của các nhóm khác nhau."
+            },
+            {
+              "text": "Chọn khu vực ưu tiên trước rồi chỉ thông báo quyết định cho cư dân",
+              "is_correct": false,
+              "feedback": "Thông báo sau quyết định không giúp cư dân góp thông tin vào việc xác định vấn đề và lựa chọn."
+            },
+            {
+              "text": "Chỉ hỏi những người đã gửi phản ánh trực tuyến",
+              "is_correct": false,
+              "feedback": "Cách này có thể bỏ qua cư dân ít sử dụng kênh trực tuyến hoặc chưa từng gửi phản ánh."
+            },
+            {
+              "text": "Để đơn vị cung cấp quyết định mà không chia sẻ cách chọn khu vực",
+              "is_correct": false,
+              "feedback": "Quyết định thiếu sự trao đổi và giải thích có thể không phản ánh đủ trải nghiệm của cộng đồng."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 29,
+      "title": "Chọn nơi đặt điện mặt trời cẩn thận",
+      "summary": "Một thành phố đang cân nhắc điện mặt trời trên mái nhà hoặc trên khu đất mở ở rìa đô thị. So sánh các phương án theo mức độ phù hợp của đất và tác động môi trường giúp tránh giả định rằng một nguồn ít phát thải khi vận hành sẽ không có hệ quả khác.",
+      "learning_objectives": [
+        "So sánh phương án điện theo mức độ phù hợp với các mục đích sử dụng đất hiện có.",
+        "Nêu một lợi ích môi trường có điều kiện và một tác động cần xem xét khi chọn địa điểm.",
+        "Lựa chọn phương án dựa trên tiêu chí công khai thay vì chỉ dựa vào tên công nghệ."
+      ],
+      "facts": [
+        "Điện mặt trời mái nhà có thể tận dụng bề mặt công trình hiện hữu, nhưng chỉ phù hợp nếu điều kiện của mái nhà và việc kết nối được đánh giá.",
+        "Một khu đất mở có thể đang hỗ trợ sản xuất, sinh cảnh hoặc hoạt động cộng đồng; chuyển đổi mục đích sử dụng đất có thể làm mất những giá trị đó.",
+        "Nguồn điện tái tạo có thể giảm phát thải trong quá trình vận hành nếu thay thế nguồn điện sử dụng nhiên liệu hóa thạch, nhưng mức lợi ích còn tùy vào hệ thống điện.",
+        "Đánh giá phương án cần xem xét cả mục đích sử dụng đất, khả năng kết nối và tác động môi trường, thay vì suy ra hiệu quả chỉ từ tên công trình."
+      ],
+      "scenario": {
+        "context": "Ở rìa một thành phố trong Eudapolis, một khu đất trống đang được cân nhắc cho Nhà máy điện mặt trời. Khu đất cũng được cư dân sử dụng để trồng thực phẩm và có vùng cây cối gần đó. Một số công trình trong đô thị có mái nhà, nhưng điều kiện của từng mái và khả năng kết nối chưa được kiểm tra.",
+        "planning_challenge": "Thành phố muốn mở rộng nguồn điện mà không xem nhẹ sinh kế, không gian tự nhiên và nhu cầu phục vụ của cư dân.",
+        "player_task": "So sánh phương án đặt Nhà máy điện mặt trời trên khu đất mở với Hệ thống điện mặt trời mái nhà theo tiêu chí hạn chế chuyển đổi đất có giá trị mà vẫn kiểm tra tính phù hợp để cung cấp điện.",
+        "constraints": [
+          "Khu đất mở đang được dùng để trồng thực phẩm và gần vùng cây cối.",
+          "Một số mái nhà có thể không phù hợp hoặc cần đánh giá trước khi sử dụng.",
+          "Khả năng kết nối của cả hai hướng chưa được xác nhận.",
+          "Cư dân muốn mở rộng nguồn điện nhưng cũng quan tâm đến sinh kế và không gian tự nhiên."
+        ],
+        "reflection_question": "Nếu tận dụng mái nhà làm giảm nhu cầu chuyển đổi đất nhưng chỉ một phần mái phù hợp, thành phố nên cân nhắc những lợi ích và tác động nào khi chọn địa điểm tiếp theo?"
+      },
+      "questions": [
+        {
+          "prompt": "Nếu tiêu chí là hạn chế chuyển đổi khu đất đang hỗ trợ sinh kế, thành phố nên so sánh hai phương án như thế nào?",
+          "explanation": "Kiểm tra các mái nhà phù hợp trước có thể cho biết liệu bề mặt công trình hiện hữu có đáp ứng một phần nhu cầu mà không chuyển đổi khu đất hay không. Đây không phải kết luận rằng mọi mái nhà đều phù hợp hoặc đủ để thay thế phương án khác.",
+          "options": [
+            {
+              "text": "Đánh giá mái nhà có phù hợp và kết nối được không trước khi chuyển đổi khu đất đang được sử dụng",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này áp dụng tiêu chí hạn chế chuyển đổi đất nhưng vẫn yêu cầu kiểm tra tính phù hợp của mái nhà và mạng lưới."
+            },
+            {
+              "text": "Chọn khu đất mở ngay vì đó là nơi duy nhất đã được đề xuất",
+              "is_correct": false,
+              "feedback": "Việc một địa điểm đã được đề xuất không cho biết liệu có thể hạn chế ảnh hưởng đến sinh kế bằng cách khác hay không."
+            },
+            {
+              "text": "Chọn tất cả mái nhà trong thành phố mà không cần đánh giá từng công trình",
+              "is_correct": false,
+              "feedback": "Không phải mọi mái nhà đều phù hợp, và khả năng kết nối cũng cần được xem xét."
+            },
+            {
+              "text": "Loại bỏ mọi phương án điện mặt trời vì thành phố có khu đất trồng thực phẩm",
+              "is_correct": false,
+              "feedback": "Khu đất trồng thực phẩm là một yếu tố cần cân nhắc, nhưng không chứng minh rằng các mái nhà phù hợp cũng không nên được xem xét."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi so sánh tác động môi trường của Nhà máy điện mặt trời trên khu đất mở với điện từ nhiên liệu hóa thạch, nhận định nào thận trọng nhất?",
+          "explanation": "Điện mặt trời có thể giảm phát thải khi vận hành nếu thay thế điện từ nhiên liệu hóa thạch, nhưng việc sử dụng khu đất mở vẫn có thể ảnh hưởng đến sinh kế hoặc vùng cây cối. Cần đánh giá cả điều kiện thay thế nguồn điện lẫn tác động tại địa điểm.",
+          "options": [
+            {
+              "text": "Xem xét khả năng thay thế điện từ nhiên liệu hóa thạch và tác động của việc chuyển đổi khu đất",
+              "is_correct": true,
+              "feedback": "Đúng. Nhận định này cân nhắc lợi ích phát thải có điều kiện cùng những ảnh hưởng có thể xảy ra tại địa điểm."
+            },
+            {
+              "text": "Coi mọi dự án điện mặt trời đều không gây tác động môi trường",
+              "is_correct": false,
+              "feedback": "Nguồn điện mặt trời có thể có lợi ích về phát thải khi vận hành nhưng việc chuyển đổi đất vẫn có thể gây tác động."
+            },
+            {
+              "text": "Chỉ xem xét việc khu đất hiện đang trống, không xem xét cách cư dân sử dụng",
+              "is_correct": false,
+              "feedback": "Đất trống vẫn có thể hỗ trợ sinh kế hoặc giá trị tự nhiên, như thông tin trong tình huống đã nêu."
+            },
+            {
+              "text": "Cho rằng phương án tái tạo chắc chắn giảm phát thải dù không biết điện nào được thay thế",
+              "is_correct": false,
+              "feedback": "Lợi ích phát thải phụ thuộc vào nguồn điện mà phương án thực sự thay thế trong hệ thống."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 30,
+      "title": "Lập lộ trình điện công bằng qua thời gian",
+      "summary": "Một khu dân cư mới cần điện cho nhà ở, giao thông và các dịch vụ cấp nước, trong khi thành phố còn chưa rõ nhu cầu sẽ thay đổi thế nào. Lập kế hoạch theo từng bước giúp thành phố phục vụ cư dân hiện tại mà vẫn xem xét chi phí môi trường và khả năng tiếp cận của các thế hệ sau.",
+      "learning_objectives": [
+        "Mô tả mối liên hệ giữa điện, mạng lưới và các dịch vụ đô thị khác.",
+        "So sánh lợi ích trước mắt với gánh nặng có thể để lại cho cư dân tương lai.",
+        "Sắp xếp các bước đánh giá, thực hiện và rà soát trong một kế hoạch dài hạn."
+      ],
+      "facts": [
+        "Nhà ở và các dịch vụ như giao thông, bơm nước cần được xem xét cùng nhu cầu điện; quy hoạch từng phần riêng lẻ có thể bỏ sót các phụ thuộc giữa chúng.",
+        "Nhu cầu điện có thể thay đổi khi khu dân cư phát triển, nên đánh giá và rà soát định kỳ giúp điều chỉnh kế hoạch khi có thông tin mới.",
+        "Công bằng giữa các thế hệ đòi hỏi cân nhắc ai được hưởng lợi từ dịch vụ hiện tại và ai có thể phải gánh phát thải hoặc chi phí duy trì về sau.",
+        "Mở rộng nguồn điện mà không đánh giá mạng lưới có thể không giải quyết được vấn đề cung cấp; đồng thời, trì hoãn kiểm tra nhu cầu có thể làm chậm dịch vụ cần thiết."
+      ],
+      "scenario": {
+        "context": "Một thành phố trong Eudapolis đang quy hoạch khu dân cư mới với nhà ở, tuyến giao thông và dịch vụ bơm nước. Cư dân cần điện đáng tin cậy, còn thành phố muốn tránh một kế hoạch khiến các thế hệ sau phải gánh tác động môi trường hoặc mạng lưới khó duy trì.",
+        "planning_challenge": "Thành phố phải phối hợp nhu cầu điện với các dịch vụ đô thị, dù tốc độ phát triển và điều kiện mạng lưới chưa chắc chắn.",
+        "player_task": "Xây dựng trình tự quyết định gồm đánh giá nhu cầu và mạng lưới, lựa chọn ưu tiên phù hợp, rồi rà soát kế hoạch theo thông tin về dịch vụ và tác động môi trường.",
+        "constraints": [
+          "Nhu cầu điện tương lai chưa rõ vì khu dân cư còn đang hình thành.",
+          "Dịch vụ nhà ở, giao thông và bơm nước đều phụ thuộc vào nguồn điện.",
+          "Tình trạng mạng lưới hiện có cần được đánh giá trước khi chọn hạng mục nâng cấp.",
+          "Cư dân hiện tại cần dịch vụ đáng tin cậy, nhưng phát thải và gánh nặng duy trì có thể ảnh hưởng đến người đến sau."
+        ],
+        "reflection_question": "Thành phố có thể phân bổ lợi ích và trách nhiệm như thế nào để cư dân hiện tại được phục vụ mà các thế hệ sau không phải gánh phần lớn tác động?"
+      },
+      "questions": [
+        {
+          "prompt": "Cách tiếp cận nào thể hiện công bằng tốt nhất giữa cư dân hiện tại và các thế hệ sau?",
+          "explanation": "Phục vụ nhu cầu hiện tại đồng thời theo dõi phát thải và khả năng duy trì giúp thành phố cân nhắc ai hưởng lợi và ai có thể chịu gánh nặng về sau. Việc đánh giá và điều chỉnh cũng phù hợp khi nhu cầu còn chưa chắc chắn.",
+          "options": [
+            {
+              "text": "Đáp ứng dịch vụ thiết yếu, đánh giá tác động dài hạn và điều chỉnh kế hoạch khi có thông tin mới",
+              "is_correct": true,
+              "feedback": "Đúng. Cách này không bỏ qua nhu cầu hiện tại và vẫn có trách nhiệm với các gánh nặng có thể chuyển sang tương lai."
+            },
+            {
+              "text": "Chọn phương án có lợi ngay cho cư dân hiện tại mà không xem xét tác động lâu dài",
+              "is_correct": false,
+              "feedback": "Cách này có thể chuyển gánh nặng môi trường hoặc duy trì sang những người đến sau."
+            },
+            {
+              "text": "Trì hoãn mọi dịch vụ điện cho đến khi dự báo nhu cầu tương lai hoàn toàn chắc chắn",
+              "is_correct": false,
+              "feedback": "Nhu cầu có thể không bao giờ được biết chắc chắn hoàn toàn, trong khi nhà ở và dịch vụ thiết yếu cần được phục vụ."
+            },
+            {
+              "text": "Đánh giá thành công chỉ bằng việc khu dân cư có thêm nguồn điện hay không",
+              "is_correct": false,
+              "feedback": "Có thêm nguồn điện không cho biết dịch vụ có đến đúng nơi, mạng lưới có phù hợp hay tác động dài hạn ra sao."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi nhu cầu của khu dân cư còn chưa chắc chắn, trình tự nào phù hợp nhất để triển khai kế hoạch theo từng bước?",
+          "explanation": "Đánh giá nhu cầu, mạng lưới và tiếng nói cư dân trước giúp xác định vấn đề cần ưu tiên. Sau đó, thành phố có thể thực hiện bước phù hợp và dùng thông tin về dịch vụ cùng tác động môi trường để rà soát, điều chỉnh kế hoạch.",
+          "options": [
+            {
+              "text": "Đánh giá nhu cầu và mạng lưới, chọn ưu tiên, rồi theo dõi dịch vụ và rà soát kế hoạch",
+              "is_correct": true,
+              "feedback": "Đúng. Trình tự này cho phép quyết định dựa trên điều kiện thực tế và cập nhật khi khu dân cư phát triển."
+            },
+            {
+              "text": "Chọn công trình trước, sau đó mới tìm hiểu nhu cầu và tình trạng mạng lưới",
+              "is_correct": false,
+              "feedback": "Chọn trước khi đánh giá có thể khiến công trình không giải quyết đúng nhu cầu hoặc điểm nghẽn."
+            },
+            {
+              "text": "Chờ đến khi khu dân cư phát triển hoàn toàn rồi mới lập kế hoạch điện",
+              "is_correct": false,
+              "feedback": "Trì hoãn toàn bộ việc lập kế hoạch có thể làm chậm dịch vụ cần thiết trong quá trình hình thành khu dân cư."
+            },
+            {
+              "text": "Xây dựng mọi hạng mục cùng lúc mà không đặt bước rà soát",
+              "is_correct": false,
+              "feedback": "Cách này bỏ qua sự chưa chắc chắn về nhu cầu và không tạo cơ hội điều chỉnh dựa trên kết quả theo dõi."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

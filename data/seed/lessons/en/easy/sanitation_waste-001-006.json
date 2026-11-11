@@ -1,0 +1,514 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "sanitation_waste",
+  "language_code": "en",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0e728945d55105f4006af4137dd7f487d292fe330e922f2bfe",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "The Missing Link Between Homes and Treatment",
+      "summary": "A treatment plant can only treat wastewater that reaches it, so a city may have enough treatment capacity while some households remain unserved. The first planning judgment is to find the break in the service chain before deciding whether more treatment infrastructure is needed.",
+      "learning_objectives": [
+        "Identify whether a sanitation gap lies in collection or treatment.",
+        "Explain how disconnected homes can contribute to untreated wastewater entering local waterways.",
+        "Prioritize a planning response that addresses the diagnosed gap."
+      ],
+      "facts": [
+        "Wastewater treatment depends on a functioning route that carries wastewater from homes to the treatment process; treatment capacity alone does not connect households.",
+        "If wastewater from unconnected homes enters a ditch, adding treatment capacity may leave that pollution pathway unchanged.",
+        "Mapping which homes are connected and where wastewater goes helps distinguish a collection gap from a treatment-capacity gap.",
+        "A service can exist in a city without being accessible to every neighbourhood."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, the existing wastewater treatment plant can handle the wastewater that reaches it. Homes on the edge of a residential neighbourhood are not connected to the collection system, and wastewater from some properties drains into an open ditch near homes. Residents want the ditch kept clean.",
+        "planning_challenge": "The city must decide whether its most important gap is a lack of treatment capacity or the missing collection connection for the edge neighbourhood.",
+        "player_task": "Identify the main service gap and choose which issue planners should address first: connecting affected homes to the existing treatment system or adding treatment capacity.",
+        "constraints": [
+          "The existing plant has adequate capacity for the wastewater currently collected.",
+          "Homes in the edge neighbourhood lack collection connections.",
+          "The open ditch passes close to homes.",
+          "The city can address only one part of the system in its first phase."
+        ],
+        "reflection_question": "How might the city decide which unconnected homes to serve first while making sure the remaining households are not overlooked?"
+      },
+      "questions": [
+        {
+          "prompt": "Why does wastewater from some homes still reach the ditch even though the city has a treatment plant with capacity available?",
+          "explanation": "The homes are not connected to the system that carries wastewater to the plant. Available treatment capacity cannot help wastewater that never reaches it.",
+          "options": [
+            {
+              "text": "The homes are not connected to the collection system leading to the plant.",
+              "is_correct": true,
+              "feedback": "Correct. This identifies the missing link between household wastewater and treatment."
+            },
+            {
+              "text": "The plant needs more capacity before it can treat any wastewater.",
+              "is_correct": false,
+              "feedback": "The scenario says the plant has adequate capacity for collected wastewater; the problem is that some wastewater does not reach it."
+            },
+            {
+              "text": "The ditch is too far from the homes to be affected by wastewater.",
+              "is_correct": false,
+              "feedback": "The ditch is near the homes, and wastewater from some properties drains into it."
+            },
+            {
+              "text": "The city needs to build a recycling center before wastewater can be collected.",
+              "is_correct": false,
+              "feedback": "Recycling does not provide the missing wastewater connection between these homes and the treatment plant."
+            }
+          ]
+        },
+        {
+          "prompt": "Given that the plant can handle the wastewater already collected, what should planners address first?",
+          "explanation": "Connecting the unserved homes targets the diagnosed gap and gives their wastewater a route to treatment. More treatment capacity would not solve the missing connection by itself.",
+          "options": [
+            {
+              "text": "Add treatment capacity while leaving the homes disconnected.",
+              "is_correct": false,
+              "feedback": "That would expand a part of the system that already has capacity, without addressing wastewater from unconnected homes."
+            },
+            {
+              "text": "Connect the affected homes to the existing collection and treatment system.",
+              "is_correct": true,
+              "feedback": "Correct. This directly addresses why wastewater from those homes does not reach treatment."
+            },
+            {
+              "text": "Move the open ditch closer to the treatment plant without changing household connections.",
+              "is_correct": false,
+              "feedback": "Changing the ditch's location would not provide a reliable collection route from homes to treatment."
+            },
+            {
+              "text": "Focus on improving waste sorting in the neighbourhood.",
+              "is_correct": false,
+              "feedback": "Waste sorting addresses solid waste, not the wastewater collection gap described here."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "A Collection Point Within Reach",
+      "summary": "A service is not truly accessible just because it exists nearby on a map. Residents must be able to reach it, and the collected waste must then have a reliable route onward for handling.",
+      "learning_objectives": [
+        "Distinguish a nearby service from one residents can practically use.",
+        "Identify how street access can limit waste collection.",
+        "Compare centralized and neighbourhood-based collection approaches."
+      ],
+      "facts": [
+        "Distance is only one part of access: steep paths, stairs, mobility, and the ability to carry waste can affect whether residents can use a collection point.",
+        "A collection point closer to residents can improve access, but it still needs a dependable onward collection arrangement.",
+        "A single central drop-off may be convenient for collection vehicles while remaining difficult for some residents to reach.",
+        "Planning for access means considering different residents' daily journeys, not only the location of service facilities."
+      ],
+      "scenario": {
+        "context": "In a hillside residential neighbourhood in Eudapolis, narrow lanes prevent the city's large collection vehicles from reaching every home. Residents carry bags to one roadside collection point. Some older residents say the steep walk is difficult, and waste sometimes accumulates there.",
+        "planning_challenge": "The city must improve residents' access without creating a collection point that cannot be reliably cleared.",
+        "player_task": "Compare keeping one roadside drop-off with creating several more accessible neighbourhood collection points that have an onward collection arrangement. Choose which approach better fits the stated access problem.",
+        "constraints": [
+          "Large collection vehicles cannot enter the narrowest lanes.",
+          "The current roadside point is difficult for some residents to reach.",
+          "Waste must still be collected from any new points.",
+          "The city needs to keep the arrangement understandable and usable for residents."
+        ],
+        "reflection_question": "How could planners check whether new collection points are genuinely easier to use for residents with different mobility needs?"
+      },
+      "questions": [
+        {
+          "prompt": "What best explains why the current waste service is not equally accessible to everyone in the neighbourhood?",
+          "explanation": "The service point exists, but the steep route makes it difficult for some residents to reach. Access depends on practical journeys, not just whether a service is present.",
+          "options": [
+            {
+              "text": "The collection point is available, so every resident can use it equally.",
+              "is_correct": false,
+              "feedback": "Availability does not remove the difficulty of carrying waste along a steep route."
+            },
+            {
+              "text": "The steep walk makes the roadside point harder for some residents to reach.",
+              "is_correct": true,
+              "feedback": "Correct. This recognizes that physical access can differ even when residents share one collection point."
+            },
+            {
+              "text": "The neighbourhood needs a larger treatment plant to make the walk shorter.",
+              "is_correct": false,
+              "feedback": "Treatment capacity would not change the route residents must take to the collection point."
+            },
+            {
+              "text": "Waste is accessible only when every household owns a collection vehicle.",
+              "is_correct": false,
+              "feedback": "Household vehicles are not the issue described; the challenge is reaching a shared service point."
+            }
+          ]
+        },
+        {
+          "prompt": "Which approach better addresses the access problem while still accounting for collection?",
+          "explanation": "More accessible neighbourhood points can shorten residents' difficult trips, provided the city arranges dependable onward collection. Keeping only the current point would leave the steep access barrier in place.",
+          "options": [
+            {
+              "text": "Keep the single roadside point and rely on residents to carry waste farther.",
+              "is_correct": false,
+              "feedback": "This leaves the existing access difficulty unchanged, especially for residents who struggle with the steep walk."
+            },
+            {
+              "text": "Create more accessible neighbourhood points and plan how waste will be collected from them.",
+              "is_correct": true,
+              "feedback": "Correct. This addresses residents' access and recognizes that the waste must still be collected onward."
+            },
+            {
+              "text": "Close the roadside point without offering any other way to leave waste.",
+              "is_correct": false,
+              "feedback": "Removing the point without an alternative would make the service less accessible."
+            },
+            {
+              "text": "Build another central point at the same roadside location.",
+              "is_correct": false,
+              "feedback": "A second point at the same location does not reduce the difficult journey residents already face."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "New Homes, Missing Collection Routes",
+      "summary": "As a residential area grows, both the number of people needing service and the places collection must reach can change. When the existing waste facility can accept collected waste but new streets are missed, extending service coverage is a more direct first response than expanding facility capacity.",
+      "learning_objectives": [
+        "Compare growing service demand with collection coverage.",
+        "Identify the risk created when new homes are outside regular collection routes.",
+        "Prioritize a first-phase response using the stated capacity information."
+      ],
+      "facts": [
+        "Population growth can increase waste demand and extend the area that collection services need to cover.",
+        "A facility's ability to accept collected waste does not guarantee that waste from every household reaches it.",
+        "Missed or irregular collection can allow waste to accumulate in places outside reliable service routes.",
+        "Before expanding facility capacity, planners should check whether collection coverage is the actual bottleneck."
+      ],
+      "scenario": {
+        "context": "A growing residential area in Eudapolis has added homes beyond the streets served by the city's regular waste collection. Residents on the older routes receive service, while newer households report missed collections and accumulating bags. The existing waste facility can accept the waste currently brought to it.",
+        "planning_challenge": "The city has limited resources for its first improvement and must decide whether to extend regular collection to the new homes or expand the existing facility.",
+        "player_task": "Use the information about missed routes and facility capacity to identify the main risk and choose the more urgent first investment.",
+        "constraints": [
+          "New homes lie beyond the current regular collection routes.",
+          "The existing facility can accept the waste currently collected.",
+          "Waste is accumulating where service is missed.",
+          "Only one improvement can be prioritized in the first phase."
+        ],
+        "reflection_question": "What evidence would tell the city later whether service has kept pace as the residential area continues to grow?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the clearest immediate risk as the residential area grows?",
+          "explanation": "New households are outside regular routes, and missed collection is already associated with accumulating waste. The stated issue is service coverage, not an inability of the facility to accept current collections.",
+          "options": [
+            {
+              "text": "Waste may keep accumulating in new areas that regular collection does not reach.",
+              "is_correct": true,
+              "feedback": "Correct. It links the unserved households to the visible collection problem."
+            },
+            {
+              "text": "The existing facility must be full because the city has added homes.",
+              "is_correct": false,
+              "feedback": "The scenario says the facility can accept the waste currently brought to it; it does not establish that capacity is the immediate gap."
+            },
+            {
+              "text": "The older neighbourhood will lose all collection as soon as new homes are built.",
+              "is_correct": false,
+              "feedback": "The scenario says older routes are being served; it does not indicate that they have stopped."
+            },
+            {
+              "text": "Residents will stop producing waste if collection routes remain unchanged.",
+              "is_correct": false,
+              "feedback": "Households still produce waste, so unchanged coverage can leave waste without regular collection."
+            }
+          ]
+        },
+        {
+          "prompt": "With resources for only one first-phase improvement, what should the city prioritize?",
+          "explanation": "Extending regular collection to the new homes addresses the known service gap. Expanding a facility that can already accept the collected waste does not ensure that missed streets are served.",
+          "options": [
+            {
+              "text": "Expand the existing facility while leaving the new streets off collection routes.",
+              "is_correct": false,
+              "feedback": "That would not address the missed collections and accumulation in the new residential area."
+            },
+            {
+              "text": "Extend regular collection coverage to the new homes.",
+              "is_correct": true,
+              "feedback": "Correct. This prioritizes the part of the service that is currently failing to reach residents."
+            },
+            {
+              "text": "Reduce collection in the older neighbourhood to keep the existing routes unchanged.",
+              "is_correct": false,
+              "feedback": "This would shift the service gap rather than address the new homes that are being missed."
+            },
+            {
+              "text": "Wait for the new homes to produce less waste before changing service.",
+              "is_correct": false,
+              "feedback": "Waiting leaves households without reliable collection even though the current gap is already causing accumulation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Choosing a Site Without Shifting the Burden",
+      "summary": "A waste facility can serve a city while its location affects nearby residents and future land uses. Comparing sites means considering who experiences possible disruption, how collection can reach the facility, and what other needs the land may serve over time.",
+      "learning_objectives": [
+        "Compare how facility locations distribute possible benefits and burdens.",
+        "Identify a potential long-term land-use consequence of a siting choice.",
+        "Use both neighbourhood effects and future needs when evaluating a site."
+      ],
+      "facts": [
+        "The impacts of a waste facility on nearby activities depend on its design and operation, so planners should assess local conditions rather than assume identical effects everywhere.",
+        "A site that is convenient for collection may place possible traffic or other disruption near homes or businesses.",
+        "Using land for a facility can reduce options for other future uses, including housing, even if that trade-off is not immediate.",
+        "A city-wide benefit does not by itself show whether the burdens of a facility are fairly shared."
+      ],
+      "scenario": {
+        "context": "A city in Eudapolis is considering a site for a Waste facility. One available parcel is near homes and a market but is easier for collection vehicles to reach. A farther parcel is away from those neighbours, but the community has identified it as a possible area for future housing. Market users and nearby residents want disruption kept low, while the city needs a workable collection route.",
+        "planning_challenge": "The city must weigh access for collection against the effect of locating a facility near existing neighbours or using land that may be needed for housing.",
+        "player_task": "Compare the two sites by considering who would experience possible disruption, how collection could reach each site, and what future land uses might be displaced.",
+        "constraints": [
+          "The closer parcel is near homes and a market.",
+          "The farther parcel is being considered for possible future housing.",
+          "Collection vehicles need a workable route to either site.",
+          "The effects of facility operations depend on local design and management."
+        ],
+        "reflection_question": "How should the city weigh reducing disruption for current neighbours against preserving land for future housing?"
+      },
+      "questions": [
+        {
+          "prompt": "Which consideration best helps planners judge whether the facility's possible burdens are distributed fairly?",
+          "explanation": "Fairness requires looking at who lives or works near each site and who may experience disruption, rather than judging only by the city's overall convenience.",
+          "options": [
+            {
+              "text": "Whether the site is convenient for the city, without considering nearby residents.",
+              "is_correct": false,
+              "feedback": "Convenience alone overlooks who may bear the facility's local effects."
+            },
+            {
+              "text": "Which residents and businesses would be closest to possible operational disruption at each site.",
+              "is_correct": true,
+              "feedback": "Correct. This makes the distribution of potential local burdens visible for comparison."
+            },
+            {
+              "text": "Whether the farther parcel is empty of all possible future uses.",
+              "is_correct": false,
+              "feedback": "The scenario identifies possible future housing there, so treating it as unused would overlook a competing need."
+            },
+            {
+              "text": "Whether both sites have exactly the same distance from every home.",
+              "is_correct": false,
+              "feedback": "The sites have different locations, and equal distances are not the only way to evaluate fairness."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city chooses the farther parcel, what longer-term consequence should it examine before committing the land?",
+          "explanation": "The farther site may reduce proximity to current neighbours, but using land identified for possible housing could narrow future housing choices. Planners should assess that trade-off before making a lasting land-use decision.",
+          "options": [
+            {
+              "text": "Whether the facility could remove an option for future housing on that land.",
+              "is_correct": true,
+              "feedback": "Correct. This recognizes that a siting decision can affect future land-use choices."
+            },
+            {
+              "text": "Whether moving farther from homes guarantees there will be no operational effects.",
+              "is_correct": false,
+              "feedback": "Distance may change who experiences effects, but it does not guarantee that effects disappear."
+            },
+            {
+              "text": "Whether the site will make all collection routes unnecessary.",
+              "is_correct": false,
+              "feedback": "A facility still depends on collection routes to bring waste to it."
+            },
+            {
+              "text": "Whether the nearby market will automatically move to the farther parcel.",
+              "is_correct": false,
+              "feedback": "The scenario gives no reason to assume that the market would move."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Keeping Treatment Working Over Time",
+      "summary": "Building sanitation infrastructure is only one part of providing reliable service. Collection, trained staff, routine maintenance, and time to carry out repairs all affect whether a treatment system can keep operating as intended.",
+      "learning_objectives": [
+        "Identify links between wastewater collection, treatment, and ongoing operations.",
+        "Compare maintenance needs with the appeal of new construction.",
+        "Explain a possible unintended consequence of adding infrastructure without operating support."
+      ],
+      "facts": [
+        "A treatment plant can only receive wastewater that reaches it through a collection system.",
+        "Construction does not replace the ongoing work of inspection, maintenance, and repair.",
+        "Operating capacity includes the staff and time needed to keep existing services functioning, not just the facilities on a plan.",
+        "Adding infrastructure without adequate operating support could leave new assets difficult to maintain while existing needs remain unresolved."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, wastewater from served homes reaches the existing treatment plant. The plant treats collected wastewater when routine maintenance is completed, but the small operations team is already behind on some maintenance tasks. The city is considering either addressing that backlog or beginning a second plant.",
+        "planning_challenge": "The city must weigh the appeal of planning for growth against the need to keep the existing treatment system reliable with the staff and time available.",
+        "player_task": "Decide whether the first priority should be to address the maintenance backlog or begin a second plant, using the information about current capacity and the operations team.",
+        "constraints": [
+          "The existing plant can treat the wastewater currently collected when maintenance is completed.",
+          "The operations team is already behind on some maintenance tasks.",
+          "The wastewater collection system serves the homes described.",
+          "The city can prioritize only one of these improvements first."
+        ],
+        "reflection_question": "How could the city plan for future demand without allowing current maintenance needs to persist?"
+      },
+      "questions": [
+        {
+          "prompt": "Which relationship is most important to consider when judging whether wastewater treatment service can remain dependable?",
+          "explanation": "Treatment depends on wastewater reaching the plant and on staff being able to complete ongoing maintenance. A facility alone does not ensure that the whole service chain functions reliably.",
+          "options": [
+            {
+              "text": "Treatment depends on collection connections and ongoing work by the operations team.",
+              "is_correct": true,
+              "feedback": "Correct. This connects the route to the plant with the maintenance needed to keep it working."
+            },
+            {
+              "text": "Treatment depends only on how many facilities appear in the city plan.",
+              "is_correct": false,
+              "feedback": "A plan can list facilities without ensuring collection connections or the capacity to operate and maintain them."
+            },
+            {
+              "text": "Treatment depends on residents carrying solid waste to the treatment plant.",
+              "is_correct": false,
+              "feedback": "The scenario concerns wastewater, which reaches the plant through a collection system rather than household solid-waste drop-off."
+            },
+            {
+              "text": "Treatment depends on building a second plant before maintaining the existing one.",
+              "is_correct": false,
+              "feedback": "The scenario gives no evidence that a second plant is needed before the existing maintenance backlog is addressed."
+            }
+          ]
+        },
+        {
+          "prompt": "What unintended consequence could follow if the city begins a second plant while leaving the maintenance backlog untouched?",
+          "explanation": "A new facility could add operating and maintenance needs to a team already behind, while the existing system's known maintenance tasks remain unresolved. This is a risk to consider, not a guaranteed outcome.",
+          "options": [
+            {
+              "text": "The existing plant's maintenance needs could remain unresolved while staff face added operating demands.",
+              "is_correct": true,
+              "feedback": "Correct. This considers how new construction might interact with limited capacity to maintain the existing system."
+            },
+            {
+              "text": "The current plant would no longer need routine maintenance.",
+              "is_correct": false,
+              "feedback": "A second plant would not remove the maintenance needs of the existing one."
+            },
+            {
+              "text": "All wastewater collection connections would become unnecessary.",
+              "is_correct": false,
+              "feedback": "Both plants and treatment services still depend on wastewater being collected."
+            },
+            {
+              "text": "The operations team would automatically gain more time for repairs.",
+              "is_correct": false,
+              "feedback": "The scenario gives no indication that starting a second plant would increase staff time."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Finding Risk Beyond the Complaint List",
+      "summary": "A policy based only on the number of complaints can miss residents who have less access to reporting channels. Pairing community reports with regular observations helps planners see whether sewage exposure is being overlooked in vulnerable neighbourhoods.",
+      "learning_objectives": [
+        "Evaluate how complaint-based prioritization can miss unequal exposure.",
+        "Identify reporting access as a limitation in policy decisions.",
+        "Select a monitoring indicator that can reveal unreported wastewater problems."
+      ],
+      "facts": [
+        "Complaint counts reflect both the presence of a problem and residents' ability or willingness to report it.",
+        "If some residents have limited access to reporting channels, relying only on complaints may understate their service needs.",
+        "Scheduled observations can help reveal problems in places with few reports, though they do not replace listening to residents.",
+        "Recording service problems by neighbourhood can help planners notice whether risks or responses are unevenly distributed."
+      ],
+      "scenario": {
+        "context": "In a low-lying residential area in Eudapolis, wastewater overflows sometimes cross a path used by children and older residents. The city proposes to repair the locations with the most complaints first. Some households have limited access to the city's reporting channel, so a lack of complaints may not mean a location is free of problems.",
+        "planning_challenge": "The city needs a way to prioritize repairs that responds to real problems without overlooking residents who have difficulty reporting them.",
+        "player_task": "Evaluate the complaint-first policy and choose an indicator that could help reveal wastewater problems where reports are few.",
+        "constraints": [
+          "Some households have limited access to the reporting channel.",
+          "Overflows can affect a path used by children and older residents.",
+          "The city needs to decide which locations to inspect or repair first.",
+          "Complaint records alone do not show whether residents could report a problem."
+        ],
+        "reflection_question": "How can the city use monitoring to make fair decisions while still giving residents a meaningful way to report problems?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the main weakness of prioritizing wastewater repairs only by the number of complaints?",
+          "explanation": "Complaint totals may reflect access to reporting as well as the seriousness of a problem. Residents who cannot easily report an overflow may be left behind by a policy based only on complaint counts.",
+          "options": [
+            {
+              "text": "It may overlook serious problems in places where residents have difficulty reporting.",
+              "is_correct": true,
+              "feedback": "Correct. This recognizes that low complaint numbers do not necessarily mean low exposure or need."
+            },
+            {
+              "text": "It guarantees that every reported problem will receive the same repair.",
+              "is_correct": false,
+              "feedback": "Complaint counts alone do not guarantee equal repair outcomes or reveal problems that were never reported."
+            },
+            {
+              "text": "It shows that areas with fewer complaints have no wastewater problems.",
+              "is_correct": false,
+              "feedback": "Fewer complaints may reflect limited reporting access rather than an absence of problems."
+            },
+            {
+              "text": "It ensures that inspections are unnecessary in every neighbourhood.",
+              "is_correct": false,
+              "feedback": "Inspections can help identify problems that residents have not reported."
+            }
+          ]
+        },
+        {
+          "prompt": "Which indicator would best help the city find overflows that complaint records may miss?",
+          "explanation": "Regularly recording observed overflow events by neighbourhood can reveal problems in areas with few complaints. Comparing these records with reports helps planners notice gaps in what the complaint system captures.",
+          "options": [
+            {
+              "text": "The number of complaint calls from the entire city, without location details.",
+              "is_correct": false,
+              "feedback": "A city-wide total does not show which neighbourhoods have observed overflows or where reports may be missing."
+            },
+            {
+              "text": "The number of observed overflow events by neighbourhood from scheduled inspections.",
+              "is_correct": true,
+              "feedback": "Correct. This can reveal locations with wastewater problems even when few residents have submitted complaints."
+            },
+            {
+              "text": "The number of new homes built, without recording wastewater conditions.",
+              "is_correct": false,
+              "feedback": "Housing growth alone does not indicate where wastewater overflows are occurring."
+            },
+            {
+              "text": "The number of residents who have heard of the repair policy.",
+              "is_correct": false,
+              "feedback": "Awareness may be useful for communication, but it does not directly monitor where overflows occur."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

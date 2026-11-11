@@ -1,0 +1,513 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "digital_connectivity",
+  "language_code": "en",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_072e3cd36b8925a4006af415ea262087d2b029119000dd88d5",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "When Devices Cannot Reach the Network",
+      "summary": "Residents have phones and computers, but many cannot keep a dependable connection at home. The key planning judgment is whether the main gap is devices or the network service that connects them.",
+      "learning_objectives": [
+        "Identify whether reported connection problems point to a network gap or a device gap.",
+        "Compare a neighborhood network improvement with a single shared access location.",
+        "Prioritize a planning response that matches the diagnosed problem."
+      ],
+      "facts": [
+        "When residents have devices but connections repeatedly fail, improving network reliability or coverage may be more relevant than distributing more devices.",
+        "A Broadband network hub can support network service, but its value to residents depends on a working connection reaching the places where they need service.",
+        "A Public internet center can provide access at one shared location, but it does not by itself provide a dependable connection in residents' homes.",
+        "Reports from the affected blocks can reveal gaps that a citywide average might hide."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, families in a residential neighbourhood have phones and computers but often lose their connection while applying for jobs or attending online appointments. Residents closer to the commercial center report fewer interruptions.",
+        "planning_challenge": "The city must determine whether to focus on the neighborhood's network service or provide another place where residents can get online.",
+        "player_task": "Diagnose the most important gap and choose a planning response that addresses it.",
+        "constraints": [
+          "Most affected households already have devices.",
+          "Connection interruptions are concentrated in the residential neighbourhood.",
+          "A shared access location would serve people while they are there, not at home."
+        ],
+        "reflection_question": "How might the city's priorities change if residents later report that the connection is reliable but the cost of service is too high?"
+      },
+      "questions": [
+        {
+          "prompt": "Residents have devices, but their home connections repeatedly fail. What is the most likely immediate cause of their difficulty getting online?",
+          "explanation": "Because residents already have devices and report repeated connection failures in a particular area, a network reliability or coverage gap is the strongest diagnosis. More devices would not repair an unreliable connection.",
+          "options": [
+            {
+              "text": "An unreliable or insufficiently available local network connection",
+              "is_correct": true,
+              "feedback": "Correct. This matches the reported problem: residents have devices, but the connection they need is unreliable."
+            },
+            {
+              "text": "A shortage of phones and computers in every affected household",
+              "is_correct": false,
+              "feedback": "The scenario says most affected households already have devices. This answer overlooks the reported connection failures."
+            },
+            {
+              "text": "A lack of shared places where residents can sit together",
+              "is_correct": false,
+              "feedback": "A shared place might help with other needs, but it would not directly address repeated failures in residents' home connections."
+            },
+            {
+              "text": "Too many residents using online services across the whole city",
+              "is_correct": false,
+              "feedback": "The problem is reported mainly in one neighbourhood. This answer assumes a citywide demand problem without evidence."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city can prioritize one response to repeated home connection failures, which best matches the diagnosed gap?",
+          "explanation": "Improving the network service reaching the affected neighbourhood addresses the stated home connection problem. A shared center is useful for some activities but cannot replace reliable home connections.",
+          "options": [
+            {
+              "text": "Investigate and strengthen the network connection serving the affected neighbourhood",
+              "is_correct": true,
+              "feedback": "Correct. This response targets the connection gap where residents are experiencing it."
+            },
+            {
+              "text": "Open a Public internet center and treat it as a replacement for home service",
+              "is_correct": false,
+              "feedback": "A center can provide a shared access point, but residents still lack dependable connections at home."
+            },
+            {
+              "text": "Distribute more devices without checking the network problem",
+              "is_correct": false,
+              "feedback": "The scenario already identifies device ownership. Adding devices alone would leave the reported connection failures unresolved."
+            },
+            {
+              "text": "Focus only on areas where residents already report fewer interruptions",
+              "is_correct": false,
+              "feedback": "This would direct attention away from the neighbourhood with the clearest service gap."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Access After the Workday Ends",
+      "summary": "Having a network nearby does not guarantee that people can use it when they need it. Compare a nearby evening access point with a distant center whose hours do not suit residents' schedules.",
+      "learning_objectives": [
+        "Identify financial, equipment, and scheduling barriers to digital access.",
+        "Compare a shared Wi-Fi location with a public internet center for a defined group of residents.",
+        "Select an approach that fits residents' stated needs while recognizing its limits."
+      ],
+      "facts": [
+        "Digital access depends on more than whether a network is nearby: affordability, a suitable device, accessible locations, and usable hours can all matter.",
+        "Community Wi-Fi can help people who have suitable devices and can reach the area it serves, but it does not necessarily provide a home connection.",
+        "A Public internet center can offer a shared place to get online, but its location and opening hours affect who can use it.",
+        "A solution designed around residents' actual schedules may be more useful to them than one that is merely close on a map."
+      ],
+      "scenario": {
+        "context": "In a residential neighbourhood in Eudapolis, many renters own phones but do not have home internet service. Several work late shifts. A proposed Community Wi-Fi area would be in their shared courtyard and available in the evening; the nearest Public internet center is a long walk away and is open only during weekday daytime hours.",
+        "planning_challenge": "The city wants to improve access for these residents without assuming that one kind of service meets every household's needs.",
+        "player_task": "Compare the two approaches and prioritize the one that best fits the residents' stated need for nearby evening access.",
+        "constraints": [
+          "Many residents have phones they can use to connect.",
+          "The courtyard access area would not necessarily reach inside every home.",
+          "The existing Public internet center's daytime hours do not fit many residents' work schedules.",
+          "Some households may still face affordability or device barriers."
+        ],
+        "reflection_question": "Who might remain unable to use the courtyard service, even if it is available in the evening?"
+      },
+      "questions": [
+        {
+          "prompt": "Why might a nearby digital service still be inaccessible to some residents?",
+          "explanation": "Location is only one part of access. A person may also lack an affordable connection or suitable device, or may be unable to use a service at its available hours.",
+          "options": [
+            {
+              "text": "Because cost, devices, accessibility, or service hours can still be barriers",
+              "is_correct": true,
+              "feedback": "Correct. A nearby service is not useful to everyone if they cannot afford it, use its location, or access it when needed."
+            },
+            {
+              "text": "Because any nearby network automatically works inside every home",
+              "is_correct": false,
+              "feedback": "Nearby coverage does not guarantee a connection inside every home or remove other barriers to use."
+            },
+            {
+              "text": "Because residents with phones do not need internet access",
+              "is_correct": false,
+              "feedback": "Owning a phone does not provide a connection or ensure that residents can afford and use online services."
+            },
+            {
+              "text": "Because only a Public internet center can provide digital access",
+              "is_correct": false,
+              "feedback": "Other options, including Community Wi-Fi, can provide access in some circumstances. Their usefulness depends on who can reach and use them."
+            }
+          ]
+        },
+        {
+          "prompt": "Given that many renters have phones and need evening access near home, which approach is the better first fit for this scenario?",
+          "explanation": "The proposed courtyard Community Wi-Fi is nearby and available in the evening, matching the residents' devices and schedules. It will not solve every barrier or provide guaranteed access inside each home, so those limits still need attention.",
+          "options": [
+            {
+              "text": "Plan the courtyard Community Wi-Fi for evening use and check where it can be reached",
+              "is_correct": true,
+              "feedback": "Correct. This option best matches the stated location and timing needs while recognizing that coverage should be checked."
+            },
+            {
+              "text": "Rely only on the distant center during its weekday daytime hours",
+              "is_correct": false,
+              "feedback": "Those hours and the long walk do not fit the evening access need described in the scenario."
+            },
+            {
+              "text": "Replace residents' phones even though many already have them",
+              "is_correct": false,
+              "feedback": "This overlooks the stated need for a connection near home and after work."
+            },
+            {
+              "text": "Assume courtyard access will solve every household's cost and home-connection needs",
+              "is_correct": false,
+              "feedback": "Courtyard access fits one need, but it may not reach every home or address affordability and device barriers."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Busy Hours Reveal the Missing Capacity",
+      "summary": "A growing residential area has more people seeking online access, while its shared service is already slow at busy times. The city needs to match its response to where demand is rising and where service is actually usable.",
+      "learning_objectives": [
+        "Recognize signs that demand may exceed effective service capacity.",
+        "Distinguish nominal service availability from reliable access at busy times.",
+        "Prioritize a service improvement using the location of need and current performance."
+      ],
+      "facts": [
+        "A service may be listed as available but still be difficult to use when connections slow or become unreliable during busy periods.",
+        "Population growth can increase demand on shared services, so current coverage does not guarantee that service will remain adequate.",
+        "Observing where and when people experience delays helps distinguish a capacity problem from a simple lack of nearby access.",
+        "Prioritizing the area with both rising need and poor service can be more responsive than adding service where access is already adequate."
+      ],
+      "scenario": {
+        "context": "In a growing city in Eudapolis, new apartment buildings have added many households to one residential district. Residents who rely on a nearby Public internet center say connections slow during busy after-school and evening periods, while a district with steadier service is also asking for more investment.",
+        "planning_challenge": "The city must decide whether to improve service for the growing, busy district or add another access point in an area where residents already report steadier service.",
+        "player_task": "Use the location of demand and reports of busy-period slowdowns to identify the main risk and prioritize one area for investigation and improvement.",
+        "constraints": [
+          "The growing district has more households seeking access than it had before.",
+          "Slowdowns occur at predictable busy periods at the shared center.",
+          "The city can advance one priority project first.",
+          "Reports of steadier service in the other district do not prove that every resident there has adequate access."
+        ],
+        "reflection_question": "What new information would help the city judge whether a service improvement remains adequate as the district grows?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the clearest risk suggested by rising demand and slow connections during busy periods?",
+          "explanation": "The combination suggests that the service may not have enough effective capacity to serve people reliably when many need it. A service can be present yet still fall short at peak times.",
+          "options": [
+            {
+              "text": "The shared service may be insufficient for demand during busy periods",
+              "is_correct": true,
+              "feedback": "Correct. Rising demand and recurring busy-period slowdowns point to a possible mismatch between demand and usable service."
+            },
+            {
+              "text": "The district has no digital infrastructure at all",
+              "is_correct": false,
+              "feedback": "The scenario describes a nearby center that people use. The concern is whether it serves demand reliably."
+            },
+            {
+              "text": "Residents have stopped needing online access",
+              "is_correct": false,
+              "feedback": "The growing number of households seeking access points in the opposite direction."
+            },
+            {
+              "text": "The steadier district must have too much service",
+              "is_correct": false,
+              "feedback": "Steadier service does not show that the other district has excess capacity or that its service should be removed."
+            }
+          ]
+        },
+        {
+          "prompt": "If the city can advance one project first, which priority best responds to the evidence in the scenario?",
+          "explanation": "Investigating and improving the service serving the growing district responds to both increased demand and reported slowdowns. Adding a point in an area with steadier service may not address the most evident shortfall.",
+          "options": [
+            {
+              "text": "Investigate and strengthen service for the growing district with busy-period slowdowns",
+              "is_correct": true,
+              "feedback": "Correct. This priority targets the area where demand is rising and residents report difficulty using the service."
+            },
+            {
+              "text": "Add another access point only in the district with steadier service",
+              "is_correct": false,
+              "feedback": "This would leave the clearest reported demand and performance problem unaddressed."
+            },
+            {
+              "text": "Assume the center is adequate because it is already present",
+              "is_correct": false,
+              "feedback": "Presence alone does not show that a service is usable when demand is high."
+            },
+            {
+              "text": "Wait for every district to report identical demand before investigating",
+              "is_correct": false,
+              "feedback": "The city already has useful evidence of growth and busy-period slowdowns in one district."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "A Shared Room With Two Public Purposes",
+      "summary": "A proposed Public internet center could occupy a room near transit, but a local community group also relies on that space. A good location decision should improve access without ignoring the people and activities that already use the site.",
+      "learning_objectives": [
+        "Compare how location and transport access affect different residents.",
+        "Identify who may be disadvantaged by a facility location or schedule.",
+        "Evaluate how a location decision could shape access over time."
+      ],
+      "facts": [
+        "A location near transit can be easier to reach for residents who do not drive, but proximity alone does not ensure that a service is affordable or available at useful hours.",
+        "Sharing a space can reduce competition for land, but only if scheduling does not displace the existing users who depend on it.",
+        "A central service location may serve many visitors while still leaving residents in outlying areas with long travel times.",
+        "Considering who can reach a facility helps reveal spatial equity: whether access is fairly distributed across different places and groups."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, a ground-floor room near a transit stop is being considered for a Public internet center. A community group currently uses the room for regular meetings. The alternative room is farther out, has no nearby transit stop, and would be difficult to reach for residents without cars.",
+        "planning_challenge": "The city wants to improve access for people who rely on transit without displacing the group that already uses the central room or overlooking residents in outlying areas.",
+        "player_task": "Recommend a location and scheduling approach that weighs access for people without cars against the needs of existing users and other neighbourhoods.",
+        "constraints": [
+          "The transit-accessible room is used by an existing community group.",
+          "The farther room is harder to reach for residents without cars.",
+          "The city can coordinate room schedules but cannot treat either location as convenient for everyone.",
+          "Residents in outlying areas have fewer nearby shared access options."
+        ],
+        "reflection_question": "If the central room becomes the city's main access point, how could that shape opportunities for residents in outlying areas over time?"
+      },
+      "questions": [
+        {
+          "prompt": "Which location approach best supports spatial equity for residents who rely on transit, while recognizing the existing group that uses the room?",
+          "explanation": "The central room is easier for residents without cars to reach. Coordinating the Public internet center's schedule with the existing group's use avoids treating one community need as expendable.",
+          "options": [
+            {
+              "text": "Use the transit-accessible room with a schedule that protects the group's regular use",
+              "is_correct": true,
+              "feedback": "Correct. This approach improves reach for residents without cars while recognizing the group's existing need for the room."
+            },
+            {
+              "text": "Choose the farther room because distance affects all residents equally",
+              "is_correct": false,
+              "feedback": "The scenario says the farther room is harder to reach without a car, so distance does not affect everyone equally."
+            },
+            {
+              "text": "Take over the central room without considering the group's schedule",
+              "is_correct": false,
+              "feedback": "This may improve access for some people but would ignore residents who rely on the existing group."
+            },
+            {
+              "text": "Choose neither room because no single location serves every neighbourhood",
+              "is_correct": false,
+              "feedback": "No single location is perfect, but the city can still make a considered choice and plan for those it may not serve."
+            }
+          ]
+        },
+        {
+          "prompt": "If the central Public internet center becomes the city's main shared access point, what is a likely longer-term concern?",
+          "explanation": "A central facility may help people who can reach it, but residents in outlying areas may continue to face longer trips. The city should not assume that one central location distributes access evenly.",
+          "options": [
+            {
+              "text": "Outlying residents may continue to face travel burdens and less convenient access",
+              "is_correct": true,
+              "feedback": "Correct. A central location can be useful while still leaving a spatial access gap for more distant residents."
+            },
+            {
+              "text": "Every resident will receive a dependable home connection automatically",
+              "is_correct": false,
+              "feedback": "A shared center does not automatically provide home service or remove travel barriers."
+            },
+            {
+              "text": "The existing community group will no longer need any shared space",
+              "is_correct": false,
+              "feedback": "The scenario gives no reason to expect the group's need for its regular meeting space to disappear."
+            },
+            {
+              "text": "Transit access will become unnecessary for people without cars",
+              "is_correct": false,
+              "feedback": "The central location's transit access is one reason it is easier to reach; it does not remove residents' transport needs."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Keeping Community Wi-Fi Working",
+      "summary": "Adding new Community Wi-Fi locations may look like quick progress, but people depend on connections that keep working after installation. The city must consider the upstream link and the staff time needed to maintain service.",
+      "learning_objectives": [
+        "Identify the upstream and maintenance needs that support reliable digital service.",
+        "Distinguish installation from ongoing operation.",
+        "Recognize how expansion without sufficient support could affect existing service."
+      ],
+      "facts": [
+        "Community Wi-Fi depends on a working connection that brings service to the local access area; a local signal alone is not enough for online access.",
+        "Equipment and connections need ongoing attention, so planning for installation without planning for maintenance can leave service unreliable.",
+        "A stretched maintenance team may have difficulty supporting both new locations and repairs to existing ones.",
+        "Expanding before resolving a known upstream problem could spread weak service and reduce residents' confidence in the network."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, residents use Community Wi-Fi in several public areas. Some locations have become unreliable because the connection feeding them is unstable, and the maintenance team has a backlog of repairs. The city is considering adding access in a new area.",
+        "planning_challenge": "Residents in the new area want access, while current users need dependable service and the team has limited capacity to maintain more locations.",
+        "player_task": "Decide whether to prioritize a new installation or first address the upstream connection and maintenance needs of existing service.",
+        "constraints": [
+          "The connection feeding some existing Wi-Fi locations is unstable.",
+          "The maintenance team already has repairs waiting.",
+          "The new area has no current Community Wi-Fi access.",
+          "The city cannot assume that installation alone will ensure lasting service."
+        ],
+        "reflection_question": "How could the city balance expanding access with keeping existing service reliable as maintenance needs change?"
+      },
+      "questions": [
+        {
+          "prompt": "Which system dependency should the city check before expecting new Community Wi-Fi locations to provide useful online access?",
+          "explanation": "Local Wi-Fi needs a working upstream connection to carry internet service to the access area. Maintenance is also necessary, but the unstable feeding connection is the specific dependency described.",
+          "options": [
+            {
+              "text": "Whether a reliable upstream connection reaches the proposed access area",
+              "is_correct": true,
+              "feedback": "Correct. Local Wi-Fi depends on a working connection that brings service to the area."
+            },
+            {
+              "text": "Whether the new area has enough public signs about the service",
+              "is_correct": false,
+              "feedback": "Signs may help people learn about access, but they do not fix an unstable connection feeding the Wi-Fi."
+            },
+            {
+              "text": "Whether all existing users stop needing the service",
+              "is_correct": false,
+              "feedback": "The city's task is to maintain and expand useful service, not to assume current users' needs will disappear."
+            },
+            {
+              "text": "Whether installation can be completed before any repairs are considered",
+              "is_correct": false,
+              "feedback": "This ignores the unstable upstream connection and the existing maintenance backlog."
+            }
+          ]
+        },
+        {
+          "prompt": "What unintended consequence could follow if the city adds locations before addressing the unstable connection and repair backlog?",
+          "explanation": "If the underlying connection remains unstable and the team is already behind on repairs, additional locations may also be unreliable and could add pressure to existing maintenance work.",
+          "options": [
+            {
+              "text": "More locations may offer unreliable service while repair demands grow",
+              "is_correct": true,
+              "feedback": "Correct. Expansion without addressing known operating needs can result in more service points that are difficult to keep reliable."
+            },
+            {
+              "text": "Every new location will automatically repair the existing upstream connection",
+              "is_correct": false,
+              "feedback": "Adding a local access point does not by itself resolve the unstable connection feeding existing locations."
+            },
+            {
+              "text": "The maintenance backlog will disappear as soon as new service is installed",
+              "is_correct": false,
+              "feedback": "Installation does not complete the outstanding repair work or guarantee future maintenance capacity."
+            },
+            {
+              "text": "Residents in the new area will no longer need reliable service",
+              "is_correct": false,
+              "feedback": "The new area wants access; this answer ignores their need for service that works dependably."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Access Policies That Reach Those Left Out",
+      "summary": "A service can exist and still exclude people who cannot afford it or physically reach it. The city should evaluate its policy by whether the residents facing those barriers can actually use the service, not simply by counting facilities.",
+      "learning_objectives": [
+        "Evaluate whether a digital access policy addresses the barriers identified by vulnerable groups.",
+        "Distinguish service availability from residents' ability to use it.",
+        "Choose a monitoring indicator that can reveal unequal access."
+      ],
+      "facts": [
+        "Removing a user fee can reduce a cost barrier, while step-free access can reduce a physical barrier; addressing only one may leave other residents excluded.",
+        "A Community Wi-Fi signal in one central location may not solve problems for people who cannot travel there or need a device to connect.",
+        "Counting facilities or connections shows what was provided, not whether people facing barriers can use the service when they need it.",
+        "Checking results separately for affected groups can reveal unequal access that an overall usage total might conceal."
+      ],
+      "scenario": {
+        "context": "In a city in Eudapolis, a Public internet center charges a small user fee and can only be entered by stairs. Low-income residents say the fee keeps them away, while residents with mobility disabilities report that they cannot enter. The city is considering removing the fee and providing step-free entry, or adding Community Wi-Fi at a central plaza.",
+        "planning_challenge": "The city must decide which policy most directly responds to the barriers reported by both groups and how to tell whether access improves.",
+        "player_task": "Evaluate the two approaches against the reported barriers, then choose an indicator that tracks whether affected residents can use the service.",
+        "constraints": [
+          "The center is the only shared indoor access point in the area.",
+          "The fee and the stairs are separate barriers.",
+          "The central plaza is difficult for some residents to reach.",
+          "The city needs evidence about residents' access, not only a count of installations."
+        ],
+        "reflection_question": "What other barriers might remain even if the center becomes free and step-free?"
+      },
+      "questions": [
+        {
+          "prompt": "Which policy best responds to both barriers reported in this scenario?",
+          "explanation": "Removing the fee addresses the cost barrier, and providing step-free entry addresses the physical barrier to entering the center. Adding Wi-Fi at a difficult-to-reach plaza does not directly resolve either reported problem.",
+          "options": [
+            {
+              "text": "Remove the center's user fee and provide step-free entry",
+              "is_correct": true,
+              "feedback": "Correct. This policy directly addresses the separate cost and physical access barriers reported by residents."
+            },
+            {
+              "text": "Add Community Wi-Fi only at the central plaza",
+              "is_correct": false,
+              "feedback": "The plaza is difficult for some residents to reach, and this option does not directly remove the center's fee or stairs."
+            },
+            {
+              "text": "Keep the fee and stairs but advertise the center more widely",
+              "is_correct": false,
+              "feedback": "Information about the center does not remove the cost or physical barriers that residents identified."
+            },
+            {
+              "text": "Count the center as accessible because it is already open",
+              "is_correct": false,
+              "feedback": "Being open does not mean it is usable by people who cannot afford the fee or enter by stairs."
+            }
+          ]
+        },
+        {
+          "prompt": "Which indicator would best show whether the policy is improving access for the residents who reported barriers?",
+          "explanation": "Voluntary, anonymous responses from affected residents about whether they can use the service when needed measure experienced access. Facility counts or total visits alone can hide who remains excluded.",
+          "options": [
+            {
+              "text": "Whether residents facing cost or mobility barriers report being able to use the center when needed",
+              "is_correct": true,
+              "feedback": "Correct. This focuses on whether the policy changes access for the groups it is intended to help."
+            },
+            {
+              "text": "The number of internet facilities in the city, without asking who can use them",
+              "is_correct": false,
+              "feedback": "A facility count records provision but does not show whether people facing barriers can use the service."
+            },
+            {
+              "text": "The total number of visits, without noting whose access changed",
+              "is_correct": false,
+              "feedback": "Total visits can rise even while some residents remain unable to enter or afford the center."
+            },
+            {
+              "text": "The number of signs posted near the center",
+              "is_correct": false,
+              "feedback": "Signs may improve awareness, but they do not measure whether residents can afford or physically reach the service."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

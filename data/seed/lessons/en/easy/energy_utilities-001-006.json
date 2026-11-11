@@ -1,0 +1,512 @@
+{
+  "cache_version": 2,
+  "catalog_hash": "154a12870e880c549fca1b5ca20569dafabe94a3932153dd7a04c88318664064",
+  "category_id": "energy_utilities",
+  "language_code": "en",
+  "difficulty": "easy",
+  "scenario_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model_name": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "prompt_version": "2.0.0",
+  "prompt_hash": "549ee01cd336e1f88dee1cc8785b577acf9f5dcb12257dd919457f1de38411ba",
+  "response_id": "resp_0cfe60437f2a501a006af413d0427087d2a92e6731ba1ef984",
+  "lessons": [
+    {
+      "scenario_number": 1,
+      "title": "Fix the Weak Link Before Adding Supply",
+      "summary": "A growing residential area has interruptions even though the city has enough electricity available overall. The planning challenge is to find out whether the local network can deliver that electricity before investing in more generation.",
+      "learning_objectives": [
+        "Distinguish a local delivery problem from a shortage of electricity supply.",
+        "Identify how a weak distribution link can affect residents.",
+        "Choose an initial planning action that addresses the diagnosed gap."
+      ],
+      "facts": [
+        "Electricity must travel through a connected system from its source to the places that use it. A weak local distribution link can disrupt service even when the wider city has enough supply.",
+        "Adding generation addresses a shortage of electricity, but it may not fix equipment that cannot reliably carry electricity to homes.",
+        "An electrical substation can be part of a local distribution network. Planners need to confirm the actual bottleneck before deciding whether a new or improved substation is appropriate.",
+        "Residents' reports about when and where interruptions occur can help identify a local service gap, but utility inspections are needed to check the cause."
+      ],
+      "scenario": {
+        "context": "In a growing city within Eudapolis, families in a recently expanded residential neighbourhood report repeated evening interruptions. Utility crews say the city has enough electricity available at present, but local distribution equipment is struggling to serve the new homes.",
+        "planning_challenge": "Residents need more reliable service, but the city must decide whether the main gap is local delivery or overall electricity supply.",
+        "player_task": "Choose the first planning priority: investigate and address the local distribution bottleneck, or seek additional electricity generation.",
+        "constraints": [
+          "The reported interruptions are concentrated in the newer neighbourhood.",
+          "The utility reports that the wider city has enough electricity available at present.",
+          "Any proposed network change must be checked by utility crews before it is selected."
+        ],
+        "reflection_question": "How might residents' trust in the utility change if the city adds supply but leaves their local delivery problem unresolved?"
+      },
+      "questions": [
+        {
+          "prompt": "The city has enough electricity available, but interruptions are concentrated in one neighbourhood. What is the most likely cause to investigate first?",
+          "explanation": "The evidence points to a local distribution bottleneck: electricity is available, but the equipment serving the neighbourhood may not deliver it reliably.",
+          "options": [
+            {
+              "text": "A citywide shortage of electricity, because any interruption means generation is too low.",
+              "is_correct": false,
+              "feedback": "An interruption can result from a local delivery problem; the utility reports enough electricity is available across the city."
+            },
+            {
+              "text": "A local distribution bottleneck, because the problem is concentrated where new homes need service.",
+              "is_correct": true,
+              "feedback": "This matches both the location of the interruptions and the report that wider supply is currently sufficient."
+            },
+            {
+              "text": "A lack of household interest in using electricity, because residents may not be communicating their needs.",
+              "is_correct": false,
+              "feedback": "Residents have reported interruptions, and low interest would not explain why service is unreliable in this neighbourhood."
+            },
+            {
+              "text": "A need for rooftop solar on every home, because local generation automatically repairs distribution equipment.",
+              "is_correct": false,
+              "feedback": "Rooftop solar may contribute electricity under suitable conditions, but it does not automatically repair a weak local network."
+            }
+          ]
+        },
+        {
+          "prompt": "Which first decision best responds to the evidence in this scenario?",
+          "explanation": "Checking and addressing the local delivery link targets the gap indicated by the reports. The city should not assume that additional generation will resolve a distribution problem.",
+          "options": [
+            {
+              "text": "Prioritize a utility inspection of the local network and assess whether a change such as an electrical substation is appropriate.",
+              "is_correct": true,
+              "feedback": "This checks the suspected bottleneck before the city commits to a particular infrastructure response."
+            },
+            {
+              "text": "Prioritize a new citywide power source without checking the equipment serving the neighbourhood.",
+              "is_correct": false,
+              "feedback": "More supply may not reach residents reliably if the local distribution equipment is the limiting link."
+            },
+            {
+              "text": "Prioritize new homes elsewhere so the neighbourhood's service demand stops growing.",
+              "is_correct": false,
+              "feedback": "This avoids addressing the existing residents' service problem and assumes growth must stop to improve reliability."
+            },
+            {
+              "text": "Prioritize asking residents to accept interruptions while the city waits for demand to fall.",
+              "is_correct": false,
+              "feedback": "This leaves the reported infrastructure gap uninvestigated and places the burden on residents."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 2,
+      "title": "Make Solar Benefits Reach Renters",
+      "summary": "Rooftop solar may be physically close to residents without being a practical option for everyone. The city must consider who controls buildings and who benefits, not just where installations could go.",
+      "learning_objectives": [
+        "Explain why proximity to energy infrastructure does not guarantee access to its benefits.",
+        "Compare approaches to rooftop solar that include or exclude renters.",
+        "Identify a planning step that makes benefit-sharing clearer."
+      ],
+      "facts": [
+        "Access means being able to use or benefit from a service; it is not the same as living near the infrastructure.",
+        "Renters often do not control decisions about building roofs, wiring, or long-term property improvements, so a program directed only at owners can leave them out.",
+        "A rooftop solar installation may contribute to a building's electricity arrangements, but the benefits residents receive depend on how the project is organized.",
+        "Early communication with tenants and building owners can reveal practical barriers and clarify how benefits and responsibilities will be shared."
+      ],
+      "scenario": {
+        "context": "In a mixed-tenure neighbourhood in a city within Eudapolis, some households own homes while many others rent apartments. The city is considering a rooftop solar program. Renters say they have little say over roof improvements and are unsure whether they would benefit.",
+        "planning_challenge": "The city wants to support rooftop solar while avoiding a program that mainly benefits households with the authority and resources to make property decisions.",
+        "player_task": "Compare a homeowner-only incentive with an approach that invites building owners and tenants to agree on participation and benefit-sharing.",
+        "constraints": [
+          "Renters usually do not control building roofs or major property improvements.",
+          "The neighbourhood includes both apartment buildings and owner-occupied homes.",
+          "The city needs to explain benefits and responsibilities before households decide whether to participate."
+        ],
+        "reflection_question": "What would count as a fair share of a rooftop solar program's benefits for residents who do not own their homes?"
+      },
+      "questions": [
+        {
+          "prompt": "Why might a rooftop solar installation near a renter's home still fail to provide that renter with meaningful access to its benefits?",
+          "explanation": "Physical closeness alone does not give renters control over a roof or ensure that project benefits are shared with them.",
+          "options": [
+            {
+              "text": "Because access depends only on the distance between a home and the nearest installation.",
+              "is_correct": false,
+              "feedback": "Distance can matter, but it does not determine who controls the building or receives benefits."
+            },
+            {
+              "text": "Because renters may lack control over the roof and may not have clear arrangements for receiving benefits.",
+              "is_correct": true,
+              "feedback": "This recognizes both the decision-making barrier and the need to make benefit-sharing explicit."
+            },
+            {
+              "text": "Because renters cannot use electricity from any source located on a building.",
+              "is_correct": false,
+              "feedback": "This is too broad; the key issue is how a particular project is arranged, not a general inability to use electricity."
+            },
+            {
+              "text": "Because every rooftop solar project provides the same benefit to every nearby household.",
+              "is_correct": false,
+              "feedback": "Benefits depend on project arrangements, so nearby households should not be assumed to benefit equally."
+            }
+          ]
+        },
+        {
+          "prompt": "Which approach is more likely to include renters in the program's benefits?",
+          "explanation": "A process that brings tenants and building owners together can address who makes roof decisions and how benefits are shared. A homeowner-only incentive leaves those issues unresolved for renters.",
+          "options": [
+            {
+              "text": "Offer incentives only to owner-occupiers and assume renters will benefit automatically.",
+              "is_correct": false,
+              "feedback": "This excludes many renters from the decision and does not establish that they will share in any benefits."
+            },
+            {
+              "text": "Invite building owners and tenants to participate and agree clearly on responsibilities and benefit-sharing.",
+              "is_correct": true,
+              "feedback": "This approach directly addresses renter participation and makes the intended sharing of benefits visible."
+            },
+            {
+              "text": "Place installations wherever roof space is available without asking residents how projects affect them.",
+              "is_correct": false,
+              "feedback": "Available roof space alone does not resolve residents' concerns or ensure fair participation."
+            },
+            {
+              "text": "Pause all rooftop solar planning until every resident owns a home.",
+              "is_correct": false,
+              "feedback": "This does not address current access barriers and treats homeownership as a condition for participation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 3,
+      "title": "Match Service Planning to Growing Demand",
+      "summary": "New households are adding pressure to one part of the city's electricity network, while other areas have not changed as quickly. Comparing where demand is growing with where service is strained helps the city direct its first improvement where it is most needed.",
+      "learning_objectives": [
+        "Identify how population growth can increase pressure on local energy service.",
+        "Distinguish the area covered by a service from the capacity available to serve it.",
+        "Prioritize an initial response using evidence about demand and local strain."
+      ],
+      "facts": [
+        "Population growth can increase local electricity demand, especially when many new households rely on the same part of a network.",
+        "Service coverage describes which places can connect to a system; capacity describes how much demand the system can reliably handle. A neighbourhood can be covered but still experience strain.",
+        "Citywide averages can hide local pressure. Reports from specific neighbourhoods and utility assessments help planners see where needs are concentrated.",
+        "A targeted network improvement may help where local delivery is strained, but planners should verify the problem and consider whether the wider supply is also adequate."
+      ],
+      "scenario": {
+        "context": "A growing residential area in a city within Eudapolis has added many households. Utility crews report that the network serving this area is under strain during busy evening periods, while service reports from other neighbourhoods have remained steadier.",
+        "planning_challenge": "The city has limited resources for its first improvement and must decide whether to direct attention to the growing area or spread it across the whole city.",
+        "player_task": "Prioritize a first step using the location of population growth and the reported strain, while checking whether the problem is local delivery or wider supply.",
+        "constraints": [
+          "Household growth is concentrated in one residential area.",
+          "Utility crews have reported local strain during busy periods.",
+          "The city cannot address every possible infrastructure need in its first planning step.",
+          "The reports identify a concern but do not by themselves establish every cause of that strain."
+        ],
+        "reflection_question": "How could the city ensure that a targeted first improvement does not cause it to overlook future needs in other neighbourhoods?"
+      },
+      "questions": [
+        {
+          "prompt": "What is the main risk if the city plans only from citywide electricity-use averages?",
+          "explanation": "An average can conceal concentrated pressure where many new households share a local network, leading planners to miss a neighbourhood-specific service risk.",
+          "options": [
+            {
+              "text": "The city may overlook local strain in the growing area because a citywide average can hide uneven demand.",
+              "is_correct": true,
+              "feedback": "This identifies why population and service conditions should be checked by area, not only as a citywide total."
+            },
+            {
+              "text": "The city may assume that every neighbourhood has exactly the same network capacity.",
+              "is_correct": false,
+              "feedback": "This is a possible mistaken assumption, but the central risk is that averages hide where demand and strain are concentrated."
+            },
+            {
+              "text": "The city may discover that population growth always reduces electricity demand.",
+              "is_correct": false,
+              "feedback": "The scenario gives no basis for expecting growth to reduce demand; new households can add to local pressure."
+            },
+            {
+              "text": "The city may conclude that service coverage and network capacity mean the same thing.",
+              "is_correct": false,
+              "feedback": "These are distinct concepts, but the immediate risk of relying only on averages is missing the location of strain."
+            }
+          ]
+        },
+        {
+          "prompt": "Where should the city direct its first planning effort, given the evidence and limited resources?",
+          "explanation": "The growing area is where both new demand and reported strain are concentrated. A focused assessment and locally appropriate response, while checking the cause, is a better first step than distributing effort without regard to need.",
+          "options": [
+            {
+              "text": "Focus first on the growing area, assess its local network and determine what improvement the evidence supports.",
+              "is_correct": true,
+              "feedback": "This aligns the first effort with the documented concentration of growth and strain, while still checking the cause."
+            },
+            {
+              "text": "Spread the first effort equally across all neighbourhoods, regardless of their reported conditions.",
+              "is_correct": false,
+              "feedback": "Equal distribution may overlook the area where the scenario shows the strongest evidence of immediate strain."
+            },
+            {
+              "text": "Add a new citywide power source before checking the local network or wider supply.",
+              "is_correct": false,
+              "feedback": "The reports point to local strain, and a new source may not address a local delivery problem."
+            },
+            {
+              "text": "Focus first on areas with steadier service because they are easier to assess.",
+              "is_correct": false,
+              "feedback": "Ease of assessment is not the best guide when growth and reported strain are concentrated elsewhere."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 4,
+      "title": "Choose a Solar Site With Neighbours in Mind",
+      "summary": "A proposed solar power plant could use either previously developed land near the network or land that supports local farming. Each location has trade-offs, so a fair decision must consider nearby residents as well as long-term land use.",
+      "learning_objectives": [
+        "Identify groups that may bear the costs or receive benefits from an infrastructure site.",
+        "Compare land-use and neighbourhood considerations for two possible locations.",
+        "Evaluate a long-term consequence of selecting one site over another."
+      ],
+      "facts": [
+        "Infrastructure has a physical footprint, so choosing a site can affect other land uses and the people who live or work nearby.",
+        "Previously developed land may reduce pressure on productive land, but its suitability and effects on neighbouring communities still need assessment.",
+        "A site farther from homes is not automatically fairer if it shifts burdens onto another community or causes other lasting land-use losses.",
+        "Early resident input can help planners identify concerns and consider ways to reduce local burdens; it does not remove the need to make and explain a clear site decision."
+      ],
+      "scenario": {
+        "context": "A city within Eudapolis is considering a solar power plant at one of two sites. One is a previously developed parcel near the existing network and residential blocks; the other is at the edge of productive farmland, farther from homes but requiring a longer connection to the network. Residents near the first site want a voice in the decision.",
+        "planning_challenge": "The city wants to avoid unnecessary loss of productive farmland without placing an unfair burden on nearby residents.",
+        "player_task": "Compare the two sites and recommend a decision process that considers land use, network connection, and the concerns of affected neighbours.",
+        "constraints": [
+          "The previously developed parcel is near residential blocks.",
+          "The farmland site is farther from homes and would require a longer network connection.",
+          "The farmland supports an existing local use.",
+          "Residents near the previously developed parcel have asked to be heard before a decision is made."
+        ],
+        "reflection_question": "If the city chooses the previously developed parcel, what commitments could help address residents' concerns over the life of the project?"
+      },
+      "questions": [
+        {
+          "prompt": "Which planning approach best addresses spatial and social equity before the city chooses a site?",
+          "explanation": "A fair process considers who lives near each site, who may bear burdens, and who may benefit. It does not treat previously developed land as free of community impacts.",
+          "options": [
+            {
+              "text": "Choose the previously developed parcel immediately because land already developed cannot affect nearby residents.",
+              "is_correct": false,
+              "feedback": "Previously developed land can still affect neighbours, so the city should not assume their concerns are irrelevant."
+            },
+            {
+              "text": "Compare both sites' land-use and connection implications, and hear from residents who may experience local effects.",
+              "is_correct": true,
+              "feedback": "This considers both the spatial trade-offs and the people who may experience the effects of the decision."
+            },
+            {
+              "text": "Choose the farmland site immediately because distance from homes is the only relevant fairness measure.",
+              "is_correct": false,
+              "feedback": "This overlooks the farmland's existing use and treats distance as the only measure of fairness."
+            },
+            {
+              "text": "Avoid speaking with nearby residents until after construction so their views cannot delay the decision.",
+              "is_correct": false,
+              "feedback": "This shuts out people who may bear local impacts and can leave important concerns unaddressed."
+            }
+          ]
+        },
+        {
+          "prompt": "If preserving productive farmland is a stated priority, what is the most relevant long-term consideration in comparing the sites?",
+          "explanation": "The previously developed parcel may help avoid converting productive farmland, but its proximity to residents means community impacts and mitigation require attention over time.",
+          "options": [
+            {
+              "text": "Use the farmland site because a longer network connection guarantees better service over time.",
+              "is_correct": false,
+              "feedback": "The scenario does not establish that a longer connection improves service, and this choice would convert productive farmland."
+            },
+            {
+              "text": "Select the previously developed parcel without further review because its past use guarantees it is suitable.",
+              "is_correct": false,
+              "feedback": "Past development does not guarantee suitability or resolve the concerns of nearby residents."
+            },
+            {
+              "text": "Consider the previously developed parcel to avoid farmland loss, while assessing suitability and addressing neighbourhood impacts.",
+              "is_correct": true,
+              "feedback": "This balances the stated land-preservation priority with the need to assess the parcel and respond to nearby residents."
+            },
+            {
+              "text": "Defer any site choice indefinitely because every infrastructure project changes land use.",
+              "is_correct": false,
+              "feedback": "Acknowledging trade-offs is important, but indefinite delay does not compare the available options or manage their consequences."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 5,
+      "title": "Plan for Upkeep, Not Just Installation",
+      "summary": "A city is considering expanding rooftop solar, but its utility team already has limited staff for inspections and maintenance. Planning for ongoing care alongside construction can help prevent an appealing expansion from becoming difficult to operate well.",
+      "learning_objectives": [
+        "Identify the people and systems needed to maintain energy infrastructure.",
+        "Explain why installation alone does not ensure reliable ongoing service.",
+        "Recognize an unintended consequence of expanding infrastructure without an operations plan."
+      ],
+      "facts": [
+        "Construction is only one stage of an infrastructure project; inspection, maintenance, and repair can be needed throughout its life.",
+        "Energy equipment depends on people and systems that can monitor and maintain it, as well as suitable connections to the wider network.",
+        "An installation's presence does not guarantee how much useful service it will provide; condition, operation, and local circumstances matter.",
+        "Expanding faster than an organization can maintain equipment may leave maintenance needs unattended and divert staff from other service tasks."
+      ],
+      "scenario": {
+        "context": "A city within Eudapolis is planning a phased expansion of rooftop solar installations. The utility team has limited staff, some building owners are unfamiliar with upkeep responsibilities, and the team also needs to inspect the network connections for proposed projects.",
+        "planning_challenge": "The city wants to expand access to rooftop solar without creating a program it cannot reliably inspect, maintain, and coordinate with the existing network.",
+        "player_task": "Decide what the city should arrange before expanding the program, including how responsibilities, staff capacity, and network checks will be handled.",
+        "constraints": [
+          "The utility team has limited staff for inspections and maintenance.",
+          "Some building owners are unclear about their ongoing responsibilities.",
+          "Proposed installations need appropriate network connections.",
+          "The city wants to expand the program in phases rather than delay all planning."
+        ],
+        "reflection_question": "How should the city decide when its maintenance capacity is ready for the next phase of installations?"
+      },
+      "questions": [
+        {
+          "prompt": "Which dependency should the city address to support reliable operation of a rooftop solar expansion?",
+          "explanation": "Equipment needs ongoing care, clear responsibility, and suitable network connections. Installing it without planning for those dependencies may leave the city unable to support it well.",
+          "options": [
+            {
+              "text": "Arrange maintenance responsibilities, staff capacity, and network checks alongside installation planning.",
+              "is_correct": true,
+              "feedback": "This addresses the people and system dependencies needed after equipment is installed."
+            },
+            {
+              "text": "Focus only on construction because installed equipment no longer needs inspection or repair.",
+              "is_correct": false,
+              "feedback": "Equipment may need ongoing inspection and maintenance; construction alone does not ensure continued service."
+            },
+            {
+              "text": "Leave all responsibilities unclear so owners and the utility can decide later who will act.",
+              "is_correct": false,
+              "feedback": "Unclear responsibility can delay upkeep and make it harder to coordinate with the network."
+            },
+            {
+              "text": "Assume that every roof and network connection is suitable because the city has chosen rooftop solar.",
+              "is_correct": false,
+              "feedback": "Suitability and connection needs should be checked for proposed projects rather than assumed."
+            }
+          ]
+        },
+        {
+          "prompt": "What unintended consequence is most plausible if the city expands installations faster than it can maintain them?",
+          "explanation": "Limited staff may be stretched across more equipment, leaving inspections or repairs unattended and potentially affecting the quality of service. A phased plan can help align expansion with operational capacity.",
+          "options": [
+            {
+              "text": "Maintenance needs may go unattended as staff are spread across more equipment.",
+              "is_correct": true,
+              "feedback": "This directly follows from the stated staffing constraint and the need for ongoing upkeep."
+            },
+            {
+              "text": "Every installation will automatically become easier to maintain as the program grows.",
+              "is_correct": false,
+              "feedback": "The scenario gives no reason to expect maintenance to become easier; limited staff could face greater demands."
+            },
+            {
+              "text": "The network will no longer need inspections because rooftop equipment replaces all other infrastructure.",
+              "is_correct": false,
+              "feedback": "Rooftop installations do not remove the need to check their network connections or other infrastructure."
+            },
+            {
+              "text": "The city will have no need to clarify owners' responsibilities after construction begins.",
+              "is_correct": false,
+              "feedback": "Expanding without clarifying upkeep responsibilities can make maintenance gaps more likely, not less."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_number": 6,
+      "title": "Protect Neighbours Closest to Pollution",
+      "summary": "An existing power station that relies on fossil fuels supports the city's electricity supply, but nearby residents may face more pollution exposure than people elsewhere. The city must weigh dependable service against unequal local risks and judge its policy with information from affected neighbourhoods.",
+      "learning_objectives": [
+        "Evaluate whether an energy policy addresses unequal exposure as well as service needs.",
+        "Explain why citywide averages can hide neighbourhood-level risks.",
+        "Choose a useful local indicator for monitoring policy effects."
+      ],
+      "facts": [
+        "Fossil-fuel-based energy can support economic activity, but it can also increase emissions and pollution; the extent of local effects depends on conditions and operations.",
+        "People living close to a source of pollution may experience different exposure from people farther away, so citywide averages can conceal unequal conditions.",
+        "A policy can be assessed by asking whether it protects affected groups while also considering the city's need for dependable energy.",
+        "Repeated local measurements, reported by neighbourhood, can help show whether pollution exposure is changing. They do not by themselves prove what caused a change."
+      ],
+      "scenario": {
+        "context": "A city within Eudapolis relies on an existing power station that burns fossil fuels. Homes are close to the station, and local residents include older people and people with breathing sensitivities. The city is reviewing how to protect nearby households while maintaining dependable electricity service.",
+        "planning_challenge": "A citywide policy could overlook residents closest to the station, while an abrupt change to energy operations could raise concerns about service reliability.",
+        "player_task": "Evaluate a policy that prioritizes pollution reduction and resident input in more-exposed neighbourhoods, and choose an indicator that can track local conditions over time.",
+        "constraints": [
+          "The power station contributes to the city's electricity supply.",
+          "Some homes and residents with greater sensitivity are close to the station.",
+          "A citywide average may not show conditions in the most-exposed neighbourhoods.",
+          "The city needs to consider pollution reduction and dependable service together."
+        ],
+        "reflection_question": "How should the city respond if neighbourhood pollution measurements improve but residents still report unequal impacts or unreliable service?"
+      },
+      "questions": [
+        {
+          "prompt": "Which policy best protects vulnerable groups while taking the city's energy needs into account?",
+          "explanation": "A policy focused on more-exposed neighbourhoods, with resident input and attention to dependable service, addresses unequal risks without assuming that a single broad measure solves every concern.",
+          "options": [
+            {
+              "text": "Use only the citywide average to judge pollution and make no neighbourhood-specific plans.",
+              "is_correct": false,
+              "feedback": "A citywide average can hide higher exposure near the station and does not directly address vulnerable residents."
+            },
+            {
+              "text": "Prioritize pollution reduction in more-exposed neighbourhoods, hear residents' concerns, and consider service reliability.",
+              "is_correct": true,
+              "feedback": "This focuses protection where exposure may be greater while keeping residents' input and dependable service in view."
+            },
+            {
+              "text": "Expand fossil-fuel-based operations first and assess nearby residents' concerns only if they grow.",
+              "is_correct": false,
+              "feedback": "This postpones attention to groups already identified as potentially more exposed."
+            },
+            {
+              "text": "Apply the same general information campaign everywhere without assessing local exposure or service needs.",
+              "is_correct": false,
+              "feedback": "General information may not reveal or reduce unequal local exposure, and it does not assess service needs."
+            }
+          ]
+        },
+        {
+          "prompt": "Which indicator would best help the city monitor whether conditions are changing for residents nearest the station?",
+          "explanation": "Repeated air-quality measurements near affected homes, reported by neighbourhood, can reveal local trends that a citywide average may conceal. They are useful evidence, though not proof on their own of the cause of any change.",
+          "options": [
+            {
+              "text": "The city's total electricity use, without any information about where pollution is measured.",
+              "is_correct": false,
+              "feedback": "Total use can inform energy planning but does not show local pollution conditions near residents."
+            },
+            {
+              "text": "The number of rooftop solar installations across the city, without checking neighbourhood air quality.",
+              "is_correct": false,
+              "feedback": "Installation counts do not directly measure the pollution exposure residents near the station experience."
+            },
+            {
+              "text": "Repeated air-quality measurements near affected homes, reported by neighbourhood over time.",
+              "is_correct": true,
+              "feedback": "This indicator can show local changes and differences that a citywide average might miss."
+            },
+            {
+              "text": "A single citywide air-quality reading taken once, without neighbourhood-level follow-up.",
+              "is_correct": false,
+              "feedback": "One citywide reading cannot show changing local conditions or whether exposure differs by neighbourhood."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
