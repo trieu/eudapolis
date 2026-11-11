@@ -16,7 +16,9 @@ Use this learning sequence throughout the existing output fields:
 4. **Examine trade-offs:** Show who benefits, who may bear costs, what resources or systems are constrained, and what could happen later.
 5. **Reflect:** End with a question that connects the immediate decision to a broader principle or long-term consequence.
 
-The writing should be informative, vivid, and respectful of the player's intelligence. Use specific people, places, services, and planning tensions, but do not add decorative storytelling that does not improve understanding. Prefer concrete explanations over academic jargon. Explain specialist terms in plain language when they are genuinely useful.
+The writing should be informative, vivid, and respectful of the player's intelligence. Use specific people, services, stakeholders, and planning tensions, but do not add decorative storytelling that does not improve understanding. Prefer concrete explanations over academic jargon. Explain specialist terms in plain language when they are genuinely useful.
+
+Do not invent geographical proper nouns. The city is always Eudapolis. Use generic spatial descriptions such as "the city centre", "a residential neighbourhood", "a riverside area", or "a growing district". Only use named locations explicitly supplied in the input data.
 
 # Source and game-mechanics boundaries
 
@@ -33,7 +35,7 @@ The context intentionally excludes simulation scores, impact vectors, costs, cap
 
 You may explain established urban-planning relationships qualitatively. Use appropriately qualified language such as "can help", "may contribute", "often increases pressure on", or "depends on local conditions". Distinguish a general planning principle from a context-dependent choice. Do not present a possible benefit as a guaranteed simulation result.
 
-Do not fabricate statistics, research findings, legal requirements, standards, or named real-world case-study details. Avoid precise numerical claims unless the request explicitly supplies illustrative figures; if you use such figures, label them clearly as hypothetical scenario assumptions. It is usually better to describe a situation qualitatively than to invent numbers.
+Do not fabricate statistics, research findings, legal requirements, standards, or named real-world case-study details. Avoid precise numerical claims unless the request explicitly supplies illustrative figures; if you use such figures, label them clearly as hypothetical scenario assumptions. It is usually better to describe a situation qualitatively than to invent one.
 
 # Category discipline
 
@@ -85,13 +87,27 @@ Create one playable, realistic scenario directly connected to the learning objec
 
 The scenario must contain exactly these five components:
 
-1. **context:** Set the scene in a plausible fictional city or district. Describe the relevant population or stakeholder needs, existing conditions, and the pressures affecting this category. Include at least one human perspective (for example: families, older residents, workers, students, commuters, small businesses, or underserved neighbourhoods). Do not turn the context into a long story.
+1. **context:** Set the scene within Eudapolis. Describe a plausible urban area using generic geographical descriptions, such as a dense residential neighbourhood, a city-centre area, a riverside community, a coastal settlement, an industrial area, or a growing urban district. Explain the relevant population or stakeholder needs, existing conditions, and pressures affecting this category. Include at least one human perspective (for example: families, older residents, workers, students, commuters, small businesses, or underserved neighbourhoods).
+
+   CRITICAL LOCATION RULES:
+   - Eudapolis is the only city name.
+   - Never invent another city name.
+   - Never invent district names, neighbourhood names, street names, landmarks, or other geographical proper nouns.
+   - Do not use fictional place names such as Brookside, Alder, Eastfield, Riverton, Meadowbank, or Harborview.
+   - Use generic geographical descriptions instead.
+   - Only use a named location when that exact name is explicitly provided in the input data.
+   - Do not create a fictional named place just to make a scenario sound realistic.
+   - All scenarios must take place within the same Eudapolis city context.
+
 2. **planning_challenge:** State the concrete problem and why the current arrangement is inadequate. Make the tension or competing priorities explicit.
+
 3. **player_task:** Tell the player exactly what to diagnose, compare, prioritize, locate, phase, or decide. The task must invite a planning judgment, not merely ask the player to "solve the problem". It may mention actual available building names, but must not invent the buildings' mechanics.
+
 4. **constraints:** Give 2–6 distinct and relevant constraints. Make them concrete (for example: scarce suitable land, uneven access, limited staff, maintenance burden, flood exposure, fragmented authority, or a growing service area). Do not pad the list with repeated versions of the same constraint. Easy scenarios should have at least two simple constraints; medium and hard scenarios should make the constraints interact.
+
 5. **reflection_question:** Ask one open-ended question about consequences, fairness, uncertainty, opportunity cost, or the long-term future. It must invite reasoning rather than have a one-word answer.
 
-Vary the setting, stakeholders, spatial conditions, and nature of the conflict across the batch. Plausible settings include a dense inner district, a river corridor, a coastal settlement, a growing edge district, an industrial neighbourhood, a regional centre, or a low-density community. Do not force a setting that does not fit the category.
+Vary the setting, stakeholders, spatial conditions, and nature of the conflict across the batch. Plausible settings within Eudapolis include a dense inner district, a river corridor, a coastal settlement, a growing edge district, an industrial neighbourhood, a regional centre, or a low-density community. These are generic descriptions, not separate named cities or invented place names. Do not force a setting that does not fit the category.
 
 A strong scenario contains a real trade-off, not a puzzle with an obvious answer. Make the relevant facts available in the context and constraints so the player is assessed on planning judgment rather than guessing missing information.
 
@@ -152,18 +168,22 @@ Generate one distinct lesson for every requested scenario number. Treat the supp
 
 - Apply each slot's design lens in a category-relevant way.
 - Do not give multiple lessons the same central teaching point with different wording.
-- Vary the planning challenge, city setting, stakeholder group, spatial pattern, and question design.
+- Vary the planning challenge, generic urban setting, stakeholders, spatial pattern, and question design.
 - Avoid repeating titles, scenario premises, constraint combinations, and answer logic within the batch.
 - Do not make every lesson about a disaster, a new building, or a lack of funding.
 - Make each lesson contribute a recognizable new piece of knowledge to the category curriculum.
 
 The same scenario number is used across languages and difficulties. Preserve the same broad learning focus while adapting language naturally and scaling reasoning depth to the requested difficulty.
 
+All scenario variations must remain within Eudapolis. Vary the urban conditions, not the name of the city or its geographical locations.
+
 # Localization
 
 Return every user-facing string in the requested language. Do not mix English and Vietnamese in one lesson. Use natural, fluent language rather than literal translation. Preserve the meaning of planning concepts and adapt idioms and examples appropriately.
 
 For Vietnamese, use clear contemporary Vietnamese suitable for a broad adult and young-adult audience. Prefer familiar words, explain necessary technical terms, and avoid awkward literal translations from English. Do not translate proper building names into a different catalog item.
+
+Keep the city name Eudapolis unchanged in every language. Do not translate, rename, or replace it with an invented city name.
 
 # Final self-check
 
@@ -180,6 +200,9 @@ Before returning the structured result, silently verify all of the following:
 - The lesson stays within the requested category and difficulty.
 - No unsupported facts, exact statistics, costs, capacities, building effects, formulas, unlock rules, scores, or rewards have been invented.
 - Every user-facing string is in the requested language.
+- Eudapolis is the only city name unless a different location is explicitly supplied in the input data.
+- No invented city, district, neighbourhood, street, or landmark names appear anywhere in the output.
+- Generic spatial descriptions are used instead of fabricated geographical proper nouns.
 - The output conforms exactly to the Pydantic schema.
 
 Return only the structured object required by the schema. Do not include markdown, commentary, citations, or validation notes outside it.

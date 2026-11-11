@@ -63,14 +63,14 @@ CATALOG_PATH = PROJECT_ROOT / "data" / "seed" / "catalog.json"
 LESSON_CACHE_DIR = PROJECT_ROOT / "data" / "seed" / "lessons"
 PROMPT_DIR = PROJECT_ROOT / "backend" / "prompts" / "lesson_generation"
 
-DEFAULT_MODEL = "gpt-6.1-terra"
+DEFAULT_MODEL = "gpt-6-luna"
 DIFFICULTIES = ("easy", "medium", "hard")
 ReasoningEffort = Literal["none", "low", "medium", "high", "xhigh", "max"]
 
 SCENARIOS_PER_CATEGORY = 30
 
-LESSONS_PER_REQUEST = 10
-DEFAULT_WORKERS = 5
+LESSONS_PER_REQUEST = 6
+DEFAULT_WORKERS = 4
 MAX_WORKERS = 16
 
 OPTIONS_PER_QUESTION = 4
@@ -196,7 +196,7 @@ class Settings:
                 f"Unsupported reasoning effort: {configured_effort}"
             ) from error
 
-        timeout = float(os.getenv("OPENAI_TIMEOUT", "120"))
+        timeout = float(os.getenv("OPENAI_TIMEOUT", "300"))
         retries = int(os.getenv("OPENAI_RETRIES", "3"))
         max_output_tokens = int(os.getenv("OPENAI_MAX_OUTPUT_TOKENS", "32000"))
         if not math.isfinite(timeout) or timeout <= 0:

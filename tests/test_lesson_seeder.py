@@ -64,6 +64,17 @@ def test_settings_respect_database_url_environment(
     assert settings.openai_api_key == "environment-test-key"
 
 
+def test_default_openai_timeout_allows_long_lesson_batches(monkeypatch):
+    monkeypatch.setattr(lesson_seeder, "load_dotenv", lambda **kwargs: None)
+    monkeypatch.setenv("OPENAI_API_KEY", "test-api-key")
+    monkeypatch.delenv("OPEN_AI_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_TIMEOUT", raising=False)
+
+    settings = lesson_seeder.Settings.from_env(require_database=False)
+
+    assert settings.openai_timeout == 300
+
+
 def make_lesson(title="Community planning"):
     return GeneratedLesson.model_validate({
         "scenario_number": 1,
@@ -454,7 +465,7 @@ def test_update_option_regenerates_only_the_requested_cache_file(tmp_path):
             return GenerationResult(
                 lessons=lessons,
                 response_id="new-response",
-                model_name="gpt-6.1-terra",
+                model_name="gpt-6-luna",
                 reasoning_effort="low",
                 prompt_hash="test-prompt-hash",
             )
@@ -462,11 +473,11 @@ def test_update_option_regenerates_only_the_requested_cache_file(tmp_path):
     generator = UpdatingGenerator()
     parsed_args = build_argument_parser().parse_args([
         "--model",
-        "gpt-6.1-terra",
+        "gpt-6-luna",
         "--update",
         str(target),
     ])
-    assert parsed_args.model == "gpt-6.1-terra"
+    assert parsed_args.model == "gpt-6-luna"
     assert parsed_args.update == target
 
     updated_path = update_lesson_cache_file(target, catalog, generator, cache)
@@ -480,12 +491,12 @@ def test_update_option_regenerates_only_the_requested_cache_file(tmp_path):
         category_id="community",
         scenario_numbers=[1, 2],
         catalog_hash=json.loads(target.read_text(encoding="utf-8"))["catalog_hash"],
-        expected_model_name="gpt-6.1-terra",
+        expected_model_name="gpt-6-luna",
         expected_reasoning_effort="low",
         prompt_hash="test-prompt-hash",
     )
     assert updated is not None
-    assert updated.model_name == "gpt-6.1-terra"
+    assert updated.model_name == "gpt-6-luna"
     assert updated.response_id == "new-response"
     assert updated.lessons[0].title == "Updated community planning"
 
