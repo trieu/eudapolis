@@ -28,7 +28,7 @@ if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>
   echo "Docker and the Docker Compose plugin are required." >&2
   exit 1
 fi
-if ! .venv/bin/python -c 'import dotenv, uvicorn, fastapi, sqlalchemy, psycopg, redis, google.auth.transport.requests, argon2, email_validator' 2>/dev/null; then
+if ! .venv/bin/python -c 'import dotenv, uvicorn, fastapi, sqlalchemy, psycopg, redis, google.auth.transport.requests, argon2, email_validator, jinja2' 2>/dev/null; then
   echo "Python dependencies are missing. Run: .venv/bin/python -m pip install -r requirements.txt" >&2
   exit 1
 fi

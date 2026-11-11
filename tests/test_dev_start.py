@@ -21,6 +21,9 @@ def dev_start_project(tmp_path):
     python.write_text(
         """#!/usr/bin/env bash
 set -eu
+if [[ "${MISSING_JINJA2:-}" == 1 && "$2" == *"jinja2"* ]]; then
+  exit 1
+fi
 case "$1" in
   -c)
     if [[ "$2" == *"port = os.environ.get"* ]]; then
@@ -102,6 +105,7 @@ fi
     seed_data.chmod(0o755)
 
     events = tmp_path / "events"
+    events.touch()
     environment = {
         "PATH": f"{bin_dir}{os.pathsep}{os.defpath}",
         "EVENT_LOG": str(events),
@@ -141,6 +145,17 @@ def test_normal_start_does_not_reset_or_seed_data(dev_start_project):
 
     assert result.returncode == 0, result.stderr
     assert actions == ["compose-up", "developer:1:1", "api:1"]
+
+
+def test_missing_lesson_dependency_stops_before_reset(dev_start_project):
+    project, events, environment = dev_start_project
+    environment["MISSING_JINJA2"] = "1"
+
+    result, actions = run_dev_start(project, events, environment, "reset", "-y")
+
+    assert result.returncode == 1
+    assert "Python dependencies are missing" in result.stderr
+    assert actions == []
 
 
 @pytest.mark.parametrize(

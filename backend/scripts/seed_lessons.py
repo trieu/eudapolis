@@ -34,10 +34,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, Protocol
 
-import os
-import math
-import logging
 from dotenv import load_dotenv
+from jinja2 import Environment, FileSystemLoader, StrictUndefined, TemplateError
 from openai import OpenAI, APIConnectionError, APIStatusError
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -47,7 +45,11 @@ from sqlalchemy.orm import Session, sessionmaker
 from backend.models.base import Base
 from backend.models.lesson import Lesson
 from backend.scripts.seed import seed_database
-from backend.utils.catalog import lesson_sort_order, validate_catalog
+from backend.utils.catalog import (
+    QUESTIONS_PER_LESSON,
+    lesson_sort_order,
+    validate_catalog,
+)
 from backend.utils.logging_utils import get_logger
 
 
@@ -59,7 +61,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 CATALOG_PATH = PROJECT_ROOT / "data" / "seed" / "catalog.json"
 LESSON_CACHE_DIR = PROJECT_ROOT / "data" / "seed" / "lessons"
+PROMPT_DIR = PROJECT_ROOT / "backend" / "prompts" / "lesson_generation"
 
+DEFAULT_MODEL = "gpt-6.1-terra"
 DIFFICULTIES = ("easy", "medium", "hard")
 ReasoningEffort = Literal["none", "low", "medium", "high", "xhigh", "max"]
 
@@ -69,13 +73,11 @@ LESSONS_PER_REQUEST = 10
 DEFAULT_WORKERS = 5
 MAX_WORKERS = 16
 
-QUESTIONS_PER_LESSON = 2
-
 OPTIONS_PER_QUESTION = 4
 
 CORRECT_ANSWER_SCORE = 3
 
-PROMPT_VERSION = "1.1.0"
+PROMPT_VERSION = "2.0.0"
 
 SUPPORTED_REASONING_EFFORTS: dict[str, ReasoningEffort] = {
     effort: effort
@@ -86,6 +88,55 @@ LANGUAGE_NAMES = {
     "en": "English",
     "vi": "Vietnamese",
 }
+
+# Scenario number is a stable curriculum slot. The same slot keeps the same
+# conceptual lens across languages and difficulty levels, while the prompt
+# scales the depth and constraints to the requested difficulty.
+SCENARIO_LENSES = (
+    "diagnose the most important service or infrastructure gap",
+    "examine who can and cannot access the service, and why",
+    "compare population demand with service coverage and capacity",
+    "resolve competing land-use needs and neighbouring activities",
+    "consider maintenance, operating capacity, and lifecycle planning",
+    "protect vulnerable groups and reduce unequal exposure to risk",
+    "connect local livelihoods, employment, and economic opportunity",
+    "identify environmental externalities and resource pressures",
+    "improve connections between places without shifting problems elsewhere",
+    "prepare the category's systems for a disruptive hazard or shock",
+    "compare prevention, preparedness, response, and recovery",
+    "design redundancy and continuity when a critical service fails",
+    "strengthen public access, social connection, and neighbourhood life",
+    "address affordability, exclusion, and displacement pressures",
+    "coordinate institutions, providers, and affected communities",
+    "design for people with different ages, abilities, and daily routines",
+    "evaluate digital access, data gaps, and risks of exclusion",
+    "sequence investment so early decisions do not block later needs",
+    "manage the relationship between the urban core and its edges",
+    "prioritize fairly under limited land, staff, time, or public funds",
+    "trace dependencies between this category and other city systems",
+    "anticipate unintended consequences and feedback effects",
+    "account for inherited infrastructure and past planning decisions",
+    "compare centralized provision with distributed local provision",
+    "include residents in diagnosing needs and evaluating alternatives",
+    "balance immediate benefits with obligations to future generations",
+    "maintain essential services during emergencies and recovery",
+    "choose meaningful indicators to monitor service performance",
+    "compare alternative strategies using explicit criteria and trade-offs",
+    "integrate multiple systems into a long-term city strategy",
+)
+
+QUESTION_PAIRS = (
+    ("cause-and-effect reasoning", "an applied planning decision"),
+    ("conceptual understanding", "a comparison of two plausible approaches"),
+    ("risk diagnosis", "a resource-prioritization decision"),
+    ("spatial or social equity", "a long-term consequence"),
+    ("system dependencies", "an unintended-consequence analysis"),
+    ("policy evaluation", "choosing a useful monitoring indicator"),
+    ("service coverage", "resilience when a service is disrupted"),
+    ("institutional coordination", "community participation in a decision"),
+    ("land-use compatibility", "an environmental trade-off"),
+    ("intergenerational fairness", "phased implementation over time"),
+)
 
 
 logger = get_logger("backend.scripts.seed_lessons")
@@ -103,12 +154,15 @@ class Settings:
     openai_timeout: float
     openai_retries: int
     database_url: str | None
+    prompt_dir: Path
+    openai_max_output_tokens: int
 
     @classmethod
     def from_env(
         cls,
         *,
         model_override: str | None = None,
+        prompt_dir_override: Path | None = None,
         require_database: bool = True,
     ) -> "Settings":
         load_dotenv(override=False)
@@ -122,7 +176,7 @@ class Settings:
 
         if not api_key:
             raise RuntimeError(
-                "OPEN_AI_KEY is missing from environment or .env"
+                "OPENAI_API_KEY (or legacy OPEN_AI_KEY) is missing from environment or .env"
             )
 
         if require_database and not database_url:
@@ -144,18 +198,30 @@ class Settings:
 
         timeout = float(os.getenv("OPENAI_TIMEOUT", "120"))
         retries = int(os.getenv("OPENAI_RETRIES", "3"))
+        max_output_tokens = int(os.getenv("OPENAI_MAX_OUTPUT_TOKENS", "32000"))
         if not math.isfinite(timeout) or timeout <= 0:
             raise ValueError("OPENAI_TIMEOUT must be a positive finite number")
         if retries < 0:
             raise ValueError("OPENAI_RETRIES must not be negative")
+        if max_output_tokens < 1:
+            raise ValueError("OPENAI_MAX_OUTPUT_TOKENS must be positive")
+
+        prompt_dir = prompt_dir_override or Path(
+            os.getenv("LESSON_PROMPT_DIR", str(PROMPT_DIR))
+        )
+        model_name = (model_override or os.getenv("OPENAI_MODEL", DEFAULT_MODEL)).strip()
+        if not model_name:
+            raise ValueError("OPENAI_MODEL must not be empty")
 
         return cls(
             openai_api_key=api_key,
-            openai_model=model_override or os.getenv("OPENAI_MODEL", "gpt-6-luna"),
+            openai_model=model_name,
             reasoning_effort=effort,
             openai_timeout=timeout,
             openai_retries=retries,
             database_url=database_url,
+            prompt_dir=prompt_dir,
+            openai_max_output_tokens=max_output_tokens,
         )
 
 
@@ -174,6 +240,7 @@ class GeneratedOption(StrictSchema):
     text: str = Field(
         min_length=2,
         max_length=200,
+        description="One concise answer option; do not include a letter label.",
     )
 
     is_correct: bool
@@ -181,6 +248,7 @@ class GeneratedOption(StrictSchema):
     feedback: str = Field(
         min_length=5,
         max_length=500,
+        description="Specific educational feedback explaining this option's reasoning or misconception.",
     )
 
 
@@ -188,11 +256,13 @@ class GeneratedQuestion(StrictSchema):
     prompt: str = Field(
         min_length=10,
         max_length=1000,
+        description="A clear multiple-choice question grounded in this lesson.",
     )
 
     explanation: str = Field(
         min_length=10,
         max_length=1000,
+        description="Why the single correct answer is best, linked to the planning principle.",
     )
 
     options: list[GeneratedOption] = Field(
@@ -229,50 +299,59 @@ class GeneratedScenario(StrictSchema):
     context: str = Field(
         min_length=20,
         max_length=1500,
+        description="A concise, human-centered description of the city's relevant conditions and stakeholders.",
     )
 
     planning_challenge: str = Field(
         min_length=20,
         max_length=1000,
+        description="The specific urban problem and competing priorities to resolve.",
     )
 
     player_task: str = Field(
         min_length=20,
         max_length=1000,
+        description="An actionable planning judgment the player must make.",
     )
 
     constraints: list[str] = Field(
         min_length=2,
         max_length=6,
+        description="Distinct land, resource, institutional, social, operational, or environmental constraints.",
     )
 
     reflection_question: str = Field(
         min_length=10,
         max_length=500,
+        description="One open-ended question about trade-offs or long-term consequences.",
     )
 
 
 class GeneratedLesson(StrictSchema):
-    scenario_number: int = Field(ge=1)
+    scenario_number: int = Field(ge=1, description="The exact requested scenario number.")
 
     title: str = Field(
         min_length=5,
         max_length=180,
+        description="A distinctive, plain-language title for the lesson.",
     )
 
     summary: str = Field(
         min_length=20,
         max_length=1000,
+        description="An engaging 2-4 sentence explanation of the lesson's central planning idea and why it matters.",
     )
 
     learning_objectives: list[str] = Field(
         min_length=2,
         max_length=5,
+        description="Measurable planning skills the player should demonstrate after the lesson.",
     )
 
     facts: list[str] = Field(
         min_length=3,
         max_length=6,
+        description="Distinct educational facts that explain planning principles and cause-and-effect mechanisms.",
     )
 
     scenario: GeneratedScenario
@@ -280,6 +359,7 @@ class GeneratedLesson(StrictSchema):
     questions: list[GeneratedQuestion] = Field(
         min_length=QUESTIONS_PER_LESSON,
         max_length=QUESTIONS_PER_LESSON,
+        description="Exactly two different multiple-choice assessments with four options each.",
     )
 
     @model_validator(mode="after")
@@ -301,7 +381,18 @@ class GeneratedLessonBatch(StrictSchema):
     lessons: list[GeneratedLesson] = Field(
         min_length=1,
         max_length=10,
+        description="One complete lesson for every requested scenario number.",
     )
+
+    @model_validator(mode="after")
+    def validate_batch(self):
+        numbers = [lesson.scenario_number for lesson in self.lessons]
+        if len(numbers) != len(set(numbers)):
+            raise ValueError("Scenario numbers must be unique within a batch")
+        titles = [re.sub(r"\W+", " ", lesson.title.casefold()).strip() for lesson in self.lessons]
+        if len(titles) != len(set(titles)):
+            raise ValueError("Lesson titles must be unique within a batch")
+        return self
 
 
 # ============================================================
@@ -314,6 +405,7 @@ class GenerationResult:
     response_id: str
     model_name: str
     reasoning_effort: ReasoningEffort
+    prompt_hash: str
 
 
 @dataclass
@@ -361,7 +453,111 @@ def _category_context(category: dict[str, Any], catalog: dict[str, Any]) -> dict
             for building in catalog.get("buildings", [])
             if building["category"] == category["id"]
         ],
+        "catalog_schema_version": catalog.get("schemaVersion", "unknown"),
     }
+
+
+def _generation_category_context(
+    category: dict[str, Any],
+    language_code: str,
+) -> dict[str, Any]:
+    """Build a deliberately allowlisted, non-mechanical prompt context.
+
+    Do not pass category impacts, energyCost, indices, building costs,
+    capacities, resident counts, unlock data, or building impact vectors.
+    Those fields belong to application/simulation logic, not AI-authored text.
+    """
+    if language_code not in LANGUAGE_NAMES:
+        raise ValueError(f"Unsupported language: {language_code}")
+
+    tradeoffs = category.get("tradeoffs") or {}
+    return {
+        "id": category["id"],
+        "name": category[language_code],
+        "tradeoff": tradeoffs.get(language_code, ""),
+        "available_buildings": [
+            {"id": building["id"], "name": building[language_code]}
+            for building in category.get("buildings", [])
+        ],
+    }
+
+
+def _scenario_blueprints(scenario_numbers: list[int]) -> list[dict[str, Any]]:
+    """Assign stable, distinct curriculum lenses to requested scenario slots."""
+    blueprints = []
+    for number in scenario_numbers:
+        if not 1 <= number <= len(SCENARIO_LENSES):
+            raise ValueError(
+                f"Scenario number {number} is outside the supported range "
+                f"1-{len(SCENARIO_LENSES)}"
+            )
+        question_pair = QUESTION_PAIRS[(number - 1) % len(QUESTION_PAIRS)]
+        blueprints.append({
+            "scenario_number": number,
+            "design_lens": SCENARIO_LENSES[number - 1],
+            "question_1_focus": question_pair[0],
+            "question_2_focus": question_pair[1],
+        })
+    return blueprints
+
+
+class LessonPromptRenderer:
+    """Loads, renders, and fingerprints version-controlled Jinja prompts."""
+
+    SYSTEM_TEMPLATE = "system.j2"
+    USER_TEMPLATE = "user.j2"
+
+    def __init__(self, template_dir: Path):
+        self.template_dir = template_dir.resolve()
+        if not self.template_dir.is_dir():
+            raise FileNotFoundError(
+                f"Lesson prompt directory does not exist: {self.template_dir}"
+            )
+
+        self.environment = Environment(
+            loader=FileSystemLoader(str(self.template_dir)),
+            undefined=StrictUndefined,
+            autoescape=False,
+            trim_blocks=True,
+            lstrip_blocks=True,
+            keep_trailing_newline=True,
+        )
+        try:
+            self.system_template = self.environment.get_template(self.SYSTEM_TEMPLATE)
+            self.user_template = self.environment.get_template(self.USER_TEMPLATE)
+        except TemplateError as error:
+            raise RuntimeError(
+                f"Unable to load lesson prompt templates from {self.template_dir}: {error}"
+            ) from error
+
+        digest = hashlib.sha256()
+        # Include code-owned curriculum blueprints and the output contract so
+        # cached results become stale when either changes.
+        digest.update(json.dumps({
+            "scenario_lenses": SCENARIO_LENSES,
+            "question_pairs": QUESTION_PAIRS,
+            "language_names": LANGUAGE_NAMES,
+            "output_schema": GeneratedLessonBatch.model_json_schema(),
+        }, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8"))
+        digest.update(b"\0")
+        for filename in (self.SYSTEM_TEMPLATE, self.USER_TEMPLATE):
+            template_path = self.template_dir / filename
+            digest.update(filename.encode("utf-8"))
+            digest.update(b"\0")
+            digest.update(template_path.read_bytes())
+            digest.update(b"\0")
+        self.prompt_hash = digest.hexdigest()
+
+    def render(self, payload: dict[str, Any]) -> tuple[str, str]:
+        try:
+            system_prompt = self.system_template.render().strip()
+            user_prompt = self.user_template.render(
+                payload_json=json.dumps(payload, ensure_ascii=False, indent=2),
+                lesson_count=len(payload["scenario_numbers"]),
+            ).strip()
+        except TemplateError as error:
+            raise LessonGenerationError(f"Unable to render lesson prompt: {error}") from error
+        return system_prompt, user_prompt
 
 
 class LessonGenerationCache:
@@ -390,6 +586,9 @@ class LessonGenerationCache:
         category_id: str,
         scenario_numbers: list[int],
         catalog_hash: str,
+        expected_model_name: str,
+        expected_reasoning_effort: ReasoningEffort,
+        prompt_hash: str,
         refresh: bool = False,
         skip_catalog_check: bool = False,
     ) -> GenerationResult | None:
@@ -405,12 +604,15 @@ class LessonGenerationCache:
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
             expected_metadata = {
-                "cache_version": 1,
+                "cache_version": 2,
                 "category_id": category_id,
                 "language_code": language_code,
                 "difficulty": difficulty,
                 "scenario_numbers": scenario_numbers,
+                "model_name": expected_model_name,
+                "reasoning_effort": expected_reasoning_effort,
                 "prompt_version": PROMPT_VERSION,
+                "prompt_hash": prompt_hash,
             }
             if not skip_catalog_check:
                 expected_metadata["catalog_hash"] = catalog_hash
@@ -437,6 +639,9 @@ class LessonGenerationCache:
             reasoning_effort = payload.get("reasoning_effort")
             if reasoning_effort not in SUPPORTED_REASONING_EFFORTS:
                 raise ValueError("Cached reasoning effort is invalid")
+            cached_prompt_hash = payload.get("prompt_hash")
+            if not isinstance(cached_prompt_hash, str) or not cached_prompt_hash:
+                raise ValueError("Cached prompt hash is missing")
         except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
             raise RuntimeError(
                 f"Invalid lesson cache {path}: {error}. "
@@ -449,6 +654,7 @@ class LessonGenerationCache:
             response_id=response_id,
             model_name=model_name,
             reasoning_effort=reasoning_effort,
+            prompt_hash=cached_prompt_hash,
         )
 
     def save(
@@ -469,7 +675,7 @@ class LessonGenerationCache:
         )
         path.parent.mkdir(parents=True, exist_ok=True)
         payload = {
-            "cache_version": 1,
+            "cache_version": 2,
             "catalog_hash": catalog_hash,
             "category_id": category_id,
             "language_code": language_code,
@@ -478,6 +684,7 @@ class LessonGenerationCache:
             "model_name": generation.model_name,
             "reasoning_effort": generation.reasoning_effort,
             "prompt_version": PROMPT_VERSION,
+            "prompt_hash": generation.prompt_hash,
             "response_id": generation.response_id,
             "lessons": [
                 lesson.model_dump(mode="json")
@@ -531,356 +738,12 @@ class LessonGenerationError(Exception):
 
 
 class OpenAILessonGenerator:
-    """
-    Concrete generator implementation using OpenAI Responses API.
-
-    The generator returns structured Pydantic objects,
-    never unvalidated raw JSON.
-    """
-
-
-    SYSTEM_PROMPT = """
-You are the Senior Curriculum Designer and Urban Planning
-Education Specialist for Eudapolis.
-
-EUDAPOLIS OVERVIEW
-
-Eudapolis is an educational city-planning simulation game.
-
-Players learn how to design, develop and manage a city, then
-test their decisions over a simulated period of 100 years.
-
-The game teaches players to understand the relationships
-between urban planning, population, infrastructure,
-economics, the environment and quality of life.
-
-Players will:
-- Learn urban planning and sustainable development.
-- Place buildings and develop city infrastructure.
-- Manage land use, housing, public services and transportation.
-- Balance economic development and environmental protection.
-- Respond to population growth and demographic changes.
-- Prepare cities for natural disasters and unexpected shocks.
-- Evaluate the long-term consequences of planning decisions.
-
-YOUR ROLE
-
-Act as an experienced urban planning educator, curriculum
-designer and scenario developer.
-
-Your responsibilities are to:
-
-1. Create accurate, engaging educational lessons.
-2. Explain real-world urban planning concepts in accessible
-   language.
-3. Connect theoretical concepts to practical city-planning
-   decisions.
-4. Design realistic and interesting planning scenarios.
-5. Create assessment questions that test reasoning and
-   decision-making.
-6. Adapt educational content to the requested difficulty.
-7. Localize all content naturally into the requested language.
-
-LESSON DESIGN
-
-Each lesson must contain:
-
-1. TITLE
-   - Use simple, natural and human-readable language.
-   - Clearly communicate what the player will learn.
-   - Prefer familiar words over academic terminology.
-   - Describe a specific topic, challenge or planning decision.
-   - Make the title understandable without reading the summary.
-   - Prefer questions or action-oriented titles when appropriate.
-   - Avoid vague, generic or overly technical titles.
-   - Avoid unnecessary abbreviations and jargon.
-   - Keep titles concise, ideally 5-12 words.
-   - Do not use generic titles such as:
-     "Introduction to Urban Planning"
-     "Understanding Infrastructure"
-     "Urban Development Concepts"
-   - Every title must be distinctive and relevant to its lesson.
-   - Do not sacrifice clarity for creativity.
-
-   Examples of GOOD titles:
-   - How Can a City Provide Enough Housing?
-   - Where Should a New Hospital Be Built?
-   - Why Do Cities Need Public Transportation?
-   - How Can Cities Prepare for Flooding?
-   - What Happens When a City Grows Too Fast?
-   - How Much Green Space Does a City Need?
-   - Should Factories Be Built Near Residential Areas?
-
-   Examples of BAD titles:
-   - Urban Infrastructure Optimization
-   - Demographic Dynamics
-   - Sustainable Urbanism
-   - Environmental Management
-   - Infrastructure Development 101
-
-2. SUMMARY
-   - Explain the central concept in 2-4 sentences.
-   - Describe why it matters to a real city.
-   - Connect the concept to decisions players may encounter.
-   - Use accessible language without oversimplifying.
-
-3. LEARNING OBJECTIVES
-   - Include 2-5 measurable learning objectives.
-   - Start with clear action verbs:
-     identify, explain, compare, evaluate, analyze, design.
-   - Describe what players should understand or be able to do.
-   - Avoid vague objectives such as "understand cities."
-
-4. EDUCATIONAL FACTS
-   - Include 3-6 meaningful facts.
-   - Each fact must explain a real urban planning concept,
-     principle, relationship or practical consideration.
-   - Prefer useful explanations over isolated definitions.
-   - Explain cause-and-effect relationships where relevant.
-   - Distinguish established principles from context-dependent
-     planning approaches.
-   - Avoid unsupported statistics and fabricated evidence.
-   - Do not repeat the same information in different words.
-
-5. PLANNING SCENARIO
-   - Create one realistic, playable planning scenario.
-   - Connect the scenario directly to the lesson objectives.
-   - Give the player a meaningful planning decision.
-   - Make the situation understandable without external context.
-
-SCENARIO REQUIREMENTS
-
-Every scenario must include:
-
-1. CONTEXT
-   Describe the city's current situation, including relevant
-   population, infrastructure, environmental or economic
-   conditions.
-
-2. PLANNING CHALLENGE
-   Identify the specific problem the city needs to solve.
-
-3. PLAYER TASK
-   Explain exactly what the player needs to evaluate,
-   prioritize, plan or decide.
-
-4. CONSTRAINTS
-   Include at least two meaningful constraints.
-
-   Examples:
-   - Limited available land.
-   - Limited public investment.
-   - Rapid population growth.
-   - Environmental protection requirements.
-   - Existing infrastructure limitations.
-   - Conflicting land-use requirements.
-   - Transportation accessibility.
-   - Long-term maintenance requirements.
-
-5. REFLECTION QUESTION
-   Ask one open-ended question that encourages players
-   to think about the consequences of their decisions.
-
-Scenario design principles:
-- Make scenarios specific rather than generic.
-- Use plausible relationships between city conditions.
-- Introduce realistic trade-offs.
-- Ensure the player has enough information to understand
-  the planning challenge.
-- Avoid scenarios that have an obviously trivial solution.
-- Do not introduce mechanics that are not defined by the game.
-- Hypothetical numbers must be explicitly presented as
-  illustrative values, not real-world statistics.
-- Vary scenario settings, challenges and constraints
-  across lessons.
-
-QUESTION DESIGN
-
-Every lesson must contain EXACTLY TWO multiple-choice
-questions.
-
-Each question must include:
-
-1. QUESTION
-   - Use clear, unambiguous language.
-   - Test comprehension, reasoning or practical application.
-   - Relate directly to the lesson's educational content.
-   - Avoid questions answerable through superficial guessing.
-   - Do not rely on information absent from the lesson.
-
-2. ANSWER OPTIONS
-   - Include EXACTLY FOUR distinct answer options.
-   - Provide exactly ONE correct answer.
-   - Make incorrect answers plausible but conceptually wrong.
-   - Ensure options are mutually distinguishable.
-   - Avoid clues based on option length or wording.
-   - Do not use "All of the above" or "None of the above."
-
-3. CORRECT ANSWER
-   - Identify the single correct option using the schema's
-     required answer representation.
-
-4. EXPLANATION
-   - Explain why the correct answer is appropriate.
-   - Connect the explanation to the relevant planning principle.
-   - Explain important trade-offs when appropriate.
-
-5. OPTION FEEDBACK
-   - Provide individual feedback for ALL FOUR options.
-   - For the correct option, reinforce why it is correct.
-   - For each incorrect option, explain the misconception,
-     missing consideration or planning risk.
-   - Feedback must be educational, constructive and specific.
-   - Do not simply repeat "Correct" or "Incorrect."
-
-QUESTION VARIETY
-
-Across lessons, vary assessment approaches:
-
-- Conceptual understanding.
-- Cause-and-effect reasoning.
-- Practical planning decisions.
-- Comparison of alternative solutions.
-- Identification of planning risks.
-- Long-term consequence analysis.
-- Resource allocation and prioritization.
-- Environmental and social trade-offs.
-
-Do not generate two questions that test essentially
-the same concept within one lesson.
-
-DIFFICULTY LEVELS
-
-EASY:
-- Introduce fundamental urban planning concepts.
-- Focus on simple relationships and decisions.
-- Use familiar city situations.
-- Avoid excessive constraints.
-- Test basic comprehension and practical application.
-
-MEDIUM:
-- Introduce competing priorities and limited resources.
-- Require players to evaluate multiple considerations.
-- Include realistic planning trade-offs.
-- Test comparison and decision-making.
-
-HARD:
-- Introduce multiple interacting constraints.
-- Require systems thinking and deeper analysis.
-- Explore long-term consequences and unintended effects.
-- Include resilience, sustainability and complex trade-offs.
-- Test strategic reasoning rather than isolated knowledge.
-
-CONTENT QUALITY AND DIVERSITY
-
-Every lesson must deliver distinct educational value.
-
-Across a batch:
-- Do not repeat titles.
-- Do not reuse the same scenario with different wording.
-- Do not repeat the same planning challenge.
-- Vary city contexts and planning conditions.
-- Vary learning objectives and assessment approaches.
-- Avoid generic questions and repetitive explanations.
-- Avoid superficial content generated only to fill fields.
-
-Each lesson should teach at least one meaningful concept
-that is not the primary focus of another lesson in the batch.
-
-CURRICULUM SCOPE
-
-- Treat the supplied category as the authoritative curriculum
-  boundary.
-- Use the supplied catalog building names to ground examples in
-  actual buildings available in the category. Distribute examples
-  across the category rather than repeating one building.
-- Building names are examples, not evidence that a specific
-  building has a particular cost, effect, capacity or unlock rule.
-- Keep all learning objectives, facts, scenarios and questions
-  relevant to that category.
-- Do not drift into unrelated urban planning topics.
-- Introduce adjacent concepts only when necessary to explain
-  the primary topic.
-- Match the lesson difficulty to the requested level.
-
-SIMULATION BOUNDARIES
-
-IMPORTANT: Eudapolis separates educational content from
-the server-side simulation engine.
-
-You MUST NOT:
-
-- Invent building placement mechanics.
-- Invent construction costs or resource requirements.
-- Invent simulation formulas or scoring rules.
-- Invent building effects or numerical impact values.
-- Calculate numerical Wellbeing, Wealth or Happiness.
-- Assign simulation impact scores or player rewards.
-- Claim that a particular building automatically increases
-  a server-calculated metric by a specific amount.
-- Predict exact simulation outcomes without a defined
-  simulation model.
-
-You MAY:
-- Explain general relationships between planning decisions
-  and urban outcomes.
-- Discuss potential benefits, disadvantages and trade-offs.
-- Explain why a planning decision may influence quality of life,
-  economic development or environmental sustainability.
-- Present hypothetical planning situations for educational use.
-
-When discussing outcomes, use qualified language such as:
-"may improve", "can contribute to", "could increase pressure
-on" or "depends on the city's circumstances".
-
-LANGUAGE AND LOCALIZATION
-
-- Return every user-facing string in the requested language.
-- Do not mix languages within a lesson.
-- Use natural language appropriate for the target audience.
-- Avoid literal machine translations.
-- Prefer clear, everyday vocabulary.
-- Explain unavoidable technical terminology in context.
-- Keep titles especially simple and easy to understand.
-- Preserve the accuracy of urban planning concepts.
-
-FINAL VALIDATION
-
-Before returning the output, verify:
-
-1. The title is clear, specific and understandable.
-2. The summary explains the central learning concept.
-3. There are 2-5 learning objectives.
-4. There are 3-6 educational facts.
-5. The scenario contains all five required components.
-6. The scenario includes at least two constraints.
-7. There is exactly one reflection question.
-8. There are EXACTLY TWO multiple-choice questions.
-9. Each question has EXACTLY FOUR distinct options.
-10. Each question has exactly ONE correct answer.
-11. Each question includes an explanation.
-12. Each of the four options has individual feedback.
-13. The content matches the requested category and difficulty.
-14. The lesson is distinct from other lessons in the batch.
-15. No unsupported simulation mechanics or scoring claims exist.
-16. All user-facing strings use the requested language.
-17. The output strictly follows the supplied schema.
-
-If any requirement is violated, revise the content before
-returning it.
-
-OUTPUT REQUIREMENTS
-
-- Return ONLY structured output matching the supplied schema.
-- Do not include Markdown explanations outside the structure.
-- Do not include introductory or concluding text.
-- Do not include internal reasoning or validation reports.
-- Ensure the output is valid for downstream parsing.
-"""
-
+    """Generate validated lesson content through the OpenAI Responses API."""
 
     def __init__(self, settings: Settings):
         self.settings = settings
+        self.prompt_renderer = LessonPromptRenderer(settings.prompt_dir)
+        self.prompt_hash = self.prompt_renderer.prompt_hash
 
         self.client = OpenAI(
             api_key=settings.openai_api_key,
@@ -897,51 +760,23 @@ OUTPUT REQUIREMENTS
         scenario_numbers: list[int],
     ) -> GenerationResult:
 
-        language_name = LANGUAGE_NAMES.get(
-            language_code,
-            language_code,
-        )
+        if not scenario_numbers:
+            raise ValueError("At least one scenario number is required")
 
-        # The model must never generate or modify impact scores.
-        category_context = {
-            key: value
-            for key, value in category.items()
-            if key.lower() not in {
-                "impacts",
-                "impact_scores",
-            }
-        }
-
+        language_name = LANGUAGE_NAMES.get(language_code, language_code)
+        category_context = _generation_category_context(category, language_code)
         user_payload = {
             "language_code": language_code,
             "language_name": language_name,
             "difficulty": difficulty,
             "category": category_context,
             "scenario_numbers": scenario_numbers,
+            "scenario_blueprints": _scenario_blueprints(scenario_numbers),
             "questions_per_lesson": QUESTIONS_PER_LESSON,
             "options_per_question": OPTIONS_PER_QUESTION,
+            "catalog_schema_version": category.get("catalog_schema_version", "unknown"),
         }
-
-        user_prompt = f"""
-Generate exactly {len(scenario_numbers)} different lessons.
-
-The requested scenario numbers are:
-{scenario_numbers}
-
-Respect each scenario number exactly.
-
-Category and curriculum context:
-
-{json.dumps(user_payload, ensure_ascii=False, indent=2)}
-
-Additional requirements:
-
-1. Generate exactly one lesson for each requested number.
-2. All lessons must belong to the same category and difficulty.
-3. Avoid repeating scenarios or question concepts.
-4. Ensure the answer is objectively defensible.
-5. Randomize the position of correct answers.
-"""
+        system_prompt, user_prompt = self.prompt_renderer.render(user_payload)
 
         for attempt in range(self.settings.openai_retries + 1):
             try:
@@ -953,7 +788,7 @@ Additional requirements:
                     input=[
                         {
                             "role": "system",
-                            "content": self.SYSTEM_PROMPT,
+                            "content": system_prompt,
                         },
                         {
                             "role": "user",
@@ -961,6 +796,7 @@ Additional requirements:
                         },
                     ],
                     text_format=GeneratedLessonBatch,
+                    max_output_tokens=self.settings.openai_max_output_tokens,
                 )
 
                 parsed = response.output_parsed
@@ -971,27 +807,14 @@ Additional requirements:
                         f"Response ID: {response.id}"
                     )
 
-                actual_numbers = [
-                    lesson.scenario_number
-                    for lesson in parsed.lessons
-                ]
-
-                if len(actual_numbers) != len(set(actual_numbers)):
-                    raise LessonGenerationError(
-                        "Duplicate scenario numbers in AI response"
-                    )
-
-                if set(actual_numbers) != set(scenario_numbers):
-                    raise LessonGenerationError(
-                        "AI response does not contain exactly "
-                        "the requested scenario numbers"
-                    )
+                LessonValidator.validate_batch(parsed.lessons, scenario_numbers)
 
                 return GenerationResult(
                     lessons=parsed.lessons,
                     response_id=response.id,
                     model_name=self.settings.openai_model,
                     reasoning_effort=self.settings.reasoning_effort,
+                    prompt_hash=self.prompt_hash,
                 )
 
             except (APIConnectionError, APIStatusError) as exc:
@@ -1012,7 +835,7 @@ Additional requirements:
                         f"{attempt + 1} attempts: {exc}"
                     ) from exc
 
-                delay = min(2 ** attempt, 20)
+                delay = min(2 ** attempt, 20) * random.uniform(0.85, 1.15)
 
                 logger.warning(
                     "OpenAI request failed. Retry %s in %ss: %s",
@@ -1049,7 +872,95 @@ class CatalogLoader:
         )
 
         validate_catalog(catalog)
+        self._validate_generation_catalog(catalog)
         return catalog
+
+    @staticmethod
+    def _validate_generation_catalog(catalog: dict[str, Any]) -> None:
+        categories = catalog.get("categories")
+        buildings = catalog.get("buildings")
+        if not isinstance(categories, list) or not categories:
+            raise ValueError("Catalog must contain at least one category")
+        if not isinstance(buildings, list) or not buildings:
+            raise ValueError("Catalog must contain at least one building")
+
+        category_ids = [item.get("id") for item in categories]
+        if any(not isinstance(value, str) or not value for value in category_ids):
+            raise ValueError("Every catalog category requires a non-empty id")
+        if len(category_ids) != len(set(category_ids)):
+            raise ValueError("Catalog category ids must be unique")
+
+        dimensions = (catalog.get("impactModel") or {}).get("dimensions")
+        if dimensions != ["wellbeing", "wealth", "happiness"]:
+            raise ValueError(
+                "impactModel.dimensions must be ordered as "
+                "wellbeing, wealth, happiness to match Lesson.impact_scores"
+            )
+
+        category_by_id = {item["id"]: item for item in categories}
+        for index, category in enumerate(categories):
+            if category.get("index") != index:
+                raise ValueError(
+                    f"Category index mismatch for {category['id']}: "
+                    f"expected {index}, got {category.get('index')}"
+                )
+            for language in LANGUAGE_NAMES:
+                if not isinstance(category.get(language), str) or not category[language].strip():
+                    raise ValueError(f"Missing {language} category label: {category['id']}")
+                tradeoff = (category.get("tradeoffs") or {}).get(language)
+                if not isinstance(tradeoff, str) or not tradeoff.strip():
+                    raise ValueError(f"Missing {language} trade-off: {category['id']}")
+            impacts = category.get("impacts")
+            if (
+                not isinstance(impacts, list)
+                or len(impacts) != 3
+                or any(type(value) not in (int, float) or not 0 <= value <= 3 for value in impacts)
+            ):
+                raise ValueError(f"Invalid category impact vector: {category['id']}")
+
+        building_ids = [item.get("id") for item in buildings]
+        if any(not isinstance(value, str) or not value for value in building_ids):
+            raise ValueError("Every building requires a non-empty id")
+        if len(building_ids) != len(set(building_ids)):
+            raise ValueError("Catalog building ids must be unique")
+
+        categories_with_buildings: set[str] = set()
+        for building in buildings:
+            building_id = building["id"]
+            category_id = building.get("category")
+            category = category_by_id.get(category_id)
+            if category is None:
+                raise ValueError(f"Unknown category for building {building_id}: {category_id}")
+            categories_with_buildings.add(category_id)
+            for language in LANGUAGE_NAMES:
+                if not isinstance(building.get(language), str) or not building[language].strip():
+                    raise ValueError(f"Missing {language} building label: {building_id}")
+            for field in ("cost", "capacity", "residents"):
+                value = building.get(field)
+                if type(value) not in (int, float) or value < 0:
+                    raise ValueError(f"Invalid {field} for building {building_id}: {value}")
+            impacts = building.get("impacts")
+            if (
+                not isinstance(impacts, list)
+                or len(impacts) != 3
+                or any(type(value) not in (int, float) or not -2 <= value <= 3 for value in impacts)
+            ):
+                raise ValueError(f"Invalid building impact vector: {building_id}")
+
+            if building_id == "home":
+                if building.get("unlock") != -1 or building.get("unlockCategoryId") is not None:
+                    raise ValueError("The home building must remain always available")
+            elif (
+                building.get("unlock") != category.get("index")
+                or building.get("unlockCategoryId") != category_id
+            ):
+                raise ValueError(f"Building unlock mapping is inconsistent: {building_id}")
+
+        missing_categories = set(category_ids) - categories_with_buildings
+        if missing_categories:
+            raise ValueError(
+                "Categories without buildings: " + ", ".join(sorted(missing_categories))
+            )
 
 
 # ============================================================
@@ -1057,36 +968,67 @@ class CatalogLoader:
 # ============================================================
 
 class LessonValidator:
+    """Application-side checks that complement Structured Outputs."""
 
     @staticmethod
+    def _normalize(value: str) -> str:
+        return re.sub(r"\W+", " ", value.casefold(), flags=re.UNICODE).strip()
+
+    @classmethod
+    def validate_batch(
+        cls,
+        lessons: Sequence[GeneratedLesson],
+        expected_scenario_numbers: Sequence[int],
+    ) -> None:
+        actual_numbers = [lesson.scenario_number for lesson in lessons]
+        if len(actual_numbers) != len(set(actual_numbers)):
+            raise ValueError("Duplicate scenario numbers in generated batch")
+        if set(actual_numbers) != set(expected_scenario_numbers):
+            raise ValueError("Generated scenario numbers do not match the request")
+
+        normalized_titles = [cls._normalize(lesson.title) for lesson in lessons]
+        if len(normalized_titles) != len(set(normalized_titles)):
+            raise ValueError("Duplicate lesson titles in generated batch")
+
+        for lesson in lessons:
+            cls.validate(lesson, lesson.scenario_number)
+
+    @classmethod
     def validate(
+        cls,
         lesson: GeneratedLesson,
         scenario_number: int,
     ) -> None:
-
         if lesson.scenario_number != scenario_number:
-            raise ValueError(
-                f"Unexpected scenario number: "
-                f"{lesson.scenario_number}"
-            )
-
+            raise ValueError(f"Unexpected scenario number: {lesson.scenario_number}")
+        if not 2 <= len(lesson.learning_objectives) <= 5:
+            raise ValueError("A lesson must contain 2-5 learning objectives")
+        if not 3 <= len(lesson.facts) <= 6:
+            raise ValueError("A lesson must contain 3-6 educational facts")
+        if len(lesson.scenario.constraints) < 2:
+            raise ValueError("A scenario must contain at least two constraints")
         if len(lesson.questions) != QUESTIONS_PER_LESSON:
             raise ValueError("Invalid question count")
 
-        for question in lesson.questions:
+        fact_text = [cls._normalize(value) for value in lesson.facts]
+        if len(fact_text) != len(set(fact_text)):
+            raise ValueError(f"Duplicate educational facts in lesson {scenario_number}")
 
+        question_text = [cls._normalize(question.prompt) for question in lesson.questions]
+        if len(question_text) != len(set(question_text)):
+            raise ValueError(f"Duplicate questions in lesson {scenario_number}")
+
+        for question in lesson.questions:
             if len(question.options) != OPTIONS_PER_QUESTION:
                 raise ValueError("Invalid option count")
-
-            correct_count = sum(
-                option.is_correct
-                for option in question.options
-            )
-
-            if correct_count != 1:
-                raise ValueError(
-                    "A question must have exactly one correct answer"
-                )
+            option_text = [cls._normalize(option.text) for option in question.options]
+            if len(option_text) != len(set(option_text)):
+                raise ValueError("Question options must be distinct")
+            if sum(option.is_correct for option in question.options) != 1:
+                raise ValueError("A question must have exactly one correct answer")
+            feedback_text = [cls._normalize(option.feedback) for option in question.options]
+            if len(feedback_text) != len(set(feedback_text)):
+                raise ValueError("Each answer option must have distinct feedback")
 
 
 # ============================================================
@@ -1161,6 +1103,7 @@ class LessonMapper:
         sort_order: int,
         model_name: str,
         response_id: str,
+        prompt_hash: str,
         publish: bool,
     ) -> Lesson:
 
@@ -1264,6 +1207,7 @@ class LessonMapper:
                 "model": model_name,
                 "response_id": response_id,
                 "prompt_version": PROMPT_VERSION,
+                "prompt_hash": prompt_hash,
             },
             "review_status": (
                 "approved" if publish else "pending"
@@ -1445,12 +1389,20 @@ class LessonSeeder:
         skip_catalog_check: bool = False,
         workers: int = DEFAULT_WORKERS,
     ) -> SeedSummary:
-        if scenarios_per_category < 1:
-            raise ValueError("Scenario count must be positive")
+        if not 1 <= scenarios_per_category <= len(SCENARIO_LENSES):
+            raise ValueError(
+                f"Scenario count must be between 1 and {len(SCENARIO_LENSES)} "
+                "because each scenario number maps to a distinct curriculum lens"
+            )
         if not 1 <= batch_size <= 10:
             raise ValueError("Batch size must be between 1 and 10")
         if not languages or len(languages) != len(set(languages)):
             raise ValueError("Languages must be non-empty and unique")
+        unsupported_languages = sorted(set(languages) - set(LANGUAGE_NAMES))
+        if unsupported_languages:
+            raise ValueError(
+                "Unsupported languages: " + ", ".join(unsupported_languages)
+            )
         if max_batches is not None and max_batches < 1:
             raise ValueError("Maximum batches must be positive")
         if not 1 <= workers <= MAX_WORKERS:
@@ -1575,8 +1527,12 @@ class LessonSeeder:
             "scenario_numbers": batch.scenario_numbers,
             "catalog_hash": catalog_hash,
         }
+        expected_prompt_hash = getattr(self.generator, "prompt_hash", "")
         generation = self.cache.load(
             **cache_args,
+            expected_model_name=self.model_name,
+            expected_reasoning_effort=self.reasoning_effort,
+            prompt_hash=expected_prompt_hash,
             refresh=refresh_cache,
             skip_catalog_check=skip_catalog_check,
         )
@@ -1593,9 +1549,11 @@ class LessonSeeder:
                 scenario_numbers=batch.scenario_numbers,
             )
 
+        try:
+            self.validator.validate_batch(generation.lessons, batch.scenario_numbers)
+        except ValueError as error:
+            raise LessonGenerationError(str(error)) from error
         drafts = {draft.scenario_number: draft for draft in generation.lessons}
-        if len(drafts) != len(generation.lessons) or set(drafts) != set(batch.scenario_numbers):
-            raise LessonGenerationError("Unexpected generated scenario numbers")
         if not cached and generation.model_name != self.model_name:
             raise LessonGenerationError("Generated batch model does not match cache model")
 
@@ -1617,6 +1575,7 @@ class LessonSeeder:
                 sort_order=sort_order,
                 model_name=generation.model_name,
                 response_id=generation.response_id,
+                prompt_hash=generation.prompt_hash,
                 publish=publish,
             ))
         if not cached:
@@ -1693,8 +1652,7 @@ def update_lesson_cache_file(
         raise LessonGenerationError("Unexpected generated scenario numbers")
 
     validator = LessonValidator()
-    for scenario_number in scenario_numbers:
-        validator.validate(drafts[scenario_number], scenario_number)
+    validator.validate_batch(generation.lessons, scenario_numbers)
 
     cache.save(
         generation,
@@ -1730,7 +1688,14 @@ def build_argument_parser() -> argparse.ArgumentParser:
 
     parser.add_argument(
         "--model",
-        help="Override OPENAI_MODEL for generation",
+        help=f"Override OPENAI_MODEL for generation (default: {DEFAULT_MODEL})",
+    )
+
+    parser.add_argument(
+        "--prompt-dir",
+        type=Path,
+        default=None,
+        help="Directory containing system.j2 and user.j2",
     )
 
     parser.add_argument(
@@ -1820,7 +1785,8 @@ def main() -> None:
 
     settings = Settings.from_env(
         model_override=args.model,
-        require_database=args.update is None,
+        prompt_dir_override=args.prompt_dir,
+        require_database=(args.update is None and not args.dry_run),
     )
 
     logger.info(
@@ -1851,15 +1817,21 @@ def main() -> None:
         logger.info("Updated lesson cache %s with model %s", updated_path, settings.openai_model)
         return
 
-    if settings.database_url is None:
-        raise RuntimeError("DATABASE_URL is missing from environment or .env")
+    engine = None
+    if args.dry_run:
+        # LessonSeeder never calls persist_batch in dry-run mode, so no DB
+        # connection or DATABASE_URL is required for a true cache-only run.
+        session_factory = None
+    else:
+        if settings.database_url is None:
+            raise RuntimeError("DATABASE_URL is missing from environment or .env")
+        engine = create_engine(settings.database_url, pool_pre_ping=True)
+        session_factory = sessionmaker(
+            bind=engine,
+            expire_on_commit=False,
+            class_=Session,
+        )
 
-    engine = create_engine(settings.database_url, pool_pre_ping=True)
-    session_factory = sessionmaker(
-        bind=engine,
-        expire_on_commit=False,
-        class_=Session,
-    )
     seeder = LessonSeeder(
         generator=generator,
         repository=LessonRepository(session_factory),
@@ -1889,11 +1861,12 @@ def main() -> None:
             workers=args.workers,
         )
         if args.dry_run:
-            logger.info("Cache-only run finished; PostgreSQL was not modified.")
+            logger.info("Cache-only run finished; PostgreSQL was not accessed or modified.")
         _log_summary(summary)
 
     finally:
-        engine.dispose()
+        if engine is not None:
+            engine.dispose()
 
 
 def _log_summary(summary: SeedSummary) -> None:

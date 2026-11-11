@@ -1,0 +1,11 @@
+Generate exactly {{ lesson_count }} lessons for the request below. The JSON payload is authoritative for language, category, difficulty, requested scenario numbers, and scenario blueprints.
+
+You must return exactly one lesson for each item in `scenario_numbers`, and the `scenario_number` in each lesson must match its requested number exactly. Do not add extra lessons or omit any requested lesson.
+
+For each scenario number, use the matching blueprint's `design_lens`, `question_1_focus`, and `question_2_focus` to make the lesson distinct. Adapt a blueprint only as needed to keep it relevant to the requested category. Generate the complete educational content—not outlines or placeholders.
+
+Request payload:
+
+```json
+{{ payload_json }}
+```
