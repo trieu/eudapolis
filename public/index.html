@@ -308,10 +308,10 @@
           <div class="mb-3 flex items-center justify-between">
             <div>
               <p data-i18n="selectedLesson" class="eyebrow">Selected lesson</p>
-              <h2 data-i18n="readAndTest" class="mt-1 text-base font-extrabold text-slate-900">Read & test</h2>
-            </div><i class="bi bi-pencil-square heading-icon" aria-hidden="true"></i>
+              <h2 id="read-and-test-heading" data-i18n="readAndTest" class="mt-1 text-base font-extrabold text-slate-900">Read & test</h2>
+            </div><i class="bi bi-journal-check heading-icon" aria-hidden="true"></i>
           </div>
-          <div id="rd" class="text-sm text-slate-700" hidden></div>
+          <div id="rd" class="text-sm text-slate-700" role="region" aria-labelledby="read-and-test-heading" hidden></div>
           <div id="rd-empty"
             class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-5 text-center text-xs text-slate-500">
             <span data-i18n="chooseLesson">Choose a lesson from the library to open it.</span></div>
@@ -324,7 +324,7 @@
               <h2 data-i18n="notebook" class="mt-1 text-base font-extrabold text-slate-900">Notebook</h2>
             </div><i class="bi bi-journal-text heading-icon" aria-hidden="true"></i>
           </div>
-          <div id="nt" data-i18n="noNotes" class="space-y-2 text-xs text-slate-500">No notes yet.</div>
+          <div id="nt" class="space-y-2 text-xs text-slate-500" aria-live="polite" aria-relevant="additions text"><span data-i18n="noNotes">No notes yet.</span></div>
         </section>
         </div>
       </div>
@@ -344,6 +344,7 @@
           </div>
           <details id="building-category-unlocks" class="building-category-unlocks">
             <summary class="building-category-summary">
+              <span class="building-category-summary-icon"><i class="bi bi-unlock-fill" aria-hidden="true"></i></span>
               <span class="building-category-summary-copy">
                 <span data-i18n="unlockedCategories" class="building-category-label">Unlocked categories</span>
                 <span id="building-category-summary" class="building-category-summary-count" aria-live="polite"></span>
@@ -355,7 +356,7 @@
               aria-label="Unlocked category progress" data-i18n-aria-label="unlockedCategoriesProgress">
               <span id="building-category-progress-bar"></span>
             </div>
-            <p class="building-category-hint" data-i18n="unlockedCategoriesHint">Select a category to show its buildings.</p>
+            <p class="building-category-hint"><i class="bi bi-hand-index-thumb-fill" aria-hidden="true"></i><span data-i18n="unlockedCategoriesHint">Select a category to show its buildings.</span></p>
             <div id="building-category-badges" class="building-category-badges" role="group"
               aria-label="Unlocked categories" data-i18n-aria-label="unlockedCategories"></div>
           </details>
@@ -751,6 +752,79 @@
       </section>
     </script>
     <!-- End template: Simulation outcome summary -->
+
+    <!-- Handlebars templates: Lesson reading and assessment -->
+    <script id="lesson-reading-template" type="text/x-handlebars-template">
+      <div class="lesson-reading-card">
+        <div class="lesson-reader-heading">
+          <span class="lesson-reader-icon"><i class="bi bi-journal-richtext" aria-hidden="true"></i></span>
+          <div class="lesson-reader-copy">
+            <b class="lesson-reader-title">{{lessonTitle}}</b>
+            <span class="lesson-subject-tag"><i class="bi bi-tag-fill" aria-hidden="true"></i>{{subject}}</span>
+          </div>
+        </div>
+        <section class="lesson-facts" aria-labelledby="lesson-facts-heading">
+          <h3 id="lesson-facts-heading" class="lesson-facts-heading">
+            <i class="bi bi-lightbulb-fill" aria-hidden="true"></i><span>{{keyIdeasLabel}}</span>
+          </h3>
+          <ul class="lesson-list">
+            {{#each facts}}<li><i class="bi bi-bookmark-check-fill" aria-hidden="true"></i><span>{{this}}</span></li>{{/each}}
+          </ul>
+        </section>
+        <div class="lesson-note-composer">
+          <label class="lesson-note-label" for="ta"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>{{thinkingLabel}}</span></label>
+          <textarea id="ta" class="note-area" maxlength="5000" aria-describedby="hint" placeholder="{{notePlaceholder}}"></textarea>
+          <div class="lesson-actions">
+            <button id="sv" class="secondary-btn lesson-action-button">
+              <i class="bi bi-journal-plus" aria-hidden="true"></i><span>{{saveNoteLabel}}</span>
+            </button>
+            <button id="tt" class="primary-btn lesson-action-button" {{#if passed}}disabled{{/if}}>
+              <i class="bi {{testIcon}}" aria-hidden="true"></i><span>{{testLabel}}</span>
+            </button>
+          </div>
+          <p class="lesson-note-hint{{#if passed}} lesson-note-hint-success{{/if}}" id="hint" role="status" aria-live="polite">
+            <i class="bi {{hintIcon}}" aria-hidden="true"></i><span>{{hintText}}</span>
+          </p>
+        </div>
+      </div>
+    </script>
+    <script id="lesson-quiz-template" type="text/x-handlebars-template">
+      <div class="lesson-quiz">
+        <div class="lesson-quiz-topline">
+          <div class="lesson-quiz-title"><i class="bi bi-journal-check" aria-hidden="true"></i><b>{{title}}</b></div>
+          <span class="lesson-question-progress"><i class="bi bi-list-ol" aria-hidden="true"></i><span>{{progressLabel}}</span></span>
+        </div>
+        <div class="lesson-quiz-progress" role="progressbar" aria-label="{{progressLabel}}" aria-valuemin="0" aria-valuemax="{{questionCount}}" aria-valuenow="{{questionNumber}}">
+          <span style="width:{{progressPercent}}%"></span>
+        </div>
+        <div class="lesson-question-prompt">
+          <i class="bi bi-question-circle-fill" aria-hidden="true"></i><p id="lesson-question-prompt">{{prompt}}</p>
+        </div>
+        <div class="lesson-answer-list" id="ans" role="group" aria-labelledby="lesson-question-prompt">
+          {{#each options}}
+          <button type="button" class="ui-btn lesson-answer-option{{stateClass}}" data-a="{{index}}" aria-pressed="{{selected}}" {{#if disabled}}disabled{{/if}}>
+            <i class="bi {{icon}}" aria-hidden="true"></i><span>{{text}}</span>
+          </button>
+          {{/each}}
+        </div>
+        <div id="fb" class="lesson-feedback-slot" aria-live="polite" aria-atomic="true">{{#if pending}}<div class="lesson-answer-pending" role="status"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>{{checkingAnswer}}</span></div>{{/if}}</div>
+      </div>
+    </script>
+    <script id="lesson-feedback-template" type="text/x-handlebars-template">
+      <div class="lesson-feedback-card{{#if correct}} lesson-feedback-correct{{else}} lesson-feedback-incorrect{{/if}}">
+        <h3 class="lesson-feedback-heading"><i class="bi {{icon}}" aria-hidden="true"></i><span>{{heading}}</span></h3>
+        <p class="lesson-feedback-copy">{{feedback}}</p>
+        <button type="button" class="primary-btn lesson-next-question" data-n="1"><span>{{nextLabel}}</span><i class="bi bi-arrow-right-circle-fill" aria-hidden="true"></i></button>
+      </div>
+    </script>
+    <script id="lesson-result-template" type="text/x-handlebars-template">
+      <section class="lesson-result-card" role="status">
+        <div class="lesson-result-heading"><i class="bi bi-trophy-fill" aria-hidden="true"></i><b>{{resultLabel}}</b></div>
+        <p class="lesson-result-detail"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i><span>{{energyLabel}}</span></p>
+        <p class="lesson-result-detail"><i class="bi bi-unlock-fill" aria-hidden="true"></i><span>{{unlockedText}}</span></p>
+      </section>
+    </script>
+    <!-- End templates: Lesson reading and assessment -->
 
     <!-- Modal: Account and profile settings -->
     <dialog id="account-dialog" class="history-dialog" aria-labelledby="account-dialog-title">

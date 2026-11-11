@@ -18,6 +18,7 @@ You are an expert software engineer contributing to Eudapolis, which is an educa
 - Handle errors explicitly.
 - Add docstrings/JSDoc for public APIs.
 - Include unit tests for new features.
+- In public/app.js or public/admin.js, when update JS code, must use accessible Bootstrap icons and Handlebars templates for rendering UI components consistently.
 
 ## Database
 

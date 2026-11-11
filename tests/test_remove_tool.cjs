@@ -150,11 +150,19 @@ test("unlocked category summary shows progress and category shortcuts select the
   assert.equal(getElementById("building-category-progress").attributes["aria-valuemax"], "5");
   assert.equal(getElementById("building-category-progress-bar").style.width, "20%");
   assert.equal(getElementById("building-category-badges").children.length, 1);
+  const housingBadge = getElementById("building-category-badges").children[0];
+  assert.equal(housingBadge.children[0].className, "building-category-badge-icon");
+  assert.match(housingBadge.children[0].children[0].className, /^bi bi-house/);
+  assert.equal(housingBadge.children[2].className, "building-category-badge-count");
+  assert.match(housingBadge.children[2].children[0].className, /bi-building-fill/);
+  assert.match(housingBadge.children[3].className, /bi-check-circle-fill/);
+  assert.equal(housingBadge.children[3].hidden, true);
 
   state.selectUnlockedBuildingCategory("housing");
   assert.equal(state.buildingCategory, "housing");
   assert.equal(getElementById("building-category").value, "housing");
   assert.equal(state.progressSaved, true);
+  assert.equal(getElementById("building-category-badges").children[0].children[3].hidden, false);
 
   state.selectUnlockedBuildingCategory("commerce");
   assert.equal(state.buildingCategory, "housing");

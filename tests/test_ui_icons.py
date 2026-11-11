@@ -335,6 +335,68 @@ class PanelIconTests(unittest.TestCase):
                     self.assertNotRegex(ui[key].lower(), r"\bbooks?\b")
                     self.assertNotIn("sách", ui[key].lower())
 
+    def test_lesson_reader_and_quiz_use_accessible_bootstrap_icons(self):
+        root = Path(__file__).resolve().parents[1]
+        source = (root / "public/app.js").read_text()
+        source += (root / "public/index.html").read_text()
+        for icon_class in (
+            "bi-journal-richtext", "bi-tag-fill", "bi-lightbulb-fill",
+            "bi-bookmark-check-fill", "bi-pencil-square", "bi-journal-plus",
+            "bi-patch-question-fill", "bi-journal-check", "bi-list-ol",
+            "bi-question-circle-fill", "bi-circle", "bi-arrow-repeat",
+            "bi-arrow-right-circle-fill", "bi-trophy-fill",
+            "bi-lightning-charge-fill", "bi-unlock-fill",
+            "bi-chat-left-text-fill", "bi-journal-bookmark-fill", "bi-journal-x",
+        ):
+            with self.subTest(icon_class=icon_class):
+                self.assertIn(icon_class, source)
+        self.assertIn('role="progressbar"', source)
+        self.assertIn('aria-pressed="{{selected}}"', source)
+        self.assertIn('aria-live="polite"', source)
+
+        for path in (Path(__file__).resolve().parents[1] / "data/locales").glob("*.json"):
+            with self.subTest(locale=path.name):
+                ui = json.loads(path.read_text())["ui"]
+                self.assertTrue(ui["lessonKeyIdeas"])
+                self.assertTrue(ui["checkingAnswer"])
+
+    def test_building_category_unlocks_use_icons_for_summary_and_list_items(self):
+        details = self.page.ids["building-category-unlocks"]
+        icons = [
+            element for element in descendants(details)
+            if element.tag == "i"
+        ]
+        icon_classes = {
+            icon_class
+            for icon in icons
+            for icon_class in icon.attrs.get("class", "").split()
+            if icon_class.startswith("bi-")
+        }
+        self.assertIn("bi-unlock-fill", icon_classes)
+        self.assertIn("bi-chevron-down", icon_classes)
+        hint = next(
+            element for element in descendants(details)
+            if "building-category-hint" in element.attrs.get("class", "").split()
+        )
+        self.assertIn("bi-hand-index-thumb-fill", hint.children[0].attrs.get("class", ""))
+        for icon in icons:
+            self.assertEqual(icon.attrs.get("aria-hidden"), "true")
+
+        source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
+        for icon_class in (
+            "bi-house", "bi-shop", "bi-building-gear", "bi-signpost-2", "bi-bus-front",
+            "bi-tree", "bi-heart-pulse", "bi-mortarboard", "bi-people",
+            "bi-palette", "bi-droplet", "bi-recycle", "bi-lightning-charge",
+            "bi-life-preserver", "bi-shield-check", "bi-basket", "bi-water",
+            "bi-tree-fill", "bi-wifi", "bi-building", "bi-buildings", "bi-grid",
+            "bi-building-fill", "bi-check-circle-fill",
+        ):
+            with self.subTest(icon_class=icon_class):
+                self.assertIn(icon_class, source)
+        self.assertIn("building-category-badge-icon", source)
+        self.assertIn("building-category-badge-selected", source)
+        self.assertIn("aria-hidden", source[source.index("const categoryBadges"):source.index('$("#building-selection")')])
+
     def test_quiz_render_does_not_disable_language_selector(self):
         source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
         start = source.index("    function renderQuizQuestion(")

@@ -8,6 +8,17 @@
     if (!$) throw new Error("jQuery must load before the Eudapolis application.");
     const Handlebars = window.Handlebars;
     if (!Handlebars) throw new Error("Handlebars must load before the Eudapolis application.");
+    const templateCache = new Map();
+    const renderTemplate = (id, data) => {
+      let template = templateCache.get(id);
+      if (!template) {
+        const element = document.getElementById(id);
+        if (!element) throw new Error(`Missing Handlebars template: ${id}`);
+        template = Handlebars.compile(element.textContent.trim());
+        templateCache.set(id, template);
+      }
+      return template(data);
+    };
 
     const analytics = createAnalytics();
     let W, H, CELL, RX, NATURAL_AREAS = new Map();
@@ -27,7 +38,7 @@
     let buildingCategory = "housing";
     const BUILDING_CATEGORIES = { other: "Other" };
     const BUILDING_CATEGORY_ICONS = {
-      housing: "bi-house", local_business: "bi-shop", industry_logistics: "bi-factory",
+      housing: "bi-house", local_business: "bi-shop", industry_logistics: "bi-building-gear",
       transport_networks: "bi-signpost-2", public_transit: "bi-bus-front",
       green_space: "bi-tree", healthcare: "bi-heart-pulse", education: "bi-mortarboard",
       community_services: "bi-people", culture_recreation: "bi-palette",
@@ -1224,7 +1235,7 @@
         const score = impacts[metric];
         const value = Number.isFinite(score) && score > 0 ? `+${formatValue(score)}` : formatValue(score);
         return `<div class="building-detail-impact building-detail-impact--${tone}"><span><i class="bi ${icon}" aria-hidden="true"></i>${escapeHTML(translate(metric))}</span><strong>${escapeHTML(value)}</strong></div>`;
-      }).join("");
+      });
       $("#building-details-impacts").html(impactMarkup);
       $("#building-details-remove-warning").text(translate("buildingRemovalWarning", {
         energy: formatValue(Math.floor(building.cost / 2))
@@ -1423,7 +1434,7 @@
           ? 'aria-hidden="true"'
           : `role="meter" aria-label="${escapeHTML(name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}"`;
         return `<div class="city-health-score" style="--score-color:${color}"><div class="city-health-score-heading"><span class="city-health-metric-label"><i class="bi ${icon} city-health-metric-icon" aria-hidden="true"></i>${escapeHTML(name)}</span><b class="city-health-score-value">${escapeHTML(displayedValue)}</b></div><div class="city-health-track" ${meterAttributes}><span style="width:${score ?? 0}%"></span></div></div>`;
-      }).join("");
+      });
       const housingOccupancy = Number.isFinite(housing?.housing_occupancy_rate)
         ? `${number.format(housing.housing_occupancy_rate * 100)}%`
         : "—";
@@ -1483,7 +1494,7 @@
       lessonPage = Math.min(lessonPage, pageCount - 1);
       $("#bk").html(
         visibleLessons.map(({ lesson, index }) =>
-          `<button class="ui-btn lesson-card w-full${done[index] != null && (!lessonPath.length || done[index] >= 3) ? " lesson-completed" : ""}" data-b="${index}" ${lessonPath.length && pathPosition >= 0 && lessonPath.indexOf(lesson.id) > pathPosition ? "disabled" : ""}><span class="lesson-card-icon text-base">${done[index] != null && (!lessonPath.length || done[index] >= 3) ? "✅" : "📖"}</span><span class="min-w-0 flex-1"><span class="block text-xs font-bold">${lessonPath.length ? lessonPath.indexOf(lesson.id) + 1 : index + 1}. ${escapeHTML(lesson.title)}</span><span class="block text-[10px] text-slate-400">${escapeHTML(lesson.subject)}${done[index] != null ? ` · ${escapeHTML(translate("score", { score: done[index] }))}` : ""}</span>${lessonUnlockMarkup(index)}</span><i class="bi bi-chevron-right lesson-card-arrow text-xs" aria-hidden="true"></i></button>`
+          `<button class="ui-btn lesson-card w-full${done[index] != null && (!lessonPath.length || done[index] >= 3) ? " lesson-completed" : ""}" data-b="${index}" ${lessonPath.length && pathPosition >= 0 && lessonPath.indexOf(lesson.id) > pathPosition ? "disabled" : ""}><i class="bi ${done[index] != null && (!lessonPath.length || done[index] >= 3) ? "bi-check-circle-fill" : "bi-book-half"} lesson-card-icon" aria-hidden="true"></i><span class="min-w-0 flex-1"><span class="block text-xs font-bold">${lessonPath.length ? lessonPath.indexOf(lesson.id) + 1 : index + 1}. ${escapeHTML(lesson.title)}</span><span class="block text-[10px] text-slate-400">${escapeHTML(lesson.subject)}${done[index] != null ? ` · ${escapeHTML(translate("score", { score: done[index] }))}` : ""}</span>${lessonUnlockMarkup(index)}</span><i class="bi bi-chevron-right lesson-card-arrow text-xs" aria-hidden="true"></i></button>`
         ).join("")
       );
       $("#lesson-page").text(translate("lessonPage", { page: lessonPage + 1, total: pageCount }));
@@ -1492,9 +1503,9 @@
       $("#nt").html(notes.length
         ? notes.map(note => {
           const lesson = LESSONS.find(item => item.id === note.lessonId);
-          return `<p class="rounded-lg bg-slate-50 p-3 leading-relaxed"><b class="block text-slate-700">${escapeHTML(lesson?.title ?? note.b ?? note.lessonId)}</b><span class="mt-1 block">${escapeHTML(note.x)}</span></p>`;
+          return `<article class="lesson-note-entry"><h3 class="lesson-note-entry-title"><i class="bi bi-journal-bookmark-fill" aria-hidden="true"></i><span>${escapeHTML(lesson?.title ?? note.b ?? note.lessonId)}</span></h3><p class="lesson-note-entry-copy"><i class="bi bi-chat-left-text-fill" aria-hidden="true"></i><span>${escapeHTML(note.x)}</span></p></article>`;
         }).join("")
-        : escapeHTML(translate("noNotes")));
+        : `<div class="lesson-notes-empty"><i class="bi bi-journal-x" aria-hidden="true"></i><span>${escapeHTML(translate("noNotes"))}</span></div>`);
       persistPlayerProgress();
       scheduleProgressSave();
     }
@@ -1548,15 +1559,28 @@
           category: item.label, buildings: item.unlocked
         }));
         button.title = item.label;
+        const categoryIcon = document.createElement("span");
+        categoryIcon.className = "building-category-badge-icon";
         const icon = document.createElement("i");
         icon.className = `bi ${BUILDING_CATEGORY_ICONS[item.category] || BUILDING_CATEGORY_ICONS.other}`;
         icon.setAttribute("aria-hidden", "true");
+        categoryIcon.append(icon);
         const name = document.createElement("span");
+        name.className = "building-category-badge-name";
         name.textContent = item.label;
         const count = document.createElement("span");
         count.className = "building-category-badge-count";
-        count.textContent = item.unlocked;
-        button.append(icon, name, count);
+        const countIcon = document.createElement("i");
+        countIcon.className = "bi bi-building-fill";
+        countIcon.setAttribute("aria-hidden", "true");
+        const countValue = document.createElement("span");
+        countValue.textContent = item.unlocked;
+        count.append(countIcon, countValue);
+        const selectedIcon = document.createElement("i");
+        selectedIcon.className = "bi bi-check-circle-fill building-category-badge-selected";
+        selectedIcon.setAttribute("aria-hidden", "true");
+        selectedIcon.hidden = item.category !== buildingCategory;
+        button.append(categoryIcon, name, count, selectedIcon);
         return button;
       }));
       $("#building-selection").text(translate("buildingSelection", {
@@ -1698,7 +1722,23 @@
       const lessonPanel = $("#rd")[0];
       lessonPanel.hidden = false;
       const passed = done[bookIndex] != null && (!lessonPath.length || done[bookIndex] >= 3);
-      lessonPanel.innerHTML = `<div class="mb-2 flex flex-wrap items-center gap-2"><b class="text-sm text-slate-900">${escapeHTML(translate("lessonTitle", { number: lessonPath.length ? lessonPath.indexOf(lesson.id) + 1 : bookIndex + 1, title: lesson.title }))}</b><span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">${escapeHTML(lesson.subject)}</span></div><ul class="lesson-list text-xs">${lesson.facts.map(fact => `<li>${escapeHTML(fact)}</li>`).join("")}</ul><textarea id="ta" class="note-area mt-3" maxlength="5000" placeholder="${escapeHTML(translate("notePlaceholder"))}"></textarea><div class="mt-2 flex flex-wrap gap-2"><button id="sv" class="secondary-btn">${escapeHTML(translate("saveNote"))}</button><button id="tt" class="primary-btn !px-3 !py-2 !text-xs" ${passed ? "disabled" : ""}>${escapeHTML(translate(passed ? "testCompleted" : "takeTest"))}</button></div><p class="mt-2 text-[11px] text-slate-400" id="hint">${escapeHTML(translate(passed ? "alreadyCompleted" : lessonPath.length ? "retryNoteOptional" : "noteOptional"))}</p>`;
+      const lessonNumber = lessonPath.length
+        ? lessonPath.indexOf(lesson.id) + 1
+        : bookIndex + 1;
+      lessonPanel.innerHTML = renderTemplate("lesson-reading-template", {
+        lessonTitle: translate("lessonTitle", { number: lessonNumber, title: lesson.title }),
+        subject: lesson.subject,
+        keyIdeasLabel: translate("lessonKeyIdeas"),
+        facts: lesson.facts,
+        thinkingLabel: translate("yourThinking"),
+        notePlaceholder: translate("notePlaceholder"),
+        saveNoteLabel: translate("saveNote"),
+        passed,
+        testIcon: passed ? "bi-check-circle-fill" : "bi-patch-question-fill",
+        testLabel: translate(passed ? "testCompleted" : "takeTest"),
+        hintIcon: passed ? "bi-check-circle-fill" : "bi-info-circle-fill",
+        hintText: translate(passed ? "alreadyCompleted" : lessonPath.length ? "retryNoteOptional" : "noteOptional")
+      });
       $("#ta").val(noteDrafts[lesson.id] || "");
       if (scroll) lessonPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
@@ -1709,18 +1749,44 @@
         currentQuestionStartedAt = Date.now();
         trackEvent("question_viewed", { book_id: tq.b, q_index: tq.i });
       }
-      $("#rd").html(
-        `<div class="mb-3 flex items-center justify-between gap-3"><b class="text-sm text-slate-900">${escapeHTML(lesson.title)}</b><span class="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-500">${escapeHTML(translate("questionProgress", { current: tq.i + 1, total: lesson.questions.length }))}</span></div><p class="mb-3 text-sm font-semibold text-slate-800">${escapeHTML(question.prompt)}</p><div class="grid gap-2" id="ans">${question.options.map((option, optionIndex) => {
-          const answerMarker = tq.lock
-            ? tq.answerResult && option.id === tq.answerResult.correct_option_id
-              ? "✓ "
-              : optionIndex === tq.selectedOptionIndex && tq.answerResult ? "✕ " : ""
-            : "";
-          const selectedClass = tq.lock && tq.answerResult &&
-            option.id === tq.answerResult.correct_option_id ? " on" : "";
-          return `<button class="ui-btn w-full${selectedClass}" data-a="${optionIndex}" ${tq.lock ? "disabled" : ""}>${answerMarker}${escapeHTML(option.text)}</button>`;
-        }).join("")}</div><p id="fb" class="mt-3 text-xs text-slate-600"></p>`
-      );
+      const questionCount = lesson.questions.length;
+      const progressLabel = translate("questionProgress", {
+        current: tq.i + 1, total: questionCount
+      });
+      const progressPercent = Math.round(((tq.i + 1) / questionCount) * 100);
+      const options = question.options.map((option, optionIndex) => {
+        const isCorrect = tq.answerResult?.correct_option_id === option.id;
+        const isSelected = tq.selectedOptionIndex === optionIndex;
+        const stateClass = tq.answerResult && isCorrect
+          ? " lesson-answer-correct on"
+          : tq.answerResult && isSelected ? " lesson-answer-incorrect" : "";
+        const icon = tq.answerPending && isSelected
+          ? "bi-hourglass-split"
+          : tq.answerResult && isCorrect
+            ? "bi-check-circle-fill"
+            : tq.answerResult && isSelected
+              ? "bi-x-circle-fill"
+              : "bi-circle";
+        return {
+          index: optionIndex,
+          text: option.text,
+          stateClass,
+          icon,
+          selected: isSelected,
+          disabled: Boolean(tq.lock)
+        };
+      });
+      $("#rd").html(renderTemplate("lesson-quiz-template", {
+        title: lesson.title,
+        progressLabel,
+        questionCount,
+        questionNumber: tq.i + 1,
+        progressPercent,
+        prompt: question.prompt,
+        options,
+        pending: Boolean(tq.lock && tq.answerPending),
+        checkingAnswer: translate("checkingAnswer")
+      }));
       if (tq.lock && tq.answerResult) renderQuizFeedback();
       else if (tq.lock && !tq.answerPending) void restoreQuizAnswerResult();
     }
@@ -1799,9 +1865,16 @@
 
     function renderQuizFeedback() {
       const feedbackKey = tq.answerResult.is_correct ? "mostAccurate" : "notAccurate";
-      $("#fb").html(
-        `<div class="rounded-xl bg-slate-50 p-3"><b>${escapeHTML(translate(feedbackKey))}.</b> ${escapeHTML(tq.answerResult.feedback)}<div class="mt-3"><button class="primary-btn !px-3 !py-2 !text-xs" data-n="1">${escapeHTML(translate(tq.i + 1 < LESSONS[tq.b].questions.length ? "nextQuestion" : "seeResult"))}</button></div></div>`
-      );
+      const feedbackIcon = tq.answerResult.is_correct
+        ? "bi-check-circle-fill"
+        : "bi-exclamation-circle-fill";
+      $("#fb").html(renderTemplate("lesson-feedback-template", {
+        correct: tq.answerResult.is_correct,
+        icon: feedbackIcon,
+        heading: translate(feedbackKey),
+        feedback: tq.answerResult.feedback,
+        nextLabel: translate(tq.i + 1 < LESSONS[tq.b].questions.length ? "nextQuestion" : "seeResult")
+      }));
     }
 
     function advanceQuiz() {
@@ -1874,9 +1947,11 @@
       const unlockedText = unlockedBuildings.length
         ? translate("unlockedBuildings", { buildings: unlockedBuildings.map(type => `${BUILDING_DEFINITIONS[type].icon} ${BUILDING_DEFINITIONS[type].name}`).join(", ") })
         : translate(score < 3 ? "needThreePoints" : "noBuildingsUnlocked");
-      $("#rd").html(
-        `<div class="rounded-xl bg-emerald-50 p-4"><b class="text-base text-emerald-900">${escapeHTML(translate("result", { score }))}</b><p class="mt-1 text-xs text-emerald-800">${escapeHTML(translate("energyEarned", { score: energyEarned ?? score }))}</p><p class="mt-2 text-xs text-slate-600">${escapeHTML(unlockedText)}</p></div>`
-      );
+      $("#rd").html(renderTemplate("lesson-result-template", {
+        resultLabel: translate("result", { score }),
+        energyLabel: translate("energyEarned", { score: energyEarned ?? score }),
+        unlockedText
+      }));
     }
 
     function handleGameAction(event) {
@@ -1903,7 +1978,9 @@
         delete noteDrafts[LESSONS[cur].id];
         $("#ta").val("");
         if (done[cur] == null) {
-          $("#hint").text(translate("noteSaved"));
+          $("#hint")
+            .addClass("lesson-note-hint-success")
+            .html(`<i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>${escapeHTML(translate("noteSaved"))}</span>`);
         }
         trackEvent("note_saved", { book_id: cur, char_count: value.length, note_count: notes.length });
         renderInterface();
