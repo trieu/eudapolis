@@ -5,6 +5,7 @@ import subprocess
 import sys
 import threading
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from dotenv import load_dotenv
@@ -75,6 +76,33 @@ def test_default_openai_timeout_allows_long_lesson_batches(monkeypatch):
     assert settings.openai_timeout == 300
 
 
+def test_lesson_prompt_renders_world_setting_and_schema_contract():
+    renderer = lesson_seeder.LessonPromptRenderer(lesson_seeder.PROMPT_DIR)
+    system_prompt, user_prompt = renderer.render({"scenario_numbers": [1, 2]})
+
+    assert "Eudapolis is the name of the world, not a city" in system_prompt
+    assert "Do not call Eudapolis a city" in system_prompt
+    assert "Never invent fictional city names" in system_prompt
+    assert "exactly two different multiple-choice questions" in system_prompt
+    assert "exactly four distinct" in system_prompt
+    assert "Generate exactly 2 lessons" in user_prompt
+
+
+def test_changing_system_prompt_changes_cache_fingerprint(tmp_path):
+    for name in ("system.j2", "user.j2"):
+        (tmp_path / name).write_bytes((lesson_seeder.PROMPT_DIR / name).read_bytes())
+    original = lesson_seeder.LessonPromptRenderer(tmp_path)
+    system_template = tmp_path / "system.j2"
+    system_template.write_text(
+        system_template.read_text(encoding="utf-8") + "\nAdditional instruction.\n",
+        encoding="utf-8",
+    )
+
+    updated = lesson_seeder.LessonPromptRenderer(tmp_path)
+
+    assert original.prompt_hash != updated.prompt_hash
+
+
 def make_lesson(title="Community planning"):
     return GeneratedLesson.model_validate({
         "scenario_number": 1,
@@ -114,6 +142,28 @@ def make_lesson(title="Community planning"):
     })
 
 
+@pytest.mark.parametrize("field", ["learning_objectives", "facts", "constraints"])
+def test_generated_lessons_reject_blank_list_items(field):
+    lesson_data = make_lesson().model_dump()
+    if field == "constraints":
+        lesson_data["scenario"][field][0] = "   "
+    else:
+        lesson_data[field][0] = "   "
+    lesson = GeneratedLesson.model_validate(lesson_data)
+
+    with pytest.raises(ValueError, match="must not be empty"):
+        lesson_seeder.LessonValidator.validate(lesson, 1)
+
+
+def test_generated_lessons_reject_duplicate_constraints():
+    lesson_data = make_lesson().model_dump()
+    lesson_data["scenario"]["constraints"][1] = "LAND IS LIMITED!"
+    lesson = GeneratedLesson.model_validate(lesson_data)
+
+    with pytest.raises(ValueError, match="Duplicate constraints"):
+        lesson_seeder.LessonValidator.validate(lesson, 1)
+
+
 def make_record(title="Community planning"):
     return LessonMapper().to_entity(
         draft=make_lesson(title),
@@ -142,6 +192,58 @@ def test_category_context_matches_catalog_without_exposing_gameplay_values():
             for building in expected
         ]
         assert "buildings" not in category
+
+
+def test_generator_renders_localized_catalog_context_without_game_mechanics(monkeypatch):
+    requests = []
+
+    def parse(**kwargs):
+        requests.append(kwargs)
+        return SimpleNamespace(
+            id="test-response",
+            output_parsed=lesson_seeder.GeneratedLessonBatch(lessons=[make_lesson()]),
+        )
+
+    monkeypatch.setattr(
+        lesson_seeder, "OpenAI",
+        lambda **kwargs: SimpleNamespace(responses=SimpleNamespace(parse=parse)),
+    )
+    settings = lesson_seeder.Settings(
+        openai_api_key="test-key",
+        openai_model="test-model",
+        reasoning_effort="low",
+        openai_timeout=1,
+        openai_retries=0,
+        database_url=None,
+        prompt_dir=lesson_seeder.PROMPT_DIR,
+        openai_max_output_tokens=32000,
+    )
+    generator = lesson_seeder.OpenAILessonGenerator(settings)
+    catalog = lesson_seeder.CatalogLoader(lesson_seeder.CATALOG_PATH).load()
+
+    for category in catalog["categories"]:
+        context = _category_context(category, catalog)
+        for language in ("en", "vi"):
+            result = generator.generate_batch(context, language, "easy", [1])
+            request = requests[-1]
+            user_prompt = request["input"][1]["content"]
+            payload = json.loads(user_prompt.split("```json\n", 1)[1].split("\n```", 1)[0])
+
+            assert payload["category"] == {
+                "id": category["id"],
+                "name": category[language],
+                "tradeoff": category["tradeoffs"][language],
+                "available_buildings": [
+                    {"id": building["id"], "name": building[language]}
+                    for building in catalog["buildings"]
+                    if building["category"] == category["id"]
+                ],
+            }
+            assert payload["questions_per_lesson"] == 2
+            assert payload["options_per_question"] == 4
+            assert payload["scenario_blueprints"][0]["scenario_number"] == 1
+            assert request["text_format"] is lesson_seeder.GeneratedLessonBatch
+            assert result.lessons[0].scenario_number == 1
 
 
 def test_mapper_keeps_answer_key_out_of_public_content():
@@ -418,7 +520,8 @@ def test_religion_batch_appends_to_legacy_lesson_orders(tmp_path):
     assert partial_records[0].sort_order == 1800
 
 
-def test_update_option_regenerates_only_the_requested_cache_file(tmp_path):
+@pytest.mark.parametrize("batch_size", [2, 10])
+def test_update_option_regenerates_only_the_requested_cache_file(tmp_path, batch_size):
     cache = LessonGenerationCache(tmp_path / "lessons")
     category = {
         "id": "community",
@@ -426,12 +529,13 @@ def test_update_option_regenerates_only_the_requested_cache_file(tmp_path):
         "impacts": [0, 0, 1],
     }
     catalog = {"categories": [category]}
-    target = cache.batch_path("en", "easy", "community", [1, 2])
+    scenario_numbers = list(range(1, batch_size + 1))
+    target = cache.batch_path("en", "easy", "community", scenario_numbers)
     cache.save(
         GenerationResult(
             lessons=[
                 GeneratedLesson.model_validate({**make_lesson().model_dump(), "scenario_number": number})
-                for number in [1, 2]
+                for number in scenario_numbers
             ],
             response_id="old-response",
             model_name="previous-model",
@@ -441,7 +545,7 @@ def test_update_option_regenerates_only_the_requested_cache_file(tmp_path):
         language_code="en",
         difficulty="easy",
         category_id="community",
-        scenario_numbers=[1, 2],
+        scenario_numbers=scenario_numbers,
         catalog_hash="old-catalog-hash",
     )
 
@@ -484,12 +588,12 @@ def test_update_option_regenerates_only_the_requested_cache_file(tmp_path):
 
     assert updated_path == target.resolve()
     assert len(generator.calls) == 1
-    assert generator.calls[0][1:] == ("en", "easy", [1, 2])
+    assert generator.calls[0][1:] == ("en", "easy", scenario_numbers)
     updated = cache.load(
         language_code="en",
         difficulty="easy",
         category_id="community",
-        scenario_numbers=[1, 2],
+        scenario_numbers=scenario_numbers,
         catalog_hash=json.loads(target.read_text(encoding="utf-8"))["catalog_hash"],
         expected_model_name="gpt-6-luna",
         expected_reasoning_effort="low",

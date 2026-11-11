@@ -174,7 +174,11 @@ Lesson-seeder options include `--dry-run`, `--workers N` (up to 16),
 `--max-batches N`, `--model MODEL`, `--force`, and `--skip-catalog-check`.
 `--force` only updates AI-authored lessons; human- and system-authored records
 are not overwritten. `--skip-catalog-check` accepts structurally valid caches
-even when their catalog hash is stale; use it only intentionally. The
+even when their catalog hash is stale; use it only intentionally. Prompt
+templates and the output schema are fingerprinted: changing either invalidates
+existing lesson caches, even with `--skip-catalog-check`. Use `--refresh-cache`
+to regenerate affected batches; this makes new OpenAI requests and may incur
+charges. The
 `--update FILE` form replaces one local lesson cache without writing to the
 database. Run only one seeder process against a given cache/database at a time.
 

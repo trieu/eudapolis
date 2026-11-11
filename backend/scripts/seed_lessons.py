@@ -70,6 +70,7 @@ ReasoningEffort = Literal["none", "low", "medium", "high", "xhigh", "max"]
 SCENARIOS_PER_CATEGORY = 30
 
 LESSONS_PER_REQUEST = 6
+MAX_LESSONS_PER_REQUEST = 10
 DEFAULT_WORKERS = 4
 MAX_WORKERS = 16
 
@@ -380,7 +381,7 @@ class GeneratedLesson(StrictSchema):
 class GeneratedLessonBatch(StrictSchema):
     lessons: list[GeneratedLesson] = Field(
         min_length=1,
-        max_length=10,
+        max_length=MAX_LESSONS_PER_REQUEST,
         description="One complete lesson for every requested scenario number.",
     )
 
@@ -1010,9 +1011,21 @@ class LessonValidator:
         if len(lesson.questions) != QUESTIONS_PER_LESSON:
             raise ValueError("Invalid question count")
 
+        for field, values in (
+            ("Learning objectives", lesson.learning_objectives),
+            ("Facts", lesson.facts),
+            ("Constraints", lesson.scenario.constraints),
+        ):
+            if any(not value.strip() for value in values):
+                raise ValueError(f"{field} must not be empty")
+
         fact_text = [cls._normalize(value) for value in lesson.facts]
         if len(fact_text) != len(set(fact_text)):
             raise ValueError(f"Duplicate educational facts in lesson {scenario_number}")
+
+        constraint_text = [cls._normalize(value) for value in lesson.scenario.constraints]
+        if len(constraint_text) != len(set(constraint_text)):
+            raise ValueError(f"Duplicate constraints in lesson {scenario_number}")
 
         question_text = [cls._normalize(question.prompt) for question in lesson.questions]
         if len(question_text) != len(set(question_text)):
@@ -1394,8 +1407,8 @@ class LessonSeeder:
                 f"Scenario count must be between 1 and {len(SCENARIO_LENSES)} "
                 "because each scenario number maps to a distinct curriculum lens"
             )
-        if not 1 <= batch_size <= 10:
-            raise ValueError("Batch size must be between 1 and 10")
+        if not 1 <= batch_size <= MAX_LESSONS_PER_REQUEST:
+            raise ValueError(f"Batch size must be between 1 and {MAX_LESSONS_PER_REQUEST}")
         if not languages or len(languages) != len(set(languages)):
             raise ValueError("Languages must be non-empty and unique")
         unsupported_languages = sorted(set(languages) - set(LANGUAGE_NAMES))
@@ -1619,7 +1632,7 @@ def update_lesson_cache_file(
         or not scenario_numbers
         or scenario_numbers[0] < 1
         or scenario_numbers[-1] > SCENARIOS_PER_CATEGORY
-        or len(scenario_numbers) > LESSONS_PER_REQUEST
+        or len(scenario_numbers) > MAX_LESSONS_PER_REQUEST
     ):
         raise ValueError(f"Invalid lesson batch in update target: {filename}")
 
@@ -1757,7 +1770,7 @@ def build_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--skip-catalog-check",
         action="store_true",
-        help="Accept valid local lesson caches whose catalog hash is stale; no new generation requests",
+        help="Accept valid local lesson caches whose catalog hash is stale; missing caches still generate",
     )
 
     parser.add_argument(
