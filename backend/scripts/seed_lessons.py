@@ -587,8 +587,6 @@ class LessonGenerationCache:
         category_id: str,
         scenario_numbers: list[int],
         catalog_hash: str,
-        expected_model_name: str,
-        expected_reasoning_effort: ReasoningEffort,
         prompt_hash: str,
         refresh: bool = False,
         skip_catalog_check: bool = False,
@@ -610,18 +608,23 @@ class LessonGenerationCache:
                 "language_code": language_code,
                 "difficulty": difficulty,
                 "scenario_numbers": scenario_numbers,
-                "model_name": expected_model_name,
-                "reasoning_effort": expected_reasoning_effort,
-                "prompt_version": PROMPT_VERSION,
-                "prompt_hash": prompt_hash,
             }
             if not skip_catalog_check:
-                expected_metadata["catalog_hash"] = catalog_hash
-            if not isinstance(payload, dict) or any(
-                payload.get(key) != value
-                for key, value in expected_metadata.items()
-            ):
-                raise ValueError("Cache metadata does not match this generation")
+                expected_metadata.update({
+                    "catalog_hash": catalog_hash,
+                    "prompt_version": PROMPT_VERSION,
+                    "prompt_hash": prompt_hash,
+                })
+            if not isinstance(payload, dict):
+                raise ValueError("Cache must contain a JSON object")
+            mismatched_metadata = [
+                key for key, value in expected_metadata.items()
+                if payload.get(key) != value
+            ]
+            if mismatched_metadata:
+                raise ValueError(
+                    "Cache metadata mismatch: " + ", ".join(mismatched_metadata)
+                )
             lessons = GeneratedLessonBatch.model_validate(
                 {"lessons": payload["lessons"]}
             ).lessons
@@ -646,8 +649,9 @@ class LessonGenerationCache:
         except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
             raise RuntimeError(
                 f"Invalid lesson cache {path}: {error}. "
-                "Use --refresh-cache to replace it, or "
-                "--skip-catalog-check to reuse it when only catalog metadata is stale."
+                "Use --refresh-cache to regenerate stale prompt/schema content; "
+                "--skip-catalog-check bypasses catalog and prompt fingerprints, "
+                "but still validates cache identity and lesson structure."
             ) from error
 
         return GenerationResult(
@@ -1444,8 +1448,8 @@ class LessonSeeder:
         summary = SeedSummary(total_batches=total_batches)
         if skip_catalog_check:
             logger.warning(
-                "Skipping lesson cache catalog-hash checks; cached lesson content "
-                "may describe an older catalog."
+                "Skipping lesson cache catalog and prompt fingerprint checks; "
+                "reused lessons may reflect older catalog or prompt content."
             )
         catalog_hash = _catalog_hash(catalog)
         batches = (
@@ -1543,8 +1547,6 @@ class LessonSeeder:
         expected_prompt_hash = getattr(self.generator, "prompt_hash", "")
         generation = self.cache.load(
             **cache_args,
-            expected_model_name=self.model_name,
-            expected_reasoning_effort=self.reasoning_effort,
             prompt_hash=expected_prompt_hash,
             refresh=refresh_cache,
             skip_catalog_check=skip_catalog_check,
@@ -1770,7 +1772,10 @@ def build_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--skip-catalog-check",
         action="store_true",
-        help="Accept valid local lesson caches whose catalog hash is stale; missing caches still generate",
+        help=(
+            "Reuse structurally valid caches despite stale catalog or prompt "
+            "fingerprints; missing caches still generate"
+        ),
     )
 
     parser.add_argument(

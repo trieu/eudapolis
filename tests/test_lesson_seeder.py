@@ -408,7 +408,7 @@ def test_force_publish_updates_existing_published_lesson_from_cache(tmp_path):
         engine.dispose()
 
 
-def test_skip_catalog_check_reuses_valid_stale_cache(tmp_path):
+def test_skip_catalog_check_reuses_cache_with_stale_catalog_and_prompt_hashes(tmp_path):
     cache = LessonGenerationCache(tmp_path / "lessons")
     generator = FakeLessonGenerator()
     seeder = LessonSeeder(
@@ -423,7 +423,7 @@ def test_skip_catalog_check_reuses_valid_stale_cache(tmp_path):
         GenerationResult(
             lessons=[make_lesson()], response_id="stale-response",
             model_name="test-model", reasoning_effort="low",
-            prompt_hash="test-prompt-hash",
+            prompt_hash="old-prompt-hash",
         ),
         language_code="en", difficulty="easy", category_id="community",
         scenario_numbers=[1], catalog_hash="old-catalog-hash",
@@ -439,13 +439,46 @@ def test_skip_catalog_check_reuses_valid_stale_cache(tmp_path):
     assert generator.calls == 0
 
 
+def test_skip_catalog_check_still_validates_cached_lesson_structure(tmp_path):
+    cache = LessonGenerationCache(tmp_path / "lessons")
+    cache_path = cache.batch_path("en", "easy", "community", [1])
+    cache.save(
+        GenerationResult(
+            lessons=[make_lesson()],
+            response_id="old-prompt-response",
+            model_name="test-model",
+            reasoning_effort="low",
+            prompt_hash="old-prompt-hash",
+        ),
+        language_code="en",
+        difficulty="easy",
+        category_id="community",
+        scenario_numbers=[1],
+        catalog_hash="old-catalog-hash",
+    )
+    payload = json.loads(cache_path.read_text(encoding="utf-8"))
+    payload["lessons"][0]["title"] = "bad"
+    cache_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="Invalid lesson cache"):
+        cache.load(
+            language_code="en",
+            difficulty="easy",
+            category_id="community",
+            scenario_numbers=[1],
+            catalog_hash="new-catalog-hash",
+            prompt_hash="new-prompt-hash",
+            skip_catalog_check=True,
+        )
+
+
 def test_skip_catalog_check_is_available_but_not_allowed_for_update():
     args = build_argument_parser().parse_args(["--skip-catalog-check", "--force"])
     assert args.skip_catalog_check is True
     assert args.force is True
 
 
-def test_seeder_rejects_cache_with_different_generation_settings(tmp_path):
+def test_seeder_reuses_cache_with_different_generation_settings(tmp_path):
     generator = FakeLessonGenerator()
     cache = LessonGenerationCache(tmp_path / "lessons")
     category = {
@@ -484,16 +517,18 @@ def test_seeder_rejects_cache_with_different_generation_settings(tmp_path):
         reasoning_effort="high",
     )
 
-    with pytest.raises(RuntimeError, match="Use --refresh-cache"):
-        seeder._prepare_batch(
-            batch,
-            catalog_hash="catalog-hash",
-            scenarios_per_category=1,
-            category_count=1,
-            publish=True,
-            refresh_cache=False,
-        )
+    records = seeder._prepare_batch(
+        batch,
+        catalog_hash="catalog-hash",
+        scenarios_per_category=1,
+        category_count=1,
+        publish=True,
+        refresh_cache=False,
+    )
+
     assert generator.calls == 0
+    assert records[0].metadata_json["generator"]["model"] == "previous-model"
+    assert records[0].metadata_json["generator"]["response_id"] == "cached-response"
 
 
 def test_religion_batch_appends_to_legacy_lesson_orders(tmp_path):
@@ -595,8 +630,6 @@ def test_update_option_regenerates_only_the_requested_cache_file(tmp_path, batch
         category_id="community",
         scenario_numbers=scenario_numbers,
         catalog_hash=json.loads(target.read_text(encoding="utf-8"))["catalog_hash"],
-        expected_model_name="gpt-6-luna",
-        expected_reasoning_effort="low",
         prompt_hash="test-prompt-hash",
     )
     assert updated is not None
