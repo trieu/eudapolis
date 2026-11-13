@@ -7,7 +7,8 @@ export class EmergencyResponseModel extends BuildingModel {
     "emergency_center": "emergencyCenter",
     "ambulance_depot": "ambulanceDepot",
     "rescue_station": "rescueStation",
-    "emergency_supply_depot": "emergencySupplyDepot"
+    "emergency_supply_depot": "emergencySupplyDepot",
+    "hazmat_response_unit": "hazmatResponseUnit"
   };
   build(ctx) {
     const variant = BuildingModel.pick(EmergencyResponseModel.variants, ctx.type);
@@ -129,5 +130,22 @@ export class EmergencyResponseModel extends BuildingModel {
     add("Emergency supply forklift", "box", [.33, .19, -.32], [.2, .2, .18], gold);
     add("Emergency supply forklift mast", "box", [.25, .32, -.2], [.035, .4, .035], dark);
     add("Emergency supply alert beacon", "sphere", [0, .78, -.16], [.1, .1, .1], red);
+  }
+
+  hazmatResponseUnit(ctx) {
+    const { add, accent, palette: { dark, white, gold, red } } = ctx;
+    this.foundation(ctx, "Hazmat response station apron");
+    add("Hazmat response station building", "box", [0, .35, -.16], [.82, .54, .52], white);
+    add("Hazmat response station roof", "box", [0, .65, -.16], [.92, .08, .62], accent);
+    add("Hazmat response vehicle", "box", [0, .19, .4], [.58, .24, .27], gold);
+    add("Hazmat response vehicle cab", "box", [.19, .32, .4], [.2, .16, .25], white);
+    add("Hazmat response vehicle windshield", "box", [.19, .33, .53], [.14, .11, .025], dark);
+    add("Hazmat response vehicle stripe", "box", [-.04, .21, .54], [.28, .045, .02], red);
+    for (const x of [-.2, .2]) {
+      add("Hazmat response vehicle wheel", "cylinder", [x, .11, .46], [.12, .09, .12], dark, [0, 0, 90]);
+    }
+    add("Hazmat response equipment locker", "box", [-.3, .22, -.3], [.18, .3, .18], gold);
+    add("Hazmat response equipment locker latch", "box", [-.3, .23, -.2], [.04, .1, .02], dark);
+    add("Hazmat response station alert beacon", "sphere", [0, .78, -.16], [.1, .1, .1], red);
   }
 }

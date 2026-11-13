@@ -6,13 +6,51 @@ export class PublicTransitModel extends BuildingModel {
     "bus_station": "busStation",
     "rail_station": "railStation",
     "bicycle_hub": "bicycleHub",
-    "metro_station": "metroStation"
+    "metro_station": "metroStation",
+    "tram_stop": "tramStop",
+    "park_and_ride": "parkAndRide"
   };
   build(ctx) {
     const variant = BuildingModel.pick(PublicTransitModel.variants, ctx.type);
     if (!variant) throw new Error("Unknown public transit building type: " + ctx.type);
     this[variant](ctx);
   }
+
+  tramStop(ctx) {
+    const { add, accent, palette: { stone, dark, wood, glass, white, blue, gold } } = ctx;
+    const rail = ctx.mat("tram-stop-rail", "#44535a", { metalness: .3 });
+    const tram = ctx.mat("tram-car", "#3f8fbd", { gloss: 65 });
+    add("Tram stop platform", "box", [0, .07, -.25], [.96, .12, .3], stone);
+    for (const x of [-.2, .2]) add("Tram stop rail", "box", [x, .11, .22], [.035, .035, .94], rail);
+    for (const z of [-.22, .02, .26, .5]) add("Tram stop sleeper", "box", [0, .08, z], [.62, .025, .07], wood);
+    add("Tram stop canopy", "box", [0, .61, -.28], [.82, .08, .45], accent);
+    for (const x of [-.35, .35]) add("Tram stop canopy post", "cylinder", [x, .35, -.28], [.04, .52, .04], dark);
+    add("Tram stop shelter glass", "box", [0, .34, -.48], [.64, .34, .025], glass);
+    add("Tram stop bench", "box", [0, .22, -.39], [.4, .06, .1], wood);
+    add("Tram stop tram car", "box", [0, .34, .27], [.66, .34, .36], tram);
+    add("Tram stop tram windshield", "box", [0, .38, .46], [.28, .16, .025], glass);
+    for (const x of [-.22, 0, .22]) add("Tram stop tram window", "box", [x, .39, .085], [.13, .14, .025], glass);
+    add("Tram stop destination display", "box", [0, .57, .46], [.22, .055, .025], gold);
+    add("Tram stop overhead mast", "cylinder", [.42, .49, .08], [.025, .82, .025], dark);
+    add("Tram stop overhead wire", "box", [.18, .9, .18], [.54, .02, .025], blue);
+  }
+
+  parkAndRide(ctx) {
+    const { add, accent, palette: { stone, dark, wood, glass, white, gold } } = ctx;
+    const bus = ctx.mat("park-ride-shuttle", "#d9a83f");
+    add("Park and ride lot", "box", [0, .045, 0], [.98, .08, .94], stone);
+    for (const x of [-.34, -.12, .12, .34]) {
+      add("Park and ride parking stripe", "box", [x, .09, -.1], [.012, .015, .35], white);
+    }
+    add("Park and ride bus shelter roof", "box", [0, .55, -.34], [.78, .07, .3], accent);
+    for (const x of [-.32, .32]) add("Park and ride shelter post", "cylinder", [x, .3, -.34], [.035, .48, .035], dark);
+    add("Park and ride shelter panel", "box", [0, .31, -.49], [.56, .28, .02], glass);
+    add("Park and ride bench", "box", [0, .2, -.41], [.38, .06, .1], wood);
+    add("Park and ride shuttle bus", "box", [0, .27, .27], [.68, .3, .34], bus);
+    add("Park and ride bus windshield", "box", [0, .36, .445], [.34, .12, .025], glass);
+    add("Park and ride route sign", "box", [0, .64, .02], [.3, .12, .035], gold);
+  }
+
   busStation(ctx) {
     const { type, x, y } = ctx;
     const { stone, dark, wood, glass, white, red, gold, blue, accent } = ctx.materials;

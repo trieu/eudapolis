@@ -77,13 +77,28 @@ export class IndustryLogisticsModel extends CatalogModel {
     warehouse: "warehouse",
     distribution_center: "distributionCenter",
     workshop: "workshop",
-    repair_workshop: "repairWorkshop"
+    repair_workshop: "repairWorkshop",
+    cold_storage: "coldStorage"
   };
 
   build(ctx) {
     const variant = BuildingModel.pick(IndustryLogisticsModel.variants, ctx.type);
     if (!variant) throw new Error(`Unknown industrial building type: ${ctx.type}`);
     this[variant](ctx);
+  }
+
+  coldStorage(ctx) {
+    const { add, palette: { dark, white, blue } } = ctx;
+    const insulation = ctx.mat("cold-storage-panel", "#c5e7ee", { gloss: 58 });
+    add("Cold storage foundation", "box", [0, .055, 0], [.96, .11, .92], dark);
+    add("Cold storage facility", "box", [0, .34, -.08], [.76, .5, .62], white);
+    add("Cold storage roof", "box", [0, .61, -.08], [.86, .08, .72], blue);
+    add("Cold storage insulated wall panel", "box", [0, .37, .255], [.69, .42, .035], insulation);
+    for (const x of [-.25, .25]) {
+      add("Cold storage roll-up door", "box", [x, .25, .29], [.18, .3, .035], dark);
+      add("Cold storage compressor", "box", [x, .7, -.2], [.18, .14, .2], white);
+      add("Cold storage cooling fan", "cylinder", [x, .72, -.085], [.09, .08, .025], blue, [90, 0, 0]);
+    }
   }
 
   warehouse(ctx) {
@@ -385,7 +400,13 @@ export class LocalBusinessModel extends CatalogModel {
 /** Community arch plus youth-center / worship extras. */
 export class CommunityServicesModel extends CatalogModel {
   static categories = ["community_services"];
-  static variants = { youth_center: "youthCenter", place_of_worship: "placeOfWorship" };
+  static variants = {
+    youth_center: "youthCenter",
+    place_of_worship: "placeOfWorship",
+    social_welfare_office: "socialWelfareOffice",
+    senior_center: "seniorCenter",
+    volunteer_hub: "volunteerHub"
+  };
 
   addCommon(ctx, shell) {
     const { add, palette: { white, gold } } = ctx;
@@ -404,6 +425,46 @@ export class CommunityServicesModel extends CatalogModel {
     const { add, palette: { gold } } = ctx;
     add("Community worship dome", "sphere", [0, .93, -.04], [.4, .3, .4], gold);
   }
+
+  socialWelfareOffice(ctx) {
+    const { add, palette: { stone, wood, gold, white } } = ctx;
+    add("Social welfare office accessible ramp", "box", [0, .1, .42], [.46, .045, .2], stone, [0, 0, -6]);
+    add("Social welfare office service counter", "box", [0, .22, .37], [.46, .16, .08], wood);
+    add("Social welfare office notice board", "box", [0, .73, .22], [.42, .2, .035], gold);
+    for (const x of [-.13, 0, .13]) {
+      add("Social welfare office notice", "box", [x, .73, .245], [.07, .12, .012], white);
+    }
+  }
+
+  seniorCenter(ctx) {
+    const { add, palette: { stone, wood, leaf, gold, dark } } = ctx;
+    add("Senior center covered patio", "box", [0, .57, .38], [.78, .07, .2], wood);
+    for (const x of [-.32, .32]) {
+      add("Senior center patio post", "cylinder", [x, .34, .4], [.035, .46, .035], dark);
+    }
+    add("Senior center ramp", "box", [0, .1, .46], [.5, .045, .18], stone);
+    add("Senior center garden", "box", [.34, .08, -.35], [.22, .025, .22], leaf);
+    add("Senior center garden bench", "box", [-.31, .18, -.34], [.25, .045, .1], wood);
+    for (const x of [-.4, .4]) {
+      add("Senior center handrail", "cylinder", [x, .18, .46], [.022, .22, .022], dark);
+    }
+    add("Senior center sign", "box", [0, .83, .05], [.3, .12, .035], gold);
+  }
+
+  volunteerHub(ctx) {
+    const { add, palette: { wood, gold, blue, white, dark } } = ctx;
+    for (const x of [-.3, 0, .3]) {
+      add("Volunteer aid supply crate", "box", [x, .16, .4], [.2, .2, .18], x === 0 ? gold : wood);
+      add("Volunteer aid crate label", "box", [x, .18, .495], [.09, .05, .015], white);
+    }
+    add("Volunteer aid hub loading shelf", "box", [0, .38, -.34], [.62, .05, .24], dark);
+    add("Volunteer aid van", "box", [.04, .17, -.32], [.48, .22, .26], blue);
+    add("Volunteer aid van cab", "box", [.17, .29, -.32], [.2, .15, .25], white);
+    add("Volunteer aid van stripe", "box", [.04, .2, -.18], [.28, .035, .015], gold);
+    for (const x of [-.11, .19]) {
+      add("Volunteer aid van wheel", "cylinder", [x, .1, -.24], [.11, .08, .11], dark, [0, 0, 90]);
+    }
+  }
 }
 
 /** Public safety facilities with purpose-specific features. */
@@ -412,7 +473,9 @@ export class PublicSafetyModel extends CatalogModel {
   static variants = {
     police_station: "policeStation",
     security_center: "securityCenter",
-    safety_training_center: "safetyTrainingCenter"
+    safety_training_center: "safetyTrainingCenter",
+    neighborhood_watch: "neighborhoodWatch",
+    traffic_control_center: "trafficControlCenter"
   };
 
   build(ctx) {
@@ -478,12 +541,47 @@ export class PublicSafetyModel extends CatalogModel {
       add("Safety training crossing", "box", [0, .085, z], [.33, .015, .06], white);
     }
   }
+
+  neighborhoodWatch(ctx) {
+      const { add, palette: { wood, white, dark, blue, gold } } = ctx;
+      add("Neighborhood watch post platform", "box", [0, .05, 0], [.78, .1, .72], wood);
+      add("Neighborhood watch shelter", "box", [0, .34, -.1], [.56, .48, .48], white);
+      add("Neighborhood watch shelter roof", "box", [0, .6, -.1], [.68, .08, .58], blue);
+      add("Neighborhood watch counter", "box", [0, .23, .18], [.4, .14, .08], wood);
+      add("Neighborhood watch notice board", "box", [0, .45, .16], [.38, .2, .04], white);
+      add("Neighborhood watch camera pole", "cylinder", [.32, .55, -.25], [.03, .8, .03], dark);
+      add("Neighborhood watch camera", "box", [.32, .96, -.15], [.16, .1, .18], dark);
+      add("Neighborhood watch camera lens", "sphere", [.32, .96, -.05], [.06, .06, .04], gold);
+      add("Neighborhood watch entry light", "sphere", [-.3, .58, .16], [.09, .09, .09], gold);
+    }
+
+    trafficControlCenter(ctx) {
+      const { add, palette: { dark, stone, glass, blue, red, gold, leaf, white } } = ctx;
+      add("Traffic control center foundation", "box", [0, .055, 0], [.96, .11, .92], dark);
+      add("Traffic control center building", "box", [0, .34, -.08], [.76, .5, .62], stone);
+      add("Traffic control center roof", "box", [0, .61, -.08], [.86, .08, .72], blue);
+      add("Traffic control center entrance", "box", [0, .23, .25], [.16, .28, .035], dark);
+      add("Traffic control center operations screen", "box", [0, .48, .255], [.42, .23, .025], dark);
+      for (const x of [-.12, 0, .12]) {
+        add("Traffic control center display", "box", [x, .49, .275], [.06, .14, .012], glass);
+      }
+      add("Traffic signal mast", "cylinder", [.38, .48, -.28], [.035, .82, .035], dark);
+      add("Traffic signal housing", "box", [.38, .76, -.22], [.14, .34, .1], dark);
+      for (const [y, color] of [[.85, red], [.76, gold], [.67, leaf]]) {
+        add("Traffic signal lamp", "sphere", [.38, y, -.16], [.055, .055, .035], color);
+      }
+      add("Traffic control center antenna", "cylinder", [-.3, .93, -.28], [.025, .5, .025], white);
+  }
 }
 
 /** Treatment tanks and pipe. */
 export class WaterSupplyModel extends CatalogModel {
   static categories = ["water_supply"];
   static low = true;
+  static variants = {
+    water_reservoir: "waterReservoir",
+    water_pumping_station: "waterPumpingStation"
+  };
 
   addCommon(ctx, shell) {
     const { add, accent, palette: { white, blue } } = ctx;
@@ -491,13 +589,44 @@ export class WaterSupplyModel extends CatalogModel {
     add("Water treatment tank", "cylinder", [.22, .32, -.12], [.34, .5, .34], accent);
     add("Water supply pipe", "cylinder", [0, .58, .28], [.08, .42, .08], white, [90, 0, 0]);
   }
+
+  waterReservoir(ctx) {
+    const { add, accent, palette: { stone, dark, blue, white } } = ctx;
+    const water = ctx.mat("reservoir-water", "#2f9fbd", { gloss: 85, metalness: .1 });
+    add("Water reservoir basin", "box", [0, .07, 0], [.78, .05, .7], water);
+    for (const z of [-.4, .4]) add("Water reservoir embankment", "box", [0, .15, z], [.96, .22, .12], stone);
+    for (const x of [-.42, .42]) add("Water reservoir embankment", "box", [x, .15, 0], [.12, .22, .7], stone);
+    add("Water reservoir dam wall", "box", [0, .29, -.39], [.84, .35, .07], dark);
+    add("Water reservoir spillway", "box", [.3, .17, -.32], [.16, .08, .32], white, [0, 0, -12]);
+    add("Water reservoir level tower", "cylinder", [-.28, .38, .12], [.09, .6, .09], accent);
+    add("Water reservoir gauge", "box", [-.28, .57, .18], [.16, .12, .03], blue);
+  }
+
+  waterPumpingStation(ctx) {
+    const { add, accent, palette: { dark, stone, blue, white, gold } } = ctx;
+    add("Water pumping station foundation", "box", [0, .055, 0], [.96, .11, .92], dark);
+    add("Water pumping station building", "box", [0, .34, -.08], [.76, .5, .62], stone);
+    add("Water pumping station roof", "box", [0, .61, -.08], [.86, .08, .72], accent);
+    for (const x of [-.28, .28]) {
+      add("Water pumping station pump", "cylinder", [x, .23, .38], [.16, .22, .16], blue);
+      add("Water pumping station pipe", "cylinder", [x, .44, .23], [.065, .42, .065], white, [90, 0, 0]);
+      add("Water pumping station valve", "torus", [x, .46, .23], [.1, .08, .025], gold, [90, 0, 0]);
+    }
+    add("Water pumping station main pipe", "box", [0, .48, .34], [.66, .07, .07], blue);
+    add("Water pumping station control panel", "box", [0, .3, .31], [.18, .2, .035], dark);
+  }
 }
 
 /** Basin, recycling bins, wastewater pipe. */
 export class SanitationWasteModel extends CatalogModel {
   static categories = ["sanitation_waste"];
   static low = true;
-  static variants = { wastewater_plant: "wastewaterPlant" };
+  static variants = {
+    wastewater_plant: "wastewaterPlant",
+    composting_facility: "compostingFacility",
+    hazardous_waste_facility: "hazardousWasteFacility",
+    waste_transfer_station: "wasteTransferStation"
+  };
 
   addCommon(ctx, shell) {
     const { add, palette: { leaf, blue } } = ctx;
@@ -509,18 +638,80 @@ export class SanitationWasteModel extends CatalogModel {
     const { add, palette: { dark } } = ctx;
     add("Wastewater pipe", "cylinder", [.3, .5, -.12], [.1, .58, .1], dark);
   }
+
+  compostingFacility(ctx) {
+    const { add, palette: { leaf, wood, stone, dark, gold } } = ctx;
+    add("Composting facility work yard", "box", [0, .045, 0], [.98, .08, .94], stone);
+    for (const x of [-.3, 0, .3]) {
+      add("Composting facility bay wall", "box", [x, .22, -.18], [.035, .3, .55], wood);
+      add("Composting facility compost pile", "cone", [x, .2, -.1], [.22, .25, .28], leaf);
+      add("Composting facility bay label", "box", [x, .43, .14], [.16, .07, .025], gold);
+    }
+    add("Composting facility sorting shed", "box", [0, .31, -.4], [.74, .44, .28], wood);
+    add("Composting facility roof", "box", [0, .55, -.4], [.82, .07, .34], dark);
+    add("Composting facility aeration pipe", "cylinder", [.35, .55, -.35], [.055, .48, .055], dark);
+  }
+
+  hazardousWasteFacility(ctx) {
+    const { add, palette: { dark, stone, white, red, gold } } = ctx;
+    const safeWall = ctx.mat("hazardous-waste-wall", "#bdc8c9");
+    add("Hazardous waste facility foundation", "box", [0, .055, 0], [.96, .11, .92], dark);
+    add("Hazardous waste facility building", "box", [0, .34, -.08], [.76, .5, .62], safeWall);
+    add("Hazardous waste facility roof", "box", [0, .61, -.08], [.86, .08, .72], dark);
+    add("Hazardous waste sealed loading door", "box", [0, .28, .3], [.38, .34, .035], dark);
+    for (const x of [-.28, .28]) {
+      add("Hazardous waste sealed drum", "cylinder", [x, .18, .43], [.16, .2, .16], gold);
+      add("Hazardous waste drum lid", "cylinder", [x, .29, .43], [.17, .025, .17], dark);
+      add("Hazardous waste warning marker", "box", [x, .19, .52], [.08, .06, .015], red);
+    }
+    add("Hazardous waste spill containment", "box", [0, .07, .42], [.78, .04, .2], stone);
+    add("Hazardous waste warning post", "cylinder", [.4, .3, -.32], [.025, .5, .025], red);
+    add("Hazardous waste warning beacon", "sphere", [.4, .58, -.32], [.08, .08, .08], gold);
+    add("Hazardous waste air scrubber", "cylinder", [-.3, .75, -.25], [.1, .32, .1], white);
+  }
+
+  wasteTransferStation(ctx) {
+    const { add, palette: { stone, dark, white, gold, leaf } } = ctx;
+    const conveyor = ctx.mat("waste-transfer-conveyor", "#53636a", { metalness: .2 });
+    add("Waste transfer station foundation", "box", [0, .055, 0], [.96, .11, .92], dark);
+    add("Waste transfer station building", "box", [0, .34, -.08], [.76, .5, .62], stone);
+    add("Waste transfer station roof", "box", [0, .61, -.08], [.86, .08, .72], dark);
+    add("Waste transfer station loading bay", "box", [0, .26, .3], [.52, .32, .035], dark);
+    add("Waste transfer station conveyor", "box", [0, .22, .42], [.66, .08, .18], conveyor, [0, 0, -12]);
+    add("Waste transfer station conveyor support", "box", [0, .13, .42], [.07, .18, .08], dark);
+    for (const x of [-.25, .25]) add("Waste transfer station sorting bin", "box", [x, .16, -.35], [.22, .2, .2], leaf);
+    add("Waste transfer collection truck", "box", [0, .17, -.05], [.48, .22, .26], white);
+    add("Waste transfer truck cab", "box", [.13, .29, -.05], [.2, .15, .25], white);
+    add("Waste transfer truck stripe", "box", [.13, .24, .1], [.25, .035, .015], gold);
+    for (const x of [-.15, .16]) add("Waste transfer truck wheel", "cylinder", [x, .1, .03], [.11, .08, .11], dark, [0, 0, 90]);
+  }
 }
 
 /** Cooling tower, exhaust and stack. */
 export class EnergyUtilitiesModel extends CatalogModel {
   static categories = ["energy_utilities"];
   static low = true;
+  static variants = { battery_storage: "batteryStorage" };
 
   addCommon(ctx, shell) {
     const { add, palette: { stone, dark, white } } = ctx;
     add("Power station cooling tower", "cylinder", [.25, .43, -.18], [.38, .78, .38], stone);
     add("Power station exhaust", "cylinder", [.25, .87, -.18], [.42, .12, .42], white);
     add("Power station stack", "cylinder", [-.24, .92, .1], [.16, 1.1, .16], dark);
+  }
+
+  batteryStorage(ctx) {
+    const { add, palette: { dark, stone, white, blue, gold } } = ctx;
+    const cell = ctx.mat("grid-battery-cell", "#6eb6c4", { metalness: .18 });
+    add("Battery storage foundation", "box", [0, .05, 0], [.96, .1, .9], stone);
+    for (const x of [-.31, 0, .31]) {
+      add("Battery storage cabinet", "box", [x, .32, -.1], [.22, .48, .48], cell);
+      add("Battery storage cabinet door", "box", [x, .32, .15], [.18, .4, .025], white);
+      add("Battery storage status light", "sphere", [x, .55, .17], [.04, .04, .025], blue);
+      add("Battery storage terminal", "cylinder", [x, .59, -.1], [.055, .1, .055], gold);
+    }
+    add("Battery storage inverter", "box", [0, .19, .35], [.56, .23, .16], dark);
+    add("Battery storage cable tray", "box", [0, .62, -.1], [.82, .045, .12], blue);
   }
 }
 
@@ -532,7 +723,8 @@ export class CivicGovernanceModel extends CatalogModel {
     post_office: "postOffice",
     courthouse: "courthouse",
     municipal_service_center: "municipalServiceCenter",
-    civil_registry_office: "civilRegistryOffice"
+    civil_registry_office: "civilRegistryOffice",
+    tax_office: "taxOffice"
   };
 
   build(ctx) {
@@ -636,11 +828,28 @@ export class CivicGovernanceModel extends CatalogModel {
       add("Civil registry document lines", "box", [-.025, y, .19], [.12, .012, .015], archive);
     }
   }
+
+  taxOffice(ctx) {
+    const { add, accent, palette: { stone, white, gold, dark, blue } } = ctx;
+    add("Tax office foundation", "box", [0, .07, 0], [.96, .14, .88], stone);
+    add("Tax office facade", "box", [0, .43, -.08], [.78, .56, .62], white);
+    add("Tax office roof", "box", [0, .74, -.08], [.88, .08, .72], accent);
+    for (const x of [-.3, -.1, .1, .3]) {
+      add("Tax office entrance column", "cylinder", [x, .41, .26], [.045, .54, .045], white);
+      add("Tax office column base", "box", [x, .14, .26], [.1, .06, .1], gold);
+    }
+    add("Tax office public counter", "box", [0, .2, .4], [.48, .16, .08], dark);
+    add("Tax office service window", "box", [0, .37, .4], [.44, .18, .025], blue);
+    add("Tax office document sign", "box", [0, .88, -.08], [.22, .14, .04], gold);
+    for (const x of [-.24, .24]) add("Tax office queue rail", "cylinder", [x, .19, .49], [.025, .27, .025], dark);
+    add("Tax office queue barrier", "box", [0, .32, .49], [.48, .025, .025], gold);
+  }
 }
 
 /** Antenna, dish and fiber-hub windows. */
 export class DigitalConnectivityModel extends CatalogModel {
   static categories = ["digital_connectivity"];
+  static variants = { telecom_tower: "telecomTower" };
 
   isTall() { return true; }
 
@@ -650,6 +859,23 @@ export class DigitalConnectivityModel extends CatalogModel {
     add("Network antenna", "cylinder", [.25, .1 + height + .28, -.2], [.045, .58, .045], dark);
     add("Network antenna dish", "sphere", [.25, .1 + height + .5, -.2], [.2, .1, .2], blue);
     for (const z of [-.22, 0, .22]) add("Fiber hub window", "box", [z, .48, .4], [.12, .12, .035], glass);
+  }
+
+  telecomTower(ctx) {
+    const { add, accent, palette: { dark, stone, blue, white } } = ctx;
+    add("Telecom tower foundation", "box", [0, .05, 0], [.54, .1, .54], stone);
+    for (const y of [.25, .62, .99]) {
+      add("Telecom tower mast section", "box", [0, y, 0], [.13, .34, .13], dark);
+      for (const x of [-.12, .12]) {
+        add("Telecom tower cross brace", "box", [x, y, 0], [.025, .27, .025], white, [0, 0, x < 0 ? 35 : -35]);
+      }
+    }
+    for (const y of [.45, .82, 1.18]) {
+      add("Telecom tower antenna panel", "box", [0, y, .12], [.3, .16, .035], accent);
+      add("Telecom tower antenna panel", "box", [0, y, -.12], [.3, .16, .035], accent);
+    }
+    add("Telecom tower microwave dish", "sphere", [.22, .84, -.12], [.22, .16, .1], blue);
+    add("Telecom tower beacon", "sphere", [0, 1.28, 0], [.1, .1, .1], white);
   }
 }
 
@@ -661,7 +887,8 @@ export class FloodProtectionModel extends CatalogModel {
     flood_barrier: "floodBarrier",
     retention_pond: "retentionPond",
     drainage_channel: "drainageChannel",
-    flood_pumping_station: "pumpingStation"
+    flood_pumping_station: "pumpingStation",
+    seawall: "seawall"
   };
 
   build(ctx) {
@@ -732,6 +959,19 @@ export class FloodProtectionModel extends CatalogModel {
     add("Flood pump outlet", "box", [x * .52, .13, z * .52],
       x ? [.12, .16, .2] : [.2, .16, .12], blue);
   }
+
+  seawall(ctx) {
+    const { add, palette: { stone, dark, gold, blue } } = ctx;
+    add("Seawall coastal foundation", "box", [0, .045, 0], [.98, .09, .94], stone);
+    add("Seawall retaining wall", "box", [0, .31, -.34], [.94, .48, .16], dark);
+    add("Seawall coping", "box", [0, .57, -.34], [.98, .06, .2], stone);
+    for (const x of [-.34, -.12, .12, .34]) {
+      add("Seawall buttress", "box", [x, .24, -.25], [.12, .34, .18], stone);
+      add("Seawall warning stripe", "box", [x, .59, -.23], [.08, .02, .035], gold);
+    }
+    add("Seawall wave breakwater", "box", [0, .12, .36], [.84, .12, .18], blue, [0, 0, 8]);
+    for (const x of [-.32, 0, .32]) add("Seawall wave breaker block", "cone", [x, .17, .38], [.14, .18, .14], stone);
+  }
 }
 
 /** Distinct climate-adaptation facilities and rooftop vegetation. */
@@ -741,7 +981,9 @@ export class ClimateAdaptationModel extends CatalogModel {
     cooling_center: "coolingCenter",
     green_roof: "greenRoof",
     climate_shelter: "climateShelter",
-    early_warning_station: "earlyWarningStation"
+    early_warning_station: "earlyWarningStation",
+    mangrove_buffer: "mangroveBuffer",
+    air_monitoring_station: "airMonitoringStation"
   };
 
   build(ctx) {
@@ -812,6 +1054,37 @@ export class ClimateAdaptationModel extends CatalogModel {
       add("Warning station siren", "cone", [x, 1.1, -.05], [.2, .22, .2], gold);
     }
     add("Climate warning beacon", "sphere", [.2, 1.3, -.05], [.18, .18, .18], red);
+  }
+
+  mangroveBuffer(ctx) {
+    const { add, palette: { blue, stone, leaf, trunk, dark } } = ctx;
+    const water = ctx.mat("mangrove-tidal-water", "#328fa8", { gloss: 80 });
+    add("Mangrove buffer tidal water", "box", [0, .045, -.32], [.98, .04, .28], water);
+    add("Mangrove buffer mud bank", "box", [0, .07, .12], [.96, .08, .54], stone);
+    for (const [x, z] of [[-.32, -.02], [0, .2], [.32, -.02]]) {
+      add("Mangrove trunk", "cylinder", [x, .32, z], [.07, .56, .07], trunk);
+      for (const dx of [-.1, 0, .1]) {
+        add("Mangrove prop root", "cylinder", [x + dx, .16, z + .08], [.025, .3, .025], trunk, [0, 0, dx * 35]);
+      }
+      add("Mangrove canopy", "sphere", [x, .67, z], [.34, .32, .32], leaf);
+    }
+    add("Mangrove buffer marsh grass", "box", [0, .16, .4], [.78, .08, .08], leaf);
+    add("Mangrove buffer shoreline stone", "box", [0, .1, -.13], [.96, .08, .08], dark);
+    add("Mangrove buffer water marker", "box", [0, .13, -.31], [.04, .08, .04], blue);
+  }
+
+  airMonitoringStation(ctx) {
+    const { add, palette: { stone, dark, white, blue, gold } } = ctx;
+    add("Air monitoring station foundation", "box", [0, .055, 0], [.96, .11, .92], stone);
+    add("Air monitoring station building", "box", [0, .34, -.08], [.76, .5, .62], white);
+    add("Air monitoring station roof", "box", [0, .61, -.08], [.86, .08, .72], blue);
+    add("Air monitoring station mast", "cylinder", [.32, .62, -.2], [.035, 1.1, .035], dark);
+    add("Air monitoring station sensor housing", "box", [.32, 1.16, -.2], [.22, .18, .2], white);
+    add("Air monitoring station inlet", "cylinder", [.32, 1.28, -.08], [.06, .1, .06], gold);
+    add("Air monitoring station wind vane", "box", [.32, 1.34, -.2], [.32, .025, .025], dark);
+    add("Air monitoring station solar panel", "box", [-.24, .72, -.18], [.36, .05, .28], blue, [18, 0, 0]);
+    add("Air monitoring station display", "box", [0, .36, .27], [.22, .16, .025], dark);
+    add("Air monitoring station warning light", "sphere", [-.32, .75, -.25], [.08, .08, .08], gold);
   }
 }
 

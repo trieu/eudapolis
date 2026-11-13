@@ -4,7 +4,14 @@ import { BuildingModel } from "../BuildingModel.js";
 export class HealthcareModel extends BuildingModel {
   static types = ["clinic"];
   static categories = ["healthcare"];
-  static variants = { clinic: "clinic", hospital: "hospital", pharmacy: "pharmacy", nursing_home: "nursingHome" };
+  static variants = {
+    clinic: "clinic",
+    hospital: "hospital",
+    pharmacy: "pharmacy",
+    nursing_home: "nursingHome",
+    rehab_center: "rehabCenter",
+    mental_health_clinic: "mentalHealthClinic"
+  };
 
   build(ctx) {
     const variant = BuildingModel.pick(HealthcareModel.variants, ctx.type);
@@ -96,5 +103,43 @@ export class HealthcareModel extends BuildingModel {
     add("Nursing home garden tree crown", "sphere", [.3, .4, -.34], [.2, .22, .2], leaf);
     add("Nursing home bench seat", "box", [-.3, .17, -.34], [.24, .045, .1], wood);
     this.medicalCross(ctx, .3, .67, .2, .65, red, "Nursing home care sign");
+  }
+
+  rehabCenter(ctx) {
+    const { add, palette: { dark, stone, wood, glass, white, red, gold, blue } } = ctx;
+    add("Rehabilitation center foundation", "box", [0, .055, 0], [.98, .11, .94], dark);
+    add("Rehabilitation center", "box", [0, .36, -.12], [.76, .52, .58], white);
+    add("Rehabilitation center roof", "box", [0, .64, -.12], [.86, .08, .68], blue);
+    add("Rehabilitation center access ramp", "box", [0, .1, .44], [.48, .05, .2], stone, [0, 0, -8]);
+    for (const x of [-.26, .26]) {
+      add("Rehabilitation ramp handrail", "cylinder", [x, .2, .44], [.025, .25, .025], dark);
+    }
+    add("Rehabilitation therapy parallel bar", "cylinder", [-.28, .32, -.3], [.025, .45, .025], gold);
+    add("Rehabilitation therapy parallel bar", "cylinder", [.28, .32, -.3], [.025, .45, .025], gold);
+    for (const z of [-.45, -.15]) {
+      add("Rehabilitation therapy bar support", "cylinder", [0, .18, z], [.035, .32, .035], dark);
+    }
+    add("Rehabilitation center therapy pool", "box", [.28, .12, .27], [.28, .06, .2], blue);
+    add("Rehabilitation center therapy pool rail", "cylinder", [.42, .24, .27], [.025, .24, .025], gold);
+    add("Rehabilitation center window", "box", [0, .42, .18], [.48, .16, .025], glass);
+    add("Rehabilitation center entrance", "box", [0, .25, .28], [.18, .32, .035], wood);
+    this.medicalCross(ctx, 0, .76, .08, .65, red, "Rehabilitation center medical cross");
+  }
+
+  mentalHealthClinic(ctx) {
+    const { add, addTree, palette: { white, blue, wood, stone, leaf, dark } } = ctx;
+    add("Mental health clinic foundation", "box", [0, .055, 0], [.98, .11, .94], dark);
+    add("Mental health clinic", "box", [0, .36, -.12], [.76, .52, .58], white);
+    add("Mental health clinic roof", "box", [0, .64, -.12], [.86, .08, .68], blue);
+    add("Mental health clinic courtyard", "box", [0, .065, -.4], [.78, .04, .2], leaf);
+    add("Mental health clinic courtyard path", "box", [0, .09, -.28], [.62, .025, .08], stone);
+    for (const x of [-.34, .34]) {
+      addTree(x, -.34);
+      add("Mental health clinic garden bench", "box", [x * .55, .18, -.35], [.24, .045, .08], wood);
+      add("Mental health clinic bench support", "box", [x * .55, .13, -.35], [.025, .1, .06], dark);
+    }
+    add("Mental health clinic quiet room window", "box", [0, .44, .25], [.26, .18, .025], white);
+    add("Mental health clinic wayfinding sign", "box", [.37, .7, .05], [.12, .25, .04], blue);
+    add("Mental health clinic entrance", "box", [0, .25, .28], [.18, .32, .035], wood);
   }
 }

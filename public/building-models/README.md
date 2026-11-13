@@ -8,6 +8,7 @@ catalog category, rather than a large renderer function in `mapview.js`.
    `const { add, mat, accent, palette: { stone, dark } } = ctx;` then `add(name, shape, [x,y,z], [sx,sy,sz], material, [rx,ry,rz]?)`.
 2. Add the class to the list in `registry.js`. Exact `type` wins over `category`; unknown categories fall back to `CatalogModel`.
 3. Variants of one category go in a `static variants = { type: "methodName" }` table, see `models/catalog.js` and `models/worship.js`.
+Each category's geometry stays in its own model file; catalog types are registered in `registry.js`.
 
 **Add the class to the imports and registration list in `registry.js`.** Exact type wins over category;
 unknown categories fall back to `CatalogModel`. Keep the model's geometry and type dispatch in its

@@ -7,7 +7,8 @@ export class CultureRecreationModel extends BuildingModel {
     "museum": "museum",
     "theater": "theater",
     "art_gallery": "artGallery",
-    "swimming_pool": "swimmingPool"
+    "swimming_pool": "swimmingPool",
+    "stadium": "stadium"
   };
   build(ctx) {
     const variant = BuildingModel.pick(CultureRecreationModel.variants, ctx.type);
@@ -156,5 +157,28 @@ export class CultureRecreationModel extends BuildingModel {
     add("Swimming pool ladder rail", "cylinder", [.39, .27, .18], [.035, .35, .035], dark);
     add("Swimming pool changing pavilion", "box", [.29, .28, -.36], [.28, .4, .25], accent);
     add("Swimming pool pavilion roof", "box", [.29, .5, -.36], [.34, .06, .3], white);
+  }
+
+  stadium(ctx) {
+    const { add, palette: { dark, stone, leaf, white, gold, red } } = ctx;
+    const turf = ctx.mat("stadium-turf", "#3d965a");
+    const seats = ctx.mat("stadium-seats", "#d9a849");
+    add("Stadium foundation", "box", [0, .045, 0], [.98, .08, .94], dark);
+    add("Stadium football pitch", "box", [0, .13, 0], [.58, .035, .44], turf);
+    add("Stadium halfway line", "box", [0, .15, 0], [.012, .012, .42], white);
+    add("Stadium center circle", "torus", [0, .155, 0], [.12, .01, .1], white);
+    for (let row = 0; row < 3; row++) {
+      add("Stadium grandstand tier", "box", [0, .19 + row * .07, -.35 - row * .06],
+        [.84 - row * .1, .055, .08], stone);
+      add("Stadium seating row", "box", [0, .23 + row * .07, -.34 - row * .06],
+        [.78 - row * .1, .035, .045], seats);
+    }
+    add("Stadium scoreboard", "box", [0, .67, -.48], [.3, .18, .04], dark);
+    add("Stadium scoreboard display", "box", [0, .68, -.455], [.22, .1, .015], red);
+    for (const x of [-.4, .4]) {
+      add("Stadium floodlight mast", "cylinder", [x, .47, -.25], [.025, .78, .025], white);
+      add("Stadium floodlight bank", "box", [x, .88, -.25], [.17, .08, .08], gold);
+    }
+    add("Stadium entry gate", "box", [0, .18, .43], [.42, .2, .08], stone);
   }
 }
