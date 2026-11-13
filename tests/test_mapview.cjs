@@ -214,6 +214,31 @@ test("multi-level parking garage shows three occupied decks and open sides", () 
   assert.ok(!view.primitives.some(item => item.name === "Parking garage side wall"));
 });
 
+test("clean water buildings have purpose-specific treatment and supply features", () => {
+  const { view } = harness();
+  const features = {
+    water_plant: ["Water treatment plant process hall", "Water treatment clarifier tank", "Water treatment outlet pipe"],
+    water_tower: ["Water tower leg", "Water tower cross brace", "Water tower access ladder"],
+    rainwater_harvesting: ["Rainwater harvesting gutter", "Rainwater harvesting cistern", "Rainwater harvesting filter"],
+    desalination_plant: ["Desalination plant seawater intake", "Desalination reverse osmosis vessel", "Desalination product water tank"],
+    water_reservoir: ["Water reservoir basin", "Water reservoir dam wall", "Water reservoir spillway water"],
+    water_pumping_station: ["Water pumping station pump hall", "Water pumping station pump", "Water pumping station pressure gauge"]
+  };
+  for (const [type, expectedFeatures] of Object.entries(features)) {
+    view.primitives = [];
+    view.buildingRenderer.buildModel(0, 0, type);
+    for (const feature of expectedFeatures) {
+      assert.ok(view.primitives.some(item => item.name === feature), `${type}: missing ${feature}`);
+    }
+    assert.ok(!view.primitives.some(item => item.name === "Building body"), `${type}: generic body rendered`);
+    for (const primitive of view.primitives) {
+      assert.ok(primitive.position.every(Number.isFinite), `${type}: invalid position`);
+      assert.ok(primitive.size.every(value => Number.isFinite(value) && value > 0),
+        `${type}: invalid size`);
+    }
+  }
+});
+
 test("each catalog category has a registered color and a dedicated model feature", () => {
   const { view, context } = harness();
   const categoryFeatures = {
@@ -228,7 +253,7 @@ test("each catalog category has a registered color and a dedicated model feature
     public_transit: ["rail_station", "Rail station track"],
     emergency_response: ["ambulance_depot", "Ambulance vehicle chassis"],
     public_safety: ["security_center", "Security camera"],
-    water_supply: ["water_plant", "Water treatment tank"],
+    water_supply: ["water_plant", "Water treatment clarifier tank"],
     sanitation_waste: ["recycling_center", "Recycling bins"],
     energy_utilities: ["power_station", "Power station cooling tower"],
     culture_recreation: ["theater", "Theater marquee"],

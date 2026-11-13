@@ -579,41 +579,141 @@ export class WaterSupplyModel extends CatalogModel {
   static categories = ["water_supply"];
   static low = true;
   static variants = {
+    water_plant: "waterPlant",
+    rainwater_harvesting: "rainwaterHarvesting",
+    desalination_plant: "desalinationPlant",
     water_reservoir: "waterReservoir",
     water_pumping_station: "waterPumpingStation"
   };
 
+  build(ctx) {
+    const variant = BuildingModel.pick(WaterSupplyModel.variants, ctx.type);
+    if (variant) {
+      this[variant](ctx);
+      return;
+    }
+    super.build(ctx);
+  }
+
   addCommon(ctx, shell) {
     const { add, accent, palette: { white, blue } } = ctx;
-    add("Water treatment tank", "cylinder", [-.24, .32, -.12], [.34, .5, .34], blue);
-    add("Water treatment tank", "cylinder", [.22, .32, -.12], [.34, .5, .34], accent);
-    add("Water supply pipe", "cylinder", [0, .58, .28], [.08, .42, .08], white, [90, 0, 0]);
+    add("Water treatment tank", "cylinder", [-.24, .29, -.12], [.3, .44, .3], blue);
+    add("Water treatment tank", "cylinder", [.22, .29, -.12], [.3, .44, .3], accent);
+    add("Water treatment tank lid", "cylinder", [-.24, .52, -.12], [.31, .035, .31], white);
+    add("Water treatment tank lid", "cylinder", [.22, .52, -.12], [.31, .035, .31], white);
+    add("Water supply pipe", "cylinder", [0, .56, .28], [.055, .38, .055], white, [90, 0, 0]);
+  }
+
+  waterPlant(ctx) {
+    const { add, palette: { dark, stone, wood, glass, white, blue, gold } } = ctx;
+    const water = ctx.mat("water-plant-clean-water", "#38a9c1", { gloss: 86, metalness: .12 });
+    const pipe = ctx.mat("water-plant-pipe", "#dce9e6", { metalness: .16, gloss: 70 });
+    add("Water treatment plant foundation", "box", [0, .05, 0], [.98, .1, .94], stone);
+    add("Water treatment plant intake channel", "box", [0, .11, .38], [.9, .06, .16], water);
+    add("Water treatment plant process hall", "box", [0, .34, -.29], [.52, .48, .4], white);
+    add("Water treatment plant roof", "box", [0, .6, -.29], [.6, .08, .48], blue);
+    add("Water treatment plant clerestory", "box", [0, .49, -.075], [.4, .14, .025], glass);
+    add("Water treatment plant entrance", "box", [0, .23, -.075], [.14, .3, .035], wood);
+
+    for (const x of [-.3, .3]) {
+      add("Water treatment clarifier tank", "cylinder", [x, .19, .12], [.27, .23, .27], dark);
+      add("Water treatment clarifier water", "cylinder", [x, .315, .12], [.235, .025, .235], water);
+      add("Water treatment clarifier rail", "torus", [x, .33, .12], [.26, .018, .26], white);
+      add("Water treatment clarifier bridge", "box", [x, .35, .12], [.035, .025, .42], gold);
+      add("Water treatment clarifier mixer", "cylinder", [x, .39, .12], [.035, .09, .035], pipe);
+    }
+    add("Water treatment manifold", "cylinder", [0, .3, -.08], [.045, .72, .045], pipe, [0, 0, 90]);
+    add("Water treatment outlet pipe", "cylinder", [0, .24, .34], [.045, .38, .045], pipe, [90, 0, 0]);
+    add("Water treatment control valve", "torus", [0, .24, .47], [.09, .09, .022], gold, [90, 0, 0]);
+    add("Water treatment water drop sign", "sphere", [0, .73, -.13], [.08, .11, .04], water);
+  }
+
+  rainwaterHarvesting(ctx) {
+    const { add, palette: { dark, stone, wood, glass, white, blue, leaf, gold } } = ctx;
+    const water = ctx.mat("rainwater-harvesting-water", "#38a9c1", { gloss: 86 });
+    add("Rainwater harvesting foundation", "box", [0, .05, 0], [.96, .1, .9], stone);
+    add("Rainwater harvesting house", "box", [0, .33, -.19], [.58, .46, .42], white);
+    add("Rainwater harvesting roof", "cone", [0, .62, -.19], [.72, .24, .58], dark, [0, 45, 0]);
+    add("Rainwater harvesting roof panel", "box", [0, .67, .1], [.64, .035, .16], blue, [0, 0, -25]);
+    add("Rainwater harvesting gutter", "cylinder", [0, .54, .08], [.035, .7, .035], gold, [0, 0, 90]);
+    for (const x of [-.31, .31]) {
+      add("Rainwater harvesting downspout", "cylinder", [x, .3, .08], [.035, .48, .035], gold);
+      add("Rainwater harvesting cistern", "cylinder", [x, .22, .34], [.19, .34, .19], blue);
+      add("Rainwater harvesting cistern lid", "cylinder", [x, .4, .34], [.2, .035, .2], white);
+      add("Rainwater harvesting water level", "box", [x, .19, .438], [.12, .12, .018], water);
+      add("Rainwater harvesting tap", "cylinder", [x, .17, .46], [.025, .1, .025], gold, [90, 0, 0]);
+    }
+    add("Rainwater harvesting filter", "box", [0, .2, .25], [.16, .2, .14], stone);
+    add("Rainwater harvesting filter screen", "box", [0, .22, .325], [.09, .08, .018], dark);
+    add("Rainwater harvesting garden", "box", [0, .09, -.43], [.58, .04, .16], leaf);
+  }
+
+  desalinationPlant(ctx) {
+    const { add, palette: { dark, stone, wood, glass, white, blue, gold } } = ctx;
+    const seawater = ctx.mat("desalination-seawater", "#2489aa", { gloss: 88, metalness: .1 });
+    const cleanWater = ctx.mat("desalination-clean-water", "#56c3d0", { gloss: 88 });
+    const membrane = ctx.mat("desalination-membrane", "#d5e0dc", { metalness: .18 });
+    add("Desalination plant foundation", "box", [0, .05, 0], [.98, .1, .94], stone);
+    add("Desalination plant seawater intake", "box", [0, .1, .38], [.96, .04, .18], seawater);
+    add("Desalination plant process hall", "box", [0, .34, -.25], [.55, .48, .46], white);
+    add("Desalination plant roof", "box", [0, .6, -.25], [.63, .08, .54], blue);
+    add("Desalination plant glazed control room", "box", [0, .45, -.005], [.37, .18, .025], glass);
+    add("Desalination plant service door", "box", [0, .23, .0], [.14, .3, .035], wood);
+    for (const x of [-.28, 0, .28]) {
+      add("Desalination reverse osmosis vessel", "cylinder", [x, .27, .23], [.12, .38, .12], membrane, [90, 0, 0]);
+      add("Desalination vessel end cap", "cylinder", [x, .27, .43], [.13, .045, .13], gold, [90, 0, 0]);
+      add("Desalination pressure gauge", "cylinder", [x, .49, .15], [.055, .055, .025], white, [90, 0, 0]);
+    }
+    add("Desalination seawater manifold", "cylinder", [0, .2, .02], [.045, .72, .045], blue, [0, 0, 90]);
+    add("Desalination clean water outlet", "cylinder", [0, .2, .44], [.04, .62, .04], cleanWater, [90, 0, 0]);
+    add("Desalination product water tank", "cylinder", [0, .19, -.44], [.25, .28, .25], cleanWater);
+    add("Desalination product tank lid", "cylinder", [0, .34, -.44], [.26, .035, .26], white);
+    add("Desalination solar panel", "box", [.3, .18, -.4], [.28, .045, .2], blue, [18, 0, 0]);
   }
 
   waterReservoir(ctx) {
-    const { add, accent, palette: { stone, dark, blue, white } } = ctx;
+    const { add, accent, palette: { stone, dark, blue, white, gold, leaf, red } } = ctx;
     const water = ctx.mat("reservoir-water", "#2f9fbd", { gloss: 85, metalness: .1 });
-    add("Water reservoir basin", "box", [0, .07, 0], [.78, .05, .7], water);
-    for (const z of [-.4, .4]) add("Water reservoir embankment", "box", [0, .15, z], [.96, .22, .12], stone);
-    for (const x of [-.42, .42]) add("Water reservoir embankment", "box", [x, .15, 0], [.12, .22, .7], stone);
-    add("Water reservoir dam wall", "box", [0, .29, -.39], [.84, .35, .07], dark);
-    add("Water reservoir spillway", "box", [.3, .17, -.32], [.16, .08, .32], white, [0, 0, -12]);
-    add("Water reservoir level tower", "cylinder", [-.28, .38, .12], [.09, .6, .09], accent);
-    add("Water reservoir gauge", "box", [-.28, .57, .18], [.16, .12, .03], blue);
+    add("Water reservoir foundation", "box", [0, .045, 0], [.98, .09, .94], dark);
+    add("Water reservoir basin", "box", [0, .105, -.04], [.72, .035, .62], water);
+    for (const z of [-.39, .31]) {
+      add("Water reservoir embankment", "box", [0, .16, z], [.94, .17, .12], stone);
+    }
+    for (const x of [-.41, .41]) {
+      add("Water reservoir embankment", "box", [x, .16, -.04], [.12, .17, .62], stone);
+    }
+    add("Water reservoir dam wall", "box", [0, .3, .31], [.86, .38, .1], dark);
+    for (const x of [-.31, -.1, .1, .31]) {
+      add("Water reservoir dam buttress", "box", [x, .27, .24], [.075, .32, .16], stone);
+    }
+    add("Water reservoir spillway", "box", [0, .17, .39], [.27, .07, .16], white, [0, 0, 15]);
+    add("Water reservoir spillway water", "box", [0, .12, .46], [.18, .025, .16], water);
+    add("Water reservoir level tower", "cylinder", [-.3, .38, -.12], [.08, .55, .08], accent);
+    add("Water reservoir gauge", "box", [-.3, .51, -.065], [.12, .14, .025], white);
+    add("Water reservoir gauge needle", "box", [-.3, .51, -.045], [.065, .012, .012], red);
+    add("Water reservoir service hut", "box", [.3, .2, -.28], [.2, .3, .22], white);
+    add("Water reservoir service hut roof", "cone", [.3, .37, -.28], [.26, .1, .26], dark);
+    add("Water reservoir tree", "sphere", [-.34, .29, -.3], [.2, .28, .2], leaf);
   }
 
   waterPumpingStation(ctx) {
-    const { add, accent, palette: { dark, stone, blue, white, gold } } = ctx;
+    const { add, accent, palette: { dark, stone, blue, white, gold, glass } } = ctx;
     add("Water pumping station foundation", "box", [0, .055, 0], [.96, .11, .92], dark);
-    add("Water pumping station building", "box", [0, .34, -.08], [.76, .5, .62], stone);
-    add("Water pumping station roof", "box", [0, .61, -.08], [.86, .08, .72], accent);
-    for (const x of [-.28, .28]) {
-      add("Water pumping station pump", "cylinder", [x, .23, .38], [.16, .22, .16], blue);
-      add("Water pumping station pipe", "cylinder", [x, .44, .23], [.065, .42, .065], white, [90, 0, 0]);
-      add("Water pumping station valve", "torus", [x, .46, .23], [.1, .08, .025], gold, [90, 0, 0]);
+    add("Water pumping station pump hall", "box", [0, .34, -.22], [.54, .5, .48], stone);
+    add("Water pumping station roof", "box", [0, .61, -.22], [.62, .08, .56], accent);
+    add("Water pumping station front window", "box", [0, .39, .025], [.36, .2, .025], glass);
+    add("Water pumping station entrance", "box", [0, .23, .05], [.14, .29, .035], dark);
+    for (const x of [-.29, 0, .29]) {
+      add("Water pumping station pump", "cylinder", [x, .23, .31], [.13, .2, .13], blue);
+      add("Water pumping station motor", "box", [x, .23, .2], [.14, .15, .12], gold);
+      add("Water pumping station riser pipe", "cylinder", [x, .41, .16], [.04, .36, .04], white, [90, 0, 0]);
+      add("Water pumping station valve", "torus", [x, .43, .34], [.075, .075, .02], gold, [90, 0, 0]);
+      add("Water pumping station pressure gauge", "cylinder", [x, .51, .12], [.055, .055, .025], white, [90, 0, 0]);
     }
-    add("Water pumping station main pipe", "box", [0, .48, .34], [.66, .07, .07], blue);
-    add("Water pumping station control panel", "box", [0, .3, .31], [.18, .2, .035], dark);
+    add("Water pumping station header pipe", "cylinder", [0, .53, .2], [.05, .68, .05], blue, [0, 0, 90]);
+    add("Water pumping station outlet pipe", "cylinder", [0, .2, .41], [.05, .68, .05], blue, [90, 0, 0]);
+    add("Water pumping station control panel", "box", [.34, .26, -.05], [.12, .28, .17], dark);
+    add("Water pumping station control screen", "box", [.34, .32, .04], [.08, .1, .02], glass);
   }
 }
 

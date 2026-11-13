@@ -248,10 +248,35 @@ export class WaterTowerModel extends BuildingModel {
   static types = ["water_tower"];
 
   build(ctx) {
-    const { add, accent, palette: { dark, white } } = ctx;
-    add("Tower support", "cylinder", [0, .42, 0], [.18, .8, .18], dark);
-    add("Water tank", "cylinder", [0, .92, 0], [.68, .4, .68], accent);
-    add("Tank roof", "cone", [0, 1.2, 0], [.72, .22, .72], white);
+    const { add, accent, palette: { dark, white, blue, stone, gold } } = ctx;
+    const water = ctx.mat("water-tower-reservoir", "#3aa8c2", { gloss: 82, metalness: .12 });
+    add("Water tower foundation", "cylinder", [0, .065, 0], [.48, .1, .48], stone);
+    for (const x of [-.22, .22]) {
+      for (const z of [-.22, .22]) {
+        add("Water tower leg", "cylinder", [x, .48, z], [.055, .92, .055], dark);
+      }
+    }
+    for (const y of [.27, .61]) {
+      add("Water tower cross brace", "box", [0, y, 0], [.58, .035, .035], dark);
+      add("Water tower cross brace", "box", [0, y, 0], [.035, .035, .58], dark);
+      add("Water tower diagonal brace", "box", [0, y, 0], [.62, .025, .025], dark, [0, 0, 45]);
+      add("Water tower diagonal brace", "box", [0, y, 0], [.62, .025, .025], dark, [0, 0, -45]);
+    }
+    add("Water tower riser pipe", "cylinder", [0, .68, 0], [.055, 1.18, .055], blue);
+    add("Water tank", "cylinder", [0, 1.05, 0], [.68, .42, .68], water);
+    add("Water tower tank lower ring", "torus", [0, .86, 0], [.68, .04, .68], dark);
+    add("Water tower tank band", "torus", [0, 1.02, 0], [.69, .035, .69], accent);
+    add("Water tower tank roof", "cone", [0, 1.31, 0], [.72, .18, .72], white);
+    add("Water tower hatch", "cylinder", [0, 1.4, 0], [.12, .035, .12], gold);
+    add("Water tower level gauge", "box", [.0, 1.05, .35], [.2, .16, .025], white);
+    add("Water tower level marker", "box", [.0, 1.04, .37], [.1, .035, .012], blue);
+    add("Water tower access ladder", "box", [.25, .65, .015], [.025, 1.0, .025], dark);
+    for (const y of [.25, .38, .51, .64, .77, .9]) {
+      add("Water tower ladder rung", "box", [.25, y, .045], [.13, .018, .025], gold);
+    }
+    for (const x of [-.34, .34]) {
+      add("Water tower support foot", "box", [x, .1, 0], [.12, .07, .12], stone);
+    }
   }
 }
 
