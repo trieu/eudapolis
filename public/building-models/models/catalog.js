@@ -835,15 +835,17 @@ export class CivicGovernanceModel extends CatalogModel {
 
   cityHall(ctx) {
     const { add, accent, palette: { dark, gold, stone, white } } = ctx;
+    const civicCream = ctx.mat("city-hall-cream", "#eadfc8");
+    const civicBlue = ctx.mat("city-hall-blue", "#466a80");
     add("City hall forecourt", "box", [0, .045, 0], [.98, .07, .94], stone);
     add("City hall grand steps", "box", [0, .12, .36], [.76, .09, .24], white);
     add("City hall upper steps", "box", [0, .19, .29], [.62, .07, .16], stone);
-    add("City hall main facade", "box", [0, .42, -.08], [.78, .48, .58], white);
-    add("City hall roof", "box", [0, .69, -.08], [.88, .08, .68], accent);
+    add("City hall main facade", "box", [0, .42, -.08], [.78, .48, .58], civicCream);
+    add("City hall roof", "box", [0, .69, -.08], [.88, .08, .68], civicBlue);
     for (const x of [-.3, -.1, .1, .3]) {
       add("City hall portico column", "cylinder", [x, .4, .26], [.055, .47, .055], white);
     }
-    add("City hall clock tower", "box", [0, .94, -.18], [.24, .52, .24], accent);
+    add("City hall clock tower", "box", [0, .94, -.18], [.24, .52, .24], civicBlue);
     add("City hall clock", "cylinder", [0, 1.2, -.045], [.17, .17, .17], gold);
     add("City hall cupola", "cone", [0, 1.32, -.18], [.31, .2, .31], dark);
     add("City hall flagpole", "cylinder", [0, 1.52, -.18], [.025, .24, .025], gold);
@@ -853,16 +855,20 @@ export class CivicGovernanceModel extends CatalogModel {
   postOffice(ctx) {
     const { add, accent, palette: { dark, red, stone, white } } = ctx;
     const postalBlue = ctx.mat("post-office-blue", "#3478b9");
+    const postalCream = ctx.mat("post-office-cream", "#f0d7b4");
+    const postalRoof = ctx.mat("post-office-red", "#b94c43");
     add("Post office pavement", "box", [0, .045, 0], [.98, .07, .94], stone);
-    add("Post office sorting hall", "box", [0, .3, -.1], [.78, .42, .62], white);
-    add("Post office roof", "box", [0, .54, -.1], [.86, .08, .7], accent);
+    add("Post office sorting hall", "box", [0, .3, -.1], [.78, .42, .62], postalCream);
+    add("Post office gabled roof front", "box", [0, .61, .12], [.94, .09, .48], postalRoof, [34, 0, 0]);
+    add("Post office gabled roof back", "box", [0, .61, -.32], [.94, .09, .48], postalRoof, [-34, 0, 0]);
+    add("Post office roof ridge", "box", [0, .78, -.1], [.96, .06, .08], postalRoof);
     add("Post office postal band", "box", [0, .43, .22], [.8, .07, .035], red);
     add("Post office front window", "box", [-.21, .3, .22], [.2, .2, .035], postalBlue);
     add("Post office entrance", "box", [.06, .25, .23], [.15, .31, .04], dark);
     add("Post office parcel hatch", "box", [.29, .3, .22], [.16, .22, .04], postalBlue);
     add("Post office box", "box", [.39, .25, .4], [.15, .28, .13], red);
     add("Post office letter slot", "box", [.39, .31, .47], [.08, .025, .015], dark);
-    add("Post office flag", "box", [.47, .42, .4], [.08, .08, .025], white);
+    add("Post office collection box flag", "box", [.39, .43, .4], [.08, .035, .025], white);
     add("Post office parcel cart", "box", [-.28, .13, .43], [.22, .1, .13], accent);
     for (const x of [-.36, -.2]) {
       add("Post office cart wheel", "cylinder", [x, .09, .47], [.055, .035, .055], dark, [90, 0, 0]);
@@ -870,12 +876,14 @@ export class CivicGovernanceModel extends CatalogModel {
   }
 
   courthouse(ctx) {
-    const { add, accent, palette: { dark, gold, stone, white } } = ctx;
+    const { add, palette: { dark, gold, stone, white } } = ctx;
+    const courthouseStone = ctx.mat("courthouse-stone", "#d4c5a6");
+    const courthouseRoof = ctx.mat("courthouse-roof", "#657b88");
     add("Courthouse stone plaza", "box", [0, .045, 0], [.98, .07, .94], stone);
     add("Courthouse broad stair", "box", [0, .12, .35], [.82, .09, .22], white);
     add("Courthouse upper stair", "box", [0, .19, .29], [.68, .07, .14], stone);
-    add("Courthouse hearing wing", "box", [0, .4, -.1], [.88, .48, .62], white);
-    add("Courthouse roof", "box", [0, .67, -.1], [.98, .08, .72], accent);
+    add("Courthouse hearing wing", "box", [0, .4, -.1], [.88, .48, .62], courthouseStone);
+    add("Courthouse roof", "box", [0, .67, -.1], [.98, .08, .72], courthouseRoof);
     for (const x of [-.28, .28]) {
       add("Courthouse portico column", "cylinder", [x, .42, .27], [.075, .52, .075], stone);
       add("Courthouse column capital", "box", [x, .69, .27], [.15, .055, .12], gold);
@@ -890,10 +898,11 @@ export class CivicGovernanceModel extends CatalogModel {
   }
 
   municipalServiceCenter(ctx) {
-    const { add, accent, palette: { dark, glass, stone, white } } = ctx;
+    const { add, accent, palette: { dark, stone, white } } = ctx;
     const serviceBlue = ctx.mat("municipal-service-blue", "#3478b9");
+    const serviceGlass = ctx.mat("municipal-service-glass", "#83c9d6", { metalness: .12, gloss: 80 });
     add("Municipal service plaza", "box", [0, .045, 0], [.98, .07, .94], stone);
-    add("Municipal service center", "box", [0, .4, -.1], [.82, .62, .62], glass);
+    add("Municipal service center", "box", [0, .4, -.1], [.82, .62, .62], serviceGlass);
     add("Municipal service roof", "box", [0, .74, -.1], [.92, .08, .72], accent);
     add("Municipal service canopy", "box", [0, .47, .31], [.76, .08, .22], serviceBlue);
     add("Municipal service entrance", "box", [0, .28, .23], [.18, .34, .04], dark);
@@ -910,9 +919,11 @@ export class CivicGovernanceModel extends CatalogModel {
   civilRegistryOffice(ctx) {
     const { add, accent, palette: { dark, gold, stone, white } } = ctx;
     const archive = ctx.mat("civil-registry-archive", "#9a6b43");
+    const registryWall = ctx.mat("civil-registry-wall", "#d2b88e");
+    const registryRoof = ctx.mat("civil-registry-roof", "#52786e");
     add("Civil registry foundation", "box", [0, .045, 0], [.94, .07, .9], dark);
-    add("Civil registry office", "box", [0, .32, -.06], [.72, .46, .64], stone);
-    add("Civil registry roof", "box", [0, .59, -.06], [.82, .08, .72], accent);
+    add("Civil registry office", "box", [0, .32, -.06], [.72, .46, .64], registryWall);
+    add("Civil registry roof", "box", [0, .59, -.06], [.82, .08, .72], registryRoof);
     add("Civil registry entrance", "box", [0, .24, .28], [.16, .3, .04], dark);
     for (const x of [-.25, .25]) {
       add("Civil registry window", "box", [x, .34, .27], [.18, .2, .035], white);
@@ -930,17 +941,24 @@ export class CivicGovernanceModel extends CatalogModel {
   }
 
   taxOffice(ctx) {
-    const { add, accent, palette: { stone, white, gold, dark, blue } } = ctx;
+    const { add, palette: { stone, white, gold, dark, blue } } = ctx;
+    const taxFacade = ctx.mat("tax-office-facade", "#b4cbd0");
+    const taxGlass = ctx.mat("tax-office-glass", "#39758a", { metalness: .12, gloss: 76 });
+    const taxRoof = ctx.mat("tax-office-roof", "#394f5b");
     add("Tax office foundation", "box", [0, .07, 0], [.96, .14, .88], stone);
-    add("Tax office facade", "box", [0, .43, -.08], [.78, .56, .62], white);
-    add("Tax office roof", "box", [0, .74, -.08], [.88, .08, .72], accent);
-    for (const x of [-.3, -.1, .1, .3]) {
-      add("Tax office entrance column", "cylinder", [x, .41, .26], [.045, .54, .045], white);
-      add("Tax office column base", "box", [x, .14, .26], [.1, .06, .1], gold);
+    add("Tax office facade", "box", [0, .43, -.08], [.78, .56, .62], taxFacade);
+    add("Tax office roof", "box", [0, .74, -.08], [.88, .08, .72], taxRoof);
+    for (const x of [-.27, .27]) {
+      for (const y of [.36, .55]) {
+        add("Tax office glazed bay", "box", [x, y, .24], [.18, .14, .035], taxGlass);
+      }
     }
-    add("Tax office public counter", "box", [0, .2, .4], [.48, .16, .08], dark);
-    add("Tax office service window", "box", [0, .37, .4], [.44, .18, .025], blue);
-    add("Tax office document sign", "box", [0, .88, -.08], [.22, .14, .04], gold);
+    add("Tax office entrance", "box", [0, .25, .27], [.2, .34, .04], dark);
+    add("Tax office public counter", "box", [0, .2, .4], [.48, .16, .08], blue);
+    add("Tax office service window", "box", [0, .37, .4], [.44, .18, .025], taxGlass);
+    add("Tax office roof ledger", "box", [0, .86, -.08], [.32, .22, .045], white);
+    add("Tax office ledger line", "box", [0, .87, -.05], [.2, .025, .015], gold);
+    add("Tax office coin emblem", "cylinder", [0, 1.04, -.04], [.12, .045, .12], gold, [90, 0, 0]);
     for (const x of [-.24, .24]) add("Tax office queue rail", "cylinder", [x, .19, .49], [.025, .27, .025], dark);
     add("Tax office queue barrier", "box", [0, .32, .49], [.48, .025, .025], gold);
   }
