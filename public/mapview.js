@@ -35,6 +35,7 @@ export class CityMapView {
     isLocaleReady,
     getSelectedBuilding,
     getMap,
+    getBuildingAt,
     getBuildingDefinitions,
     getRunState,
     onTileSelected,
@@ -65,6 +66,10 @@ export class CityMapView {
     this.isLocaleReady = isLocaleReady || (() => true);
     this.getSelectedBuilding = getSelectedBuilding;
     this.getMap = getMap;
+    this.getBuildingAt = getBuildingAt || ((x, y) => {
+      const type = this.getMap()[`${x},${y}`];
+      return type ? { x, y, type } : null;
+    });
     this.getBuildingDefinitions = getBuildingDefinitions;
     this.getRunState = getRunState;
     this.onTileSelected = onTileSelected;
@@ -933,9 +938,9 @@ export class CityMapView {
     const tile = this.pickMapTarget(event) || dragState.tile;
     if (!tile) return;
 
-    const building = this.getMap()[`${tile[0]},${tile[1]}`];
+    const building = this.getBuildingAt(tile[0], tile[1]);
     if (building) {
-      this.onBuildingSelected(tile[0], tile[1], building);
+      this.onBuildingSelected(building.x, building.y, building.type);
       return;
     }
     if (this.getRunState()) return;
@@ -980,13 +985,14 @@ export class CityMapView {
 
   updateHoveredGridCell(tile) {
     this.hovered = tile;
-    const hoveredKey = tile ? `${tile[0]},${tile[1]}` : "";
-    const type = tile ? this.getMap()[hoveredKey] : null;
+    const building = tile ? this.getBuildingAt(tile[0], tile[1]) : null;
+    const hoveredKey = building ? `${building.x},${building.y}` : "";
+    const type = building?.type;
     const influenceType = type && Object.hasOwn(INFLUENCE_ZONE_STYLES, type) ? type : null;
     const signature = `${this.W}x${this.H}x${this.CELL}:${hoveredKey}:${influenceType || ""}`;
     if (signature !== this.hoverEffectSignature) {
       this.clearEntityChildren(this.effectsRoot);
-      if (influenceType) this.addBuildingInfluenceZone(tile[0], tile[1], influenceType);
+      if (influenceType) this.addBuildingInfluenceZone(building.x, building.y, influenceType);
       this.hoverEffectSignature = signature;
     }
     if (this.hoverTile) {

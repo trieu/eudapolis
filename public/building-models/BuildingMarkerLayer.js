@@ -23,7 +23,9 @@ export class BuildingMarkerLayer {
 
   get root() { return this.view.buildingMarkersRoot; }
 
-  add(key, x, y, definition) {
+  add(key, x, y, definition, layout = {
+    width: 1, height: 1, markerOffsetX: 0, markerOffsetZ: 0
+  }) {
     if (!this.root) return null;
     const element = document.createElement("span");
     element.className = "city-building-marker";
@@ -36,7 +38,7 @@ export class BuildingMarkerLayer {
     labelElement.className = "city-building-marker-label";
     element.append(iconElement, labelElement);
     const marker = {
-      key, x, y, element, iconElement, labelElement, name: null, icon: null,
+      key, x, y, layout, element, iconElement, labelElement, name: null, icon: null,
       screenX: Number.NaN, screenY: Number.NaN, hitBounds: null, left: Number.NaN, top: Number.NaN
     };
     this.refresh(marker, definition);
@@ -108,7 +110,8 @@ export class BuildingMarkerLayer {
     const offsetX = canvasRect.left - stageRect.left, offsetY = canvasRect.top - stageRect.top;
     const world = this._world, cell = view.CELL;
     for (const marker of this.items) {
-      const worldX = view.gridXToWorld(marker.x), worldZ = view.gridYToWorld(marker.y);
+      const worldX = view.gridXToWorld(marker.x) + marker.layout.markerOffsetX;
+      const worldZ = view.gridYToWorld(marker.y) + marker.layout.markerOffsetZ;
       const screen = camera.worldToScreen(world.set(worldX, ANCHOR_HEIGHT, worldZ), this._screen);
       const left = screen.x + offsetX, top = screen.y + offsetY;
       const visible = Number.isFinite(left) && Number.isFinite(top) &&
@@ -125,15 +128,19 @@ export class BuildingMarkerLayer {
       marker.screenY = canvasRect.top + screen.y;
       if (marker.left !== left) { marker.left = left; marker.element.style.left = `${left}px`; }
       if (marker.top !== top) { marker.top = top; marker.element.style.top = `${top}px`; }
-      marker.hitBounds = this.#hitBounds(camera, worldX, worldZ, cell, canvasRect, marker.hitBounds);
+      marker.hitBounds = this.#hitBounds(
+        camera, worldX, worldZ, cell, marker.layout, canvasRect, marker.hitBounds
+      );
     }
   }
 
-  #hitBounds(camera, worldX, worldZ, cell, canvasRect, reuse) {
+  #hitBounds(camera, worldX, worldZ, cell, layout, canvasRect, reuse) {
     let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+    const offsetX = layout.width === 1 ? -HIT_OFFSETS[0] : layout.width / 2 - .04;
+    const offsetZ = layout.height === 1 ? -HIT_OFFSETS[0] : layout.height / 2 - .04;
     for (const y of HIT_HEIGHTS) {
-      for (const dx of HIT_OFFSETS) {
-        for (const dz of HIT_OFFSETS) {
+      for (const dx of [-offsetX, offsetX]) {
+        for (const dz of [-offsetZ, offsetZ]) {
           const point = camera.worldToScreen(this._world.set(worldX + dx * cell, y, worldZ + dz * cell), this._screen);
           if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) continue;
           const px = point.x + canvasRect.left, py = point.y + canvasRect.top;

@@ -5,6 +5,8 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const source = readFileSync(path.join(__dirname, "../public/app.js"), "utf8");
+const footprintSource = readFileSync(path.join(__dirname, "../public/building-models/footprints.js"), "utf8")
+  .replace(/^export\s+/gm, "");
 const configuration = source.slice(
   source.indexOf("    function configureGrid("),
   source.indexOf("    async function loadLanguage(")
@@ -25,15 +27,24 @@ const hostPersistence = source.slice(
   source.indexOf("    function persistPlayerProgress("),
   source.indexOf("    async function accountRequest(")
 );
+const placement = source.slice(
+  source.indexOf("    function handleTilePlacement("),
+  source.indexOf("    // ── Learning, assessment and interface", source.indexOf("    function handleTilePlacement("))
+);
 const context = {
   mapPoint: () => context.hit,
-  LESSONS: [], BUILDING_DEFINITIONS: { home: {}, bridge: {} }, CATALOG_VERSION: "scenarios-v1",
+  LESSONS: [], BUILDING_DEFINITIONS: { home: {}, bridge: {}, stadium: {}, port: {} }, CATALOG_VERSION: "scenarios-v1",
   map: { "1,0": "home" },
   mapView: null,
   selectedMapId: null,
 };
 vm.createContext(context);
+vm.runInContext(`${footprintSource}
+globalThis.getBuildingFootprint = getBuildingFootprint;
+globalThis.getBuildingFootprintTiles = getBuildingFootprintTiles;
+globalThis.findBuildingAnchorAt = findBuildingAnchorAt;`, context);
 vm.runInContext(`let W, H, CELL, RX, NATURAL_AREAS = new Map();\n${configuration}\n${roadCode}\n${picking}\n${snapshots}\n${hostPersistence}
+${placement}
 globalThis.getGrid = () => ({ W, H, CELL, RX });`, context);
 
 function grid(width, height) {
@@ -87,6 +98,7 @@ test("saved buildings cannot occupy protected areas while river bridges remain v
   assert.doesNotThrow(() => context.validateStoredPlacement(4, 0, "ferry_terminal"));
   assert.throws(() => context.validateStoredPlacement(1, 0, "ferry_terminal"), /incompatible/);
   assert.doesNotThrow(() => context.validateStoredPlacement(4, 0, "port"));
+  assert.throws(() => context.validateStoredPlacement(4, 11, "port"), /incompatible/);
   assert.throws(() => context.validateStoredPlacement(1, 0, "port"), /incompatible/);
   for (const type of ["flood_barrier", "flood_pumping_station"]) {
     assert.doesNotThrow(() => context.validateStoredPlacement(4, 0, type));
@@ -96,6 +108,10 @@ test("saved buildings cannot occupy protected areas while river bridges remain v
   assert.doesNotThrow(() => context.validateStoredPlacement(2, 1, "street_lighting"));
   assert.throws(() => context.validateStoredPlacement(1, 1, "street_lighting"), /incompatible/);
   assert.throws(() => context.validateStoredPlacement(6, 2, "street_lighting"), /incompatible/);
+  assert.doesNotThrow(() => context.validateStoredPlacement(3, 0, "stadium"));
+  assert.throws(() => context.validateStoredPlacement(4, 0, "stadium"), /incompatible/);
+  assert.throws(() => context.validateStoredPlacement(3, 1, "stadium"), /incompatible/);
+  assert.throws(() => context.validateStoredPlacement(14, 0, "stadium"), /incompatible/);
   context.mapView = null;
 });
 
@@ -120,6 +136,63 @@ test("incompatible saved cities fail before the current map is modified", () => 
     ...state, placements: [], camera: { targetX: 20, targetZ: 0 },
   }), /outside the configured grid/);
   assert.deepEqual(context.map, { "1,0": "home" });
+});
+
+test("saved cities reject buildings overlapping any reserved stadium cell", () => {
+  context.configureGrid(grid(15, 12));
+  const state = {
+    schemaVersion: 1, catalogVersion: "scenarios-v1",
+    placements: [{ x: 3, y: 0, type: "stadium" }, { x: 4, y: 1, type: "home" }],
+    notes: [], mastery: {}, drafts: {}, selectedBuilding: "home",
+  };
+  assert.throws(() => context.applyGameSnapshot(state), /overlapping buildings/);
+  assert.deepEqual(context.map, { "1,0": "home" });
+});
+
+test("saved cities reject buildings overlapping port land or river cells", () => {
+  context.configureGrid(grid(15, 12));
+  const state = {
+    schemaVersion: 1, catalogVersion: "scenarios-v1",
+    placements: [{ x: 4, y: 0, type: "port" }, { x: 4, y: 1, type: "home" }],
+    notes: [], mastery: {}, drafts: {}, selectedBuilding: "home",
+  };
+  assert.throws(() => context.applyGameSnapshot(state), /overlapping buildings/);
+  assert.deepEqual(context.map, { "1,0": "home" });
+});
+
+test("stadium placement reserves its 2x2 cells and rejects incomplete footprints", () => {
+  context.configureGrid(grid(15, 12));
+  context.BUILDING_DEFINITIONS.stadium = { name: "Stadium", cost: 1 };
+  context.BUILDING_DEFINITIONS.home = { name: "Home", cost: 1 };
+  context.map = {};
+  context.energy = 10;
+  context.sel = "stadium";
+  context.run = false;
+  context.progressReady = true;
+  context.translate = key => key;
+  context.trackEvent = () => {};
+  context.setStatusMessage = message => { context.message = message; };
+  context.getBuildingMasteryMultiplier = () => 1;
+  context.recordCityEditAfterSimulation = () => {};
+  context.renderCityScene = () => {};
+  context.renderInterface = () => {};
+  context.trackCityMetricsChanged = () => {};
+
+  context.handleTilePlacement(3, 0);
+  assert.deepEqual(context.map, { "3,0": "stadium" });
+  assert.equal(context.energy, 9);
+
+  context.sel = "home";
+  context.handleTilePlacement(4, 1);
+  assert.deepEqual(context.map, { "3,0": "stadium" });
+  assert.equal(context.message, "tileOccupied");
+
+  context.sel = "stadium";
+  context.handleTilePlacement(14, 0);
+  assert.equal(context.message, "placementSpaceUnavailable");
+  context.map = {};
+  context.handleTilePlacement(4, 0);
+  assert.equal(context.message, "terrainMismatch");
 });
 
 test("incompatible host progress cannot enable host overwrites", async () => {

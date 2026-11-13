@@ -1049,9 +1049,9 @@ def test_hcm_full_building_layout_starts_above_health_targets(api):
         (x, y)
         for y in range(12)
         for x in range(15)
-        if x != 7 and (x, y) != (6, 0)
+        if x != 7 and (x, y) not in {(8, 0), (8, 1)}
     ]
-    placements = [{"x": 7, "y": 0, "type": "bridge"}, {"x": 6, "y": 0, "type": "port"}]
+    placements = [{"x": 7, "y": 2, "type": "bridge"}, {"x": 8, "y": 1, "type": "port"}]
     for building_type, count in counts.items():
         if building_type in {"bridge", "port"}:
             continue

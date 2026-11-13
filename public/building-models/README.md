@@ -9,6 +9,7 @@ catalog category, rather than a large renderer function in `mapview.js`.
 2. Add the class to the list in `registry.js`. Exact `type` wins over `category`; unknown categories fall back to `CatalogModel`.
 3. Variants of one category go in a `static variants = { type: "methodName" }` table, see `models/catalog.js` and `models/worship.js`.
 Each category's geometry stays in its own model file; catalog types are registered in `registry.js`.
+Stadium uses an upper-left 2×2 anchor; Port reserves two shore cells and the two corresponding river cells beside its anchor. Keep browser footprints in `footprints.js` and mirror occupied-cell rules in backend validation.
 
 **Add the class to the imports and registration list in `registry.js`.** Exact type wins over category;
 unknown categories fall back to `CatalogModel`. Keep the model's geometry and type dispatch in its

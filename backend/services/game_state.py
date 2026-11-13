@@ -6,7 +6,7 @@ from fastapi import HTTPException
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from backend.game_agents.simulation import RIVER
+from backend.game_agents.simulation import GRID_HEIGHT, GRID_WIDTH, RIVER
 from backend.models.building import Building
 from backend.models.city_map import CityMap
 from backend.models.city_map_progress import CityMapProgress
@@ -14,8 +14,12 @@ from backend.models.game_state import GameStateUpdate
 from backend.models.lesson import Lesson
 from backend.models.simulation_run import SimulationRun
 from backend.models.user_profile import UserProfile
-from backend.services.city_maps import CityMapGrid, valid_placement_terrain
+from backend.services.city_maps import (
+    CityMapGrid,
+    valid_placement_footprint,
+)
 from backend.services.lesson_progression import category_scores
+from backend.utils.building_footprints import building_footprint_cells
 
 
 def persist_game_state(
@@ -261,8 +265,8 @@ def _validate_placements(
     grid: CityMapGrid | None,
 ) -> None:
     """Validate placement bounds, occupancy, terrain, and unlocks."""
-    width = grid.width if grid else None
-    height = grid.height if grid else len(RIVER)
+    width = grid.width if grid else GRID_WIDTH
+    height = grid.height if grid else GRID_HEIGHT
     river = grid.river if grid else RIVER
     protected = (
         {(area.x, area.y) for area in grid.natural_areas}
@@ -271,18 +275,13 @@ def _validate_placements(
     )
     occupied: set[tuple[int, int]] = set()
     for placement in state["placements"]:
-        point = (placement["x"], placement["y"])
+        cells = building_footprint_cells(
+            placement["type"], placement["x"], placement["y"], river
+        )
         invalid = (
-            point in occupied
-            or placement["type"] not in buildings
-            or placement["y"] >= height
-            or (width is not None and placement["x"] >= width)
-            or not valid_placement_terrain(
-                placement["x"],
-                placement["y"],
-                placement["type"],
-                river,
-                protected,
+            placement["type"] not in buildings
+            or not valid_placement_footprint(
+                cells, placement["type"], width, height, river, protected, occupied
             )
         )
         if invalid:
@@ -298,7 +297,7 @@ def _validate_placements(
             unlocked_categories,
         ):
             raise HTTPException(422, "Game state contains a locked building")
-        occupied.add(point)
+        occupied.update(cells)
 
 
 def _validate_quiz_state(

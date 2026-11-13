@@ -55,6 +55,7 @@ function loadModule(relativePath, imports = {}) {
 }
 
 const palette = loadModule("building-models/palette.js");
+const footprints = loadModule("building-models/footprints.js");
 const buildingModel = loadModule("building-models/BuildingModel.js", { "./palette.js": palette });
 const standaloneModels = loadModule("building-models/models/standalone.js", {
   "../BuildingModel.js": buildingModel,
@@ -86,6 +87,7 @@ const renderer = loadModule("building-models/BuildingRenderer.js", {
   playcanvas: pc,
   "./BuildingModel.js": buildingModel,
   "./BuildingMarkerLayer.js": markerLayer,
+  "./footprints.js": footprints,
   "./registry.js": registry
 });
 const mapViewModule = loadModule("mapview.js", {
@@ -102,6 +104,7 @@ function harness(isMobile = false) {
   const view = new mapViewModule.CityMapView({
     canvas: { setPointerCapture() {} }, buildingMarkersRoot: { replaceChildren() {}, append() {} }, query() {}, translate() {},
     getSelectedBuilding: () => "home", getMap: () => map,
+    getBuildingAt: (x, y) => footprints.findBuildingAnchorAt(x, y, map, view.RX),
     getBuildingDefinitions: () => definitions, getRunState: () => running,
     onTileSelected: (x, y) => selected.push([x, y]),
     onBuildingSelected: (x, y, type) => inspected.push([x, y, type])
@@ -212,6 +215,67 @@ test("multi-level parking garage shows three occupied decks and open sides", () 
   assert.equal(view.primitives.filter(item => item.name === "Parking garage ramp").length, 2);
   assert.ok(view.primitives.some(item => item.name === "Parking garage P sign stem"));
   assert.ok(!view.primitives.some(item => item.name === "Parking garage side wall"));
+});
+
+test("stadium renders an oval arcade, continuous seating bowl, marked pitch, goals and lights", () => {
+  const { view } = harness();
+  view.buildingRenderer.buildModel(0, 0, "stadium");
+  for (const feature of [
+    "Stadium lower facade segment",
+    "Stadium arcade shadow",
+    "Stadium arcade arch",
+    "Stadium grandstand tread",
+    "Stadium seating row",
+    "Stadium running track",
+    "Stadium pitch mowing stripe",
+    "Stadium pitch boundary",
+    "Stadium pitch center circle",
+    "Stadium goal net",
+    "Stadium floodlight bank"
+  ]) {
+    assert.ok(view.primitives.some(item => item.name === feature), `stadium: missing ${feature}`);
+  }
+  assert.equal(view.primitives.filter(item => item.name === "Stadium arcade shadow").length, 24);
+  assert.equal(view.primitives.filter(item => item.name === "Stadium lower facade segment").length, 24);
+  assert.equal(view.primitives.filter(item => item.name === "Stadium seating row").length, 72);
+  assert.equal(view.primitives.filter(item => item.name === "Stadium goal net").length, 2);
+  assert.equal(view.primitives.filter(item => item.name === "Stadium floodlight mast").length, 4);
+  const pitch = view.primitives.find(item => item.name === "Stadium football pitch");
+  assert.equal(pitch.material, "stadium-turf");
+  assert.equal(view.primitives.filter(item => item.name === "Stadium pitch boundary").length, 4);
+  assert.ok(view.primitives.filter(item => item.name === "Stadium pitch boundary")
+    .every(item => item.size[1] < .01));
+  assert.ok(!view.primitives.some(item => item.name === "Building body"));
+  for (const primitive of view.primitives) {
+    assert.ok(primitive.position.every(Number.isFinite), `${primitive.name}: invalid position`);
+    assert.ok(primitive.size.every(value => Number.isFinite(value) && value > 0),
+      `${primitive.name}: invalid size`);
+  }
+});
+
+test("stadium uses a centered 2x2 world footprint and its label stays centered", () => {
+  const { view } = harness();
+  const group = view.buildingRenderer.buildModel(3, 4, "stadium");
+  assert.deepEqual(group.position, [
+    view.gridXToWorld(3) + view.CELL / 2,
+    .09,
+    view.gridYToWorld(4) + view.CELL / 2
+  ]);
+  assert.deepEqual(group.scale, [view.CELL * 2, 1, view.CELL * 2]);
+
+  const footprint = footprints.getBuildingFootprint("stadium");
+  assert.deepEqual(JSON.parse(JSON.stringify(footprint)), { width: 2, height: 2 });
+  assert.deepEqual(JSON.parse(JSON.stringify(footprints.getBuildingFootprintTiles(3, 4, "stadium"))), [
+    { x: 3, y: 4 }, { x: 4, y: 4 }, { x: 3, y: 5 }, { x: 4, y: 5 }
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(footprints.findBuildingAnchorAt(4, 5, { "3,4": "stadium" }))),
+    { x: 3, y: 4, type: "stadium" });
+  assert.deepEqual(JSON.parse(JSON.stringify(footprints.getBuildingFootprintTiles(4, 3, "port", [5, 5, 5, 5, 5, 5]))), [
+    { x: 4, y: 3 }, { x: 4, y: 4 }, { x: 5, y: 3 }, { x: 5, y: 4 }
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(
+    footprints.findBuildingAnchorAt(5, 4, { "4,3": "port" }, [5, 5, 5, 5, 5, 5])
+  )), { x: 4, y: 3, type: "port" });
 });
 
 test("clean water buildings have purpose-specific treatment and supply features", () => {
@@ -409,7 +473,7 @@ test("culture, recreation, and transit catalog items use recognizable dedicated 
   const { view } = harness();
   const featuredBuildings = {
     culture_recreation: {
-      sports_center: "Sports stadium athletics track",
+      sports_center: "Sports center tower",
       museum: "Museum pediment",
       theater: "Theater marquee",
       art_gallery: "Art gallery skylight",
@@ -457,11 +521,19 @@ test("culture, recreation, and transit catalog items use recognizable dedicated 
   view.primitives = [];
   view.buildingRenderer.buildModel(0, 0, "sports_center");
   for (const feature of [
-    "Sports stadium grandstand", "Sports stadium seating row", "Sports stadium scoreboard",
-    "Sports stadium floodlight mast", "Sports multi-use court", "Sports tennis court",
-    "Sports aquatic center", "Sports locker rooms", "Sports first aid station"
+    "Sports center tower", "Sports center floor glass facade", "Sports center rooftop ventilation unit",
+    "Sports center entrance canopy", "Sports center basketball court",
+    "Sports center basketball center circle", "Sports center basketball backboard",
+    "Sports center palm trunk", "Sports center palm frond"
   ]) {
     assert.ok(view.primitives.some(item => item.name === feature), `sports_center: missing ${feature}`);
+  }
+  assert.equal(view.primitives.filter(item => item.name === "Sports center floor glass facade").length, 5);
+  assert.equal(view.primitives.filter(item => item.name === "Sports center palm trunk").length, 3);
+  for (const primitive of view.primitives) {
+    assert.ok(primitive.position.every(Number.isFinite), `${primitive.name}: invalid position`);
+    assert.ok(primitive.size.every(value => Number.isFinite(value) && value > 0),
+      `${primitive.name}: invalid size`);
   }
 });
 
@@ -639,12 +711,16 @@ test("port models fit adjacent shore and river cells without cargo intersecting 
   const { view } = harness();
   for (const cellSize of [1, 1.18, 2]) {
     view.setGrid({ width: 15, height: 12, cell_size: cellSize, river: Array(12).fill(5) });
-    for (const [x, y] of [[4, 4], [6, 4], [4, 11], [6, 11]]) {
+    for (const [x, y] of [[4, 4], [6, 4]]) {
       view.primitives = [];
-      view.buildingRenderer.buildModel(x, y, "port");
+      const group = view.buildingRenderer.buildModel(x, y, "port");
       const direction = view.getAdjacentRiverDirection(x, y);
       const riverAxis = direction.dx ? 0 : 2;
       const shoreAxis = direction.dx ? 2 : 0;
+      const groupScale = group.scale || [1, 1, 1];
+      const localAxisScale = groupScale[riverAxis];
+      const localShoreScale = groupScale[shoreAxis];
+      const shoreDirection = direction.dx || -direction.dy;
       const yard = view.primitives.find(item => item.name === "Port container yard foundation");
       const hull = view.primitives.find(item => item.name === "Port cargo ship hull");
       const terminal = view.primitives.find(item => item.name === "Port cargo terminal");
@@ -653,9 +729,8 @@ test("port models fit adjacent shore and river cells without cargo intersecting 
         Math.abs(a.position[axis] - b.position[axis]) <
         (a.size[axis] + b.size[axis]) / 2 - 1e-8);
 
-      assert.equal(hull.position[riverAxis], direction.dx * cellSize);
-      assert.equal(Math.abs(yard.position[shoreAxis]), .5 * cellSize);
-      assert.equal(Math.sign(yard.position[shoreAxis]), y === 11 ? -1 : Math.sign(direction.dx));
+      assert.ok(Math.abs(hull.position[riverAxis] * localAxisScale - direction.dx * cellSize) < 1e-8);
+      assert.ok(Math.abs(yard.position[shoreAxis] * localShoreScale - shoreDirection * .5 * cellSize) < 1e-8);
       for (const item of view.primitives) {
         assert.ok(item.material, `${item.name}: missing material`);
         if (item.name === "Port shore container body" || item.name === "Port stacked shore container body") {
@@ -896,6 +971,39 @@ test("clicking any part of an occupied building opens its details without placin
   view.handleMapPointerUp(event);
   assert.deepEqual(inspected, [[3, 4, "home"], [3, 4, "home"]]);
   assert.deepEqual(selected, []);
+});
+
+test("clicking any reserved stadium cell selects its anchor building", () => {
+  const { view, map, selected, inspected } = harness();
+  map["3,4"] = "stadium";
+  view.pickGridCellFromPointer = () => [4, 5];
+  const event = { pointerId: 1, isPrimary: true, button: 0, clientX: 82, clientY: 96 };
+  view.handleMapPointerDown(event);
+  view.handleMapPointerUp(event);
+
+  assert.deepEqual(inspected, [[3, 4, "stadium"]]);
+  assert.deepEqual(selected, []);
+});
+
+test("clicking either reserved river cell selects its port anchor", () => {
+  const { view, map, selected, inspected } = harness();
+  view.setGrid({ width: 15, height: 12, cell_size: 1.18, river: Array(12).fill(5) });
+  map["4,3"] = "port";
+  view.pickGridCellFromPointer = () => [5, 4];
+  const event = { pointerId: 1, isPrimary: true, button: 0, clientX: 82, clientY: 96 };
+  view.handleMapPointerDown(event);
+  view.handleMapPointerUp(event);
+
+  assert.deepEqual(inspected, [[4, 3, "port"]]);
+  assert.deepEqual(selected, []);
+});
+
+test("hovering a reserved port cell highlights its anchor marker", () => {
+  const { view, map } = harness();
+  view.setGrid({ width: 15, height: 12, cell_size: 1.18, river: Array(12).fill(5) });
+  map["4,3"] = "port";
+  view.updateHoveredGridCell([5, 4]);
+  assert.equal(view.buildingRenderer.markers.hovered, "4,3");
 });
 
 test("default camera is angled while saved camera state is preserved", () => {

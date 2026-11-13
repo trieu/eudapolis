@@ -6,6 +6,13 @@ const vm = require("node:vm");
 const { createJQueryMock } = require("./helpers/dom_jquery_mock.cjs");
 
 const source = readFileSync(path.join(__dirname, "../public/app.js"), "utf8");
+const footprintModuleSource = readFileSync(path.join(__dirname, "../public/building-models/footprints.js"), "utf8")
+  .replace(/^export\s+/gm, "");
+const footprintContext = vm.createContext({});
+vm.runInContext(
+  `${footprintModuleSource}\nglobalThis.footprintHelpers = { getBuildingFootprint, getBuildingFootprintTiles, findBuildingAnchorAt };`,
+  footprintContext
+);
 const menuCode = source.slice(
   source.indexOf("    function renderBuildingMenu()"),
   source.indexOf("    function openLessonBook(")
@@ -41,6 +48,7 @@ function createHarness() {
   }
   const events = [];
   const state = {
+    ...footprintContext.footprintHelpers,
     sel: "home", buildingCategory: "commerce",
     BUILDING_DEFINITIONS: {
       home: { name: "Home", icon: "H", cost: 3, category: "housing",
@@ -70,7 +78,7 @@ function createHarness() {
     scheduleProgressSave: () => { state.progressSaved = true; },
     run: false, progressReady: true, stress: 0, collapsed: 0,
     mapView: {
-      isAdjacentToRiver: (x, y) => y === 1 && [4, 6].includes(x),
+      isAdjacentToRiver: (x, y) => (x === 4 && [0, 1].includes(y)) || (x === 6 && y === 1),
       isRoadTile: (x, y) => x !== state.RX[y] &&
         !state.NATURAL_AREAS.has(`${x},${y}`) &&
         ([2, 5, 8, 10].includes(y) || [2, 6, 10, 13].includes(x)),
@@ -297,13 +305,105 @@ test("waterfront buildings require a river-adjacent land tile", () => {
     });
     assert.equal(events.at(-1).data.reason, "waterfront_requires_riverbank");
 
-    state.handleTilePlacement(4, 1);
-    assert.equal(state.map["4,1"], type);
+    const placementY = type === "port" ? 0 : 1;
+    state.handleTilePlacement(4, placementY);
+    assert.equal(state.map[`4,${placementY}`], type);
     assert.equal(state.energy, 3);
     assert.equal(events.at(-1).name, "building_placed");
-    delete state.map["4,1"];
+    delete state.map[`4,${placementY}`];
     state.energy = 10;
   }
+});
+
+test("port reserves both shore cells and both river cells during placement", () => {
+  const { state } = createHarness();
+  state.map = { "4,0": "port" };
+  state.energy = 20;
+  for (const [type, x, y] of [
+    ["home", 4, 1], ["bridge", 5, 0], ["bridge", 5, 1]
+  ]) {
+    state.sel = type;
+    state.handleTilePlacement(x, y);
+    assert.equal(state.message, "tileOccupied");
+    assert.deepEqual(state.map, { "4,0": "port" });
+    assert.equal(state.energy, 20);
+  }
+});
+
+test("port rejects footprints extending above the map", () => {
+  const { state } = createHarness();
+  state.sel = "port";
+  state.energy = 20;
+  state.handleTilePlacement(6, 0);
+  assert.equal(state.message, "placementSpaceUnavailable");
+  assert.equal(state.energy, 20);
+});
+
+test("invalid port and stadium footprints open a modal with the relevant reason", () => {
+  const cases = [
+    { type: "port", x: 6, y: 0, message: "placementSpaceUnavailable", title: "placementUnavailableTitle" },
+    { type: "stadium", x: 14, y: 0, message: "placementSpaceUnavailable", title: "placementUnavailableTitle" },
+    { type: "port", x: 4, y: 0, map: { "5,1": "bridge" }, message: "footprintOccupied", title: "placementUnavailableTitle" },
+    { type: "stadium", x: 3, y: 0, map: { "4,1": "home" }, message: "footprintOccupied", title: "placementUnavailableTitle" },
+    { type: "port", x: 4, y: 0, protected: "4,1", message: "protectedNature", title: "protectedNatureTitle" },
+    { type: "stadium", x: 3, y: 0, protected: "4,1", message: "protectedNature", title: "protectedNatureTitle" },
+    { type: "port", x: 4, y: 1, message: "roadTile", title: "roadTileTitle" },
+    { type: "stadium", x: 3, y: 1, message: "roadTile", title: "roadTileTitle" },
+    { type: "port", x: 4, y: 1, river: [5, 5, 6], noRoads: true, message: "portFootprintRiverRequired", title: "terrainMismatchTitle" },
+    { type: "stadium", x: 4, y: 0, message: "terrainMismatch", title: "terrainMismatchTitle" },
+    { type: "port", x: 1, y: 1, message: "waterfrontBuildingRiverRequired:Port", title: "waterfrontBuildingRiverRequiredTitle" },
+    { type: "port", x: 2, y: 0, message: "roadTile", title: "roadTileTitle" },
+    { type: "stadium", x: 2, y: 0, message: "roadTile", title: "roadTileTitle" }
+  ];
+  for (const item of cases) {
+    const { state } = createHarness();
+    state.BUILDING_DEFINITIONS.stadium = { name: "Stadium", cost: 7 };
+    state.sel = item.type;
+    state.energy = 20;
+    state.map = item.map || {};
+    if (item.river) state.RX = item.river;
+    if (item.protected) state.NATURAL_AREAS.set(item.protected, "forest");
+    if (item.noRoads) state.mapView.isRoadTile = () => false;
+    state.mapView.isAdjacentToRiver = (x, y) => [[-1, 0], [1, 0], [0, -1], [0, 1]]
+      .some(([dx, dy]) => state.RX[y + dy] === x + dx);
+
+    state.handleTilePlacement(item.x, item.y);
+    assert.deepEqual(state.notification, { message: item.message, title: item.title }, JSON.stringify(item));
+    assert.equal(state.energy, 20);
+    assert.deepEqual(state.map, item.map || {});
+  }
+});
+
+test("valid port and stadium placements do not open an alert", () => {
+  for (const [type, x, y] of [["port", 4, 0], ["stadium", 3, 0]]) {
+    const { state } = createHarness();
+    state.BUILDING_DEFINITIONS.stadium = { name: "Stadium", cost: 7 };
+    state.map = {};
+    state.sel = type;
+    state.energy = 20;
+    state.handleTilePlacement(x, y);
+    assert.equal(state.map[`${x},${y}`], type);
+    assert.equal(state.notification, undefined);
+  }
+});
+
+test("placement notification uses the native modal dialog", () => {
+  const { state } = createHarness();
+  const start = source.indexOf("    class ModalNotification {");
+  const end = source.indexOf("    const showErrorDialog", start);
+  vm.runInContext(`${source.slice(start, end)}\nglobalThis.ModalNotification = ModalNotification;`, state);
+  const dialog = {
+    open: false, addEventListener() {},
+    showModal() { this.open = true; },
+    close() { this.open = false; }
+  };
+  const title = {}, message = {};
+  state.roadTileNotification = new state.ModalNotification(dialog, title, message, { addEventListener() {} });
+  state.sel = "port";
+  state.handleTilePlacement(6, 0);
+  assert.equal(dialog.open, true);
+  assert.equal(title.textContent, "placementUnavailableTitle");
+  assert.equal(message.textContent, "placementSpaceUnavailable");
 });
 
 test("insufficient energy opens the notification modal message", () => {

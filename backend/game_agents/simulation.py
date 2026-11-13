@@ -29,7 +29,7 @@ from backend.services.city_maps import (
     CITY_MAP_INITIAL_RESILIENCE_KEY,
     validate_city_map_configuration,
     validate_city_map_geography,
-    valid_placement_terrain,
+    valid_placement_footprint,
 )
 from backend.services.economics_catalog import EconomicsSeed
 from backend.services.historical_simulation import (
@@ -49,6 +49,7 @@ from backend.services.weather_simulation import (
     weather_effect_at_year,
 )
 from backend.utils.catalog import building_impact_scale
+from backend.utils.building_footprints import building_footprint_cells
 from backend.utils.logging_utils import get_logger
 
 logger = get_logger(__name__)
@@ -1339,23 +1340,16 @@ class CitySimulation:
                 raise HTTPException(
                     422, f"Unknown building: {placement.type}"
                 )
-            point = (placement.x, placement.y)
-            if (
-                placement.x >= width
-                or placement.y >= height
-                or point in occupied
-                or not valid_placement_terrain(
-                    placement.x,
-                    placement.y,
-                    placement.type,
-                    self.river,
-                    protected,
-                )
+            cells = building_footprint_cells(
+                placement.type, placement.x, placement.y, self.river
+            )
+            if not valid_placement_footprint(
+                cells, placement.type, width, height, self.river, protected, occupied
             ):
                 raise HTTPException(
                     422, "Duplicate placement or invalid terrain"
                 )
-            occupied.add(point)
+            occupied.update(cells)
 
         if any(
             key not in self.lessons

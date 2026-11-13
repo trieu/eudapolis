@@ -1,6 +1,10 @@
 import * as pc from "playcanvas";
 import { BuildContext } from "./BuildingModel.js";
 import { BuildingMarkerLayer } from "./BuildingMarkerLayer.js";
+import {
+  getBuildingFootprintLayout,
+  getBuildingFootprintTiles
+} from "./footprints.js";
 import { createDefaultRegistry } from "./registry.js";
 
 const BUILDING_Y = .09;
@@ -63,10 +67,15 @@ export class BuildingRenderer {
       }
       const [x, y] = key.split(",").map(Number);
       const group = this.buildModel(x, y, type, definition);
-      const marker = definition ? this.markers.add(key, x, y, definition) : null;
+      const marker = definition
+        ? this.markers.add(
+          key, x, y, definition,
+          getBuildingFootprintLayout(type, x, y, view.CELL, view.RX)
+        )
+        : null;
       this.tiles.set(key, { type, category: definition?.category, group, marker });
     }
-    this.#syncTerrain(map);
+    this.#syncTerrain();
   }
 
   /** Build one building under buildingsRoot. Throws (after cleaning up) on an unknown type. */
@@ -74,7 +83,15 @@ export class BuildingRenderer {
     const view = this.view;
     const group = new pc.Entity(`${type} ${x}-${y}`);
     view.buildingsRoot.addChild(group);
-    group.setPosition(view.gridXToWorld(x), BUILDING_Y, view.gridYToWorld(y));
+    const footprint = getBuildingFootprintLayout(type, x, y, view.CELL, view.RX);
+    group.setPosition(
+      view.gridXToWorld(x) + footprint.offsetX,
+      BUILDING_Y,
+      view.gridYToWorld(y) + footprint.offsetZ
+    );
+    if (footprint.scaleX !== 1 || footprint.scaleZ !== 1) {
+      group.setLocalScale(footprint.scaleX, 1, footprint.scaleZ);
+    }
     try {
       const category = definition?.category;
       this.registry.resolve(type, category).build(new BuildContext(view, group, { type, x, y, category }));
@@ -99,14 +116,23 @@ export class BuildingRenderer {
   }
 
   /** Hide the decorative grove that sits on a tile once a building occupies it. */
-  #syncTerrain(map) {
+  #syncTerrain() {
     const terrain = this.view.terrainRoot;
     if (!terrain) return;
     if (terrain.children.length !== this.grovesTerrainSize) {
       this.groves = terrain.children.filter(child => child.gridKey);
       this.grovesTerrainSize = terrain.children.length;
     }
-    for (const grove of this.groves) grove.enabled = !map[grove.gridKey];
+    const occupied = new Set();
+    for (const [key, tile] of this.tiles) {
+      const [anchorX, anchorY] = key.split(",").map(Number);
+      for (const cell of getBuildingFootprintTiles(anchorX, anchorY, tile.type, this.view.RX)) {
+        occupied.add(`${cell.x},${cell.y}`);
+      }
+    }
+    for (const grove of this.groves) {
+      grove.enabled = !occupied.has(grove.gridKey);
+    }
   }
 
   #batchGroupFor(x, y) {

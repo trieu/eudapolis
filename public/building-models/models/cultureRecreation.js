@@ -16,75 +16,85 @@ export class CultureRecreationModel extends BuildingModel {
     this[variant](ctx);
   }
   sportsCenter(ctx) {
-    const { type, x, y } = ctx;
-    const { stone, dark, wood, glass, white, red, gold, blue, leaf, accent } = ctx.materials;
-    const add = ctx.add;
-    const track = ctx.mat("sports-stadium-track", "#a94e37");
-    const turf = ctx.mat("sports-stadium-turf", "#3d965a");
-    const court = ctx.mat("sports-multi-court", "#3478b9");
-    const pool = ctx.mat("sports-pool-water", "#35a9c5", {
-      gloss: 88, metalness: .12, emissive: "#0d5264"
+    const { add, palette: { dark, stone, wood, glass, white, gold, blue, leaf } } = ctx;
+    const towerFrame = ctx.mat("sports-center-frame", "#334a52", { metalness: .2, gloss: 62 });
+    const towerGlass = ctx.mat("sports-center-glass", "#58c5d0", {
+      metalness: .12, gloss: 82, emissive: "#16444a"
     });
-    const seats = ctx.mat("sports-stands-seats", "#d9a849");
+    const courtSurface = ctx.mat("sports-center-court", "#d96f35");
+    const courtPaint = ctx.mat("sports-center-court-lines", "#f7f0d7");
+    const palms = ctx.mat("sports-center-palm-leaves", "#319653");
 
-    add("Sports campus foundation", "box", [0, .045, 0], [.98, .08, .96], dark);
-    add("Sports stadium athletics track", "sphere", [0, .12, -.17], [.72, .045, .42], track);
-    add("Sports stadium outer lane", "torus", [0, .15, -.17], [.66, .009, .37], white);
-    add("Sports stadium inner lane", "torus", [0, .154, -.17], [.57, .009, .3], gold);
-    add("Sports stadium football pitch", "box", [-.02, .16, -.17], [.46, .025, .2], turf);
-    add("Sports stadium halfway line", "box", [-.02, .177, -.17], [.012, .01, .18], white);
-    add("Sports stadium center circle", "torus", [-.02, .18, -.17], [.11, .009, .065], white);
-    for (const x of [-.2, .16]) {
-      add("Sports stadium penalty box", "box", [x, .178, -.17], [.075, .01, .12], white);
-      add("Sports stadium goal", "box", [x, .23, -.17], [.035, .1, .075], white);
+    add("Sports center campus lawn", "box", [0, .035, 0], [.98, .055, .94], leaf);
+    add("Sports center building foundation", "box", [-.225, .105, -.075], [.48, .09, .68], dark);
+    add("Sports center tower", "box", [-.225, .75, -.075], [.43, 1.18, .62], stone);
+
+    for (let floor = 0; floor < 5; floor++) {
+      const y = .32 + floor * .19;
+      add("Sports center floor glass facade", "box", [-.225, y, .244], [.385, .145, .025], towerGlass);
+      add("Sports center floor band", "box", [-.225, y - .09, .253], [.435, .035, .045], towerFrame);
+      for (const x of [-.425, -.225, -.025]) {
+        add("Sports center vertical window mullion", "box", [x, y, .263], [.018, .15, .018], towerFrame);
+      }
+      add("Sports center side glazing", "box", [-.007, y, -.075], [.025, .145, .52], towerGlass);
     }
 
-    add("Sports stadium grandstand", "box", [-.02, .18, -.43], [.68, .12, .1], stone);
-    for (let row = 0; row < 3; row++) {
-      add("Sports stadium seating row", "box", [-.02, .25 + row * .055, -.39 - row * .04],
-        [.64 - row * .08, .045, .035], seats);
+    add("Sports center ground floor glazing", "box", [-.225, .25, .25], [.37, .22, .025], towerGlass);
+    add("Sports center ground floor entrance", "box", [-.225, .2, .268], [.09, .19, .025], dark);
+    add("Sports center tower roof", "box", [-.225, 1.39, -.075], [.48, .07, .68], wood);
+    add("Sports center roof rim front", "box", [-.225, 1.43, .265], [.48, .055, .035], ctx.mat("sports-center-roof-rim", "#c84a1b"));
+    add("Sports center roof rim back", "box", [-.225, 1.43, -.415], [.48, .055, .035], ctx.mat("sports-center-roof-rim", "#c84a1b"));
+    for (const x of [-.45, .0]) {
+      add("Sports center roof rim side", "box", [x, 1.43, -.075], [.035, .055, .68], ctx.mat("sports-center-roof-rim", "#c84a1b"));
+      add("Sports center rooftop ventilation unit", "box", [x + .08, 1.47, -.16], [.12, .07, .1], towerFrame);
+      add("Sports center rooftop fan", "cylinder", [x + .08, 1.51, -.16], [.06, .015, .06], stone);
+      for (const angle of [0, 60, 120]) {
+        const radians = angle * Math.PI / 180;
+        add("Sports center rooftop fan blade", "box",
+          [x + .08 + Math.cos(radians) * .022, 1.521, -.16 + Math.sin(radians) * .022],
+          [.045, .006, .008], white, [0, angle, 0]);
+      }
     }
-    add("Sports stadium scoreboard", "box", [-.02, .52, -.48], [.25, .16, .04], dark);
-    add("Sports stadium scoreboard display", "box", [-.02, .53, -.455], [.19, .09, .015], red);
-    for (const x of [-.32, .28]) {
-      add("Sports stadium floodlight mast", "cylinder", [x, .43, -.31], [.025, .6, .025], white);
-      add("Sports stadium floodlight bank", "box", [x, .74, -.31], [.13, .065, .07], gold);
+
+    add("Sports center entrance canopy", "box", [-.01, .39, .31], [.28, .035, .22], gold);
+    add("Sports center canopy post", "box", [-.11, .22, .38], [.025, .3, .025], towerFrame);
+    add("Sports center canopy post", "box", [.09, .22, .38], [.025, .3, .025], towerFrame);
+    add("Sports center canopy support", "box", [-.01, .35, .29], [.25, .025, .025], white);
+
+    add("Sports center basketball court base", "box", [.225, .075, .16], [.46, .035, .43], stone);
+    add("Sports center basketball court", "box", [.225, .097, .16], [.405, .012, .37], courtSurface);
+    for (const z of [-.025, .345]) {
+      add("Sports center basketball baseline", "box", [.225, .106, z], [.405, .006, .006], courtPaint);
+    }
+    for (const x of [.025, .425]) {
+      add("Sports center basketball sideline", "box", [x, .106, .16], [.006, .006, .37], courtPaint);
+    }
+    add("Sports center basketball center line", "box", [.225, .107, .16], [.006, .006, .36], courtPaint);
+    add("Sports center basketball center circle", "torus", [.225, .109, .16], [.07, .006, .006], courtPaint);
+    for (const x of [.06, .39]) {
+      add("Sports center basketball key", "box", [x, .108, .16], [.09, .006, .17], courtPaint);
+      add("Sports center basketball arc", "torus", [x, .109, .16], [.12, .006, .12], courtPaint);
+      add("Sports center basketball hoop pole", "cylinder", [x, .2, .16], [.018, .2, .018], towerFrame);
+      add("Sports center basketball backboard", "box", [x, .315, .16], [.12, .09, .018], white);
+      add("Sports center basketball backboard target", "box", [x, .315, .171], [.045, .025, .008], blue);
+      add("Sports center basketball rim", "torus", [x, .27, .16], [.045, .008, .008], gold);
     }
 
-    add("Sports multi-use court", "box", [-.31, .105, .31], [.27, .035, .2], court);
-    add("Sports court boundary", "box", [-.31, .126, .31], [.24, .009, .17], white);
-    add("Sports court center line", "box", [-.31, .132, .31], [.012, .008, .16], gold);
-    add("Sports basketball hoop", "torus", [-.31, .27, .2], [.07, .02, .07], red);
-    add("Sports basketball backboard", "box", [-.31, .31, .2], [.15, .11, .025], white);
-    add("Sports tennis court", "box", [0, .105, .31], [.27, .035, .2], turf);
-    add("Sports tennis court lines", "box", [0, .128, .31], [.24, .009, .17], white);
-    add("Sports tennis net", "box", [0, .18, .31], [.24, .07, .018], dark);
-    add("Sports tennis net post", "cylinder", [-.12, .18, .31], [.02, .14, .02], white);
-    add("Sports tennis net post", "cylinder", [.12, .18, .31], [.02, .14, .02], white);
-
-    add("Sports swimming pool", "box", [.31, .105, .31], [.27, .035, .2], pool);
-    for (const x of [.25, .31, .37]) {
-      add("Sports swimming pool lane", "box", [x, .128, .31], [.012, .008, .18], white);
+    for (const [x, z] of [[.08, -.4], [.24, -.4], [.4, -.4]]) {
+      add("Sports center palm trunk", "cylinder", [x, .23, z], [.04, .44, .04], wood,
+        [0, 0, x > .4 ? -5 : 0]);
+      add("Sports center palm crown", "sphere", [x, .47, z], [.1, .07, .1], palms);
+      for (const angle of [-150, -105, -60, -15, 30, 75, 120]) {
+        const radians = angle * Math.PI / 180;
+        add("Sports center palm frond", "box",
+          [x + Math.cos(radians) * .075, .49, z + Math.sin(radians) * .075],
+          [.17, .014, .03], palms, [0, angle, Math.cos(radians) * 22]);
+      }
+      add("Sports center palm planter", "cylinder", [x, .078, z], [.095, .045, .095], stone);
     }
-    add("Sports aquatic center", "box", [.31, .3, .02], [.24, .34, .2], stone);
-    add("Sports aquatic center roof", "box", [.31, .49, .02], [.28, .055, .24], accent);
-    add("Sports aquatic center windows", "box", [.31, .31, .125], [.18, .2, .025], glass);
 
-    add("Sports indoor multi-sport arena", "box", [.4, .32, -.16], [.16, .42, .32], stone);
-    add("Sports indoor arena glass", "box", [.4, .34, .005], [.12, .24, .025], glass);
-    add("Sports indoor arena roof", "box", [.4, .55, -.16], [.2, .055, .36], accent);
-    add("Sports indoor court", "box", [.4, .12, -.16], [.12, .02, .24], court);
-    add("Sports indoor court line", "box", [.4, .135, -.16], [.012, .008, .21], white);
-
-    add("Sports locker rooms", "box", [-.4, .25, -.17], [.16, .32, .26], white);
-    add("Sports locker room entrance", "box", [-.4, .21, -.02], [.08, .22, .025], blue);
-    add("Sports first aid station", "box", [-.4, .2, .08], [.17, .24, .16], white);
-    add("Sports first aid cross upright", "box", [-.4, .22, .165], [.04, .13, .02], red);
-    add("Sports first aid cross bar", "box", [-.4, .24, .165], [.11, .035, .02], red);
-    add("Sports stadium entrance", "box", [0, .13, .46], [.28, .08, .1], wood);
-    add("Sports center ticket booth", "box", [-.17, .23, .43], [.12, .22, .1], gold);
-    add("Sports center ticket window", "box", [-.17, .25, .485], [.075, .08, .02], glass);
-    add("Sports center sign", "box", [0, .3, .46], [.3, .1, .035], gold);
+    add("Sports center campus sidewalk", "box", [.2, .065, -.4], [.5, .035, .1], white);
+    add("Sports center court entrance", "box", [.02, .13, .16], [.045, .07, .08], wood);
   }
 
   museum(ctx) {
@@ -160,25 +170,121 @@ export class CultureRecreationModel extends BuildingModel {
   }
 
   stadium(ctx) {
-    const { add, palette: { dark, stone, leaf, white, gold, red } } = ctx;
-    const turf = ctx.mat("stadium-turf", "#3d965a");
-    const seats = ctx.mat("stadium-seats", "#d9a849");
-    add("Stadium foundation", "box", [0, .045, 0], [.98, .08, .94], dark);
-    add("Stadium football pitch", "box", [0, .13, 0], [.58, .035, .44], turf);
-    add("Stadium halfway line", "box", [0, .15, 0], [.012, .012, .42], white);
-    add("Stadium center circle", "torus", [0, .155, 0], [.12, .01, .1], white);
-    for (let row = 0; row < 3; row++) {
-      add("Stadium grandstand tier", "box", [0, .19 + row * .07, -.35 - row * .06],
-        [.84 - row * .1, .055, .08], stone);
-      add("Stadium seating row", "box", [0, .23 + row * .07, -.34 - row * .06],
-        [.78 - row * .1, .035, .045], seats);
+    const { add, palette: { dark, stone, wood, glass, leaf, white, gold, red } } = ctx;
+    const concrete = ctx.mat("stadium-concrete", "#cfcac0");
+    const shadow = ctx.mat("stadium-arch-shadow", "#34454c");
+    const track = ctx.mat("stadium-running-track", "#a94e37");
+    const turf = ctx.mat("stadium-turf", "#348b45");
+    const turfLight = ctx.mat("stadium-turf-light", "#49a454");
+    const seats = ctx.mat("stadium-seats", "#d9aa62");
+    const seatGold = ctx.mat("stadium-seat-gold", "#f0c77e");
+    const floodlight = ctx.mat("stadium-floodlight", "#fff3c4", { emissive: "#aa873c" });
+
+    const sections = 24;
+    const angleAt = index => index * Math.PI * 2 / sections;
+    const rotationAt = angle => 90 - angle * 180 / Math.PI;
+    const ellipsePosition = (rx, rz, angle, y) => [rx * Math.cos(angle), y, rz * Math.sin(angle)];
+    const ellipseBox = (name, rx, rz, angle, y, length, height, depth, material) =>
+      add(name, "box", ellipsePosition(rx, rz, angle, y), [length, height, depth], material,
+        [0, rotationAt(angle), 0]);
+
+    add("Stadium plaza foundation", "box", [0, .045, 0], [.98, .09, .94], dark);
+    add("Stadium outer plinth", "cylinder", [0, .05, 0], [.96, .025, .91], concrete);
+
+    for (let section = 0; section < sections; section++) {
+      const angle = angleAt(section);
+      const facadeLength = .112;
+      const wallY = .235;
+      const facadeOuterX = .438, facadeOuterZ = .354;
+      const faceX = facadeOuterX + Math.cos(angle) * .014;
+      const faceZ = facadeOuterZ + Math.sin(angle) * .014;
+
+      ellipseBox("Stadium lower facade segment", .42, .337, angle, .205,
+        facadeLength, .2, .085, stone);
+      ellipseBox("Stadium arcade shadow", faceX, faceZ, angle, wallY,
+        facadeLength * .42, .135, .018, shadow);
+      for (const side of [-1, 1]) {
+        const pillarAngle = angle + side * .019;
+        ellipseBox("Stadium arcade pier", facadeOuterX, facadeOuterZ, pillarAngle,
+          wallY, .018, .22, .075, concrete);
+        ellipseBox("Stadium arcade capital", facadeOuterX, facadeOuterZ, pillarAngle,
+          .35, .033, .035, .09, white);
+      }
+      ellipseBox("Stadium arcade arch", faceX, faceZ, angle, .316,
+        facadeLength * .47, .038, .025, concrete);
+      ellipseBox("Stadium facade sill", facadeOuterX, facadeOuterZ, angle, .12,
+        facadeLength * .9, .035, .1, white);
+      ellipseBox("Stadium facade upper band", facadeOuterX, facadeOuterZ, angle, .374,
+        facadeLength * .93, .045, .12, white);
+      ellipseBox("Stadium facade cornice", facadeOuterX, facadeOuterZ, angle, .407,
+        facadeLength * .97, .024, .14, concrete);
     }
-    add("Stadium scoreboard", "box", [0, .67, -.48], [.3, .18, .04], dark);
-    add("Stadium scoreboard display", "box", [0, .68, -.455], [.22, .1, .015], red);
-    for (const x of [-.4, .4]) {
-      add("Stadium floodlight mast", "cylinder", [x, .47, -.25], [.025, .78, .025], white);
-      add("Stadium floodlight bank", "box", [x, .88, -.25], [.17, .08, .08], gold);
+
+    for (let section = 0; section < sections; section++) {
+      const angle = angleAt(section);
+      const arcLength = .102;
+      const outerRadiusX = .405, outerRadiusZ = .322;
+      const innerRadiusX = .345, innerRadiusZ = .272;
+      for (let row = 0; row < 3; row++) {
+        const amount = row / 2;
+        const rx = outerRadiusX - (outerRadiusX - innerRadiusX) * amount;
+        const rz = outerRadiusZ - (outerRadiusZ - innerRadiusZ) * amount;
+        const y = .21 + row * .045;
+        ellipseBox("Stadium grandstand tread", rx, rz, angle, y,
+          arcLength, .025, .075, row % 2 ? stone : concrete);
+        ellipseBox("Stadium seating row", rx - Math.cos(angle) * .012,
+          rz - Math.sin(angle) * .012, angle, y + .022,
+          arcLength * .78, .025, .04, row % 2 ? seats : seatGold);
+      }
     }
-    add("Stadium entry gate", "box", [0, .18, .43], [.42, .2, .08], stone);
+
+    for (let section = 0; section < sections; section++) {
+      const angle = angleAt(section);
+      ellipseBox("Stadium running track", .324, .249, angle, .32, .09, .014, .068, track);
+      ellipseBox("Stadium track lane marking", .299, .228, angle, .33, .075, .006, .006, white);
+    }
+
+    add("Stadium football pitch", "box", [0, .34, 0], [.48, .018, .31], turf);
+    for (let stripe = 0; stripe < 6; stripe++) {
+      const x = -.2 + stripe * .08;
+      add("Stadium pitch mowing stripe", "box", [x, .351, 0], [.04, .003, .294],
+        stripe % 2 ? turf : turfLight);
+    }
+    for (const z of [-.143, .143]) {
+      add("Stadium pitch boundary", "box", [0, .355, z], [.455, .006, .006], white);
+    }
+    for (const x of [-.227, .227]) {
+      add("Stadium pitch boundary", "box", [x, .355, 0], [.006, .006, .286], white);
+    }
+    add("Stadium pitch halfway line", "box", [0, .36, 0], [.006, .006, .28], white);
+    add("Stadium pitch center circle", "torus", [0, .363, 0], [.075, .006, .006], white);
+    add("Stadium center spot", "sphere", [0, .365, 0], [.012, .008, .012], white);
+    for (const side of [-1, 1]) {
+      const goalX = side * .215;
+      add("Stadium penalty box line", "box", [goalX, .36, 0], [.006, .006, .14], white);
+      add("Stadium penalty box end line", "box", [side * .17, .36, 0], [.09, .006, .006], white);
+      add("Stadium goal post", "cylinder", [side * .215, .395, -.045], [.012, .09, .012], white);
+      add("Stadium goal post", "cylinder", [side * .215, .395, .045], [.012, .09, .012], white);
+      add("Stadium goal crossbar", "box", [side * .215, .44, 0], [.012, .012, .102], white);
+      add("Stadium goal net", "box", [side * .197, .395, 0], [.025, .075, .09], glass);
+      add("Stadium goal support", "box", [side * .178, .36, 0], [.012, .055, .09], white);
+    }
+
+    for (const [x, z] of [[-.4, -.29], [.4, -.29], [-.4, .29], [.4, .29]]) {
+      add("Stadium floodlight mast", "cylinder", [x, .55, z], [.018, .62, .018], dark);
+      add("Stadium floodlight arm", "box", [x, .87, z], [.07, .018, .025], dark);
+      add("Stadium floodlight bank", "box", [x, .88, z + .015], [.09, .065, .035], dark);
+      for (const dx of [-.025, 0, .025]) {
+        for (const dy of [-.015, .015]) {
+          add("Stadium floodlight", "sphere", [x + dx, .88 + dy, z + .036],
+            [.012, .012, .008], floodlight);
+        }
+      }
+    }
+
+    add("Stadium main entrance", "box", [0, .17, .445], [.2, .12, .08], wood);
+    add("Stadium entrance canopy", "box", [0, .26, .445], [.32, .025, .12], white);
+    add("Stadium scoreboard", "box", [0, .47, -.38], [.16, .085, .035], dark);
+    add("Stadium scoreboard display", "box", [0, .47, -.359], [.11, .05, .012], red);
   }
 }

@@ -5,6 +5,7 @@
     import { AnalyticsConsentController } from './analytics-consent.js';
     import { createAnalytics } from './analytics.js';
     import { BackgroundMusic } from './background-music.js';
+    import { findBuildingAnchorAt, getBuildingFootprint, getBuildingFootprintTiles } from './building-models/footprints.js';
 
     const $ = window.jQuery;
     if (!$) throw new Error("jQuery must load before the Eudapolis application.");
@@ -619,6 +620,14 @@
       if (x === RX[y] || NATURAL_AREAS.has(`${x},${y}`)) return false;
       return [2, 5, 8, 10].includes(y) || [2, 6, 10, 13].includes(x);
     }
+    function isAdjacentToRiver(x, y) {
+      if (typeof mapView !== "undefined" && mapView) return mapView.isAdjacentToRiver(x, y);
+      return [[-1, 0], [1, 0], [0, -1], [0, 1]].some(([dx, dy]) => {
+        const riverX = x + dx, riverY = y + dy;
+        return riverX >= 0 && riverX < W && riverY >= 0 && riverY < H &&
+          RX[riverY] === riverX;
+      });
+    }
     // Kept as a small adapter for grid tests; production pointer picking lives in CityMapView.
     function pickGridCellFromPointer(event) {
       if (mapView) return mapView.pickGridCellFromPointer(event);
@@ -636,6 +645,7 @@
       isLocaleReady: currentLocale,
       getSelectedBuilding: () => sel,
       getMap: () => map,
+      getBuildingAt: (x, y) => findBuildingAnchorAt(x, y, map, RX),
       getBuildingDefinitions: () => BUILDING_DEFINITIONS,
       getRunState: () => run,
       onTileSelected: (x, y) => handleTilePlacement(x, y),
@@ -827,11 +837,27 @@
     }
 
     function validateStoredPlacement(x, y, type) {
-      if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x >= W || y < 0 || y >= H ||
-          NATURAL_AREAS.has(`${x},${y}`) || (x === RX[y]) !== (type === "bridge") ||
-          (type === "street_lighting" && !isRoadTile(x, y)) ||
-          (["port", "ferry_terminal", "flood_barrier", "flood_pumping_station"].includes(type) &&
-            !mapView?.isAdjacentToRiver(x, y))) {
+      if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0) {
+        throw new Error("Saved city contains a placement incompatible with the configured grid.");
+      }
+      const cells = getBuildingFootprintTiles(x, y, type, RX);
+      if (cells.some(cell => cell.x < 0 || cell.y < 0 || cell.x >= W || cell.y >= H)) {
+        throw new Error("Saved city contains a placement incompatible with the configured grid.");
+      }
+      const { width, height } = getBuildingFootprint(type);
+      for (const [index, cell] of cells.entries()) {
+        const key = `${cell.x},${cell.y}`;
+        const onRiver = cell.x === RX[cell.y];
+        const expectedRiver = type === "port" ? index >= 2 : type === "bridge";
+        if (NATURAL_AREAS.has(key) || onRiver !== expectedRiver ||
+            (type === "port" && index < 2 && !isAdjacentToRiver(cell.x, cell.y)) ||
+            (type === "street_lighting" && !isRoadTile(cell.x, cell.y)) ||
+            ((width > 1 || height > 1) && isRoadTile(cell.x, cell.y))) {
+          throw new Error("Saved city contains a placement incompatible with the configured grid.");
+        }
+      }
+      if (["port", "ferry_terminal", "flood_barrier", "flood_pumping_station"].includes(type) &&
+          !isAdjacentToRiver(x, y)) {
         throw new Error("Saved city contains a placement incompatible with the configured grid.");
       }
     }
@@ -854,10 +880,16 @@
       }
       nextPath.forEach(indexOf);
       const nextMap = {};
+      const occupied = new Set();
       state.placements.forEach(item => {
         if (!BUILDING_DEFINITIONS[item.type]) throw new Error(`Unknown building: ${item.type}`);
         validateStoredPlacement(item.x, item.y, item.type);
         const key = `${item.x},${item.y}`;
+        const cells = getBuildingFootprintTiles(item.x, item.y, item.type, RX);
+        if (cells.some(cell => occupied.has(`${cell.x},${cell.y}`))) {
+          throw new Error("Saved city contains overlapping buildings.");
+        }
+        cells.forEach(cell => occupied.add(`${cell.x},${cell.y}`));
         if (Object.hasOwn(nextMap, key)) throw new Error("Saved city contains overlapping buildings.");
         nextMap[key] = item.type;
       });
@@ -1338,69 +1370,75 @@
       stress = collapsed = 0;
       const tileKey = `${x},${y}`;
       const isRiverTile = x === RX[y];
-
-      if (map[tileKey]) {
-        trackEvent("placement_rejected", { reason: "tile_taken" });
-        return setStatusMessage(translate("tileOccupied"));
-      }
-      if (NATURAL_AREAS.has(tileKey)) {
-        trackEvent("placement_rejected", { reason: "protected_nature" });
-        if (typeof roadTileNotification !== "undefined" && roadTileNotification) {
-          roadTileNotification.show(translate("protectedNature"), translate("protectedNatureTitle"));
+      const footprint = getBuildingFootprint(sel);
+      const footprintCells = getBuildingFootprintTiles(x, y, sel, RX);
+      const isMultiCell = footprint.width > 1 || footprint.height > 1;
+      const showPlacementError = (messageKey, titleKey, values, modalMessageKey = messageKey) => {
+        const message = translate(messageKey, values);
+        if (titleKey && typeof roadTileNotification !== "undefined" && roadTileNotification) {
+          const modalMessage = modalMessageKey === messageKey ? message : translate(modalMessageKey, values);
+          roadTileNotification.show(modalMessage, translate(titleKey));
         }
-        return setStatusMessage(translate("protectedNature"));
+        return setStatusMessage(message);
+      };
+
+      if (footprintCells.some(cell => cell.x < 0 || cell.y < 0 || cell.x >= W || cell.y >= H)) {
+        trackEvent("placement_rejected", { reason: "footprint_out_of_bounds", building: sel });
+        return showPlacementError("placementSpaceUnavailable", "placementUnavailableTitle");
+      }
+      if (footprintCells.some(cell => findBuildingAnchorAt(cell.x, cell.y, map, RX))) {
+        trackEvent("placement_rejected", { reason: "tile_taken" });
+        return showPlacementError(
+          "tileOccupied", isMultiCell ? "placementUnavailableTitle" : null, undefined, "footprintOccupied"
+        );
+      }
+      const protectedCell = footprintCells.find(cell => NATURAL_AREAS.has(`${cell.x},${cell.y}`));
+      if (protectedCell) {
+        trackEvent("placement_rejected", { reason: "protected_nature" });
+        return showPlacementError("protectedNature", "protectedNatureTitle");
       }
       const isRoad = isRoadTile(x, y);
       if (sel === "street_lighting" && !isRoad) {
         trackEvent("placement_rejected", { reason: "street_lighting_requires_road" });
-        if (typeof roadTileNotification !== "undefined" && roadTileNotification) {
-          roadTileNotification.show(translate("streetLightingRoadRequired"), translate("roadTileTitle"));
-        }
-        return setStatusMessage(translate("streetLightingRoadRequired"));
+        return showPlacementError("streetLightingRoadRequired", "roadTileTitle");
       }
       if (isRoad && sel !== "street_lighting") {
         trackEvent("placement_rejected", { reason: "road_reserved" });
-        if (typeof roadTileNotification !== "undefined" && roadTileNotification) {
-          roadTileNotification.show(translate("roadTile"), translate("roadTileTitle"));
+        return showPlacementError("roadTile", "roadTileTitle");
+      }
+      if (isMultiCell && (sel !== "port" || footprintCells.length > 1)) {
+        if (footprintCells.some(cell => isRoadTile(cell.x, cell.y) && sel !== "street_lighting")) {
+          trackEvent("placement_rejected", { reason: "footprint_crosses_road", building: sel });
+          return showPlacementError("roadTile", "roadTileTitle");
         }
-        return setStatusMessage(translate("roadTile"));
+        const crossesInvalidTerrain = footprintCells.some((cell, index) => {
+          const onRiverCell = cell.x === RX[cell.y];
+          const expectedRiverCell = sel === "port" ? index >= 2 : sel === "bridge";
+          return onRiverCell !== expectedRiverCell ||
+            (sel === "port" && index < 2 && !isAdjacentToRiver(cell.x, cell.y));
+        });
+        if (crossesInvalidTerrain) {
+          trackEvent("placement_rejected", { reason: "footprint_crosses_river", building: sel });
+          const messageKey = sel === "port" ? "portFootprintRiverRequired" : "terrainMismatch";
+          return showPlacementError(messageKey, "terrainMismatchTitle");
+        }
       }
       if (["port", "ferry_terminal", "flood_barrier", "flood_pumping_station"].includes(sel) &&
-          (isRiverTile || !mapView?.isAdjacentToRiver(x, y))) {
+          (isRiverTile || !isAdjacentToRiver(x, y))) {
         trackEvent("placement_rejected", { reason: "waterfront_requires_riverbank", building: sel });
-        if (typeof roadTileNotification !== "undefined" && roadTileNotification) {
-          roadTileNotification.show(
-            translate("waterfrontBuildingRiverRequired", {
-              building: BUILDING_DEFINITIONS[sel].name
-            }),
-            translate("waterfrontBuildingRiverRequiredTitle")
-          );
-        }
-        return setStatusMessage(translate("waterfrontBuildingRiverRequired", {
+        return showPlacementError("waterfrontBuildingRiverRequired", "waterfrontBuildingRiverRequiredTitle", {
           building: BUILDING_DEFINITIONS[sel].name
-        }));
+        });
       }
       if (isRiverTile !== (sel === "bridge")) {
         trackEvent("placement_rejected", { reason: "wrong_terrain" });
-        if (typeof roadTileNotification !== "undefined" && roadTileNotification) {
-          roadTileNotification.show(
-            translate("terrainMismatch"),
-            translate("terrainMismatchTitle")
-          );
-        }
-        return setStatusMessage(translate("terrainMismatch"));
+        return showPlacementError("terrainMismatch", "terrainMismatchTitle");
       }
       const { name: buildingName, cost } = BUILDING_DEFINITIONS[sel];
       if (energy < cost) {
         trackEvent("energy_insufficient", { building: sel, balance: energy });
         trackEvent("placement_rejected", { reason: "no_energy" });
-        if (typeof roadTileNotification !== "undefined" && roadTileNotification) {
-          roadTileNotification.show(
-            translate("notEnoughEnergy", { building: buildingName }),
-            translate("notEnoughEnergyTitle")
-          );
-        }
-        return setStatusMessage(translate("notEnoughEnergy", { building: buildingName }));
+        return showPlacementError("notEnoughEnergy", "notEnoughEnergyTitle", { building: buildingName });
       }
 
       const masteryMultiplier = getBuildingMasteryMultiplier(sel);

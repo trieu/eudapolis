@@ -210,6 +210,13 @@ HORIZONTAL_ROAD_ROWS = frozenset({2, 5, 8, 10})
 VERTICAL_ROAD_COLUMNS = frozenset({2, 6, 10, 13})
 
 
+def is_road_tile(x: int, y: int, river: list[int] | None = None) -> bool:
+    """Return whether the standard road layout reserves this grid cell."""
+    if river is not None and 0 <= y < len(river) and x == river[y]:
+        return False
+    return y in HORIZONTAL_ROAD_ROWS or x in VERTICAL_ROAD_COLUMNS
+
+
 def valid_placement_terrain(
     x: int, y: int, building_type: str, river: list[int],
     protected: set[tuple[int, int]],
@@ -227,6 +234,44 @@ def valid_placement_terrain(
     if building_type in WATERFRONT_BUILDING_TYPES:
         return is_adjacent_to_river(x, y, river)
     return True
+
+
+def valid_placement_footprint_cell(
+    x: int,
+    y: int,
+    building_type: str,
+    footprint_index: int,
+    river: list[int],
+    protected: set[tuple[int, int]],
+) -> bool:
+    """Validate one cell, including the river-facing part of a port footprint."""
+    if building_type == "port" and footprint_index >= 2:
+        return (
+            0 <= y < len(river)
+            and x == river[y]
+            and (x, y) not in protected
+        )
+    return valid_placement_terrain(x, y, building_type, river, protected)
+
+
+def valid_placement_footprint(
+    cells: tuple[tuple[int, int], ...],
+    building_type: str,
+    width: int,
+    height: int,
+    river: list[int],
+    protected: set[tuple[int, int]],
+    occupied: set[tuple[int, int]],
+) -> bool:
+    """Validate all occupied cells against the map and existing buildings."""
+    return bool(cells) and all(
+        0 <= x < width
+        and 0 <= y < height
+        and (x, y) not in occupied
+        and valid_placement_footprint_cell(x, y, building_type, index, river, protected)
+        and (len(cells) == 1 or not is_road_tile(x, y, river))
+        for index, (x, y) in enumerate(cells)
+    )
 
 
 def validate_city_map_names(names: Mapping[str, str] | None) -> dict[str, str]:

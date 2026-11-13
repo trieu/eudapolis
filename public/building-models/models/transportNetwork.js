@@ -156,20 +156,16 @@ export class TransportNetworkModel extends BuildingModel {
     const riverDirection = ctx.riverDirection();
     const direction = riverDirection ?? { dx: 1, dy: 0 };
     const dx = direction.dx, dz = direction.dy;
-    let tangentX = -dz, tangentZ = dx;
+    const tangentX = -dz, tangentZ = dx;
     const { view, x, y } = ctx;
-    const fitsAlongShore = sign => {
-      const landX = x + tangentX * sign, landY = y + tangentZ * sign;
+    const fitsAlongShore = () => {
+      const landX = x + tangentX, landY = y + tangentZ;
       const riverX = landX + dx, riverY = landY + dz;
       return landX >= 0 && landX < view.W && landY >= 0 && landY < view.H &&
         riverX >= 0 && riverX < view.W && riverY >= 0 && riverY < view.H &&
         view.RX[landY] !== landX && view.RX[riverY] === riverX;
     };
-    const length = riverDirection && (fitsAlongShore(1) || fitsAlongShore(-1)) ? 2 : 1;
-    if (length === 2 && !fitsAlongShore(1)) {
-      tangentX = -tangentX;
-      tangentZ = -tangentZ;
-    }
+    const length = riverDirection && fitsAlongShore() ? 2 : 1;
 
     const alongX = tangentX !== 0;
     const cell = view.CELL;
