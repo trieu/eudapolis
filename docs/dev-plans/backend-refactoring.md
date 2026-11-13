@@ -1,175 +1,197 @@
-# Backend Python Clean-Code Audit
+# Task: Audit and Improve the Eudapolis City Simulation Engine
 
-| Audit date | 2026-11-08 |
-| --- | --- |
-| Status | Findings only; no backend code changes made |
-| Standard | [Python Clean Code Principles](../skills_python_clean_code.md) |
+## Objective
 
-## Executive summary
+Review the building catalog and improve:
 
-The audit covered all 60 Python files under `backend/` (12,343 lines).
-The backend does not fully meet the documented clean-code standard. The
-largest opportunities are reducing oversized functions, clarifying type
-contracts, and applying the 79-character line limit where it improves
-readability. These changes should be made incrementally and validated against
-the current behavior; a mechanical rewrite of all files is not recommended.
+- `data/seed/catalog.json`
+- `backend/game_agents/simulation.py`
 
-| Check | Audit result |
-| --- | ---: |
-| Python files inspected | 60 |
-| Source lines inspected | 12,343 |
-| Lines longer than 79 characters | 1,173 |
-| Functions longer than 50 lines | 46 |
-| Functions with more than 5 parameters | 25 |
-| Functions missing a return annotation | 105 |
-| Public functions missing docstrings | 41 |
-| Pylance type diagnostics | 34 |
-| Pylance unused-symbol diagnostics | 24 |
+The goal is to make Eudapolis capable of evaluating whether a player-designed city can survive, operate sustainably, and grow over time.
 
-AST-based counts are mechanical indicators, not a substitute for review:
-some functions may be intentionally private, framework-bound, generated, or
-constrained by existing interfaces. The line-length count also includes
-expressions and strings that may not benefit from wrapping.
+The simulation must behave like an intelligent urban planning and city systems analyst, not simply a building-score calculator.
 
-## Scope and method
+## 1. Fact-check the Building Catalog
 
-- Enumerated Python source files under `backend/`.
-- Read the coding rules in the standard linked above.
-- Checked code structure, naming, annotations, docstrings, exception handling,
-  function size, parameter count, line length, and Pylance diagnostics.
-- Ran `PYTHONPATH=. .venv/bin/python -m pytest -q` as a current test signal.
+Inspect `data/seed/catalog.json` in its entirety.
 
-The audit found no actual camelCase Python function names and no high-confidence
-mutable module-global state. CamelCase in model/schema fields is an intentional
-data/API compatibility convention and should not be renamed as a style-only
-change.
+Verify the factual and logical correctness of:
 
-## Prioritized refactoring candidates
+- Building names, types, and real-world functions.
+- Building categories and their relationships.
+- Infrastructure dependencies.
+- Building capacity and population coverage.
+- Building impacts on wellbeing, wealth, and happiness.
+- Building costs and unlock conditions.
+- Environmental impacts and potential negative externalities.
+- Essential infrastructure required for urban survival and long-term development.
 
-These are maintainability candidates, not confirmed behavioral defects. Keep
-each refactor small, preserve domain rules, and add or run focused tests before
-moving to the next area.
+Use credible urban planning, infrastructure, public health, and sustainable development references when factual verification is necessary.
 
-### 1. Simulation and historical simulation orchestration
+Important:
+- Distinguish real-world facts from game balancing assumptions.
+- Do not treat illustrative capacity values or impact scores as real-world measurements.
+- Preserve the existing catalog schema unless a change is justified.
+- Identify missing building types, duplicated functionality, incorrect classifications, and unrealistic assumptions.
+- Provide specific recommendations for corrections.
 
-- [`timeline()`](../../backend/game_agents/simulation.py#L1033) spans about 254
-  lines. Consider extracting timeline construction, event processing, and
-  result formatting into focused helpers.
-- [`step()`](../../backend/services/historical_simulation.py#L525) spans about
-  226 lines; another `step()` begins around line 996 and spans about 346 lines.
-  Separate demographic, economic, weather, and state-transition operations
-  while preserving calculation order.
-- `evaluate()` and `advance_year()` in
-  [`historical_simulation.py`](../../backend/services/historical_simulation.py)
-  are also longer than 60 lines; isolate calculation from state mutation and
-  response construction.
+## 2. Audit and Improve simulation.py
 
-### 2. Seeder orchestration and mapping
+Inspect the existing implementation before making changes.
 
-- [`LessonMapper.to_entity()`](../../backend/scripts/seed_lessons.py#L1155)
-  spans about 134 lines and has 8 parameters.
-- [`generate_batch()`](../../backend/scripts/seed_lessons.py#L892) spans about
-  137 lines.
-- [`LessonSeeder.run()`](../../backend/scripts/seed_lessons.py#L1434) spans
-  about 124 lines and has 11 parameters.
+Understand the current architecture, data models, simulation rules, building placement system, city state, and agent workflow.
 
-Potential improvements include separating validation/conversion from
-serialization and persistence, and grouping related batch inputs in a typed
-object. Preserve transaction boundaries, batching, and concurrent error
-propagation.
+Improve the simulation engine without unnecessarily breaking existing APIs, database models, game mechanics, or frontend integrations.
 
-### 3. API handlers and service boundaries
+The simulation must:
 
-- [`save_game_state()`](../../backend/api_routers/game_state_api.py#L41) spans
-  about 108 lines. Consider separating request validation, persistence, and
-  response construction.
-- [`content()`](../../backend/api_routers/content_api.py#L156) spans about 115
-  lines. Separate query/filtering from response mapping without moving business
-  logic into the router.
-- [`insights()`](../../backend/api_routers/system_api.py#L453) spans about 139
-  lines. Extract aggregation and serialization into service-level helpers.
-- [`create_city_map()`](../../backend/services/city_maps.py#L222) has 9
-  parameters. Review whether a typed request object would make the call
-  contract clearer.
-- [`snapshot_inputs()`](../../backend/services/simulation_inputs.py#L152)
-  spans about 83 lines; separate snapshot collection, normalization, and
-  serialization if tests support the boundary.
+1. Retrieve the player's current city map and all placed buildings.
+2. Inspect every building instance, not just building categories or predefined core buildings.
+3. Aggregate buildings by type, category, location, and service capacity.
+4. Evaluate the city's current infrastructure and operational capabilities.
+5. Identify missing, insufficient, redundant, or poorly distributed infrastructure.
+6. Evaluate dependencies and interactions between different building systems.
+7. Estimate whether the city can support its current population and future growth.
+8. Generate actionable recommendations based on the actual city state.
 
-### 4. Validation and simulation calculations
+Never assume that a building exists just because its category is unlocked.
 
-- [`validate_catalog()`](../../backend/utils/catalog.py#L32) spans about 105
-  lines. Consider focused validators for catalog sections.
-- [`resolve_weather_profile()`](../../backend/services/weather_simulation.py#L57)
-  and [`calculate_weather_effect()`](../../backend/services/weather_simulation.py#L121)
-  span about 62 and 94 lines respectively.
-- [`calculate_housing_metrics()`](../../backend/services/housing.py#L52)
-  spans about 79 lines. Any extraction must retain the existing formulas and
-  domain constants.
+Only buildings actually placed on the current map should count toward existing infrastructure and service coverage.
 
-### 5. Type contracts, docstrings, and formatting
+## 3. Build an Essential City Infrastructure Assessment
 
-- Pylance reports 18 optional-member-access, 13 argument-type, 2 attribute
-  access, and 1 optional-subscript diagnostic. Many relate to optional
-  database query results in
-  [`simulation.py`](../../backend/game_agents/simulation.py#L712); verify the
-  runtime invariant and handle missing records explicitly rather than adding
-  casts.
-- Pylance reports an unknown `rowcount` attribute on a SQLAlchemy result in
-  [`profile_dao.py`](../../backend/admin/profile_dao.py#L88). Check the result
-  type and supported API before changing the implementation.
-- Add return annotations and public API docstrings in focused changes. Avoid
-  broad annotation changes that obscure the behavior being reviewed.
-- Address long lines as nearby code is touched. The largest line-count
-  concentrations are
-  [`historical_simulation.py`](../../backend/services/historical_simulation.py),
-  [`simulation.py`](../../backend/game_agents/simulation.py),
-  [`auth_api.py`](../../backend/api_routers/auth_api.py),
-  [`seed_city_maps.py`](../../backend/scripts/seed_city_maps.py),
-  and [`system_api.py`](../../backend/api_routers/system_api.py).
+Evaluate the city across the following systems:
 
-## Exception-handling findings
+| System | What to evaluate |
+|---|---|
+| Housing | Residential capacity and affordability |
+| Water | Clean water supply and distribution |
+| Sanitation | Wastewater, drainage and waste management |
+| Energy | Electricity generation and distribution |
+| Food | Food production, storage and distribution |
+| Healthcare | Clinics, hospitals and medical access |
+| Education | Schools and human capital development |
+| Transportation | Roads, bridges and public transit |
+| Economy | Employment, commercial activity and productivity |
+| Public Safety | Emergency services, fire protection and security |
+| Environment | Green spaces, pollution and climate resilience |
+| Governance | Public administration and coordination |
+| Community | Social services, recreation and cultural facilities |
+| Digital Infrastructure | Internet connectivity and digital access |
 
-The only broad `except Exception` handlers found are in
-[`seed_lessons.py`](../../backend/scripts/seed_lessons.py#L1403) and around
-line 1541:
+For each system, determine:
 
-- The repository handler rolls back the transaction and re-raises the error.
-- The batch handler logs a failed future, allows already-submitted work to
-  finish, then re-raises the first failure.
+- Is it present?
+- Is its capacity sufficient?
+- Is its coverage geographically adequate?
+- Is it accessible to the population?
+- Does it depend on another missing infrastructure system?
+- Is it resilient to environmental and economic shocks?
 
-These catches are not silent fallbacks. Do not narrow or remove them without
-preserving rollback, logging, and concurrent-task failure behavior. No bare
-`except:` handler was found.
+Do not assume every city needs every specialized building. Recommendations must reflect population, geography, climate, economic structure, development stage, and existing infrastructure.
 
-## Current test status
+## 4. Analyze the Entire City as an Interconnected System
 
-The full test command
-`PYTHONPATH=. .venv/bin/python -m pytest -q` reported 15 failures:
+The simulation must consider dependencies and cascading failures.
 
-- **Catalog and simulation (9):** expanded catalog gameplay, catalog balance,
-  faith-building comparison, core reference city, market capacity, HCM
-  reference layout, saved-city snapshot, rule dataset/timeline effects, and
-  zero-population weather.
-- **Lesson seeding (2):** database URL environment handling with environment
-  and dotenv settings.
-- **Simulation input seeding (1):** scenario inputs driving existing rules.
-- **UI icon checks (3):** city canvas icon overlay, admin button icons, and
-  JSON-editor controls.
+Examples:
 
-These failures were observed during this audit; no baseline comparison was
-performed. They must be investigated before using the full suite as a green
-refactor validation signal.
+- Housing growth increases demand for water, electricity, sanitation, healthcare, and transportation.
+- Industrial expansion increases employment and wealth but may increase pollution and infrastructure demand.
+- Hospitals require reliable electricity, clean water, transportation access, and sufficient staffing.
+- Schools contribute to long-term human capital and economic development.
+- Food security depends on production, storage, transportation, and distribution.
+- Flood protection and drainage influence the resilience of residential and economic areas.
+- Public transportation improves accessibility and reduces dependence on private vehicles.
+- Green spaces improve environmental quality and urban wellbeing.
 
-## Suggested execution order
+Evaluate both positive and negative interactions.
 
-1. Investigate the 15 failing tests and establish a reliable baseline.
-2. Resolve Pylance type errors with focused tests, starting with optional
-   database results and the SQLAlchemy result access.
-3. Refactor one high-complexity simulation or seeder function at a time,
-   retaining existing behavior and running its targeted tests.
-4. Improve API/service boundaries and add missing public annotations and
-   docstrings as those areas are changed.
-5. Apply line wrapping incrementally; avoid a repository-wide formatting diff.
+Do not evaluate buildings independently when their effectiveness depends on other infrastructure.
 
-For each implementation step, record the affected symbols, tests run, and any
-remaining diagnostic or compatibility constraint.
+## 5. Generate an Essential Building Recommendation List
+
+After analyzing the current city, generate a prioritized list of buildings that the player should consider adding.
+
+Each recommendation must include:
+
+- Building ID from the catalog.
+- Building name.
+- Building category.
+- Priority: CRITICAL, HIGH, MEDIUM, or LOW.
+- Current infrastructure gap.
+- Why the building is necessary.
+- Expected impact on city survival and growth.
+- Estimated population or service demand it addresses.
+- Dependencies and prerequisites.
+- Consequences of not building it.
+
+Recommendations must be based on actual gaps in the current city.
+
+Do not recommend buildings that are already sufficiently provided by existing infrastructure unless additional capacity or geographic coverage is needed.
+
+Do not recommend every building in the catalog.
+
+## 6. Evaluate City Survival and Long-Term Growth
+
+The simulation should assess three primary dimensions:
+
+- **Survival:** Can the city provide essential resources and services to its population?
+- **Sustainability:** Can the city maintain its infrastructure, environment, and economic systems over time?
+- **Growth:** Can the city support population growth, employment, productivity, and quality of life?
+
+Maintain the existing Eudapolis outcome dimensions:
+
+- Wellbeing
+- Wealth
+- Happiness
+
+These scores should complement, not replace, infrastructure adequacy and survival assessments.
+
+A city must not be considered successful simply because it has high aggregate scores while lacking essential infrastructure.
+
+## 7. Expected Agent Output
+
+The simulation agent should return a structured assessment containing:
+
+1. City overview and current population.
+2. Complete inventory of placed buildings.
+3. Infrastructure assessment by system.
+4. Critical deficiencies and potential cascading failures.
+5. Essential buildings currently missing.
+6. Prioritized building recommendations.
+7. Risks to city survival and sustainability.
+8. Opportunities for economic and demographic growth.
+9. Wellbeing, Wealth, and Happiness assessment.
+10. Overall city development status.
+
+Use structured JSON output compatible with the existing backend and frontend contracts.
+
+## 8. Engineering Requirements
+
+- Preserve existing project architecture and coding conventions.
+- Reuse catalog definitions instead of hardcoding building information.
+- Support all building types dynamically, including future catalog additions.
+- Avoid duplicate recommendations.
+- Use deterministic calculations for infrastructure capacity, dependencies, and city metrics wherever possible.
+- Use AI agents for contextual reasoning, explanations, and strategic recommendations.
+- Validate AI-generated recommendations against actual catalog IDs, placement data, and simulation rules.
+- Handle missing data, empty maps, invalid buildings, and insufficient infrastructure gracefully.
+- Add unit tests and integration tests for the new logic.
+- Ensure performance remains suitable for large city maps.
+
+## 9. Deliverables
+
+1. Fact-check report for `catalog.json`.
+2. Corrected catalog if necessary.
+3. Improved `backend/game_agents/simulation.py`.
+4. Supporting modules or models if necessary.
+5. Tests covering infrastructure assessment and recommendation logic.
+6. Example JSON output from a simulated city.
+7. Summary of implementation changes and any remaining limitations.
+
+**Final principle:**
+
+Eudapolis should evaluate the city the player has actually designed, understand what that city needs to survive, identify what prevents it from growing, and recommend the most important infrastructure investments.
+
+The objective is not to build the largest city or maximize scores. It is to build a functional, resilient, sustainable, and livable civilization.
