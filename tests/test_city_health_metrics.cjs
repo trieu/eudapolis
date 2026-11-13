@@ -5,39 +5,59 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const source = readFileSync(path.join(__dirname, "../public/app.js"), "utf8");
+const indexSource = readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
 const start = source.indexOf("    function renderCityStats()");
-const end = source.indexOf("    function lessonUnlockMarkup(", start);
+const end = source.indexOf("    function lessonUnlockData(", start);
 const renderCode = `${source.slice(start, end)}\nglobalThis.renderCityStats = renderCityStats;`;
+const cityStatsTemplate = indexSource.match(
+  /<script id="city-stats-template" type="text\/x-handlebars-template">([\s\S]*?)<\/script>/
+)?.[1];
 
-test("city health scores use accessible meters and supporting indicators have clear labels", () => {
+function renderCityStats(cityMetrics) {
   let markup = "";
+  let templateCall;
   const context = {
-    cityMetrics: {
-      wb: 72, we: 64, ha: 81, pop: 1234,
-      housing: { housing_occupancy_rate: 0.95, average_people_per_occupied_home: 3.4 }
-    },
+    cityMetrics,
     currentLanguage: () => "en",
     translate: key => key,
-    escapeHTML: value => String(value),
+    renderTemplate: (id, data) => {
+      templateCall = { id, data: JSON.parse(JSON.stringify(data)) };
+      return "rendered city stats";
+    },
     $: () => ({ html: value => { markup = value; } })
   };
   vm.createContext(context);
   vm.runInContext(renderCode, context);
   context.renderCityStats();
+  return { markup, templateCall };
+}
 
-  for (const [icon, label] of [
-    ["bi-heart-pulse-fill", "wellbeing"],
-    ["bi-coin", "wealth"],
-    ["bi-emoji-smile-fill", "happiness"]
-  ]) {
-    assert.match(markup, new RegExp(`<i class="bi ${icon} city-health-metric-icon"[^>]*aria-hidden="true"></i>${label}`));
-  }
-  assert.match(markup, /<div class="city-health-scores">/);
-  assert.match(markup, /role="meter" aria-label="wellbeing" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72"/);
-  assert.match(markup, /<i class="bi bi-house-fill city-health-detail-icon" aria-hidden="true"><\/i>.*housingOccupancy/s);
-  assert.match(markup, /<i class="bi bi-people-fill city-health-detail-icon" aria-hidden="true"><\/i>.*population/s);
-  assert.match(markup, /<b>95%<\/b>/);
-  assert.match(markup, /1,234/);
+test("city health indicators render through an accessible Handlebars template", () => {
+  const { markup, templateCall } = renderCityStats({
+    wb: 72, we: 64, ha: 81, pop: 1234,
+    housing: { housing_occupancy_rate: 0.95, average_people_per_occupied_home: 3.4 }
+  });
+  const { data } = templateCall;
+
+  assert.equal(templateCall.id, "city-stats-template");
+  assert.equal(markup, "rendered city stats");
+  assert.deepEqual(data.scores, [
+    { name: "wellbeing", color: "#14b8a6", icon: "bi-heart-pulse-fill", available: true, score: 72, displayValue: "72" },
+    { name: "wealth", color: "#f59e0b", icon: "bi-coin", available: true, score: 64, displayValue: "64" },
+    { name: "happiness", color: "#ec4899", icon: "bi-emoji-smile-fill", available: true, score: 81, displayValue: "81" }
+  ]);
+  assert.deepEqual(data.housing, { occupancy: "95%", peoplePerOccupiedHome: "3.4 peoplePerOccupiedHome" });
+  assert.equal(data.housingOccupancyLabel, "housingOccupancy");
+  assert.equal(data.population, "1,234");
+  assert.equal(data.populationLabel, "population");
+
+  assert.ok(cityStatsTemplate);
+  assert.match(cityStatsTemplate, /{{#each scores}}/);
+  assert.match(cityStatsTemplate, /role="meter" aria-label="{{name}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{score}}"/);
+  assert.match(cityStatsTemplate, /aria-hidden="true"/);
+  assert.match(cityStatsTemplate, /{{housing\.occupancy}}/);
+  assert.match(cityStatsTemplate, /{{population}}/);
+  assert.doesNotMatch(cityStatsTemplate, /{{{[\s\S]*?}}}/);
 });
 
 test("city health indicators reflow supporting stats and keep goals visible on mobile", () => {
@@ -55,25 +75,16 @@ test("city health indicators reflow supporting stats and keep goals visible on m
 });
 
 test("city health progress bars clamp scores and handle unavailable values", () => {
-  let markup = "";
-  const context = {
-    cityMetrics: { wb: -8, we: 108, ha: null },
-    currentLanguage: () => "en",
-    translate: key => key,
-    escapeHTML: value => String(value),
-    $: () => ({ html: value => { markup = value; } })
-  };
-  vm.createContext(context);
-  vm.runInContext(renderCode, context);
-  context.renderCityStats();
+  const { templateCall } = renderCityStats({ wb: -8, we: 108, ha: null });
+  const { data } = templateCall;
 
-  assert.match(markup, /aria-valuenow="0"><span style="width:0%"><\/span>/);
-  assert.match(markup, /aria-valuenow="100"><span style="width:100%"><\/span>/);
-  assert.match(markup, /city-health-score-value">0<\/b>/);
-  assert.match(markup, /city-health-score-value">100<\/b>/);
-  assert.match(markup, /class="city-health-track" aria-hidden="true"><span style="width:0%"><\/span>/);
-  assert.match(markup, /city-health-score-value">—<\/b>/);
-  assert.match(markup, /city-health-detail-value"><b>—<\/b>/);
+  assert.deepEqual(data.scores.map(({ available, score, displayValue }) => ({ available, score, displayValue })), [
+    { available: true, score: 0, displayValue: "0" },
+    { available: true, score: 100, displayValue: "100" },
+    { available: false, score: 0, displayValue: "—" }
+  ]);
+  assert.equal(data.housing, null);
+  assert.equal(data.population, "—");
 });
 
 test("mobile dashboard stacks both overview cards and keeps the energy shortcut reachable", () => {

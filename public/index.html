@@ -571,6 +571,9 @@
     <!-- End modal: Simulation results -->
 
     <script id="simulation-inputs-template" type="text/x-handlebars-template">
+      {{#if unavailable}}
+      <p class="simulation-inputs">{{unavailableMessage}}</p>
+      {{else}}
       <details class="simulation-inputs-details">
         <summary class="simulation-inputs-summary">
           <span class="simulation-inputs-summary-icon"><i class="bi bi-sliders2-vertical" aria-hidden="true"></i></span>
@@ -612,6 +615,7 @@
           <p class="simulation-inputs-note"><i class="bi bi-info-circle" aria-hidden="true"></i>{{caveat}}</p>
         </div>
       </details>
+      {{/if}}
     </script>
 
     <!-- Handlebars template: Simulation timeline cards -->
@@ -753,6 +757,138 @@
     </script>
     <!-- End template: Simulation outcome summary -->
 
+    <script id="building-details-facts-template" type="text/x-handlebars-template">
+      {{#each facts}}
+      <div class="building-detail-fact"><span>{{label}}</span><strong>{{value}}</strong></div>
+      {{/each}}
+    </script>
+    <script id="building-details-activities-template" type="text/x-handlebars-template">
+      {{#each activities}}<li>{{this}}</li>{{/each}}
+    </script>
+    <script id="building-details-history-template" type="text/x-handlebars-template">
+      {{#each history}}
+      <li><strong>{{date}}</strong>: {{description}} <span>({{source}})</span></li>
+      {{/each}}
+    </script>
+    <script id="building-details-metrics-template" type="text/x-handlebars-template">
+      {{#each metrics}}
+      <article class="building-detail-metric building-detail-metric--{{tone}}">
+        <span><i class="bi {{icon}}" aria-hidden="true"></i>{{label}}</span>
+        <strong>{{value}}</strong>
+      </article>
+      {{/each}}
+    </script>
+    <script id="building-details-impacts-template" type="text/x-handlebars-template">
+      {{#each impacts}}
+      <div class="building-detail-impact building-detail-impact--{{tone}}">
+        <span><i class="bi {{icon}}" aria-hidden="true"></i>{{label}}</span>
+        <strong>{{value}}</strong>
+      </div>
+      {{/each}}
+    </script>
+    <script id="lesson-cards-template" type="text/x-handlebars-template">
+      {{#each lessons}}
+      <button class="ui-btn lesson-card w-full{{#if complete}} lesson-completed{{/if}}" data-b="{{index}}" {{#if disabled}}disabled{{/if}}>
+        <i class="bi {{icon}} lesson-card-icon" aria-hidden="true"></i>
+        <span class="min-w-0 flex-1">
+          <span class="block text-xs font-bold">{{number}}. {{title}}</span>
+          <span class="block text-[10px] text-slate-400">{{subject}}{{#if hasScore}} · {{scoreLabel}}{{/if}}</span>
+          {{#if unlock.empty}}
+          <span class="lesson-unlock lesson-unlock-none"><i class="bi bi-lightning-charge" aria-hidden="true"></i>{{unlock.label}}</span>
+          {{else}}
+          <span class="lesson-unlock{{#if unlock.passed}} lesson-unlock-earned{{/if}}{{#if unlock.failed}} lesson-unlock-missed{{/if}}">
+            <span class="lesson-unlock-heading"><i class="bi {{unlock.icon}}" aria-hidden="true"></i><span>{{unlock.label}}</span></span>
+            <span class="lesson-unlock-buildings">
+              {{#each unlock.buildings}}
+              <span class="lesson-unlock-building"><span class="lesson-unlock-building-icon" aria-hidden="true">{{icon}}</span><span>{{name}}</span></span>
+              {{/each}}
+            </span>
+          </span>
+          {{/if}}
+        </span>
+        <i class="bi bi-chevron-right lesson-card-arrow text-xs" aria-hidden="true"></i>
+      </button>
+      {{/each}}
+    </script>
+    <script id="lesson-notes-template" type="text/x-handlebars-template">
+      {{#if notes.length}}
+      {{#each notes}}
+      <article class="lesson-note-entry">
+        <h3 class="lesson-note-entry-title"><i class="bi bi-journal-bookmark-fill" aria-hidden="true"></i><span>{{title}}</span></h3>
+        <p class="lesson-note-entry-copy"><i class="bi bi-chat-left-text-fill" aria-hidden="true"></i><span>{{text}}</span></p>
+      </article>
+      {{/each}}
+      {{else}}
+      <div class="lesson-notes-empty"><i class="bi bi-journal-x" aria-hidden="true"></i><span>{{emptyLabel}}</span></div>
+      {{/if}}
+    </script>
+    <script id="note-saved-template" type="text/x-handlebars-template">
+      <i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>{{label}}</span>
+    </script>
+    <script id="history-detail-template" type="text/x-handlebars-template">
+      <p class="mt-2 text-sm"><b>{{heading}}</b><br>{{metadata}}</p>
+      {{{summaryMarkup}}}
+      {{{inputsMarkup}}}
+      <div class="simulation-metrics">{{{metricsMarkup}}}</div>
+      <div class="history-detail-log">{{{logMarkup}}}</div>
+    </script>
+
+    <script id="profile-performance-template" type="text/x-handlebars-template">
+      <section aria-labelledby="profile-performance-title">
+        <div class="profile-performance-heading">
+          <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+          <h3 id="profile-performance-title">{{title}}</h3>
+        </div>
+        <div class="profile-performance-stats">
+          <article class="profile-performance-stat">
+            <span class="profile-performance-stat-label"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i>{{runsLabel}}</span>
+            <strong>{{runs}}</strong>
+          </article>
+          <article class="profile-performance-stat">
+            <span class="profile-performance-stat-label"><i class="bi bi-trophy-fill" aria-hidden="true"></i>{{bestLabel}}</span>
+            <strong>{{bestScore}}</strong>
+          </article>
+        </div>
+      </section>
+    </script>
+
+    <script id="city-stats-template" type="text/x-handlebars-template">
+      <div class="city-health-scores">
+        {{#each scores}}
+        <div class="city-health-score" style="--score-color:{{color}}">
+          <div class="city-health-score-heading">
+            <span class="city-health-metric-label"><i class="bi {{icon}} city-health-metric-icon" aria-hidden="true"></i>{{name}}</span>
+            <b class="city-health-score-value">{{displayValue}}</b>
+          </div>
+          <div class="city-health-track" {{#if available}}role="meter" aria-label="{{name}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{score}}"{{else}}aria-hidden="true"{{/if}}>
+            <span style="width:{{score}}%"></span>
+          </div>
+        </div>
+        {{/each}}
+      </div>
+      <div class="city-health-details">
+        {{#if housing}}
+        <div class="city-health-detail">
+          <i class="bi bi-house-fill city-health-detail-icon" aria-hidden="true"></i>
+          <div class="city-health-detail-copy">
+            <span class="city-health-detail-label">{{housingOccupancyLabel}}</span>
+            <div class="city-health-detail-value">
+              <b>{{housing.occupancy}}</b>
+              {{#if housing.peoplePerOccupiedHome}}<span>{{housing.peoplePerOccupiedHome}}</span>{{/if}}
+            </div>
+          </div>
+        </div>
+        {{/if}}
+        <div class="city-health-detail">
+          <i class="bi bi-people-fill city-health-detail-icon" aria-hidden="true"></i>
+          <div class="city-health-detail-copy">
+            <span class="city-health-detail-label">{{populationLabel}}</span>
+            <div class="city-health-detail-value"><b>{{population}}</b></div>
+          </div>
+        </div>
+      </div>
+    </script>
+
     <!-- Handlebars templates: Lesson reading and assessment -->
     <script id="lesson-reading-template" type="text/x-handlebars-template">
       <div class="lesson-reading-card">
@@ -840,6 +976,7 @@
         <button type="button" id="modal-google" class="secondary-btn icon-button"><i class="bi bi-google" aria-hidden="true"></i><span data-i18n="signInGoogle">Google</span></button>
       </div>
       <button type="button" id="account-back-profile" class="secondary-btn mt-3" data-i18n="backToProfile" hidden>Back to profile</button>
+      <div id="profile-performance" class="profile-performance" hidden></div>
       <dl id="profile-details" class="profile-details" hidden></dl>
       <div id="profile-archives" class="profile-archives" hidden>
         <h3 data-i18n="archivedCities">Archived cities</h3>

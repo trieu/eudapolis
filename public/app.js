@@ -1,3 +1,5 @@
+// Eudapolis application main script
+
     import { CityMapView } from './mapview.js';
     import { SimulationMapOverlay, effectiveSimulationInputs } from './simulation-map.js';
     import { AnalyticsConsentController } from './analytics-consent.js';
@@ -100,6 +102,7 @@
     const setStatusMessage = message => { $("#msg").text(message); };
     let roadTileNotification;
 
+    // -------- code for reusable notification component UI
     class ModalNotification {
       constructor(dialog, titleElement, messageElement, closeButton) {
         if (!dialog || !titleElement || !messageElement || !closeButton) {
@@ -150,7 +153,6 @@
       $("#low-energy-value").text(energy);
       if (!dialog.open) dialog.showModal();
     }
-    const escapeHTML = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const categoryLesson = category => {
       for (const id of lessonPath) {
         const index = LESSON_INDEX_BY_ID.get(id);
@@ -902,7 +904,7 @@
       stress = collapsed = 0; TL = []; simulationSummary = null; hasCompletedSimulation = false;
       simulationInputs = simulationForecast = simulationInputYear = null;
       simulationMapOverlay.clear();
-      $("#simulation-inputs, #simulation-dialog-inputs").html("").prop("hidden", true);
+      $("#simulation-inputs, #simulation-dialog-inputs").empty().prop("hidden", true);
       $("#lesson-level").val(lessonLevel);
       $("#rd, #rd-empty").prop("hidden", true);
       if (tq) { $("#rd").prop("hidden", false); renderQuizQuestion(false); }
@@ -1203,40 +1205,36 @@
         [translate("buildingCost"), formatValue(building.cost)],
         [translate("buildingCapacity"), building.capacity > 0 ? formatValue(building.capacity) : "—"],
         [translate("buildingResidentMultiplier"), formatValue(building.residentMultiplier)]
-      ];
-      $("#building-details-facts").html(facts.map(([label, value]) =>
-        `<div class="building-detail-fact"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`
-      ).join(""));
+      ].map(([label, value]) => ({ label, value }));
+      $("#building-details-facts").html(renderTemplate("building-details-facts-template", { facts }));
       const activities = building.activities || [];
       const history = building.history || [];
       $("#building-details-activities-section").prop("hidden", !activities.length);
-      $("#building-details-activities").html(activities.map(activity => `<li>${escapeHTML(activity)}</li>`).join(""));
+      $("#building-details-activities").html(renderTemplate("building-details-activities-template", { activities }));
       $("#building-details-history-section").prop("hidden", !history.length);
-      $("#building-details-history").html(history.map(event =>
-        `<li><strong>${escapeHTML(event.date)}</strong>: ${escapeHTML(event.description)} <span>(${escapeHTML(event.source)})</span></li>`
-      ).join(""));
+      $("#building-details-history").html(renderTemplate("building-details-history-template", { history }));
 
-      const metricsMarkup = [
+      const metricItems = [
         { key: "population", value: metrics?.pop, icon: "bi-people-fill", tone: "population" },
         { key: "happiness", value: metrics?.ha, icon: "bi-emoji-smile-fill", tone: "happiness" },
         { key: "wealth", value: metrics?.we, icon: "bi-coin", tone: "wealth" },
         { key: "wellbeing", value: metrics?.wb, icon: "bi-heart-pulse-fill", tone: "wellbeing" }
-      ].map(({ key, value, icon, tone }) =>
-        `<article class="building-detail-metric building-detail-metric--${tone}"><span><i class="bi ${icon}" aria-hidden="true"></i>${escapeHTML(translate(key))}</span><strong>${escapeHTML(formatValue(value))}</strong></article>`
-      ).join("");
-      $("#building-details-metrics").html(metricsMarkup);
+      ].map(({ key, value, icon, tone }) => ({
+        label: translate(key), value: formatValue(value), icon, tone
+      }));
+      $("#building-details-metrics").html(renderTemplate("building-details-metrics-template", { metrics: metricItems }));
 
       const impacts = building.impactScores || {};
-      const impactMarkup = [
+      const impactItems = [
         ["wellbeing", "bi-heart-pulse", "wellbeing"],
         ["wealth", "bi-graph-up-arrow", "wealth"],
         ["happiness", "bi-emoji-smile", "happiness"]
       ].map(([metric, icon, tone]) => {
         const score = impacts[metric];
         const value = Number.isFinite(score) && score > 0 ? `+${formatValue(score)}` : formatValue(score);
-        return `<div class="building-detail-impact building-detail-impact--${tone}"><span><i class="bi ${icon}" aria-hidden="true"></i>${escapeHTML(translate(metric))}</span><strong>${escapeHTML(value)}</strong></div>`;
+        return { label: translate(metric), value, icon, tone };
       });
-      $("#building-details-impacts").html(impactMarkup);
+      $("#building-details-impacts").html(renderTemplate("building-details-impacts-template", { impacts: impactItems }));
       $("#building-details-remove-warning").text(translate("buildingRemovalWarning", {
         energy: formatValue(Math.floor(building.cost / 2))
       }));
@@ -1420,51 +1418,68 @@
     // ── Learning, assessment and interface ───────────────────────────────────
     function renderCityStats() {
       const metrics = cityMetrics;
-      const housing = metrics?.housing;
       const number = new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 1 });
-      const stats = [
+      const scores = [
         { name: translate("wellbeing"), value: metrics?.wb, color: "#14b8a6", icon: "bi-heart-pulse-fill" },
         { name: translate("wealth"), value: metrics?.we, color: "#f59e0b", icon: "bi-coin" },
         { name: translate("happiness"), value: metrics?.ha, color: "#ec4899", icon: "bi-emoji-smile-fill" }
-      ];
-      const scoreMarkup = stats.map(({ name, value, color, icon }) => {
+      ].map(({ name, value, color, icon }) => {
         const score = Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : null;
-        const displayedValue = score === null ? "—" : number.format(score);
-        const meterAttributes = score === null
-          ? 'aria-hidden="true"'
-          : `role="meter" aria-label="${escapeHTML(name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}"`;
-        return `<div class="city-health-score" style="--score-color:${color}"><div class="city-health-score-heading"><span class="city-health-metric-label"><i class="bi ${icon} city-health-metric-icon" aria-hidden="true"></i>${escapeHTML(name)}</span><b class="city-health-score-value">${escapeHTML(displayedValue)}</b></div><div class="city-health-track" ${meterAttributes}><span style="width:${score ?? 0}%"></span></div></div>`;
+        return {
+          name,
+          color,
+          icon,
+          available: score !== null,
+          score: score ?? 0,
+          displayValue: score === null ? "—" : number.format(score)
+        };
       });
-      const housingOccupancy = Number.isFinite(housing?.housing_occupancy_rate)
-        ? `${number.format(housing.housing_occupancy_rate * 100)}%`
-        : "—";
-      const peoplePerOccupiedHome = Number.isFinite(housing?.average_people_per_occupied_home)
-        ? `${number.format(housing.average_people_per_occupied_home)} ${translate("peoplePerOccupiedHome")}`
-        : "";
-      const housingMarkup = housing
-        ? `<div class="city-health-detail"><i class="bi bi-house-fill city-health-detail-icon" aria-hidden="true"></i><div class="city-health-detail-copy"><span class="city-health-detail-label">${escapeHTML(translate("housingOccupancy"))}</span><div class="city-health-detail-value"><b>${escapeHTML(housingOccupancy)}</b>${peoplePerOccupiedHome ? `<span>${escapeHTML(peoplePerOccupiedHome)}</span>` : ""}</div></div></div>`
-        : "";
+      const housingMetrics = metrics?.housing;
+      const housing = housingMetrics
+        ? {
+          occupancy: Number.isFinite(housingMetrics.housing_occupancy_rate)
+            ? `${number.format(housingMetrics.housing_occupancy_rate * 100)}%`
+            : "—",
+          peoplePerOccupiedHome: Number.isFinite(housingMetrics.average_people_per_occupied_home)
+            ? `${number.format(housingMetrics.average_people_per_occupied_home)} ${translate("peoplePerOccupiedHome")}`
+            : ""
+        }
+        : null;
       const population = Number.isFinite(metrics?.pop) ? number.format(metrics.pop) : "—";
-      const populationMarkup = `<div class="city-health-detail"><i class="bi bi-people-fill city-health-detail-icon" aria-hidden="true"></i><div class="city-health-detail-copy"><span class="city-health-detail-label">${escapeHTML(translate("population"))}</span><div class="city-health-detail-value"><b>${escapeHTML(population)}</b></div></div></div>`;
-      $("#st").html(`<div class="city-health-scores">${scoreMarkup}</div><div class="city-health-details">${housingMarkup}${populationMarkup}</div>`);
+      $("#st").html(renderTemplate("city-stats-template", {
+        scores,
+        housing,
+        housingOccupancyLabel: translate("housingOccupancy"),
+        population,
+        populationLabel: translate("population")
+      }));
     }
 
-    function lessonUnlockMarkup(lessonIndex) {
+    function lessonUnlockData(lessonIndex) {
       const unlocks = Object.values(BUILDING_DEFINITIONS)
         .filter(building => lessonPath.length
           ? building.category === LESSONS[lessonIndex].unlockCategoryId && building.unlockLesson !== -1
           : building.unlockLesson === lessonIndex);
       if (!unlocks.length) {
-        return `<span class="lesson-unlock lesson-unlock-none"><i class="bi bi-lightning-charge" aria-hidden="true"></i>${escapeHTML(translate("lessonEnergyOnly"))}</span>`;
+        return {
+          empty: true,
+          label: translate("lessonEnergyOnly"),
+          passed: false,
+          failed: false,
+          buildings: []
+        };
       }
       const completedScore = done[lessonIndex];
       const passed = completedScore != null && completedScore >= 3;
       const failed = completedScore != null && !passed;
-      const stateLabel = translate(passed ? "lessonUnlockEarned" : failed ? "lessonUnlockMissed" : "lessonUnlockPass");
-      const buildingMarkup = unlocks.map(building =>
-        `<span class="lesson-unlock-building"><span class="lesson-unlock-building-icon" aria-hidden="true">${escapeHTML(building.icon)}</span><span>${escapeHTML(building.name)}</span></span>`
-      ).join("");
-      return `<span class="lesson-unlock${passed ? " lesson-unlock-earned" : failed ? " lesson-unlock-missed" : ""}"><span class="lesson-unlock-heading"><i class="bi ${passed ? "bi-unlock-fill" : "bi-lock"}" aria-hidden="true"></i><span>${escapeHTML(stateLabel)}</span></span><span class="lesson-unlock-buildings">${buildingMarkup}</span></span>`;
+      return {
+        empty: false,
+        label: translate(passed ? "lessonUnlockEarned" : failed ? "lessonUnlockMissed" : "lessonUnlockPass"),
+        passed,
+        failed,
+        icon: passed ? "bi-unlock-fill" : "bi-lock",
+        buildings: unlocks.map(({ icon, name }) => ({ icon, name }))
+      };
     }
 
     function renderInterface() {
@@ -1492,20 +1507,35 @@
       if (lessonPath.length) visibleLessons.sort((a, b) => lessonPath.indexOf(a.lesson.id) - lessonPath.indexOf(b.lesson.id));
       const pageCount = Math.max(1, Math.ceil(lessonPageTotal / LESSON_PAGE_SIZE));
       lessonPage = Math.min(lessonPage, pageCount - 1);
-      $("#bk").html(
-        visibleLessons.map(({ lesson, index }) =>
-          `<button class="ui-btn lesson-card w-full${done[index] != null && (!lessonPath.length || done[index] >= 3) ? " lesson-completed" : ""}" data-b="${index}" ${lessonPath.length && pathPosition >= 0 && lessonPath.indexOf(lesson.id) > pathPosition ? "disabled" : ""}><i class="bi ${done[index] != null && (!lessonPath.length || done[index] >= 3) ? "bi-check-circle-fill" : "bi-book-half"} lesson-card-icon" aria-hidden="true"></i><span class="min-w-0 flex-1"><span class="block text-xs font-bold">${lessonPath.length ? lessonPath.indexOf(lesson.id) + 1 : index + 1}. ${escapeHTML(lesson.title)}</span><span class="block text-[10px] text-slate-400">${escapeHTML(lesson.subject)}${done[index] != null ? ` · ${escapeHTML(translate("score", { score: done[index] }))}` : ""}</span>${lessonUnlockMarkup(index)}</span><i class="bi bi-chevron-right lesson-card-arrow text-xs" aria-hidden="true"></i></button>`
-        ).join("")
-      );
+      const lessonCards = visibleLessons.map(({ lesson, index }) => {
+        const complete = done[index] != null && (!lessonPath.length || done[index] >= 3);
+        const pathIndex = lessonPath.indexOf(lesson.id);
+        const hasScore = done[index] != null;
+        return {
+          index,
+          complete,
+          disabled: Boolean(lessonPath.length && pathPosition >= 0 && pathIndex > pathPosition),
+          icon: complete ? "bi-check-circle-fill" : "bi-book-half",
+          number: lessonPath.length ? pathIndex + 1 : index + 1,
+          title: lesson.title,
+          subject: lesson.subject,
+          hasScore,
+          scoreLabel: hasScore ? translate("score", { score: done[index] }) : "",
+          unlock: lessonUnlockData(index)
+        };
+      });
+      $("#bk").html(renderTemplate("lesson-cards-template", { lessons: lessonCards }));
       $("#lesson-page").text(translate("lessonPage", { page: lessonPage + 1, total: pageCount }));
       $("#lesson-prev").prop("disabled", lessonPage === 0);
       $("#lesson-next").prop("disabled", lessonPage >= pageCount - 1);
-      $("#nt").html(notes.length
-        ? notes.map(note => {
-          const lesson = LESSONS.find(item => item.id === note.lessonId);
-          return `<article class="lesson-note-entry"><h3 class="lesson-note-entry-title"><i class="bi bi-journal-bookmark-fill" aria-hidden="true"></i><span>${escapeHTML(lesson?.title ?? note.b ?? note.lessonId)}</span></h3><p class="lesson-note-entry-copy"><i class="bi bi-chat-left-text-fill" aria-hidden="true"></i><span>${escapeHTML(note.x)}</span></p></article>`;
-        }).join("")
-        : `<div class="lesson-notes-empty"><i class="bi bi-journal-x" aria-hidden="true"></i><span>${escapeHTML(translate("noNotes"))}</span></div>`);
+      const noteItems = notes.map(note => {
+        const lesson = LESSONS.find(item => item.id === note.lessonId);
+        return { title: lesson?.title ?? note.b ?? note.lessonId, text: note.x };
+      });
+      $("#nt").html(renderTemplate("lesson-notes-template", {
+        notes: noteItems,
+        emptyLabel: translate("noNotes")
+      }));
       persistPlayerProgress();
       scheduleProgressSave();
     }
@@ -1980,7 +2010,7 @@
         if (done[cur] == null) {
           $("#hint")
             .addClass("lesson-note-hint-success")
-            .html(`<i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>${escapeHTML(translate("noteSaved"))}</span>`);
+            .html(renderTemplate("note-saved-template", { label: translate("noteSaved") }));
         }
         trackEvent("note_saved", { book_id: cur, char_count: value.length, note_count: notes.length });
         renderInterface();
@@ -2255,7 +2285,12 @@
     }
 
     function simulationInputMarkup(inputs, forecast, year) {
-      if (!inputs) return `<p class="simulation-inputs">${escapeHTML(translate("simulationInputsUnavailable"))}</p>`;
+      if (!inputs) {
+        return simulationInputsTemplate({
+          unavailable: true,
+          unavailableMessage: translate("simulationInputsUnavailable")
+        });
+      }
       const { demographics, economics, weather, engine_type: engineType, recession_year: recessionYear, weather_year: weatherYear } = inputs;
       if (!demographics || !economics || !weather || !["deterministic", "hybrid"].includes(engineType) ||
           ![demographics.id, demographics.growth_per_decade, demographics.people_per_home,
@@ -3007,9 +3042,14 @@
         const last = result.timeline[result.timeline.length - 1];
         const heading = `${historyDate(result.created_at)} · ${historyOutcome(result.summary.outcome)}`;
         const metadata = `${translate("historyScore", { score: result.summary.score })} · ${translate("historyYear", { year: last.yr })} · ${translate("historyRule", { id: result.rule_id, version: result.rule_version })}`;
-        $("#history-detail-content").html(
-          `<p class="mt-2 text-sm"><b>${escapeHTML(heading)}</b><br>${escapeHTML(metadata)}</p>${simulationSummaryMarkup(result.timeline, result.summary)}${simulationInputMarkup(result.inputs ?? null, result.forecast ?? null, last.yr)}<div class="simulation-metrics">${metricMarkup(last)}</div><div class="history-detail-log">${simulationLogMarkup(result.timeline)}</div>`
-        );
+        $("#history-detail-content").html(renderTemplate("history-detail-template", {
+          heading,
+          metadata,
+          summaryMarkup: new Handlebars.SafeString(simulationSummaryMarkup(result.timeline, result.summary)),
+          inputsMarkup: new Handlebars.SafeString(simulationInputMarkup(result.inputs ?? null, result.forecast ?? null, last.yr)),
+          metricsMarkup: new Handlebars.SafeString(metricMarkup(last)),
+          logMarkup: new Handlebars.SafeString(simulationLogMarkup(result.timeline))
+        }));
         $("#history-status").text(translate("historyLoaded"));
         $("#history-detail").prop("hidden", false);
         $("#history-detail")[0].scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -3071,7 +3111,7 @@
       $("#sm").prop("hidden", false);
       $("#simulation-results-open").prop("hidden", false);
       $("#ttl").text(translate("cityOverCentury"));
-      $("#log, #rs, #final-metrics").html("");
+      $("#log, #rs, #final-metrics").empty();
       stress = 0; collapsed = 0;
       drawSimulationChart(0);
       let pointCount = 0;
@@ -3263,6 +3303,7 @@
     }
 
     function renderProfileDetails() {
+      renderProfilePerformance();
       const profileRoleKeys = {
         1: "profileRoleNormal",
         2: "profileRoleModerator",
@@ -3309,6 +3350,18 @@
       });
       $("#link-google").prop("hidden", !profileState.local_linked || profileState.google_linked);
       $("#link-local").prop("hidden", !profileState.google_linked || profileState.local_linked);
+    }
+
+    function renderProfilePerformance() {
+      const number = new Intl.NumberFormat(currentLanguage());
+      const unavailable = translate("profileNone");
+      $("#profile-performance").html(renderTemplate("profile-performance-template", {
+        title: translate("profilePerformance"),
+        runsLabel: translate("profileRuns"),
+        runs: Number.isFinite(profileState.run_count) ? number.format(profileState.run_count) : unavailable,
+        bestLabel: translate("profileBest"),
+        bestScore: Number.isFinite(profileState.best_score) ? number.format(profileState.best_score) : unavailable
+      }));
     }
 
     async function loadProfileArchives() {
@@ -3501,6 +3554,7 @@
           mode === "linkGoogle" ? "linkGoogle" : mode === "linkLocal" ? "linkLocal" :
             mode === "google" ? "signInGoogle" : "profileDetails"
       ));
+      $("#profile-performance").prop("hidden", mode !== "profile");
       $("#profile-details").prop("hidden", mode !== "profile");
       $("#profile-archives").prop("hidden", true);
       $("#profile-links").prop("hidden", mode !== "profile" || !profileState.authenticated);
@@ -3637,36 +3691,9 @@
       return true;
     }
 
-    class EudapolisApp {
-      constructor() {
-        this.$languageSelect = $("#language-select");
-        this.sessionEnded = false;
-        this.bindEvents();
-        this.trackSession();
-      }
-
+    // -------- code for account dialog component UI
+    class AccountDialogUI {
       bindEvents() {
-        const $ageGroup = $("#age-group");
-        $ageGroup
-          .val(analytics.getAgeGroup())
-          .on("change", () => analytics.setAgeGroup($ageGroup.val()));
-        this.analyticsConsentController = new AnalyticsConsentController({
-          analytics,
-          banner: document.getElementById("analytics-consent-banner"),
-          checkbox: document.getElementById("analytics-consent"),
-          allowButton: document.getElementById("analytics-consent-accept"),
-          declineButton: document.getElementById("analytics-consent-decline"),
-          focusTarget: document.getElementById("city-heading"),
-          onChange: granted => {
-            if (!granted) {
-              analyticsConsentGeneration += 1;
-              analyticsQueue = [];
-              analyticsDirty = false;
-            }
-          }
-        });
-
-        $(document).on("click", "button", handleGameAction);
         $("#account-login").on("click", () => showAccount("login"));
         $("#account-register").on("click", () => showAccount("register"));
         $("#account-profile").on("click", () => showAccount("profile"));
@@ -3699,8 +3726,6 @@
         $("#link-local").on("click", () => showAccount("linkLocal"));
         $("#local-form").on("submit", submitLocalAccount);
         $("#account-close").on("click", () => $("#account-dialog")[0].close());
-        $("#error-close").on("click", () => $("#error-dialog")[0].close());
-        $("#error-retry").on("click", () => window.location.reload());
         $("#account-dialog").on("keydown", event => {
           if (event.key === "Escape") {
             event.preventDefault();
@@ -3737,8 +3762,12 @@
         $('script[src="https://accounts.google.com/gsi/client"]').one("load", () => {
           $(window).trigger("google-identity-ready");
         });
+      }
+    }
 
-        this.$languageSelect.on("change", () => this.handleLanguageChange());
+    // -------- code for history dialog component UI
+    class HistoryDialogUI {
+      bindEvents() {
         $("#history-open").on("click", () => {
           $("#history-dialog")[0].showModal();
           loadHistory(1);
@@ -3753,17 +3782,17 @@
         $("#history-dialog").on("close", () => { historyRequest += 1; });
         $("#history-prev").on("click", () => loadHistory(Math.max(1, historyPage - 1)));
         $("#history-next").on("click", () => loadHistory(Math.min(historyPages, historyPage + 1)));
+      }
+    }
+
+    // -------- code for city map selector component UI
+    class CityMapSelectorUI {
+      bindEvents() {
         $("#city-map-open").on("click", () => {
           if (run || !progressReady) return;
           $("#city-map-dialog")[0].showModal();
           void loadCityMaps(1);
         });
-        $("#building-details-close").on("click", () => $("#building-details-dialog")[0].close());
-        $("#building-details-dialog").on("close", () => {
-          buildingDetailsRequest += 1;
-          selectedBuildingDetails = null;
-        });
-        $("#building-details-remove").on("click", confirmBuildingRemoval);
         $("#city-map-close").on("click", () => $("#city-map-dialog")[0].close());
         $("#city-map-dialog").on("cancel", event => { if (cityMapSwitching) event.preventDefault(); });
         $("#city-map-dialog").on("close", () => { cityMapRequest += 1; });
@@ -3772,6 +3801,24 @@
         $("#city-map-next").on("click", () => {
           if (cityMapPage < cityMapPageCount) void loadCityMaps(cityMapPage + 1);
         });
+      }
+    }
+
+    // -------- code for building details component UI
+    class BuildingDetailsUI {
+      bindEvents() {
+        $("#building-details-close").on("click", () => $("#building-details-dialog")[0].close());
+        $("#building-details-dialog").on("close", () => {
+          buildingDetailsRequest += 1;
+          selectedBuildingDetails = null;
+        });
+        $("#building-details-remove").on("click", confirmBuildingRemoval);
+      }
+    }
+
+    // -------- code for game rules component UI
+    class GameRulesUI {
+      bindEvents() {
         $("#game-rules-open").on("click", () => {
           $("#game-rules-dialog")[0].showModal();
           void loadGameRules();
@@ -3779,7 +3826,12 @@
         $("#game-rules-close").on("click", () => $("#game-rules-dialog")[0].close());
         $("#game-rules-dialog").on("close", () => { gameRulesRequest += 1; });
         $("#game-rules-retry").on("click", () => { void loadGameRules(); });
-        $("#city-screenshot-download").on("click", () => { void downloadCityScreenshot(); });
+      }
+    }
+
+    // -------- code for simulation dialog component UI
+    class SimulationDialogUI {
+      bindEvents() {
         $("#simulation-results-open").on("click", openSimulationResults);
         $("#simulation-close").on("click", () => $("#simulation-dialog")[0].close());
         $("#log").on("click", "[data-simulation-log-layout]", event => {
@@ -3788,6 +3840,13 @@
           simulationLogLayout = layout;
           renderSimulationLog();
         });
+      }
+    }
+
+    // -------- code for lesson panel component UI
+    class LessonPanelUI {
+      bindEvents() {
+        $(document).on("click", "button", handleGameAction);
         $("#building-category").on("change", event => {
           buildingCategory = event.currentTarget.value;
           renderBuildingMenu();
@@ -3801,9 +3860,6 @@
           noteDrafts[LESSONS[cur].id] = event.currentTarget.value;
           scheduleProgressSave(500);
         });
-        $("#progress-retry").on("click", retryGameProgress);
-        $("#progress-download").on("click", downloadProgress);
-        $("#progress-use-saved").on("click", useSavedProgress);
         $("#low-energy-dismiss").on("click", () => $("#low-energy-dialog")[0].close());
         $("#low-energy-lessons").on("click", () => {
           $("#low-energy-dialog")[0].close();
@@ -3836,6 +3892,192 @@
             setStatusMessage(`Could not load lessons: ${error.message}`);
           });
         });
+      }
+    }
+
+    // -------- code for game progress component UI
+    class GameProgressUI {
+      bindEvents() {
+        $("#progress-retry").on("click", retryGameProgress);
+        $("#progress-download").on("click", downloadProgress);
+        $("#progress-use-saved").on("click", useSavedProgress);
+      }
+    }
+
+    // -------- code for error dialog component UI
+    class ErrorDialogUI {
+      bindEvents() {
+        $("#error-close").on("click", () => $("#error-dialog")[0].close());
+        $("#error-retry").on("click", () => window.location.reload());
+      }
+    }
+
+    // -------- code for responsive navigation component UI
+    class ResponsiveNavigationUI {
+      configureBuildMenuOrder() {
+        const mobileLayout = window.matchMedia("(max-width: 767px)");
+        const buildMenu = document.getElementById("build-menu-section");
+        const citySection = document.getElementById("city-section");
+        const cityColumn = citySection?.parentElement;
+        const learningGroup = citySection?.nextElementSibling;
+        const sidebar = buildMenu?.parentElement;
+
+        if (!buildMenu || !cityColumn || !learningGroup || !sidebar) {
+          throw new Error("The responsive build menu layout is missing a required section.");
+        }
+
+        const updateOrder = () => {
+          if (mobileLayout.matches) {
+            if (buildMenu.parentElement !== cityColumn || buildMenu.nextElementSibling !== learningGroup) {
+              cityColumn.insertBefore(buildMenu, learningGroup);
+            }
+            return;
+          }
+          if (buildMenu.parentElement !== sidebar || sidebar.firstElementChild !== buildMenu) {
+            sidebar.insertBefore(buildMenu, sidebar.firstElementChild);
+          }
+        };
+
+        updateOrder();
+        mobileLayout.addEventListener("change", updateOrder);
+        window.addEventListener("resize", updateOrder, { passive: true });
+      }
+
+      activateSectionTab(view, { focus = false, scroll = true } = {}) {
+        if (!window.matchMedia("(max-width: 767px)").matches) return;
+        const nav = document.querySelector(".mobile-section-nav");
+        const tabs = Array.from(nav.querySelectorAll('[role="tab"]'));
+        const activeTab = tabs.find(tab => tab.dataset.mobileTab === view);
+        if (!activeTab) {
+          throw new Error(`Unknown mobile section tab: ${view}`);
+        }
+
+        const changed = document.body.dataset.mobileView !== view;
+        document.body.dataset.mobileView = view;
+        tabs.forEach(tab => {
+          const selected = tab === activeTab;
+          tab.setAttribute("aria-selected", String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+        });
+
+        if (focus) activeTab.focus();
+        if (changed && scroll) {
+          nav.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+            block: "start"
+          });
+        }
+      }
+
+      configureSectionTabs() {
+        const nav = document.querySelector(".mobile-section-nav");
+        const tabs = Array.from(nav.querySelectorAll('[role="tab"]'));
+        if (!tabs.length) {
+          throw new Error("The mobile section tab list is empty.");
+        }
+
+        tabs.forEach(tab => {
+          const panelIds = (tab.getAttribute("aria-controls") || "").split(/\s+/).filter(Boolean);
+          if (!tab.dataset.mobileTab || !panelIds.length) {
+            throw new Error(`Mobile section tab ${tab.id || "(unnamed)"} is missing its view or panels.`);
+          }
+          panelIds.forEach(id => {
+            const panel = document.getElementById(id);
+            if (!panel || panel.dataset.mobileTabView !== tab.dataset.mobileTab) {
+              throw new Error(`Mobile section tab ${tab.id} references an invalid panel: ${id}`);
+            }
+          });
+        });
+
+        nav.addEventListener("click", event => {
+          const tab = event.target.closest('[role="tab"]');
+          if (tab && nav.contains(tab)) this.activateSectionTab(tab.dataset.mobileTab);
+        });
+        nav.addEventListener("keydown", event => {
+          const currentTab = event.target.closest('[role="tab"]');
+          if (!currentTab || !nav.contains(currentTab)) return;
+
+          const currentIndex = tabs.indexOf(currentTab);
+          let nextIndex;
+          if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+          else if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+          else if (event.key === "Home") nextIndex = 0;
+          else if (event.key === "End") nextIndex = tabs.length - 1;
+          else return;
+
+          event.preventDefault();
+          this.activateSectionTab(tabs[nextIndex].dataset.mobileTab, { focus: true });
+        });
+
+        const selectedTab = tabs.find(tab => tab.getAttribute("aria-selected") === "true") || tabs[0];
+        document.body.dataset.mobileView = selectedTab.dataset.mobileTab;
+        this.activateSectionTab(selectedTab.dataset.mobileTab, { scroll: false });
+
+        const learningShortcut = document.querySelector(".energy-shortcut");
+        learningShortcut?.addEventListener("click", event => {
+          if (!window.matchMedia("(max-width: 767px)").matches) return;
+          event.preventDefault();
+          this.activateSectionTab("learn");
+        });
+      }
+    }
+
+    // -------- code for notification component UI
+    class NotificationUI {
+      initialize() {
+        roadTileNotification = new ModalNotification(
+          document.getElementById("notification-dialog"),
+          document.getElementById("notification-dialog-title"),
+          document.getElementById("notification-dialog-message"),
+          document.getElementById("notification-dialog-close")
+        );
+      }
+    }
+
+    // -------- code for application bootstrap component
+    class EudapolisApp {
+      constructor() {
+        this.$languageSelect = $("#language-select");
+        this.sessionEnded = false;
+        this.uiComponents = [
+          new AccountDialogUI(),
+          new HistoryDialogUI(),
+          new CityMapSelectorUI(),
+          new BuildingDetailsUI(),
+          new GameRulesUI(),
+          new SimulationDialogUI(),
+          new LessonPanelUI(),
+          new GameProgressUI(),
+          new ErrorDialogUI()
+        ];
+        this.bindEvents();
+        this.trackSession();
+      }
+
+      bindEvents() {
+        const $ageGroup = $("#age-group");
+        $ageGroup
+          .val(analytics.getAgeGroup())
+          .on("change", () => analytics.setAgeGroup($ageGroup.val()));
+        this.analyticsConsentController = new AnalyticsConsentController({
+          analytics,
+          banner: document.getElementById("analytics-consent-banner"),
+          checkbox: document.getElementById("analytics-consent"),
+          allowButton: document.getElementById("analytics-consent-accept"),
+          declineButton: document.getElementById("analytics-consent-decline"),
+          focusTarget: document.getElementById("city-heading"),
+          onChange: granted => {
+            if (!granted) {
+              analyticsConsentGeneration += 1;
+              analyticsQueue = [];
+              analyticsDirty = false;
+            }
+          }
+        });
+
+        this.uiComponents.forEach(component => component.bindEvents());
+        this.$languageSelect.on("change", () => this.handleLanguageChange());
+        $("#city-screenshot-download").on("click", () => { void downloadCityScreenshot(); });
       }
 
       trackSession() {
@@ -3986,119 +4228,19 @@
     }
 
     function configureResponsiveBuildMenuOrder() {
-      const mobileLayout = window.matchMedia("(max-width: 767px)");
-      const buildMenu = document.getElementById("build-menu-section");
-      const citySection = document.getElementById("city-section");
-      const cityColumn = citySection?.parentElement;
-      const learningGroup = citySection?.nextElementSibling;
-      const sidebar = buildMenu?.parentElement;
-
-      if (!buildMenu || !cityColumn || !learningGroup || !sidebar) {
-        throw new Error("The responsive build menu layout is missing a required section.");
-      }
-
-      const updateOrder = () => {
-        if (mobileLayout.matches) {
-          if (buildMenu.parentElement !== cityColumn || buildMenu.nextElementSibling !== learningGroup) {
-            cityColumn.insertBefore(buildMenu, learningGroup);
-          }
-          return;
-        }
-        if (buildMenu.parentElement !== sidebar || sidebar.firstElementChild !== buildMenu) {
-          sidebar.insertBefore(buildMenu, sidebar.firstElementChild);
-        }
-      };
-
-      updateOrder();
-      mobileLayout.addEventListener("change", updateOrder);
-      window.addEventListener("resize", updateOrder, { passive: true });
+      responsiveNavigationUI.configureBuildMenuOrder();
     }
 
-    function activateMobileSectionTab(view, { focus = false, scroll = true } = {}) {
-      if (!window.matchMedia("(max-width: 767px)").matches) return;
-      const nav = document.querySelector(".mobile-section-nav");
-      const tabs = Array.from(nav.querySelectorAll('[role="tab"]'));
-      const activeTab = tabs.find(tab => tab.dataset.mobileTab === view);
-      if (!activeTab) {
-        throw new Error(`Unknown mobile section tab: ${view}`);
-      }
-
-      const changed = document.body.dataset.mobileView !== view;
-      document.body.dataset.mobileView = view;
-      tabs.forEach(tab => {
-        const selected = tab === activeTab;
-        tab.setAttribute("aria-selected", String(selected));
-        tab.tabIndex = selected ? 0 : -1;
-      });
-
-      if (focus) activeTab.focus();
-      if (changed && scroll) {
-        nav.scrollIntoView({
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-          block: "start"
-        });
-      }
+    const responsiveNavigationUI = new ResponsiveNavigationUI();
+    const notificationUI = new NotificationUI();
+    function activateMobileSectionTab(view, options) {
+      return responsiveNavigationUI.activateSectionTab(view, options);
     }
-
     function configureMobileSectionTabs() {
-      const nav = document.querySelector(".mobile-section-nav");
-      const tabs = Array.from(nav.querySelectorAll('[role="tab"]'));
-      if (!tabs.length) {
-        throw new Error("The mobile section tab list is empty.");
-      }
-
-      tabs.forEach(tab => {
-        const panelIds = (tab.getAttribute("aria-controls") || "").split(/\s+/).filter(Boolean);
-        if (!tab.dataset.mobileTab || !panelIds.length) {
-          throw new Error(`Mobile section tab ${tab.id || "(unnamed)"} is missing its view or panels.`);
-        }
-        panelIds.forEach(id => {
-          const panel = document.getElementById(id);
-          if (!panel || panel.dataset.mobileTabView !== tab.dataset.mobileTab) {
-            throw new Error(`Mobile section tab ${tab.id} references an invalid panel: ${id}`);
-          }
-        });
-      });
-
-      nav.addEventListener("click", event => {
-        const tab = event.target.closest('[role="tab"]');
-        if (tab && nav.contains(tab)) activateMobileSectionTab(tab.dataset.mobileTab);
-      });
-      nav.addEventListener("keydown", event => {
-        const currentTab = event.target.closest('[role="tab"]');
-        if (!currentTab || !nav.contains(currentTab)) return;
-
-        const currentIndex = tabs.indexOf(currentTab);
-        let nextIndex;
-        if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
-        else if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
-        else if (event.key === "Home") nextIndex = 0;
-        else if (event.key === "End") nextIndex = tabs.length - 1;
-        else return;
-
-        event.preventDefault();
-        activateMobileSectionTab(tabs[nextIndex].dataset.mobileTab, { focus: true });
-      });
-
-      const selectedTab = tabs.find(tab => tab.getAttribute("aria-selected") === "true") || tabs[0];
-      document.body.dataset.mobileView = selectedTab.dataset.mobileTab;
-      activateMobileSectionTab(selectedTab.dataset.mobileTab, { scroll: false });
-
-      const learningShortcut = document.querySelector(".energy-shortcut");
-      learningShortcut?.addEventListener("click", event => {
-        if (!window.matchMedia("(max-width: 767px)").matches) return;
-        event.preventDefault();
-        activateMobileSectionTab("learn");
-      });
+      responsiveNavigationUI.configureSectionTabs();
     }
-
     function initializeNotifications() {
-      roadTileNotification = new ModalNotification(
-        document.getElementById("notification-dialog"),
-        document.getElementById("notification-dialog-title"),
-        document.getElementById("notification-dialog-message"),
-        document.getElementById("notification-dialog-close")
-      );
+      notificationUI.initialize();
     }
 
     configureResponsiveBuildMenuOrder();

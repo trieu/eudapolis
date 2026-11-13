@@ -89,6 +89,8 @@ function createHarness({ residences = 1, result, error } = {}) {
     if (!elements.has(id)) {
       elements.set(id, {
         hidden: false, disabled: false, textContent: "", innerHTML: "", dataset: {},
+        children: [],
+        replaceChildren(...children) { this.children = children; this.innerHTML = ""; },
         details: { open: false, querySelector() { return null; } },
         querySelector(selector) { return selector === "details" ? this.details : null; }
       });
@@ -108,6 +110,9 @@ function createHarness({ residences = 1, result, error } = {}) {
   dialog.open = false;
   dialog.showModal = () => { dialog.open = true; };
   element("sm").hidden = true;
+  class SafeString {
+    constructor(value) { this.value = value; }
+  }
   const state = {
     $: createJQueryMock(element),
     window: { devicePixelRatio: 2, Chart: FakeChart },
@@ -132,6 +137,8 @@ function createHarness({ residences = 1, result, error } = {}) {
     scheduleProgressSave() {}, renderSimulationLog() {}, renderSimulationSummary() {},
     currentLanguage: () => "en", escapeHTML: value => String(value),
     localizedSimulationScenarioName: value => `scenario:${value}`,
+    Handlebars: { SafeString },
+    renderTemplate: (id, data) => JSON.stringify({ id, data }),
     simulationInputsTemplate: data => JSON.stringify(data),
     historyJSON: async () => result,
     setInterval: callback => { state.tick = callback; return 1; },
@@ -598,6 +605,7 @@ test("input details show selected values and effective hybrid forecasts", () => 
   ), /Invalid simulation weather schedule/);
   assert.throws(() => state.simulationInputMarkup(inputs, { steps: [] }, 10), /Invalid effective simulation inputs/);
   assert.match(inputsTemplate, /{{caveat}}/);
+  assert.match(inputsTemplate, /{{#if unavailable}}/);
   assert.match(inputsTemplate, /<details class="simulation-inputs-details"/);
   assert.match(inputsTemplate, /<summary class="simulation-inputs-summary"/);
   assert.match(inputsTemplate, /<i class="bi \{\{icon\}\}"/);
@@ -609,6 +617,13 @@ test("input details show selected values and effective hybrid forecasts", () => 
   assert.match(stylesheetSource, /\.simulation-inputs-grid\s*\{[^}]*list-style:\s*none/s);
   assert.match(stylesheetSource, /\.simulation-input-schedule\s+summary/);
   assert.match(stylesheetSource, /@container\s+\(max-width:\s*600px\)/);
+});
+
+test("unavailable simulation inputs render through the Handlebars template", () => {
+  const { state } = createHarness();
+  const unavailable = JSON.parse(state.simulationInputMarkup(null, null, null));
+  assert.equal(unavailable.unavailable, true);
+  assert.equal(unavailable.unavailableMessage, "simulationInputsUnavailable");
 });
 
 test("a restored run is available without opening the dialog automatically", async () => {

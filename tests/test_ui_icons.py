@@ -404,11 +404,15 @@ class PanelIconTests(unittest.TestCase):
         self.assertNotIn('#language-select").prop("disabled", true)', source[start:end])
 
     def test_lesson_cards_show_unlock_previews(self):
-        source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
-        for marker in ("lessonUnlockMarkup", "lessonUnlockPass", "lessonUnlockEarned",
-                       "lessonUnlockMissed", "lesson-unlock-buildings", "lesson-unlock-none"):
+        root = Path(__file__).resolve().parents[1]
+        source = (root / "public/app.js").read_text()
+        markup = (root / "public/index.html").read_text()
+        for marker in ("lessonUnlockData", "lessonUnlockPass", "lessonUnlockEarned", "lessonUnlockMissed"):
             with self.subTest(marker=marker):
                 self.assertIn(marker, source)
+        for marker in ("lesson-cards-template", "lesson-unlock-buildings", "lesson-unlock-none"):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, markup)
 
     def test_reset_view_is_next_to_rotate_and_separate_from_zoom_controls(self):
         city = self.page.ids["city-section"]
@@ -533,7 +537,7 @@ class PanelIconTests(unittest.TestCase):
     def test_low_energy_modal_is_shown_only_below_two_energy(self):
         source = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
         start = source.index("    function showLowEnergyGuidance")
-        end = source.index("    const escapeHTML", start)
+        end = source.index("    const categoryLesson", start)
         logic = source[start:end]
         self.assertIn("energy >= 2", logic)
         self.assertIn("lowEnergyDialogShown", logic)

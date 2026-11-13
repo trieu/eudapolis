@@ -148,7 +148,7 @@ test("locale loader rejects inconsistent page metadata", async () => {
 
 test("lesson difficulty selector and paging buttons request the selected page", () => {
   const start = source.indexOf('        $("#lesson-level").on("change"');
-  const end = source.indexOf("\n      }\n\n      trackSession()", start);
+  const end = source.indexOf("\n      }\n    }\n\n    // -------- code for game progress component UI", start);
   const handlersSource = source.slice(start, end);
   const handlers = {};
   const requests = [];
