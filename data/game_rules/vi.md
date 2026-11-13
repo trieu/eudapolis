@@ -120,6 +120,7 @@ Bạn cũng có thể sử dụng phần chú giải bản đồ để nhận bi
 - Các chỉ số trực tiếp được tính lại khi bạn đặt công trình và được làm tròn thành số nguyên.
 - Dân số trên bản đồ, số nhà ở cơ sở và số liệu thực tế của thành phố **không trực tiếp tạo ra điểm chỉ số**. Điểm được tạo ra từ các công trình đã đặt.
 - Loại công trình, số lượng, sức chứa, vị trí và mức độ thành thạo bài học liên quan quyết định mức đóng góp của công trình.
+- Thiếu dịch vụ thiết yếu làm giảm chỉ số theo tỷ lệ nhu cầu chưa được đáp ứng. Đánh giá sử dụng sức chứa minh họa trong danh mục, không phải số liệu phục vụ thực tế.
 - Trong lượt mô phỏng, các biến cố thời tiết và kinh tế cũng có thể làm thay đổi chỉ số.
 - Mỗi chỉ số được giới hạn trong khoảng **0–100**.
 - Bảng kết quả hiển thị lượt mô phỏng hoàn tất gần nhất và các công trình được ghi nhận trong lượt đó. Hãy chạy lại mô phỏng để tính cả những chỉnh sửa thành phố sau đó.
@@ -220,6 +221,32 @@ Tên các biến cố lịch sử cho biết nguồn cảm hứng xây dựng k�
 Các chỉ số thành phố bắt đầu từ 0. Điểm được tạo ra từ công trình đã đặt, sức chứa công trình, khả năng tiếp cận tiện ích gần nhà, ô nhiễm từ nhà máy, kết nối hai bờ sông, mức đáp ứng nhà ở và mức độ thành thạo các bài học liên quan.
 
 Tác động chung của từng công trình được cộng theo mỗi lần đặt, sử dụng thang cân bằng trong danh mục công trình. Các công trình cốt lõi dùng công thức riêng về việc làm, sức chứa dịch vụ và vị trí. Chỉ khi có nhà máy được đặt, mô hình mới tính phần đóng góp liên quan đến nhà máy; nếu không có nhà máy, thành phố không được cộng điểm Sức khỏe hoặc Hạnh phúc từ công trình nhà máy. Mỗi chỉ số được làm tròn và giới hạn trong khoảng **0–100**. Dịch vụ đáp ứng đủ nhu cầu ở đầu lượt mô phỏng có thể trở nên thiếu hụt khi dân số tăng.
+
+Đánh giá hạ tầng cộng sức chứa đã điều chỉnh theo độ thành thạo của các công trình trực tiếp cung cấp dịch vụ đã đặt. Nhu cầu bằng dân số, riêng nhà ở dùng số hộ ước tính. Vệ sinh cần cả năng lực xử lý nước thải và rác thải. Tỷ lệ thiếu bằng `max(0, nhu cầu - sức chứa) / max(nhu cầu, 1)`. Thiếu hoàn toàn nước sạch hoặc thực phẩm trừ 10 điểm Sức khỏe; thiếu thực phẩm còn trừ 5 điểm Hạnh phúc. Thiếu hoàn toàn điện, vệ sinh, y tế, nhà ở, ứng phó khẩn cấp hoặc không gian xanh trừ 5 điểm trên mỗi chỉ số liên quan. Mức phạt Hạnh phúc do thiếu nhà ở và tác động ô nhiễm từ nhà máy hiện có không bị tính hai lần. Quy tắc mô phỏng có thể ghi đè các mức này qua `infrastructure_penalties`.
+
+#### Các hệ thống hạ tầng và công trình được tính
+
+Chỉ công trình đã đặt trên bản đồ và được phân loại rõ ràng là đơn vị trực tiếp cung cấp dịch vụ mới được tính vào các hệ thống này. Sức chứa là giá trị minh họa trong trò chơi, không phải ước tính thực tế. Mức ưu tiên cho biết mức của đề xuất khi năng lực bị thiếu hoặc không đủ.
+
+| Hệ thống | Ưu tiên | Công trình đã đặt được tính |
+|---|---|---|
+| Nước sạch | **CRITICAL** | Nhà máy xử lý nước |
+| Thực phẩm | **CRITICAL** | Trang trại đô thị, chợ thực phẩm, bếp cộng đồng, nhà kính thủy canh, ngân hàng thực phẩm |
+| Điện | **CRITICAL** | Nhà máy điện mặt trời, tua-bin gió, nhà máy điện, hệ thống điện mặt trời mái nhà |
+| Vệ sinh | **CRITICAL** | Nhà máy xử lý nước thải và cơ sở xử lý rác; cần năng lực của cả hai |
+| Nhà ở | **HIGH** | Mọi công trình nhà ở đã đặt có sức chứa nhà ở, gồm nhà riêng, chung cư, nhà ở giá phải chăng, nơi trú ẩn, nhà liền kề và ký túc xá sinh viên |
+| Y tế | **HIGH** | Phòng khám, bệnh viện |
+| Ứng phó khẩn cấp | **HIGH** | Trạm cứu hỏa, trung tâm ứng phó khẩn cấp, trạm cứu hộ |
+| Giao thông | **MEDIUM** | Bến xe buýt, ga đường sắt, trạm xe đạp, ga tàu điện ngầm, trạm xe điện |
+| Giáo dục | **MEDIUM** | Trường học, trung tâm chăm sóc trẻ, đại học, trường dạy nghề, trung tâm giáo dục người lớn |
+| An toàn công cộng | **MEDIUM** | Đồn cảnh sát, trung tâm an ninh, trạm dân phòng |
+| Không gian xanh | **LOW** | Công viên, vườn cộng đồng, sân chơi, rừng đô thị, vườn thực vật, hành lang xanh ven sông |
+
+Cầu được đề xuất riêng với mức ưu tiên **MEDIUM**, chỉ khi công trình đã đặt nằm ở cả hai bờ sông trên bản đồ và chưa có cầu. Cầu giải quyết tình trạng cô lập hai bờ; không được tính là năng lực giao thông chung. Các công trình khác trong cùng nhóm danh mục không mặc nhiên là đơn vị cung cấp dịch vụ: ví dụ, tháp nước, hồ chứa, nhà máy khử mặn, trung tâm tái chế, cơ sở ủ phân, hiệu thuốc, sân bay, cảng, bãi đỗ xe nhiều tầng và trung tâm Internet không được tính vào các hệ thống trên. Tỷ lệ tiếp cận cơ sở của bản đồ, công trình chưa đặt hoặc công trình mới mở khóa cũng không làm tăng sức chứa.
+
+Đánh giá có thể đề xuất công trình giao thông, giáo dục và an toàn công cộng khi phát hiện thiếu hụt, nhưng các thiếu hụt này hiện không trực tiếp trừ điểm Sức khỏe, Thịnh vượng hoặc Hạnh phúc. Kết nối số, quản trị, dịch vụ cộng đồng và năng lực lưu trữ/vận chuyển thực phẩm chưa được đánh giá theo tình trạng thiếu sức chứa. Tác động ô nhiễm từ nhà máy và thiếu nhà ở hiện có vẫn được tính riêng.
+
+Đánh giá và đề xuất có trong phản hồi chỉ số mô phỏng, chỉ số ban đầu và phần tổng kết cuối lượt chạy được lưu. Tổng kết liệt kê công trình còn thiếu hoặc chưa đủ tại mốc cuối, kèm mức ưu tiên, sức chứa ước tính, nhu cầu và phần thiếu. Đây là kết quả minh họa, không chứng minh khả năng sinh tồn thực tế: mạng lưới giao thông, phụ thuộc giữa dịch vụ, nguồn cung bên ngoài, nhân lực, mức tiếp xúc thời tiết và độ phù hợp địa hình chưa được mô hình hóa. Thiếu hụt có thể làm giảm Khả năng chống chịu thông qua quy tắc chỉ số yếu nhất hiện có; thành phố vẫn sụp đổ khi Khả năng chống chịu về 0. Nếu công trình đã đặt thiếu phân loại hạ tầng, mô phỏng báo lỗi thay vì ước tính sức chứa; công trình trong danh mục cần được đồng bộ lại và công trình tùy chỉnh cần được phân loại.
 
 ### Cú sốc kinh tế và mức phạt Khả năng chống chịu
 

@@ -40,6 +40,7 @@ from backend.services.housing import (
     HousingThresholds,
     calculate_housing_metrics,
 )
+from backend.services.infrastructure import InfrastructureAssessment, validate_penalties
 from backend.services.lesson_progression import category_scores
 from backend.services.simulation_inputs import SimulationInputs
 from backend.services.weather_simulation import (
@@ -48,7 +49,7 @@ from backend.services.weather_simulation import (
     resolve_weather_profile,
     weather_effect_at_year,
 )
-from backend.utils.catalog import building_impact_scale
+from backend.utils.catalog import building_impact_scale, infrastructure_penalties
 from backend.utils.building_footprints import building_footprint_cells
 from backend.utils.logging_utils import get_logger
 
@@ -106,6 +107,7 @@ SUMMARY_RESILIENCE_WEIGHT = 0.3
 SUMMARY_MASTERY_WEIGHT = 20
 DEFAULT_WEATHER_DISASTER_PROBABILITY = 0.05
 BUILDING_IMPACT_SCALE = building_impact_scale()
+INFRASTRUCTURE_PENALTIES = infrastructure_penalties()
 _BASE_RIVER = [5, 5, 6, 6, 5, 4, 4, 5, 5, 5, 5, 5]
 RIVER = _BASE_RIVER + [_BASE_RIVER[-1]] * (GRID_HEIGHT - len(_BASE_RIVER))
 CONTENT_UNAVAILABLE_DETAIL = "Game content is not available for this language"
@@ -479,6 +481,16 @@ class CityMetricsCalculator:
         )
         self.has_residential_building = self._residential_buildings > 0
         self._static_metrics: _StaticCityMetrics | None = None
+        self.infrastructure = InfrastructureAssessment(
+            self.buildings,
+            self.city.placements,
+            self.counts,
+            self.river,
+            self.effective_capacity,
+            validate_penalties(
+                self.parameters.get("infrastructure_penalties", INFRASTRUCTURE_PENALTIES)
+            ),
+        )
 
     @property
     def housing_units(self) -> float:
@@ -580,8 +592,10 @@ class CityMetricsCalculator:
             investment_index=self.investment_index,
             thresholds=self.housing_thresholds,
         )
+        infrastructure = self.infrastructure.assess(population, housing)
         if not population:
-            return {"pop": 0, "wb": 0, "we": 0, "ha": 0, "housing": housing}
+            return {"pop": 0, "wb": 0, "we": 0, "ha": 0, "housing": housing,
+                    "infrastructure": infrastructure}
         if not self.counts:
             return {
                 "pop": population,
@@ -589,16 +603,20 @@ class CityMetricsCalculator:
                 "we": 0,
                 "ha": 0,
                 "housing": housing,
+                "infrastructure": infrastructure,
             }
 
         static = self._get_static_metrics()
         values = self._compute_raw_metric_scores(population, housing, static)
+        for metric, penalty in infrastructure["penalties"].items():
+            values[metric] -= penalty
         return {
             "pop": population,
             "wb": self._clamp_metric_score(values["wellbeing"]),
             "we": self._clamp_metric_score(values["wealth"]),
             "ha": self._clamp_metric_score(values["happiness"]),
             "housing": housing,
+            "infrastructure": infrastructure,
         }
 
     def _compute_raw_metric_scores(
@@ -2140,6 +2158,14 @@ class CitySimulation:
             "R": state.resilience,
             "pop": step.metrics["pop"],
             "housing": step.metrics["housing"],
+            "infrastructure": {
+                "survival_services_sufficient": step.metrics["infrastructure"][
+                    "survival_services_sufficient"
+                ],
+                "recommendations": step.metrics["infrastructure"][
+                    "recommendations"
+                ],
+            } if "infrastructure" in step.metrics else None,
             "eventType": event_type,
             "eventOutcome": event_outcome,
             "events": outcome.events,
@@ -2215,13 +2241,13 @@ class CitySimulation:
     def summary(
         self, timeline: list[dict[str, Any]]
     ) -> dict[str, Any]:
-        """Summarize the final outcome, score, and largest target gap.
+        """Summarize final outcomes, essential infrastructure, and target gaps.
 
         Args:
             timeline: Ordered five-year checkpoints from a simulation run.
 
         Returns:
-            The score, outcome, and recommended metric to focus on.
+            The score, outcome, infrastructure recommendations, and planning focus.
         """
         if not timeline:
             raise ValueError("Simulation timeline cannot be empty")
@@ -2243,6 +2269,7 @@ class CitySimulation:
             last["dead"] / MAX_SCORE if last["dead"] else 1.0
         )
         score = rounded(raw_score * collapse_factor)
+        infrastructure = last.get("infrastructure")
         minimum_city_score = min(last["wb"], last["we"], last["ha"])
         outcome = (
             "collapsed"
@@ -2250,6 +2277,10 @@ class CitySimulation:
             else "flourishing"
             if minimum_city_score >= CITY_SCORE_TARGET
             and last["R"] >= RESILIENCE_TARGET
+            and (
+                last.get("infrastructure") is None
+                or last["infrastructure"]["survival_services_sufficient"] is True
+            )
             else "fragile"
         )
         return {
@@ -2264,6 +2295,16 @@ class CitySimulation:
                 for checkpoint in timeline
                 for impact in checkpoint.get("resilience_impacts", [])
             ],
+            "essential_infrastructure": (
+                {
+                    "survival_services_sufficient": infrastructure.get(
+                        "survival_services_sufficient"
+                    ),
+                    "recommendations": infrastructure.get("recommendations", []),
+                }
+                if isinstance(infrastructure, Mapping)
+                else None
+            ),
         }
 
     @staticmethod

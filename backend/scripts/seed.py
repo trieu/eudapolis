@@ -7,7 +7,10 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.utils.catalog import SCENARIOS_PER_CATEGORY, impact_scores, lesson_sort_order, load_catalog
+from backend.utils.catalog import (
+    SCENARIOS_PER_CATEGORY, impact_scores, infrastructure_penalties,
+    lesson_sort_order, load_catalog,
+)
 from backend.utils import redis_utils
 from backend.models.building import Building
 from backend.models.demographics_data import DemographicsData
@@ -38,7 +41,8 @@ def seed_database(db: Session):
                              "unrest_year": 70, "unrest_threshold": 55, "unrest_loss": 15,
                              "weather_disaster_probability": 0.05,
                              "lesson_impact_scale": 1.0,
-                             "weather_resilience_cap": 0.75, "pollution_normalizer": 1.2},
+                             "weather_resilience_cap": 0.75, "pollution_normalizer": 1.2,
+                             "infrastructure_penalties": infrastructure_penalties()},
             metadata_json={"description": "Original century simulation with lesson effects"},
             agent_config={"agents": [], "model": None, "schema_version": 1},
         ))
@@ -98,6 +102,7 @@ def seed_database(db: Session):
             "capacity": item.get("capacity", 0),
             "residentMultiplier": item.get("residents", 0),
             "category": item["category"],
+            "infrastructureServices": item.get("infrastructureServices", []),
         }
         category = categories[item["category"]]
         translations = {
@@ -127,6 +132,7 @@ def seed_database(db: Session):
             for language in translations
         ):
             raise RuntimeError(f"Building seed translations are invalid: {key}")
+        existing.name = item["en"]
         existing.purpose = item["category"]
         existing.impact_scores = impact_scores(item["impacts"])
         existing.metadata_json = {**existing.metadata_json, **catalog_metadata}

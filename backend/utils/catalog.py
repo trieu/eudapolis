@@ -13,6 +13,22 @@ SCENARIOS_PER_CATEGORY = 30
 QUESTIONS_PER_LESSON = 2
 METRICS = ("wellbeing", "wealth", "happiness")
 MIN_BUILDINGS_PER_CATEGORY = 3
+INFRASTRUCTURE_SYSTEMS = {
+    "water": ("CRITICAL", ("water",)),
+    "food": ("CRITICAL", ("food",)),
+    "energy": ("CRITICAL", ("energy",)),
+    "sanitation": ("CRITICAL", ("wastewater", "waste")),
+    "housing": ("HIGH", ()),
+    "healthcare": ("HIGH", ("healthcare",)),
+    "emergency_response": ("HIGH", ("emergency_response",)),
+    "transportation": ("MEDIUM", ("transportation",)),
+    "education": ("MEDIUM", ("education",)),
+    "public_safety": ("MEDIUM", ("public_safety",)),
+    "green_space": ("LOW", ("green_space",)),
+}
+INFRASTRUCTURE_SERVICE_ROLES = frozenset(
+    role for _, roles in INFRASTRUCTURE_SYSTEMS.values() for role in roles
+) | {"river_crossing"}
 
 
 def load_catalog() -> dict[str, Any]:
@@ -27,6 +43,12 @@ def building_impact_scale() -> float:
     catalog = load_catalog()
     value = catalog["impactModel"]["buildingImpacts"]["buildingImpactScale"]
     return float(value)
+
+
+def infrastructure_penalties() -> dict[str, dict[str, float]]:
+    """Return the catalog's illustrative infrastructure penalty weights."""
+    catalog = load_catalog()
+    return catalog["infrastructureModel"]["penalties"]
 
 
 def validate_catalog(catalog: Mapping[str, Any]) -> None:
@@ -47,6 +69,19 @@ def validate_catalog(catalog: Mapping[str, Any]) -> None:
     category_ids = _validate_categories(categories)
     _validate_buildings(buildings, category_ids)
     _validate_category_coverage(category_ids, buildings)
+    model = catalog.get("infrastructureModel")
+    if not isinstance(model, Mapping) or not isinstance(model.get("penalties"), Mapping):
+        raise ValueError("Catalog infrastructure penalties are required")
+    for service, weights in model["penalties"].items():
+        if service not in INFRASTRUCTURE_SYSTEMS or not isinstance(weights, Mapping) or any(
+            metric not in METRICS
+            or isinstance(weight, bool)
+            or not isinstance(weight, (int, float))
+            or not math.isfinite(weight)
+            or weight < 0
+            for metric, weight in weights.items()
+        ):
+            raise ValueError(f"Invalid infrastructure penalty: {service}")
 
 
 def _catalog_array(catalog: Mapping[str, Any], section: str) -> list[Any]:
@@ -200,6 +235,12 @@ def _validate_building_values(
             or value < 0
         ):
             raise ValueError(f"Invalid building {field}: {building_id}")
+    services = building.get("infrastructureServices", [])
+    if not isinstance(services, list) or any(
+        not isinstance(service, str) or service not in INFRASTRUCTURE_SERVICE_ROLES
+        for service in services
+    ) or len(services) != len(set(services)):
+        raise ValueError(f"Invalid infrastructure services: {building_id}")
     impacts = building.get("impacts")
     if (
         not isinstance(impacts, list)

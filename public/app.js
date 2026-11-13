@@ -2759,6 +2759,62 @@
           })
         };
       });
+      const essentialInfrastructure = simulationSummary.essential_infrastructure;
+      const missingBuildings = essentialInfrastructure?.recommendations ?? [];
+      if (!Array.isArray(missingBuildings)) {
+        throw new Error("Invalid essential infrastructure recommendations.");
+      }
+      const serviceLabelKeys = {
+        water: "infrastructureWater",
+        food: "infrastructureFood",
+        energy: "infrastructureEnergy",
+        wastewater: "infrastructureWastewater",
+        waste: "infrastructureWaste",
+        housing: "infrastructureHousing",
+        healthcare: "infrastructureHealthcare",
+        emergency_response: "infrastructureEmergencyResponse",
+        transportation: "infrastructureTransportation",
+        education: "infrastructureEducation",
+        public_safety: "infrastructurePublicSafety",
+        green_space: "infrastructureGreenSpace",
+        river_crossing: "infrastructureRiverCrossing",
+      };
+      const numberFormat = new Intl.NumberFormat(currentLanguage(), {
+        maximumFractionDigits: 1,
+      });
+      const localizedMissingBuildings = missingBuildings.map(recommendation => {
+        if (!recommendation || typeof recommendation.building_id !== "string" ||
+            typeof recommendation.building_name !== "string" ||
+            typeof recommendation.priority !== "string" ||
+            !Number.isFinite(recommendation.demand) ||
+            !Number.isFinite(recommendation.available_capacity) ||
+            !Number.isFinite(recommendation.gap)) {
+          throw new Error("Invalid essential building recommendation.");
+        }
+        const services = recommendation.services ?? [recommendation.service];
+        if (!Array.isArray(services) || !services.length ||
+            services.some(service => !serviceLabelKeys[service])) {
+          throw new Error("Invalid essential building service.");
+        }
+        const priorityKey = {
+          CRITICAL: "infrastructurePriorityCritical",
+          HIGH: "infrastructurePriorityHigh",
+          MEDIUM: "infrastructurePriorityMedium",
+          LOW: "infrastructurePriorityLow",
+        }[recommendation.priority];
+        if (!priorityKey) throw new Error("Invalid essential building priority.");
+        return {
+          buildingName: BUILDING_DEFINITIONS[recommendation.building_id]?.name ||
+            recommendation.building_name,
+          priorityLabel: translate(priorityKey),
+          serviceLabels: services.map(service => translate(serviceLabelKeys[service])).join(", "),
+          capacityDetail: translate("infrastructureCapacityGap", {
+            capacity: numberFormat.format(recommendation.available_capacity),
+            demand: numberFormat.format(recommendation.demand),
+            gap: numberFormat.format(recommendation.gap),
+          }),
+        };
+      });
       return simulationSummaryTemplate({
         ...presentation,
         outcomeLabel: translate(presentation.label),
@@ -2770,6 +2826,13 @@
         impacts,
         impactsLabel: translate("simulationImpactTitle"),
         impactsHint: translate("simulationImpactHint"),
+        essentialInfrastructureVisible: essentialInfrastructure !== null &&
+          essentialInfrastructure !== undefined,
+        essentialServicesSufficient: essentialInfrastructure?.survival_services_sufficient === true,
+        essentialBuildingsLabel: translate("essentialBuildingsTitle"),
+        essentialServicesSufficientLabel: translate("essentialServicesSufficient"),
+        essentialBuildingsNoRecommendation: translate("essentialBuildingsNoRecommendation"),
+        missingBuildings: localizedMissingBuildings,
         adviceLabel: translate("simulationNextStep"),
         adviceFocus: outcome === "flourishing" ? "" : translate("simulationAdviceFocus", { index: translate(suggestionMetric) }),
         adviceIcon: advice?.icon,

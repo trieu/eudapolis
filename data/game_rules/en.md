@@ -120,6 +120,7 @@ Use the map legend to identify rivers and areas affected by different buildings.
 - The live indicators recalculate when you place buildings and are rounded to whole points.
 - Map population, base housing stock, and real-city statistics do **not** directly award indicator points. Placed buildings generate the points.
 - Building type, count, capacity, placement, and related lesson mastery determine each building's contribution.
+- Essential-service shortages reduce indicators in proportion to unmet demand. The assessment uses illustrative catalog capacities, not measured service coverage.
 - During a simulation, weather and economic events can also change the indicators.
 - Each indicator is kept within the range **0–100**.
 - The results panel shows the most recently completed run and the buildings recorded for that run. Run the simulation again to include later city edits.
@@ -220,6 +221,32 @@ Historical event names indicate the source of inspiration. The game's rates and 
 City indicators start at 0. Their contributions come from placed buildings, building capacity, access to nearby amenities, factory pollution, river connections, housing availability, and relevant lesson mastery.
 
 Generic building impacts are added for each placement using the catalog's game-balance scale. Core buildings use dedicated formulas for employment, service capacity, and placement. A factory contributes only when one is actually placed; the model does not award factory-related Wellbeing or Happiness in the absence of a factory. Each indicator is rounded and kept between **0 and 100**. Services that meet demand early in a run may become insufficient as the population grows.
+
+The infrastructure assessment sums mastery-adjusted capacity of placed direct providers. Demand equals population, except that housing uses estimated households. Sanitation requires both wastewater and waste capacity. The unmet fraction is `max(0, demand - capacity) / max(demand, 1)`. A complete water or food deficit deducts 10 Wellbeing points; food also deducts 5 Happiness points. Complete energy, sanitation, healthcare, housing, emergency and green-space deficits deduct 5 points per affected indicator. Existing housing Happiness and factory pollution effects are not charged a second time. These weights can be overridden by the simulation rule's `infrastructure_penalties`.
+
+#### Infrastructure systems and buildings counted
+
+Only buildings actually placed on the map and explicitly classified as direct service providers count toward these systems. Capacities are illustrative game values, not real-world estimates. The priority shown is the priority used for recommendations when capacity is missing or insufficient.
+
+| System | Priority | Placed buildings counted |
+|---|---|---|
+| Clean water | **CRITICAL** | Water treatment plant |
+| Food | **CRITICAL** | Urban farm, food market, community kitchen, hydroponic greenhouse, food bank |
+| Electricity | **CRITICAL** | Solar power plant, wind turbine, power station, rooftop solar installation |
+| Sanitation | **CRITICAL** | Wastewater treatment and waste facility; both capacities are required |
+| Housing | **HIGH** | Every placed residential building with housing capacity, including homes, apartments, affordable housing, shelters, townhouses, and student housing |
+| Healthcare | **HIGH** | Clinic, hospital |
+| Emergency response | **HIGH** | Fire station, emergency response center, rescue station |
+| Transportation | **MEDIUM** | Bus station, rail station, bicycle hub, metro station, tram stop |
+| Education | **MEDIUM** | School, childcare center, university, vocational school, adult learning center |
+| Public safety | **MEDIUM** | Police station, security center, neighborhood watch post |
+| Green space | **LOW** | Park, community garden, playground, urban forest, botanical garden, riverside greenway |
+
+A bridge is recommended separately, at **MEDIUM** priority, only when placed buildings occupy both banks of the map's river and no bridge is present. It addresses river isolation; it does not count as general transport capacity. Other buildings in the same broad catalog categories are not automatically service providers: for example, water towers, reservoirs, desalination plants, recycling centers, composting facilities, pharmacies, airports, ports, parking garages, and internet hubs do not count toward the systems above. City-map baseline access rates and unplaced or unlocked buildings also do not add capacity.
+
+The assessment can recommend transportation, education, and public-safety buildings for identified gaps, but those gaps do not currently deduct Wellbeing, Wealth, or Happiness directly. Digital connectivity, governance, community services, and food storage/logistics are not assessed for capacity shortages. Existing factory-pollution and housing-shortage scoring still applies separately.
+
+The assessment and recommendations are available in the simulation metrics response, saved run's initial metrics, and final run summary. The summary lists the latest checkpoint's missing or insufficient buildings with priority, estimated capacity, demand, and gap. These results are illustrative, not proof of actual survival: transport networks, service dependencies, external supplies, staffing, local weather exposure and terrain suitability are not modeled. Deficits can reduce Resilience through the existing weakest-indicator rules; collapse still occurs when Resilience reaches zero. If a placed building lacks infrastructure classification, the simulation reports an error instead of estimating its capacity; catalog-backed buildings must be reseeded and custom buildings must be classified.
 
 ### Economic shocks and Resilience penalties
 

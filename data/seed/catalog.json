@@ -27,7 +27,20 @@
     "buildingCost": "Non-negative integer energy deducted when the player places that specific building; removing it refunds floor(cost / 2) using the current building cost. This is separate from categoryEnergyCost."
   },
   "capacityModel": {
-    "meaning": "Illustrative population-equivalent coverage, not measured physical capacity. Used for factory and market employment, clinic/school/hall services, all education-category buildings in historical education access, transport/transit/energy/water/sanitation/digital buildings in historical infrastructure, and weather mitigation when a profile and indicator include the building's category. Market service coverage uses a separate simulation-rule capacity. Other capacity values are retained as metadata and do not affect those formulas."
+    "meaning": "Illustrative population-equivalent coverage, not measured physical capacity. Used for employment, services, historical indices and weather mitigation. Direct providers tagged with infrastructureServices also contribute to the corresponding essential-service assessment; storage and specialist facilities are not assumed to supply those services."
+  },
+  "infrastructureModel": {
+    "meaning": "Illustrative game balance: service capacity and population demand are population-equivalent, not real-world measurements. Listed service roles identify direct providers, not storage or specialist facilities. Housing uses household demand. A full water or food deficit deducts 10 wellbeing points; other listed service deficits deduct 5 points per affected metric. Existing housing happiness and building pollution penalties remain separate.",
+    "penalties": {
+      "housing": {"wellbeing": 5},
+      "water": {"wellbeing": 10},
+      "food": {"wellbeing": 10, "happiness": 5},
+      "energy": {"wellbeing": 5, "wealth": 5},
+      "sanitation": {"wellbeing": 5, "happiness": 5},
+      "healthcare": {"wellbeing": 5},
+      "emergency_response": {"wellbeing": 5},
+      "green_space": {"wellbeing": 5, "happiness": 5}
+    }
   },
   "residentModel": {
     "meaning": "Home-equivalents per placed building, not a number of people. The simulation multiplies their sum by the selected demographic profile's people per home, weights nearby amenity and factory exposure by the same multipliers, and uses the initial population as fixed housing capacity. Zero means the building does not provide residential capacity."
@@ -427,6 +440,7 @@
     },
     {
       "id": "bridge",
+      "infrastructureServices": ["river_crossing"],
       "en": "Bridge",
       "vi": "Cầu",
       "icon": "🌉",
@@ -444,6 +458,7 @@
     },
     {
       "id": "park",
+      "infrastructureServices": ["green_space"],
       "en": "Park",
       "vi": "Công viên",
       "icon": "🌳",
@@ -461,6 +476,7 @@
     },
     {
       "id": "clinic",
+      "infrastructureServices": ["healthcare"],
       "en": "Clinic",
       "vi": "Phòng khám",
       "icon": "🏥",
@@ -495,6 +511,7 @@
     },
     {
       "id": "school",
+      "infrastructureServices": ["education"],
       "en": "School",
       "vi": "Trường học",
       "icon": "🏫",
@@ -563,6 +580,7 @@
     },
     {
       "id": "hospital",
+      "infrastructureServices": ["healthcare"],
       "en": "Hospital",
       "vi": "Bệnh viện",
       "icon": "🏥",
@@ -597,6 +615,7 @@
     },
     {
       "id": "childcare",
+      "infrastructureServices": ["education"],
       "en": "Childcare center",
       "vi": "Trung tâm chăm sóc trẻ",
       "icon": "🧸",
@@ -614,6 +633,7 @@
     },
     {
       "id": "university",
+      "infrastructureServices": ["education"],
       "en": "University",
       "vi": "Trường đại học",
       "icon": "🎓",
@@ -750,6 +770,7 @@
     },
     {
       "id": "bus_station",
+      "infrastructureServices": ["transportation"],
       "en": "Bus station",
       "vi": "Bến xe buýt",
       "icon": "🚌",
@@ -767,6 +788,7 @@
     },
     {
       "id": "rail_station",
+      "infrastructureServices": ["transportation"],
       "en": "Rail station",
       "vi": "Nhà ga đường sắt",
       "icon": "🚉",
@@ -784,6 +806,7 @@
     },
     {
       "id": "bicycle_hub",
+      "infrastructureServices": ["transportation"],
       "en": "Bicycle hub",
       "vi": "Trạm xe đạp",
       "icon": "🚲",
@@ -801,6 +824,7 @@
     },
     {
       "id": "fire_station",
+      "infrastructureServices": ["emergency_response"],
       "en": "Fire station",
       "vi": "Trạm cứu hỏa",
       "icon": "🚒",
@@ -818,6 +842,7 @@
     },
     {
       "id": "police_station",
+      "infrastructureServices": ["public_safety"],
       "en": "Police station",
       "vi": "Đồn cảnh sát",
       "icon": "🚓",
@@ -835,6 +860,7 @@
     },
     {
       "id": "emergency_center",
+      "infrastructureServices": ["emergency_response"],
       "en": "Emergency response center",
       "vi": "Trung tâm ứng phó khẩn cấp",
       "icon": "🚨",
@@ -852,6 +878,7 @@
     },
     {
       "id": "water_plant",
+      "infrastructureServices": ["water"],
       "en": "Water treatment plant",
       "vi": "Nhà máy xử lý nước",
       "icon": "💧",
@@ -869,6 +896,7 @@
     },
     {
       "id": "wastewater_plant",
+      "infrastructureServices": ["wastewater"],
       "en": "Wastewater treatment",
       "vi": "Nhà máy xử lý nước thải",
       "icon": "🚰",
@@ -886,6 +914,7 @@
     },
     {
       "id": "solar_plant",
+      "infrastructureServices": ["energy"],
       "en": "Solar power plant",
       "vi": "Nhà máy điện mặt trời",
       "icon": "☀️",
@@ -903,6 +932,7 @@
     },
     {
       "id": "wind_turbine",
+      "infrastructureServices": ["energy"],
       "en": "Wind turbine",
       "vi": "Tua-bin gió",
       "icon": "🌬️",
@@ -920,6 +950,7 @@
     },
     {
       "id": "power_station",
+      "infrastructureServices": ["energy"],
       "en": "Power station",
       "vi": "Nhà máy điện",
       "icon": "⚡",
@@ -954,6 +985,7 @@
     },
     {
       "id": "waste_facility",
+      "infrastructureServices": ["waste"],
       "en": "Waste facility",
       "vi": "Cơ sở xử lý rác",
       "icon": "🚛",
@@ -1022,6 +1054,7 @@
     },
     {
       "id": "community_garden",
+      "infrastructureServices": ["green_space"],
       "en": "Community garden",
       "vi": "Vườn cộng đồng",
       "icon": "🌱",
@@ -1039,6 +1072,7 @@
     },
     {
       "id": "playground",
+      "infrastructureServices": ["green_space"],
       "en": "Playground",
       "vi": "Sân chơi",
       "icon": "🛝",
@@ -1141,6 +1175,7 @@
     },
     {
       "id": "metro_station",
+      "infrastructureServices": ["transportation"],
       "en": "Metro station",
       "vi": "Ga tàu điện ngầm",
       "icon": "🚇",
@@ -1243,6 +1278,7 @@
     },
     {
       "id": "urban_farm",
+      "infrastructureServices": ["food"],
       "en": "Urban farm",
       "vi": "Nông trại đô thị",
       "icon": "🌾",
@@ -1328,6 +1364,7 @@
     },
     {
       "id": "security_center",
+      "infrastructureServices": ["public_safety"],
       "en": "Security center",
       "vi": "Trung tâm an ninh",
       "icon": "🛡️",
@@ -1430,6 +1467,7 @@
     },
     {
       "id": "food_market",
+      "infrastructureServices": ["food"],
       "en": "Food market",
       "vi": "Chợ thực phẩm",
       "icon": "🥕",
@@ -1464,6 +1502,7 @@
     },
     {
       "id": "community_kitchen",
+      "infrastructureServices": ["food"],
       "en": "Community kitchen",
       "vi": "Bếp cộng đồng",
       "icon": "🍲",
@@ -1940,6 +1979,7 @@
     },
     {
       "id": "urban_forest",
+      "infrastructureServices": ["green_space"],
       "en": "Urban forest",
       "vi": "Rừng đô thị",
       "icon": "🌲",
@@ -1957,6 +1997,7 @@
     },
     {
       "id": "botanical_garden",
+      "infrastructureServices": ["green_space"],
       "en": "Botanical garden",
       "vi": "Vườn thực vật",
       "icon": "🌿",
@@ -1974,6 +2015,7 @@
     },
     {
       "id": "vocational_school",
+      "infrastructureServices": ["education"],
       "en": "Vocational school",
       "vi": "Trường dạy nghề",
       "icon": "🎓",
@@ -1991,6 +2033,7 @@
     },
     {
       "id": "adult_learning_center",
+      "infrastructureServices": ["education"],
       "en": "Adult learning center",
       "vi": "Trung tâm giáo dục người lớn",
       "icon": "📚",
@@ -2042,6 +2085,7 @@
     },
     {
       "id": "solar_rooftop",
+      "infrastructureServices": ["energy"],
       "en": "Rooftop solar installation",
       "vi": "Hệ thống điện mặt trời mái nhà",
       "icon": "☀️",
@@ -2076,6 +2120,7 @@
     },
     {
       "id": "rescue_station",
+      "infrastructureServices": ["emergency_response"],
       "en": "Rescue station",
       "vi": "Trạm cứu hộ",
       "icon": "🚨",
@@ -2246,6 +2291,7 @@
     },
     {
       "id": "tram_stop",
+      "infrastructureServices": ["transportation"],
       "en": "Tram stop",
       "vi": "Trạm xe điện mặt đất",
       "icon": "🚊",
@@ -2280,6 +2326,7 @@
     },
     {
       "id": "riverside_greenway",
+      "infrastructureServices": ["green_space"],
       "en": "Riverside greenway",
       "vi": "Tuyến đi bộ ven sông",
       "icon": "🏞️",
@@ -2518,6 +2565,7 @@
     },
     {
       "id": "neighborhood_watch",
+      "infrastructureServices": ["public_safety"],
       "en": "Neighborhood watch post",
       "vi": "Chốt an ninh khu phố",
       "icon": "👁️",
@@ -2552,6 +2600,7 @@
     },
     {
       "id": "hydroponic_greenhouse",
+      "infrastructureServices": ["food"],
       "en": "Hydroponic greenhouse",
       "vi": "Nhà kính thủy canh",
       "icon": "🥬",
@@ -2569,6 +2618,7 @@
     },
     {
       "id": "food_bank",
+      "infrastructureServices": ["food"],
       "en": "Food bank",
       "vi": "Ngân hàng thực phẩm",
       "icon": "🥫",

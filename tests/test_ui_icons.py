@@ -272,6 +272,34 @@ class PanelIconTests(unittest.TestCase):
             with self.subTest(locale=path.name):
                 self.assertTrue(json.loads(path.read_text())["ui"]["simulationActions"])
 
+    def test_simulation_summary_lists_missing_essential_buildings_in_each_locale(self):
+        html = (Path(__file__).resolve().parents[1] / "public/index.html").read_text()
+        start = html.index('<script id="simulation-summary-template"')
+        end = html.index("</script>", start)
+        template = html[start:end]
+        self.assertIn("{{#each missingBuildings}}", template)
+        for icon in ("bi-building-check", "bi-building-add"):
+            self.assertIn(f'<i class="bi {icon}" aria-hidden="true"></i>', template)
+        app = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
+        self.assertIn("simulationSummary.essential_infrastructure", app)
+        self.assertIn("missingBuildings", app)
+        expected = {
+            "essentialBuildingsTitle", "essentialServicesSufficient",
+            "essentialBuildingsNoRecommendation", "infrastructureCapacityGap",
+            "infrastructurePriorityCritical", "infrastructurePriorityHigh",
+            "infrastructurePriorityMedium", "infrastructurePriorityLow",
+            "infrastructureWater", "infrastructureFood", "infrastructureEnergy",
+            "infrastructureWastewater", "infrastructureWaste", "infrastructureHousing",
+            "infrastructureHealthcare", "infrastructureEmergencyResponse",
+            "infrastructureTransportation", "infrastructureEducation",
+            "infrastructurePublicSafety", "infrastructureGreenSpace",
+            "infrastructureRiverCrossing",
+        }
+        for path in (Path(__file__).resolve().parents[1] / "data/locales").glob("*.json"):
+            with self.subTest(locale=path.name):
+                locale = json.loads(path.read_text())
+                self.assertTrue(expected <= locale["ui"].keys())
+
     def test_map_help_documents_building_inspection_and_removal_in_each_language(self):
         for path in (Path(__file__).resolve().parents[1] / "data/locales").glob("*.json"):
             with self.subTest(locale=path.name):

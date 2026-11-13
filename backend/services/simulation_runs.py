@@ -99,6 +99,7 @@ def _city_context(
             "version": engine.rule.version,
             "engine_type": engine.rule.engine_type,
             "hyperparameters": engine.rule.hyperparameters,
+            "infrastructure_penalties": engine.metrics_calculator.infrastructure.penalties,
         },
         "buildings": {
             key: {

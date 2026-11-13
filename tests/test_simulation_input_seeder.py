@@ -289,6 +289,7 @@ def test_scenario_inputs_drive_existing_simulation_rules(db, monkeypatch):
                 "recession_year": 10,
                 "weather_year": 20,
                 "weather_disaster_probability": 1.0,
+                "infrastructure_penalties": {},
             },
             metadata_json={}, agent_config={},
         )

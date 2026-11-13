@@ -738,6 +738,28 @@
           <p>{{impactsHint}}</p>
         </div>
         {{/if}}
+        {{#if essentialInfrastructureVisible}}
+        <div class="simulation-summary-impacts">
+          <p class="simulation-summary-advice-title"><i class="bi bi-building-check" aria-hidden="true"></i> {{essentialBuildingsLabel}}</p>
+          {{#if essentialServicesSufficient}}
+          <p>{{essentialServicesSufficientLabel}}</p>
+          {{else}}
+          {{#if missingBuildings.length}}
+          <ul class="simulation-summary-essential-list">
+            {{#each missingBuildings}}
+            <li>
+              <i class="bi bi-building-add" aria-hidden="true"></i>
+              <strong>{{buildingName}}</strong> <span>({{priorityLabel}})</span>
+              <p>{{serviceLabels}} · {{capacityDetail}}</p>
+            </li>
+            {{/each}}
+          </ul>
+          {{else}}
+          <p>{{essentialBuildingsNoRecommendation}}</p>
+          {{/if}}
+          {{/if}}
+        </div>
+        {{/if}}
         {{#if adviceText}}
         <div class="simulation-summary-advice">
           <span class="simulation-summary-advice-icon" aria-hidden="true"><i class="bi bi-lightbulb-fill"></i></span>

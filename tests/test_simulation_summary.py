@@ -46,6 +46,7 @@ def test_summary_preserves_existing_score_formula(simulation):
         "outcome": "collapsed",
         "planning_suggestion": "resilience",
         "resilience_impacts": [],
+        "essential_infrastructure": None,
     }
 
 
@@ -57,6 +58,48 @@ def test_summary_reports_only_recorded_resilience_impacts(simulation):
     ]
 
     assert simulation.summary(timeline)["resilience_impacts"] == [impact]
+
+
+def test_missing_survival_services_prevent_flourishing(simulation):
+    final = {
+        "wb": 90, "we": 90, "ha": 90, "R": 90, "dead": 0,
+        "infrastructure": {
+            "survival_services_sufficient": False,
+            "recommendations": [{"building_id": "water_plant", "priority": "CRITICAL"}],
+        },
+    }
+
+    summary = simulation.summary([final])
+    assert summary["outcome"] == "fragile"
+    assert summary["essential_infrastructure"]["recommendations"] == [
+        {"building_id": "water_plant", "priority": "CRITICAL"}
+    ]
+
+
+def test_summary_uses_recommendations_from_latest_checkpoint(simulation):
+    early = {"building_id": "water_plant", "priority": "CRITICAL"}
+    latest = {"building_id": "clinic", "priority": "HIGH"}
+    timeline = [
+        {
+            "wb": 60, "we": 60, "ha": 60, "R": 40, "dead": 0,
+            "infrastructure": {
+                "survival_services_sufficient": False,
+                "recommendations": [early],
+            },
+        },
+        {
+            "wb": 70, "we": 70, "ha": 70, "R": 50, "dead": 0,
+            "infrastructure": {
+                "survival_services_sufficient": False,
+                "recommendations": [latest],
+            },
+        },
+    ]
+
+    assert simulation.summary(timeline)["essential_infrastructure"] == {
+        "survival_services_sufficient": False,
+        "recommendations": [latest],
+    }
 
 
 @pytest.mark.parametrize(

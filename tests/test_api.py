@@ -158,6 +158,19 @@ def api(monkeypatch):
     engine.dispose()
 
 
+@pytest.fixture
+def api_without_infrastructure_penalties(api):
+    """Isolate legacy building, weather, and demographic scoring formulas."""
+    client, factory = api
+    with factory() as db:
+        for rule in db.scalars(select(SimulationRule)):
+            rule.hyperparameters = {
+                **rule.hyperparameters, "infrastructure_penalties": {},
+            }
+        db.commit()
+    return client, factory
+
+
 def get_all_content(client, language, page_size=500):
     """Fetch every page from the public content endpoint for tests."""
     content = None
@@ -739,7 +752,8 @@ def test_generated_lessons_have_correct_bilingual_answers():
             assert int(correct[0]["text"]) == expected
 
 
-def test_new_building_unlock_and_effect(api):
+def test_new_building_unlock_and_effect(api_without_infrastructure_penalties):
+    api = api_without_infrastructure_penalties
     client, _ = api
     home = {"x": 1, "y": 0, "type": "home"}
     library = {"x": 2, "y": 0, "type": "library"}
@@ -844,7 +858,9 @@ def test_faith_buildings_match_comparable_generic_worship(api):
         })
         assert response.status_code == 200
         results.append(response.json())
-    assert results[0] == results[1]
+    assert {key: results[0][key] for key in ("pop", "wb", "we", "ha", "housing")} == {
+        key: results[1][key] for key in ("pop", "wb", "we", "ha", "housing")
+    }
     assert results[0]["pop"] == 3
     assert results[0]["housing"]["housing_units"] == 1
 
@@ -872,9 +888,17 @@ def test_core_reference_city_remains_affordable_and_simulatable(api, baseline_si
     assert run.status_code == 200
     assert run.json()["timeline"][-1]["yr"] > 0
     assert run.json()["summary"]["outcome"] in {"collapsed", "surviving", "flourishing"}
+    infrastructure_summary = run.json()["summary"]["essential_infrastructure"]
+    assert infrastructure_summary["survival_services_sufficient"] is False
+    assert any(
+        item["building_id"] == "water_plant"
+        and item["priority"] == "CRITICAL"
+        for item in infrastructure_summary["recommendations"]
+    )
 
 
-def test_capacity_is_used_only_by_supported_building_formulas(api):
+def test_capacity_is_used_only_by_supported_building_formulas(api_without_infrastructure_penalties):
+    api = api_without_infrastructure_penalties
     client, factory = api
     body = {
         "placements": [{"x": 1, "y": 0, "type": "home"}, {"x": 3, "y": 0, "type": "factory"},
@@ -886,7 +910,11 @@ def test_capacity_is_used_only_by_supported_building_formulas(api):
         farm = db.scalar(select(Building).where(Building.key == "urban_farm"))
         farm.metadata_json = {**farm.metadata_json, "capacity": 500}
         db.commit()
-    assert client.post("/api/simulation/metrics", json=body).json() == initial
+    updated = client.post("/api/simulation/metrics", json=body).json()
+    assert updated["infrastructure"]["systems"]["food"]["capacity"] > (
+        initial["infrastructure"]["systems"]["food"]["capacity"]
+    )
+    assert all(updated[key] == initial[key] for key in ("pop", "wb", "we", "ha", "housing"))
     with factory() as db:
         factory_building = db.scalar(select(Building).where(
             Building.key == "factory"
@@ -939,7 +967,8 @@ def test_market_capacity_contributes_to_employment_and_market_service(api):
     assert reduced.json()["we"] <= initial_wealth
 
 
-def test_factory_capacity_has_visible_population_scaled_wealth_impact(api):
+def test_factory_capacity_has_visible_population_scaled_wealth_impact(api_without_infrastructure_penalties):
+    api = api_without_infrastructure_penalties
     from backend.models.city_map import CityMap
 
     client, factory = api
@@ -1031,7 +1060,8 @@ def test_empty_mapped_city_scores_zero_and_cannot_simulate(api):
     assert run.json()["detail"] == "A residential building is required to run the simulation"
 
 
-def test_hcm_full_building_layout_starts_above_health_targets(api):
+def test_hcm_full_building_layout_starts_above_health_targets(api_without_infrastructure_penalties):
+    api = api_without_infrastructure_penalties
     from backend.models.city_map import CityMap
     from backend.services.city_maps import CityMapGrid
 
@@ -1134,7 +1164,8 @@ def test_hcm_full_building_layout_starts_above_health_targets(api):
     assert all(point["dead"] == 0 for point in timeline)
 
 
-def test_factory_pollution_reduces_nearby_homes_without_changing_jobs(api):
+def test_factory_pollution_reduces_nearby_homes_without_changing_jobs(api_without_infrastructure_penalties):
+    api = api_without_infrastructure_penalties
     client, _factory = api
     home = {"x": 1, "y": 0, "type": "home"}
     park = {"x": 3, "y": 0, "type": "park"}
@@ -1171,7 +1202,8 @@ def test_apartment_provides_housing_and_can_be_simulated(api):
     assert client.post("/api/simulation/run", json=data).status_code == 200
 
 
-def test_lesson_impact_is_bounded(api):
+def test_lesson_impact_is_bounded(api_without_infrastructure_penalties):
+    api = api_without_infrastructure_penalties
     client, _ = api
     catalog = load_catalog()
     lessons = list(generate_lessons(catalog, "en"))
@@ -1204,7 +1236,8 @@ def test_reset_requires_explicit_confirmation():
     assert "reset -y" in result.stderr
 
 
-def test_metrics_use_building_lesson_and_demographics_data(api):
+def test_metrics_use_building_lesson_and_demographics_data(api_without_infrastructure_penalties):
+    api = api_without_infrastructure_penalties
     client, factory = api
     payload = city()
     baseline = client.post("/api/simulation/metrics", json=payload).json()
@@ -1592,7 +1625,8 @@ def test_invalid_random_input_fails_without_saving_run(api, monkeypatch):
         assert not list(db.scalars(select(SimulationRun)))
 
 
-def test_rule_dataset_effects_and_timeline(api, baseline_simulation_inputs, monkeypatch):
+def test_rule_dataset_effects_and_timeline(api_without_infrastructure_penalties, baseline_simulation_inputs, monkeypatch):
+    api = api_without_infrastructure_penalties
     client, factory = api
     monkeypatch.setattr("backend.game_agents.simulation.INITIAL_RESILIENCE", 100)
     payload = city()
@@ -1629,6 +1663,7 @@ def test_rule_dataset_effects_and_timeline(api, baseline_simulation_inputs, monk
     assert result["rule_version"] == 2
     assert set(result["summary"]) == {
         "score", "outcome", "planning_suggestion", "resilience_impacts",
+        "essential_infrastructure",
     }
     assert result["forecast"]["model_id"] == "default-synthetic-forecast-v2"
     assert result["timeline"][0]["eventType"] == "weather"
