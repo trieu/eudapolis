@@ -23,6 +23,7 @@ production-grade high availability has been implemented.
 | `dev_start.sh` | Checks local prerequisites, starts development dependencies, and runs the API with reload. |
 | `build_docker.sh` | Starts the production Compose stack, optionally building the API image. |
 | `seed_data.sh` | Local seed entry point for simulation inputs, maps, lessons, and administrator accounts. |
+| `docs/devops/nginx-example.md` | Nginx reverse proxy, HTTPS, upload limits, and production verification. |
 
 Keep `.env` and `.env.production` out of source control. The checked-in example
 files are templates, not secret stores. Do not copy their sample development
@@ -47,7 +48,7 @@ python3 -m venv .venv
 ```
 
 With the example configuration, open <http://127.0.0.1:8686> or
-<http://127.0.0.1:8686/docs>. `PORT` sets the local API port (default `3000`);
+<http://127.0.0.1:8686/docs>. `PORT` sets the local API port (default `8686`);
 `HOST` controls the bind address.
 
 `dev_start.sh` can be invoked from any directory. It requires the existing `.env`
@@ -90,6 +91,8 @@ settings most often changed are:
 | `COOKIE_SECURE` | Use `false` for local HTTP; set `true` behind production HTTPS. |
 | `GOOGLE_CLIENT_ID` | Optional Google OAuth Web client. Configure exact authorized origins. |
 | `OPENAI_API_KEY` | Needed for lesson seeding and `dev_start.sh reset -y`, not normal application startup. |
+| `GEMINI_API_KEY`, `IMAGE_GENERATION_MODEL` | Optional credentials and model selection for AI-generated lesson images. |
+| `IMAGE_GENERATION_SIZE`, `IMAGE_GENERATION_ASPECT_RATIO`, `IMAGE_GENERATION_QUALITY`, `IMAGE_GENERATION_TIMEOUT` | Optional image-generation output settings. |
 | `DEV_ACCOUNT_EMAIL`, `DEV_ACCOUNT_PASSWORD`, `DEV_ACCOUNT_NAME` | Optional account seeded by `dev_start.sh` with 10,000 energy and all published bilingual lessons unlocked. Never use example credentials outside development. |
 
 Changing the grid or default locale requires restarting the API and reloading
@@ -195,10 +198,12 @@ settings apply to all providers.
 Administrators can generate a lesson illustration from the lesson editor.
 Image generation uses LiteLLM and stores the result under
 `public/media-assets/generated-assets/`; uploaded files go to
-`public/media-assets/uploaded-assets/`. Configure `IMAGE_GENERATION_MODEL` (default
-`openai/gpt-image-1`), `IMAGE_GENERATION_SIZE`,
-`IMAGE_GENERATION_QUALITY`, and `IMAGE_GENERATION_TIMEOUT`; the selected
-provider's credentials must also be available in the environment.
+`public/media-assets/uploaded-assets/`. Configure `IMAGE_GENERATION_MODEL`
+(default `gemini/gemini-3.1-flash-lite-image`), image size, aspect ratio,
+quality, timeout, and the selected provider's credentials in
+`.env.production`. Production Compose passes these settings into the API
+container. The default Gemini image model requires `GEMINI_API_KEY`; use
+`OPENAI_API_KEY` when selecting an OpenAI image model.
 
 The simulation input values are illustrative: flood and recession are unitless
 0–100 game shock indices, demographic growth is a fractional per-decade rate,
@@ -218,22 +223,27 @@ The production stack in `compose.yaml` contains exactly three services:
 | `eudapolis_api` | FastAPI application and static frontend | Configurable; loopback by default |
 
 Each stateful service has a separate named volume. The stack does not expose
-PostgreSQL or Redis to the host. The API defaults to `127.0.0.1:3000`, suitable
+PostgreSQL or Redis to the host. The API defaults to `127.0.0.1:8686`, suitable
 for a reverse proxy running on the same host. Put TLS termination in front of
 the API and keep `COOKIE_SECURE=true`. Changing `API_BIND_HOST` to `0.0.0.0`
 exposes the API on all host interfaces; do so only with deliberate firewall and
-proxy controls.
+proxy controls. See the [Nginx reverse proxy guide](./nginx-example.md)
+for DNS, TLS, Nginx, and verification steps.
 
-Create `.env.production` from the tracked template and set unique secrets:
+Create `.env.production` from the tracked template and set unique secrets and
+your public domain:
 
 ```sh
 cp .env.production.example .env.production
 openssl rand -hex 32
+nano .env.production
 ```
 
 Generate a separate value for `POSTGRES_PASSWORD` and `REDIS_PASSWORD`. The
 hexadecimal output is URL-safe. Set the URLs to use Compose service names and
-the matching credentials:
+the matching credentials. Set `DOMAIN` to the same hostname used in the Nginx
+configuration, and configure the required `GEMINI_API_KEY` if administrators
+need AI-generated images:
 
 ```text
 DATABASE_URL=postgresql+psycopg://eudapolis:<POSTGRES_PASSWORD>@postgres:5432/eudapolis
@@ -255,14 +265,15 @@ Important production settings:
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Initial database identity and password. Changing the environment value does not rotate credentials in an existing volume. |
 | `DATABASE_URL` | API connection URL; use the `postgres` service hostname and matching database credentials. |
 | `REDIS_PASSWORD`, `REDIS_URL` | Redis authentication and API URL; use the `redis` service hostname. |
-| `API_BIND_HOST`, `API_PORT` | Host binding and published API port; default is loopback on port `3000`. |
+| `API_BIND_HOST`, `API_PORT` | Host binding and published API port; default is loopback on port `8686` (container port `3000`). |
+| `DOMAIN` | Public hostname used by the API for admin media URLs; set it to the site's DNS name. |
 | `EUDAPOLIS_IMAGE` | API image name/tag; use an immutable registry tag or digest for releases. |
 | `COOKIE_SECURE` | Must remain `true` when the public site is served over HTTPS. |
 | `DEFAULT_LANGUAGE`, `GRID_WIDTH`, `GRID_HEIGHT` | Application locale and grid settings. |
 | `CACHE_STATIC_ASSETS`, `QUERY_CACHE_TTL` | Static asset caching and localized-content cache lifetime. |
 | `GOOGLE_CLIENT_ID` | Optional Google OAuth Web client; authorize the exact public origins. |
-| `IMAGE_GENERATION_MODEL`, `IMAGE_GENERATION_SIZE`, `IMAGE_GENERATION_QUALITY`, `IMAGE_GENERATION_TIMEOUT` | LiteLLM settings for administrator-generated lesson illustrations. |
-| `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_REASONING_EFFORT` | Provider configuration for approved AI lesson generation; not required for normal API startup. |
+| `GEMINI_API_KEY`, `IMAGE_GENERATION_MODEL`, `IMAGE_GENERATION_SIZE`, `IMAGE_GENERATION_ASPECT_RATIO`, `IMAGE_GENERATION_QUALITY`, `IMAGE_GENERATION_TIMEOUT` | LiteLLM configuration for admin-generated lesson illustrations. The default image model uses Gemini and requires `GEMINI_API_KEY`; OpenAI models use `OPENAI_API_KEY`. |
+| `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_REASONING_EFFORT` | Provider configuration for lesson-content generation; not required for normal API startup. `OPENAI_API_KEY` can also authenticate an OpenAI image model. |
 | `COMPOSE_PROJECT_NAME` | Optional Compose project namespace. Keep it stable to reuse the same named volumes across upgrades. |
 
 Start and wait for health checks:
@@ -287,7 +298,13 @@ docker compose --env-file .env.production -f compose.yaml down
 ```
 
 `down` preserves named volumes. Do not use `down --volumes` unless permanent
-database and Redis data deletion is intended.
+database, Redis, and lesson-media deletion is intended.
+
+Uploaded and AI-generated lesson files are stored in the Compose `media_assets`
+named volume mounted at `/app/public/media-assets` inside the read-only API
+container. The volume contains separate `generated-assets/` and
+`uploaded-assets/` directories. It is separate from PostgreSQL; include it in
+backup, restore, host-migration, and retention procedures.
 
 ### Image and runtime
 
@@ -313,10 +330,11 @@ review and pin these before relying on reproducible or regulated releases.
 
 ### Persistence, initialization, and scaling limits
 
-PostgreSQL and Redis data persist in named volumes. Arrange encrypted,
-off-host PostgreSQL backups and test restoration before using valuable data.
-Redis persistence is enabled with append-only files; it is not a substitute for
-a database backup.
+PostgreSQL, Redis, and lesson media persist in separate named volumes. Arrange
+encrypted, off-host PostgreSQL backups and test restoration before using
+valuable data. Back up `media_assets` separately so restored lesson records
+continue to resolve their image/video files. Redis persistence is enabled with
+append-only files; it is not a substitute for a database backup.
 
 The API startup currently runs `Base.metadata.create_all()`. This is not a
 migration system and is not a coordinated multi-instance bootstrap. Run one API
@@ -393,6 +411,9 @@ behavior, persistence across container recreation, and backup restoration.
 | Production service does not become healthy | Inspect `docker compose --env-file .env.production -f compose.yaml ps` and service logs. Confirm URL hosts are `postgres` and `redis`, credentials match, and host port is available. |
 | Database authentication failure after changing a password | Existing PostgreSQL volumes retain the original database credentials. Rotate the database user's password deliberately and update `DATABASE_URL`; changing the Compose variable alone does not alter an initialized database. |
 | API port already in use | Change `API_PORT`; leave `API_BIND_HOST` on loopback when a same-host proxy is used. |
+| Nginx returns `413 Request Entity Too Large` for a lesson upload | Set `client_max_body_size` to at least `12m` in the Nginx virtual host; the application limits each media file to 10 MB. See [`nginx-example.md`](./nginx-example.md). |
+| AI lesson-image generation fails | Check `IMAGE_GENERATION_MODEL` and the matching provider credential in `.env.production` (`GEMINI_API_KEY` for the default Gemini image model); recreate the API container after changing environment values. |
+| Lesson images are missing after restoring or moving the database | Restore the `media_assets` named volume as well as PostgreSQL; lesson media files are not stored in the database. |
 | Content endpoint returns `503` | Content is not seeded at application startup. Check database contents and run the approved seed procedure. |
 | Redis authentication or connection failure | Check `REDIS_URL`, the Redis password, and Redis service health. Auth rate limits fail closed if configured Redis is unavailable. |
 | Model checksum mismatch | Restore the artifact expected by the stored rule or deploy a versioned rule and model together; do not silently replace the artifact. |
@@ -407,6 +428,8 @@ behavior, persistence across container recreation, and backup restoration.
   and required administration paths.
 - Replace development account credentials and review Google OAuth origins.
 - Back up PostgreSQL off-host, encrypt backups, and test restore and rollback.
+- Back up the `media_assets` volume separately from PostgreSQL; both are needed
+  to restore lessons with local images or videos.
 - Add migrations, request/resource limits, monitoring, alerting, retention and
   deletion processes, and an account-recovery design. No automatic retention or
   deletion process currently exists; define and disclose a policy before

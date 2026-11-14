@@ -39,7 +39,7 @@ import os
 import sys
 from dotenv import dotenv_values
 
-port = os.environ.get("PORT", dotenv_values(".env").get("PORT") or "3000")
+port = os.environ.get("PORT", dotenv_values(".env").get("PORT") or "8686")
 if not port.isascii() or not port.isdecimal() or not 1 <= int(port) <= 65535:
     sys.exit("PORT must be an integer from 1 to 65535.")
 print(port)

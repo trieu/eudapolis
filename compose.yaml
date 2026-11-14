@@ -40,12 +40,15 @@ services:
     read_only: true
     tmpfs:
       - /tmp
+    volumes:
+      - media_assets:/app/public/media-assets
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
     environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env.production}
       DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL using the postgres service hostname}
       REDIS_URL: ${REDIS_URL:?Set REDIS_URL using the redis service hostname}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
@@ -59,8 +62,14 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
       OPENAI_REASONING_EFFORT: ${OPENAI_REASONING_EFFORT:-medium}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      IMAGE_GENERATION_MODEL: ${IMAGE_GENERATION_MODEL:-gemini/gemini-3.1-flash-lite-image}
+      IMAGE_GENERATION_SIZE: ${IMAGE_GENERATION_SIZE:-1024x1024}
+      IMAGE_GENERATION_ASPECT_RATIO: ${IMAGE_GENERATION_ASPECT_RATIO:-16:9}
+      IMAGE_GENERATION_QUALITY: ${IMAGE_GENERATION_QUALITY:-low}
+      IMAGE_GENERATION_TIMEOUT: ${IMAGE_GENERATION_TIMEOUT:-300}
     ports:
-      - "${API_BIND_HOST:-127.0.0.1}:${API_PORT:-3000}:3000"
+      - "${API_BIND_HOST:-127.0.0.1}:${API_PORT:-8686}:3000"
     healthcheck:
       test:
         ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/api/config', timeout=3)"]
@@ -71,5 +80,6 @@ services:
     restart: unless-stopped
 
 volumes:
+  media_assets:
   postgres_data:
   redis_data:

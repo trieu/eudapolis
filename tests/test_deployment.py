@@ -58,6 +58,7 @@ def test_compose_production_config_is_private_and_configurable(tmp_path):
         "REDIS_PASSWORD=example-redis-password\n"
         "DATABASE_URL=postgresql+psycopg://eudapolis:example-db-password@postgres:5432/eudapolis\n"
         "REDIS_URL=redis://:example-redis-password@redis:6379/0\n"
+        "DOMAIN=eudapolis.example.com\n"
         "API_PORT=31234\n"
         "EUDAPOLIS_IMAGE=eudapolis:test\n",
         encoding="utf-8",
@@ -68,6 +69,9 @@ def test_compose_production_config_is_private_and_configurable(tmp_path):
             "POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD", "REDIS_PASSWORD",
             "DATABASE_URL", "REDIS_URL", "API_PORT", "API_BIND_HOST", "EUDAPOLIS_IMAGE",
             "COMPOSE_FILE", "COMPOSE_PROJECT_NAME", "COOKIE_SECURE", "LOG_TO_STDERR",
+            "DOMAIN", "GEMINI_API_KEY", "IMAGE_GENERATION_MODEL",
+            "IMAGE_GENERATION_SIZE", "IMAGE_GENERATION_ASPECT_RATIO",
+            "IMAGE_GENERATION_QUALITY", "IMAGE_GENERATION_TIMEOUT",
         }
     }
     result = subprocess.run(
@@ -83,6 +87,12 @@ def test_compose_production_config_is_private_and_configurable(tmp_path):
     assert api["ports"][0]["host_ip"] == "127.0.0.1"
     assert str(api["ports"][0]["published"]) == "31234"
     assert api["environment"]["LOG_TO_STDERR"] == "true"
+    assert api["environment"]["DOMAIN"] == "eudapolis.example.com"
+    assert api["environment"]["IMAGE_GENERATION_MODEL"] == "gemini/gemini-3.1-flash-lite-image"
+    assert any(
+        volume["target"] == "/app/public/media-assets"
+        for volume in api["volumes"]
+    )
     assert api["read_only"] is True
     assert api["depends_on"]["postgres"]["condition"] == "service_healthy"
     assert api["depends_on"]["redis"]["condition"] == "service_healthy"
