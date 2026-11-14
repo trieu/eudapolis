@@ -4,7 +4,6 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from fastapi import HTTPException
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -68,7 +67,7 @@ def test_seed_images_generates_only_missing_urls_and_preserves_existing(tmp_path
             ])
             db.commit()
 
-        generated, reused, skipped = seed_missing_lesson_images(
+        generated, reused, skipped, failed = seed_missing_lesson_images(
             factory,
             FakeGenerator(),
             media_service,
@@ -77,7 +76,7 @@ def test_seed_images_generates_only_missing_urls_and_preserves_existing(tmp_path
         with factory() as db:
             lessons = db.scalars(select(Lesson).order_by(Lesson.key)).all()
 
-        assert (generated, reused, skipped) == (1, 0, 0)
+        assert (generated, reused, skipped, failed) == (1, 0, 0, 0)
         assert lessons[0].primary_media_url == ""
         assert lessons[1].primary_media_url == (
             "/media-assets/generated-assets/needs-image_vi.png"
@@ -86,8 +85,48 @@ def test_seed_images_generates_only_missing_urls_and_preserves_existing(tmp_path
         assert len(prompts) == 1
         assert "Do not include this question" not in prompts[0]
         assert (media_service.generated_directory / "needs-image_vi.png").read_bytes() == IMAGE_BYTES
-        assert seed_missing_lesson_images(factory, FakeGenerator(), media_service) == (0, 0, 0)
+        assert seed_missing_lesson_images(factory, FakeGenerator(), media_service) == (0, 0, 0, 0)
         assert len(prompts) == 1
+    finally:
+        engine.dispose()
+
+
+def test_seed_continues_after_one_lesson_generation_exception(tmp_path):
+    engine, factory = create_factory()
+    media_service = LessonMediaService(tmp_path)
+    attempted_lessons = []
+
+    class PartiallyFailingGenerator:
+        def generate(self, lesson_content):
+            attempted_lessons.append(lesson_content)
+            if '"broken lesson"' in lesson_content:
+                raise RuntimeError("provider failed for this lesson")
+            return GeneratedImage(IMAGE_BYTES, "image/png")
+
+    try:
+        with factory() as db:
+            db.add_all([
+                create_lesson("broken", "en"),
+                create_lesson("successful", "en"),
+            ])
+            db.commit()
+
+        assert seed_missing_lesson_images(
+            factory,
+            PartiallyFailingGenerator(),
+            media_service,
+        ) == (1, 0, 0, 1)
+
+        with factory() as db:
+            lessons = {
+                lesson.key: lesson.primary_media_url
+                for lesson in db.scalars(select(Lesson)).all()
+            }
+        assert lessons["broken"] is None
+        assert lessons["successful"] == (
+            "/media-assets/generated-assets/successful_en.png"
+        )
+        assert len(attempted_lessons) == 2
     finally:
         engine.dispose()
 
@@ -113,7 +152,7 @@ def test_seed_attaches_existing_valid_image_without_calling_generator(tmp_path):
             factory,
             GeneratorMustNotRun(),
             media_service,
-        ) == (0, 1, 0)
+        ) == (0, 1, 0, 0)
 
         with factory() as db:
             lesson = db.scalar(select(Lesson).where(Lesson.key == "resumable"))
@@ -147,7 +186,7 @@ def test_seed_preserves_admin_image_created_during_generation(tmp_path):
         with factory() as db:
             db.add(create_lesson("raced-lesson", "en"))
             db.commit()
-        assert seed_missing_lesson_images(factory, ConcurrentAdminGenerator(), media_service) == (0, 0, 1)
+        assert seed_missing_lesson_images(factory, ConcurrentAdminGenerator(), media_service) == (0, 0, 1, 0)
         assert asset.read_bytes() == admin_image
     finally:
         engine.dispose()
@@ -168,9 +207,9 @@ def test_seed_refuses_to_replace_existing_file_when_database_url_is_null(tmp_pat
         with factory() as db:
             db.add(create_lesson("existing", "en"))
             db.commit()
-        with pytest.raises(HTTPException) as error:
-            seed_missing_lesson_images(factory, FakeGenerator(), media_service)
-        assert error.value.status_code == 409
+        assert seed_missing_lesson_images(
+            factory, FakeGenerator(), media_service
+        ) == (0, 0, 0, 1)
         assert asset.read_bytes() == b"manually retained image"
         with factory() as db:
             assert db.scalar(select(Lesson.primary_media_url)) is None
@@ -196,7 +235,7 @@ def test_seed_images_does_not_overwrite_media_set_during_generation(tmp_path):
             db.add(create_lesson("raced-lesson", "en"))
             db.commit()
 
-        generated, reused, skipped = seed_missing_lesson_images(
+        generated, reused, skipped, failed = seed_missing_lesson_images(
             factory,
             ConcurrentUpdateGenerator(),
             media_service,
@@ -205,7 +244,7 @@ def test_seed_images_does_not_overwrite_media_set_during_generation(tmp_path):
         with factory() as db:
             lesson = db.scalar(select(Lesson).where(Lesson.key == "raced-lesson"))
 
-        assert (generated, reused, skipped) == (0, 0, 1)
+        assert (generated, reused, skipped, failed) == (0, 0, 1, 0)
         assert lesson is not None
         assert lesson.primary_media_url == "https://example.com/concurrent.png"
         assert not (
@@ -241,7 +280,7 @@ def test_seed_does_not_call_generator_if_admin_sets_media_before_generation(tmp_
             factory,
             GeneratorMustNotRun(),
             AdminUpdateMediaService(tmp_path),
-        ) == (0, 0, 1)
+        ) == (0, 0, 1, 0)
     finally:
         engine.dispose()
 
@@ -263,7 +302,7 @@ def test_seed_skips_lesson_renamed_during_generation(tmp_path):
         with factory() as db:
             db.add(create_lesson("old-key", "en"))
             db.commit()
-        assert seed_missing_lesson_images(factory, RenamingGenerator(), media_service) == (0, 0, 1)
+        assert seed_missing_lesson_images(factory, RenamingGenerator(), media_service) == (0, 0, 1, 0)
         with factory() as db:
             lesson = db.scalar(select(Lesson).where(Lesson.key == "new-key"))
             assert lesson is not None
