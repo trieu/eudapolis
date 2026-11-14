@@ -194,6 +194,7 @@ class LessonMediaService:
         media_url = f"{GENERATED_MEDIA_ASSET_URL_PREFIX}{filename}"
         saved = False
         try:
+            # Claim only NULL rows before writing so concurrent admin media wins.
             updated_id = db.scalar(
                 update(Lesson)
                 .where(
@@ -220,6 +221,64 @@ class LessonMediaService:
                     "Lesson image database update failed; generated file remains at %s",
                     media_url,
                 )
+            raise
+        return media_url
+
+    def attach_existing_generated_asset_if_empty(
+        self,
+        db: Session,
+        lesson_id: int,
+        lesson_key: str,
+        language_code: str,
+    ) -> str | None:
+        """Attach a valid pre-existing generated image without replacing files."""
+        stem = self._lesson_filename_stem(lesson_key, language_code)
+        candidates: list[tuple[float, str]] = []
+        for content_type, extension in ALLOWED_MEDIA_TYPES.items():
+            if not content_type.startswith("image/"):
+                continue
+            path = self.generated_directory / f"{stem}{extension}"
+            try:
+                stat = path.stat()
+                content = path.read_bytes()
+            except FileNotFoundError:
+                continue
+            except OSError as error:
+                raise HTTPException(
+                    500,
+                    f"Unable to read existing generated lesson image: {path.name}",
+                ) from error
+            if not self._has_expected_signature(content_type, content):
+                logger.warning("Ignoring invalid existing lesson image: %s", path)
+                continue
+            candidates.append((
+                stat.st_mtime,
+                f"{GENERATED_MEDIA_ASSET_URL_PREFIX}{path.name}",
+            ))
+
+        if not candidates:
+            return None
+
+        media_url = max(candidates, key=lambda item: item[0])[1]
+        try:
+            # Never attach a cached file over media set by an admin meanwhile.
+            updated_id = db.scalar(
+                update(Lesson)
+                .where(
+                    Lesson.id == lesson_id,
+                    Lesson.key == lesson_key,
+                    Lesson.language_code == language_code,
+                    Lesson.primary_media_url.is_(None),
+                )
+                .values(primary_media_url=media_url)
+                .returning(Lesson.id)
+            )
+            if updated_id is None:
+                db.rollback()
+                return None
+            db.commit()
+        except SQLAlchemyError:
+            db.rollback()
             raise
         return media_url
 

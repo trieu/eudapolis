@@ -68,7 +68,7 @@ def test_seed_images_generates_only_missing_urls_and_preserves_existing(tmp_path
             ])
             db.commit()
 
-        generated, skipped = seed_missing_lesson_images(
+        generated, reused, skipped = seed_missing_lesson_images(
             factory,
             FakeGenerator(),
             media_service,
@@ -77,7 +77,7 @@ def test_seed_images_generates_only_missing_urls_and_preserves_existing(tmp_path
         with factory() as db:
             lessons = db.scalars(select(Lesson).order_by(Lesson.key)).all()
 
-        assert (generated, skipped) == (1, 0)
+        assert (generated, reused, skipped) == (1, 0, 0)
         assert lessons[0].primary_media_url == ""
         assert lessons[1].primary_media_url == (
             "/media-assets/generated-assets/needs-image_vi.png"
@@ -86,8 +86,42 @@ def test_seed_images_generates_only_missing_urls_and_preserves_existing(tmp_path
         assert len(prompts) == 1
         assert "Do not include this question" not in prompts[0]
         assert (media_service.generated_directory / "needs-image_vi.png").read_bytes() == IMAGE_BYTES
-        assert seed_missing_lesson_images(factory, FakeGenerator(), media_service) == (0, 0)
+        assert seed_missing_lesson_images(factory, FakeGenerator(), media_service) == (0, 0, 0)
         assert len(prompts) == 1
+    finally:
+        engine.dispose()
+
+
+def test_seed_attaches_existing_valid_image_without_calling_generator(tmp_path):
+    engine, factory = create_factory()
+    media_service = LessonMediaService(tmp_path)
+    existing_image = b"\x89PNG\r\n\x1a\npreviously-generated"
+    asset = media_service.generated_directory / "resumable_en.png"
+    asset.parent.mkdir(parents=True)
+    asset.write_bytes(existing_image)
+
+    class GeneratorMustNotRun:
+        def generate(self, lesson_content):
+            pytest.fail("Existing generated image should be reused")
+
+    try:
+        with factory() as db:
+            db.add(create_lesson("resumable", "en"))
+            db.commit()
+
+        assert seed_missing_lesson_images(
+            factory,
+            GeneratorMustNotRun(),
+            media_service,
+        ) == (0, 1, 0)
+
+        with factory() as db:
+            lesson = db.scalar(select(Lesson).where(Lesson.key == "resumable"))
+        assert lesson is not None
+        assert lesson.primary_media_url == (
+            "/media-assets/generated-assets/resumable_en.png"
+        )
+        assert asset.read_bytes() == existing_image
     finally:
         engine.dispose()
 
@@ -113,7 +147,7 @@ def test_seed_preserves_admin_image_created_during_generation(tmp_path):
         with factory() as db:
             db.add(create_lesson("raced-lesson", "en"))
             db.commit()
-        assert seed_missing_lesson_images(factory, ConcurrentAdminGenerator(), media_service) == (0, 1)
+        assert seed_missing_lesson_images(factory, ConcurrentAdminGenerator(), media_service) == (0, 0, 1)
         assert asset.read_bytes() == admin_image
     finally:
         engine.dispose()
@@ -162,7 +196,7 @@ def test_seed_images_does_not_overwrite_media_set_during_generation(tmp_path):
             db.add(create_lesson("raced-lesson", "en"))
             db.commit()
 
-        generated, skipped = seed_missing_lesson_images(
+        generated, reused, skipped = seed_missing_lesson_images(
             factory,
             ConcurrentUpdateGenerator(),
             media_service,
@@ -171,12 +205,43 @@ def test_seed_images_does_not_overwrite_media_set_during_generation(tmp_path):
         with factory() as db:
             lesson = db.scalar(select(Lesson).where(Lesson.key == "raced-lesson"))
 
-        assert (generated, skipped) == (0, 1)
+        assert (generated, reused, skipped) == (0, 0, 1)
         assert lesson is not None
         assert lesson.primary_media_url == "https://example.com/concurrent.png"
         assert not (
             media_service.generated_directory / "raced-lesson_en.png"
         ).exists()
+    finally:
+        engine.dispose()
+
+
+def test_seed_does_not_call_generator_if_admin_sets_media_before_generation(tmp_path):
+    engine, factory = create_factory()
+
+    class AdminUpdateMediaService(LessonMediaService):
+        def attach_existing_generated_asset_if_empty(
+            self, db, lesson_id, lesson_key, language_code
+        ):
+            with factory() as concurrent_db:
+                lesson = concurrent_db.get(Lesson, lesson_id)
+                assert lesson is not None
+                lesson.primary_media_url = "https://example.com/admin-image.png"
+                concurrent_db.commit()
+            return None
+
+    class GeneratorMustNotRun:
+        def generate(self, lesson_content):
+            pytest.fail("Generator should not run after admin sets media")
+
+    try:
+        with factory() as db:
+            db.add(create_lesson("admin-updated", "en"))
+            db.commit()
+        assert seed_missing_lesson_images(
+            factory,
+            GeneratorMustNotRun(),
+            AdminUpdateMediaService(tmp_path),
+        ) == (0, 0, 1)
     finally:
         engine.dispose()
 
@@ -198,7 +263,7 @@ def test_seed_skips_lesson_renamed_during_generation(tmp_path):
         with factory() as db:
             db.add(create_lesson("old-key", "en"))
             db.commit()
-        assert seed_missing_lesson_images(factory, RenamingGenerator(), media_service) == (0, 1)
+        assert seed_missing_lesson_images(factory, RenamingGenerator(), media_service) == (0, 0, 1)
         with factory() as db:
             lesson = db.scalar(select(Lesson).where(Lesson.key == "new-key"))
             assert lesson is not None

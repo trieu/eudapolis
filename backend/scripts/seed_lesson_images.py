@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from backend.models.lesson import Lesson
 from backend.services.lesson_media import LessonMediaService
 from backend.utils.logging_utils import get_logger
+from backend.utils.redis_utils import invalidate_content_cache
 from backend.utils.media_generation import (
     GeneratedImage,
     LessonImageGenerator,
@@ -37,8 +38,8 @@ def seed_missing_lesson_images(
     session_factory: SessionFactory,
     generator: LessonImageGeneratorProtocol,
     media_service: LessonMediaService,
-) -> tuple[int, int]:
-    """Generate images for lessons with NULL primary media, without overwriting."""
+) -> tuple[int, int, int]:
+    """Generate missing images, reuse valid files, and preserve existing media."""
     with session_factory() as session:
         lessons = session.execute(
             select(
@@ -53,21 +54,53 @@ def seed_missing_lesson_images(
         ).all()
 
     generated_count = 0
+    reused_count = 0
     skipped_count = 0
     total = len(lessons)
     if total == 0:
         logger.info("No lessons have a NULL primary_media_url.")
-        return generated_count, skipped_count
+        return generated_count, reused_count, skipped_count
 
     for position, row in enumerate(lessons, start=1):
-        lesson_content = build_lesson_image_context(row.title, row.content_json)
         logger.info(
-            "Generating lesson image %d/%d: key=%s language=%s",
+            "Checking lesson image %d/%d: key=%s language=%s",
             position,
             total,
             row.key,
             row.language_code,
         )
+
+        # Reuse an image left by an interrupted run before making another provider call.
+        with session_factory() as session:
+            existing_url = media_service.attach_existing_generated_asset_if_empty(
+                session,
+                row.id,
+                row.key,
+                row.language_code,
+            )
+
+        if existing_url is not None:
+            invalidate_content_cache([row.language_code])
+            reused_count += 1
+            logger.info("Attached existing lesson image: %s", existing_url)
+            continue
+
+        if not _lesson_still_needs_image(
+            session_factory,
+            row.id,
+            row.key,
+            row.language_code,
+        ):
+            skipped_count += 1
+            logger.info(
+                "Skipped lesson because its media or identity changed: key=%s language=%s",
+                row.key,
+                row.language_code,
+            )
+            continue
+
+        lesson_content = build_lesson_image_context(row.title, row.content_json)
+        logger.info("Generating lesson image: key=%s language=%s", row.key, row.language_code)
         generated = generator.generate(lesson_content)
         with session_factory() as session:
             media_url = media_service.set_lesson_media_if_empty(
@@ -80,8 +113,6 @@ def seed_missing_lesson_images(
             )
 
         if media_url is not None:
-            from backend.utils.redis_utils import invalidate_content_cache
-
             invalidate_content_cache([row.language_code])
             generated_count += 1
             logger.info("Saved lesson image: %s", media_url)
@@ -94,7 +125,25 @@ def seed_missing_lesson_images(
                 row.language_code,
             )
 
-    return generated_count, skipped_count
+    return generated_count, reused_count, skipped_count
+
+
+def _lesson_still_needs_image(
+    session_factory: SessionFactory,
+    lesson_id: int,
+    lesson_key: str,
+    language_code: str,
+) -> bool:
+    """Recheck the seed candidate after file reuse before requesting an image."""
+    with session_factory() as session:
+        return session.scalar(
+            select(Lesson.id).where(
+                Lesson.id == lesson_id,
+                Lesson.key == lesson_key,
+                Lesson.language_code == language_code,
+                Lesson.primary_media_url.is_(None),
+            )
+        ) is not None
 
 
 def main() -> None:
@@ -106,14 +155,15 @@ def main() -> None:
     engine = create_engine(database_url, pool_pre_ping=True)
     factory = sessionmaker(bind=engine, expire_on_commit=False, class_=Session)
     try:
-        generated, skipped = seed_missing_lesson_images(
+        generated, reused, skipped = seed_missing_lesson_images(
             factory,
             LessonImageGenerator(),
             LessonMediaService(),
         )
         logger.info(
-            "Lesson image seeding complete: generated=%d skipped=%d",
+            "Lesson image seeding complete: generated=%d reused=%d skipped=%d",
             generated,
+            reused,
             skipped,
         )
     finally:

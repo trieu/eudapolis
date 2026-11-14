@@ -172,11 +172,12 @@ backed-up, single-purpose operation.
   updates each record only while that field remains NULL and the lesson key and
   language are unchanged. Generated files go to
   `public/media-assets/generated-assets/` on the machine running the command;
-  that directory must be shared with the API's media storage. The seeder refuses
-  to overwrite an existing file and stops with an error on a filename conflict.
-  Rerunning resumes without replacing existing lesson media. Configure
-  `DATABASE_URL`, `IMAGE_GENERATION_MODEL`, and the selected provider
-  credentials first. Image requests may incur provider charges.
+  that directory must be shared with the API's media storage. Before calling
+  the model, it reuses and links a valid image already present for that lesson.
+  It never overwrites an existing file or a non-NULL database URL. Reruns resume
+  safely without replacing existing lesson media. Configure `DATABASE_URL`,
+  `IMAGE_GENERATION_MODEL`, and the selected provider credentials first. Image
+  requests may incur provider charges.
 - `--publish` generates bilingual lesson batches under `data/seed/lessons/`
   and commits validated batches in individual transactions. It requires
   `DATABASE_URL` and provider credentials. For the default OpenAI model, set
