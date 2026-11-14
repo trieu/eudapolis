@@ -16,7 +16,7 @@ Không có một chiến lược duy nhất bảo đảm chiến thắng. Hãy t
 
 ### Vòng chơi cơ bản
 
-1. **Học:** Hoàn thành bài học để kiếm Năng lượng xây dựng và mở khóa các nhóm công trình.
+1. **Học:** Hoàn thành bài học để kiếm Năng lượng xây dựng. Vượt qua 21 bài Dễ đầu tiên để mở khóa tất cả danh mục công trình.
 2. **Quy hoạch và xây dựng:** Chọn bản đồ, chọn công trình và đặt công trình vào đúng vị trí được phép.
 3. **Chuẩn bị:** Đặt ít nhất một công trình nhà ở và lưu các thay đổi mới nhất.
 4. **Mô phỏng:** Chọn **Hoàn thành thành phố** để bắt đầu mô phỏng thành phố.
@@ -35,18 +35,19 @@ Không có một chiến lược duy nhất bảo đảm chiến thắng. Hãy t
 | **Flourishing — Phồn vinh** | Kết quả cao nhất khi kết thúc một lượt mô phỏng. |
 | **Fragile — Mong manh** | Kết quả khi thành phố tồn tại đến cuối lượt nhưng chưa đạt tất cả điều kiện Phồn vinh. |
 
-## 1. Học bài để kiếm Năng lượng xây dựng
+## 1. Học bài, kiếm Năng lượng và mở khóa danh mục
 
 Năng lượng xây dựng là tài nguyên bạn sử dụng để đặt công trình.
 
 - Mỗi thành phố mới bắt đầu với **6 điểm Năng lượng xây dựng**. Thanh năng lượng cho biết số điểm bạn còn lại.
-- Trò chơi mới tạo một lộ trình ngẫu nhiên gồm **21 bài học Dễ**, sử dụng bài đầu tiên của từng danh mục công trình. Bạn cần hoàn thành lần lượt trong **Thư viện học tập**. Ghi chú là tùy chọn.
-- Các bài học khác ở mọi độ khó vẫn có thể được hoàn thành để kiếm Năng lượng xây dựng; chúng không mở khóa danh mục công trình.
-- Đạt **ít nhất 3 điểm** sẽ giúp bạn vượt qua bài học, mở khóa nhóm công trình tương ứng và mở bài học tiếp theo. Điểm thành thạo cao hơn cũng có thể cải thiện hiệu quả hoạt động của các công trình liên quan.
-- Hãy đọc kỹ từng câu hỏi. Nếu đạt dưới 3 điểm, bạn chưa vượt qua bài học và có thể làm lại. Ở lần làm lại, bạn chỉ nhận thêm Năng lượng xây dựng bằng phần điểm tăng so với kết quả cao nhất trước đó.
-- Sau khi vượt qua một bài học, bạn không thể làm lại bài đó.
+- Trò chơi mới tạo một lộ trình ngẫu nhiên gồm **21 bài học mở khóa danh mục**. Tất cả đều là bài **Dễ**, và mỗi danh mục công trình xuất hiện đúng một lần.
+- Hãy hoàn thành 21 bài mở khóa danh mục theo thứ tự hiển thị trong **Thư viện học tập**. Vượt qua một bài sẽ mở khóa danh mục tương ứng và mở bài tiếp theo trong lộ trình.
+- Phần còn lại của thư viện—các bài Dễ bổ sung cùng toàn bộ bài Trung bình và Khó—vẫn có thể làm để kiếm Năng lượng xây dựng. Các bài này **không** mở khóa danh mục công trình và không bắt buộc để hoàn thành lộ trình 21 danh mục.
+- Đạt **ít nhất 3/6 điểm** là vượt qua bài học. Điểm cao hơn có thể cải thiện hiệu quả của các công trình liên quan.
+- Bạn cũng nhận Năng lượng từ điểm bài kiểm tra. Khi làm lại, bạn chỉ nhận phần điểm tăng thêm so với kết quả cao nhất trước đó.
+- Nếu đạt dưới 3 điểm, bạn chưa vượt qua bài học nhưng có thể làm lại. Sau khi vượt qua, bạn không thể làm lại bài đó.
 
-**Ví dụ:** Nếu đạt 3 điểm ngay lần đầu, bạn nhận 3 điểm Năng lượng xây dựng, đồng thời mở khóa nhóm công trình của bài học đó và bài học tiếp theo.
+**Ví dụ:** Nếu bài mở khóa danh mục hiện tại đạt 3/6 điểm, bạn nhận 3 điểm Năng lượng xây dựng, mở khóa danh mục đó và có thể mở bài tiếp theo. Làm thêm một bài khác trong thư viện có thể giúp bạn nhận thêm Năng lượng, nhưng không mở khóa thêm danh mục.
 
 ![learning-library-energy](screenshots/01-learning-library-energy-vi.png) 
 

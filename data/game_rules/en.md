@@ -16,7 +16,7 @@ There is no single guaranteed winning strategy. Experiment, review the consequen
 
 ### Your play loop
 
-1. **Learn:** Complete lessons to earn Building Energy and unlock building categories.
+1. **Learn:** Complete lessons to earn Building Energy. Pass the first 21 Easy lessons to unlock all building categories.
 2. **Plan and build:** Select a map, choose buildings, and place them where they are allowed.
 3. **Prepare:** Make sure at least one residential building is placed and your latest changes are saved.
 4. **Simulate:** Select **Complete City** and let the city run through the simulation.
@@ -35,18 +35,19 @@ There is no single guaranteed winning strategy. Experiment, review the consequen
 | **Flourishing** | The highest end-of-run outcome. |
 | **Fragile** | An end-of-run outcome when the city survives but does not meet every Flourishing threshold. |
 
-## 1. Learn and earn Building Energy
+## 1. Learn, earn Energy, and unlock categories
 
 Building Energy is the resource you spend to construct buildings.
 
 - Every new city starts with **6 Building Energy points**. The energy indicator shows your remaining balance.
-- A new game receives a randomized sequence of **21 Easy lessons**, using the first lesson from each building category. Complete the lessons in order in the **Learning Library**. Taking notes is optional.
-- Other lessons at every difficulty remain available to earn Building Energy; they do not unlock building categories.
-- A score of **at least 3 points** passes the lesson, unlocks its building category, and makes the next lesson available. Higher lesson-mastery scores may also improve the effectiveness of related buildings.
-- Read each question carefully. A score below 3 does not pass the lesson. You may retry it. On a retry, you receive Building Energy only for the increase above your previous best score.
-- Once you pass a lesson, you cannot take it again.
+- A new game starts with a randomized sequence of **21 category lessons**. They are all **Easy**, and each building category appears exactly once.
+- Complete those 21 category lessons in the order shown in the **Learning Library**. Passing one unlocks its category and makes the next category lesson available.
+- The rest of the lesson library—additional Easy lessons plus all Medium and Hard lessons—remains available for earning Building Energy. These lessons do **not** unlock building categories and are not required to finish the 21-category sequence.
+- A score of **at least 3 points out of 6** passes a lesson. Higher scores may improve the effectiveness of related buildings.
+- Energy is also earned from quiz scores. On a retry, you receive only the increase above your previous best score.
+- A score below 3 does not pass the lesson, but you may retry it. Once you pass a lesson, you cannot take it again.
 
-**Example:** A first-attempt score of 3 earns 3 Building Energy points and unlocks that lesson's building category and the next lesson.
+**Example:** If the current category lesson scores 3/6, you earn 3 Building Energy points, unlock that category, and can then open the next category lesson. Passing an additional library lesson can earn more Energy, but it does not unlock another category.
 
 > **[Screenshot placeholder — 01: Learning Library and Energy]**  
 > File: `screenshots/01-learning-library-energy.png`  
