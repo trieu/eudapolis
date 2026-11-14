@@ -57,7 +57,7 @@ def seed_missing_lesson_images(
                 Lesson.difficulty == DEFAULT_DIFFICULTY,
                 Lesson.language_code == DEFAULT_LANGUAGE_CODE,
             )
-            .order_by(Lesson.id)
+            .order_by(Lesson.sort_order.asc())
         ).all()
 
     generated_count = 0

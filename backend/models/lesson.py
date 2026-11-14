@@ -128,4 +128,5 @@ class Lesson(Base):
         Integer,
         nullable=False,
         default=0,
+        index=True,
     )
