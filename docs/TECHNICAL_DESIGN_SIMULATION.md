@@ -157,11 +157,12 @@ forecast steps. The current schema does not use a separate agent-step table.
 
 - `placements`: up to 900 `{x, y, type}` records (`0 <= x < 30`, `0 <= y < 30`);
 - `mastery`: lesson key to score, from 0 to 6 (`MAX_LESSON_MASTERY_SCORE`);
-- optional ordered `lesson_path` (up to 21 lesson keys);
+- optional ordered `lesson_path` of 21 unique first-easy lesson keys, one per category;
 - optional `rule_id`;
 - optional `city_map_id`.
 
-The engine loads:
+When `lesson_path` is omitted, category unlocks still require a mastery score
+of at least 3 on that category's first easy lesson. The engine loads:
 
 1. the selected `SimulationRule`;
 2. one weather, economics, and demographics record (`SimulationInputs`);
@@ -240,9 +241,10 @@ advances and restored via `reset_market_conditions()` at the start of each
 `timeline()` run.
 
 Mastery for an unlocked building is `0.5 + score / 6` (`BASE_MASTERY_MULTIPLIER = 0.5`,
-`MAX_LESSON_MASTERY_SCORE = 6`); buildings with `unlockLesson < 0` use a
-multiplier of `1.0`. Ordered lesson paths use category scores from
-`lesson_progression.category_scores`.
+`MAX_LESSON_MASTERY_SCORE = 6`); buildings with `unlockLesson == -1` use a
+multiplier of `1.0`. The engine loads only lessons referenced by mastery or the
+path. Ordered lesson paths use category scores from
+`lesson_progression.unlocked_category_scores`.
 
 ## 6. Timeline execution
 

@@ -7,6 +7,10 @@ const vm = require("node:vm");
 const root = path.join(__dirname, "..");
 const source = readFileSync(path.join(root, "public/app.js"), "utf8");
 const html = readFileSync(path.join(root, "public/index.html"), "utf8");
+const unlockHelpers = source.slice(
+  source.indexOf("    const isEasyCategoryStarter ="),
+  source.indexOf("    class LocaleService")
+);
 const unlockCode = source.slice(
   source.indexOf("    function lessonUnlockData("),
   source.indexOf("    function renderInterface()")
@@ -19,19 +23,24 @@ const locales = Object.fromEntries(["en", "vi"].map(language => [
 ]));
 const state = {
   BUILDING_DEFINITIONS: {
-    factory: { unlockLesson: 0, icon: "🏭", name: "Factory" },
-    market: { unlockLesson: 0, icon: "🏪", name: "Market" },
-    park: { unlockLesson: 1, icon: "🌳", name: "Park" },
-    unavailable: { unlockLesson: -2, icon: "🔒", name: "Unavailable" },
+    factory: { category: "housing", unlockLesson: 0, icon: "🏭", name: "Factory" },
+    market: { category: "housing", unlockLesson: 0, icon: "🏪", name: "Market" },
+    park: { category: "green_space", unlockLesson: 1, icon: "🌳", name: "Park" },
+    unavailable: { category: "unavailable", unlockLesson: -2, icon: "🔒", name: "Unavailable" },
   },
   lessonPath: [],
-  LESSONS: [],
+  LESSONS: [
+    { id: "housing-easy-001", unlockCategoryId: "housing", difficulty: "easy" },
+    { id: "green_space-easy-001", unlockCategoryId: "green_space", difficulty: "easy" },
+    { id: "housing-easy-002", unlockCategoryId: "housing", difficulty: "easy" },
+    { id: "custom-easy-001", unlockCategoryId: "custom", difficulty: "easy" },
+  ],
   done: {},
   language: "en",
   translate: key => locales[state.language][key],
 };
 vm.createContext(state);
-vm.runInContext(unlockCode, state);
+vm.runInContext(`${unlockHelpers}\n${unlockCode}`, state);
 
 test("pending lesson shows every specific building icon and name", () => {
   state.done = {};
@@ -79,7 +88,7 @@ test("lessons without buildings and Vietnamese labels are accurate", () => {
 
 test("building names and icons are escaped", () => {
   state.done = {};
-  state.BUILDING_DEFINITIONS.unsafe = { unlockLesson: 3, icon: "<img>", name: "<script>" };
+  state.BUILDING_DEFINITIONS.unsafe = { category: "custom", unlockLesson: 3, icon: "<img>", name: "<script>" };
   const unlock = state.lessonUnlockData(3);
   assert.deepEqual(Array.from(unlock.buildings, building => [building.icon, building.name]), [["<img>", "<script>"]]);
   assert.match(lessonCardTemplate, /{{icon}}/);

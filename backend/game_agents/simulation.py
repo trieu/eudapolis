@@ -10,7 +10,7 @@ from typing import Any, TypeGuard
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, ValidationError, model_validator
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, load_only
 
 from backend.config import config
 from backend.game_agents.forecast import DefaultForecaster
@@ -41,7 +41,7 @@ from backend.services.housing import (
     calculate_housing_metrics,
 )
 from backend.services.infrastructure import InfrastructureAssessment, validate_penalties
-from backend.services.lesson_progression import category_scores
+from backend.services.lesson_progression import unlocked_category_scores
 from backend.services.simulation_inputs import SimulationInputs
 from backend.services.weather_simulation import (
     ResolvedWeatherProfile,
@@ -70,7 +70,6 @@ MAX_SCORE = 100
 INITIAL_RESILIENCE = 20
 INITIAL_INVESTMENT_INDEX = 100.0
 MAX_LESSON_MASTERY_SCORE = 6
-MIN_BUILDING_UNLOCK_MASTERY = 3
 BASE_MASTERY_MULTIPLIER = 0.5
 CHEBYSHEV_ACCESS_RADIUS = 2
 HOUSING_AVAILABILITY_WELLBEING_WEIGHT = 10
@@ -424,8 +423,7 @@ class CityMetricsConfig:
     housing_thresholds: HousingThresholds
     river: list[int]
     counts: Counter[str]
-    lesson_by_order: Mapping[int, str]
-    unlocked_categories: Mapping[str, int] | None
+    unlocked_categories: Mapping[str, int]
 
 
 class CityMetricsCalculator:
@@ -459,7 +457,6 @@ class CityMetricsCalculator:
         self.housing_thresholds = resolved.housing_thresholds
         self.river = resolved.river
         self.counts = resolved.counts
-        self.lesson_by_order = resolved.lesson_by_order
         self.unlocked_categories = resolved.unlocked_categories
         self._resident_multipliers = {
             key: building.metadata_json.get(
@@ -534,27 +531,19 @@ class CityMetricsCalculator:
     def mastery(self, building: str) -> float:
         """Return the lesson-based mastery multiplier for a building."""
         unlock = self.buildings[building].metadata_json["unlockLesson"]
-        if unlock < 0:
+        if unlock == -1:
             return 1.0
-        if self.unlocked_categories is not None:
-            category = self.buildings[building].metadata_json.get("category")
-            if (
-                not isinstance(category, str)
-                or category not in self.unlocked_categories
-            ):
-                raise HTTPException(
-                    503, "Building category is unavailable for mastery"
-                )
-            return (
-                BASE_MASTERY_MULTIPLIER
-                + self.unlocked_categories[category] / MAX_LESSON_MASTERY_SCORE
+        category = self.buildings[building].metadata_json.get("category")
+        if (
+            not isinstance(category, str)
+            or category not in self.unlocked_categories
+        ):
+            raise HTTPException(
+                503, "Building category is unavailable for mastery"
             )
-        lesson_key = self.lesson_by_order.get(unlock)
-        if lesson_key is None:
-            raise HTTPException(503, CONTENT_UNAVAILABLE_DETAIL)
         return (
             BASE_MASTERY_MULTIPLIER
-            + self.city.mastery.get(lesson_key, 0) / MAX_LESSON_MASTERY_SCORE
+            + self.unlocked_categories[category] / MAX_LESSON_MASTERY_SCORE
         )
 
     def impact(self, building: str, metric: str) -> float:
@@ -1311,12 +1300,16 @@ class CitySimulation:
         self.buildings = {
             building.key: building for building in db.scalars(select(Building))
         }
+        lesson_keys = set(city.mastery) | set(city.lesson_path)
         self.lessons = {
             lesson.key: lesson
             for lesson in db.scalars(
-                select(Lesson).where(
+                select(Lesson).options(load_only(
+                    Lesson.key, Lesson.difficulty, Lesson.metadata_json, Lesson.impact_scores
+                )).where(
                     Lesson.language_code == "en",
                     Lesson.status == "published",
+                    Lesson.key.in_(lesson_keys),
                 )
             )
         }
@@ -1324,13 +1317,8 @@ class CitySimulation:
         self._validate_placements_and_mastery(city, grid)
 
         self.counts = Counter(placement.type for placement in city.placements)
-        self.lesson_by_order = {
-            lesson.sort_order: lesson.key for lesson in self.lessons.values()
-        }
-        self.unlocked_categories = (
-            category_scores(city.lesson_path, city.mastery, self.lessons)
-            if city.lesson_path
-            else None
+        self.unlocked_categories = unlocked_category_scores(
+            city.lesson_path, city.mastery, self.lessons
         )
         self._validate_building_unlocks(city)
         self.metrics_calculator = self._create_metrics_calculator(city)
@@ -1409,7 +1397,6 @@ class CitySimulation:
                 housing_thresholds=self.housing_thresholds,
                 river=self.river,
                 counts=self.counts,
-                lesson_by_order=self.lesson_by_order,
                 unlocked_categories=self.unlocked_categories,
             )
         )
@@ -1419,21 +1406,10 @@ class CitySimulation:
         for placement in city.placements:
             building = self.buildings[placement.type]
             unlock = building.metadata_json["unlockLesson"]
-            if unlock < 0:
+            if unlock == -1:
                 continue
-            if self.unlocked_categories is not None:
-                category = building.metadata_json.get("category")
-                if category not in self.unlocked_categories:
-                    raise HTTPException(
-                        422, f"Building is locked: {placement.type}"
-                    )
-                continue
-            lesson_key = self.lesson_by_order.get(unlock)
-            if (
-                lesson_key is None
-                or city.mastery.get(lesson_key, 0)
-                < MIN_BUILDING_UNLOCK_MASTERY
-            ):
+            category = building.metadata_json.get("category")
+            if category not in self.unlocked_categories:
                 raise HTTPException(
                     422, f"Building is locked: {placement.type}"
                 )

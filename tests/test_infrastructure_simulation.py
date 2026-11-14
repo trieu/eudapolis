@@ -178,7 +178,8 @@ def test_simulation_applies_configurable_water_penalty(db):
     db.add(Lesson(
         key="housing-easy-001", language_code="en", title="Housing",
         difficulty="easy", impact_scores={"wellbeing": 0, "wealth": 0, "happiness": 0},
-        content_json={}, answer_key_json={}, metadata_json={}, status="published", sort_order=0,
+        content_json={}, answer_key_json={},
+        metadata_json={"unlock_category_id": "housing"}, status="published", sort_order=0,
     ))
     db.flush()
     rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
@@ -211,7 +212,8 @@ def test_service_deficits_reduce_resilience_through_existing_timeline(db, monkey
     db.add(Lesson(
         key="housing-easy-001", language_code="en", title="Housing",
         difficulty="easy", impact_scores={"wellbeing": 0, "wealth": 0, "happiness": 0},
-        content_json={}, answer_key_json={}, metadata_json={}, status="published", sort_order=0,
+        content_json={}, answer_key_json={},
+        metadata_json={"unlock_category_id": "housing"}, status="published", sort_order=0,
     ))
     db.flush()
     rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))

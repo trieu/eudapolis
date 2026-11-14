@@ -14,7 +14,7 @@ from backend.config import config
 from backend.game_agents.simulation import CONTENT_UNAVAILABLE_DETAIL
 from backend.models.building import Building
 from backend.models.lesson import Lesson
-from backend.services.lesson_progression import lesson_category
+from backend.services.lesson_progression import LESSON_PATH_LENGTH, lesson_category
 from backend.utils import redis_utils
 from backend.utils.catalog import load_catalog
 
@@ -87,12 +87,12 @@ def get_content_page(
     """
     locale_path = _validate_language(request.language)
     if request.lesson_path and (
-        len(request.lesson_path) != 21
+        len(request.lesson_path) != LESSON_PATH_LENGTH
         or len(set(request.lesson_path)) != len(request.lesson_path)
     ):
         raise HTTPException(
             422,
-            "Lesson path must contain 21 unique lesson IDs",
+            f"Lesson path must contain {LESSON_PATH_LENGTH} unique lesson IDs",
         )
 
     offset = (request.page - 1) * request.page_size
@@ -186,7 +186,7 @@ def _content_cache_key(
     lesson_path_key = ",".join(request.lesson_path)
     return (
         f"{redis_utils.CONTENT_CACHE_PREFIX}{request.language}:"
-        f"{request.difficulty}:{request.page}:{request.page_size}:"
+        f"library-v2:{request.difficulty}:{request.page}:{request.page_size}:"
         f"{lesson_path_key}"
     )
 
@@ -324,9 +324,6 @@ def _load_lesson_page(
             Lesson.status == "published",
         )
         lesson_conditions.append(Lesson.key.in_(english_keys))
-    if request.lesson_path:
-        lesson_conditions.append(Lesson.key.in_(request.lesson_path))
-
     total = db.scalar(
         select(func.count()).select_from(Lesson).where(*lesson_conditions)
     ) or 0
@@ -338,17 +335,20 @@ def _load_lesson_page(
                     for index, key in enumerate(request.lesson_path)
                 },
                 value=Lesson.key,
-            )
+                else_=len(request.lesson_path),
+            ),
+            Lesson.sort_order,
+            Lesson.id,
         ]
     else:
         order_by = [Lesson.sort_order, Lesson.id]
-    lessons = db.scalars(
+    lessons = list(db.scalars(
         select(Lesson)
         .where(*lesson_conditions)
         .order_by(*order_by)
         .offset(offset)
         .limit(request.page_size)
-    ).all()
+    ).all())
     return lessons, total
 
 

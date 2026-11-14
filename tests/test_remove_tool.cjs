@@ -64,6 +64,7 @@ function createHarness() {
     BUILDING_CATEGORIES: { housing: "housing", commerce: "commerce" },
     BUILDING_CATEGORY_ICONS: { housing: "bi-house", commerce: "bi-shop", other: "bi-grid" },
     categoryForBuilding: building => building.category,
+    categoryStarterIndex: category => category === "commerce" ? 0 : -1,
     isBuildingUnlocked: type => type === "home",
     $: createJQueryMock(getElementById),
     document: { createElement: makeElement },
@@ -174,6 +175,38 @@ test("unlocked category summary shows progress and category shortcuts select the
 
   state.selectUnlockedBuildingCategory("commerce");
   assert.equal(state.buildingCategory, "housing");
+});
+
+test("passing all 21 first-easy lessons opens every catalog category in the summary", () => {
+  const { state, getElementById } = createHarness();
+  const catalog = JSON.parse(readFileSync(path.join(__dirname, "../data/seed/catalog.json"), "utf8"));
+  state.BUILDING_CATEGORIES = Object.fromEntries(catalog.categories.map(category => [category.id, category.en]));
+  state.BUILDING_DEFINITIONS = Object.fromEntries(catalog.buildings.map(building => [
+    building.id, {
+      ...building, name: building.en, unlockLesson: building.unlock,
+      impactScores: { wellbeing: building.impacts[0], wealth: building.impacts[1], happiness: building.impacts[2] }
+    }
+  ]));
+  state.LESSONS = catalog.categories.map(category => ({
+    id: `${category.id}-easy-001`, difficulty: "easy", unlockCategoryId: category.id
+  }));
+  state.LESSON_INDEX_BY_ID = new Map(state.LESSONS.map((lesson, index) => [lesson.id, index]));
+  state.lessonPath = state.LESSONS.map(lesson => lesson.id);
+  state.done = {};
+  const helpers = source.slice(source.indexOf("    const isEasyCategoryStarter ="), source.indexOf("    class LocaleService"));
+  vm.runInContext(`${helpers}\nglobalThis.isBuildingUnlocked = isBuildingUnlocked;
+    globalThis.categoryStarterIndex = categoryStarterIndex;`, state);
+
+  state.renderBuildingMenu();
+  assert.equal(getElementById("building-category-progress").attributes["aria-valuenow"], "1");
+  assert.equal(getElementById("building-category-progress").attributes["aria-valuemax"], "21");
+  state.LESSONS.forEach((_lesson, index) => {
+    state.done[index] = 3;
+    state.renderBuildingMenu();
+  });
+  assert.equal(getElementById("building-category-progress").attributes["aria-valuenow"], "21");
+  assert.equal(getElementById("building-category-progress-bar").style.width, "100%");
+  assert.equal(getElementById("building-category-badges").children.length, 21);
 });
 
 test("selecting a palette building below two energy opens low-energy guidance", () => {

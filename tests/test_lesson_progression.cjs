@@ -5,14 +5,14 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const source = readFileSync(path.join(__dirname, "../public/app.js"), "utf8");
-const helpers = source.slice(source.indexOf("    const categoryLesson ="), source.indexOf("    class LocaleService"));
+const helpers = source.slice(source.indexOf("    const isEasyCategoryStarter ="), source.indexOf("    class LocaleService"));
 const advance = source.slice(source.indexOf("    function advanceQuiz()"), source.indexOf("    function renderQuizResult()"));
 const actions = source.slice(source.indexOf("    function handleGameAction("), source.indexOf("    function drawSimulationChart("));
 
 function harness() {
   const LESSONS = Array.from({ length: 21 }, (_, index) => ({
-    id: `lesson-${index}`, unlockCategoryId: `category-${index}`,
-    difficulty: index < 7 ? "easy" : index < 14 ? "medium" : "hard",
+    id: `category-${index}-easy-001`, unlockCategoryId: `category-${index}`,
+    difficulty: "easy",
     questions: [{}, {}]
   }));
   const BUILDING_DEFINITIONS = Object.fromEntries(LESSONS.map((lesson, index) => [
@@ -37,12 +37,18 @@ function harness() {
   vm.createContext(context);
   vm.runInContext(`${helpers}\n${advance}\n${actions}\nglobalThis.isBuildingUnlocked = isBuildingUnlocked;
     globalThis.getBuildingMasteryMultiplier = getBuildingMasteryMultiplier;
+    globalThis.isValidEasyLessonPath = isValidEasyLessonPath;
     globalThis.advanceQuiz = advanceQuiz; globalThis.handleGameAction = handleGameAction;`, context);
   return context;
 }
 
-test("category unlocks follow the assigned 21-lesson path", () => {
+test("all 21 first-easy category lessons unlock in path order", () => {
   const state = harness();
+  assert.equal(state.isValidEasyLessonPath(state.LESSONS.map(lesson => lesson.id)), true);
+  assert.equal(state.isValidEasyLessonPath([]), false);
+  state.LESSONS[0].difficulty = "medium";
+  assert.equal(state.isValidEasyLessonPath(state.LESSONS.map(lesson => lesson.id)), false);
+  state.LESSONS[0].difficulty = "easy";
   assert.equal(state.isBuildingUnlocked("home"), true);
   assert.equal(state.isBuildingUnlocked("building-0"), false);
   state.done[1] = 6;
@@ -54,8 +60,7 @@ test("category unlocks follow the assigned 21-lesson path", () => {
     assert.equal(state.isBuildingUnlocked(`building-${index}`), true);
     assert.equal(state.getBuildingMasteryMultiplier(`building-${index}`), 1);
     if (index < 20) assert.equal(state.isBuildingUnlocked(`building-${index + 1}`), false);
-    if (index === 6) assert.equal(state.lessonLevel, "medium");
-    if (index === 13) assert.equal(state.lessonLevel, "hard");
+    assert.equal(state.lessonLevel, "easy");
   }
 });
 
@@ -87,4 +92,23 @@ test("a failed lesson remains locked and may be passed on retry", () => {
   assert.equal(state.quizResult.energyEarned, 3);
   state.handleGameAction({ target: { closest: () => ({ id: "tt", dataset: {} }) } });
   assert.equal(state.tq, null);
+});
+
+test("a non-path lesson earns energy without unlocking buildings or changing pages", () => {
+  const state = harness();
+  state.LESSONS.push({
+    id: "category-0-medium-001", unlockCategoryId: "category-0",
+    difficulty: "medium", questions: [{}, {}]
+  });
+  state.LESSON_INDEX_BY_ID.set(state.LESSONS[21].id, 21);
+  state.lessonLevel = "medium";
+  state.lessonPage = 2;
+  state.tq = { b: 21, i: 1, pts: 6 };
+  state.advanceQuiz();
+  assert.equal(state.energy, 12);
+  assert.equal(state.quizResult.energyEarned, 6);
+  assert.equal(state.quizResult.unlockedBuildings.length, 0);
+  assert.equal(state.isBuildingUnlocked("building-0"), false);
+  assert.equal(state.lessonLevel, "medium");
+  assert.equal(state.lessonPage, 2);
 });

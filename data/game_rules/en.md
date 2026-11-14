@@ -40,10 +40,11 @@ There is no single guaranteed winning strategy. Experiment, review the consequen
 Building Energy is the resource you spend to construct buildings.
 
 - Every new city starts with **6 Building Energy points**. The energy indicator shows your remaining balance.
-- A new game receives a randomized sequence of **21 lessons**, with one lesson for each building category: **7 Easy, 7 Medium, and 7 Hard**. Complete the lessons in order in the **Learning Library**. Taking notes is optional.
+- A new game receives a randomized sequence of **21 Easy lessons**, using the first lesson from each building category. Complete the lessons in order in the **Learning Library**. Taking notes is optional.
+- Other lessons at every difficulty remain available to earn Building Energy; they do not unlock building categories.
 - A score of **at least 3 points** passes the lesson, unlocks its building category, and makes the next lesson available. Higher lesson-mastery scores may also improve the effectiveness of related buildings.
 - Read each question carefully. A score below 3 does not pass the lesson. You may retry it. On a retry, you receive Building Energy only for the increase above your previous best score.
-- Once you pass a lesson, you cannot take it again. Older saved games keep the unlock and attempt rules that applied when they were created.
+- Once you pass a lesson, you cannot take it again.
 
 **Example:** A first-attempt score of 3 earns 3 Building Energy points and unlocks that lesson's building category and the next lesson.
 

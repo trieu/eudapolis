@@ -98,7 +98,6 @@ def test_empty_footprint_is_invalid():
 def test_saved_state_validator_reserves_all_stadium_cells(monkeypatch):
     monkeypatch.setattr("backend.services.game_state._building_is_unlocked", lambda *args: True)
     buildings = {"stadium": object(), "home": object()}
-    lessons = {}
 
     with pytest.raises(HTTPException, match="Invalid building placement"):
         _validate_placements(
@@ -106,27 +105,26 @@ def test_saved_state_validator_reserves_all_stadium_cells(monkeypatch):
                 {"x": 3, "y": 0, "type": "stadium"},
                 {"x": 4, "y": 1, "type": "home"},
             ]},
-            buildings, lessons, None, grid(),
+            buildings, {}, grid(),
         )
     _validate_placements(
         {"lessonPath": [], "mastery": {}, "placements": [
             {"x": 3, "y": 0, "type": "stadium"},
         ]},
-        buildings, lessons, None, grid(),
+        buildings, {}, grid(),
     )
 
 
 def test_saved_state_validator_reserves_port_water_cells(monkeypatch):
     monkeypatch.setattr("backend.services.game_state._building_is_unlocked", lambda *args: True)
     buildings = {"port": object(), "home": object()}
-    lessons = {}
     water_map = grid(river=[8] * 12)
 
     _validate_placements(
         {"lessonPath": [], "mastery": {}, "placements": [
             {"x": 7, "y": 3, "type": "port"},
         ]},
-        buildings, lessons, None, water_map,
+        buildings, {}, water_map,
     )
     with pytest.raises(HTTPException, match="Invalid building placement"):
         _validate_placements(
@@ -134,5 +132,5 @@ def test_saved_state_validator_reserves_port_water_cells(monkeypatch):
                 {"x": 7, "y": 3, "type": "port"},
                 {"x": 7, "y": 4, "type": "home"},
             ]},
-            buildings, lessons, None, water_map,
+            buildings, {}, water_map,
         )

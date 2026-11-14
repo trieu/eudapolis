@@ -40,10 +40,11 @@ Không có một chiến lược duy nhất bảo đảm chiến thắng. Hãy t
 Năng lượng xây dựng là tài nguyên bạn sử dụng để đặt công trình.
 
 - Mỗi thành phố mới bắt đầu với **6 điểm Năng lượng xây dựng**. Thanh năng lượng cho biết số điểm bạn còn lại.
-- Trò chơi mới tạo một lộ trình ngẫu nhiên gồm **21 bài học**, mỗi nhóm công trình có một bài: **7 bài Dễ, 7 bài Trung bình và 7 bài Khó**. Bạn cần hoàn thành lần lượt trong **Thư viện học tập**. Ghi chú là tùy chọn.
+- Trò chơi mới tạo một lộ trình ngẫu nhiên gồm **21 bài học Dễ**, sử dụng bài đầu tiên của từng danh mục công trình. Bạn cần hoàn thành lần lượt trong **Thư viện học tập**. Ghi chú là tùy chọn.
+- Các bài học khác ở mọi độ khó vẫn có thể được hoàn thành để kiếm Năng lượng xây dựng; chúng không mở khóa danh mục công trình.
 - Đạt **ít nhất 3 điểm** sẽ giúp bạn vượt qua bài học, mở khóa nhóm công trình tương ứng và mở bài học tiếp theo. Điểm thành thạo cao hơn cũng có thể cải thiện hiệu quả hoạt động của các công trình liên quan.
 - Hãy đọc kỹ từng câu hỏi. Nếu đạt dưới 3 điểm, bạn chưa vượt qua bài học và có thể làm lại. Ở lần làm lại, bạn chỉ nhận thêm Năng lượng xây dựng bằng phần điểm tăng so với kết quả cao nhất trước đó.
-- Sau khi vượt qua một bài học, bạn không thể làm lại bài đó. Các trò chơi đã lưu từ phiên bản trước vẫn giữ quy tắc mở khóa và lượt kiểm tra áp dụng tại thời điểm tạo trò chơi.
+- Sau khi vượt qua một bài học, bạn không thể làm lại bài đó.
 
 **Ví dụ:** Nếu đạt 3 điểm ngay lần đầu, bạn nhận 3 điểm Năng lượng xây dựng, đồng thời mở khóa nhóm công trình của bài học đó và bài học tiếp theo.
 

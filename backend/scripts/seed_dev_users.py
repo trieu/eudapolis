@@ -44,22 +44,30 @@ def validate_dev_database(database_url: str | URL) -> URL:
 def developer_game_state(
     existing: dict | None,
     lesson_ids: list[str],
+    lesson_path: list[str],
     *,
     city_map_id: str | None = None,
 ) -> dict:
     """Return saved progress with all available lessons mastered for development."""
     from backend.models.game_state import GameState
+    from backend.services.lesson_progression import LESSON_PATH_LENGTH
 
     lesson_ids = sorted(set(lesson_ids))
     if len(lesson_ids) > 2000:
         raise RuntimeError("Developer progress exceeds the supported lesson mastery limit")
+    if (
+        len(lesson_path) != LESSON_PATH_LENGTH
+        or len(set(lesson_path)) != LESSON_PATH_LENGTH
+        or not set(lesson_path).issubset(lesson_ids)
+    ):
+        raise RuntimeError("Developer progress requires a complete first-easy lesson path")
 
     state = {
         "schemaVersion": 1,
         "catalogVersion": CATALOG_VERSION,
         "placements": [],
         "mastery": {},
-        "lessonPath": [],
+        "lessonPath": lesson_path,
         "energy": DEVELOPER_ENERGY,
         "notes": [],
         "drafts": {},
@@ -86,7 +94,7 @@ def developer_game_state(
         "schemaVersion": 1,
         "catalogVersion": CATALOG_VERSION,
         "mastery": {lesson_id: 6 for lesson_id in lesson_ids},
-        "lessonPath": [],
+        "lessonPath": lesson_path,
         "energy": DEVELOPER_ENERGY,
         "notes": [
             note for note in state["notes"]
@@ -99,6 +107,7 @@ def developer_game_state(
         "currentLesson": None,
         "quiz": None,
         "quizResult": None,
+        "lessonLevel": "easy",
         "lessonPage": 0,
     })
     if city_map_id is None:
@@ -133,9 +142,14 @@ def seed_developer_progress(
     """Upgrade the developer profile and its saved maps without resetting city layouts."""
     from backend.models.city_map import CityMap
     from backend.models.city_map_progress import CityMapProgress
+    from backend.services.lesson_progression import create_lesson_path
 
+    if not lesson_ids:
+        db.commit()
+        return 0, 0
+    lesson_path = sorted(create_lesson_path(db))
     updated = 0
-    profile_state = developer_game_state(user.game_state, lesson_ids)
+    profile_state = developer_game_state(user.game_state, lesson_ids, lesson_path)
     if profile_state != user.game_state:
         user.game_state = profile_state
         user.game_state_revision = (user.game_state_revision or 0) + 1
@@ -154,12 +168,12 @@ def seed_developer_progress(
             db.add(CityMapProgress(
                 profile_id=user.id,
                 city_map_id=city_map.id,
-                state=developer_game_state(None, lesson_ids, city_map_id=city_map.id),
+                state=developer_game_state(None, lesson_ids, lesson_path, city_map_id=city_map.id),
                 revision=0,
             ))
             updated += 1
             continue
-        state = developer_game_state(progress.state, lesson_ids, city_map_id=city_map.id)
+        state = developer_game_state(progress.state, lesson_ids, lesson_path, city_map_id=city_map.id)
         if state != progress.state:
             progress.state = state
             progress.revision += 1

@@ -23,7 +23,7 @@ Eudapolis is an educational city-planning game. Players study lessons, build a c
 4. **Simulate:** Run the city through its configured horizon, which can be up to ten decades, and review events, metrics, resilience, score, and outcome.
 5. **Improve:** Use the timeline and weakest metric to adjust the layout and run another simulation.
 
-New games assign 21 lessons in a randomized category order, progressing through seven easy, seven medium, and seven hard lessons. Passing a quiz unlocks its category and the next lesson; failed quizzes can be retried. Notes are optional.
+New games list the first easy lesson from each of the 21 categories in a randomized order. Passing each unlocks its category and the next category lesson. All other lessons remain available to earn energy; failed quizzes can be retried. Notes are optional.
 
 ### City metrics and outcome
 
@@ -65,7 +65,7 @@ Key content rules:
 - Each building row stores shared simulation parameters and localized display content.
 - Lesson generation receives the IDs and bilingual names of the buildings in each category, so its examples can reflect the catalog without inventing gameplay effects.
 - Seeding inserts missing rows but does **not** update existing rows. Keep IDs, lesson order, and unlock indices aligned across languages.
-- New games receive a randomized path of 21 bilingual lessons: seven easy, seven medium, then seven hard. Each passed lesson unlocks its assigned category; all 21 categories appear once. Failed quizzes can be retried, with energy awarded only for the improvement over the previous best score. Existing saved games without a path retain their original unlock rules.
+- New games receive a randomized path of 21 bilingual easy lessons, using the first lesson from each category. Passing a path lesson unlocks its assigned category; all 21 categories appear once. Other lessons at every difficulty remain available for energy. Failed quizzes can be retried, with energy awarded only for the improvement over the previous best score.
 - The lesson editor selects the category unlocked by a lesson. Seeded lessons default to the catalog category used to generate them. Publish matching English and Vietnamese lessons for each category and difficulty before starting a new game; path creation fails explicitly if the published pool cannot cover all categories. Changing a published lesson's category, difficulty, or status can invalidate existing paths that contain it.
 - The original eight building models are retained. Faith-based buildings have stylized models; other building types use category-colored models and apply their configured impacts.
 - Homes, apartments, affordable housing, and shelters provide population capacity. Their `residentMultiplier` scales the demographic people-per-home value; proximity effects are weighted by the same multiplier.

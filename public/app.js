@@ -154,7 +154,22 @@
       $("#low-energy-value").text(energy);
       if (!dialog.open) dialog.showModal();
     }
+    const isEasyCategoryStarter = lesson =>
+      lesson?.difficulty === "easy" && typeof lesson.unlockCategoryId === "string" &&
+      lesson.id === `${lesson.unlockCategoryId}-easy-001`;
+    const isValidEasyLessonPath = path => {
+      if (!Array.isArray(path) || path.length !== 21 || new Set(path).size !== 21) return false;
+      const pathLessons = path.map(id => LESSONS[LESSON_INDEX_BY_ID.get(id)]);
+      return pathLessons.every(isEasyCategoryStarter) &&
+        new Set(pathLessons.map(lesson => lesson.unlockCategoryId)).size === 21;
+    };
+    const categoryStarterIndex = category => LESSONS.findIndex(lesson =>
+      lesson.unlockCategoryId === category && isEasyCategoryStarter(lesson));
     const categoryLesson = category => {
+      if (!lessonPath.length) {
+        const index = categoryStarterIndex(category);
+        return index >= 0 && (done[index] ?? -1) >= 3 ? index : -1;
+      }
       for (const id of lessonPath) {
         const index = LESSON_INDEX_BY_ID.get(id);
         if (index === undefined || (done[index] ?? -1) < 3) break;
@@ -162,16 +177,24 @@
       }
       return -1;
     };
+    const lessonUnlockBuildings = lessonIndex => {
+      const lesson = LESSONS[lessonIndex];
+      if (!lesson || (lessonPath.length
+        ? !lessonPath.includes(lesson.id)
+        : !isEasyCategoryStarter(lesson))) return [];
+      return Object.entries(BUILDING_DEFINITIONS).filter(([, building]) =>
+        building.category === lesson.unlockCategoryId && building.unlockLesson !== -1);
+    };
     const isBuildingUnlocked = type => {
       const building = BUILDING_DEFINITIONS[type];
-      return building.unlockLesson === -1 || (lessonPath.length
-        ? categoryLesson(building.category) >= 0
-        : building.unlockLesson >= 0 && (done[building.unlockLesson] ?? -1) >= 3);
+      return building.unlockLesson === -1 || categoryLesson(building.category) >= 0;
     };
     const getBuildingMasteryMultiplier = type => {
       const building = BUILDING_DEFINITIONS[type];
       if (building.unlockLesson === -1) return 1;
-      const index = lessonPath.length ? categoryLesson(building.category) : building.unlockLesson;
+      const index = lessonPath.length
+        ? categoryLesson(building.category)
+        : categoryStarterIndex(building.category);
       return .5 + (done[index] || 0) / 6;
     };
 
@@ -249,7 +272,7 @@
         if (missingKey) throw new Error(`The ${languageCode} locale is missing UI text: ${missingKey}`);
       }
 
-      validateLessonPage(content, languageCode, difficulty, page, lessonPath) {
+      validateLessonPage(content, languageCode, difficulty, page) {
         if (content.language?.code !== languageCode ||
             content.difficulty !== difficulty ||
             content.page !== page ||
@@ -262,9 +285,6 @@
             ) ||
             new Set(content.lessons.map(lesson => lesson.id)).size !== content.lessons.length) {
           throw new Error("The server returned invalid lesson pagination.");
-        }
-        if (lessonPath.length && content.total > lessonPath.length) {
-          throw new Error("The server returned an invalid filtered lesson count.");
         }
       }
 
@@ -279,7 +299,7 @@
         const cacheKey = `${languageCode}:${difficulty}:${page}:${lessonPath.join(",")}`;
         if (this.pageCache.has(cacheKey)) return this.pageCache.get(cacheKey);
         const content = await this.requestJSON(`/api/content?${params}`);
-        this.validateLessonPage(content, languageCode, difficulty, page, lessonPath);
+        this.validateLessonPage(content, languageCode, difficulty, page);
         this.pageCache.set(cacheKey, content);
         return content;
       }
@@ -506,10 +526,16 @@
       }));
     }
 
+    function orderedLessonIds(difficulty, path = lessonPath) {
+      const lessons = LESSONS.filter(lesson => lesson.difficulty === difficulty).map(lesson => lesson.id);
+      const available = new Set(lessons);
+      const starters = path.filter(id => available.has(id));
+      const starterIds = new Set(starters);
+      return [...starters, ...lessons.filter(id => !starterIds.has(id))];
+    }
+
     function lessonPageCount(difficulty, path = lessonPath) {
-      const count = path.length
-        ? path.filter(id => LESSONS[LESSON_INDEX_BY_ID.get(id)]?.difficulty === difficulty).length
-        : LESSONS.filter(lesson => lesson.difficulty === difficulty).length;
+      const count = orderedLessonIds(difficulty, path).length;
       return Math.max(1, Math.ceil(count / LESSON_PAGE_SIZE));
     }
 
@@ -517,9 +543,7 @@
       const lessonIndex = LESSON_INDEX_BY_ID.get(id);
       if (lessonIndex === undefined) return 0;
       const difficulty = LESSONS[lessonIndex].difficulty;
-      const sameDifficulty = path.length
-        ? path.filter(pathId => LESSONS[LESSON_INDEX_BY_ID.get(pathId)]?.difficulty === difficulty)
-        : LESSONS.filter(lesson => lesson.difficulty === difficulty).map(lesson => lesson.id);
+      const sameDifficulty = orderedLessonIds(difficulty, path);
       const position = sameDifficulty.indexOf(id);
       return position < 0 ? LESSONS[lessonIndex].difficultyPage - 1
         : Math.floor(position / LESSON_PAGE_SIZE);
@@ -875,9 +899,7 @@
       const nextDone = {};
       Object.entries(state.mastery).forEach(([id, score]) => { nextDone[indexOf(id)] = score; });
       const nextPath = state.lessonPath || [];
-      if (!Array.isArray(nextPath) || (nextPath.length && (nextPath.length !== 21 || new Set(nextPath).size !== 21))) {
-        throw new Error("Invalid saved lesson path");
-      }
+      if (!isValidEasyLessonPath(nextPath)) throw new Error("Saved lesson path must contain each category's first easy lesson");
       nextPath.forEach(indexOf);
       const nextMap = {};
       const occupied = new Set();
@@ -1505,10 +1527,7 @@
     }
 
     function lessonUnlockData(lessonIndex) {
-      const unlocks = Object.values(BUILDING_DEFINITIONS)
-        .filter(building => lessonPath.length
-          ? building.category === LESSONS[lessonIndex].unlockCategoryId && building.unlockLesson !== -1
-          : building.unlockLesson === lessonIndex);
+      const unlocks = lessonUnlockBuildings(lessonIndex);
       if (!unlocks.length) {
         return {
           empty: true,
@@ -1527,14 +1546,14 @@
         passed,
         failed,
         icon: passed ? "bi-unlock-fill" : "bi-lock",
-        buildings: unlocks.map(({ icon, name }) => ({ icon, name }))
+        buildings: unlocks.map(([, { icon, name }]) => ({ icon, name }))
       };
     }
 
     function renderInterface() {
       renderCityStats();
       refreshCityMetrics();
-      $("[data-i18n='learningDescription']").text(translate(lessonPath.length ? "learningDescription" : "learningDescriptionLegacy"));
+      $("[data-i18n='learningDescription']").text(translate("learningDescription"));
       $("#en").text(energy);
       $("#energy-card").toggleClass("energy-card-low", energy < 2);
       const homes = countResidences();
@@ -1551,21 +1570,19 @@
       const visibleLessons = lessonPageItems.map(lesson => ({
         lesson, index: lesson.lessonIndex
       }))
-        .filter(({ lesson }) => !lessonPath.length || lessonPath.includes(lesson.id))
         .filter(({ lesson }) => lesson.difficulty === lessonLevel);
-      if (lessonPath.length) visibleLessons.sort((a, b) => lessonPath.indexOf(a.lesson.id) - lessonPath.indexOf(b.lesson.id));
       const pageCount = Math.max(1, Math.ceil(lessonPageTotal / LESSON_PAGE_SIZE));
       lessonPage = Math.min(lessonPage, pageCount - 1);
-      const lessonCards = visibleLessons.map(({ lesson, index }) => {
-        const complete = done[index] != null && (!lessonPath.length || done[index] >= 3);
+      const lessonCards = visibleLessons.map(({ lesson, index }, position) => {
+        const complete = done[index] != null && done[index] >= 3;
         const pathIndex = lessonPath.indexOf(lesson.id);
         const hasScore = done[index] != null;
         return {
           index,
           complete,
-          disabled: Boolean(lessonPath.length && pathPosition >= 0 && pathIndex > pathPosition),
+          disabled: Boolean(pathIndex >= 0 && pathPosition >= 0 && pathIndex > pathPosition),
           icon: complete ? "bi-check-circle-fill" : "bi-book-half",
-          number: lessonPath.length ? pathIndex + 1 : index + 1,
+          number: lessonPage * LESSON_PAGE_SIZE + position + 1,
           title: lesson.title,
           subject: lesson.subject,
           hasScore,
@@ -1730,13 +1747,13 @@
           button.append(icon, name, cost, impacts);
           const pathIndex = lessonPath.findIndex(id =>
             LESSONS.find(lesson => lesson.id === id)?.unlockCategoryId === building.category);
+          const starterIndex = categoryStarterIndex(building.category);
           if (!unlocked) {
             const unlock = document.createElement("span");
             unlock.className = "building-choice-locked";
-            unlock.textContent = lessonPath.length ? (pathIndex < 0 ? translate("unlockLessonUnavailable")
-              : translate("lessonNumber", { number: pathIndex + 1 }))
-              : building.unlockLesson === -2 ? translate("unlockLessonUnavailable")
-                : translate("lessonNumber", { number: building.unlockLesson + 1 });
+            const unlockIndex = lessonPath.length ? pathIndex : starterIndex;
+            unlock.textContent = unlockIndex < 0 ? translate("unlockLessonUnavailable")
+              : translate("lessonNumber", { number: unlockIndex + 1 });
             button.setAttribute("aria-label", [
               translate("buildingLocked", { building: building.name }),
               `${translate("buildingEnergyCost")}: ${building.cost}`,
@@ -1834,10 +1851,8 @@
       const lessonPanel = $("#rd")[0];
       lessonPanel.hidden = false;
       $("#lesson-dialog-title").text(lesson.title);
-      const passed = done[bookIndex] != null && (!lessonPath.length || done[bookIndex] >= 3);
-      const lessonNumber = lessonPath.length
-        ? lessonPath.indexOf(lesson.id) + 1
-        : bookIndex + 1;
+      const passed = done[bookIndex] != null && done[bookIndex] >= 3;
+      const lessonNumber = orderedLessonIds(lesson.difficulty).indexOf(lesson.id) + 1;
       lessonPanel.innerHTML = renderTemplate("lesson-reading-template", {
         lessonTitle: translate("lessonTitle", { number: lessonNumber, title: lesson.title }),
         subject: lesson.subject,
@@ -2020,9 +2035,7 @@
       energy += energyEarned;
       const mastery = score / 6;
       const unlockedBuildings = score >= 3
-        ? Object.keys(BUILDING_DEFINITIONS).filter(type => lessonPath.length
-          ? BUILDING_DEFINITIONS[type].category === LESSONS[bookId].unlockCategoryId && BUILDING_DEFINITIONS[type].unlockLesson !== -1
-          : BUILDING_DEFINITIONS[type].unlockLesson === bookId)
+        ? lessonUnlockBuildings(bookId).map(([type]) => type)
         : [];
       trackEvent("energy_earned", { amount: energyEarned, source_book: bookId });
       trackEvent("test_completed", {
@@ -2041,7 +2054,7 @@
       $("#language-select").prop("disabled", run);
       quizResult = { bookId, score, energyEarned, unlockedBuildings };
       let lessonPageChanged = false;
-      if (lessonPath.length && score >= 3) {
+      if (lessonPath.includes(LESSONS[bookId].id) && score >= 3) {
         const nextId = lessonPath.find(id => {
           const index = LESSON_INDEX_BY_ID.get(id);
           return index === undefined || (done[index] ?? -1) < 3;
@@ -2069,10 +2082,10 @@
 
     function renderQuizResult() {
       if (!quizResult) return;
-      const { score, energyEarned, unlockedBuildings } = quizResult;
+      const { bookId, score, energyEarned, unlockedBuildings } = quizResult;
       const unlockedText = unlockedBuildings.length
         ? translate("unlockedBuildings", { buildings: unlockedBuildings.map(type => `${BUILDING_DEFINITIONS[type].icon} ${BUILDING_DEFINITIONS[type].name}`).join(", ") })
-        : translate(score < 3 ? "needThreePoints" : "noBuildingsUnlocked");
+        : translate(score < 3 && lessonUnlockBuildings(bookId).length ? "needThreePoints" : "noBuildingsUnlocked");
       $("#quiz-start").prop("hidden", true);
       $("#quiz-content").prop("hidden", false).html(renderTemplate("lesson-result-template", {
         resultLabel: translate("result", { score }),
@@ -3364,10 +3377,7 @@
         return { lessonId: LESSONS[index].id, x: note.x };
       });
       const nextPath = state.lessonPath || [];
-      if (!Array.isArray(nextPath) || (nextPath.length && (nextPath.length !== 21 ||
-          new Set(nextPath).size !== 21 || nextPath.some(id => !LESSONS.some(lesson => lesson.id === id))))) {
-        throw new Error("A host lesson path is invalid");
-      }
+      if (!isValidEasyLessonPath(nextPath)) throw new Error("Host lesson path must contain each category's first easy lesson");
       done = nextDone; lessonPath = nextPath.slice(); energy = typeof state.energy === "number" ? state.energy : 6;
       map = nextMap; notes = nextNotes;
       notes.forEach(note => {

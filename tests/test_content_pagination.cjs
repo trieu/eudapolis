@@ -119,18 +119,65 @@ test("lesson page requests include difficulty and the active lesson path", async
       })), total: 21 };
     }
     if (url.searchParams.has("lesson_path")) {
-      return contentPage(Number(url.searchParams.get("page")), [lesson(6)], { total: 7 });
+      return contentPage(Number(url.searchParams.get("page")), [lesson(6)], { total: 630 });
     }
     return contentPage(1, Array.from({ length: 6 }, (_, index) => lesson(index)), { total: 630 });
   });
 
   await service.load("en", "easy", 1);
-  await service.loadPage("easy", 2, pathIds);
+  const page = await service.loadPage("easy", 2, pathIds);
+  assert.equal(page.total, 630);
 
   const request = new URL(requests.at(-1), "http://localhost");
   assert.equal(request.searchParams.get("difficulty"), "easy");
   assert.equal(request.searchParams.get("page"), "2");
   assert.equal(request.searchParams.getAll("lesson_path").length, 21);
+});
+
+test("path lessons lead the easy library and other difficulties remain accessible", () => {
+  const start = source.indexOf("    function orderedLessonIds(");
+  const end = source.indexOf("    let gameRulesRequest", start);
+  const LESSONS = [
+    { id: "extra-easy", difficulty: "easy", difficultyPage: 1 },
+    ...Array.from({ length: 21 }, (_, index) => ({
+      id: `starter-${index}`, difficulty: "easy", difficultyPage: Math.floor((index + 1) / 6) + 1
+    })),
+    { id: "extra-medium", difficulty: "medium", difficultyPage: 1 },
+    { id: "extra-hard", difficulty: "hard", difficultyPage: 1 },
+  ];
+  const lessonPath = LESSONS.slice(1, 22).reverse().map(lesson => lesson.id);
+  const context = {
+    LESSONS, lessonPath, LESSON_PAGE_SIZE: 6,
+    LESSON_INDEX_BY_ID: new Map(LESSONS.map((lesson, index) => [lesson.id, index])),
+  };
+  vm.createContext(context);
+  vm.runInContext(source.slice(start, end), context);
+  assert.equal(context.lessonPageCount("easy"), 4);
+  assert.equal(context.lessonPageCount("medium"), 1);
+  assert.equal(context.pageForLesson(lessonPath[0]), 0);
+  assert.equal(context.pageForLesson("extra-easy"), 3);
+  assert.equal(context.pageForLesson("extra-hard"), 0);
+});
+
+test("energy-only lessons appear as enabled cards after the first 21", () => {
+  const start = source.indexOf("      const pathPosition = lessonPath.findIndex(");
+  const end = source.indexOf('      $("#bk").html(', start);
+  const LESSONS = Array.from({ length: 21 }, (_, index) => ({
+    id: `starter-${index}`, difficulty: "easy", lessonIndex: index, title: "Starter", subject: "Planning"
+  }));
+  LESSONS.push({ id: "extra-easy", difficulty: "easy", lessonIndex: 21, title: "Extra", subject: "Planning" });
+  const context = {
+    LESSONS, LESSON_INDEX_BY_ID: new Map(LESSONS.map((lesson, index) => [lesson.id, index])),
+    lessonPath: LESSONS.slice(0, 21).map(lesson => lesson.id), done: {},
+    lessonPageItems: LESSONS.slice(18), lessonLevel: "easy", lessonPage: 3,
+    lessonPageTotal: 22, LESSON_PAGE_SIZE: 6, translate: key => key, lessonUnlockData: () => ({}),
+  };
+  vm.createContext(context);
+  vm.runInContext(`${source.slice(start, end)}\nglobalThis.cards = lessonCards;`, context);
+  assert.equal(context.cards.length, 4);
+  assert.equal(context.cards[0].disabled, true);
+  assert.equal(context.cards[3].number, 22);
+  assert.equal(context.cards[3].disabled, false);
 });
 
 test("locale loader rejects inconsistent page metadata", async () => {

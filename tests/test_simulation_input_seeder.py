@@ -253,7 +253,8 @@ def test_scenario_inputs_drive_existing_simulation_rules(db, monkeypatch):
     db.add(Lesson(
         key="industry_logistics-easy-001", language_code="en", title="Industry",
         difficulty="easy", impact_scores={"wellbeing": 0, "wealth": 0, "happiness": 0},
-        content_json={}, answer_key_json={}, metadata_json={}, status="published", sort_order=2,
+        content_json={}, answer_key_json={},
+        metadata_json={"unlock_category_id": "industry_logistics"}, status="published", sort_order=2,
     ))
     db.flush()
     baseline = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
@@ -313,7 +314,9 @@ def test_scenario_inputs_drive_existing_simulation_rules(db, monkeypatch):
 def test_economic_scenario_is_reported_once_without_legacy_recession(db, monkeypatch):
     seed_database(db)
     rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
-    rule.hyperparameters = {**rule.hyperparameters, "recession_year": 10}
+    rule.hyperparameters = {
+        **rule.hyperparameters, "recession_year": 10, "weather_disaster_probability": 0,
+    }
     inputs = SimulationInputs(
         demographics=db.scalar(select(DemographicsData).where(DemographicsData.name == "baseline_historical")),
         economics=db.scalar(select(EconomicsData).where(EconomicsData.name == "economic_boom")),
@@ -326,6 +329,10 @@ def test_economic_scenario_is_reported_once_without_legacy_recession(db, monkeyp
     monkeypatch.setattr(
         "backend.game_agents.simulation._choose_weather_profile",
         lambda profiles, _previous: next(profile for profile in profiles if profile.name == "baseline"),
+    )
+    monkeypatch.setattr(
+        "backend.game_agents.simulation._choose_demographic_event",
+        lambda profiles: next(profile for profile in profiles if profile.name == "baseline_historical"),
     )
     city = CityInput(rule_id=rule.id, placements=[Placement(x=1, y=0, type="home")])
     timeline = CitySimulation(db, city, input_provider=lambda _db: inputs).timeline()
@@ -375,7 +382,8 @@ def test_sanitation_capacity_changes_simulated_flood_effect(db, monkeypatch):
     db.add(Lesson(
         key="sanitation_waste-easy-001", language_code="en", title="Sanitation",
         difficulty="easy", impact_scores={"wellbeing": 0, "wealth": 0, "happiness": 0},
-        content_json={}, answer_key_json={}, metadata_json={}, status="published", sort_order=11,
+        content_json={}, answer_key_json={},
+        metadata_json={"unlock_category_id": "sanitation_waste"}, status="published", sort_order=11,
     ))
     db.flush()
     rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))

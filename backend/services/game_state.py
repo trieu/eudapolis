@@ -3,7 +3,7 @@
 from typing import Any
 
 from fastapi import HTTPException
-from sqlalchemy import or_, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.game_agents.simulation import GRID_HEIGHT, GRID_WIDTH, RIVER
@@ -18,7 +18,7 @@ from backend.services.city_maps import (
     CityMapGrid,
     valid_placement_footprint,
 )
-from backend.services.lesson_progression import category_scores
+from backend.services.lesson_progression import unlocked_category_scores
 from backend.utils.building_footprints import building_footprint_cells
 
 
@@ -180,20 +180,13 @@ def _load_lessons(
     if not used_buildings.issubset(buildings):
         raise HTTPException(422, "Game state references an unknown building")
 
-    unlock_orders = {
-        buildings[key].metadata_json["unlockLesson"]
-        for key in used_buildings
-    }
     lessons = {
         lesson.key: lesson
         for lesson in db.scalars(
             select(Lesson).where(
                 Lesson.language_code == "en",
                 Lesson.status == "published",
-                or_(
-                    Lesson.key.in_(lesson_ids),
-                    Lesson.sort_order.in_(unlock_orders),
-                ),
+                Lesson.key.in_(lesson_ids),
             )
         )
     }
@@ -204,23 +197,14 @@ def _load_lessons(
 
 def _building_is_unlocked(
     key: str,
-    state: dict[str, Any],
     buildings: dict[str, Building],
-    lessons_by_order: dict[int, str],
-    unlocked_categories: dict[str, int] | None,
+    unlocked_categories: dict[str, int],
 ) -> bool:
     """Check a building's mastery requirement against the submitted state."""
     metadata = buildings[key].metadata_json
-    lesson_order = metadata["unlockLesson"]
-    if lesson_order < 0:
+    if metadata["unlockLesson"] == -1:
         return True
-    if unlocked_categories is not None:
-        return metadata.get("category") in unlocked_categories
-    lesson_key = lessons_by_order.get(lesson_order)
-    return (
-        lesson_key is not None
-        and state["mastery"].get(lesson_key, -1) >= 3
-    )
+    return metadata.get("category") in unlocked_categories
 
 
 def _validate_buildings_and_placements(
@@ -228,29 +212,20 @@ def _validate_buildings_and_placements(
     buildings: dict[str, Building],
     lessons: dict[str, Lesson],
     grid: CityMapGrid | None,
-) -> dict[str, int] | None:
+) -> dict[str, int]:
     """Validate unlock rules and occupied terrain for placed buildings."""
-    lesson_path = state.get("lessonPath", [])
-    unlocked_categories = (
-        category_scores(lesson_path, state["mastery"], lessons)
-        if lesson_path
-        else None
+    unlocked_categories = unlocked_category_scores(
+        state.get("lessonPath", []), state["mastery"], lessons
     )
-    lessons_by_order = {
-        lesson.sort_order: lesson.key for lesson in lessons.values()
-    }
     if not _building_is_unlocked(
         state["selectedBuilding"],
-        state,
         buildings,
-        lessons_by_order,
         unlocked_categories,
     ):
         raise HTTPException(422, "Selected building is locked")
     _validate_placements(
         state,
         buildings,
-        lessons_by_order,
         unlocked_categories,
         grid,
     )
@@ -260,8 +235,7 @@ def _validate_buildings_and_placements(
 def _validate_placements(
     state: dict[str, Any],
     buildings: dict[str, Building],
-    lessons_by_order: dict[int, str],
-    unlocked_categories: dict[str, int] | None,
+    unlocked_categories: dict[str, int],
     grid: CityMapGrid | None,
 ) -> None:
     """Validate placement bounds, occupancy, terrain, and unlocks."""
@@ -291,9 +265,7 @@ def _validate_placements(
             )
         if not _building_is_unlocked(
             placement["type"],
-            state,
             buildings,
-            lessons_by_order,
             unlocked_categories,
         ):
             raise HTTPException(422, "Game state contains a locked building")
@@ -303,14 +275,14 @@ def _validate_placements(
 def _validate_quiz_state(
     state: dict[str, Any],
     lessons: dict[str, Lesson],
-    unlocked_categories: dict[str, int] | None,
+    unlocked_categories: dict[str, int],
 ) -> None:
     """Validate active quiz progression and question selections."""
     quiz = state["quiz"]
     if quiz is None:
         return
     lesson_path = state.get("lessonPath", [])
-    if unlocked_categories is not None:
+    if lesson_path and quiz["lessonId"] in lesson_path:
         current_index = len(unlocked_categories)
         is_next_lesson = (
             current_index < len(lesson_path)

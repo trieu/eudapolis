@@ -31,9 +31,16 @@ const placement = source.slice(
   source.indexOf("    function handleTilePlacement("),
   source.indexOf("    // ── Learning, assessment and interface", source.indexOf("    function handleTilePlacement("))
 );
+const lessonHelpers = source.slice(
+  source.indexOf("    const isEasyCategoryStarter ="),
+  source.indexOf("    const categoryStarterIndex =")
+);
+const lessonPath = Array.from({ length: 21 }, (_, index) => `category-${index}-easy-001`);
 const context = {
   mapPoint: () => context.hit,
-  LESSONS: [], BUILDING_DEFINITIONS: { home: {}, bridge: {}, stadium: {}, port: {} }, CATALOG_VERSION: "scenarios-v1",
+  LESSONS: lessonPath.map((id, index) => ({ id, difficulty: "easy", unlockCategoryId: `category-${index}` })),
+  LESSON_INDEX_BY_ID: new Map(lessonPath.map((id, index) => [id, index])),
+  BUILDING_DEFINITIONS: { home: {}, bridge: {}, stadium: {}, port: {} }, CATALOG_VERSION: "scenarios-v1",
   map: { "1,0": "home" },
   mapView: null,
   selectedMapId: null,
@@ -43,7 +50,7 @@ vm.runInContext(`${footprintSource}
 globalThis.getBuildingFootprint = getBuildingFootprint;
 globalThis.getBuildingFootprintTiles = getBuildingFootprintTiles;
 globalThis.findBuildingAnchorAt = findBuildingAnchorAt;`, context);
-vm.runInContext(`let W, H, CELL, RX, NATURAL_AREAS = new Map();\n${configuration}\n${roadCode}\n${picking}\n${snapshots}\n${hostPersistence}
+vm.runInContext(`let W, H, CELL, RX, NATURAL_AREAS = new Map();\n${lessonHelpers}\n${configuration}\n${roadCode}\n${picking}\n${snapshots}\n${hostPersistence}
 ${placement}
 globalThis.getGrid = () => ({ W, H, CELL, RX });`, context);
 
@@ -127,6 +134,7 @@ test("incompatible saved cities fail before the current map is modified", () => 
   context.configureGrid(grid(15, 12));
   const state = {
     schemaVersion: 1, catalogVersion: "scenarios-v1",
+    lessonPath,
     placements: [{ x: 18, y: 13, type: "home" }],
     notes: [], mastery: {}, drafts: {}, selectedBuilding: "home",
   };
@@ -142,6 +150,7 @@ test("saved cities reject buildings overlapping any reserved stadium cell", () =
   context.configureGrid(grid(15, 12));
   const state = {
     schemaVersion: 1, catalogVersion: "scenarios-v1",
+    lessonPath,
     placements: [{ x: 3, y: 0, type: "stadium" }, { x: 4, y: 1, type: "home" }],
     notes: [], mastery: {}, drafts: {}, selectedBuilding: "home",
   };
@@ -153,6 +162,7 @@ test("saved cities reject buildings overlapping port land or river cells", () =>
   context.configureGrid(grid(15, 12));
   const state = {
     schemaVersion: 1, catalogVersion: "scenarios-v1",
+    lessonPath,
     placements: [{ x: 4, y: 0, type: "port" }, { x: 4, y: 1, type: "home" }],
     notes: [], mastery: {}, drafts: {}, selectedBuilding: "home",
   };

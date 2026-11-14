@@ -17,6 +17,11 @@ from backend.scripts.seed_dev_users import (
     seed_developer_progress,
     validate_dev_database,
 )
+from backend.utils.catalog import load_catalog
+
+
+def first_easy_lesson_ids():
+    return sorted(f"{category['id']}-easy-001" for category in load_catalog()["categories"])
 
 
 def test_developer_state_unlocks_all_lessons_and_preserves_the_city():
@@ -29,11 +34,12 @@ def test_developer_state_unlocks_all_lessons_and_preserves_the_city():
         "drafts": {"lesson-a": "keep", "old-lesson": "drop"},
     }
 
-    state = developer_game_state(existing, ["lesson-a", "lesson-b"])
+    path = first_easy_lesson_ids()
+    state = developer_game_state(existing, ["lesson-a", "lesson-b", *path], path)
 
     assert state["energy"] == DEVELOPER_ENERGY
-    assert state["mastery"] == {"lesson-a": 6, "lesson-b": 6}
-    assert state["lessonPath"] == []
+    assert state["mastery"] == dict.fromkeys(["lesson-a", "lesson-b", *path], 6)
+    assert state["lessonPath"] == path
     assert state["placements"] == existing["placements"]
     assert state["notes"] == [{"lessonId": "lesson-a", "x": "keep"}]
     assert state["drafts"] == {"lesson-a": "keep"}
@@ -74,22 +80,32 @@ def test_developer_progress_seeds_profile_and_existing_city_maps_idempotently():
             },
         )
         city_map = CityMap(name="Development test map", metadata_json={})
-        db.add_all([user, city_map])
+        path = first_easy_lesson_ids()
+        db.add_all([user, city_map, *[
+            Lesson(
+                key=key, language_code=language, title=key, difficulty="easy",
+                creator_type="human", impact_scores={}, content_json={}, answer_key_json={},
+                metadata_json={"unlock_category_id": key.removesuffix("-easy-001")},
+                status="published", sort_order=index,
+            )
+            for index, key in enumerate(path) for language in ("en", "vi")
+        ]])
         db.commit()
 
-        updated, lessons = seed_developer_progress(db, user, ["lesson-a", "lesson-b"])
+        updated, lessons = seed_developer_progress(db, user, path)
         progress = db.get(CityMapProgress, (user.id, city_map.id))
 
-        assert lessons == 2
+        assert lessons == 21
         assert updated == 2
         assert user.game_state["energy"] == DEVELOPER_ENERGY
-        assert user.game_state["mastery"] == {"lesson-a": 6, "lesson-b": 6}
+        assert user.game_state["mastery"] == dict.fromkeys(path, 6)
+        assert user.game_state["lessonPath"] == path
         assert user.game_state["placements"] == [{"x": 1, "y": 2, "type": "home"}]
         assert progress.state["cityMapId"] == city_map.id
         assert progress.state["energy"] == DEVELOPER_ENERGY
         assert progress.revision == 0
 
-        assert seed_developer_progress(db, user, ["lesson-a", "lesson-b"]) == (0, 2)
+        assert seed_developer_progress(db, user, path) == (0, 21)
 
 
 def test_only_published_bilingual_lessons_are_unlocked():
