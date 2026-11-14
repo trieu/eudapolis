@@ -1,14 +1,15 @@
 import asyncio
+import importlib
 import json
 import os
 import subprocess
 import sys
 import threading
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 from dotenv import load_dotenv
+from litellm.types.llms.openai import ResponsesAPIResponse
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 
@@ -197,17 +198,22 @@ def test_category_context_matches_catalog_without_exposing_gameplay_values():
 def test_generator_renders_localized_catalog_context_without_game_mechanics(monkeypatch):
     requests = []
 
-    def parse(**kwargs):
+    def responses(**kwargs):
         requests.append(kwargs)
-        return SimpleNamespace(
+        return ResponsesAPIResponse(
             id="test-response",
-            output_parsed=lesson_seeder.GeneratedLessonBatch(lessons=[make_lesson()]),
+            created_at=1,
+            status="completed",
+            output=[{
+                "type": "message",
+                "content": [{
+                    "type": "output_text",
+                    "text": lesson_seeder.GeneratedLessonBatch(lessons=[make_lesson()]).model_dump_json(),
+                }],
+            }],
         )
 
-    monkeypatch.setattr(
-        lesson_seeder, "OpenAI",
-        lambda **kwargs: SimpleNamespace(responses=SimpleNamespace(parse=parse)),
-    )
+    monkeypatch.setattr(lesson_seeder.litellm, "responses", responses)
     settings = lesson_seeder.Settings(
         openai_api_key="test-key",
         openai_model="test-model",
@@ -218,7 +224,7 @@ def test_generator_renders_localized_catalog_context_without_game_mechanics(monk
         prompt_dir=lesson_seeder.PROMPT_DIR,
         openai_max_output_tokens=32000,
     )
-    generator = lesson_seeder.OpenAILessonGenerator(settings)
+    generator = lesson_seeder.LiteLLMLessonGenerator(settings)
     catalog = lesson_seeder.CatalogLoader(lesson_seeder.CATALOG_PATH).load()
 
     for category in catalog["categories"]:
@@ -243,7 +249,151 @@ def test_generator_renders_localized_catalog_context_without_game_mechanics(monk
             assert payload["options_per_question"] == 4
             assert payload["scenario_blueprints"][0]["scenario_number"] == 1
             assert request["text_format"] is lesson_seeder.GeneratedLessonBatch
+            assert request["api_key"] == "test-key"
+            assert request["timeout"] == 1
+            assert request["max_retries"] == 0
+            assert request["reasoning"] == {"effort": "low"}
+            assert request["max_output_tokens"] == 32000
             assert result.lessons[0].scenario_number == 1
+
+
+def test_non_openai_provider_uses_its_own_credentials(monkeypatch):
+    monkeypatch.setattr(lesson_seeder, "load_dotenv", lambda **kwargs: None)
+    monkeypatch.setenv("OPENAI_API_KEY", "unrelated-openai-key")
+    monkeypatch.delenv("OPEN_AI_KEY", raising=False)
+    settings = lesson_seeder.Settings.from_env(
+        model_override="anthropic/claude-test", require_database=False
+    )
+    requests = []
+
+    def responses(**kwargs):
+        requests.append(kwargs)
+        return ResponsesAPIResponse(
+            id="test-response", created_at=1, status="completed",
+            output=[{"type": "message", "content": [{
+                "type": "output_text",
+                "text": lesson_seeder.GeneratedLessonBatch(lessons=[make_lesson()]).model_dump_json(),
+            }]}],
+        )
+
+    monkeypatch.setattr(lesson_seeder.litellm, "responses", responses)
+    catalog = lesson_seeder.CatalogLoader(lesson_seeder.CATALOG_PATH).load()
+    result = lesson_seeder.LiteLLMLessonGenerator(settings).generate_batch(
+        _category_context(catalog["categories"][0], catalog), "en", "easy", [1]
+    )
+
+    assert requests[0]["api_key"] is None
+    assert result.model_name == "anthropic/claude-test"
+    record = LessonMapper().to_entity(
+        draft=make_lesson(), category={"id": "community", "en": "Community services", "impacts": [0, 0, 1]},
+        language_code="en", difficulty="easy", sort_order=0,
+        model_name=result.model_name, response_id=result.response_id,
+        prompt_hash=result.prompt_hash, publish=False,
+    )
+    assert record.metadata_json["generator"]["provider"] == "anthropic"
+
+
+def test_non_openai_model_does_not_require_openai_credentials(monkeypatch):
+    monkeypatch.setattr(lesson_seeder, "load_dotenv", lambda **kwargs: None)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("OPEN_AI_KEY", raising=False)
+    settings = lesson_seeder.Settings.from_env(
+        model_override="anthropic/claude-test", require_database=False
+    )
+    assert settings.openai_api_key == ""
+
+
+def test_generator_uses_litellm_schema_transformation(monkeypatch):
+    responses_module = importlib.import_module("litellm.responses.main")
+    calls = []
+
+    def handle_response(**kwargs):
+        calls.append(kwargs)
+        return ResponsesAPIResponse(
+            id="test-response", created_at=1, status="completed",
+            output=[{"type": "message", "content": [{
+                "type": "output_text",
+                "text": lesson_seeder.GeneratedLessonBatch(lessons=[make_lesson()]).model_dump_json(),
+            }]}],
+        )
+
+    monkeypatch.setattr(responses_module.base_llm_http_handler, "response_api_handler", handle_response)
+    settings = lesson_seeder.Settings(
+        openai_api_key="test-key", openai_model=lesson_seeder.DEFAULT_MODEL, reasoning_effort="low",
+        openai_timeout=1, openai_retries=0, database_url=None,
+        prompt_dir=lesson_seeder.PROMPT_DIR, openai_max_output_tokens=32000,
+    )
+    catalog = lesson_seeder.CatalogLoader(lesson_seeder.CATALOG_PATH).load()
+    result = lesson_seeder.LiteLLMLessonGenerator(settings).generate_batch(
+        _category_context(catalog["categories"][0], catalog), "en", "easy", [1]
+    )
+
+    assert result.lessons[0].scenario_number == 1
+    assert calls[0]["custom_llm_provider"] == "openai"
+    output_format = calls[0]["response_api_optional_request_params"]["text"]["format"]
+    assert output_format["name"] == "GeneratedLessonBatch"
+    assert output_format["strict"] is True
+    assert "lessons" in output_format["schema"]["properties"]
+
+
+@pytest.mark.parametrize(
+    ("status", "text", "message"),
+    [
+        ("incomplete", "{}", "did not complete"),
+        ("completed", "", "no structured output"),
+        ("completed", "not json", "invalid structured output"),
+        ("completed", '{"lessons":[]}', "invalid structured output"),
+    ],
+)
+def test_generator_rejects_invalid_responses(monkeypatch, status, text, message):
+    settings = lesson_seeder.Settings(
+        openai_api_key="test-key", openai_model="test-model", reasoning_effort="low",
+        openai_timeout=1, openai_retries=0, database_url=None,
+        prompt_dir=lesson_seeder.PROMPT_DIR, openai_max_output_tokens=32000,
+    )
+    monkeypatch.setattr(lesson_seeder.litellm, "responses", lambda **kwargs: ResponsesAPIResponse(
+        id="bad-response", created_at=1, status=status,
+        output=[{"type": "message", "content": [{"type": "output_text", "text": text}]}],
+    ))
+    catalog = lesson_seeder.CatalogLoader(lesson_seeder.CATALOG_PATH).load()
+
+    with pytest.raises(lesson_seeder.LessonGenerationError, match=message):
+        lesson_seeder.LiteLLMLessonGenerator(settings).generate_batch(
+            _category_context(catalog["categories"][0], catalog), "en", "easy", [1]
+        )
+
+
+@pytest.mark.parametrize(
+    ("status_code", "attempts"),
+    [(None, 3), (408, 3), (409, 3), (429, 3), (503, 3), (400, 1)],
+)
+def test_generator_retries_only_transient_provider_errors(monkeypatch, status_code, attempts):
+    settings = lesson_seeder.Settings(
+        openai_api_key="test-key", openai_model="test-model", reasoning_effort="low",
+        openai_timeout=1, openai_retries=2, database_url=None,
+        prompt_dir=lesson_seeder.PROMPT_DIR, openai_max_output_tokens=32000,
+    )
+    calls = []
+
+    def responses(**kwargs):
+        calls.append(kwargs)
+        if status_code is None:
+            raise lesson_seeder.litellm.Timeout(
+                message="test timeout", llm_provider="openai", model="test-model"
+            )
+        raise lesson_seeder.litellm.APIError(
+            status_code=status_code, message="test failure", llm_provider="openai", model="test-model"
+        )
+
+    monkeypatch.setattr(lesson_seeder.litellm, "responses", responses)
+    monkeypatch.setattr(lesson_seeder.time, "sleep", lambda delay: None)
+    catalog = lesson_seeder.CatalogLoader(lesson_seeder.CATALOG_PATH).load()
+    error_type = lesson_seeder.LessonGenerationError if attempts > 1 else lesson_seeder.litellm.APIError
+    with pytest.raises(error_type):
+        lesson_seeder.LiteLLMLessonGenerator(settings).generate_batch(
+            _category_context(catalog["categories"][0], catalog), "en", "easy", [1]
+        )
+    assert len(calls) == attempts
 
 
 def test_mapper_keeps_answer_key_out_of_public_content():

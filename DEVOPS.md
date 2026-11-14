@@ -165,8 +165,9 @@ backed-up, single-purpose operation.
   and 25 generated worlds). Reruns preserve existing map geometry and progress.
 - `--publish` generates bilingual lesson batches under `data/seed/lessons/`
   and commits validated batches in individual transactions. It requires
-  `OPENAI_API_KEY` (or `OPEN_AI_KEY`) and `DATABASE_URL`. Generation normally
-  reuses valid caches; missing caches or `--refresh-cache` request new batches.
+  `DATABASE_URL` and provider credentials. For the default OpenAI model, set
+  `OPENAI_API_KEY` (or legacy `OPEN_AI_KEY`). Generation normally reuses valid
+  caches; missing caches or `--refresh-cache` request new batches.
 - `admin` creates or updates the account configured by
   `ADMIN_ACCOUNT_EMAIL`, `ADMIN_ACCOUNT_PASSWORD`, and `ADMIN_ACCOUNT_NAME`.
 
@@ -178,10 +179,18 @@ even when their catalog or prompt fingerprints are stale; use it only when you
 want to continue with the existing lesson content. Cache identity and lesson
 schema checks still run. Without this option, catalog and prompt changes
 invalidate caches; `--refresh-cache` explicitly regenerates them and may incur
-OpenAI charges. Cached results remain reusable when the selected model or
+provider charges. Cached results remain reusable when the selected model or
 reasoning effort changes; their original generation metadata is preserved.
 The `--update FILE` form replaces one local lesson cache without writing to the
 database. Run only one seeder process against a given cache/database at a time.
+
+Lesson generation uses LiteLLM's Responses API. Set `OPENAI_MODEL` or pass
+`--model` to select a model; use LiteLLM's `provider/model` format for other
+providers and configure that provider's credentials in the environment. The
+selected model must support structured output and the configured
+`OPENAI_REASONING_EFFORT`; unsupported combinations fail explicitly. The
+existing `OPENAI_TIMEOUT`, `OPENAI_RETRIES`, and `OPENAI_MAX_OUTPUT_TOKENS`
+settings apply to all providers.
 
 The simulation input values are illustrative: flood and recession are unitless
 0–100 game shock indices, demographic growth is a fractional per-decade rate,

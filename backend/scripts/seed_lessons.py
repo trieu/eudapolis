@@ -5,7 +5,7 @@ Eudapolis AI Lesson Seeder.
 Architecture:
     CatalogLoader
         -> LessonSeeder
-            -> OpenAILessonGenerator (Strategy)
+            -> LiteLLMLessonGenerator (Strategy)
             -> LessonValidator
             -> LessonMapper
             -> LessonRepository
@@ -36,8 +36,9 @@ from typing import Any, Literal, Protocol
 
 from dotenv import load_dotenv
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, TemplateError
-from openai import OpenAI, APIConnectionError, APIStatusError
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+import litellm
+from openai import APIConnectionError, APIError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session, sessionmaker
@@ -143,6 +144,10 @@ QUESTION_PAIRS = (
 logger = get_logger("backend.scripts.seed_lessons")
 
 
+def _model_provider(model_name: str) -> str:
+    return model_name.split("/", 1)[0] if "/" in model_name else "openai"
+
+
 # ============================================================
 # SETTINGS
 # ============================================================
@@ -171,11 +176,15 @@ class Settings:
         api_key = (
             os.getenv("OPEN_AI_KEY")
             or os.getenv("OPENAI_API_KEY")
+            or ""
         )
 
         database_url = os.getenv("DATABASE_URL")
+        model_name = (model_override or os.getenv("OPENAI_MODEL", DEFAULT_MODEL)).strip()
+        if not model_name:
+            raise ValueError("OPENAI_MODEL must not be empty")
 
-        if not api_key:
+        if _model_provider(model_name) == "openai" and not api_key:
             raise RuntimeError(
                 "OPENAI_API_KEY (or legacy OPEN_AI_KEY) is missing from environment or .env"
             )
@@ -210,10 +219,6 @@ class Settings:
         prompt_dir = prompt_dir_override or Path(
             os.getenv("LESSON_PROMPT_DIR", str(PROMPT_DIR))
         )
-        model_name = (model_override or os.getenv("OPENAI_MODEL", DEFAULT_MODEL)).strip()
-        if not model_name:
-            raise ValueError("OPENAI_MODEL must not be empty")
-
         return cls(
             openai_api_key=api_key,
             openai_model=model_name,
@@ -742,20 +747,13 @@ class LessonGenerationError(Exception):
     pass
 
 
-class OpenAILessonGenerator:
-    """Generate validated lesson content through the OpenAI Responses API."""
+class LiteLLMLessonGenerator:
+    """Generate validated lesson content using LiteLLM's Responses API."""
 
     def __init__(self, settings: Settings):
         self.settings = settings
         self.prompt_renderer = LessonPromptRenderer(settings.prompt_dir)
         self.prompt_hash = self.prompt_renderer.prompt_hash
-
-        self.client = OpenAI(
-            api_key=settings.openai_api_key,
-            timeout=settings.openai_timeout,
-            # Retry policy is implemented below.
-            max_retries=0,
-        )
 
     def generate_batch(
         self,
@@ -785,8 +783,15 @@ class OpenAILessonGenerator:
 
         for attempt in range(self.settings.openai_retries + 1):
             try:
-                response = self.client.responses.parse(
+                response = litellm.responses(
                     model=self.settings.openai_model,
+                    api_key=(
+                        self.settings.openai_api_key
+                        if _model_provider(self.settings.openai_model) == "openai"
+                        else None
+                    ),
+                    timeout=self.settings.openai_timeout,
+                    max_retries=0,
                     reasoning={
                         "effort": self.settings.reasoning_effort,
                     },
@@ -804,13 +809,22 @@ class OpenAILessonGenerator:
                     max_output_tokens=self.settings.openai_max_output_tokens,
                 )
 
-                parsed = response.output_parsed
-
-                if parsed is None:
+                if response.status not in (None, "completed"):
+                    raise LessonGenerationError(
+                        f"Model response did not complete (status: {response.status}). "
+                        f"Response ID: {response.id}"
+                    )
+                if not response.output_text:
                     raise LessonGenerationError(
                         f"Model returned no structured output. "
                         f"Response ID: {response.id}"
                     )
+                try:
+                    parsed = GeneratedLessonBatch.model_validate_json(response.output_text)
+                except ValidationError as error:
+                    raise LessonGenerationError(
+                        f"Model returned invalid structured output. Response ID: {response.id}"
+                    ) from error
 
                 LessonValidator.validate_batch(parsed.lessons, scenario_numbers)
 
@@ -822,13 +836,12 @@ class OpenAILessonGenerator:
                     prompt_hash=self.prompt_hash,
                 )
 
-            except (APIConnectionError, APIStatusError) as exc:
+            except APIError as exc:
+                status_code = getattr(exc, "status_code", None)
                 retryable = (
                     isinstance(exc, APIConnectionError)
-                    or exc.status_code in {
-                        408, 409, 429,
-                    }
-                    or exc.status_code >= 500
+                    or status_code in {408, 409, 429}
+                    or (isinstance(status_code, int) and status_code >= 500)
                 )
 
                 if not retryable:
@@ -836,14 +849,14 @@ class OpenAILessonGenerator:
 
                 if attempt >= self.settings.openai_retries:
                     raise LessonGenerationError(
-                        f"OpenAI request failed after "
+                        f"LiteLLM request failed after "
                         f"{attempt + 1} attempts: {exc}"
                     ) from exc
 
                 delay = min(2 ** attempt, 20) * random.uniform(0.85, 1.15)
 
                 logger.warning(
-                    "OpenAI request failed. Retry %s in %ss: %s",
+                    "LiteLLM request failed. Retry %s in %ss: %s",
                     attempt + 1,
                     delay,
                     exc,
@@ -1220,7 +1233,7 @@ class LessonMapper:
             "unlock_category_id": category_id,
             "scenario_number": draft.scenario_number,
             "generator": {
-                "provider": "openai",
+                "provider": _model_provider(model_name),
                 "model": model_name,
                 "response_id": response_id,
                 "prompt_version": PROMPT_VERSION,
@@ -1703,7 +1716,7 @@ def build_argument_parser() -> argparse.ArgumentParser:
 
     parser.add_argument(
         "--model",
-        help=f"Override OPENAI_MODEL for generation (default: {DEFAULT_MODEL})",
+        help=f"Override OPENAI_MODEL; use provider/model for other LiteLLM providers (default: {DEFAULT_MODEL})",
     )
 
     parser.add_argument(
@@ -1766,7 +1779,7 @@ def build_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--refresh-cache",
         action="store_true",
-        help="Regenerate cached batches (incurs new OpenAI requests)",
+        help="Regenerate cached batches (incurs new model requests)",
     )
 
     parser.add_argument(
@@ -1814,7 +1827,7 @@ def main() -> None:
 
     catalog = CatalogLoader(args.catalog).load()
     cache = LessonGenerationCache(LESSON_CACHE_DIR)
-    generator = OpenAILessonGenerator(settings)
+    generator = LiteLLMLessonGenerator(settings)
 
     if args.update is not None:
         if (

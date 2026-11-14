@@ -32,7 +32,7 @@ fi
 
 if [[ "$#" -eq 0 ]]; then
   require_dependencies 'import dotenv, pydantic, sqlalchemy'
-  require_dependencies 'import dotenv, openai, sqlalchemy, jinja2'
+  require_dependencies 'import dotenv, litellm, sqlalchemy, jinja2'
   echo "==> Seeding simulation inputs"
   .venv/bin/python -m backend.scripts.seed_simulation_inputs
   echo "==> Seeding city maps"
@@ -71,7 +71,7 @@ if [[ "${1:-}" == "admin" ]]; then
   exec .venv/bin/python -m backend.admin.seed
 fi
 
-require_dependencies 'import jinja2'
+require_dependencies 'import jinja2, litellm'
 
 export EUDAPOLIS_SEED_WRAPPER=1
 exec .venv/bin/python -m backend.scripts.seed_lessons "$@"
