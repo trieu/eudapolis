@@ -33,6 +33,14 @@ def test_build_lesson_image_context_uses_lesson_content_without_questions():
     assert "Which route serves residents best?" not in content
 
 
+def test_image_prompt_is_rendered_from_versioned_template():
+    prompt = media_generation.build_lesson_image_prompt("A lesson about transit.")
+
+    assert "A lesson about transit." in prompt
+    assert "ZERO Vietnamese text" in prompt
+    assert "Never copy or transcribe words from the LESSON" in prompt
+
+
 def test_lesson_image_generator_decodes_litellm_image(monkeypatch):
     image = b"\x89PNG\r\n\x1a\nimage"
     requests = []

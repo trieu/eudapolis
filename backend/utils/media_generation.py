@@ -9,11 +9,13 @@ import math
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, cast
 
 import httpx
 import litellm
 from dotenv import load_dotenv
+from jinja2 import Environment, FileSystemLoader, StrictUndefined, TemplateError
 from litellm.exceptions import APIError
 from litellm.types.utils import ImageResponse
 
@@ -23,6 +25,8 @@ DEFAULT_IMAGE_SIZE = "1024x1024"
 DEFAULT_IMAGE_ASPECT_RATIO = "16:9"
 DEFAULT_IMAGE_QUALITY = "low"
 DEFAULT_TIMEOUT_SECONDS = 300.0
+LESSON_IMAGE_PROMPT_DIRECTORY = Path(__file__).resolve().parents[1] / "prompts" / "lesson_generation"
+LESSON_IMAGE_PROMPT_TEMPLATE = "lesson_image.j2"
 
 GOOGLE_AI_PROVIDERS = frozenset({"gemini", "google"})
 GOOGLE_ALL_PROVIDERS = frozenset({"gemini", "google", "vertex_ai"})
@@ -184,41 +188,22 @@ def build_lesson_image_context(title: str, content: Mapping[str, object]) -> str
 
 
 def build_lesson_image_prompt(lesson_content: str) -> str:
-    """Build a purely visual educational illustration prompt without Vietnamese text rendering."""
-    return f"""
-Context:
-You are creating a purely visual educational illustration for learners in the
-Eudapolis City Planning Game.
-
-Use the lesson below as the factual source of truth. Translate the planning
-situation, stakeholders, constraints, spatial relationships, and trade-offs into
-concrete visual storytelling. Do not reveal the correct answer or invent facts,
-statistics, city names, or unrelated details.
-
-LESSON (for semantic context only — DO NOT render any words from this text):
-{lesson_content}
-
-Visual direction:
-- Create one coherent isometric city-planning scene with relevant buildings,
-  infrastructure, public spaces, transportation, and people.
-- Express states, connections, and comparisons using universal visual cues
-  (e.g., color-coded pathways, signal waves, broken vs. active utility lines,
-  weather effects, icons, or split/before-and-after spatial zones) instead of
-  written labels.
-
-Strict text & typography rules:
-- ZERO Vietnamese text, ZERO non-English characters, and ZERO floating captions,
-  banners, street signs, or callout labels anywhere in the image.
-- Never copy or transcribe words from the LESSON into the artwork.
-- The ONLY allowed text in the entire image is a clean, small sans-serif
-  "Eudapolis" watermark in the top-right corner.
-
-Visual style:
-- Modern isometric city-planning simulation game art.
-- Clean, colorful, accessible, and realistic urban layout.
-- Simplified 3D objects with clear visual hierarchy.
-- Landscape 16:9 widescreen composition.
-""".strip()
+    """Render the image prompt from the version-controlled Jinja template."""
+    try:
+        environment = Environment(
+            loader=FileSystemLoader(str(LESSON_IMAGE_PROMPT_DIRECTORY)),
+            undefined=StrictUndefined,
+            autoescape=False,
+            trim_blocks=True,
+            lstrip_blocks=True,
+        )
+        return environment.get_template(LESSON_IMAGE_PROMPT_TEMPLATE).render(
+            lesson_content=lesson_content,
+        ).strip()
+    except TemplateError as error:
+        raise ImageGenerationError(
+            f"Unable to render lesson image prompt: {error}"
+        ) from error
 
 
 class LessonImageGenerator:
