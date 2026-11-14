@@ -31,6 +31,7 @@ function harness() {
     },
     loadLessonPage: () => Promise.resolve(),
     trackEvent() {}, renderQuizResult() {}, renderInterface() {}, renderQuizQuestion() {}, scheduleProgressSave() {},
+    activateLessonDialogTab() {},
     $: () => ({ prop() {}, val() {} })
   };
   vm.createContext(context);

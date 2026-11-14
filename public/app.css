@@ -1842,6 +1842,102 @@ select:focus-visible,
   background-clip: content-box;
 }
 .history-dialog::backdrop { background: rgba(15, 23, 42, 0.65); }
+.history-dialog.lesson-dialog {
+  display: none;
+  width: min(94vw, 840px);
+  max-height: min(90vh, 900px);
+  max-height: min(90dvh, 900px);
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+}
+.history-dialog.lesson-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.lesson-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.68);
+  backdrop-filter: blur(4px);
+}
+.lesson-dialog-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid #e8eef5;
+  padding: 1rem 1.25rem;
+}
+.lesson-dialog-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+}
+.lesson-dialog-heading > i {
+  flex: 0 0 auto;
+  color: #2563eb;
+  font-size: 1.25rem;
+}
+.lesson-dialog-heading .eyebrow { margin: 0 0 0.2rem; }
+.lesson-dialog-heading h2 {
+  overflow-wrap: anywhere;
+  color: #172554;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.lesson-dialog-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.25rem;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0 1.25rem;
+}
+.lesson-dialog-tab {
+  display: inline-flex;
+  min-height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 0.65rem 0.8rem 0.5rem;
+  background: transparent;
+  color: #64748b;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+.lesson-dialog-tab:hover { color: #1d4ed8; }
+.lesson-dialog-tab[aria-selected="true"] {
+  border-bottom-color: #2563eb;
+  color: #1d4ed8;
+}
+.lesson-dialog-tab:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: -3px;
+}
+.lesson-dialog-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem;
+}
+.lesson-dialog-body:focus { outline: none; }
+.lesson-notes-panel {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+.lesson-notes-panel .lesson-note-composer {
+  border: 1px solid #e8eef5;
+  border-radius: 0.9rem;
+  padding: 1rem;
+}
+.lesson-notes-list { display: grid; gap: 0.65rem; }
+.lesson-quiz-start { display: flex; justify-content: center; padding: 1rem 0; }
+.lesson-quiz-start .lesson-action-button { min-width: 12rem; }
 .history-dialog.building-details-dialog {
   width: min(94vw, 560px);
   max-height: min(88vh, 760px);
@@ -2601,6 +2697,16 @@ select:focus-visible,
   .simulation-actions .secondary-btn { min-width: min(8.5rem, 100%); }
   .simulation-actions #fin { flex: 1 1 100%; }
   .history-dialog { max-height: 90vh; padding: 1rem; }
+  .history-dialog.lesson-dialog {
+    width: calc(100vw - 1rem);
+    max-height: calc(100vh - 1rem);
+    max-height: calc(100dvh - 1rem);
+  }
+  .lesson-dialog-header { padding: 0.85rem 1rem; }
+  .lesson-dialog-tabs { padding-right: 1rem; padding-left: 1rem; }
+  .lesson-dialog-tab { flex: 1 1 0; gap: 0.35rem; padding-right: 0.45rem; padding-left: 0.45rem; }
+  .lesson-dialog-body { padding: 1rem; }
+  .lesson-notes-panel .lesson-note-composer { padding: 0.85rem; }
   .game-rules-dialog {
     width: calc(100vw - 1rem);
     max-width: none;

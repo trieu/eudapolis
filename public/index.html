@@ -129,7 +129,7 @@
         <i class="bi bi-map" aria-hidden="true"></i><span data-i18n="city">City</span>
       </button>
       <button type="button" class="mobile-section-tab" id="mobile-tab-learn" role="tab"
-        aria-selected="false" aria-controls="learning-section lesson-section notebook-section"
+        aria-selected="false" aria-controls="learning-section"
         data-mobile-tab="learn" tabindex="-1">
         <i class="bi bi-book" aria-hidden="true"></i><span data-i18n="learn">Learn</span>
       </button>
@@ -304,29 +304,57 @@
           </div>
         </section>
 
-        <section id="lesson-section" class="panel p-4" data-mobile-tab-view="learn">
-          <div class="mb-3 flex items-center justify-between">
-            <div>
-              <p data-i18n="selectedLesson" class="eyebrow">Selected lesson</p>
-              <h2 id="read-and-test-heading" data-i18n="readAndTest" class="mt-1 text-base font-extrabold text-slate-900">Read & test</h2>
-            </div><i class="bi bi-journal-check heading-icon" aria-hidden="true"></i>
-          </div>
-          <div id="rd" class="text-sm text-slate-700" role="region" aria-labelledby="read-and-test-heading" hidden></div>
-          <div id="rd-empty"
-            class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-5 text-center text-xs text-slate-500">
-            <span data-i18n="chooseLesson">Choose a lesson from the library to open it.</span></div>
-        </section>
-
-        <section id="notebook-section" class="panel p-4" data-mobile-tab-view="learn">
-          <div class="mb-3 flex items-center justify-between">
-            <div>
-              <p data-i18n="yourThinking" class="eyebrow">Your thinking</p>
-              <h2 data-i18n="notebook" class="mt-1 text-base font-extrabold text-slate-900">Notebook</h2>
-            </div><i class="bi bi-journal-text heading-icon" aria-hidden="true"></i>
-          </div>
-          <div id="nt" class="space-y-2 text-xs text-slate-500" aria-live="polite" aria-relevant="additions text"><span data-i18n="noNotes">No notes yet.</span></div>
-        </section>
         </div>
+
+        <dialog id="lesson-dialog" class="history-dialog lesson-dialog" aria-labelledby="lesson-dialog-title">
+          <div class="lesson-dialog-header">
+            <div class="lesson-dialog-heading">
+              <i class="bi bi-journal-check" aria-hidden="true"></i>
+              <div>
+                <p data-i18n="selectedLesson" class="eyebrow">Selected lesson</p>
+                <h2 id="lesson-dialog-title" data-i18n="readAndTest">Read & test</h2>
+              </div>
+            </div>
+            <button type="button" id="lesson-dialog-close" class="secondary-btn icon-button"
+              data-i18n-aria-label="closeHistory" data-i18n-title="closeHistory">
+              <i class="bi bi-x-lg" aria-hidden="true"></i><span data-i18n="closeHistory">Close</span>
+            </button>
+          </div>
+          <div id="lesson-tab-list" class="lesson-dialog-tabs" role="tablist"
+            aria-label="Lesson tools" data-i18n-aria-label="lessonTools">
+            <button type="button" id="lesson-tab-lesson" class="lesson-dialog-tab" role="tab"
+              aria-selected="true" aria-controls="lesson-tab-panel" data-lesson-tab="lesson" tabindex="0">
+              <i class="bi bi-book-half" aria-hidden="true"></i><span data-i18n="lessonTab">Lesson</span>
+            </button>
+            <button type="button" id="lesson-tab-notes" class="lesson-dialog-tab" role="tab"
+              aria-selected="false" aria-controls="notes-tab-panel" data-lesson-tab="notes" tabindex="-1">
+              <i class="bi bi-journal-text" aria-hidden="true"></i><span data-i18n="notesTab">Notes</span>
+            </button>
+            <button type="button" id="lesson-tab-quiz" class="lesson-dialog-tab" role="tab"
+              aria-selected="false" aria-controls="quiz-tab-panel" data-lesson-tab="quiz" tabindex="-1">
+              <i class="bi bi-patch-question" aria-hidden="true"></i><span data-i18n="quizTab">Quiz</span>
+            </button>
+          </div>
+          <section id="lesson-tab-panel" class="lesson-dialog-body" role="tabpanel"
+            aria-labelledby="lesson-tab-lesson" tabindex="0">
+            <div id="rd" class="text-sm text-slate-700" hidden></div>
+            <div id="rd-empty"
+              class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-5 text-center text-xs text-slate-500">
+              <span data-i18n="chooseLesson">Choose a lesson from the library to open it.</span>
+            </div>
+          </section>
+          <section id="notes-tab-panel" class="lesson-dialog-body lesson-notes-panel" role="tabpanel"
+            aria-labelledby="lesson-tab-notes" tabindex="0" hidden>
+            <div id="lesson-note-composer"></div>
+            <div id="nt" class="lesson-notes-list text-xs text-slate-500" aria-live="polite"
+              aria-relevant="additions text"><span data-i18n="noNotes">No notes yet.</span></div>
+          </section>
+          <section id="quiz-tab-panel" class="lesson-dialog-body" role="tabpanel"
+            aria-labelledby="lesson-tab-quiz" tabindex="0" hidden>
+            <div id="quiz-start"></div>
+            <div id="quiz-content" class="text-sm text-slate-700" hidden></div>
+          </section>
+        </dialog>
       </div>
 
       <aside class="grid min-w-0 content-start gap-5">
@@ -929,21 +957,27 @@
             {{#each facts}}<li><i class="bi bi-bookmark-check-fill" aria-hidden="true"></i><span>{{this}}</span></li>{{/each}}
           </ul>
         </section>
-        <div class="lesson-note-composer">
-          <label class="lesson-note-label" for="ta"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>{{thinkingLabel}}</span></label>
-          <textarea id="ta" class="note-area" maxlength="5000" aria-describedby="hint" placeholder="{{notePlaceholder}}"></textarea>
-          <div class="lesson-actions">
-            <button id="sv" class="secondary-btn lesson-action-button">
-              <i class="bi bi-journal-plus" aria-hidden="true"></i><span>{{saveNoteLabel}}</span>
-            </button>
-            <button id="tt" class="primary-btn lesson-action-button" {{#if passed}}disabled{{/if}}>
-              <i class="bi {{testIcon}}" aria-hidden="true"></i><span>{{testLabel}}</span>
-            </button>
-          </div>
-          <p class="lesson-note-hint{{#if passed}} lesson-note-hint-success{{/if}}" id="hint" role="status" aria-live="polite">
-            <i class="bi {{hintIcon}}" aria-hidden="true"></i><span>{{hintText}}</span>
-          </p>
+      </div>
+    </script>
+    <script id="lesson-note-composer-template" type="text/x-handlebars-template">
+      <div class="lesson-note-composer">
+        <label class="lesson-note-label" for="ta"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>{{thinkingLabel}}</span></label>
+        <textarea id="ta" class="note-area" maxlength="5000" aria-describedby="hint" placeholder="{{notePlaceholder}}"></textarea>
+        <div class="lesson-actions">
+          <button type="button" id="sv" class="secondary-btn lesson-action-button">
+            <i class="bi bi-journal-plus" aria-hidden="true"></i><span>{{saveNoteLabel}}</span>
+          </button>
         </div>
+        <p class="lesson-note-hint{{#if passed}} lesson-note-hint-success{{/if}}" id="hint" role="status" aria-live="polite">
+          <i class="bi {{hintIcon}}" aria-hidden="true"></i><span>{{hintText}}</span>
+        </p>
+      </div>
+    </script>
+    <script id="lesson-quiz-start-template" type="text/x-handlebars-template">
+      <div class="lesson-quiz-start">
+        <button type="button" id="tt" class="primary-btn lesson-action-button" {{#if passed}}disabled{{/if}}>
+          <i class="bi {{testIcon}}" aria-hidden="true"></i><span>{{testLabel}}</span>
+        </button>
       </div>
     </script>
     <script id="lesson-quiz-template" type="text/x-handlebars-template">

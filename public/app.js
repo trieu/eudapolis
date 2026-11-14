@@ -453,9 +453,9 @@
 
       if (appInitialized) {
         renderInterface();
+        if (cur >= 0) renderLessonContent(cur);
         if (tq) renderQuizQuestion(false);
         else if (quizResult) renderQuizResult();
-        else if (cur >= 0) renderLessonContent(cur);
         if (TL.length && !run) {
           drawSimulationChart(simulationChartPointCount);
           renderSimulationLog();
@@ -938,11 +938,22 @@
       simulationMapOverlay.clear();
       $("#simulation-inputs, #simulation-dialog-inputs").empty().prop("hidden", true);
       $("#lesson-level").val(lessonLevel);
-      $("#rd, #rd-empty").prop("hidden", true);
-      if (tq) { $("#rd").prop("hidden", false); renderQuizQuestion(false); }
-      else if (quizResult) { $("#rd").prop("hidden", false); renderQuizResult(); }
-      else if (cur >= 0) renderLessonContent(cur, false);
-      else $("#rd-empty").prop("hidden", false);
+      const activeLessonIndex = tq?.b ?? quizResult?.bookId ?? cur;
+      if (activeLessonIndex >= 0) {
+        cur = activeLessonIndex;
+        renderLessonContent(cur);
+        if (tq) {
+          renderQuizQuestion(false);
+          activateLessonDialogTab("quiz");
+        } else if (quizResult) {
+          renderQuizResult();
+          activateLessonDialogTab("quiz");
+        } else {
+          activateLessonDialogTab("lesson");
+        }
+      } else {
+        $("#rd, #rd-empty").prop("hidden", true);
+      }
       $("#sm").prop("hidden", true);
       $("#simulation-results-open").prop("hidden", true);
       setSimulationStatus("");
@@ -1781,14 +1792,38 @@
         is_reopen: wasOpenedBefore
       });
       renderLessonContent(bookIndex);
+      openLessonDialog("lesson");
       scheduleProgressSave();
     }
 
-    function renderLessonContent(bookIndex, scroll = true) {
+    function activateLessonDialogTab(tabName, { focus = false } = {}) {
+      const tabs = Array.from(document.querySelectorAll(".lesson-dialog-tab"));
+      const activeTab = tabs.find(tab => tab.dataset.lessonTab === tabName);
+      if (!activeTab) throw new Error(`Unknown lesson dialog tab: ${tabName}`);
+
+      tabs.forEach(tab => {
+        const selected = tab === activeTab;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+      document.querySelectorAll(".lesson-dialog-body").forEach(panel => {
+        panel.hidden = panel.id !== activeTab.getAttribute("aria-controls");
+      });
+      if (focus) activeTab.focus();
+    }
+
+    function openLessonDialog(tabName) {
+      activateLessonDialogTab(tabName);
+      const lessonDialog = document.getElementById("lesson-dialog");
+      if (!lessonDialog.open) lessonDialog.showModal();
+    }
+
+    function renderLessonContent(bookIndex) {
       const lesson = LESSONS[bookIndex];
       $("#rd-empty").prop("hidden", true);
       const lessonPanel = $("#rd")[0];
       lessonPanel.hidden = false;
+      $("#lesson-dialog-title").text(lesson.title);
       const passed = done[bookIndex] != null && (!lessonPath.length || done[bookIndex] >= 3);
       const lessonNumber = lessonPath.length
         ? lessonPath.indexOf(lesson.id) + 1
@@ -1797,7 +1832,9 @@
         lessonTitle: translate("lessonTitle", { number: lessonNumber, title: lesson.title }),
         subject: lesson.subject,
         keyIdeasLabel: translate("lessonKeyIdeas"),
-        facts: lesson.facts,
+        facts: lesson.facts
+      });
+      $("#lesson-note-composer").html(renderTemplate("lesson-note-composer-template", {
         thinkingLabel: translate("yourThinking"),
         notePlaceholder: translate("notePlaceholder"),
         saveNoteLabel: translate("saveNote"),
@@ -1806,9 +1843,15 @@
         testLabel: translate(passed ? "testCompleted" : "takeTest"),
         hintIcon: passed ? "bi-check-circle-fill" : "bi-info-circle-fill",
         hintText: translate(passed ? "alreadyCompleted" : lessonPath.length ? "retryNoteOptional" : "noteOptional")
-      });
+      }));
+      $("#quiz-start").html(renderTemplate("lesson-quiz-start-template", {
+        passed,
+        testIcon: passed ? "bi-check-circle-fill" : "bi-patch-question-fill",
+        testLabel: translate(passed ? "testCompleted" : "takeTest")
+      }));
+      $("#quiz-start").prop("hidden", false);
+      $("#quiz-content").empty().prop("hidden", true);
       $("#ta").val(noteDrafts[lesson.id] || "");
-      if (scroll) lessonPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     function renderQuizQuestion(trackView = true) {
@@ -1844,7 +1887,8 @@
           disabled: Boolean(tq.lock)
         };
       });
-      $("#rd").html(renderTemplate("lesson-quiz-template", {
+      $("#quiz-start").prop("hidden", true);
+      $("#quiz-content").prop("hidden", false).html(renderTemplate("lesson-quiz-template", {
         title: lesson.title,
         progressLabel,
         questionCount,
@@ -1949,6 +1993,9 @@
       tq.i += 1;
       if (tq.i < LESSONS[tq.b].questions.length) {
         tq.lock = 0;
+        tq.selectedOptionIndex = null;
+        tq.answerPending = false;
+        tq.answerResult = null;
         renderQuizQuestion();
         scheduleProgressSave();
         return;
@@ -2015,7 +2062,8 @@
       const unlockedText = unlockedBuildings.length
         ? translate("unlockedBuildings", { buildings: unlockedBuildings.map(type => `${BUILDING_DEFINITIONS[type].icon} ${BUILDING_DEFINITIONS[type].name}`).join(", ") })
         : translate(score < 3 ? "needThreePoints" : "noBuildingsUnlocked");
-      $("#rd").html(renderTemplate("lesson-result-template", {
+      $("#quiz-start").prop("hidden", true);
+      $("#quiz-content").prop("hidden", false).html(renderTemplate("lesson-result-template", {
         resultLabel: translate("result", { score }),
         energyLabel: translate("energyEarned", { score: energyEarned ?? score }),
         unlockedText
@@ -2054,6 +2102,7 @@
         renderInterface();
       } else if (button.id === "tt") {
         if (cur < 0 || (done[cur] != null && (!lessonPath.length || done[cur] >= 3))) return;
+        activateLessonDialogTab("quiz");
         quizAttemptCounts[cur] = (quizAttemptCounts[cur] || 0) + 1;
         analytics.setAttemptNo(quizAttemptCounts[cur]);
         currentQuizStartedAt = Date.now();
@@ -3956,10 +4005,31 @@
         $("#building-category-badges").on("click", "button", event => {
           selectUnlockedBuildingCategory(event.currentTarget.dataset.c);
         });
-        $("#rd").on("input", "#ta", event => {
+        $("#notes-tab-panel").on("input", "#ta", event => {
           if (cur < 0 || !progressReady) return;
           noteDrafts[LESSONS[cur].id] = event.currentTarget.value;
           scheduleProgressSave(500);
+        });
+        $("#lesson-dialog-close").on("click", () => {
+          closeCurrentBook();
+          $("#lesson-dialog")[0].close();
+        });
+        $("#lesson-dialog").on("close", closeCurrentBook);
+        $("#lesson-tab-list").on("click", "[role=tab]", event => {
+          activateLessonDialogTab(event.currentTarget.dataset.lessonTab);
+        });
+        $("#lesson-tab-list").on("keydown", "[role=tab]", event => {
+          const tabs = Array.from(document.querySelectorAll(".lesson-dialog-tab"));
+          const currentIndex = tabs.indexOf(event.currentTarget);
+          let nextIndex;
+          if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+          else if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+          else if (event.key === "Home") nextIndex = 0;
+          else if (event.key === "End") nextIndex = tabs.length - 1;
+          else return;
+
+          event.preventDefault();
+          activateLessonDialogTab(tabs[nextIndex].dataset.lessonTab, { focus: true });
         });
         $("#low-energy-dismiss").on("click", () => $("#low-energy-dialog")[0].close());
         $("#low-energy-lessons").on("click", () => {
