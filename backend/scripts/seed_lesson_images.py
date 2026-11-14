@@ -25,6 +25,9 @@ logger = get_logger("backend.scripts.seed_lesson_images")
 
 SessionFactory = Callable[[], Session]
 
+DEFAULT_DIFFICULTY = "easy"
+DEFAULT_LANGUAGE_CODE = "vi"
+
 
 class LessonImageGeneratorProtocol(Protocol):
     """Generate an illustration from serialized lesson content."""
@@ -49,7 +52,11 @@ def seed_missing_lesson_images(
                 Lesson.title,
                 Lesson.content_json,
             )
-            .where(Lesson.primary_media_url.is_(None))
+            .where(
+                Lesson.primary_media_url.is_(None),
+                Lesson.difficulty == DEFAULT_DIFFICULTY,
+                Lesson.language_code == DEFAULT_LANGUAGE_CODE,
+            )
             .order_by(Lesson.id)
         ).all()
 
@@ -59,8 +66,19 @@ def seed_missing_lesson_images(
     failed_count = 0
     total = len(lessons)
     if total == 0:
-        logger.info("No lessons have a NULL primary_media_url.")
+        logger.info(
+            "No lessons have a NULL primary_media_url for difficulty=%s language=%s.",
+            DEFAULT_DIFFICULTY,
+            DEFAULT_LANGUAGE_CODE,
+        )
         return generated_count, reused_count, skipped_count, failed_count
+
+    logger.info(
+        "Found %d lessons with a NULL primary_media_url for difficulty=%s language=%s.",
+        total,
+        DEFAULT_DIFFICULTY,
+        DEFAULT_LANGUAGE_CODE,
+    )
 
     for position, row in enumerate(lessons, start=1):
         try:
