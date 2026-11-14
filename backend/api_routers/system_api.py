@@ -463,7 +463,7 @@ async def update_lesson_media(
 
     service = LessonMediaService()
     new_url = (
-        await service.save_upload(media_file, lesson.key)
+        await service.save_upload(media_file, lesson.key, lesson.language_code)
         if media_file is not None
         else service.validate_url(media_url)
     )
@@ -510,6 +510,7 @@ async def generate_lesson_media(
         service.save_generated_bytes,
         generated.content,
         lesson.key,
+        lesson.language_code,
         generated.media_type,
     )
     service.replace_lesson_media(db, lesson, new_url)

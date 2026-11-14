@@ -9,9 +9,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-from fastapi import HTTPException, UploadFile
 from dotenv import dotenv_values
-from sqlalchemy import select
+from fastapi import HTTPException, UploadFile
+from sqlalchemy import select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -105,7 +105,12 @@ class LessonMediaService:
                 return parsed.path
         return normalized
 
-    async def save_upload(self, upload: UploadFile, lesson_key: str) -> str:
+    async def save_upload(
+        self,
+        upload: UploadFile,
+        lesson_key: str,
+        language_code: str,
+    ) -> str:
         """Save a supported image or video upload and return its public URL."""
         content_type = (upload.content_type or "").lower()
         try:
@@ -124,7 +129,7 @@ class LessonMediaService:
                 content_type,
                 self.uploaded_directory,
                 UPLOADED_MEDIA_ASSET_URL_PREFIX,
-                filename_stem=self._safe_filename_stem(lesson_key),
+                filename_stem=self._lesson_filename_stem(lesson_key, language_code),
             )
         finally:
             await upload.close()
@@ -133,7 +138,10 @@ class LessonMediaService:
         self,
         content: bytes,
         lesson_key: str,
+        language_code: str,
         content_type: str = "image/png",
+        *,
+        overwrite: bool = True,
     ) -> str:
         """Validate and save an AI-generated media asset."""
         return self._save_bytes(
@@ -141,7 +149,8 @@ class LessonMediaService:
             content_type,
             self.generated_directory,
             GENERATED_MEDIA_ASSET_URL_PREFIX,
-            filename_stem=self._safe_filename_stem(lesson_key),
+            filename_stem=self._lesson_filename_stem(lesson_key, language_code),
+            overwrite=overwrite,
         )
 
     def replace_lesson_media(
@@ -157,8 +166,7 @@ class LessonMediaService:
             db.commit()
         except SQLAlchemyError:
             db.rollback()
-            if not self._restore_asset(media_url):
-                self.delete_local_asset(media_url)
+            self._discard_saved_asset(media_url)
             raise
         asset_path = self._asset_path(media_url)
         if asset_path is not None:
@@ -168,6 +176,56 @@ class LessonMediaService:
             and not self._is_referenced_by_another_lesson(db, lesson, previous_url)
         ):
             self.delete_local_asset(previous_url)
+
+    def set_lesson_media_if_empty(
+        self,
+        db: Session,
+        lesson_id: int,
+        lesson_key: str,
+        language_code: str,
+        content: bytes,
+        content_type: str,
+    ) -> str | None:
+        """Store a generated image only after a NULL-guarded update claims the lesson."""
+        extension = ALLOWED_MEDIA_TYPES.get(content_type.lower())
+        if extension is None:
+            raise HTTPException(415, "Media type is not supported")
+        filename = f"{self._lesson_filename_stem(lesson_key, language_code)}{extension}"
+        media_url = f"{GENERATED_MEDIA_ASSET_URL_PREFIX}{filename}"
+        saved = False
+        try:
+            updated_id = db.scalar(
+                update(Lesson)
+                .where(
+                    Lesson.id == lesson_id,
+                    Lesson.key == lesson_key,
+                    Lesson.language_code == language_code,
+                    Lesson.primary_media_url.is_(None),
+                )
+                .values(primary_media_url=media_url)
+                .returning(Lesson.id)
+            )
+            if updated_id is None:
+                db.rollback()
+                return None
+            self.save_generated_bytes(
+                content, lesson_key, language_code, content_type, overwrite=False
+            )
+            saved = True
+            db.commit()
+        except (SQLAlchemyError, HTTPException, OSError):
+            db.rollback()
+            if saved:
+                logger.warning(
+                    "Lesson image database update failed; generated file remains at %s",
+                    media_url,
+                )
+            raise
+        return media_url
+
+    def _discard_saved_asset(self, media_url: str | None) -> None:
+        if not self._restore_asset(media_url):
+            self.delete_local_asset(media_url)
 
     @staticmethod
     def _is_referenced_by_another_lesson(
@@ -199,6 +257,7 @@ class LessonMediaService:
         url_prefix: str,
         *,
         filename_stem: str | None = None,
+        overwrite: bool = True,
     ) -> str:
         """Validate and save media bytes in the source-specific directory."""
         extension = ALLOWED_MEDIA_TYPES.get(content_type.lower())
@@ -214,11 +273,24 @@ class LessonMediaService:
         if not self._has_expected_signature(content_type.lower(), content):
             raise HTTPException(415, "The file does not match its media type")
 
-        directory.mkdir(parents=True, exist_ok=True)
         filename = f"{filename_stem or uuid4().hex}{extension}"
         path = directory / filename
+        if not overwrite:
+            try:
+                directory.mkdir(parents=True, exist_ok=True)
+                with path.open("xb") as target:
+                    target.write(content)
+            except FileExistsError as error:
+                raise HTTPException(
+                    409, f"Media file already exists; refusing to overwrite: {filename}"
+                ) from error
+            except OSError as error:
+                raise HTTPException(500, "Unable to store the media asset") from error
+            return f"{url_prefix}{filename}"
+
         previous_content: bytes | None = None
         try:
+            directory.mkdir(parents=True, exist_ok=True)
             if filename_stem and path.exists():
                 previous_content = path.read_bytes()
             path.write_bytes(content)
@@ -246,6 +318,15 @@ class LessonMediaService:
             key_hash = hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]
             stem = f"{stem[:140]}-{key_hash}"
         return stem
+
+    @classmethod
+    def _lesson_filename_stem(
+        cls,
+        lesson_key: str,
+        language_code: str,
+    ) -> str:
+        """Build a collision-safe filename stem for one lesson translation."""
+        return cls._safe_filename_stem(f"{lesson_key}_{language_code}")
 
     def _asset_path(self, media_url: str | None) -> Path | None:
         if not media_url:

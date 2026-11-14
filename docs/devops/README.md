@@ -147,6 +147,7 @@ Run seed commands from the repository root after configuring `.env`:
 ```sh
 ./seed_data.sh simulation-inputs
 ./seed_data.sh city-map
+./seed_data.sh lesson-images
 ./seed_data.sh --publish
 ./seed_data.sh admin
 ```
@@ -166,6 +167,16 @@ backed-up, single-purpose operation.
   names and does not overwrite existing records.
 - `city-map` seeds 30 reproducible protected-landscape maps (five nature maps
   and 25 generated worlds). Reruns preserve existing map geometry and progress.
+- `lesson-images` generates missing lesson illustrations using LiteLLM. It
+  selects only records with `primary_media_url IS NULL` and conditionally
+  updates each record only while that field remains NULL and the lesson key and
+  language are unchanged. Generated files go to
+  `public/media-assets/generated-assets/` on the machine running the command;
+  that directory must be shared with the API's media storage. The seeder refuses
+  to overwrite an existing file and stops with an error on a filename conflict.
+  Rerunning resumes without replacing existing lesson media. Configure
+  `DATABASE_URL`, `IMAGE_GENERATION_MODEL`, and the selected provider
+  credentials first. Image requests may incur provider charges.
 - `--publish` generates bilingual lesson batches under `data/seed/lessons/`
   and commits validated batches in individual transactions. It requires
   `DATABASE_URL` and provider credentials. For the default OpenAI model, set

@@ -220,9 +220,9 @@ def test_replacing_shared_media_keeps_file_referenced_by_another_lesson(
     system_api, tmp_path
 ):
     _, fixture_data = system_api
-    media_url = "/media-assets/generated-assets/shared-lesson.png"
+    media_url = "/media-assets/generated-assets/shared-lesson_en.png"
     service = LessonMediaService(tmp_path)
-    asset = service.generated_directory / "shared-lesson.png"
+    asset = service.generated_directory / "shared-lesson_en.png"
     asset.parent.mkdir(parents=True)
     asset.write_bytes(b"shared image")
 
@@ -246,7 +246,7 @@ def test_replacing_shared_media_keeps_file_referenced_by_another_lesson(
             title="Vietnamese lesson",
             difficulty="easy",
             creator_type="human",
-            primary_media_url=media_url,
+            primary_media_url="/media-assets/generated-assets/shared-lesson_en.png",
             impact_scores={},
             content_json={},
             answer_key_json={},
@@ -269,8 +269,8 @@ def test_failed_media_commit_restores_previous_same_key_asset(
     with fixture_data["factory"]() as db:
         lesson = db.get(Lesson, 1)
         assert lesson is not None
-        previous_url = f"/media-assets/generated-assets/{lesson.key}.png"
-        asset = service.generated_directory / f"{lesson.key}.png"
+        previous_url = f"/media-assets/generated-assets/{lesson.key}_en.png"
+        asset = service.generated_directory / f"{lesson.key}_en.png"
         asset.parent.mkdir(parents=True)
         asset.write_bytes(b"previous image")
         lesson.primary_media_url = previous_url
@@ -278,6 +278,7 @@ def test_failed_media_commit_restores_previous_same_key_asset(
         new_url = service.save_generated_bytes(
             b"\x89PNG\r\n\x1a\nreplacement",
             lesson.key,
+            lesson.language_code,
         )
 
         def fail_commit():
@@ -304,6 +305,21 @@ def test_media_filename_stem_is_safe_and_key_based(lesson_key, expected):
     assert stem.startswith(expected)
     if "/" in lesson_key:
         assert stem != LessonMediaService._safe_filename_stem("lesson-one")
+
+
+def test_media_filename_stem_distinguishes_language_variants():
+    filename_for_english = LessonMediaService._lesson_filename_stem(
+        "healthcare-easy-003",
+        "en",
+    )
+    filename_for_vietnamese = LessonMediaService._lesson_filename_stem(
+        "healthcare-easy-003",
+        "vi",
+    )
+
+    assert filename_for_english == "healthcare-easy-003_en"
+    assert filename_for_vietnamese == "healthcare-easy-003_vi"
+    assert filename_for_english != filename_for_vietnamese
 
 
 def test_lesson_media_is_admin_only_and_supports_url_upload_and_clear(
@@ -352,9 +368,25 @@ def test_lesson_media_is_admin_only_and_supports_url_upload_and_clear(
     )
     assert upload_response.status_code == 200
     uploaded_url = upload_response.json()["primary_media_url"]
-    assert uploaded_url == "/media-assets/uploaded-assets/lesson-1.png"
+    assert uploaded_url == "/media-assets/uploaded-assets/lesson-1_en.png"
     uploaded_path = tmp_path / uploaded_url.removeprefix("/media-assets/")
     assert uploaded_path.read_bytes().endswith(b"asset")
+
+    replacement_response = session_request(
+        client,
+        "PUT",
+        "/api/system/lessons/1/media",
+        "admin-token",
+        data={
+            "csrfToken": session_request(
+                client, "GET", "/api/auth/csrf", "admin-token"
+            ).json()["csrfToken"]
+        },
+        files={"media_file": ("new.png", b"\x89PNG\r\n\x1a\nreplacement", "image/png")},
+    )
+    assert replacement_response.status_code == 200
+    assert replacement_response.json()["primary_media_url"] == uploaded_url
+    assert uploaded_path.read_bytes().endswith(b"replacement")
 
     clear_response = session_request(
         client,
@@ -430,7 +462,13 @@ def test_lesson_media_rejects_bytes_that_do_not_match_upload_type(system_api):
 
 
 def test_admin_can_generate_lesson_media(system_api, monkeypatch, tmp_path):
-    client, _ = system_api
+    client, fixture_data = system_api
+    with fixture_data["factory"]() as db:
+        lesson = db.get(Lesson, 1)
+        assert lesson is not None
+        lesson.primary_media_url = "https://example.com/previous-image.png"
+        db.commit()
+
     generated = type(
         "GeneratedImage",
         (),
@@ -473,10 +511,25 @@ def test_admin_can_generate_lesson_media(system_api, monkeypatch, tmp_path):
 
     assert response.status_code == 200
     media_url = response.json()["primary_media_url"]
-    assert media_url == "/media-assets/generated-assets/lesson-1.png"
+    assert media_url == "/media-assets/generated-assets/lesson-1_en.png"
     assert (tmp_path / media_url.removeprefix("/media-assets/")).read_bytes().endswith(
         b"ai-image"
     )
+    asset = tmp_path / media_url.removeprefix("/media-assets/")
+    asset.write_bytes(b"\x89PNG\r\n\x1a\nprevious-image")
+    csrf = session_request(
+        client, "GET", "/api/auth/csrf", "admin-token"
+    ).json()["csrfToken"]
+    response = session_request(
+        client,
+        "POST",
+        "/api/system/lessons/1/media/generate",
+        "admin-token",
+        json={"csrfToken": csrf},
+    )
+    assert response.status_code == 200
+    assert response.json()["primary_media_url"] == media_url
+    assert asset.read_bytes().endswith(b"ai-image")
 
 
 @pytest.mark.parametrize("token", ["moderator-token", "admin-token"])

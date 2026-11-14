@@ -21,8 +21,8 @@ if [[ ! -x .venv/bin/python ]]; then
   exit 1
 fi
 
-if [[ ! -f .env && !( ( "${1:-}" == "city-map" || "${1:-}" == "simulation-inputs" ) && -n "${DATABASE_URL:-}" ) ]]; then
-  if [[ "${1:-}" == "city-map" || "${1:-}" == "simulation-inputs" ]]; then
+if [[ ! -f .env && !( ( "${1:-}" == "city-map" || "${1:-}" == "simulation-inputs" || "${1:-}" == "lesson-images" ) && -n "${DATABASE_URL:-}" ) ]]; then
+  if [[ "${1:-}" == "city-map" || "${1:-}" == "simulation-inputs" || "${1:-}" == "lesson-images" ]]; then
     echo "Missing .env. Set DATABASE_URL in the environment or .env before seeding." >&2
   else
     echo "Missing .env. Set OPENAI_API_KEY and DATABASE_URL in .env before seeding." >&2
@@ -59,6 +59,15 @@ if [[ "${1:-}" == "city-map" ]]; then
   fi
   require_dependencies 'import dotenv, sqlalchemy'
   exec .venv/bin/python -m backend.scripts.seed_city_maps
+fi
+
+if [[ "${1:-}" == "lesson-images" ]]; then
+  if [[ "$#" -ne 1 ]]; then
+    echo "Usage: ./seed_data.sh lesson-images" >&2
+    exit 1
+  fi
+  require_dependencies 'import dotenv, fastapi, litellm, sqlalchemy'
+  exec .venv/bin/python -m backend.scripts.seed_lesson_images
 fi
 
 require_dependencies 'import dotenv, openai, sqlalchemy'
