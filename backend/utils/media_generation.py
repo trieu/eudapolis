@@ -1,0 +1,377 @@
+"""Generate lesson illustrations through LiteLLM (Google AI Studio, Vertex AI, and OpenAI)."""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import json
+import math
+import os
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any, cast
+
+import httpx
+import litellm
+from dotenv import load_dotenv
+from litellm.exceptions import APIError
+from litellm.types.utils import ImageResponse
+
+# Default to Google AI Studio's Gemini 3.1 Flash-Lite Image (Nano Banana 2 Lite)
+DEFAULT_IMAGE_MODEL = "gemini/gemini-3.1-flash-lite-image"
+DEFAULT_IMAGE_SIZE = "1024x1024"
+DEFAULT_IMAGE_ASPECT_RATIO = "16:9"
+DEFAULT_IMAGE_QUALITY = "low"
+DEFAULT_TIMEOUT_SECONDS = 300.0
+
+GOOGLE_AI_PROVIDERS = frozenset({"gemini", "google"})
+GOOGLE_ALL_PROVIDERS = frozenset({"gemini", "google", "vertex_ai"})
+
+# Discrete aspect ratios supported by Gemini 3.1 Flash-Lite Image
+SUPPORTED_GEMINI_ASPECT_RATIOS = frozenset(
+    {
+        "1:1",
+        "1:4",
+        "4:1",
+        "1:8",
+        "8:1",
+        "2:3",
+        "3:2",
+        "3:4",
+        "4:3",
+        "4:5",
+        "5:4",
+        "9:16",
+        "16:9",
+        "21:9",
+    }
+)
+
+# Drop unsupported provider-specific parameters automatically when switching providers
+litellm.drop_params = True
+
+
+class ImageGenerationError(RuntimeError):
+    """Raised when an image provider cannot produce a usable image."""
+
+
+@dataclass(frozen=True)
+class GeneratedImage:
+    """Binary image payload and MIME type returned by a provider."""
+
+    content: bytes
+    media_type: str
+
+    def __post_init__(self) -> None:
+        if not self.content:
+            raise ImageGenerationError("Generated image content is empty")
+
+
+@dataclass(frozen=True)
+class ImageGenerationSettings:
+    """Validated configuration for a LiteLLM image-generation request."""
+
+    provider: str
+    model: str
+    api_key: str | None
+    size: str
+    aspect_ratio: str
+    quality: str
+    timeout: float
+    debug: bool = False
+
+    @classmethod
+    def from_environment(cls) -> ImageGenerationSettings:
+        """Load and validate provider settings from environment variables."""
+        load_dotenv(override=True)
+
+        model = os.getenv("IMAGE_GENERATION_MODEL", DEFAULT_IMAGE_MODEL).strip()
+        if not model:
+            raise ImageGenerationError("IMAGE_GENERATION_MODEL must not be empty")
+
+        provider = cls._extract_provider(model)
+        api_key = cls._resolve_api_key(provider)
+        aspect_ratio = (
+            os.getenv("IMAGE_GENERATION_ASPECT_RATIO", "").strip()
+            or DEFAULT_IMAGE_ASPECT_RATIO
+        )
+        if provider in GOOGLE_ALL_PROVIDERS and aspect_ratio not in SUPPORTED_GEMINI_ASPECT_RATIOS:
+            raise ImageGenerationError(
+                f"Unsupported aspect ratio '{aspect_ratio}' for {model}. "
+                f"Supported values: {', '.join(sorted(SUPPORTED_GEMINI_ASPECT_RATIOS))}"
+            )
+
+        timeout = cls._parse_positive_float(
+            os.getenv("IMAGE_GENERATION_TIMEOUT", str(DEFAULT_TIMEOUT_SECONDS)),
+            name="IMAGE_GENERATION_TIMEOUT",
+        )
+        debug = os.getenv("IMAGE_GENERATION_DEBUG", "false").strip().lower() in {
+            "1",
+            "true",
+            "yes",
+        }
+
+        return cls(
+            provider=provider,
+            model=model,
+            api_key=api_key,
+            size=os.getenv("IMAGE_GENERATION_SIZE", "").strip() or DEFAULT_IMAGE_SIZE,
+            aspect_ratio=aspect_ratio,
+            quality=os.getenv("IMAGE_GENERATION_QUALITY", "").strip() or DEFAULT_IMAGE_QUALITY,
+            timeout=timeout,
+            debug=debug,
+        )
+
+    @staticmethod
+    def _extract_provider(model: str) -> str:
+        """Return normalized LiteLLM provider prefix (defaults to 'openai')."""
+        return model.split("/", 1)[0].strip().lower() if "/" in model else "openai"
+
+    @staticmethod
+    def _resolve_api_key(provider: str) -> str | None:
+        """Resolve and validate credentials required for the target provider."""
+        if provider == "openai":
+            api_key = os.getenv("OPENAI_API_KEY") or os.getenv("OPEN_AI_KEY")
+            if not api_key:
+                raise ImageGenerationError(
+                    "OPENAI_API_KEY (or legacy OPEN_AI_KEY) is not configured"
+                )
+            return api_key.strip()
+
+        if provider in GOOGLE_AI_PROVIDERS:
+            api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+            if not api_key:
+                raise ImageGenerationError(
+                    "GEMINI_API_KEY (or GOOGLE_API_KEY) is not configured for Google AI Studio"
+                )
+            return api_key.strip()
+
+        if provider == "vertex_ai":
+            if not (os.getenv("VERTEXAI_PROJECT") or os.getenv("GOOGLE_CLOUD_PROJECT")):
+                raise ImageGenerationError(
+                    "VERTEXAI_PROJECT (or GOOGLE_CLOUD_PROJECT) must be set for Vertex AI"
+                )
+            return None  # Vertex AI authenticates via Application Default Credentials (ADC)
+
+        return None
+
+    @staticmethod
+    def _parse_positive_float(raw_value: str, *, name: str) -> float:
+        """Parse and validate a strictly positive float environment value."""
+        try:
+            parsed = float(raw_value)
+        except ValueError as error:
+            raise ImageGenerationError(f"{name} must be a positive number") from error
+
+        if parsed <= 0:
+            raise ImageGenerationError(f"{name} must be positive")
+        return parsed
+
+
+def build_lesson_image_context(title: str, content: Mapping[str, object]) -> str:
+    """Serialize non-empty lesson fields into clean JSON context for prompt building."""
+    raw_fields = {
+        "title": title.strip(),
+        "summary": content.get("summary"),
+        "facts": content.get("facts"),
+        "learning_objectives": content.get("learning_objectives"),
+        "scenario": content.get("scenario"),
+    }
+    filtered_content = {
+        key: value for key, value in raw_fields.items() if value not in (None, "", [], {})
+    }
+    return json.dumps(filtered_content, ensure_ascii=False, default=str)
+
+
+def build_lesson_image_prompt(lesson_content: str) -> str:
+    """Build a purely visual educational illustration prompt without Vietnamese text rendering."""
+    return f"""
+Context:
+You are creating a purely visual educational illustration for learners in the
+Eudapolis City Planning Game.
+
+Use the lesson below as the factual source of truth. Translate the planning
+situation, stakeholders, constraints, spatial relationships, and trade-offs into
+concrete visual storytelling. Do not reveal the correct answer or invent facts,
+statistics, city names, or unrelated details.
+
+LESSON (for semantic context only — DO NOT render any words from this text):
+{lesson_content}
+
+Visual direction:
+- Create one coherent isometric city-planning scene with relevant buildings,
+  infrastructure, public spaces, transportation, and people.
+- Express states, connections, and comparisons using universal visual cues
+  (e.g., color-coded pathways, signal waves, broken vs. active utility lines,
+  weather effects, icons, or split/before-and-after spatial zones) instead of
+  written labels.
+
+Strict text & typography rules:
+- ZERO Vietnamese text, ZERO non-English characters, and ZERO floating captions,
+  banners, street signs, or callout labels anywhere in the image.
+- Never copy or transcribe words from the LESSON into the artwork.
+- The ONLY allowed text in the entire image is a clean, small sans-serif
+  "Eudapolis" watermark in the top-right corner.
+
+Visual style:
+- Modern isometric city-planning simulation game art.
+- Clean, colorful, accessible, and realistic urban layout.
+- Simplified 3D objects with clear visual hierarchy.
+- Landscape 16:9 widescreen composition.
+""".strip()
+
+
+class LessonImageGenerator:
+    """Generate lesson illustrations through LiteLLM across supported providers."""
+
+    def __init__(self, settings: ImageGenerationSettings | None = None) -> None:
+        self.settings = settings or ImageGenerationSettings.from_environment()
+        if self.settings.debug:
+            litellm.turn_on_debug()  # type: ignore[no-untyped-call]
+
+    def generate(self, lesson_content: str) -> GeneratedImage:
+        """Generate a single lesson illustration from serialized lesson content."""
+        prompt = build_lesson_image_prompt(lesson_content)
+        try:
+            if self._uses_gemini_generate_content():
+                return self._generate_via_completion(prompt)
+            return self._generate_via_image_endpoint(prompt)
+        except APIError as error:
+            raise ImageGenerationError(f"The image provider request failed: {error}") from error
+
+    def _uses_gemini_generate_content(self) -> bool:
+        """Return True for Gemini native multimodal image models (e.g. gemini-3.1-flash-lite-image)."""
+        model_id = self.settings.model.split("/", 1)[-1].lower()
+        return "gemini-" in model_id and "image" in model_id
+
+    def _generate_via_completion(self, prompt: str) -> GeneratedImage:
+        """Generate an image via Gemini's native generateContent endpoint through LiteLLM."""
+        # Gemini 3.1 Flash-Lite Image supports 1K (1024px) output only; 2K/4K are unsupported
+        image_config: dict[str, str] = {"aspectRatio": self.settings.aspect_ratio}
+        if "flash-lite-image" in self.settings.model.lower():
+            image_config["imageSize"] = "1K"
+
+        request_kwargs: dict[str, Any] = {
+            "model": self.settings.model,
+            "messages": [{"role": "user", "content": prompt}],
+            "modalities": ["image", "text"],
+            "timeout": math.ceil(self.settings.timeout),
+            "extra_body": {
+                "generationConfig": {
+                    "imageConfig": image_config,
+                }
+            },
+        }
+        if self.settings.api_key:
+            request_kwargs["api_key"] = self.settings.api_key
+
+        response = litellm.completion(**request_kwargs)
+        image_ref = self._extract_completion_image_url(response)
+        return self._resolve_image_reference(image_ref)
+
+    def _generate_via_image_endpoint(self, prompt: str) -> GeneratedImage:
+        """Generate an image via LiteLLM's image_generation endpoint (Imagen / OpenAI)."""
+        request_kwargs: dict[str, Any] = {
+            "model": self.settings.model,
+            "prompt": prompt,
+            "n": 1,
+            "timeout": math.ceil(self.settings.timeout),
+        }
+        if self.settings.api_key:
+            request_kwargs["api_key"] = self.settings.api_key
+
+        if self.settings.provider in GOOGLE_ALL_PROVIDERS:
+            request_kwargs["aspect_ratio"] = self.settings.aspect_ratio
+        else:
+            request_kwargs["size"] = self.settings.size
+            request_kwargs["quality"] = self.settings.quality
+
+        response = cast(ImageResponse, litellm.image_generation(**request_kwargs))
+        if not response.data:
+            raise ImageGenerationError("The image provider returned no image")
+
+        first_item = response.data[0]
+        encoded_b64 = self._read_attr_or_key(first_item, "b64_json")
+        if isinstance(encoded_b64, str) and encoded_b64:
+            return self._decode_base64(encoded_b64, media_type="image/png")
+
+        image_url = self._read_attr_or_key(first_item, "url")
+        if isinstance(image_url, str) and image_url:
+            return self._download_image(image_url)
+
+        raise ImageGenerationError("The image provider returned no usable image data")
+
+    def _extract_completion_image_url(self, response: Any) -> str:
+        """Extract a base64 data URI or remote image URL from a multimodal completion response."""
+        choices = getattr(response, "choices", None) or []
+        if not choices:
+            raise ImageGenerationError("The completion provider returned no choices")
+
+        message = getattr(choices[0], "message", None)
+
+        # Standard LiteLLM v1.77+ structure: message.images = [{"image_url": {"url": "data:..."}}]
+        images = getattr(message, "images", None) or []
+        if images:
+            image_url_obj = self._read_attr_or_key(images[0], "image_url")
+            url = self._read_attr_or_key(image_url_obj, "url")
+            if isinstance(url, str) and url:
+                return url
+
+        # Fallback if a proxy returns multimodal content blocks inside message.content
+        content = getattr(message, "content", None)
+        if isinstance(content, list):
+            for block in content:
+                image_url_obj = self._read_attr_or_key(block, "image_url")
+                url = self._read_attr_or_key(image_url_obj, "url")
+                if isinstance(url, str) and url:
+                    return url
+
+        raise ImageGenerationError(
+            f"Model '{self.settings.model}' returned no image output in completion response."
+        )
+
+    def _resolve_image_reference(self, image_ref: str) -> GeneratedImage:
+        """Convert either an inline base64 data URI or an HTTP URL into GeneratedImage."""
+        if image_ref.startswith("data:"):
+            if "," not in image_ref:
+                raise ImageGenerationError("Malformed data URI returned by image provider")
+            header, b64_payload = image_ref.split(",", 1)
+            media_type = header.removeprefix("data:").split(";", 1)[0] or "image/png"
+            return self._decode_base64(b64_payload, media_type=media_type)
+
+        return self._download_image(image_ref)
+
+    @staticmethod
+    def _decode_base64(encoded: str, *, media_type: str) -> GeneratedImage:
+        """Decode a base64 string into validated image bytes."""
+        try:
+            raw_bytes = base64.b64decode(encoded, validate=True)
+        except (binascii.Error, ValueError) as error:
+            raise ImageGenerationError("The image provider returned invalid base64 data") from error
+        return GeneratedImage(content=raw_bytes, media_type=media_type)
+
+    def _download_image(self, image_url: str) -> GeneratedImage:
+        """Download a temporary provider image URL before expiration."""
+        try:
+            response = httpx.get(
+                image_url,
+                follow_redirects=True,
+                timeout=self.settings.timeout,
+            )
+            response.raise_for_status()
+        except httpx.HTTPError as error:
+            raise ImageGenerationError("The generated image could not be downloaded") from error
+
+        media_type = response.headers.get("content-type", "image/png").split(";", 1)[0].strip()
+        if not media_type.startswith("image/"):
+            raise ImageGenerationError("The image provider returned a non-image asset")
+        return GeneratedImage(content=response.content, media_type=media_type)
+
+    @staticmethod
+    def _read_attr_or_key(target: object, key: str) -> object:
+        """Safely read a field from either a Mapping or an arbitrary object."""
+        if target is None:
+            return None
+        if isinstance(target, Mapping):
+            return target.get(key)
+        return getattr(target, key, None)

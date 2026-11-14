@@ -282,6 +282,32 @@ def test_seed_content_and_languages(api):
         assert len(db.scalars(select(Lesson)).all()) == 2 * lesson_count
 
 
+def test_public_lesson_includes_primary_media_url(api):
+    client, factory = api
+    with factory() as db:
+        lesson = db.scalar(
+            select(Lesson).where(
+                Lesson.language_code == "en",
+                Lesson.status == "published",
+                Lesson.difficulty == "easy",
+            )
+        )
+        assert lesson is not None
+        lesson.primary_media_url = "https://example.com/lesson.png"
+        lesson_key = lesson.key
+        db.commit()
+
+    response = client.get(
+        "/api/content",
+        params={"language": "en", "difficulty": "easy", "page_size": 500},
+    )
+    assert response.status_code == 200
+    lesson_data = next(
+        item for item in response.json()["lessons"] if item["id"] == lesson_key
+    )
+    assert lesson_data["primaryMediaUrl"] == "https://example.com/lesson.png"
+
+
 def test_building_educational_content_is_localized_and_does_not_change_simulation(
     api, baseline_simulation_inputs, monkeypatch
 ):

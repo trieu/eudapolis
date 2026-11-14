@@ -128,6 +128,7 @@ class CachedStaticFiles(StaticFiles):
 router = APIRouter()
 static_files = CachedStaticFiles(directory=PUBLIC, html=True, cache_enabled=config.cache_static_assets)
 media_static_files = StaticFiles(directory=PUBLIC / "media")
+media_asset_static_files = StaticFiles(directory=PUBLIC / "media-assets")
 
 
 @router.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse, include_in_schema=False)

@@ -5,7 +5,18 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+import anyio
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    UploadFile,
+)
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
@@ -37,11 +48,17 @@ from backend.services.city_maps import (
 )
 from backend.services.housing import HousingThresholds
 from backend.services.insights_report import generate_insights_report
+from backend.services.lesson_media import LessonMediaService
 from backend.services import system_management
 from backend.utils.accounts import check_password, hasher, normalize_email
 from backend.utils.catalog import load_catalog
 from backend.utils.database import get_db
 from backend.utils.logging_utils import get_logger
+from backend.utils.media_generation import (
+    ImageGenerationError,
+    LessonImageGenerator,
+    build_lesson_image_context,
+)
 from backend.utils import redis_utils
 
 router = APIRouter(prefix="/api/system")
@@ -270,6 +287,10 @@ class DeleteRequest(SystemModel):
     csrfToken: str = Field(min_length=1, max_length=256)
 
 
+class LessonMediaGenerationRequest(SystemModel):
+    csrfToken: str = Field(min_length=1, max_length=256)
+
+
 @router.post("/city-maps", status_code=201)
 def create_map(
     body: CityMapPayload,
@@ -410,6 +431,94 @@ def update_lesson(
         fields.add("unlock_category_id")
     system_management.log_manager_mutation(
         current, "updated", "lesson", lesson.id, fields
+    )
+    redis_utils.invalidate_content_cache(["en", "vi"])
+    return system_management.lesson_data(lesson)
+
+
+@router.put("/lessons/{lesson_id}/media")
+async def update_lesson_media(
+    lesson_id: int,
+    request: Request,
+    csrfToken: str = Form(...),
+    media_url: str | None = Form(default=None),
+    media_file: UploadFile | None = File(default=None),
+    clear_media: bool = Form(default=False),
+    current: UserProfile = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Set, replace, or clear a lesson's primary media as an administrator."""
+    consume_csrf(request, db, csrfToken)
+    lesson = db.get(Lesson, lesson_id)
+    if lesson is None:
+        raise HTTPException(404, "Lesson not found")
+    if (
+        media_file is None
+        and (media_url is None or not media_url.strip())
+        and not clear_media
+    ):
+        raise HTTPException(422, "Provide a media URL, upload, or clear_media=true")
+    if media_file is not None and media_url is not None and media_url.strip():
+        raise HTTPException(422, "Choose either a media URL or an uploaded file")
+
+    service = LessonMediaService()
+    new_url = (
+        await service.save_upload(media_file, lesson.key)
+        if media_file is not None
+        else service.validate_url(media_url)
+    )
+    service.replace_lesson_media(db, lesson, new_url)
+    system_management.log_manager_mutation(
+        current,
+        "updated",
+        "lesson",
+        lesson.id,
+        ("primary_media_url",),
+    )
+    redis_utils.invalidate_content_cache(["en", "vi"])
+    return system_management.lesson_data(lesson)
+
+
+@router.post("/lessons/{lesson_id}/media/generate")
+async def generate_lesson_media(
+    lesson_id: int,
+    body: LessonMediaGenerationRequest,
+    request: Request,
+    current: UserProfile = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Generate and save a lesson illustration as an administrator."""
+    consume_csrf(request, db, body.csrfToken)
+    lesson = db.get(Lesson, lesson_id)
+    if lesson is None:
+        raise HTTPException(404, "Lesson not found")
+
+    lesson_content = build_lesson_image_context(
+        lesson.title,
+        lesson.content_json,
+    )
+    try:
+        generated = await anyio.to_thread.run_sync(
+            LessonImageGenerator().generate,
+            lesson_content,
+        )
+    except ImageGenerationError as error:
+        raise HTTPException(502, str(error)) from error
+
+    service = LessonMediaService()
+    new_url = await anyio.to_thread.run_sync(
+        service.save_generated_bytes,
+        generated.content,
+        lesson.key,
+        generated.media_type,
+    )
+    service.replace_lesson_media(db, lesson, new_url)
+    system_management.log_manager_mutation(
+        current,
+        "updated",
+        "lesson",
+        lesson.id,
+        ("primary_media_url",),
     )
     redis_utils.invalidate_content_cache(["en", "vi"])
     return system_management.lesson_data(lesson)

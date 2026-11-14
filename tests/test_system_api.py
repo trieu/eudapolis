@@ -5,6 +5,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -25,6 +26,8 @@ from backend.utils.accounts import hasher
 from backend.utils.catalog import load_catalog
 from backend.utils.database import get_db
 from backend.api_routers.api_common import digest
+from backend.services.lesson_media import LessonMediaService
+from backend.services.system_management import _media_asset_origin
 
 
 @pytest.fixture
@@ -163,6 +166,317 @@ def test_system_roles_are_enforced(system_api):
     assert session_request(client, "GET", "/api/system/profiles", "moderator-token").status_code == 200
 
     assert session_request(client, "GET", "/api/system/profiles", "admin-token").status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("domain", "expected"),
+    [
+        ("eudapolis.example.com", "https://eudapolis.example.com"),
+        ("http://localhost:8686", "http://localhost:8686"),
+    ],
+)
+def test_domain_builds_admin_media_origin(monkeypatch, domain, expected):
+    monkeypatch.setenv("DOMAIN", domain)
+    assert _media_asset_origin() == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (
+            "https://eudapolis.example.com/media-assets/generated-assets/lesson.png",
+            "/media-assets/generated-assets/lesson.png",
+        ),
+        (
+            "https://images.example.org/lesson.png",
+            "https://images.example.org/lesson.png",
+        ),
+        (
+            "https://eudapolis.example.com/media-assets/uploaded-assets/lesson.png?v=2",
+            "/media-assets/uploaded-assets/lesson.png",
+        ),
+    ],
+)
+def test_local_media_urls_are_stored_relative_to_domain(
+    monkeypatch, value, expected
+):
+    monkeypatch.setenv("DOMAIN", "eudapolis.example.com")
+    assert LessonMediaService().validate_url(value) == expected
+
+
+def test_media_cleanup_rejects_traversal_paths(tmp_path):
+    media_directory = tmp_path / "media-assets"
+    manual_asset = tmp_path / "lesson-cover.png"
+    manual_asset.write_bytes(b"manual asset")
+
+    LessonMediaService(media_directory).delete_local_asset(
+        "/media-assets/uploaded-assets/../lesson-cover.png"
+    )
+
+    assert manual_asset.exists()
+
+
+def test_replacing_shared_media_keeps_file_referenced_by_another_lesson(
+    system_api, tmp_path
+):
+    _, fixture_data = system_api
+    media_url = "/media-assets/generated-assets/shared-lesson.png"
+    service = LessonMediaService(tmp_path)
+    asset = service.generated_directory / "shared-lesson.png"
+    asset.parent.mkdir(parents=True)
+    asset.write_bytes(b"shared image")
+
+    with fixture_data["factory"]() as db:
+        first = Lesson(
+            key="shared-lesson",
+            language_code="en",
+            title="English lesson",
+            difficulty="easy",
+            creator_type="human",
+            primary_media_url=media_url,
+            impact_scores={},
+            content_json={},
+            answer_key_json={},
+            metadata_json={},
+            status="draft",
+        )
+        second = Lesson(
+            key="shared-lesson",
+            language_code="vi",
+            title="Vietnamese lesson",
+            difficulty="easy",
+            creator_type="human",
+            primary_media_url=media_url,
+            impact_scores={},
+            content_json={},
+            answer_key_json={},
+            metadata_json={},
+            status="draft",
+        )
+        db.add_all((first, second))
+        db.commit()
+        service.replace_lesson_media(db, first, None)
+
+    assert asset.read_bytes() == b"shared image"
+
+
+def test_failed_media_commit_restores_previous_same_key_asset(
+    system_api, monkeypatch, tmp_path
+):
+    _, fixture_data = system_api
+    service = LessonMediaService(tmp_path)
+
+    with fixture_data["factory"]() as db:
+        lesson = db.get(Lesson, 1)
+        assert lesson is not None
+        previous_url = f"/media-assets/generated-assets/{lesson.key}.png"
+        asset = service.generated_directory / f"{lesson.key}.png"
+        asset.parent.mkdir(parents=True)
+        asset.write_bytes(b"previous image")
+        lesson.primary_media_url = previous_url
+        db.commit()
+        new_url = service.save_generated_bytes(
+            b"\x89PNG\r\n\x1a\nreplacement",
+            lesson.key,
+        )
+
+        def fail_commit():
+            raise SQLAlchemyError("simulated commit failure")
+
+        monkeypatch.setattr(db, "commit", fail_commit)
+
+        with pytest.raises(SQLAlchemyError, match="simulated commit failure"):
+            service.replace_lesson_media(db, lesson, new_url)
+
+    assert asset.read_bytes() == b"previous image"
+
+
+@pytest.mark.parametrize(
+    ("lesson_key", "expected"),
+    [
+        ("religion-medium-004", "religion-medium-004"),
+        ("lesson/one", "lesson-one-"),
+    ],
+)
+def test_media_filename_stem_is_safe_and_key_based(lesson_key, expected):
+    stem = LessonMediaService._safe_filename_stem(lesson_key)
+
+    assert stem.startswith(expected)
+    if "/" in lesson_key:
+        assert stem != LessonMediaService._safe_filename_stem("lesson-one")
+
+
+def test_lesson_media_is_admin_only_and_supports_url_upload_and_clear(
+    system_api, monkeypatch, tmp_path
+):
+    client, _ = system_api
+    monkeypatch.setattr(
+        "backend.api_routers.system_api.LessonMediaService",
+        lambda: LessonMediaService(tmp_path),
+    )
+
+    assert session_request(
+        client,
+        "PUT",
+        "/api/system/lessons/1/media",
+        "moderator-token",
+        data={"csrfToken": "csrf", "media_url": "https://example.com/lesson.jpg"},
+    ).status_code == 403
+
+    url_response = session_request(
+        client,
+        "PUT",
+        "/api/system/lessons/1/media",
+        "admin-token",
+        data={
+            "csrfToken": session_request(
+                client, "GET", "/api/auth/csrf", "admin-token"
+            ).json()["csrfToken"],
+            "media_url": "https://example.com/lesson.jpg",
+        },
+    )
+    assert url_response.status_code == 200
+    assert url_response.json()["primary_media_url"] == "https://example.com/lesson.jpg"
+
+    upload_response = session_request(
+        client,
+        "PUT",
+        "/api/system/lessons/1/media",
+        "admin-token",
+        data={
+            "csrfToken": session_request(
+                client, "GET", "/api/auth/csrf", "admin-token"
+            ).json()["csrfToken"]
+        },
+        files={"media_file": ("lesson.png", b"\x89PNG\r\n\x1a\nasset", "image/png")},
+    )
+    assert upload_response.status_code == 200
+    uploaded_url = upload_response.json()["primary_media_url"]
+    assert uploaded_url == "/media-assets/uploaded-assets/lesson-1.png"
+    uploaded_path = tmp_path / uploaded_url.removeprefix("/media-assets/")
+    assert uploaded_path.read_bytes().endswith(b"asset")
+
+    clear_response = session_request(
+        client,
+        "PUT",
+        "/api/system/lessons/1/media",
+        "admin-token",
+        data={
+            "csrfToken": session_request(
+                client, "GET", "/api/auth/csrf", "admin-token"
+            ).json()["csrfToken"],
+            "media_url": "",
+            "clear_media": "true",
+        },
+    )
+    assert clear_response.status_code == 200
+    assert clear_response.json()["primary_media_url"] is None
+    assert not uploaded_path.exists()
+
+
+@pytest.mark.parametrize(
+    "media_url",
+    ["javascript:alert(1)", "data:image/png;base64,abc", "not-a-url"],
+)
+def test_lesson_media_rejects_non_http_urls(system_api, media_url):
+    client, _ = system_api
+    response = session_request(
+        client,
+        "PUT",
+        "/api/system/lessons/1/media",
+        "admin-token",
+        data={
+            "csrfToken": session_request(
+                client, "GET", "/api/auth/csrf", "admin-token"
+            ).json()["csrfToken"],
+            "media_url": media_url,
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_lesson_media_rejects_unsupported_upload_type(system_api):
+    client, _ = system_api
+    response = session_request(
+        client,
+        "PUT",
+        "/api/system/lessons/1/media",
+        "admin-token",
+        data={
+            "csrfToken": session_request(
+                client, "GET", "/api/auth/csrf", "admin-token"
+            ).json()["csrfToken"]
+        },
+        files={"media_file": ("lesson.txt", b"not media", "text/plain")},
+    )
+    assert response.status_code == 415
+
+
+def test_lesson_media_rejects_bytes_that_do_not_match_upload_type(system_api):
+    client, _ = system_api
+    response = session_request(
+        client,
+        "PUT",
+        "/api/system/lessons/1/media",
+        "admin-token",
+        data={
+            "csrfToken": session_request(
+                client, "GET", "/api/auth/csrf", "admin-token"
+            ).json()["csrfToken"]
+        },
+        files={"media_file": ("lesson.png", b"not a png", "image/png")},
+    )
+    assert response.status_code == 415
+
+
+def test_admin_can_generate_lesson_media(system_api, monkeypatch, tmp_path):
+    client, _ = system_api
+    generated = type(
+        "GeneratedImage",
+        (),
+        {"content": b"\x89PNG\r\n\x1a\nai-image", "media_type": "image/png"},
+    )()
+
+    class FakeLessonImageGenerator:
+        def generate(self, lesson_content):
+            assert "Lesson" in lesson_content
+            return generated
+
+    monkeypatch.setattr(
+        "backend.api_routers.system_api.LessonImageGenerator",
+        FakeLessonImageGenerator,
+    )
+    monkeypatch.setattr(
+        "backend.api_routers.system_api.LessonMediaService",
+        lambda: LessonMediaService(tmp_path),
+    )
+
+    moderator_response = session_request(
+        client,
+        "POST",
+        "/api/system/lessons/1/media/generate",
+        "moderator-token",
+        json={"csrfToken": "csrf"},
+    )
+    assert moderator_response.status_code == 403
+
+    csrf = session_request(
+        client, "GET", "/api/auth/csrf", "admin-token"
+    ).json()["csrfToken"]
+    response = session_request(
+        client,
+        "POST",
+        "/api/system/lessons/1/media/generate",
+        "admin-token",
+        json={"csrfToken": csrf},
+    )
+
+    assert response.status_code == 200
+    media_url = response.json()["primary_media_url"]
+    assert media_url == "/media-assets/generated-assets/lesson-1.png"
+    assert (tmp_path / media_url.removeprefix("/media-assets/")).read_bytes().endswith(
+        b"ai-image"
+    )
 
 
 @pytest.mark.parametrize("token", ["moderator-token", "admin-token"])

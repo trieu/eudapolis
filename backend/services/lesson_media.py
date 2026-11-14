@@ -1,0 +1,327 @@
+"""Validation and storage for lesson primary media assets."""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+from pathlib import Path
+from urllib.parse import urlsplit
+from uuid import uuid4
+
+from fastapi import HTTPException, UploadFile
+from dotenv import dotenv_values
+from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from backend.api_routers.api_common import PUBLIC
+from backend.models.lesson import Lesson
+from backend.utils.logging_utils import get_logger
+
+MEDIA_ASSET_DIRECTORY = PUBLIC / "media-assets"
+LEGACY_MEDIA_ASSET_URL_PREFIX = "/media-assets/"
+GENERATED_MEDIA_ASSET_URL_PREFIX = "/media-assets/generated-assets/"
+UPLOADED_MEDIA_ASSET_URL_PREFIX = "/media-assets/uploaded-assets/"
+MAX_MEDIA_ASSET_BYTES = 10 * 1024 * 1024
+ALLOWED_MEDIA_TYPES = {
+    "image/avif": ".avif",
+    "image/gif": ".gif",
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+    "video/mp4": ".mp4",
+    "video/ogg": ".ogv",
+    "video/webm": ".webm",
+}
+MANAGED_UUID_ASSET_NAME = re.compile(
+    r"^[0-9a-f]{32}\.(?:avif|gif|jpg|mp4|ogv|ogg|png|webm|webp)$"
+)
+MANAGED_KEY_ASSET_NAME = re.compile(
+    r"^[A-Za-z0-9][A-Za-z0-9._-]{0,159}\.(?:avif|gif|jpg|mp4|ogv|ogg|png|webm|webp)$"
+)
+logger = get_logger("backend.services.lesson_media")
+
+
+def media_asset_origin() -> str | None:
+    """Return DOMAIN as an absolute origin for browser-facing media URLs."""
+    domain = os.getenv("DOMAIN") or dotenv_values(".env").get("DOMAIN")
+    if not domain:
+        return None
+    normalized = domain.strip().rstrip("/")
+    parsed = urlsplit(normalized if "://" in normalized else f"//{normalized}")
+    if parsed.scheme not in {"", "http", "https"} or not parsed.netloc:
+        return None
+    if parsed.scheme:
+        return f"{parsed.scheme}://{parsed.netloc}"
+    hostname = parsed.hostname or ""
+    scheme = "http" if hostname in {"localhost", "127.0.0.1", "::1"} else "https"
+    return f"{scheme}://{parsed.netloc}"
+
+
+class LessonMediaService:
+    """Validate remote media URLs and persist uploaded lesson assets."""
+
+    def __init__(
+        self,
+        directory: Path = MEDIA_ASSET_DIRECTORY,
+        *,
+        max_bytes: int = MAX_MEDIA_ASSET_BYTES,
+    ):
+        if max_bytes < 1:
+            raise ValueError("max_bytes must be positive")
+        self.directory = directory
+        self.generated_directory = directory / "generated-assets"
+        self.uploaded_directory = directory / "uploaded-assets"
+        self.max_bytes = max_bytes
+        self._asset_backups: dict[Path, bytes] = {}
+
+    def validate_url(self, value: str | None) -> str | None:
+        """Return a normalized HTTP(S) URL, or ``None`` to clear media."""
+        if value is None:
+            return None
+        normalized = value.strip()
+        if not normalized:
+            return None
+        if len(normalized) > 500 or any(ord(char) < 32 for char in normalized):
+            raise HTTPException(422, "Media URL must be at most 500 valid characters")
+        try:
+            parsed = urlsplit(normalized)
+        except ValueError as error:
+            raise HTTPException(
+                422,
+                "Media URL must be an absolute HTTP or HTTPS URL",
+            ) from error
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            raise HTTPException(422, "Media URL must be an absolute HTTP or HTTPS URL")
+        origin = media_asset_origin()
+        if origin:
+            configured_origin = urlsplit(origin)
+            if (
+                parsed.scheme.lower() == configured_origin.scheme.lower()
+                and parsed.netloc.lower() == configured_origin.netloc.lower()
+                and parsed.path.startswith("/media-assets/")
+            ):
+                return parsed.path
+        return normalized
+
+    async def save_upload(self, upload: UploadFile, lesson_key: str) -> str:
+        """Save a supported image or video upload and return its public URL."""
+        content_type = (upload.content_type or "").lower()
+        try:
+            chunks: list[bytes] = []
+            total = 0
+            while chunk := await upload.read(64 * 1024):
+                total += len(chunk)
+                if total > self.max_bytes:
+                    raise HTTPException(
+                        413,
+                        f"Media upload exceeds the {self.max_bytes // (1024 * 1024)} MB limit",
+                    )
+                chunks.append(chunk)
+            return self._save_bytes(
+                b"".join(chunks),
+                content_type,
+                self.uploaded_directory,
+                UPLOADED_MEDIA_ASSET_URL_PREFIX,
+                filename_stem=self._safe_filename_stem(lesson_key),
+            )
+        finally:
+            await upload.close()
+
+    def save_generated_bytes(
+        self,
+        content: bytes,
+        lesson_key: str,
+        content_type: str = "image/png",
+    ) -> str:
+        """Validate and save an AI-generated media asset."""
+        return self._save_bytes(
+            content,
+            content_type,
+            self.generated_directory,
+            GENERATED_MEDIA_ASSET_URL_PREFIX,
+            filename_stem=self._safe_filename_stem(lesson_key),
+        )
+
+    def replace_lesson_media(
+        self,
+        db: Session,
+        lesson: Lesson,
+        media_url: str | None,
+    ) -> None:
+        """Persist a lesson media URL and remove its previous managed asset."""
+        previous_url = lesson.primary_media_url
+        lesson.primary_media_url = media_url
+        try:
+            db.commit()
+        except SQLAlchemyError:
+            db.rollback()
+            if not self._restore_asset(media_url):
+                self.delete_local_asset(media_url)
+            raise
+        asset_path = self._asset_path(media_url)
+        if asset_path is not None:
+            self._asset_backups.pop(asset_path, None)
+        if (
+            previous_url != media_url
+            and not self._is_referenced_by_another_lesson(db, lesson, previous_url)
+        ):
+            self.delete_local_asset(previous_url)
+
+    @staticmethod
+    def _is_referenced_by_another_lesson(
+        db: Session,
+        lesson: Lesson,
+        media_url: str | None,
+    ) -> bool:
+        if not media_url or not media_url.startswith((
+            GENERATED_MEDIA_ASSET_URL_PREFIX,
+            UPLOADED_MEDIA_ASSET_URL_PREFIX,
+            LEGACY_MEDIA_ASSET_URL_PREFIX,
+        )):
+            return False
+        other_lesson_id = db.scalar(
+            select(Lesson.id)
+            .where(
+                Lesson.primary_media_url == media_url,
+                Lesson.id != lesson.id,
+            )
+            .limit(1)
+        )
+        return other_lesson_id is not None
+
+    def _save_bytes(
+        self,
+        content: bytes,
+        content_type: str,
+        directory: Path,
+        url_prefix: str,
+        *,
+        filename_stem: str | None = None,
+    ) -> str:
+        """Validate and save media bytes in the source-specific directory."""
+        extension = ALLOWED_MEDIA_TYPES.get(content_type.lower())
+        if extension is None:
+            raise HTTPException(415, "Media type is not supported")
+        if not content:
+            raise HTTPException(422, "The media file is empty")
+        if len(content) > self.max_bytes:
+            raise HTTPException(
+                413,
+                f"Media exceeds the {self.max_bytes // (1024 * 1024)} MB limit",
+            )
+        if not self._has_expected_signature(content_type.lower(), content):
+            raise HTTPException(415, "The file does not match its media type")
+
+        directory.mkdir(parents=True, exist_ok=True)
+        filename = f"{filename_stem or uuid4().hex}{extension}"
+        path = directory / filename
+        previous_content: bytes | None = None
+        try:
+            if filename_stem and path.exists():
+                previous_content = path.read_bytes()
+            path.write_bytes(content)
+            if previous_content is not None:
+                self._asset_backups[path] = previous_content
+        except OSError as error:
+            if previous_content is not None:
+                try:
+                    path.write_bytes(previous_content)
+                except OSError:
+                    logger.warning("Unable to restore media asset after write failure: %s", path)
+            else:
+                self._remove_path(path)
+            raise HTTPException(500, "Unable to store the media asset") from error
+        return f"{url_prefix}{path.name}"
+
+    @staticmethod
+    def _safe_filename_stem(lesson_key: str) -> str:
+        """Create a safe, collision-resistant, readable filename from a lesson key."""
+        key = lesson_key.strip()
+        stem = re.sub(r"[^A-Za-z0-9._-]+", "-", key).strip(".-")
+        if not stem:
+            raise HTTPException(422, "Lesson key cannot be used for a media filename")
+        if stem != key:
+            key_hash = hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]
+            stem = f"{stem[:140]}-{key_hash}"
+        return stem
+
+    def _asset_path(self, media_url: str | None) -> Path | None:
+        if not media_url:
+            return None
+        for prefix, directory in (
+            (GENERATED_MEDIA_ASSET_URL_PREFIX, self.generated_directory),
+            (UPLOADED_MEDIA_ASSET_URL_PREFIX, self.uploaded_directory),
+            (LEGACY_MEDIA_ASSET_URL_PREFIX, self.directory),
+        ):
+            if media_url.startswith(prefix):
+                return directory / media_url.removeprefix(prefix)
+        return None
+
+    def _restore_asset(self, media_url: str | None) -> bool:
+        path = self._asset_path(media_url)
+        if path is None:
+            return False
+        backup = self._asset_backups.pop(path, None)
+        if backup is None:
+            return False
+        try:
+            path.write_bytes(backup)
+        except OSError:
+            logger.warning("Unable to restore previous media asset: %s", path)
+            return False
+        return True
+
+    @staticmethod
+    def _has_expected_signature(content_type: str, content: bytes) -> bool:
+        """Reject files whose bytes do not match the declared media type."""
+        signature_matches = {
+            "image/gif": content.startswith((b"GIF87a", b"GIF89a")),
+            "image/jpeg": content.startswith(b"\xff\xd8\xff"),
+            "image/png": content.startswith(b"\x89PNG\r\n\x1a\n"),
+            "image/webp": content[:4] == b"RIFF" and content[8:12] == b"WEBP",
+            "image/avif": content[4:12] in {b"ftypavif", b"ftypavis"},
+            "video/mp4": content[4:8] == b"ftyp",
+            "video/ogg": content.startswith(b"OggS"),
+            "video/webm": content.startswith(b"\x1a\x45\xdf\xa3"),
+        }
+        return signature_matches.get(content_type, False)
+
+    def delete_local_asset(self, media_url: str | None) -> None:
+        """Delete a previously uploaded local asset without following user paths."""
+        asset_locations = (
+            (GENERATED_MEDIA_ASSET_URL_PREFIX, self.generated_directory),
+            (UPLOADED_MEDIA_ASSET_URL_PREFIX, self.uploaded_directory),
+            (LEGACY_MEDIA_ASSET_URL_PREFIX, self.directory),
+        )
+        for prefix, directory in asset_locations:
+            if not media_url or not media_url.startswith(prefix):
+                continue
+            filename = media_url.removeprefix(prefix)
+            pattern = (
+                MANAGED_KEY_ASSET_NAME
+                if prefix in {
+                    GENERATED_MEDIA_ASSET_URL_PREFIX,
+                    UPLOADED_MEDIA_ASSET_URL_PREFIX,
+                }
+                else MANAGED_UUID_ASSET_NAME
+            )
+            if not pattern.fullmatch(filename) and not (
+                prefix == UPLOADED_MEDIA_ASSET_URL_PREFIX
+                and MANAGED_UUID_ASSET_NAME.fullmatch(filename)
+            ):
+                return
+            path = (directory / filename).resolve()
+            if path.parent != directory.resolve() or path.name != filename:
+                return
+            self._remove_path(path)
+            return
+
+    @staticmethod
+    def _remove_path(path: Path) -> None:
+        """Remove a generated asset without masking the original request."""
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            logger.warning("Unable to remove stale lesson media asset: %s", path)

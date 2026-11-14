@@ -45,6 +45,8 @@ test("lesson rendering uses Handlebars templates instead of inline HTML", () => 
   for (const id of lessonTemplateIds) {
     assert.match(indexSource, new RegExp(`<script id="${id}" type="text/x-handlebars-template">`));
   }
+  assert.match(indexSource, /class="lesson-media-visual"[^>]+src="\{\{primaryMediaUrl\}\}"/);
+  assert.match(lessonRenderer, /primaryMediaUrl: lessonMediaUrl\(lesson\.primaryMediaUrl\)/);
 });
 
 test("lesson content renderer parses after moving note and quiz controls into the dialog", () => {

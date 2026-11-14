@@ -192,6 +192,14 @@ selected model must support structured output and the configured
 existing `OPENAI_TIMEOUT`, `OPENAI_RETRIES`, and `OPENAI_MAX_OUTPUT_TOKENS`
 settings apply to all providers.
 
+Administrators can generate a lesson illustration from the lesson editor.
+Image generation uses LiteLLM and stores the result under
+`public/media-assets/generated-assets/`; uploaded files go to
+`public/media-assets/uploaded-assets/`. Configure `IMAGE_GENERATION_MODEL` (default
+`openai/gpt-image-1`), `IMAGE_GENERATION_SIZE`,
+`IMAGE_GENERATION_QUALITY`, and `IMAGE_GENERATION_TIMEOUT`; the selected
+provider's credentials must also be available in the environment.
+
 The simulation input values are illustrative: flood and recession are unitless
 0–100 game shock indices, demographic growth is a fractional per-decade rate,
 and `people_per_home` scales a simulated home-equivalent. They are not real-world
@@ -253,6 +261,7 @@ Important production settings:
 | `DEFAULT_LANGUAGE`, `GRID_WIDTH`, `GRID_HEIGHT` | Application locale and grid settings. |
 | `CACHE_STATIC_ASSETS`, `QUERY_CACHE_TTL` | Static asset caching and localized-content cache lifetime. |
 | `GOOGLE_CLIENT_ID` | Optional Google OAuth Web client; authorize the exact public origins. |
+| `IMAGE_GENERATION_MODEL`, `IMAGE_GENERATION_SIZE`, `IMAGE_GENERATION_QUALITY`, `IMAGE_GENERATION_TIMEOUT` | LiteLLM settings for administrator-generated lesson illustrations. |
 | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_REASONING_EFFORT` | Provider configuration for approved AI lesson generation; not required for normal API startup. |
 | `COMPOSE_PROJECT_NAME` | Optional Compose project namespace. Keep it stable to reuse the same named volumes across upgrades. |
 

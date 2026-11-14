@@ -1818,6 +1818,16 @@
       if (!lessonDialog.open) lessonDialog.showModal();
     }
 
+    function lessonMediaUrl(value) {
+      if (!value) return "";
+      try {
+        const url = new URL(String(value), window.location.origin);
+        return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+      } catch {
+        return "";
+      }
+    }
+
     function renderLessonContent(bookIndex) {
       const lesson = LESSONS[bookIndex];
       $("#rd-empty").prop("hidden", true);
@@ -1832,7 +1842,8 @@
         lessonTitle: translate("lessonTitle", { number: lessonNumber, title: lesson.title }),
         subject: lesson.subject,
         keyIdeasLabel: translate("lessonKeyIdeas"),
-        facts: lesson.facts
+        facts: lesson.facts,
+        primaryMediaUrl: lessonMediaUrl(lesson.primaryMediaUrl)
       });
       $("#lesson-note-composer").html(renderTemplate("lesson-note-composer-template", {
         thinkingLabel: translate("yourThinking"),

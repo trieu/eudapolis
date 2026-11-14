@@ -80,6 +80,12 @@ class Lesson(Base):
         String(200),
         nullable=True,
     )
+    # URL to the primary media asset (e.g: image, video) for the lesson.
+    primary_media_url: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True,
+        default=None,
+    )
 
     # Authoritative values from catalog.json.
     impact_scores: Mapped[dict[str, Any]] = mapped_column(

@@ -44,6 +44,7 @@
     let pendingDeletion = null;
     let pendingPasswordReset = null;
     let pendingCopy = null;
+    let lessonMediaPreviewObjectUrl = null;
 
     function buildingImpactMarkup(scores) {
         const entries = Object.entries(scores || {}).map(([metric, value]) => ({
@@ -171,7 +172,12 @@
     }
 
     async function apiRequest(url, options = {}) {
-        const headers = { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers };
+        const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+        const headers = {
+            Accept: 'application/json',
+            ...(options.body && !isFormData ? { 'Content-Type': 'application/json' } : {}),
+            ...options.headers
+        };
         const response = await fetch(url, { credentials: 'same-origin', ...options, headers });
         const contentType = response.headers.get('content-type') || '';
         const payload = contentType.includes('application/json') ? await response.json() : null;
@@ -691,11 +697,86 @@
             if (!navigator.clipboard?.writeText) {
                 throw new Error('Clipboard access is unavailable in this browser.');
             }
+
             await navigator.clipboard.writeText(textarea.value);
             showToast(`${textarea.dataset.jsonLabel || 'JSON'} copied.`);
         } catch (error) {
             const detail = error instanceof Error ? error.message : 'Clipboard copy failed.';
             showToast(`Unable to copy JSON: ${detail}`);
+        }
+    }
+
+    function absoluteMediaUrl(url, origin) {
+        const value = String(url || '').trim();
+        if (!value || /^https?:\/\//i.test(value)) return value;
+        const base = String(origin || window.location.origin || '').replace(/\/+$/, '');
+        return base ? `${base}/${value.replace(/^\/+/, '')}` : value;
+    }
+
+    function clearLessonMediaPreview() {
+        if (lessonMediaPreviewObjectUrl) {
+            URL.revokeObjectURL(lessonMediaPreviewObjectUrl);
+            lessonMediaPreviewObjectUrl = null;
+        }
+        $('#lessonMediaThumbnail, #lessonMediaVideo').prop('hidden', true).removeAttr('src');
+        $('#lessonMediaPreview').removeClass('hidden').prop('hidden', false);
+        $('#lessonMediaPreviewMessage').text('No primary media selected');
+    }
+
+    function refreshLessonMediaPreview(cacheBust = false) {
+        const file = $('#lessonPrimaryMediaFile').get(0)?.files?.[0];
+        const url = $('#lessonPrimaryMediaUrl').val().trim();
+        if (lessonMediaPreviewObjectUrl) {
+            URL.revokeObjectURL(lessonMediaPreviewObjectUrl);
+            lessonMediaPreviewObjectUrl = null;
+        }
+        if (!file && !url) {
+            clearLessonMediaPreview();
+            return;
+        }
+
+        let source = file
+            ? (lessonMediaPreviewObjectUrl = URL.createObjectURL(file))
+            : url;
+        const isVideo = file
+            ? file.type.startsWith('video/')
+            : /\.(mp4|webm|ogv|ogg)(?:$|[?#])/i.test(url);
+        if (cacheBust && !file && !isVideo) {
+            const previewUrl = new URL(source, window.location.origin);
+            previewUrl.searchParams.set('_media_preview', String(Date.now()));
+            source = previewUrl.href;
+        }
+        $('#lessonMediaPreview').removeClass('hidden').prop('hidden', false);
+        const $image = $('#lessonMediaThumbnail');
+        const $video = $('#lessonMediaVideo');
+        if (isVideo) {
+            $image.prop('hidden', true).removeAttr('src');
+            $video.prop('hidden', false).attr('src', source).get(0)?.load();
+        } else {
+            $video.prop('hidden', true).removeAttr('src');
+            $image.prop('hidden', false).attr('src', source);
+            $image.off('error').on('error', () => {
+                $image.prop('hidden', true);
+                $('#lessonMediaPreviewMessage').text('Preview unavailable');
+            });
+        }
+        $('#lessonMediaPreviewMessage').text(file ? file.name : 'Current media');
+    }
+
+    function setLessonMediaUrl(url, origin) {
+        const resolvedUrl = absoluteMediaUrl(url, origin);
+        $('#lessonPrimaryMediaUrl')
+            .val(resolvedUrl)
+            .data('original-media-url', resolvedUrl)
+            .data('media-origin', origin || '');
+        refreshLessonMediaPreview();
+    }
+
+    function updateLessonMediaEditorState() {
+        const hasLessonId = Boolean($('#lessonAdminForm [name="id"]').val());
+        $('#lessonGenerateMedia').prop('disabled', !hasLessonId);
+        if (!hasLessonId) {
+            $('#lessonMediaGenerationStatus').text('Save the lesson before generating an illustration.');
         }
     }
 
@@ -708,6 +789,13 @@
             setFormValue($form, 'id', item.key);
             $('#buildingCreatedAt').text(item.created_at || '—');
             $('#buildingUpdatedAt').text(item.updated_at || '—');
+        }
+        if (type === 'lesson') {
+            setLessonMediaUrl(item.primary_media_url, item.media_asset_origin);
+            $('#lessonPrimaryMediaFile').val('');
+            refreshLessonMediaPreview();
+            updateLessonMediaEditorState();
+            $('#lessonMediaGenerationStatus').text('Ready to generate an illustration from this lesson.');
         }
         refreshJsonFields($form);
         $(`#${type}ModalTitle`).text(`Edit ${type}`);
@@ -722,10 +810,62 @@
             $('#buildingCreatedAt').text('—');
             $('#buildingUpdatedAt').text('—');
         }
+        if (type === 'lesson') {
+            setLessonMediaUrl('', '');
+            $('#lessonPrimaryMediaFile').val('');
+            clearLessonMediaPreview();
+            updateLessonMediaEditorState();
+            $('#lessonMediaGenerationStatus').text('Save the lesson before generating an illustration.');
+        }
         refreshJsonFields($form);
         pendingCopy = null;
         $(`#${type}ModalTitle`).text(type === 'lesson' ? 'Create lesson' : 'Add building');
         $(`#${type}SubmitLabel`).text(type === 'lesson' ? 'Save lesson' : 'Save building');
+    }
+
+    function lessonMediaState(form) {
+        const urlField = $(form).find('[name="primary_media_url"]').get(0);
+        const fileField = $(form).find('[name="primary_media_file"]').get(0);
+        if (!urlField || !fileField) return null;
+        const mediaUrl = urlField.value.trim();
+        const mediaFile = fileField.files?.[0] || null;
+        const originalMediaUrl = $(urlField).data('original-media-url') || '';
+        return {
+            mediaUrl,
+            mediaFile,
+            changed: Boolean(mediaFile) || mediaUrl !== originalMediaUrl
+        };
+    }
+
+    async function updateLessonMedia(lessonId, media) {
+        const body = new FormData();
+        body.append('csrfToken', await refreshCsrf());
+        body.append('media_url', media.mediaFile ? '' : media.mediaUrl);
+        body.append('clear_media', String(!media.mediaFile && !media.mediaUrl));
+        if (media.mediaFile) body.append('media_file', media.mediaFile);
+        await apiRequest(`/api/system/lessons/${encodeURIComponent(lessonId)}/media`, {
+            method: 'PUT',
+            body
+        });
+    }
+
+    async function generateLessonMedia() {
+        const lessonId = $('#lessonAdminForm [name="id"]').val();
+        if (!lessonId) {
+            throw new Error('Save the lesson before generating an illustration.');
+        }
+        const result = await apiRequest(
+            `/api/system/lessons/${encodeURIComponent(lessonId)}/media/generate`,
+            {
+                method: 'POST',
+                body: JSON.stringify({ csrfToken: await refreshCsrf() })
+            }
+        );
+        const mediaUrl = result.primary_media_url || '';
+        setLessonMediaUrl(mediaUrl, result.media_asset_origin);
+        $('#lessonPrimaryMediaFile').val('');
+        refreshLessonMediaPreview(true);
+        $('#lessonMediaGenerationStatus').text('AI illustration generated and saved.');
     }
 
     async function saveRecord(type, form) {
@@ -741,6 +881,7 @@
             return;
         }
         const payload = Object.fromEntries($(form).serializeArray().map(({ name, value }) => [name, value]));
+        const media = type === 'lesson' ? lessonMediaState(form) : null;
         const jsonFields = type === 'lesson'
             ? ['impact_scores', 'content_json', 'answer_key_json', 'metadata_json']
             : ['impact_scores', 'metadata_json', 'language_json', 'activity_log', 'history'];
@@ -758,22 +899,33 @@
         payload.csrfToken = await refreshCsrf();
         const id = payload.id;
         delete payload.id;
+        delete payload.primary_media_url;
+        delete payload.primary_media_file;
         const wasCopy = Boolean(pendingCopy);
+        let savedRecord;
         if (wasCopy) {
             const copy = pendingCopy;
             const copyPayload = type === 'lesson'
                 ? { key: payload.key, language_code: payload.language_code, title: payload.title, unlock_category_id: payload.unlock_category_id, csrfToken: payload.csrfToken }
                 : { key: payload.key, name: payload.name, purpose: payload.purpose, language_json: payload.language_json, activity_log: payload.activity_log, history: payload.history, csrfToken: payload.csrfToken };
-            await apiRequest(`/api/system/${type}s/${encodeURIComponent(copy.id)}/copy`, {
+            savedRecord = await apiRequest(`/api/system/${type}s/${encodeURIComponent(copy.id)}/copy`, {
                 method: 'POST',
                 body: JSON.stringify(copyPayload)
             });
             pendingCopy = null;
         } else {
-            await apiRequest(`/api/system/${type}s${id ? `/${encodeURIComponent(id)}` : ''}`, {
+            savedRecord = await apiRequest(`/api/system/${type}s${id ? `/${encodeURIComponent(id)}` : ''}`, {
                 method: id ? 'PUT' : 'POST',
                 body: JSON.stringify(payload)
             });
+        }
+        if (
+            type === 'lesson'
+            && adminProfile?.profile_role === 3
+            && savedRecord?.id
+            && media?.changed
+        ) {
+            await updateLessonMedia(savedRecord.id, media);
         }
         closeModal(`#${type}Modal`);
         showToast(`${type === 'lesson' ? 'Lesson' : 'Building'} ${wasCopy ? 'copied' : id ? 'saved' : 'created'}.`);
@@ -790,6 +942,10 @@
         if (type === 'lesson') {
             setFormValue($form, 'key', `${item.key}-copy`);
             setFormValue($form, 'title', `${item.title} (Copy)`);
+            setLessonMediaUrl('', '');
+            $('#lessonPrimaryMediaFile').val('');
+            clearLessonMediaPreview();
+            updateLessonMediaEditorState();
         } else {
             setFormValue($form, 'key', `${item.key}-copy`);
             setFormValue($form, 'name', `${item.name} (Copy)`);
@@ -1059,6 +1215,29 @@
     });
     $('#resetPasswordForm input').on('input', () => {
         $('#resetPasswordError').text('').prop('hidden', true);
+    });
+    $('#lessonPrimaryMediaUrl').on('input', refreshLessonMediaPreview);
+    $('#lessonPrimaryMediaFile').on('change', refreshLessonMediaPreview);
+    $('#lessonGenerateMedia').on('click', function () {
+        const $button = $(this);
+        $button.prop('disabled', true);
+        $button.attr('aria-busy', 'true').addClass('is-generating');
+        $button.find('i').removeClass('bi-stars').addClass('bi-arrow-repeat');
+        $('#lessonMediaGenerationStatus').text('Generating illustration…');
+        void generateLessonMedia()
+            .then(() => showToast('AI lesson illustration generated.'))
+            .catch(error => {
+                $('#lessonMediaGenerationStatus').text('Generation failed.');
+                showToast(`Unable to generate media: ${error.message}`);
+            })
+            .finally(() => {
+                $button.removeAttr('aria-busy').removeClass('is-generating');
+                $button.find('i').removeClass('bi-arrow-repeat').addClass('bi-stars');
+                $button.prop(
+                    'disabled',
+                    !$('#lessonAdminForm [name="id"]').val()
+                );
+            });
     });
 
     $('#currentYear').text(new Date().getFullYear());

@@ -226,6 +226,7 @@ def _published_lesson_index(
             "lessonIndex": lesson_index,
             "sortOrder": lesson.sort_order,
             "difficulty": lesson.difficulty,
+            "primaryMediaUrl": lesson.primary_media_url,
             "unlockCategoryId": lesson_category(lesson, category_ids),
             "difficultyPage": difficulty_index // LESSON_PAGE_SIZE + 1,
         })
@@ -405,6 +406,7 @@ def _serialize_lessons(
             "id": lesson.key,
             "title": lesson.title,
             "difficulty": lesson.difficulty,
+            "primaryMediaUrl": lesson.primary_media_url,
             "unlockCategoryId": lesson_category(lesson, category_ids),
             "lessonIndex": lesson_indexes[lesson.key],
         }

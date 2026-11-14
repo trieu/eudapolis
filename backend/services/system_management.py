@@ -7,7 +7,6 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from math import ceil
 from typing import Any, Literal
-
 from fastapi import HTTPException
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
@@ -19,12 +18,12 @@ from backend.models.user_profile import (
     PROFILE_ROLE_ADMIN,
     UserProfile,
 )
-from backend.utils import redis_utils
 from backend.utils.catalog import load_catalog
 from backend.utils.logging_utils import get_logger
 from backend.api_routers.api_common import utc_timestamp
 from backend.services.insights_report import building_language_counts
 from backend.services.lesson_progression import lesson_category
+from backend.services.lesson_media import media_asset_origin as _media_asset_origin
 
 logger = get_logger("backend.api_routers.system_api")
 
@@ -94,6 +93,8 @@ def lesson_data(lesson: Lesson) -> dict[str, Any]:
         "difficulty": lesson.difficulty,
         "creator_type": lesson.creator_type,
         "creator_id": lesson.creator_id,
+        "primary_media_url": lesson.primary_media_url,
+        "media_asset_origin": _media_asset_origin(),
         "impact_scores": lesson.impact_scores,
         "content_json": lesson.content_json,
         "answer_key_json": lesson.answer_key_json,

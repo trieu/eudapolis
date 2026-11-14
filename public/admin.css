@@ -88,6 +88,44 @@ body {
   font-size: 0.8rem;
   font-weight: 600;
 }
+.lesson-media-visual {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  max-height: min(32rem, 40vh);
+  height: auto;
+  border-radius: 0.5rem;
+  background: #fff;
+  object-fit: contain;
+}
+.lesson-generate-media-button {
+  border: 1px solid #4338ca;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+}
+.lesson-generate-media-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #4338ca, #6d28d9);
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+  transform: translateY(-1px);
+}
+.lesson-generate-media-button:disabled {
+  border-color: #cbd5e1;
+  background: #e2e8f0;
+  box-shadow: none;
+  color: #64748b;
+}
+.lesson-generate-media-button:disabled[aria-busy="true"] {
+  border-color: #4338ca;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #fff;
+  opacity: 0.8;
+}
+.lesson-generate-media-button.is-generating i {
+  animation: lesson-media-spin 1s linear infinite;
+}
+@keyframes lesson-media-spin {
+  to { transform: rotate(360deg); }
+}
 .sidebar-link {
   display: flex;
   align-items: center;
