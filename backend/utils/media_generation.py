@@ -302,33 +302,77 @@ class LessonImageGenerator:
         raise ImageGenerationError("The image provider returned no usable image data")
 
     def _extract_completion_image_url(self, response: Any) -> str:
-        """Extract a base64 data URI or remote image URL from a multimodal completion response."""
-        choices = getattr(response, "choices", None) or []
+        """Extract an image reference from LiteLLM's multimodal completion response."""
+        choices = self._as_sequence(self._read_attr_or_key(response, "choices"))
         if not choices:
             raise ImageGenerationError("The completion provider returned no choices")
 
-        message = getattr(choices[0], "message", None)
+        choice = choices[0]
+        message = self._read_attr_or_key(choice, "message")
 
-        # Standard LiteLLM v1.77+ structure: message.images = [{"image_url": {"url": "data:..."}}]
-        images = getattr(message, "images", None) or []
-        if images:
-            image_url_obj = self._read_attr_or_key(images[0], "image_url")
-            url = self._read_attr_or_key(image_url_obj, "url")
-            if isinstance(url, str) and url:
-                return url
+        # LiteLLM's Gemini adapter normally places generated images in message.images.
+        for image in self._as_sequence(self._read_attr_or_key(message, "images")):
+            image_ref = self._image_reference_from_part(image)
+            if image_ref:
+                return image_ref
 
-        # Fallback if a proxy returns multimodal content blocks inside message.content
-        content = getattr(message, "content", None)
-        if isinstance(content, list):
-            for block in content:
-                image_url_obj = self._read_attr_or_key(block, "image_url")
-                url = self._read_attr_or_key(image_url_obj, "url")
-                if isinstance(url, str) and url:
-                    return url
+        # Some LiteLLM versions/providers return image blocks inside message.content.
+        content = self._read_attr_or_key(message, "content")
+        for part in self._as_sequence(content):
+            image_ref = self._image_reference_from_part(part)
+            if image_ref:
+                return image_ref
+        if isinstance(content, str) and content.startswith("data:image/"):
+            return content
 
+        finish_reason = self._read_attr_or_key(choice, "finish_reason")
+        image_count = len(self._as_sequence(self._read_attr_or_key(message, "images")))
+        content_type = type(content).__name__
         raise ImageGenerationError(
-            f"Model '{self.settings.model}' returned no image output in completion response."
+            f"Model '{self.settings.model}' returned no image output "
+            f"(finish_reason={finish_reason!r}, message_images={image_count}, "
+            f"content_type={content_type})."
         )
+
+    @classmethod
+    def _image_reference_from_part(cls, part: object) -> str | None:
+        """Read common LiteLLM/Gemini image URL and inline-data block shapes."""
+        image_url = cls._read_attr_or_key(part, "image_url")
+        if isinstance(image_url, str) and image_url:
+            return image_url
+        nested_url = cls._read_attr_or_key(image_url, "url")
+        if isinstance(nested_url, str) and nested_url:
+            return nested_url
+
+        for inline_key in ("inline_data", "inlineData"):
+            inline_data = cls._read_attr_or_key(part, inline_key)
+            encoded = cls._read_attr_or_key(inline_data, "data")
+            if isinstance(encoded, str) and encoded:
+                media_type = (
+                    cls._read_attr_or_key(inline_data, "mime_type")
+                    or cls._read_attr_or_key(inline_data, "mimeType")
+                    or "image/png"
+                )
+                if isinstance(media_type, str) and media_type.startswith("image/"):
+                    return f"data:{media_type};base64,{encoded}"
+
+        for key in ("url", "data"):
+            value = cls._read_attr_or_key(part, key)
+            if isinstance(value, str) and (
+                value.startswith("data:image/")
+                or value.startswith("https://")
+                or value.startswith("http://")
+            ):
+                return value
+        return None
+
+    @staticmethod
+    def _as_sequence(value: object) -> list[object]:
+        if isinstance(value, list):
+            return value
+        if isinstance(value, tuple):
+            return list(value)
+        return []
 
     def _resolve_image_reference(self, image_ref: str) -> GeneratedImage:
         """Convert either an inline base64 data URI or an HTTP URL into GeneratedImage."""

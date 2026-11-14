@@ -56,6 +56,56 @@ def test_lesson_image_generator_decodes_litellm_image(monkeypatch):
     assert "Which route is most accessible?" not in requests[0]["prompt"]
 
 
+@pytest.mark.parametrize(
+    "message",
+    [
+        lambda image: SimpleNamespace(
+            images=[{"image_url": {"url": image}}], content=None
+        ),
+        lambda image: SimpleNamespace(images=None, content=[{
+            "inline_data": {"mime_type": "image/png", "data": image.split(",", 1)[1]}
+        }]),
+        lambda image: {"images": [{"image_url": image}], "content": None},
+    ],
+)
+def test_gemini_completion_image_shapes_are_extracted(monkeypatch, message):
+    image_bytes = b"lesson-image"
+    image_data_uri = f"data:image/png;base64,{base64.b64encode(image_bytes).decode()}"
+    response = {"choices": [{"message": message(image_data_uri)}]}
+    monkeypatch.setattr(media_generation.litellm, "completion", lambda **kwargs: response)
+    settings = image_settings(
+        provider="gemini",
+        model="gemini/gemini-3.1-flash-lite-image",
+        api_key="test-key",
+    )
+
+    result = media_generation.LessonImageGenerator(settings).generate("Lesson context")
+
+    assert result.content == image_bytes
+    assert result.media_type == "image/png"
+
+
+def test_gemini_completion_missing_image_reports_response_shape(monkeypatch):
+    monkeypatch.setattr(
+        media_generation.litellm,
+        "completion",
+        lambda **kwargs: SimpleNamespace(
+            choices=[SimpleNamespace(
+                finish_reason="stop",
+                message=SimpleNamespace(content="text-only response", images=None),
+            )]
+        ),
+    )
+    settings = image_settings(
+        provider="gemini",
+        model="gemini/gemini-3.1-flash-lite-image",
+        api_key="test-key",
+    )
+
+    with pytest.raises(media_generation.ImageGenerationError, match="finish_reason='stop'"):
+        media_generation.LessonImageGenerator(settings).generate("Lesson context")
+
+
 @pytest.mark.parametrize("model", ["", "openai/gpt-image-1"])
 def test_image_generation_settings_require_model_and_openai_key(monkeypatch, model):
     monkeypatch.setattr(media_generation, "load_dotenv", lambda **kwargs: None)
