@@ -10,7 +10,7 @@ from threading import Lock
 
 import anyio
 from fastapi import APIRouter, Request
-from fastapi.responses import FileResponse, HTMLResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.datastructures import Headers
 from starlette.staticfiles import NotModifiedResponse
@@ -129,6 +129,12 @@ router = APIRouter()
 static_files = CachedStaticFiles(directory=PUBLIC, html=True, cache_enabled=config.cache_static_assets)
 media_static_files = StaticFiles(directory=PUBLIC / "media")
 media_asset_static_files = StaticFiles(directory=PUBLIC / "media-assets")
+
+
+@router.get("/favicon.ico", include_in_schema=False)
+async def favicon_ico() -> RedirectResponse:
+    """Alias the conventional favicon path to the project's SVG icon."""
+    return RedirectResponse(url="/favicon.svg")
 
 
 @router.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse, include_in_schema=False)

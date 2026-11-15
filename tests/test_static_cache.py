@@ -75,6 +75,22 @@ def test_static_assets_are_cached_and_revalidated(static_app, monkeypatch):
     assert len(cache._assets) == 3
 
 
+def test_favicon_ico_redirects_to_svg(static_app):
+    root, create = static_app
+    favicon = '<svg xmlns="http://www.w3.org/2000/svg"></svg>'
+    (root / "favicon.svg").write_text(favicon, encoding="utf-8")
+    client, _ = create(True)
+
+    redirect = client.get("/favicon.ico", follow_redirects=False)
+    assert redirect.status_code == 307
+    assert redirect.headers["location"] == "/favicon.svg"
+
+    response = client.get("/favicon.ico")
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/svg+xml"
+    assert response.text == favicon
+
+
 def test_changed_assets_are_not_hidden_by_unchanged_mtime(static_app):
     root, create = static_app
     client, _ = create(True)
@@ -254,7 +270,8 @@ from fastapi.testclient import TestClient
 from backend.main import app
 client = TestClient(app)
 for path in ('/', '/index.html', '/app.js', '/app.css', '/analytics.js',
-             '/analytics-providers.js', '/analytics-consent.js', '/favicon.svg'):
+             '/analytics-providers.js', '/analytics-consent.js', '/favicon.svg',
+             '/favicon.ico'):
     response = client.get(path)
     assert response.status_code == 200
     assert response.headers['cache-control'] == 'public, max-age=0, must-revalidate'
