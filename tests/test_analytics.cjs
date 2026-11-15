@@ -162,17 +162,24 @@ test("stored analytics refusal remains a choice without enabling tracking", () =
   assert.equal(analytics.getConsent(), false);
 });
 
-test("HTML analytics configuration is read by createAnalytics without app.js defaults", () => {
-  const configScript = indexSource.match(/<script>\s*(window\.EUDAPOLIS_ANALYTICS_CONFIG\s*=\s*\{[\s\S]*?\};)\s*<\/script>/)?.[1];
-  assert.ok(configScript);
+test("API-loaded analytics configuration is read by createAnalytics", () => {
+  const configScriptTag = '<script src="/script_tags/analytics_config.js"></script>';
+  assert.ok(indexSource.includes(configScriptTag));
+  assert.ok(indexSource.indexOf(configScriptTag) < indexSource.indexOf('src="app.js"'));
   const { window, document, scripts } = createGoogleBrowser();
   const { context } = createHarness({ window, document });
-  vm.runInContext(configScript, context);
+  vm.runInContext(`window.EUDAPOLIS_ANALYTICS_CONFIG = {
+    storageKey: "eudapolis.anonymous_user_id",
+    googleMeasurementId: "G-SFFKV4FNLS",
+    leoCdpEnabled: true,
+    debug: false
+  };`, context);
   const analytics = context.createAnalytics();
   assert.equal(analytics.getConsent(), false);
   assert.equal(scripts.length, 0);
   assert.equal(window.EUDAPOLIS_ANALYTICS_CONFIG.googleMeasurementId, "G-SFFKV4FNLS");
-  assert.equal(window.EUDAPOLIS_ANALYTICS_CONFIG.leoC360SourceId, "3724274e-290e-456a-a87c-519c48ffbb5a");
+  assert.equal(window.EUDAPOLIS_ANALYTICS_CONFIG.leoCdpEnabled, true);
+  assert.doesNotMatch(indexSource, /<script[^>]+src=["']\/script_tags\/leocdp\.js/);
   assert.doesNotMatch(appSource, /EUDAPOLIS_ANALYTICS_CONFIG|googleMeasurementId|leoC360SourceId/);
 });
 
@@ -323,23 +330,15 @@ test("LEO C360 loads the documented SDK only after consent and sends pageviews a
   const browser = createLeoBrowser();
   const { context } = createHarness({ window: browser.window, document: browser.document });
   const analytics = context.createAnalytics({
-    leoC360SourceId: "3724274e-290e-456a-a87c-519c48ffbb5a",
+    leoCdpEnabled: true,
   });
   assert.equal(browser.scripts.length, 0);
   assert.equal(browser.window.leoTrackingConsent, false);
 
   analytics.setConsent(true);
   assert.equal(browser.window.leoTrackingConsent, true);
-  assert.equal(browser.window.leoC360SourceId, "3724274e-290e-456a-a87c-519c48ffbb5a");
-  assert.equal(browser.window.leoObserverBatchSize, 10);
-  assert.equal(browser.window.leoObserverTrackingUri, "/data/api/v1/tracking/logs");
-  assert.equal(browser.window.leoObserverTrackingEndpoint, "https://beta.leocdp.com/data/api/v1/tracking/logs");
-  assert.equal(browser.window.leoObserverCdnJS, "gcore.jsdelivr.net/gh/LEO-CDP/leo-customer360@main");
-  assert.equal(browser.window.srcTouchpointName, "Eudapolis%20City%20Lab");
-  assert.equal(browser.window.srcTouchpointUrl, encodeURIComponent(browser.window.location.href));
   assert.equal(browser.body.children.at(-1), browser.script);
-  assert.equal(browser.scripts[0].src,
-    "https://gcore.jsdelivr.net/gh/LEO-CDP/leo-customer360@main/customer360-event-api/static/c360-web-sdk/observer/leo.proxy.js");
+  assert.equal(browser.scripts[0].src, "/script_tags/leocdp.js");
 
   analytics.track("building_placed", { type: "home", x: 2, age_group: "under_18" });
   assert.equal(browser.actions.length, 0);
@@ -371,7 +370,7 @@ test("a LEO visitor callback from before consent withdrawal cannot decorate link
   const visitorCallbacks = [];
   browser.window.LeoObserverProxy.synchLeoVisitorId = callback => visitorCallbacks.push(callback);
   const { context } = createHarness({ window: browser.window, document: browser.document });
-  const analytics = context.createAnalytics({ leoC360SourceId: "3724274e-290e-456a-a87c-519c48ffbb5a" });
+  const analytics = context.createAnalytics({ leoCdpEnabled: true });
   analytics.setConsent(true);
   browser.window.leoObserverProxyReady();
   analytics.setConsent(false);
@@ -383,16 +382,28 @@ test("a LEO visitor callback from before consent withdrawal cannot decorate link
   assert.equal(browser.link.href, "https://docs.example/lesson?ref=city&leosyn=new-visitor");
 });
 
-test("invalid provider configuration and malformed event payloads are rejected", () => {
+test("LEO can retry SDK loading after the API reports missing configuration", () => {
+  const browser = createLeoBrowser();
+  const { context, warnings } = createHarness({ window: browser.window, document: browser.document });
+  const analytics = context.createAnalytics({ leoCdpEnabled: true });
+
+  analytics.setConsent(true);
+  browser.window.leoObserverProxyUnavailable();
+  analytics.setConsent(false);
+  analytics.setConsent(true);
+
+  assert.equal(browser.scripts.length, 2);
+  assert.deepEqual(warnings, []);
+});
+
+test("invalid Google configuration and malformed event payloads are rejected", () => {
   const { context, errors } = createHarness();
   const analytics = context.createAnalytics({
     googleMeasurementId: "not-a-measurement-id",
-    leoC360SourceId: "not-a-uuid",
   });
   assert.equal(analytics.getConsent(), false);
-  assert.equal(errors.length, 2);
+  assert.equal(errors.length, 1);
   assert.match(errors[0][0], /Google Analytics is disabled/);
-  assert.match(errors[1][0], /LEO CDP is disabled/);
   const validAnalytics = context.createAnalytics();
   assert.throws(() => validAnalytics.track("", {}), /non-empty string/);
   assert.throws(() => validAnalytics.track("valid", []), /must be an object/);

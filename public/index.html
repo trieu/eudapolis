@@ -1052,7 +1052,7 @@
         <label for="local-email" data-i18n="emailAddress">Email</label>
         <input id="local-email" name="email" type="email" autocomplete="email" maxlength="320" required>
         <label for="local-password" data-i18n="password">Password</label>
-        <input id="local-password" name="password" type="password" maxlength="256" required>
+        <input id="local-password" name="password" type="password" maxlength="256" required autocomplete="new-password">
         <label id="local-confirm-label" for="local-confirm" data-i18n="confirmPassword">Confirm password</label>
         <input id="local-confirm" name="confirm-password" type="password" autocomplete="new-password" maxlength="256">
         <p id="password-hint" data-i18n="passwordHint" class="text-xs text-slate-500">Use at least 12 characters.</p>
@@ -1195,20 +1195,12 @@
       · Designed for curious city builders</footer>
   </main>
 
-  <script>
-    window.EUDAPOLIS_ANALYTICS_CONFIG = {
-      storageKey: "eudapolis.anonymous_user_id",
-      googleMeasurementId: "G-SFFKV4FNLS",
-      leoC360SourceId: "3724274e-290e-456a-a87c-519c48ffbb5a",
-      leoObserverLogDomain: "beta.leocdp.com",
-      leoObserverCdnJS: "gcore.jsdelivr.net/gh/LEO-CDP/leo-customer360@main",
-      debug: false
-    };
-  </script>
-
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.8/dist/handlebars.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/lib/marked.umd.js" integrity="sha384-fGlgqlm/GUgiVEyV6lvBJbxjprBPT1g0VoE9o/FjCWntEwOQYGqANQdFeFlqbObP" crossorigin="anonymous" defer></script>
+
+  <script src="/script_tags/analytics_config.js"></script>
+  <!-- Main JavaScript App -->
   <script type="module" src="app.js"></script>
 </body>
 

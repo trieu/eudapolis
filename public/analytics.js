@@ -106,8 +106,12 @@ export function createAnalytics(options = {}) {
       injectedProviders.some(provider => !provider || typeof provider.track !== "function")) {
     throw new TypeError("Analytics providers must implement track(event).");
   }
+  const providerSettings = {
+    googleMeasurementId: settings.googleMeasurementId,
+    leoCdpEnabled: settings.leoCdpEnabled === true,
+  };
   const providers = [
-    ...createAnalyticsProviders(settings, browserWindow, document),
+    ...createAnalyticsProviders(providerSettings, browserWindow, document),
     ...injectedProviders,
   ];
 

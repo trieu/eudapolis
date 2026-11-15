@@ -9,6 +9,7 @@ from backend.api_routers import (
     frontend_api,
     game_state_api,
     leaderboard_api,
+    script_tag_api,
     simulation_api,
     system_api,
 )
@@ -31,6 +32,7 @@ app.include_router(simulation_api.router)
 app.include_router(game_state_api.router)
 app.include_router(auth_api.router)
 app.include_router(leaderboard_api.router)
+app.include_router(script_tag_api.router)
 app.include_router(system_api.router)
 app.include_router(frontend_api.router)
 app.mount("/media", frontend_api.media_static_files, name="media")

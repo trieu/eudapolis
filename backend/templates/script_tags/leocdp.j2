@@ -1,0 +1,29 @@
+// LEO Observer SDK configuration; this endpoint is requested only after consent.
+(function () {
+  var logDomain = {{ leo_observer_log_domain | tojson }};
+  var trackingUri = "/data/api/v1/tracking/logs";
+  var cdnBase = "gcore.jsdelivr.net/gh/LEO-CDP/leo-customer360@main";
+  window.leoC360DataSourceId = {{ leo_data_source_id | tojson }};
+  window.leoC360SourceId = window.leoC360DataSourceId;
+  window.leoTrackingBatchSize = 10;
+  window.leoObserverBatchSize = 10;
+  window.leoObserverLogDomain = logDomain;
+  window.leoTrackingEndpoint = "https://" + logDomain + trackingUri;
+  window.leoObserverTrackingUri = trackingUri;
+  window.leoObserverTrackingEndpoint = window.leoTrackingEndpoint;
+  window.leoCdpProxyPath = "/data/cdp-sdk/html/cdp-event-proxy.html";
+  window.leoObserverCdnJS = cdnBase;
+  window.srcTouchpointName = encodeURIComponent(document.title);
+  window.srcTouchpointUrl = encodeURIComponent(location.href);
+
+  var sdk = document.createElement("script");
+  sdk.async = true;
+  sdk.defer = true;
+  sdk.src = "https://" + cdnBase + "/customer360-event-api/static/c360-web-sdk/observer/leo.proxy.js";
+  sdk.addEventListener("error", function () {
+    if (typeof window.leoObserverProxyLoadError === "function") {
+      window.leoObserverProxyLoadError();
+    }
+  }, { once: true });
+  (document.head || document.body).appendChild(sdk);
+})();

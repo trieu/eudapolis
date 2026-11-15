@@ -218,20 +218,13 @@ Production security controls and deployment limitations are covered in [`DEVOPS.
 
 ## 9. Optional analytics
 
-Analytics providers remain inactive until a player allows sharing in the first-visit consent banner or account preferences. Edit the public settings in [`public/index.html`](public/index.html) before the `app.js` module:
+Analytics providers remain inactive until a player allows sharing in the first-visit consent banner or account preferences. Configure them in local `.env` using the variable names in [`.env.example`](.env.example). For production Compose deployments, set them in `.env.production` as described in the [DevOps runbook](docs/devops/README.md).
 
-```js
-window.EUDAPOLIS_ANALYTICS_CONFIG = {
-  storageKey: "eudapolis.anonymous_user_id",
-  googleMeasurementId: "G-SFFKV4FNLS",
-  leoC360SourceId: "3724274e-290e-456a-a87c-519c48ffbb5a",
-  leoObserverLogDomain: "beta.leocdp.com",
-  leoObserverCdnJS: "gcore.jsdelivr.net/gh/LEO-CDP/leo-customer360@main",
-  debug: false
-};
-```
+- `GOOGLE_ANALYTICS_MEASUREMENT_ID`: Google measurement ID; leave empty to disable Google Analytics.
+- `LEO_CDP_ENABLED`: set to `true` to enable LEO CDP.
+- `LEO_DATA_SOURCE_ID` and `LEO_OBSERVER_LOG_DOMAIN`: LEO Observer configuration.
 
-These are public client settings, not secrets. LEO C360 and Observer are configured through the public client settings in [`public/index.html`](public/index.html), and the client gates analytics on player consent. Analytics consent is separate from host progress-storage consent; host event storage requires both. Provider SDK versions, data-source host allowlisting, and the contents or handling of third-party event payloads depend on the external provider configuration and should be verified there.
+The backend renders `EUDAPOLIS_ANALYTICS_CONFIG` from these settings and [`public/index.html`](public/index.html) loads it before the `app.js` module. These settings are public client configuration, not secrets. Analytics consent is separate from host progress-storage consent; host event storage requires both. Provider SDK versions, data-source host allowlisting, and third-party event payload handling should be verified with the providers.
 
 ## 10. Useful references
 

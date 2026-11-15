@@ -25,7 +25,7 @@ DEFAULT_IMAGE_SIZE = "1024x1024"
 DEFAULT_IMAGE_ASPECT_RATIO = "16:9"
 DEFAULT_IMAGE_QUALITY = "low"
 DEFAULT_TIMEOUT_SECONDS = 300.0
-LESSON_IMAGE_PROMPT_DIRECTORY = Path(__file__).resolve().parents[1] / "prompts" / "lesson_generation"
+LESSON_IMAGE_PROMPT_DIRECTORY = Path(__file__).resolve().parents[1] / "templates" / "lesson_generation"
 LESSON_IMAGE_PROMPT_TEMPLATE = "lesson_image.j2"
 
 GOOGLE_AI_PROVIDERS = frozenset({"gemini", "google"})

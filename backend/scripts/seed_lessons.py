@@ -62,7 +62,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 CATALOG_PATH = PROJECT_ROOT / "data" / "seed" / "catalog.json"
 LESSON_CACHE_DIR = PROJECT_ROOT / "data" / "seed" / "lessons"
-PROMPT_DIR = PROJECT_ROOT / "backend" / "prompts" / "lesson_generation"
+PROMPT_DIR = PROJECT_ROOT / "backend" / "templates" / "lesson_generation"
 
 DEFAULT_MODEL = "gpt-6-luna"
 DIFFICULTIES = ("easy", "medium", "hard")

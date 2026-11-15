@@ -32,15 +32,25 @@ const EXCLUDED_PROVIDER_FIELDS = new Set([
   "visitor_id",
 ]);
 const MAX_PROVIDER_PARAMETERS = 25;
-const LEO_LOG_DOMAIN = "beta.leocdp.com";
-const LEO_TRACKING_URI = "/data/api/v1/tracking/logs";
-const LEO_CDN_HOST = "gcore.jsdelivr.net/gh/LEO-CDP/leo-customer360@main";
-const LEO_PROXY_PATH = "/customer360-event-api/static/c360-web-sdk/observer/leo.proxy.js";
+const LEO_SDK_API_PATH = "/script_tags/leocdp.js";
 const LEO_PENDING_EVENT_LIMIT = 100;
 const UTM_PARAMETERS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
+const GOOGLE_AD_CONSENT = {
+  ad_storage: "denied",
+  ad_user_data: "denied",
+  ad_personalization: "denied",
+};
+
+function setGoogleAnalyticsConsent(gtag, command, analyticsStorage) {
+  gtag("consent", command, {
+    analytics_storage: analyticsStorage,
+    ...GOOGLE_AD_CONSENT,
+  });
+}
 
 function providerParameters(event) {
   const parameters = {};
+  let parameterCount = 0;
   for (const [key, value] of Object.entries(event)) {
     const providerKey = key.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
     if (EXCLUDED_PROVIDER_FIELDS.has(providerKey) ||
@@ -50,10 +60,12 @@ function providerParameters(event) {
       continue;
     }
 
+    const isNewParameter = !Object.hasOwn(parameters, providerKey);
     parameters[providerKey] = typeof value === "string"
       ? value.slice(0, 100)
       : typeof value === "boolean" ? Number(value) : value;
-    if (Object.keys(parameters).length === MAX_PROVIDER_PARAMETERS) break;
+    if (isNewParameter) parameterCount += 1;
+    if (parameterCount === MAX_PROVIDER_PARAMETERS) break;
   }
   return parameters;
 }
@@ -84,19 +96,9 @@ function createGoogleAnalyticsProvider(measurementId, browserWindow, document) {
 
     const gtag = browserWindow.gtag;
     if (!configured) {
-      gtag("consent", "default", {
-        analytics_storage: "denied",
-        ad_storage: "denied",
-        ad_user_data: "denied",
-        ad_personalization: "denied",
-      });
+      setGoogleAnalyticsConsent(gtag, "default", "denied");
       gtag("js", new Date());
-      gtag("consent", "update", {
-        analytics_storage: "granted",
-        ad_storage: "denied",
-        ad_user_data: "denied",
-        ad_personalization: "denied",
-      });
+      setGoogleAnalyticsConsent(gtag, "update", "granted");
       gtag("config", measurementId, { send_page_view: true });
       configured = true;
 
@@ -127,12 +129,7 @@ function createGoogleAnalyticsProvider(measurementId, browserWindow, document) {
       if (granted) {
         initialize();
       } else if (configured) {
-        browserWindow.gtag("consent", "update", {
-          analytics_storage: "denied",
-          ad_storage: "denied",
-          ad_user_data: "denied",
-          ad_personalization: "denied",
-        });
+        setGoogleAnalyticsConsent(browserWindow.gtag, "update", "denied");
       }
     },
     track(event) {
@@ -146,16 +143,6 @@ function createGoogleAnalyticsProvider(measurementId, browserWindow, document) {
 function createLeoCdpProvider(options, browserWindow, document) {
   if (!browserWindow || !document) {
     throw new Error("LEO CDP requires a browser window and document.");
-  }
-  const sourceId = options.leoC360SourceId;
-  const logDomain = options.leoObserverLogDomain || LEO_LOG_DOMAIN;
-  const cdnHost = options.leoObserverCdnJS || LEO_CDN_HOST;
-  if (typeof sourceId !== "string" ||
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sourceId)) {
-    throw new TypeError("LEO CDP source ID must be a UUID.");
-  }
-  if (/[/?#@]/.test(logDomain) || /^(https?:)?\/\//i.test(cdnHost) || /[?#]/.test(cdnHost)) {
-    throw new TypeError("LEO CDP log domain or CDN path is invalid.");
   }
 
   let ready = false;
@@ -274,6 +261,8 @@ function createLeoCdpProvider(options, browserWindow, document) {
       }
     }
     ready = true;
+    loading = false;
+    loaded = true;
     if (!pageViewRecorded) recordPageView();
     synchronizeVisitorId();
     flushPendingEvents();
@@ -282,36 +271,24 @@ function createLeoCdpProvider(options, browserWindow, document) {
   function loadProxy() {
     if (loading || loaded) return;
     loading = true;
-    browserWindow.leoC360SourceId = sourceId;
-    browserWindow.leoObserverBatchSize = 10;
-    browserWindow.leoObserverLogDomain = logDomain;
-    browserWindow.leoObserverTrackingUri = LEO_TRACKING_URI;
-    browserWindow.leoObserverTrackingEndpoint = `https://${logDomain}${LEO_TRACKING_URI}`;
-    browserWindow.leoObserverCdnJS = cdnHost;
-    browserWindow.srcTouchpointName = encodeURIComponent(document.title);
-    browserWindow.srcTouchpointUrl = encodeURIComponent(browserWindow.location.href);
     browserWindow.leoTrackingConsent = consent;
-
-    let src = `https://${cdnHost}${LEO_PROXY_PATH}`;
-    if (src === "" || !/^(https?:)?\/\//i.test(src)) {
-      src = `https://${logDomain}/data/cdp-sdk/observer/leo.proxy.js`;
-    }
     previousReadyCallback = browserWindow.leoObserverProxyReady;
     browserWindow.leoObserverProxyReady = onProxyReady;
-
-    const script = document.createElement("script");
-    script.async = true;
-    script.defer = true;
-    script.src = src;
-    script.addEventListener("load", () => {
-      loading = false;
-      loaded = true;
-    }, { once: true });
-    script.addEventListener("error", () => {
+    const handleLoadError = () => {
       loading = false;
       loaded = false;
       console.warn("LEO CDP observer script could not be loaded.");
-    }, { once: true });
+    };
+    browserWindow.leoObserverProxyLoadError = handleLoadError;
+    browserWindow.leoObserverProxyUnavailable = () => {
+      loading = false;
+      loaded = false;
+    };
+
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = LEO_SDK_API_PATH;
+    script.addEventListener("error", handleLoadError, { once: true });
 
     if (!document.body || typeof document.body.appendChild !== "function") {
       loading = false;
@@ -364,21 +341,27 @@ function createLeoCdpProvider(options, browserWindow, document) {
   };
 }
 
-/** Create the configured third-party event providers. */
-export function createAnalyticsProviders(options = {}, browserWindow = globalThis.window, document = globalThis.document) {
-  const providers = [];
-  const factories = [["Google Analytics", () =>
-    createGoogleAnalyticsProvider(options.googleMeasurementId, browserWindow, document)]];
-  if (options.leoC360SourceId) {
-    factories.push(["LEO CDP", () => createLeoCdpProvider(options, browserWindow, document)]);
+function addProvider(providers, name, create) {
+  try {
+    const provider = create();
+    if (provider) providers.push(provider);
+  } catch (error) {
+    console.error(`${name} is disabled because its configuration is invalid.`, error);
   }
-  for (const [name, create] of factories) {
-    try {
-      const provider = create();
-      if (provider) providers.push(provider);
-    } catch (error) {
-      console.error(`${name} is disabled because its configuration is invalid.`, error);
-    }
+}
+
+/** Create the configured third-party event providers. */
+export function createAnalyticsProviders(
+  options = {},
+  browserWindow = globalThis.window,
+  document = globalThis.document,
+) {
+  const providers = [];
+  addProvider(providers, "Google Analytics", () =>
+    createGoogleAnalyticsProvider(options.googleMeasurementId, browserWindow, document));
+  if (options.leoCdpEnabled === true) {
+    addProvider(providers, "LEO CDP", () =>
+      createLeoCdpProvider(options, browserWindow, document));
   }
   return providers;
 }

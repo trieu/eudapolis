@@ -90,6 +90,8 @@ settings most often changed are:
 | `LOG_DIRECTORY`, `LOG_TO_STDERR` | Backend log destination; local default is rotating files under `./logs`. |
 | `COOKIE_SECURE` | Use `false` for local HTTP; set `true` behind production HTTPS. |
 | `GOOGLE_CLIENT_ID` | Optional Google OAuth Web client. Configure exact authorized origins. |
+| `GOOGLE_ANALYTICS_MEASUREMENT_ID` | Optional public Google Analytics measurement ID; analytics still requires player consent. |
+| `LEO_CDP_ENABLED`, `LEO_DATA_SOURCE_ID`, `LEO_OBSERVER_LOG_DOMAIN` | Optional LEO CDP settings; enable with `LEO_CDP_ENABLED=true`. Provider loading and tracking still require player consent. |
 | `OPENAI_API_KEY` | Needed for lesson seeding and `dev_start.sh reset -y`, not normal application startup. |
 | `GEMINI_API_KEY`, `IMAGE_GENERATION_MODEL` | Optional credentials and model selection for AI-generated lesson images. |
 | `IMAGE_GENERATION_SIZE`, `IMAGE_GENERATION_ASPECT_RATIO`, `IMAGE_GENERATION_QUALITY`, `IMAGE_GENERATION_TIMEOUT` | Optional image-generation output settings. |
@@ -284,6 +286,8 @@ Important production settings:
 | `DEFAULT_LANGUAGE`, `GRID_WIDTH`, `GRID_HEIGHT` | Application locale and grid settings. |
 | `CACHE_STATIC_ASSETS`, `QUERY_CACHE_TTL` | Static asset caching and localized-content cache lifetime. |
 | `GOOGLE_CLIENT_ID` | Optional Google OAuth Web client; authorize the exact public origins. |
+| `GOOGLE_ANALYTICS_MEASUREMENT_ID` | Optional public Google Analytics measurement ID; leave empty to disable. |
+| `LEO_CDP_ENABLED`, `LEO_DATA_SOURCE_ID`, `LEO_OBSERVER_LOG_DOMAIN` | Optional LEO CDP settings; explicitly enable with `LEO_CDP_ENABLED=true`. Tracking remains consent-gated. |
 | `GEMINI_API_KEY`, `IMAGE_GENERATION_MODEL`, `IMAGE_GENERATION_SIZE`, `IMAGE_GENERATION_ASPECT_RATIO`, `IMAGE_GENERATION_QUALITY`, `IMAGE_GENERATION_TIMEOUT` | LiteLLM configuration for admin-generated lesson illustrations. The default image model uses Gemini and requires `GEMINI_API_KEY`; OpenAI models use `OPENAI_API_KEY`. |
 | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_REASONING_EFFORT` | Provider configuration for lesson-content generation; not required for normal API startup. `OPENAI_API_KEY` can also authenticate an OpenAI image model. |
 | `COMPOSE_PROJECT_NAME` | Optional Compose project namespace. Keep it stable to reuse the same named volumes across upgrades. |
