@@ -21,6 +21,8 @@ production-grade high availability has been implemented.
 | `Dockerfile` | Production API image; installs requirements at build time and runs as a non-root user. |
 | `.dockerignore` | Excludes local state, credentials, tests, and generated files from the build context. |
 | `dev_start.sh` | Checks local prerequisites, starts development dependencies, and runs the API with reload. |
+| `start.sh` | Restarts only the local API in the background, returning after HTTP readiness succeeds. |
+| `stop.sh` | Gracefully stops this checkout's local API on the configured port. |
 | `build_docker.sh` | Starts the production Compose stack, optionally building the API image. |
 | `seed_data.sh` | Local seed entry point for simulation inputs, maps, lessons, and administrator accounts. |
 | `docs/devops/nginx-example.md` | Nginx reverse proxy, HTTPS, upload limits, and production verification. |
@@ -61,6 +63,23 @@ local Compose database; it is not run by production or `seed_data.sh`. Press
 Ctrl+C to stop the API; the supporting containers remain running. Shell
 environment values take precedence over `.env`. Development mode versions the
 frontend JavaScript URL to avoid stale browser modules.
+
+To run only the API with existing services and data:
+
+```sh
+./start.sh
+./stop.sh
+```
+
+`start.sh` does not start Docker or seed data. It restarts this checkout's API
+on `PORT`, waits up to 30 seconds for `/docs` to respond, and returns with the
+API detached from the terminal. Closing the shell does not stop it. Use
+`stop.sh` with the same `PORT` to stop it; other checkouts and unrelated
+processes are left alone. Both scripts require Linux and the existing `.venv`.
+Uvicorn server and access logs rotate at local midnight under `LOG_DIRECTORY`
+(default `./logs`), retaining five backups. Raw startup output is appended to
+`startup-YYYY-MM-DD.log` in that directory. The generated Uvicorn logging
+configuration remains there so auto-reloaded workers can read it.
 
 Stop or remove development containers without deleting their database volume:
 
