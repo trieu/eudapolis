@@ -7,7 +7,13 @@ Eudapolis is an educational city-planning game. Players study lessons, build a c
 
 *Eudapolis imagines a connected city shaped by thoughtful planning.*
 
-> **Scope:** Eudapolis is a game and development/UAT simulation, not a real-world urban-planning or forecasting tool. Its current forecasting model and training data are synthetic.
+> **Scope:** Eudapolis is a game and development/UAT simulation, not a real-world urban-planning or forecasting tool. The supplied forecast models and training data are synthetic.
+
+> **For contributors and coding agents:** This README summarizes the current
+> implementation, not a substitute for source code. Verify behavior in the
+> relevant code and tests before making changes; do not treat proposed designs
+> as implemented game rules. Keep the English and Vietnamese player guides
+> aligned when changing gameplay.
 
 ## 1. Product at a glance
 
@@ -42,9 +48,9 @@ agent workflows are not listed as live features.
 ### Player journey
 
 1. **Learn:** Choose a lesson and difficulty, review the material, then complete its quiz. Failed quizzes can be retried.
-2. **Earn and unlock:** A lesson score ranges from 0–6. A score of at least 3 meets the lesson unlock threshold; lesson mastery can also affect related building impacts.
+2. **Earn and unlock:** A lesson score ranges from 0–6. A score of at least 3 passes; category unlocks follow the ordered path, and mastery can affect related building impacts.
 3. **Build:** Spend energy to place unlocked buildings on the map. A city needs at least one residential building before simulation.
-4. **Simulate:** Run the city through its configured horizon, which can be up to ten decades, and review events, metrics, resilience, score, and outcome.
+4. **Simulate:** Save the city, then run its configured horizon of one to ten decades. Review five-year checkpoints, events, metrics, resilience, score, and outcome.
 5. **Improve:** Use the timeline and weakest metric to adjust the layout and run another simulation.
 
 New games list the first easy lesson from each of the 21 categories in a randomized order. Passing each unlocks its category and the next category lesson. All other lessons remain available to earn energy; failed quizzes can be retried. Notes are optional.
@@ -53,13 +59,17 @@ New games list the first easy lesson from each of the 21 categories in a randomi
 
 - **Health / Wellbeing, Wealth, and Happiness** describe the city’s quality of life and economic condition.
 - **Resilience** measures the city’s ability to withstand shocks over the simulation.
-- A city reaches **Flourishing** only when all three final metrics **and** final Resilience are at least 70. Otherwise, a surviving city does not meet the Flourishing condition; if Resilience reaches 0, the city collapses.
+- A city reaches **Flourishing** only when all three final metrics are at least
+  80, final Resilience is at least 76, and, when an infrastructure assessment
+  is present, survival services are sufficient. Otherwise a surviving city is
+  **Fragile**; if Resilience reaches 0, it **Collapses**. The 70-point threshold
+  controls the resilience gain at a checkpoint, not the final outcome.
 
 **Terminology note:** The project uses both `Health` and `Wellbeing` for the first dimension in different parts of the product and technical data. Keep the labels consistent when changing UI text, API fields, catalog content, or simulation rules.
 
 ## 2. Building and lesson content
 
-The catalog at `data/seed/catalog.json` defines **108 building types** and **21 bilingual building categories**. `data/locales/*.json` contains UI translations; it does not define building or lesson simulation parameters.
+The catalog at `data/seed/catalog.json` defines **135 building types** and **21 bilingual building categories**. `data/locales/*.json` contains UI translations; it does not define building or lesson simulation parameters.
 
 Each building key identifies one database row. Its `language` JSON stores localized
 `name`, `categoryLabel`, and category-level `tradeoffs` under `en` and `vi`;
@@ -82,27 +92,43 @@ For local Compose development, `./dev_start.sh reset -y` **deletes the entire
 development database**, recreates it, and reseeds it. No automatic migration or
 reset is performed.
 
-The lesson generator creates **1,890 distinct logical category exercises**: 630 each for easy, medium, and hard. Each exercise is available in English and Vietnamese and has two scored questions, feedback, and a stable ID. These are template-generated capacity-planning exercises, not independently authored or real-world-validated curricula.
+The default lesson-generation configuration targets **1,890 logical exercises**
+(21 categories × 30 scenarios × 3 difficulties), in English and Vietnamese.
+The AI lesson seeder generates and validates educational content using
+prompt templates; grading and simulation impacts are application-owned.
+Database contents depend on seeding and later edits. Generated material is not
+independently validated as real-world curriculum.
 
 Key content rules:
 
 - Each building row stores shared simulation parameters and localized display content.
 - Lesson generation receives the IDs and bilingual names of the buildings in each category, so its examples can reflect the catalog without inventing gameplay effects.
-- Seeding inserts missing rows but does **not** update existing rows. Keep IDs, lesson order, and unlock indices aligned across languages.
+- Lesson seeding normally leaves existing rows unchanged. `--force` updates
+  existing AI-authored lessons, including published ones, but not human- or
+  system-authored lessons. The no-argument `seed_data.sh` uses `--force` and
+  `--skip-catalog-check`; review its effects and provider costs before running.
+  Keep IDs, lesson order, and unlock indices aligned across languages.
 - New games receive a randomized path of 21 bilingual easy lessons, using the first lesson from each category. Passing a path lesson unlocks its assigned category; all 21 categories appear once. Other lessons at every difficulty remain available for energy. Failed quizzes can be retried, with energy awarded only for the improvement over the previous best score.
-- The lesson editor selects the category unlocked by a lesson. Seeded lessons default to the catalog category used to generate them. Publish matching English and Vietnamese lessons for each category and difficulty before starting a new game; path creation fails explicitly if the published pool cannot cover all categories. Changing a published lesson's category, difficulty, or status can invalidate existing paths that contain it.
-- The original eight building models are retained. Faith-based buildings have stylized models; other building types use category-colored models and apply their configured impacts.
+- The lesson editor selects the category unlocked by a lesson. Seeded lessons default to the catalog category used to generate them. New paths require a published, matching English and Vietnamese first Easy lesson for every category; otherwise path creation fails. Changing a path lesson's category, difficulty, or status can invalidate existing paths.
+- Building types have 3D representations and use their configured simulation impacts; visual appearance does not establish additional game rules.
 - Homes, apartments, affordable housing, and shelters provide population capacity. Their `residentMultiplier` scales the demographic people-per-home value; proximity effects are weighted by the same multiplier.
-- Townhouses and student housing also provide population capacity. The 22 newly added types reuse existing category peers' costs and impacts; they do not add special simulation rules.
+- Townhouses and student housing also provide population capacity.
 - Building `cost` is charged on placement; category `energyCost` and the category trade-off text are planning references, not additional game charges or simulated effects. Category impacts seed lesson effects, which are scaled by mastery and capped per metric.
 - Building `capacity` is an illustrative population-equivalent value, not a real-world estimate. It is used for factory and market employment; clinic, hall, and school coverage; historical education and configured infrastructure indices; and weather mitigation in categories relevant to the selected profile and indicator. Market service coverage uses the simulation rule's separate capacity.
 - The in-game **Game rules** guide is sourced from `data/game_rules/en.md` and `data/game_rules/vi.md`. Keep both guides aligned with implemented behavior.
 
+The guides currently omit the survival-services requirement for a Flourishing
+outcome; the simulation summary in `backend/game_agents/simulation.py` enforces
+it when an infrastructure assessment is present.
+
 ### Placement rules
 
 - A tile can contain only one building; placements must fit the configured grid and cannot overlap.
-- Only bridges may be placed on river cells; other buildings must be placed on land.
-- Ports and ferry terminals must be placed on unprotected land sharing an edge with a river tile.
+- Bridges are placed on river tiles. Ports have a multi-tile footprint spanning
+  river and adjacent land; ports, ferry terminals, flood barriers, and flood
+  pumping stations require unprotected land adjacent to a river.
+- Street lighting requires an empty road tile; other buildings cannot be placed
+  on road tiles. Multi-tile footprints must also satisfy the applicable rules.
 - Protected forest, mountain, water, wetland, desert, and grassland cells cannot contain buildings. Decorative trees on ordinary land are not protected areas.
 - Buildings must be unlocked by the mastery scores submitted with the simulation request.
 - At least one residential building is required to run a simulation.
@@ -122,12 +148,25 @@ The main simulation data is stored in:
 - `edp_economics_data`: includes recession severity.
 - `edp_demographics_data`: includes population growth and people per simulated home-equivalent.
 
-Each simulation run selects one record independently and uniformly from each input table, even when a specific rule is selected. The selected records are not written back to the rule. Live city metrics continue to use the rule's configured inputs, so they may differ from a randomly sampled run. Building and lesson records store localized content, creator metadata, and Health/Wellbeing, Wealth, and Happiness impact scores.
+Each run selects initial demographic and economic records and a
+type-balanced weather profile, then plans demographic, economic, and weather
+scenarios for each five-year stage. A map's configured
+`popular_weather_conditions` can constrain its stage weather choices. The
+selected records are not written back to the rule. Live city metrics use the
+rule's configured inputs and current browser layout, so they can differ from a
+run.
 
-The default `uat-hybrid` rule on a newly seeded database uses a trained multi-output linear forecaster followed by a deterministic game kernel:
+On a newly seeded database, the highest-ID active rule is normally
+`uat-hybrid` version 3, using the synthetic weather-profile forecaster and a
+deterministic game kernel. Existing databases can retain different active
+versions. For a hybrid run:
 
-1. The model estimates flood severity, recession severity, and demographic growth for each decade.
-2. The deterministic kernel applies the forecasts, building placement constraints, building and lesson impacts, events, resilience changes, and final scoring.
+1. At each five-year stage, the model estimates weather severity, recession
+   severity, and demographic growth from that stage's selected inputs. The
+   model horizon is measured in decades.
+2. The kernel advances demographic and economic state annually and reports
+   five-year checkpoints, applying building and lesson impacts, events,
+   resilience changes, and final scoring.
 
 The older deterministic `baseline` rule remains selectable by ID. The active rule with the highest ID is selected by default when no `rule_id` is supplied.
 
@@ -135,13 +174,22 @@ The older deterministic `baseline` rule remains selectable by ID. The active rul
 
 Building impact scores weight effects such as service coverage, pollution, employment, and connectivity. Lesson impacts are scaled by mastery; their combined contribution is clamped to **−10 through +10 per metric** so that adding many lessons cannot overwhelm the score. Additional building types contribute per home-equivalent of population and are scaled by mastery.
 
-A simulation response includes the selected rule ID and version, the sampled input IDs, names, values and public provenance, decade-by-decade timeline, final outcome, score, and saved run ID. These inputs are stored with the result, so history remains accurate if the source records change. It also includes the pinned model identity, SHA-256 checksum, and forecast intervals for each simulated decade when a model is used. Older saved runs may not contain input details.
+A simulation response includes the selected rule ID and version, sampled input
+details and planned scenarios, annual history, five-year timeline, final
+outcome, score, saved city context, and run ID. When a model is used, it also
+includes the pinned model identity, SHA-256 checksum, and per-stage forecast
+intervals. Saved results retain these snapshots; older runs may lack details.
 
 ### Model limitations
 
 The supplied model and datasets are **synthetic and intended for development/UAT only**. They are not real-city predictions, validated climate/economic/demographic science, or planning advice; the current engine does not execute LLM agents.
 
-The v2 model is trained on 1,200 synthetic scenarios and calibrated on 400 separate synthetic scenarios. Its reported error improvements over v1 apply only to the synthetic benchmark. Forecast intervals use empirical 10th/90th-percentile residuals from synthetic calibration data; they are not validated real-world confidence intervals. The model is trained across ten decades and bounded input ranges, so inputs outside those ranges are extrapolations.
+The older v2 model was trained on 1,200 synthetic scenarios and calibrated on
+400 separate synthetic scenarios. Its reported improvements over v1 apply only
+to the synthetic benchmark. The current v3 artifact also depends on the
+weather catalog checksum. Forecast intervals use artifact residual bounds;
+they are not validated real-world confidence intervals. Inputs outside a
+model's training range are extrapolations.
 
 Training is offline; inference does not retrain. The JSON artifact is checked against the checksum stored in the rule. Do not replace an artifact referenced by an existing rule: publish a new model artifact and rule version instead. See `docs/TECHNICAL_DESIGN_SIMULATION.md` and `docs/FORECAST_TRAINING.md` for implementation details.
 
@@ -158,7 +206,7 @@ Training is offline; inference does not retrain. The JSON artifact is checked ag
   `GET /api/city-maps` and `GET /api/city-maps/{id}`, using the optional
   `language` query parameter alongside `page`, `page_size` (6 by default), and
   `offset`. The list response includes the total number of maps. The City View
-  selection modal shows six choices per page, including the default map on its
+  selection modal shows up to three choices per page, including the default map on its
   first page. Progress and simulation history are kept separate per map; the
   leaderboard totals each player's best score across all maps.
 - **Backend:** FastAPI application assembled in `backend/main.py`; endpoint handlers are grouped in `backend/api_routers/` by content, simulation, game state, authentication, leaderboard, and frontend serving.
@@ -171,7 +219,9 @@ The database schema reference is `docs/database_schema.md`. SQL files describing
 
 ## 5. Development and operations
 
-Developer setup, environment configuration, content seeding, tests, Docker deployment, CI/CD guidance, and operational limitations are documented in [`DEVOPS.md`](DEVOPS.md).
+Developer setup, environment configuration, content seeding, tests, Docker
+deployment, and operational limitations are documented in the
+[DevOps runbook](docs/devops/README.md). A CI/CD workflow is not implemented.
 
 ## 6. API overview
 
@@ -183,9 +233,12 @@ Interactive API documentation is available at `/docs`.
 | `GET /api/config` | Return grid, river, cell size, and default locale. |
 | `GET /api/content?language=en&difficulty=easy&page=1` | Return UI translations, buildings, and one six-lesson page for the selected difficulty. |
 | `GET /api/content/index?language=en` | Return lightweight lesson ID, order, and progression metadata without lesson text or questions. |
+| `GET /api/city-maps` / `GET /api/city-maps/{id}` | List maps or retrieve one map's localized metadata. |
+| `GET /api/lesson-path` | Create a randomized bilingual Easy category path. |
+| `POST /api/lessons/{lesson_key}/answer` | Grade a selected answer and return feedback. |
 | `GET /api/game-rules?language=en` | Return the localized Markdown game guide. Invalid language: `400`; missing guide: `404`. |
 | `POST /api/simulation/metrics` | Calculate current city metrics. |
-| `POST /api/simulation/run` | Randomly select and snapshot inputs, then run and save a simulation; returns inputs, rule/model details, timeline, outcome, score, and run ID. |
+| `POST /api/simulation/run` | Run and save a simulation from the latest server-saved city for the selected map; returns input snapshots, rule/model details, timeline, outcome, score, and run ID. |
 | `GET /api/profile` | Get or create the current anonymous/server profile and account summary. |
 | `GET /api/game-state` / `PUT /api/game-state` | Read or save current game state using revision-based conflict protection. |
 | `GET /api/game-state/archives` | List private saved-state backups from account linking. |
@@ -195,7 +248,7 @@ Interactive API documentation is available at `/docs`.
 | `GET /api/leaderboard/results/{run_id}` | Return the opted-in player's total and best score per map; authentication required. The run ID must identify their latest run. |
 | `GET /admin` and `/api/system/*` | Protected administration workspace and management APIs. |
 
-Simulation requests contain building placements and lesson mastery, for example:
+The metrics endpoint accepts building placements and lesson mastery, for example:
 
 ```json
 {
@@ -204,7 +257,13 @@ Simulation requests contain building placements and lesson mastery, for example:
 }
 ```
 
-`mastery` maps lesson IDs to scores from 0–6. An optional `rule_id` selects a specific simulation rule; otherwise the active rule with the highest ID is used. Placements must fit the configured grid, must not overlap, and must respect river/building and unlock rules. The simulation requires at least one residential building.
+`mastery` maps lesson IDs to scores from 0–6. An optional `rule_id` selects a
+specific simulation rule; otherwise the active rule with the highest ID is
+used. The run endpoint validates the request but loads placements, mastery, and
+lesson path from the latest server-saved state for the selected map; unsaved
+browser edits are not simulated. Save the city first. Placements must fit the
+grid and respect terrain and unlock rules; a run requires a placed residential
+building, even when a map has baseline housing.
 
 > **Trust boundary:** Mastery is currently submitted by the browser and is not independently verified. Energy and gameplay are client-controlled. Do not treat client-submitted mastery, city state, or leaderboard scores as trusted competitive results.
 
@@ -238,7 +297,9 @@ When distinct Google and email accounts are explicitly linked, the user confirms
 - Auth attempts are limited to 20 per client address per five minutes. With Redis, the counter is atomic and shared across workers/hosts; if Redis is configured but unavailable, auth requests fail with `503`. Without Redis, the limiter is process-local.
 - `./dev_start.sh` creates the optional development account when `DEV_ACCOUNT_EMAIL` and `DEV_ACCOUNT_PASSWORD` are set, grants it administrator access, and refreshes it to 10,000 energy with all published bilingual lessons unlocked. This local-only seeding does not run from `seed_data.sh` or in production. The sample credentials are public and must never be used outside local development.
 
-Production security controls and deployment limitations are covered in [`DEVOPS.md`](DEVOPS.md). The authentication limiter does not trust forwarded IP headers; configure proxy and network boundaries deliberately.
+Production security controls and deployment limitations are covered in the
+[DevOps runbook](docs/devops/README.md). The authentication limiter does not
+trust forwarded IP headers; configure proxy and network boundaries deliberately.
 
 ## 9. Optional analytics
 
@@ -254,7 +315,7 @@ The backend renders `EUDAPOLIS_ANALYTICS_CONFIG` from these settings and [`publi
 
 Related documentation:
 
-- [`DEVOPS.md`](DEVOPS.md) — developer setup, operations, deployment, testing, and production limitations.
+- [`docs/devops/README.md`](docs/devops/README.md) — developer setup, operations, deployment, testing, and production limitations.
 - [`docs/database_schema.md`](docs/database_schema.md) — current tables, JSON contracts, foreign keys, defaults, and limitations.
 - [`docs/TECHNICAL_DESIGN_SIMULATION.md`](docs/TECHNICAL_DESIGN_SIMULATION.md) — current simulation implementation and proposed ML-assisted, multi-agent architecture.
 - [`docs/marketing/README.md`](docs/marketing/README.md) — player data, lifecycle marketing, campaigns, KPIs, and the proposed marketing-agent architecture.
