@@ -3,7 +3,9 @@
 This document inventories tracking that is implemented in the current frontend.
 It is a record of actual event calls, not the proposed event taxonomy in
 [the tracking specification](01-event-tracking-specification.md). The source of
-truth is the `trackEvent` call sites in [`public/app.js`](../../public/app.js).
+truth for event names, payloads, consent, and marketing qualification is
+[`public/analytics.js`](../../public/analytics.js). The game reports activities
+from [`public/app.js`](../../public/app.js) through that analytics API.
 
 ## Marketing Flow
 
@@ -13,7 +15,7 @@ This describes the current player journey. It is not a fully instrumented market
 
 2. **Guest Play:** Visitors can explore Eudapolis without creating an account. The app tracks learning activities, city-building actions, and simulation activity, subject to analytics consent.
 
-3. **Account Registration and Saved Progress:** Visitors can sign in or register to link their activity and saved progress to a player account. This is an account-registration and activation milestone, not a purchase conversion. The current event catalog tracks successful Google sign-ins only; local sign-in and registration are not yet tracked as analytics events.
+3. **Account Registration and Saved Progress:** Visitors can sign in or register to link their activity and saved progress to a player account. Successful local and Google account actions emit `account_authenticated`; the event includes the provider, action, and a contact-completeness flag, not contact values. Google actions also emit `google_login_succeeded`. This is an account milestone, not a purchase conversion.
 
 4. **Ongoing Engagement:** Lesson completion, building unlocks, simulation runs, and session activity help measure continued engagement. Events are sent to Google Analytics or LEO CDP only after the required analytics consent. Automated follow-up campaigns are not included in the currently verified implementation.
 
@@ -32,12 +34,16 @@ A guest player counts as an **Activated Player** when the same player meets all 
 The KPI measures whether visitors move beyond guest exploration to become identifiable players who actively learn, build, and experiment with their cities.
 
 The current tracking does not provide a complete acquisition-to-retention
-funnel: for example, it does not record account creation, first-city creation,
-or purchases. 
+funnel: it has no dedicated `account_created` event, does not distinguish a
+first-time Google registration from sign-in, and does not record first-city
+creation or purchases.
 
 ## Consent and data flow
 
-Analytics events are created by `trackEvent()` and wrapped by `createAnalytics()`.
+Analytics events are created and dispatched by `createAnalytics()` in
+[`public/analytics.js`](../../public/analytics.js). `public/app.js` reports
+game activities through the analytics event API and supplies profile/progress
+context for marketing qualification.
 The common event envelope is:
 
 | Field | Meaning |
@@ -66,18 +72,22 @@ There are two optional destinations:
    both consents are still active. The in-memory batch is capped at 500 events;
    adding another event at capacity drops the oldest one.
 
-`trackEvent()` may construct an event before consent, but it does not dispatch
-it to providers or queue it for host storage. When analytics debug mode is
-enabled, the event is also written to the browser console; it is disabled by
-the current generated config.
+The internal event recorder may construct an event before consent, but it does
+not dispatch it to providers or queue it for host storage. When analytics debug
+mode is enabled, the event is also written to the browser console; it is
+disabled by the current generated config.
 
 ## Implemented event catalog
 
 The tables list the app-side event payloads before provider filtering. Some
 properties are stored only in optional host batches, as described below.
-`lesson_id`, `source_lesson`, `q_index`, and `option_index` are zero-based client
-array indexes, not stable lesson or question IDs. No note text or quiz answer
-text is included in the events below.
+All lesson-related events include the stable `lesson_id`, `lesson_title`,
+`difficulty`, and `primary_media_url` fields; `primary_media_url` may be null.
+`source_lesson` is also a stable lesson ID. `q_index` and `option_index` remain
+zero-based client array indexes. No note text or quiz answer text is included
+in the events below. Lesson metadata is sent as flat event properties rather
+than a nested `event_data` object so the built-in provider filters can forward
+the scalar fields.
 
 ### Session and learning engagement
 
@@ -87,6 +97,7 @@ text is included in the events below.
 | `page_hidden` | The document becomes hidden. | None. |
 | `page_visible` | The document becomes visible. | None. |
 | `session_end` | The page is hidden/unloaded, at most once per app instance. | `duration_s`. |
+| `guest_player_started` | A guest profile is active when the game is ready and analytics consent is granted. | None. |
 | `lesson_opened` | A lesson is opened, including reopening it after returning to the tab. | `lesson_id`, `subject`, `is_reopen`. |
 | `lesson_closed` | The open lesson is closed or the page becomes hidden/unloaded. | `lesson_id`, `dwell_s`. |
 | `test_started` | The player starts a lesson quiz. | `lesson_id`, `notes_count`. |
@@ -126,10 +137,17 @@ text is included in the events below.
 
 | Event | When it is emitted | Event properties |
 |---|---|---|
+| `account_authenticated` | Local or Google authentication or account linking succeeds. | `provider` (`local` or `google`), `action` (`register`, `sign_in`, or `link`), `contact_info_complete`. Google registration and returning sign-in are not distinguished. |
 | `google_login_succeeded` | Google sign-in or account linking succeeds. | `provider` (`google`). |
 
-Local-account authentication attempts and failures do not currently emit
-analytics events.
+Authentication failures do not emit analytics events. Contact values and
+account identifiers are not included in provider event properties.
+
+### Marketing activation
+
+| Event | When it is emitted | Event properties |
+|---|---|---|
+| `player_activated` | A consented guest visitor authenticates with a name and email, unlocks at least five distinct building types, and has at least three simulation runs. | `contact_info_complete`, `unlocked_building_count`, `simulation_run_count`. |
 
 ## Provider-generated tracking
 
@@ -164,8 +182,9 @@ Google Analytics and LEO share the same property filter in
 
 ## Source of truth
 
-- [`public/app.js`](../../public/app.js): event names, triggers, and event-specific properties.
-- [`public/analytics.js`](../../public/analytics.js): consent, event envelope, anonymous IDs, and provider dispatch.
+- [`public/app.js`](../../public/app.js): game interactions and progress values reported to analytics.
+- [`public/analytics.js`](../../public/analytics.js): event names and payloads, consent, session/lesson lifecycle, marketing qualification, batching, and provider dispatch.
+- [`public/analytics-consent.js`](../../public/analytics-consent.js): consent prompt and account-preference UI binding.
 - [`public/analytics-providers.js`](../../public/analytics-providers.js): Google Analytics and LEO CDP payload filtering and page-view behavior.
 - [`public/index.html`](../../public/index.html): player-facing consent and data-sharing explanation.
 - [`01-event-tracking-specification.md`](01-event-tracking-specification.md): planned/marketing event specification; it is not the inventory of currently implemented events.

@@ -23,14 +23,23 @@ function harness() {
     LESSONS, LESSON_INDEX_BY_ID: new Map(LESSONS.map((lesson, index) => [lesson.id, index])),
     BUILDING_DEFINITIONS, lessonPath: LESSONS.map(lesson => lesson.id), done: {},
     energy: 6, lessonLevel: "easy", lessonPage: 0, tq: null, quizResult: null, cur: 0,
-    progressReady: true, quizAttemptCounts: {}, notes: [], analytics: { setAttemptNo() {} },
+    progressReady: true, quizAttemptCounts: {}, notes: [],
+    analytics: {
+      setAttemptNo() {},
+      events: {
+        energyEarned() {},
+        testCompleted() {},
+        buildingUnlocked() {},
+        testStarted() {},
+      },
+    },
     currentQuizStartedAt: Date.now(), run: false,
     pageForLesson: id => {
       const position = LESSONS.findIndex(lesson => lesson.id === id);
       return position >= 0 && position % 7 === 6 ? 1 : 0;
     },
     loadLessonPage: () => Promise.resolve(),
-    trackEvent() {}, trackPlayerActivation() {},
+    syncAnalyticsPlayerContext() {},
     renderQuizResult() {}, renderInterface() {}, renderQuizQuestion() {}, scheduleProgressSave() {},
     activateLessonDialogTab() {},
     $: () => ({ prop() {}, val() {} })
@@ -56,7 +65,7 @@ test("all 21 first-easy category lessons unlock in path order", () => {
   assert.equal(state.isBuildingUnlocked("building-1"), false);
   delete state.done[1];
   for (let index = 0; index < 21; index++) {
-    state.tq = { b: index, i: 1, pts: 3 };
+    state.tq = { lessonIndex: index, i: 1, pts: 3 };
     state.advanceQuiz();
     assert.equal(state.isBuildingUnlocked(`building-${index}`), true);
     assert.equal(state.getBuildingMasteryMultiplier(`building-${index}`), 1);
@@ -80,13 +89,13 @@ test("full library mastery unlocks build tools in every category", () => {
 
 test("a failed lesson remains locked and may be passed on retry", () => {
   const state = harness();
-  state.tq = { b: 0, i: 1, pts: 0 };
+  state.tq = { lessonIndex: 0, i: 1, pts: 0 };
   state.advanceQuiz();
   assert.equal(state.energy, 6);
   assert.equal(state.isBuildingUnlocked("building-0"), false);
   state.handleGameAction({ target: { closest: () => ({ id: "tt", dataset: {} }) } });
-  assert.equal(state.tq.b, 0);
-  state.tq = { b: 0, i: 1, pts: 3 };
+  assert.equal(state.tq.lessonIndex, 0);
+  state.tq = { lessonIndex: 0, i: 1, pts: 3 };
   state.advanceQuiz();
   assert.equal(state.energy, 9);
   assert.equal(state.isBuildingUnlocked("building-0"), true);
@@ -104,7 +113,7 @@ test("a non-path lesson earns energy without unlocking buildings or changing pag
   state.LESSON_INDEX_BY_ID.set(state.LESSONS[21].id, 21);
   state.lessonLevel = "medium";
   state.lessonPage = 2;
-  state.tq = { b: 21, i: 1, pts: 6 };
+  state.tq = { lessonIndex: 21, i: 1, pts: 6 };
   state.advanceQuiz();
   assert.equal(state.energy, 12);
   assert.equal(state.quizResult.energyEarned, 6);

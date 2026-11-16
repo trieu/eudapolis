@@ -140,11 +140,11 @@ function createQuizRenderer() {
   const context = {
     LESSONS: [lesson],
     tq: {
-      b: 0, i: 0, lock: 0, selectedOptionIndex: null,
+      lessonIndex: 0, i: 0, lock: 0, selectedOptionIndex: null,
       answerPending: false, answerResult: null
     },
     currentQuestionStartedAt: 0,
-    trackEvent() {},
+    analytics: { events: { questionViewed() {} } },
     scheduleProgressSave() {},
     escapeHTML: value => String(value)
       .replace(/&/g, "&amp;")

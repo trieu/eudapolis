@@ -15,7 +15,7 @@ vm.runInContext(
 );
 const menuCode = source.slice(
   source.indexOf("    function renderBuildingMenu()"),
-  source.indexOf("    function openLessonBook(")
+  source.indexOf("    function openLesson(")
 );
 const removalCode = source.slice(
   source.indexOf("    function removeBuildingAt("),
@@ -47,6 +47,12 @@ function createHarness() {
     return elements.get(id);
   }
   const events = [];
+  const analyticsEvents = new Proxy({}, {
+    get: (_target, method) => data => events.push({
+      name: method.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`),
+      data,
+    }),
+  });
   const state = {
     ...footprintContext.footprintHelpers,
     sel: "home", buildingCategory: "commerce",
@@ -72,7 +78,7 @@ function createHarness() {
       ? `${key}:${values.building}:${values.energy}`
       : values?.number != null ? `${key}:${values.number}`
         : values ? `${key}:${values.building}` : key,
-    trackEvent: (name, data) => events.push({ name, data }),
+    analytics: { events: analyticsEvents },
     setStatusMessage: message => { state.message = message; },
     renderMapMode() {},
     renderInterface: () => state.renderBuildingMenu(),

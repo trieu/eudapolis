@@ -128,12 +128,16 @@ function createHarness({ residences = 1, result, error } = {}) {
     hasCompletedSimulation: false, run: false,
     stress: 0, collapsed: 0, lastRunId: null, simulationAttemptCount: 0, previousSimulationScore: null,
     energy: 6, done: {}, countResidences: () => residences,
-    trackEvent() {}, setStatusMessage() {}, lockAccountActions() {},
+    setStatusMessage() {}, lockAccountActions() {},
     cityInput: () => ({}), postCity: async () => {
       if (error) throw error;
       return result;
     },
-    analytics: { setAttemptNo() {} }, getCitySnapshot: () => ({}),
+    analytics: {
+      setAttemptNo() {},
+      events: new Proxy({}, { get: () => () => {} }),
+    },
+    getCitySnapshot: () => ({}),
     scheduleProgressSave() {}, renderSimulationLog() {}, renderSimulationSummary() {},
     currentLanguage: () => "en", escapeHTML: value => String(value),
     localizedSimulationScenarioName: value => `scenario:${value}`,

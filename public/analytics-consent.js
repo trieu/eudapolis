@@ -3,12 +3,13 @@
  */
 export class AnalyticsConsentController {
   constructor({ analytics, banner, checkbox, allowButton, declineButton, focusTarget, onChange }) {
+    const hasOnChange = onChange !== undefined && onChange !== null;
     if (!analytics || typeof analytics.setConsent !== "function" ||
         typeof analytics.getConsent !== "function" ||
         typeof analytics.getConsentChoice !== "function" ||
         typeof analytics.subscribeConsent !== "function" ||
         !banner || !checkbox || !allowButton || !declineButton || !focusTarget ||
-        typeof onChange !== "function") {
+        (hasOnChange && typeof onChange !== "function")) {
       throw new Error("AnalyticsConsentController is missing a required dependency.");
     }
 
@@ -16,7 +17,7 @@ export class AnalyticsConsentController {
     this.banner = banner;
     this.checkbox = checkbox;
     this.focusTarget = focusTarget;
-    this.onChange = onChange;
+    this.onChange = hasOnChange ? onChange : null;
 
     this.checkbox.addEventListener("change", () => this.setConsent(this.checkbox.checked));
     allowButton.addEventListener("click", () => this.setConsent(true));
@@ -25,7 +26,7 @@ export class AnalyticsConsentController {
       const returnFocus = !this.banner.hidden && this.banner.contains(this.banner.ownerDocument.activeElement);
       this.render();
       if (returnFocus && this.banner.hidden) this.focusTarget.focus({ preventScroll: true });
-      this.onChange(granted);
+      this.onChange?.(granted);
     });
     this.render();
   }

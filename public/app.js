@@ -23,7 +23,7 @@
       return template(data);
     };
 
-    const analytics = createAnalytics();
+    let analytics;
     let W, H, CELL, RX, NATURAL_AREAS = new Map();
     let selectedMapId = new URL(window.location.href).searchParams.get("map");
     let selectedMap = null, defaultGrid = null, cityMapPage = 1, cityMapRequest = 0, cityMapPageCount = 1, cityMapSwitching = false;
@@ -68,10 +68,9 @@
     let stress = 0, run = false, collapsed = 0, TL = [], simulationSummary = null;
     let simulationInputs = null, simulationForecast = null, simulationInputYear = null;
     let lowEnergyDialogShown = false;
-    let DB = null, USR = null, UID = null, cons = false, analyticsQueue = [], analyticsDirty = false, saveTimer = 0;
-    let analyticsConsentGeneration = 0;
-    let currentBookOpenedAt = null, currentQuizStartedAt = 0, currentQuestionStartedAt = 0;
-    const visitedBooks = new Set(), quizAttemptCounts = {},
+    let DB = null, USR = null, UID = null, cons = false, saveTimer = 0;
+    let currentQuizStartedAt = 0, currentQuestionStartedAt = 0;
+    const visitedLessons = new Set(), quizAttemptCounts = {},
       css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     let simulationAttemptCount = 0, previousSimulationScore = null, cityChangesSinceRun = 0, hasCompletedSimulation = false;
     let googleIdentityInitialized = false, googleIntent = "login", googleBusy = false, profileState = null, accountMode = "profile";
@@ -102,6 +101,18 @@
     }
     const setStatusMessage = message => { $("#msg").text(message); };
     let roadTileNotification;
+    analytics = createAnalytics({
+      hostStorage: {
+        isEnabled: () => Boolean(cons && DB && UID),
+        getProfileId: () => UID,
+        writeBatch: ({ profileId, sessionId, batchId, events }) =>
+          DB.doc(`ev/${profileId}/s/${sessionId}/batches/${batchId}`).set({
+            uid: profileId,
+            sid: sessionId,
+            events,
+          }),
+      },
+    });
 
     // -------- code for reusable notification component UI
     class ModalNotification {
@@ -349,10 +360,10 @@
               index.items.some((lesson, position) => lesson.id !== this.lessonIndex.items[position].id))) {
             const available = new Set(index.items.map(lesson => lesson.id));
             const referenced = [...lessonPath, ...Object.keys(done).map(index => LESSONS[index]?.id),
-              ...[...visitedBooks].map(index => LESSONS[index]?.id),
+              ...[...visitedLessons].map(index => LESSONS[index]?.id),
               ...(cur >= 0 ? [LESSONS[cur]?.id] : []),
-              ...(tq ? [LESSONS[tq.b]?.id] : []),
-              ...(quizResult ? [LESSONS[quizResult.bookId]?.id] : [])];
+              ...(tq ? [LESSONS[tq.lessonIndex]?.id] : []),
+              ...(quizResult ? [LESSONS[quizResult.lessonIndex]?.id] : [])];
             if (!lessonPath.length || referenced.some(id => !available.has(id))) {
               throw new Error(this.translate("languageContentMismatch"));
             }
@@ -454,11 +465,11 @@
         const indexById = new Map(content.lessonIndex.map(lesson => [lesson.id, lesson.lessonIndex]));
         const remap = index => indexById.get(LESSONS[index]?.id);
         done = Object.fromEntries(Object.entries(done).map(([index, score]) => [remap(Number(index)), score]));
-        const visited = [...visitedBooks].map(remap);
-        visitedBooks.clear(); visited.forEach(index => visitedBooks.add(index));
+        const visited = [...visitedLessons].map(remap);
+        visitedLessons.clear(); visited.forEach(index => visitedLessons.add(index));
         if (cur >= 0) cur = remap(cur);
-        if (tq) tq.b = remap(tq.b);
-        if (quizResult) quizResult.bookId = remap(quizResult.bookId);
+        if (tq) tq.lessonIndex = remap(tq.lessonIndex);
+        if (quizResult) quizResult.lessonIndex = remap(quizResult.lessonIndex);
         const attempts = Object.entries(quizAttemptCounts).map(([index, count]) => [remap(Number(index)), count]);
         Object.keys(quizAttemptCounts).forEach(index => delete quizAttemptCounts[index]);
         attempts.forEach(([index, count]) => { quizAttemptCounts[index] = count; });
@@ -689,21 +700,6 @@
         renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear, true);
       }
     });
-    const GUEST_PLAYER_STORAGE_PREFIX = "eudapolis.marketing.guest_started.";
-    const ACTIVATED_PLAYER_STORAGE_PREFIX = "eudapolis.marketing.activated.";
-    const ACTIVATION_BUILDING_THRESHOLD = 5;
-    const ACTIVATION_SIMULATION_THRESHOLD = 3;
-    let guestPlayerStartedThisSession = false;
-    const activatedProfileIds = new Set();
-
-    function hasContactInformation(profile) {
-      const hasName = typeof profile?.name === "string" && profile.name.trim().length > 0;
-      const hasEmail = [profile?.email, profile?.local_email].some(
-        email => typeof email === "string" && email.trim().length > 0
-      );
-      return hasName && hasEmail;
-    }
-
     function getUnlockedBuildingTypes() {
       const unlocked = new Set();
       Object.entries(done).forEach(([lessonIndex, score]) => {
@@ -714,125 +710,20 @@
       return unlocked;
     }
 
-    function readMarketingMarker(key) {
-      try {
-        return localStorage.getItem(key) === "1";
-      } catch (error) {
-        console.warn("Could not read marketing tracking state:", error);
-        return false;
-      }
+    function getAnalyticsPlayerContext(profile = profileState) {
+      const simulationRunCount = Number(profile?.run_count);
+      return {
+        profile,
+        unlockedBuildingTypes: [...getUnlockedBuildingTypes()],
+        simulationRunCount: Number.isFinite(simulationRunCount) && simulationRunCount >= 0
+          ? simulationRunCount
+          : 0
+      };
     }
 
-    function writeMarketingMarker(key) {
-      try {
-        localStorage.setItem(key, "1");
-      } catch (error) {
-        console.warn("Could not save marketing tracking state:", error);
-      }
-    }
-
-    function clearMarketingMarkers() {
-      try {
-        const keys = [];
-        for (let index = 0; index < localStorage.length; index += 1) {
-          const key = localStorage.key(index);
-          if (key?.startsWith(GUEST_PLAYER_STORAGE_PREFIX) ||
-              key?.startsWith(ACTIVATED_PLAYER_STORAGE_PREFIX)) keys.push(key);
-        }
-        keys.forEach(key => localStorage.removeItem(key));
-      } catch (error) {
-        console.warn("Could not clear marketing tracking state:", error);
-      }
-      activatedProfileIds.clear();
-    }
-
-    function hasGuestPlayerStarted() {
-      if (guestPlayerStartedThisSession) return true;
-      if (!analytics.getConsent() || !analytics.userId) return false;
-      return readMarketingMarker(`${GUEST_PLAYER_STORAGE_PREFIX}${analytics.userId}`);
-    }
-
-    function trackGuestPlayerStarted() {
-      if (guestPlayerStartedThisSession || !profileState ||
-          profileState.authenticated || !analytics.getConsent()) return;
-
-      guestPlayerStartedThisSession = true;
-      if (analytics.userId) {
-        writeMarketingMarker(`${GUEST_PLAYER_STORAGE_PREFIX}${analytics.userId}`);
-      }
-      trackEvent("guest_player_started", {});
-    }
-
-    function trackPlayerActivation() {
-      if (!progressReady || !profileState?.authenticated ||
-          !hasContactInformation(profileState) || !analytics.getConsent() ||
-          !hasGuestPlayerStarted() || !profileState.id) return false;
-
-      const profileId = profileState.id;
-      const activationIdentity = `${analytics.userId}:${profileId}`;
-      if (activatedProfileIds.has(activationIdentity)) return false;
-      const markerKey = `${ACTIVATED_PLAYER_STORAGE_PREFIX}${activationIdentity}`;
-      if (readMarketingMarker(markerKey)) {
-        activatedProfileIds.add(activationIdentity);
-        return false;
-      }
-
-      const unlockedBuildingCount = getUnlockedBuildingTypes().size;
-      const simulationRunCount = Number(profileState.run_count);
-      if (unlockedBuildingCount < ACTIVATION_BUILDING_THRESHOLD ||
-          !Number.isFinite(simulationRunCount) ||
-          simulationRunCount < ACTIVATION_SIMULATION_THRESHOLD) return false;
-
-      trackEvent("player_activated", {
-        contact_info_complete: true,
-        unlocked_building_count: unlockedBuildingCount,
-        simulation_run_count: simulationRunCount
-      });
-      activatedProfileIds.add(activationIdentity);
-      writeMarketingMarker(markerKey);
-      return true;
-    }
-
-    function trackAccountAuthentication(provider, action) {
-      trackEvent("account_authenticated", {
-        provider,
-        action,
-        contact_info_complete: hasContactInformation(profileState)
-      });
-      trackPlayerActivation();
-    }
-
-    // ── Analytics event envelope ─────────────────────────────────────────────
-    function trackEvent(eventName, properties = {}) {
-      const event = analytics.track(eventName, properties);
-      // Optional host persistence requires both host storage and analytics consent.
-      if (analytics.getConsent() && cons && DB && UID) {
-        analyticsQueue.push(event);
-        if (analyticsQueue.length > 500) analyticsQueue.shift();
-        analyticsDirty = true;
-      }
-      return event;
-    }
-
-    function flushAnalyticsQueue() {
-      if (!analyticsDirty || !DB || !UID || !cons || !analytics.getConsent() || !analyticsQueue.length) return;
-      analyticsDirty = false;
-      const events = analyticsQueue.splice(0, analyticsQueue.length);
-      const consentGeneration = analyticsConsentGeneration;
-      const ownerId = UID;
-      const batchId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      DB.doc(`ev/${UID}/s/${analytics.sessionId}/batches/${batchId}`).set({
-        uid: UID,
-        sid: analytics.sessionId,
-        events
-      }).catch(error => {
-        console.warn("Analytics persistence failed; retaining events for retry.", error);
-        if (analytics.getConsent() && cons && UID === ownerId &&
-            analyticsConsentGeneration === consentGeneration) {
-          analyticsQueue.unshift(...events);
-          analyticsDirty = true;
-        }
-      });
+    function syncAnalyticsPlayerContext() {
+      if (!profileState) return;
+      analytics.setPlayerContext(getAnalyticsPlayerContext());
     }
 
     function getBuildingCounts() {
@@ -855,7 +746,7 @@
     async function trackCityMetricsChanged() {
       try {
         const metrics = await requestCityMetrics();
-        trackEvent("city_metrics_changed", getCitySnapshot(metrics));
+        analytics.events.cityMetricsChanged(getCitySnapshot(metrics));
       } catch (error) {
         console.error("City metrics request failed:", error);
         setStatusMessage(translate("contentLoadFailed", { error: error.message }));
@@ -865,16 +756,7 @@
     function recordCityEditAfterSimulation() {
       if (!hasCompletedSimulation) return;
       cityChangesSinceRun += 1;
-      trackEvent("city_edited_after_run", { changes_count: cityChangesSinceRun });
-    }
-
-    function closeCurrentBook() {
-      if (cur < 0 || currentBookOpenedAt === null) return;
-      trackEvent("lesson_closed", {
-        lesson_id: cur,
-        dwell_s: Math.max(0, Math.round((Date.now() - currentBookOpenedAt) / 1000))
-      });
-      currentBookOpenedAt = null;
+      analytics.events.cityEditedAfterRun({ changes_count: cityChangesSinceRun });
     }
 
     // ── City model ────────────────────────────────────────────────────────────
@@ -899,9 +781,9 @@
         notes: notes.map(note => ({ lessonId: note.lessonId, x: note.x })),
         drafts: { ...noteDrafts }, selectedBuilding: sel,
         currentLesson: cur < 0 ? null : LESSONS[cur].id,
-        quiz: tq ? { lessonId: LESSONS[tq.b].id, question: tq.i, points: tq.pts,
+        quiz: tq ? { lessonId: LESSONS[tq.lessonIndex].id, question: tq.i, points: tq.pts,
           locked: !!tq.lock, selectedOption: tq.selectedOptionIndex ?? null } : null,
-        quizResult: quizResult ? { lessonId: LESSONS[quizResult.bookId].id,
+        quizResult: quizResult ? { lessonId: LESSONS[quizResult.lessonIndex].id,
           score: quizResult.score, energyEarned: quizResult.energyEarned ?? quizResult.score,
           unlockedBuildings: quizResult.unlockedBuildings } : null,
         lessonLevel, lessonPage, buildingCategory, lastRunId,
@@ -1046,11 +928,11 @@
         if (!question || (state.quiz.locked && !question.options[state.quiz.selectedOption])) {
           throw new Error("Invalid saved quiz");
         }
-        nextQuiz = { b: index, i: state.quiz.question, pts: state.quiz.points,
+        nextQuiz = { lessonIndex: index, i: state.quiz.question, pts: state.quiz.points,
           lock: state.quiz.locked ? 1 : 0, selectedOptionIndex: state.quiz.selectedOption };
       }
       const nextResult = state.quizResult ? {
-        bookId: indexOf(state.quizResult.lessonId), score: state.quizResult.score,
+        lessonIndex: indexOf(state.quizResult.lessonId), score: state.quizResult.score,
         energyEarned: state.quizResult.energyEarned ?? state.quizResult.score,
         unlockedBuildings: state.quizResult.unlockedBuildings
       } : null;
@@ -1059,9 +941,9 @@
       }
       map = nextMap; energy = state.energy; done = nextDone; notes = state.notes; lessonPath = nextPath.slice();
       noteDrafts = state.drafts; sel = selectedBuilding; cur = nextCur; tq = nextQuiz; quizResult = nextResult;
-      visitedBooks.clear();
-      notes.forEach(note => { visitedBooks.add(indexOf(note.lessonId)); });
-      Object.keys(done).forEach(key => visitedBooks.add(Number(key)));
+      visitedLessons.clear();
+      notes.forEach(note => { visitedLessons.add(indexOf(note.lessonId)); });
+      Object.keys(done).forEach(key => visitedLessons.add(Number(key)));
       lessonLevel = state.lessonLevel; lessonPage = state.lessonPage; buildingCategory = state.buildingCategory;
       mapView?.setCameraState(state.camera);
       renderMapMode();
@@ -1073,7 +955,7 @@
       simulationMapOverlay.clear();
       $("#simulation-inputs, #simulation-dialog-inputs").empty().prop("hidden", true);
       $("#lesson-level").val(lessonLevel);
-      const activeLessonIndex = tq?.b ?? quizResult?.bookId ?? cur;
+      const activeLessonIndex = tq?.lessonIndex ?? quizResult?.lessonIndex ?? cur;
       if (activeLessonIndex >= 0) {
         cur = activeLessonIndex;
         renderLessonContent(cur);
@@ -1467,7 +1349,7 @@
         roadTileNotification.show(message, translate("protectedNatureTitle"));
       }
       setStatusMessage(message);
-      trackEvent("natural_area_selected", { type });
+      analytics.events.naturalAreaSelected({ type });
     }
 
     function removeBuildingAt(x, y, expectedType) {
@@ -1483,8 +1365,8 @@
       const refund = Math.floor(building.cost / 2);
       energy += refund;
       delete map[tileKey];
-      trackEvent("energy_refunded", { amount: refund, building: existingType });
-      trackEvent("building_removed", { type: existingType, x, y, refund });
+      analytics.events.energyRefunded({ amount: refund, building: existingType });
+      analytics.events.buildingRemoved({ type: existingType, x, y, refund });
       setStatusMessage(translate("buildingRemoved", {
         building: building.name,
         energy: refund
@@ -1529,32 +1411,32 @@
       };
 
       if (footprintCells.some(cell => cell.x < 0 || cell.y < 0 || cell.x >= W || cell.y >= H)) {
-        trackEvent("placement_rejected", { reason: "footprint_out_of_bounds", building: sel });
+        analytics.events.placementRejected({ reason: "footprint_out_of_bounds", building: sel });
         return showPlacementError("placementSpaceUnavailable", "placementUnavailableTitle");
       }
       if (footprintCells.some(cell => findBuildingAnchorAt(cell.x, cell.y, map, RX))) {
-        trackEvent("placement_rejected", { reason: "tile_taken" });
+        analytics.events.placementRejected({ reason: "tile_taken" });
         return showPlacementError(
           "tileOccupied", isMultiCell ? "placementUnavailableTitle" : null, undefined, "footprintOccupied"
         );
       }
       const protectedCell = footprintCells.find(cell => NATURAL_AREAS.has(`${cell.x},${cell.y}`));
       if (protectedCell) {
-        trackEvent("placement_rejected", { reason: "protected_nature" });
+        analytics.events.placementRejected({ reason: "protected_nature" });
         return showPlacementError("protectedNature", "protectedNatureTitle");
       }
       const isRoad = isRoadTile(x, y);
       if (sel === "street_lighting" && !isRoad) {
-        trackEvent("placement_rejected", { reason: "street_lighting_requires_road" });
+        analytics.events.placementRejected({ reason: "street_lighting_requires_road" });
         return showPlacementError("streetLightingRoadRequired", "roadTileTitle");
       }
       if (isRoad && sel !== "street_lighting") {
-        trackEvent("placement_rejected", { reason: "road_reserved" });
+        analytics.events.placementRejected({ reason: "road_reserved" });
         return showPlacementError("roadTile", "roadTileTitle");
       }
       if (isMultiCell && (sel !== "port" || footprintCells.length > 1)) {
         if (footprintCells.some(cell => isRoadTile(cell.x, cell.y) && sel !== "street_lighting")) {
-          trackEvent("placement_rejected", { reason: "footprint_crosses_road", building: sel });
+          analytics.events.placementRejected({ reason: "footprint_crosses_road", building: sel });
           return showPlacementError("roadTile", "roadTileTitle");
         }
         const crossesInvalidTerrain = footprintCells.some((cell, index) => {
@@ -1564,34 +1446,34 @@
             (sel === "port" && index < 2 && !isAdjacentToRiver(cell.x, cell.y));
         });
         if (crossesInvalidTerrain) {
-          trackEvent("placement_rejected", { reason: "footprint_crosses_river", building: sel });
+          analytics.events.placementRejected({ reason: "footprint_crosses_river", building: sel });
           const messageKey = sel === "port" ? "portFootprintRiverRequired" : "terrainMismatch";
           return showPlacementError(messageKey, "terrainMismatchTitle");
         }
       }
       if (["port", "ferry_terminal", "flood_barrier", "flood_pumping_station"].includes(sel) &&
           (isRiverTile || !isAdjacentToRiver(x, y))) {
-        trackEvent("placement_rejected", { reason: "waterfront_requires_riverbank", building: sel });
+        analytics.events.placementRejected({ reason: "waterfront_requires_riverbank", building: sel });
         return showPlacementError("waterfrontBuildingRiverRequired", "waterfrontBuildingRiverRequiredTitle", {
           building: BUILDING_DEFINITIONS[sel].name
         });
       }
       if (isRiverTile !== (sel === "bridge")) {
-        trackEvent("placement_rejected", { reason: "wrong_terrain" });
+        analytics.events.placementRejected({ reason: "wrong_terrain" });
         return showPlacementError("terrainMismatch", "terrainMismatchTitle");
       }
       const { name: buildingName, cost } = BUILDING_DEFINITIONS[sel];
       if (energy < cost) {
-        trackEvent("energy_insufficient", { building: sel, balance: energy });
-        trackEvent("placement_rejected", { reason: "no_energy" });
+        analytics.events.energyInsufficient({ building: sel, balance: energy });
+        analytics.events.placementRejected({ reason: "no_energy" });
         return showPlacementError("notEnoughEnergy", "notEnoughEnergyTitle", { building: buildingName });
       }
 
       const masteryMultiplier = getBuildingMasteryMultiplier(sel);
       energy -= cost;
       map[tileKey] = sel;
-      trackEvent("energy_spent", { amount: cost, building: sel });
-      trackEvent("building_placed", { type: sel, x, y, cost, mastery_multiplier: masteryMultiplier });
+      analytics.events.energySpent({ amount: cost, building: sel });
+      analytics.events.buildingPlaced({ type: sel, x, y, cost, mastery_multiplier: masteryMultiplier });
       setStatusMessage(translate("buildingPlaced", { building: buildingName }));
       recordCityEditAfterSimulation();
       renderCityScene();
@@ -1898,7 +1780,7 @@
     function selectBuildingTool(type) {
       if (!BUILDING_DEFINITIONS[type]) throw new Error(`Unknown building type: ${type}`);
       sel = type;
-      trackEvent("building_selected", { type: sel });
+      analytics.events.buildingSelected({ type: sel });
       setStatusMessage(translate("selectedBuilding", { building: BUILDING_DEFINITIONS[sel].name }));
       renderInterface();
     }
@@ -1908,20 +1790,17 @@
       if (energy < 2) showLowEnergyGuidance(true);
     }
 
-    function openLessonBook(bookIndex) {
-      closeCurrentBook();
-      cur = bookIndex;
+    function openLesson(lessonIndex) {
+      cur = lessonIndex;
       tq = null;
       quizResult = null;
-      const wasOpenedBefore = visitedBooks.has(bookIndex);
-      visitedBooks.add(bookIndex);
-      currentBookOpenedAt = Date.now();
-      trackEvent("lesson_opened", {
-        lesson_id: bookIndex,
-        subject: LESSONS[bookIndex].subject,
+      const wasOpenedBefore = visitedLessons.has(lessonIndex);
+      visitedLessons.add(lessonIndex);
+      analytics.events.lessonOpened(LESSONS[lessonIndex], {
+        subject: LESSONS[lessonIndex].subject,
         is_reopen: wasOpenedBefore
       });
-      renderLessonContent(bookIndex);
+      renderLessonContent(lessonIndex);
       openLessonDialog("lesson");
       scheduleProgressSave();
     }
@@ -1958,13 +1837,13 @@
       }
     }
 
-    function renderLessonContent(bookIndex) {
-      const lesson = LESSONS[bookIndex];
+    function renderLessonContent(lessonIndex) {
+      const lesson = LESSONS[lessonIndex];
       $("#rd-empty").prop("hidden", true);
       const lessonPanel = $("#rd")[0];
       lessonPanel.hidden = false;
       $("#lesson-dialog-title").text(lesson.title);
-      const passed = done[bookIndex] != null && done[bookIndex] >= 3;
+      const passed = done[lessonIndex] != null && done[lessonIndex] >= 3;
       const lessonNumber = orderedLessonIds(lesson.difficulty).indexOf(lesson.id) + 1;
       lessonPanel.innerHTML = renderTemplate("lesson-reading-template", {
         lessonTitle: translate("lessonTitle", { number: lessonNumber, title: lesson.title }),
@@ -1994,10 +1873,10 @@
     }
 
     function renderQuizQuestion(trackView = true) {
-      const lesson = LESSONS[tq.b], question = lesson.questions[tq.i];
+      const lesson = LESSONS[tq.lessonIndex], question = lesson.questions[tq.i];
       if (trackView) {
         currentQuestionStartedAt = Date.now();
-        trackEvent("question_viewed", { lesson_id: tq.b, q_index: tq.i });
+        analytics.events.questionViewed(LESSONS[tq.lessonIndex], { q_index: tq.i });
       }
       const questionCount = lesson.questions.length;
       const progressLabel = translate("questionProgress", {
@@ -2043,7 +1922,7 @@
     }
 
     async function requestQuizAnswer(quiz, optionIndex) {
-      const lesson = LESSONS[quiz.b], question = lesson.questions[quiz.i];
+      const lesson = LESSONS[quiz.lessonIndex], question = lesson.questions[quiz.i];
       const option = question?.options[optionIndex];
       if (!option) throw new Error("The selected quiz answer does not exist.");
       return localeService.requestJSON(`/api/lessons/${encodeURIComponent(lesson.id)}/answer`, {
@@ -2080,7 +1959,7 @@
     async function submitQuizAnswer(optionIndex) {
       if (tq.lock) return;
       const quiz = tq;
-      const question = LESSONS[quiz.b].questions[quiz.i];
+      const question = LESSONS[quiz.lessonIndex].questions[quiz.i];
       const selectedOption = question.options[optionIndex];
       if (!selectedOption) throw new Error("The selected quiz answer does not exist.");
       quiz.lock = 1;
@@ -2102,8 +1981,7 @@
       quiz.answerPending = false;
       quiz.pts += quiz.answerResult.points;
       const timeToAnswer = Math.max(0, (Date.now() - currentQuestionStartedAt) / 1000);
-      trackEvent("answer_selected", {
-        lesson_id: quiz.b,
+      analytics.events.answerSelected(LESSONS[quiz.lessonIndex], {
         q_index: quiz.i,
         option_index: optionIndex,
         points: quiz.answerResult.points,
@@ -2124,13 +2002,13 @@
         icon: feedbackIcon,
         heading: translate(feedbackKey),
         feedback: tq.answerResult.feedback,
-        nextLabel: translate(tq.i + 1 < LESSONS[tq.b].questions.length ? "nextQuestion" : "seeResult")
+        nextLabel: translate(tq.i + 1 < LESSONS[tq.lessonIndex].questions.length ? "nextQuestion" : "seeResult")
       }));
     }
 
     function advanceQuiz() {
       tq.i += 1;
-      if (tq.i < LESSONS[tq.b].questions.length) {
+      if (tq.i < LESSONS[tq.lessonIndex].questions.length) {
         tq.lock = 0;
         tq.selectedOptionIndex = null;
         tq.answerPending = false;
@@ -2140,35 +2018,36 @@
         return;
       }
 
-      const bookId = tq.b;
+      const lessonIndex = tq.lessonIndex;
       const score = tq.pts;
       const durationSeconds = Math.max(0, (Date.now() - currentQuizStartedAt) / 1000);
-      const energyEarned = Math.max(0, score - (done[bookId] || 0));
-      done[bookId] = Math.max(score, done[bookId] || 0);
+      const energyEarned = Math.max(0, score - (done[lessonIndex] || 0));
+      done[lessonIndex] = Math.max(score, done[lessonIndex] || 0);
       energy += energyEarned;
       const mastery = score / 6;
       const unlockedBuildings = score >= 3
-        ? lessonUnlockBuildings(bookId).map(([type]) => type)
+        ? lessonUnlockBuildings(lessonIndex).map(([type]) => type)
         : [];
-      trackEvent("energy_earned", { amount: energyEarned, source_lesson: bookId });
-      trackEvent("test_completed", {
-        lesson_id: bookId,
+      analytics.events.energyEarned(LESSONS[lessonIndex], {
+        amount: energyEarned,
+        source_lesson: LESSONS[lessonIndex].id
+      });
+      analytics.events.testCompleted(LESSONS[lessonIndex], {
         score,
         max_score: 6,
         duration_s: Number(durationSeconds.toFixed(2))
       });
-      unlockedBuildings.forEach(building => trackEvent("building_unlocked", {
+      unlockedBuildings.forEach(building => analytics.events.buildingUnlocked(LESSONS[lessonIndex], {
         building,
-        lesson_id: bookId,
         mastery
       }));
-      trackPlayerActivation();
+      syncAnalyticsPlayerContext();
 
       tq = null;
       $("#language-select").prop("disabled", run);
-      quizResult = { bookId, score, energyEarned, unlockedBuildings };
+      quizResult = { lessonIndex, score, energyEarned, unlockedBuildings };
       let lessonPageChanged = false;
-      if (lessonPath.includes(LESSONS[bookId].id) && score >= 3) {
+      if (lessonPath.includes(LESSONS[lessonIndex].id) && score >= 3) {
         const nextId = lessonPath.find(id => {
           const index = LESSON_INDEX_BY_ID.get(id);
           return index === undefined || (done[index] ?? -1) < 3;
@@ -2196,10 +2075,10 @@
 
     function renderQuizResult() {
       if (!quizResult) return;
-      const { bookId, score, energyEarned, unlockedBuildings } = quizResult;
+      const { lessonIndex, score, energyEarned, unlockedBuildings } = quizResult;
       const unlockedText = unlockedBuildings.length
         ? translate("unlockedBuildings", { buildings: unlockedBuildings.map(type => `${BUILDING_DEFINITIONS[type].icon} ${BUILDING_DEFINITIONS[type].name}`).join(", ") })
-        : translate(score < 3 && lessonUnlockBuildings(bookId).length ? "needThreePoints" : "noBuildingsUnlocked");
+        : translate(score < 3 && lessonUnlockBuildings(lessonIndex).length ? "needThreePoints" : "noBuildingsUnlocked");
       $("#quiz-start").prop("hidden", true);
       $("#quiz-content").prop("hidden", false).html(renderTemplate("lesson-result-template", {
         resultLabel: translate("result", { score }),
@@ -2212,8 +2091,8 @@
       const button = event.target.closest("button");
       if (!button || run || !progressReady) return;
       const data = button.dataset;
-      if (data.b != null) {
-        openLessonBook(Number(data.b));
+      if (data.lessonIndex != null) {
+        openLesson(Number(data.lessonIndex));
       } else if (data.c != null) {
         buildingCategory = data.c;
         renderBuildingMenu();
@@ -2236,7 +2115,10 @@
             .addClass("lesson-note-hint-success")
             .html(renderTemplate("note-saved-template", { label: translate("noteSaved") }));
         }
-        trackEvent("note_saved", { lesson_id: cur, char_count: value.length, note_count: notes.length });
+        analytics.events.noteSaved(LESSONS[cur], {
+          char_count: value.length,
+          note_count: notes.length
+        });
         renderInterface();
       } else if (button.id === "tt") {
         if (cur < 0 || (done[cur] != null && (!lessonPath.length || done[cur] >= 3))) return;
@@ -2244,9 +2126,11 @@
         quizAttemptCounts[cur] = (quizAttemptCounts[cur] || 0) + 1;
         analytics.setAttemptNo(quizAttemptCounts[cur]);
         currentQuizStartedAt = Date.now();
-        trackEvent("test_started", { lesson_id: cur, notes_count: notes.filter(note => note.lessonId === LESSONS[cur].id).length });
+        analytics.events.testStarted(LESSONS[cur], {
+          notes_count: notes.filter(note => note.lessonId === LESSONS[cur].id).length
+        });
         quizResult = null;
-        tq = { b: cur, i: 0, pts: 0, lock: 0 };
+        tq = { lessonIndex: cur, i: 0, pts: 0, lock: 0 };
         renderQuizQuestion();
         scheduleProgressSave();
       } else if (data.a != null && tq) {
@@ -3375,7 +3259,7 @@
         lastRunId = result.run_id;
         simulationAttemptCount += 1;
         analytics.setAttemptNo(simulationAttemptCount);
-        trackEvent("simulation_started", {
+        analytics.events.simulationStarted({
           city_snapshot: getCitySnapshot(result.initial_metrics),
           energy_left: energy,
           lessons_completed: Object.keys(done).length,
@@ -3409,9 +3293,9 @@
         stress = (100 - state.R) / 100;
         if (state.dead) collapsed = state.dead;
         if (state.eventType) {
-          trackEvent("simulation_event_triggered", { event: state.eventType, outcome: state.eventOutcome });
+          analytics.events.simulationEventTriggered({ event: state.eventType, outcome: state.eventOutcome });
         }
-        trackEvent("simulation_stage_completed", {
+        analytics.events.simulationStageCompleted({
           year: state.yr,
           wellbeing: state.wb,
           wealth: state.we,
@@ -3436,7 +3320,7 @@
       renderSimulationLog();
       renderSimulationSummary();
       const { score, outcome } = simulationSummary;
-      trackEvent("simulation_completed", {
+      analytics.events.simulationCompleted({
         outcome,
         collapse_year: last.dead || null,
         weakest_index: last.w[0],
@@ -3444,7 +3328,7 @@
         score
       });
       if (simulationAttemptCount > 1) {
-        trackEvent("simulation_rerun", {
+        analytics.events.simulationRerun({
           attempt_no: simulationAttemptCount,
           score_delta: previousSimulationScore === null ? null : score - previousSimulationScore
         });
@@ -3453,7 +3337,7 @@
       hasCompletedSimulation = true;
       cityChangesSinceRun = 0;
       scheduleProgressSave();
-      refreshProfile().then(() => trackPlayerActivation()).catch(error => {
+      refreshProfile().then(() => syncAnalyticsPlayerContext()).catch(error => {
         console.error("Profile refresh failed:", error);
         $("#account-status").text(translate("accountFailed", { error: error.message }));
       });
@@ -3496,9 +3380,9 @@
       map = nextMap; notes = nextNotes;
       notes.forEach(note => {
         const index = LESSONS.findIndex(lesson => lesson.id === note.lessonId);
-        visitedBooks.add(index);
+        visitedLessons.add(index);
       });
-      Object.keys(done).forEach(key => visitedBooks.add(Number(key)));
+      Object.keys(done).forEach(key => visitedLessons.add(Number(key)));
       return true;
     }
 
@@ -3531,7 +3415,7 @@
           if (!$(event.currentTarget).prop("checked")) return;
           cons = true;
           $("#cl").prop("hidden", true);
-          flushAnalyticsQueue();
+          void analytics.flush();
           persistPlayerProgress();
         });
         renderInterface();
@@ -3893,10 +3777,11 @@
         await accountPost(mode === "register" ? "/api/auth/register" : mode === "linkLocal" ? "/api/auth/link/local" : "/api/auth/login", data);
         $("#local-password, #local-confirm").val("");
         await refreshProfile({ reloadProgress: true });
-        trackAccountAuthentication(
-          "local",
-          mode === "register" ? "register" : mode === "linkLocal" ? "link" : "sign_in"
-        );
+        analytics.recordAccountAuthenticated({
+          provider: "local",
+          action: mode === "register" ? "register" : mode === "linkLocal" ? "link" : "sign_in",
+          ...getAnalyticsPlayerContext(profileState),
+        });
         if ($("#account-dialog").prop("open") && accountMode === mode) {
           showAccount("profile");
           $("#account-dialog-status").text(translate("accountSuccess"));
@@ -3938,14 +3823,18 @@
         await accountPost(intent === "link" ? "/api/auth/link/google" : endpoint,
           { credential, ...(intent === "link" ? { confirmMerge: true } : {}) });
         await refreshProfile({ reloadProgress: true });
-        trackAccountAuthentication("google", intent === "link" ? "link" : "sign_in");
+        analytics.recordAccountAuthenticated({
+          provider: "google",
+          action: intent === "link" ? "link" : "sign_in",
+          ...getAnalyticsPlayerContext(profileState),
+        });
         if ($("#account-dialog").prop("open") && accountMode === mode) {
           showAccount("profile");
           $("#account-dialog-status").text(translate("accountSuccess"));
         } else {
           $("#account-status").text(translate("accountSuccess"));
         }
-        trackEvent("google_login_succeeded", { provider: "google" });
+        analytics.events.googleLoginSucceeded({ provider: "google" });
       } catch (error) {
         console.error("Google sign-in failed:", error);
         const $status = $("#account-dialog").prop("open") && accountMode === mode
@@ -4033,7 +3922,7 @@
           try {
             await accountPost("/api/auth/logout");
             await refreshProfile({ reloadProgress: true });
-            trackGuestPlayerStarted();
+            syncAnalyticsPlayerContext();
             $("#account-status").text(translate("accountSuccess"));
           } catch (error) {
             $("#account-status").text(accountError(error, "logout"));
@@ -4152,10 +4041,10 @@
           scheduleProgressSave(500);
         });
         $("#lesson-dialog-close").on("click", () => {
-          closeCurrentBook();
+          analytics.events.lessonClosed();
           $("#lesson-dialog")[0].close();
         });
-        $("#lesson-dialog").on("close", closeCurrentBook);
+        $("#lesson-dialog").on("close", () => analytics.events.lessonClosed());
         $("#lesson-tab-list").on("click", "[role=tab]", event => {
           activateLessonDialogTab(event.currentTarget.dataset.lessonTab);
         });
@@ -4350,7 +4239,7 @@
     class EudapolisApp {
       constructor() {
         this.$languageSelect = $("#language-select");
-        this.sessionEnded = false;
+        this.progressFlushHandled = false;
         this.uiComponents = [
           new AccountDialogUI(),
           new HistoryDialogUI(),
@@ -4363,7 +4252,6 @@
           new ErrorDialogUI()
         ];
         this.bindEvents();
-        this.trackSession();
       }
 
       bindEvents() {
@@ -4377,57 +4265,19 @@
           checkbox: document.getElementById("analytics-consent"),
           allowButton: document.getElementById("analytics-consent-accept"),
           declineButton: document.getElementById("analytics-consent-decline"),
-          focusTarget: document.getElementById("city-heading"),
-          onChange: granted => {
-            if (granted) {
-              trackGuestPlayerStarted();
-              trackPlayerActivation();
-            }
-            if (!granted) {
-              guestPlayerStartedThisSession = false;
-              clearMarketingMarkers();
-              analyticsConsentGeneration += 1;
-              analyticsQueue = [];
-              analyticsDirty = false;
-            }
-          }
+          focusTarget: document.getElementById("city-heading")
         });
 
         this.uiComponents.forEach(component => component.bindEvents());
         this.$languageSelect.on("change", () => this.handleLanguageChange());
         $("#city-screenshot-download").on("click", () => { void downloadCityScreenshot(); });
-      }
-
-      trackSession() {
-        const sessionTheme = () =>
-          document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-        trackEvent("session_start", { device: analytics.getDevice(), theme: sessionTheme() });
-
-        $(document).on("visibilitychange", () => {
-          if (document.hidden) {
-            trackEvent("page_hidden", {});
-            closeCurrentBook();
-            flushAnalyticsQueue();
-          } else {
-            trackEvent("page_visible", {});
-            if (cur >= 0 && currentBookOpenedAt === null) {
-              currentBookOpenedAt = Date.now();
-              trackEvent("lesson_opened", { lesson_id: cur, subject: LESSONS[cur].subject, is_reopen: true });
-            }
-          }
-        });
         $(window).on("pagehide", () => {
-          if (this.sessionEnded) return;
-          this.sessionEnded = true;
-          closeCurrentBook();
-          trackEvent("session_end", { duration_s: analytics.getDurationSeconds() });
-          flushAnalyticsQueue();
+          if (this.progressFlushHandled) return;
+          this.progressFlushHandled = true;
           if (progressReady && !progressPaused) {
             void flushGameProgress().catch(error => console.error("Progress remains unsaved:", error));
           }
         });
-        $(window).on("beforeunload", flushAnalyticsQueue);
-        window.setInterval(flushAnalyticsQueue, 8000);
       }
 
       handleLanguageChange() {
@@ -4542,8 +4392,7 @@
         renderInterface();
         appInitialized = true;
         await initializeHostAccount();
-        trackGuestPlayerStarted();
-        trackPlayerActivation();
+        syncAnalyticsPlayerContext();
       }
     }
 

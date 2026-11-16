@@ -60,7 +60,7 @@ function createLocaleService(responses) {
     renderMapMode() {},
     lessonPath: [],
     done: {},
-    visitedBooks: new Set(),
+    visitedLessons: new Set(),
     cur: -1,
     tq: null,
     quizResult: null,

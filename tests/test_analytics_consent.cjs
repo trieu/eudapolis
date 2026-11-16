@@ -95,6 +95,18 @@ test("changes from another tab update the account checkbox and notify the applic
   assert.deepEqual(changes, [false]);
 });
 
+test("consent UI works without an application tracking callback", () => {
+  const { analytics, banner, checkbox, allowButton, declineButton, focusTarget, context } = createHarness();
+  assert.doesNotThrow(() => new context.AnalyticsConsentController({
+    analytics,
+    banner,
+    checkbox,
+    allowButton,
+    declineButton,
+    focusTarget,
+  }));
+});
+
 test("controller validates dependencies and explicit consent values", () => {
   const { controller, analytics, banner, checkbox, allowButton, declineButton, focusTarget, context } = createHarness();
   assert.throws(

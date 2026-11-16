@@ -180,7 +180,7 @@ test("stadium placement reserves its 2x2 cells and rejects incomplete footprints
   context.run = false;
   context.progressReady = true;
   context.translate = key => key;
-  context.trackEvent = () => {};
+  context.analytics = { events: new Proxy({}, { get: () => () => {} }) };
   context.setStatusMessage = message => { context.message = message; };
   context.getBuildingMasteryMultiplier = () => 1;
   context.recordCityEditAfterSimulation = () => {};

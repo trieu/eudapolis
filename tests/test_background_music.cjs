@@ -242,6 +242,7 @@ test("application starts music only after a successfully initialized map", async
       renderInterface: () => calls.push("render"), appInitialized: false,
       backgroundMusic: { setReady: () => calls.push("music") },
       initializeHostAccount: async () => {},
+      syncAnalyticsPlayerContext() {},
     };
     vm.createContext(scope);
     vm.runInContext(`class StartupHarness {
