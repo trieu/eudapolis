@@ -5,6 +5,36 @@ It is a record of actual event calls, not the proposed event taxonomy in
 [the tracking specification](01-event-tracking-specification.md). The source of
 truth is the `trackEvent` call sites in [`public/app.js`](../../public/app.js).
 
+## Marketing Flow
+
+This describes the current player journey. It is not a fully instrumented marketing funnel, and it does not imply that automated LEO CDP campaigns are live.
+
+1. **Discovery:** Visitors arrive through search engines, social media, video platforms, or other websites. After analytics consent, Google Analytics records page views, while LEO CDP captures page views with the page title, URL, and available UTM parameters.
+
+2. **Guest Play:** Visitors can explore Eudapolis without creating an account. The app tracks learning activities, city-building actions, and simulation activity, subject to analytics consent.
+
+3. **Account Registration and Saved Progress:** Visitors can sign in or register to link their activity and saved progress to a player account. This is an account-registration and activation milestone, not a purchase conversion. The current event catalog tracks successful Google sign-ins only; local sign-in and registration are not yet tracked as analytics events.
+
+4. **Ongoing Engagement:** Lesson completion, building unlocks, simulation runs, and session activity help measure continued engagement. Events are sent to Google Analytics or LEO CDP only after the required analytics consent. Automated follow-up campaigns are not included in the currently verified implementation.
+
+## Success KPI
+
+**Primary KPI: Activated Player**
+
+A guest player counts as an **Activated Player** when the same player meets all three conditions:
+
+- **Account:** Registers or signs in with all required contact information completed.
+- **Learning Progress:** Unlocks at least **5 buildings**.
+- **Simulation Engagement:** Runs at least **3 simulations**.
+
+**Activation Rate** = Activated Players ÷ Total Guest Players × 100%
+
+The KPI measures whether visitors move beyond guest exploration to become identifiable players who actively learn, build, and experiment with their cities.
+
+The current tracking does not provide a complete acquisition-to-retention
+funnel: for example, it does not record account creation, first-city creation,
+or purchases. 
+
 ## Consent and data flow
 
 Analytics events are created by `trackEvent()` and wrapped by `createAnalytics()`.
@@ -45,7 +75,7 @@ the current generated config.
 
 The tables list the app-side event payloads before provider filtering. Some
 properties are stored only in optional host batches, as described below.
-`book_id`, `source_book`, `q_index`, and `option_index` are zero-based client
+`lesson_id`, `source_lesson`, `q_index`, and `option_index` are zero-based client
 array indexes, not stable lesson or question IDs. No note text or quiz answer
 text is included in the events below.
 
@@ -57,15 +87,15 @@ text is included in the events below.
 | `page_hidden` | The document becomes hidden. | None. |
 | `page_visible` | The document becomes visible. | None. |
 | `session_end` | The page is hidden/unloaded, at most once per app instance. | `duration_s`. |
-| `book_opened` | A lesson is opened, including reopening it after returning to the tab. | `book_id`, `subject`, `is_reopen`. |
-| `book_closed` | The open lesson is closed or the page becomes hidden/unloaded. | `book_id`, `dwell_s`. |
-| `test_started` | The player starts a lesson quiz. | `book_id`, `notes_count`. |
-| `question_viewed` | A quiz question is shown as a new question, not on every UI redraw. | `book_id`, `q_index`. |
-| `answer_selected` | The answer result is received for a submitted choice. | `book_id`, `q_index`, `option_index`, `points`, `is_best` (the correctness flag), `time_to_answer_s`. |
-| `test_completed` | The final quiz question is completed. | `book_id`, `score`, `max_score` (6), `duration_s`. |
-| `energy_earned` | Quiz completion awards energy. | `amount`, `source_book`. The amount is the improvement over the saved best score, or zero. |
-| `building_unlocked` | A qualifying quiz unlocks a building; one event is emitted per building. | `building`, `book_id`, `mastery` (score divided by 6). |
-| `note_saved` | A lesson note is saved. | `book_id`, `char_count`, `note_count`. Note contents are not tracked. |
+| `lesson_opened` | A lesson is opened, including reopening it after returning to the tab. | `lesson_id`, `subject`, `is_reopen`. |
+| `lesson_closed` | The open lesson is closed or the page becomes hidden/unloaded. | `lesson_id`, `dwell_s`. |
+| `test_started` | The player starts a lesson quiz. | `lesson_id`, `notes_count`. |
+| `question_viewed` | A quiz question is shown as a new question, not on every UI redraw. | `lesson_id`, `q_index`. |
+| `answer_selected` | The answer result is received for a submitted choice. | `lesson_id`, `q_index`, `option_index`, `points`, `is_best` (the correctness flag), `time_to_answer_s`. |
+| `test_completed` | The final quiz question is completed. | `lesson_id`, `score`, `max_score` (6), `duration_s`. |
+| `energy_earned` | Quiz completion awards energy. | `amount`, `source_lesson`. The amount is the improvement over the saved best score, or zero. |
+| `building_unlocked` | A qualifying quiz unlocks a building; one event is emitted per building. | `building`, `lesson_id`, `mastery` (score divided by 6). |
+| `note_saved` | A lesson note is saved. | `lesson_id`, `char_count`, `note_count`. Note contents are not tracked. |
 
 ### City and building actions
 
@@ -86,7 +116,7 @@ text is included in the events below.
 
 | Event | When it is emitted | Event properties |
 |---|---|---|
-| `simulation_started` | The simulation returns a valid timeline. | `city_snapshot` (same shape as `city_metrics_changed`), `energy_left`, `books_completed`, `rule_id`. |
+| `simulation_started` | The simulation returns a valid timeline. | `city_snapshot` (same shape as `city_metrics_changed`), `energy_left`, `lessons_completed`, `rule_id`. |
 | `simulation_event_triggered` | A simulation timeline stage contains an event. | `event`, `outcome`. |
 | `simulation_stage_completed` | Each displayed timeline stage completes. | `year`, `wellbeing`, `wealth`, `happiness`, `resilience`. |
 | `simulation_completed` | The final timeline stage is reached. | `outcome`, `collapse_year` (or `null`), `weakest_index`, `final_scores` (`wellbeing`, `wealth`, `happiness`, `resilience`), `score`. |
