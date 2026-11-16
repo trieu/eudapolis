@@ -18,6 +18,14 @@ The diagram summarizes the proposed five-stage path from player touchpoints to b
 
 ![Marketing-flow diagram connecting player touchpoints, event tracking, LEO CDP, marketing activation, and business outcomes, with a measurement feedback loop](./media-assets/eudapolis-marketing-flow.png)
 
+Use the [current tracking inventory](./current-tracking.md) for the Marketing
+Flow and activation KPI facts, and the [event tracking specification](./01-event-tracking-specification.md)
+for the supporting event names and payloads. The primary KPI is activated guest
+players divided by total guest players; activation requires complete account
+contact details, five distinct building unlocks, and three simulation runs.
+Analytics participation remains consent-gated, and this frontend does not claim
+that CDP campaigns are live.
+
 ## Game Trailer
 
 <div align="center">
@@ -38,6 +46,7 @@ Read in order from player journey and data foundations through activation, measu
 
 | Document | Focus |
 | --- | --- |
+| [Current Tracking](./current-tracking.md) | Implemented frontend events, consent behavior, and activation KPI facts. |
 | [Customer Journey Map](./07-eudapolis-customer-journey-map.md) | Player journey, ecosystem touchpoints, and marketing objectives. |
 | [Event Tracking Specification](./01-event-tracking-specification.md) | Behavioral events collected from the website and game. |
 | [Player 360 Data Model](./02-player-360-data-model.md) | The unified player profile and its data ownership. |

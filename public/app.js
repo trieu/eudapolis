@@ -689,6 +689,119 @@
         renderSimulationInputs(simulationInputs, simulationForecast, simulationInputYear, true);
       }
     });
+    const GUEST_PLAYER_STORAGE_PREFIX = "eudapolis.marketing.guest_started.";
+    const ACTIVATED_PLAYER_STORAGE_PREFIX = "eudapolis.marketing.activated.";
+    const ACTIVATION_BUILDING_THRESHOLD = 5;
+    const ACTIVATION_SIMULATION_THRESHOLD = 3;
+    let guestPlayerStartedThisSession = false;
+    const activatedProfileIds = new Set();
+
+    function hasContactInformation(profile) {
+      const hasName = typeof profile?.name === "string" && profile.name.trim().length > 0;
+      const hasEmail = [profile?.email, profile?.local_email].some(
+        email => typeof email === "string" && email.trim().length > 0
+      );
+      return hasName && hasEmail;
+    }
+
+    function getUnlockedBuildingTypes() {
+      const unlocked = new Set();
+      Object.entries(done).forEach(([lessonIndex, score]) => {
+        const mastery = Number(score);
+        if (!Number.isFinite(mastery) || mastery < 3) return;
+        lessonUnlockBuildings(Number(lessonIndex)).forEach(([type]) => unlocked.add(type));
+      });
+      return unlocked;
+    }
+
+    function readMarketingMarker(key) {
+      try {
+        return localStorage.getItem(key) === "1";
+      } catch (error) {
+        console.warn("Could not read marketing tracking state:", error);
+        return false;
+      }
+    }
+
+    function writeMarketingMarker(key) {
+      try {
+        localStorage.setItem(key, "1");
+      } catch (error) {
+        console.warn("Could not save marketing tracking state:", error);
+      }
+    }
+
+    function clearMarketingMarkers() {
+      try {
+        const keys = [];
+        for (let index = 0; index < localStorage.length; index += 1) {
+          const key = localStorage.key(index);
+          if (key?.startsWith(GUEST_PLAYER_STORAGE_PREFIX) ||
+              key?.startsWith(ACTIVATED_PLAYER_STORAGE_PREFIX)) keys.push(key);
+        }
+        keys.forEach(key => localStorage.removeItem(key));
+      } catch (error) {
+        console.warn("Could not clear marketing tracking state:", error);
+      }
+      activatedProfileIds.clear();
+    }
+
+    function hasGuestPlayerStarted() {
+      if (guestPlayerStartedThisSession) return true;
+      if (!analytics.getConsent() || !analytics.userId) return false;
+      return readMarketingMarker(`${GUEST_PLAYER_STORAGE_PREFIX}${analytics.userId}`);
+    }
+
+    function trackGuestPlayerStarted() {
+      if (guestPlayerStartedThisSession || !profileState ||
+          profileState.authenticated || !analytics.getConsent()) return;
+
+      guestPlayerStartedThisSession = true;
+      if (analytics.userId) {
+        writeMarketingMarker(`${GUEST_PLAYER_STORAGE_PREFIX}${analytics.userId}`);
+      }
+      trackEvent("guest_player_started", {});
+    }
+
+    function trackPlayerActivation() {
+      if (!progressReady || !profileState?.authenticated ||
+          !hasContactInformation(profileState) || !analytics.getConsent() ||
+          !hasGuestPlayerStarted() || !profileState.id) return false;
+
+      const profileId = profileState.id;
+      const activationIdentity = `${analytics.userId}:${profileId}`;
+      if (activatedProfileIds.has(activationIdentity)) return false;
+      const markerKey = `${ACTIVATED_PLAYER_STORAGE_PREFIX}${activationIdentity}`;
+      if (readMarketingMarker(markerKey)) {
+        activatedProfileIds.add(activationIdentity);
+        return false;
+      }
+
+      const unlockedBuildingCount = getUnlockedBuildingTypes().size;
+      const simulationRunCount = Number(profileState.run_count);
+      if (unlockedBuildingCount < ACTIVATION_BUILDING_THRESHOLD ||
+          !Number.isFinite(simulationRunCount) ||
+          simulationRunCount < ACTIVATION_SIMULATION_THRESHOLD) return false;
+
+      trackEvent("player_activated", {
+        contact_info_complete: true,
+        unlocked_building_count: unlockedBuildingCount,
+        simulation_run_count: simulationRunCount
+      });
+      activatedProfileIds.add(activationIdentity);
+      writeMarketingMarker(markerKey);
+      return true;
+    }
+
+    function trackAccountAuthentication(provider, action) {
+      trackEvent("account_authenticated", {
+        provider,
+        action,
+        contact_info_complete: hasContactInformation(profileState)
+      });
+      trackPlayerActivation();
+    }
+
     // ── Analytics event envelope ─────────────────────────────────────────────
     function trackEvent(eventName, properties = {}) {
       const event = analytics.track(eventName, properties);
@@ -757,8 +870,8 @@
 
     function closeCurrentBook() {
       if (cur < 0 || currentBookOpenedAt === null) return;
-      trackEvent("book_closed", {
-        book_id: cur,
+      trackEvent("lesson_closed", {
+        lesson_id: cur,
         dwell_s: Math.max(0, Math.round((Date.now() - currentBookOpenedAt) / 1000))
       });
       currentBookOpenedAt = null;
@@ -1803,8 +1916,8 @@
       const wasOpenedBefore = visitedBooks.has(bookIndex);
       visitedBooks.add(bookIndex);
       currentBookOpenedAt = Date.now();
-      trackEvent("book_opened", {
-        book_id: bookIndex,
+      trackEvent("lesson_opened", {
+        lesson_id: bookIndex,
         subject: LESSONS[bookIndex].subject,
         is_reopen: wasOpenedBefore
       });
@@ -1884,7 +1997,7 @@
       const lesson = LESSONS[tq.b], question = lesson.questions[tq.i];
       if (trackView) {
         currentQuestionStartedAt = Date.now();
-        trackEvent("question_viewed", { book_id: tq.b, q_index: tq.i });
+        trackEvent("question_viewed", { lesson_id: tq.b, q_index: tq.i });
       }
       const questionCount = lesson.questions.length;
       const progressLabel = translate("questionProgress", {
@@ -1990,7 +2103,7 @@
       quiz.pts += quiz.answerResult.points;
       const timeToAnswer = Math.max(0, (Date.now() - currentQuestionStartedAt) / 1000);
       trackEvent("answer_selected", {
-        book_id: quiz.b,
+        lesson_id: quiz.b,
         q_index: quiz.i,
         option_index: optionIndex,
         points: quiz.answerResult.points,
@@ -2037,18 +2150,19 @@
       const unlockedBuildings = score >= 3
         ? lessonUnlockBuildings(bookId).map(([type]) => type)
         : [];
-      trackEvent("energy_earned", { amount: energyEarned, source_book: bookId });
+      trackEvent("energy_earned", { amount: energyEarned, source_lesson: bookId });
       trackEvent("test_completed", {
-        book_id: bookId,
+        lesson_id: bookId,
         score,
         max_score: 6,
         duration_s: Number(durationSeconds.toFixed(2))
       });
       unlockedBuildings.forEach(building => trackEvent("building_unlocked", {
         building,
-        book_id: bookId,
+        lesson_id: bookId,
         mastery
       }));
+      trackPlayerActivation();
 
       tq = null;
       $("#language-select").prop("disabled", run);
@@ -2122,7 +2236,7 @@
             .addClass("lesson-note-hint-success")
             .html(renderTemplate("note-saved-template", { label: translate("noteSaved") }));
         }
-        trackEvent("note_saved", { book_id: cur, char_count: value.length, note_count: notes.length });
+        trackEvent("note_saved", { lesson_id: cur, char_count: value.length, note_count: notes.length });
         renderInterface();
       } else if (button.id === "tt") {
         if (cur < 0 || (done[cur] != null && (!lessonPath.length || done[cur] >= 3))) return;
@@ -2130,7 +2244,7 @@
         quizAttemptCounts[cur] = (quizAttemptCounts[cur] || 0) + 1;
         analytics.setAttemptNo(quizAttemptCounts[cur]);
         currentQuizStartedAt = Date.now();
-        trackEvent("test_started", { book_id: cur, notes_count: notes.filter(note => note.lessonId === LESSONS[cur].id).length });
+        trackEvent("test_started", { lesson_id: cur, notes_count: notes.filter(note => note.lessonId === LESSONS[cur].id).length });
         quizResult = null;
         tq = { b: cur, i: 0, pts: 0, lock: 0 };
         renderQuizQuestion();
@@ -3264,7 +3378,7 @@
         trackEvent("simulation_started", {
           city_snapshot: getCitySnapshot(result.initial_metrics),
           energy_left: energy,
-          books_completed: Object.keys(done).length,
+          lessons_completed: Object.keys(done).length,
           rule_id: result.rule_id
         });
         scheduleProgressSave();
@@ -3339,7 +3453,7 @@
       hasCompletedSimulation = true;
       cityChangesSinceRun = 0;
       scheduleProgressSave();
-      refreshProfile().catch(error => {
+      refreshProfile().then(() => trackPlayerActivation()).catch(error => {
         console.error("Profile refresh failed:", error);
         $("#account-status").text(translate("accountFailed", { error: error.message }));
       });
@@ -3779,6 +3893,10 @@
         await accountPost(mode === "register" ? "/api/auth/register" : mode === "linkLocal" ? "/api/auth/link/local" : "/api/auth/login", data);
         $("#local-password, #local-confirm").val("");
         await refreshProfile({ reloadProgress: true });
+        trackAccountAuthentication(
+          "local",
+          mode === "register" ? "register" : mode === "linkLocal" ? "link" : "sign_in"
+        );
         if ($("#account-dialog").prop("open") && accountMode === mode) {
           showAccount("profile");
           $("#account-dialog-status").text(translate("accountSuccess"));
@@ -3820,6 +3938,7 @@
         await accountPost(intent === "link" ? "/api/auth/link/google" : endpoint,
           { credential, ...(intent === "link" ? { confirmMerge: true } : {}) });
         await refreshProfile({ reloadProgress: true });
+        trackAccountAuthentication("google", intent === "link" ? "link" : "sign_in");
         if ($("#account-dialog").prop("open") && accountMode === mode) {
           showAccount("profile");
           $("#account-dialog-status").text(translate("accountSuccess"));
@@ -3914,6 +4033,7 @@
           try {
             await accountPost("/api/auth/logout");
             await refreshProfile({ reloadProgress: true });
+            trackGuestPlayerStarted();
             $("#account-status").text(translate("accountSuccess"));
           } catch (error) {
             $("#account-status").text(accountError(error, "logout"));
@@ -4259,7 +4379,13 @@
           declineButton: document.getElementById("analytics-consent-decline"),
           focusTarget: document.getElementById("city-heading"),
           onChange: granted => {
+            if (granted) {
+              trackGuestPlayerStarted();
+              trackPlayerActivation();
+            }
             if (!granted) {
+              guestPlayerStartedThisSession = false;
+              clearMarketingMarkers();
               analyticsConsentGeneration += 1;
               analyticsQueue = [];
               analyticsDirty = false;
@@ -4286,7 +4412,7 @@
             trackEvent("page_visible", {});
             if (cur >= 0 && currentBookOpenedAt === null) {
               currentBookOpenedAt = Date.now();
-              trackEvent("book_opened", { book_id: cur, subject: LESSONS[cur].subject, is_reopen: true });
+              trackEvent("lesson_opened", { lesson_id: cur, subject: LESSONS[cur].subject, is_reopen: true });
             }
           }
         });
@@ -4416,6 +4542,8 @@
         renderInterface();
         appInitialized = true;
         await initializeHostAccount();
+        trackGuestPlayerStarted();
+        trackPlayerActivation();
       }
     }
 

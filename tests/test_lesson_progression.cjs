@@ -30,7 +30,8 @@ function harness() {
       return position >= 0 && position % 7 === 6 ? 1 : 0;
     },
     loadLessonPage: () => Promise.resolve(),
-    trackEvent() {}, renderQuizResult() {}, renderInterface() {}, renderQuizQuestion() {}, scheduleProgressSave() {},
+    trackEvent() {}, trackPlayerActivation() {},
+    renderQuizResult() {}, renderInterface() {}, renderQuizQuestion() {}, scheduleProgressSave() {},
     activateLessonDialogTab() {},
     $: () => ({ prop() {}, val() {} })
   };

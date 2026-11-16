@@ -57,20 +57,36 @@ Use consistent attribution and spend periods.
 
 ### Activated Players
 
-Number of players who created their first city.
+Number of consented guest visitors who later meet all activation requirements:
 
 ```text
-COUNT(DISTINCT player_id)
-WHERE first_city_created_at IS NOT NULL
+COUNT(DISTINCT provider_visitor)
+WHERE event_name = 'player_activated'
 ```
 
 ### Activation Rate
 
 ```text
-Activated Players / Eligible Registered Players * 100
+Activated Players / Total Guest Players * 100%
 ```
 
-The denominator must use a consistent registration cohort and observation window.
+`Total Guest Players` is the distinct provider-managed visitor count that emits
+`guest_player_started`. `Activated Players` is the distinct visitor count that
+emits `player_activated`. Use the same provider, consented audience, acquisition
+cohort, and observation window for both counts; do not sum Google Analytics and
+LEO CDP visitors as if their identifiers were shared.
+
+A guest visitor is activated only after all of these conditions are met:
+
+1. The player has authenticated and has a non-empty name and email.
+2. The player has unlocked at least five distinct building types.
+3. The player has run at least three simulations.
+
+The browser emits `player_activated` once per authenticated profile and
+consented anonymous browser identity. Provider-level user counts are
+browser-based; cross-device deduplication and identity resolution are not
+currently provided by the frontend event payload. Visitors who decline
+analytics consent are not included in either count.
 
 ### Time to First City
 

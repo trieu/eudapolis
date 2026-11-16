@@ -9,6 +9,11 @@ Player 360 combines acquisition, identity, game behavior, learning progress, cit
 
 The purpose is to understand each player's relationship with Eudapolis without duplicating the authoritative game database.
 
+This is a target LEO CDP profile design, not a claim that the browser currently
+synchronizes a complete Player 360 profile. The frontend emits consent-gated
+events; Eudapolis remains the source of truth for accounts, lesson progress,
+city state, and simulation runs.
+
 ## 2. Data Ownership
 
 | Data | System of Record |
@@ -134,6 +139,10 @@ These fields represent aggregated marketing attributes, not a replacement for th
 | engagement_score | float | Engagement score |
 | churn_risk_score | float | Churn risk |
 | activation_status | string | Activation state |
+| activated_at | timestamp | First `player_activated` event |
+| contact_info_complete | boolean | Whether required name and email fields are present; never store the values in event properties |
+| unlocked_building_count | integer | Number of distinct building types unlocked |
+| simulation_run_count | integer | Simulation runs reported for the currently selected city map |
 | last_journey_id | string | Latest journey |
 
 ## 5. Recommended Database Structure
@@ -162,9 +171,9 @@ Do not create redundant tables if equivalent LEO CDP entities already exist.
 | Data | Update Strategy |
 |---|---|
 | Identity | Event-driven |
-| Acquisition | First-touch / latest-touch |
-| Game behavior | Event-driven aggregation |
-| Learning | Event-driven aggregation |
+| Acquisition | Consent-gated provider page views and guest/authentication events; profile attribution sync is planned |
+| Game behavior | Event-driven aggregation from consented events; source game state remains in Eudapolis |
+| Learning | Event-driven aggregation from consented events; source lesson progress remains in Eudapolis |
 | City summary | Backend event / periodic sync |
 | Commercial | Transaction events |
 | Lifecycle | Event-driven + scheduled evaluation |
@@ -180,12 +189,16 @@ Do not create redundant tables if equivalent LEO CDP entities already exist.
 - Apply access control.
 - Maintain audit history.
 - Respect player consent.
+- Do not forward Eudapolis IDs or contact values in Google Analytics or LEO CDP
+  event properties.
 - Implement deletion and retention policies.
 
 ## 8. Acceptance Criteria
 
-- A player has one canonical profile.
-- Anonymous activity can be resolved.
+- A player has one canonical profile after the planned identity integration.
+- Anonymous browser activity can be resolved only according to provider
+  identity and consent rules; cross-device resolution is not supplied by the
+  current frontend payload.
 - Acquisition attribution is preserved.
 - Game and learning attributes are available.
 - City summary data is synchronized.

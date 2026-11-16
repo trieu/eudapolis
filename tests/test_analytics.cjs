@@ -13,6 +13,10 @@ const flushEventCode = appSource.slice(
   appSource.indexOf("    function flushAnalyticsQueue()"),
   appSource.indexOf("    function getBuildingCounts()")
 );
+const marketingTrackingCode = appSource.slice(
+  appSource.indexOf("    const GUEST_PLAYER_STORAGE_PREFIX"),
+  appSource.indexOf("    function flushAnalyticsQueue()")
+);
 
 const providerSource = readFileSync(path.join(__dirname, "../public/analytics-providers.js"), "utf8")
   .replace("export function createAnalyticsProviders", "function createAnalyticsProviders");
@@ -46,6 +50,48 @@ function createHarness({ consent, window = {}, document = {} } = {}) {
   vm.createContext(context);
   vm.runInContext(source, context);
   return { context, stored, warnings, errors };
+}
+
+function createMarketingTrackingHarness({ consent = false } = {}) {
+  const stored = new Map();
+  const events = [];
+  const state = {
+    analytics: {
+      userId: consent ? "anonymous-player" : null,
+      getConsent: () => consent,
+      track: (eventName, properties) => {
+        const event = { event_name: eventName, ...properties };
+        events.push(event);
+        return event;
+      },
+    },
+    profileState: null,
+    progressReady: false,
+    done: {},
+    lessonUnlockBuildings: lessonIndex => [[`building-${lessonIndex}`]],
+    localStorage: {
+      getItem: key => stored.get(key) ?? null,
+      setItem: (key, value) => stored.set(key, value),
+      removeItem: key => stored.delete(key),
+      key: index => [...stored.keys()][index] ?? null,
+      get length() { return stored.size; },
+    },
+    console: { warn() {} },
+    cons: false,
+    DB: null,
+    UID: null,
+    analyticsQueue: [],
+    analyticsDirty: false,
+  };
+  vm.createContext(state);
+  vm.runInContext(`${marketingTrackingCode}
+    globalThis.marketingTracking = {
+      trackGuestPlayerStarted,
+      trackPlayerActivation,
+      trackAccountAuthentication,
+      clearMarketingMarkers
+    };`, state);
+  return { state, stored, events };
 }
 
 function createGoogleBrowser() {
@@ -153,6 +199,91 @@ test("events remain local until consent is granted, and revocation stops dispatc
   analytics.track("test_completed");
   assert.equal(stored.get("eudapolis.analytics.consent"), "denied");
   assert.equal(sent.length, 1);
+});
+
+test("guest-player tracking waits for consent and records one guest start per session", () => {
+  const { state, stored, events } = createMarketingTrackingHarness();
+  state.profileState = { authenticated: false };
+
+  state.marketingTracking.trackGuestPlayerStarted();
+  assert.equal(events.length, 0);
+
+  state.analytics.userId = "anonymous-player";
+  state.analytics.getConsent = () => true;
+  state.marketingTracking.trackGuestPlayerStarted();
+  state.marketingTracking.trackGuestPlayerStarted();
+
+  assert.deepEqual(events, [{ event_name: "guest_player_started" }]);
+  assert.equal(stored.get("eudapolis.marketing.guest_started.anonymous-player"), "1");
+});
+
+test("activation requires a guest start, complete contact details, five unlocks and three runs", () => {
+  const { state, events } = createMarketingTrackingHarness({ consent: true });
+  state.profileState = { authenticated: false };
+  state.marketingTracking.trackGuestPlayerStarted();
+
+  state.profileState = {
+    id: "profile-1",
+    authenticated: true,
+    name: "Player",
+    email: "",
+    run_count: 3,
+  };
+  state.progressReady = true;
+  state.done = { 0: 3, 1: 3, 2: 3, 3: 3 };
+  assert.equal(state.marketingTracking.trackPlayerActivation(), false);
+
+  state.done[4] = 3;
+  state.profileState.email = "player@example.test";
+  state.profileState.run_count = 2;
+  assert.equal(state.marketingTracking.trackPlayerActivation(), false);
+
+  state.profileState.run_count = 3;
+  assert.equal(state.marketingTracking.trackPlayerActivation(), true);
+  assert.equal(state.marketingTracking.trackPlayerActivation(), false);
+  assert.deepEqual(events.at(-1), {
+    event_name: "player_activated",
+    contact_info_complete: true,
+    unlocked_building_count: 5,
+    simulation_run_count: 3,
+  });
+});
+
+test("account authentication emits only non-identifying marketing properties", () => {
+  const { state, events } = createMarketingTrackingHarness({ consent: true });
+  state.profileState = { authenticated: false };
+  state.marketingTracking.trackGuestPlayerStarted();
+  state.profileState = {
+    id: "profile-1",
+    authenticated: true,
+    name: "Player",
+    email: "private@example.test",
+    run_count: 0,
+  };
+
+  state.marketingTracking.trackAccountAuthentication("local", "register");
+
+  assert.deepEqual(events.at(-1), {
+    event_name: "account_authenticated",
+    provider: "local",
+    action: "register",
+    contact_info_complete: true,
+  });
+  assert.equal(JSON.stringify(events).includes("private@example.test"), false);
+  assert.equal(JSON.stringify(events).includes("profile-1"), false);
+});
+
+test("consent withdrawal clears browser-local marketing identity markers", () => {
+  const { state, stored } = createMarketingTrackingHarness({ consent: true });
+  stored.set("eudapolis.marketing.guest_started.anonymous-player", "1");
+  stored.set("eudapolis.marketing.activated.anonymous-player:profile-1", "1");
+  stored.set("unrelated.preference", "dark");
+
+  state.marketingTracking.clearMarketingMarkers();
+
+  assert.equal(stored.has("eudapolis.marketing.guest_started.anonymous-player"), false);
+  assert.equal(stored.has("eudapolis.marketing.activated.anonymous-player:profile-1"), false);
+  assert.equal(stored.get("unrelated.preference"), "dark");
 });
 
 test("stored analytics refusal remains a choice without enabling tracking", () => {

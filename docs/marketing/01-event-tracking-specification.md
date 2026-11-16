@@ -3,41 +3,30 @@
 
 ## 1. Purpose
 
-Define a standardized behavioral event tracking contract for Eudapolis and LEO CDP.
+Define the behavioral event contract for Eudapolis and LEO CDP, separating the
+consent-gated browser events currently implemented from proposed future events.
 
-The specification covers:
-- Website tracking.
-- PlayCanvas game tracking.
-- Player behavior.
-- Learning activities.
-- City development.
-- Simulation activities.
-- Monetization.
-- Community interactions.
+The [current tracking inventory](current-tracking.md) is the source for the
+Marketing Flow and activation KPI facts. This specification documents the
+browser events that implement that flow; the broader taxonomy below includes
+future work that must not be represented as implemented.
 
 ## 2. Tracking Architecture
 
 ```text
-Website / PlayCanvas
-        |
-        v
-Tracking SDK
-        |
-        v
-Tracking API
-        |
-        v
-Event Validation
-        |
-        v
-LEO CDP Ingestion
-        |
-        +-- Identity Resolution
-        +-- Event Storage
-        +-- Profile Enrichment
-        +-- Segmentation
-        +-- Journey Triggers
+Browser game
+    |
+    +-- Explicit analytics consent required
+    |
+    +-- Google Analytics events and page views
+    +-- LEO CDP action events and page views
+    +-- Optional host event batches (requires host-storage consent too)
 ```
+
+Google Analytics and LEO CDP receive filtered event properties. The browser
+does not forward Eudapolis account IDs, anonymous IDs, session IDs, contact
+details, or timestamps to either provider. Host event batches are a separate
+optional destination and contain the full app event envelope.
 
 ## 3. Event Naming Convention
 
@@ -57,50 +46,46 @@ Examples:
 
 Event names must remain stable across SDK versions.
 
-## 4. Common Event Schema
+## 4. Current App Event Envelope
+
+The current app builds a flat event envelope before provider filtering:
 
 ```json
 {
-  "schema_version": "1.0",
-  "event_id": "uuid",
-  "tenant_id": "eudapolis",
   "event_name": "building_placed",
-  "datetime": "2026-11-08T10:30:00Z",
-  "unix_timestamp": 1794133800000,
-  "player_id": "player-uuid",
-  "anonymous_id": "anonymous-uuid",
-  "session_id": "session-uuid",
-  "properties": {},
-  "context": {
-    "platform": "web",
-    "game_engine": "playcanvas",
-    "utm_source": "youtube",
-    "utm_medium": "video",
-    "utm_campaign": "eudapolis_launch"
-  }
+  "user_id": "consented-anonymous-id-or-null",
+  "session_id": "browser-tab-session-id",
+  "timestamp": "2026-11-08T10:30:00.000Z",
+  "attempt_no": 1,
+  "age_group": "unknown",
+  "type": "school",
+  "x": 2,
+  "y": 3
 }
 ```
 
-### Required fields
+### App envelope fields
 
 | Field | Type | Description |
 |---|---|---|
-| schema_version | string | Event schema version |
-| event_id | UUID | Unique event identifier |
-| tenant_id | string | Tenant identifier |
-| event_name | string | Event name |
-| datetime | ISO 8601 | UTC event time |
-| player_id | UUID/string | Authenticated player |
-| anonymous_id | string | Anonymous visitor identity |
-| session_id | string | Session identifier |
-| properties | object | Event-specific attributes |
-| context | object | Platform and acquisition context |
+| `event_name` | Stable event name, sent separately by each provider adapter. |
+| `user_id` | Eudapolis anonymous ID; `null` until analytics consent is granted. |
+| `session_id` | Eudapolis ID for the current browser tab. |
+| `timestamp` | ISO 8601 event creation time. |
+| `attempt_no` | Current quiz or simulation attempt number. |
+| `age_group` | Selected age band or `unknown`. |
+| Event properties | Flat event-specific fields. |
 
-`unix_timestamp` must use milliseconds since Unix epoch.
-
-For anonymous users, player_id may be null.
+These are app-side fields, not the third-party payload: built-in providers
+exclude identity, contact, and timing fields, drop nested values, and limit
+properties. Provider page views are emitted separately from the app event
+catalog.
 
 ## 5. Event Catalog
+
+The tables below describe the target taxonomy. Events not identified above or
+in the current tracking inventory as current browser events are proposed and
+must not be assumed to be implemented.
 
 ### Acquisition
 
@@ -111,6 +96,13 @@ For anonymous users, player_id may be null.
 | game_demo_started | Game demo started |
 | account_created | Account registered |
 | newsletter_subscribed | Newsletter subscription |
+
+The current browser additionally emits `guest_player_started` for a guest
+profile after the game is ready and analytics consent is active, and
+`account_authenticated` after successful local or Google authentication.
+`account_authenticated` contains only the provider, action (`register`,
+`sign_in`, or `link`), and a boolean indicating whether name and email are
+present; it never includes contact values.
 
 ### Onboarding
 
@@ -153,6 +145,18 @@ For anonymous users, player_id may be null.
 | energy_earned | Building energy earned |
 | building_unlocked | Building unlocked |
 | milestone_reached | Game milestone achieved |
+| player_activated | Guest visitor meets the Eudapolis activation criteria |
+
+The browser emits `player_activated` once per authenticated profile and
+consented anonymous browser identity when all of these conditions are met:
+
+- The account is authenticated and has a non-empty name and email.
+- At least five distinct building types have been unlocked.
+- The profile reports at least three simulation runs.
+
+The event contains the completion flag and qualification values, not account
+identifiers or contact details. Its local deduplication marker is stored in the
+browser and is not sent to providers.
 
 ### Monetization
 
@@ -231,43 +235,46 @@ For anonymous users, player_id may be null.
 ## 7. Identity Resolution
 
 Before authentication:
-- Generate anonymous_id.
-- Persist anonymous identity across supported sessions.
-- Associate events with anonymous_id.
+- The browser creates a persistent anonymous analytics ID only after consent.
+- `guest_player_started` and subsequent events are associated with the
+  provider's own browser identity; the Eudapolis ID is not included in
+  third-party event properties.
 
 After authentication:
-- Associate player_id with the authenticated identity.
-- Resolve anonymous activity to the player profile.
-- Preserve historical event attribution.
-- Prevent duplicate profiles.
+- `account_authenticated` signals a successful account action without sending
+  the account ID or contact values.
+- A provider may count distinct consented browser visitors, but the current
+  browser payload does not resolve identity across devices or providers.
+- Cross-device identity resolution, historical event merging, and profile
+  deduplication remain integration work.
 
-Identity resolution must follow LEO CDP identity rules and user consent.
+Any identity resolution must follow LEO CDP identity rules and player consent.
 
 ## 8. Data Quality Rules
 
-- event_id must be unique.
-- datetime must be UTC.
+- Event timestamps must be valid ISO 8601 values.
 - event_name must belong to the approved catalog.
-- player_id must reference a valid identity when provided.
 - event payload must pass schema validation.
 - Duplicate events must be deduplicated.
 - Invalid events must be quarantined.
-- Schema changes require versioning.
+- Changes to the app envelope or provider payload require documentation and
+  compatibility review.
 
 ## 9. Privacy and Security
 
 - Collect only necessary behavioral data.
 - Do not include passwords, authentication tokens, or payment credentials.
 - Apply consent rules to marketing activation.
+- Do not infer activity for visitors who have not granted analytics consent.
 - Separate game operational data from marketing attributes.
 - Define retention and deletion policies.
 - Restrict access to sensitive player information.
 
 ## 10. Acceptance Criteria
 
-- All approved events are documented.
-- SDK events conform to the schema.
-- Duplicate events are handled.
-- Anonymous-to-registered identity resolution works.
-- Events are available in LEO CDP.
+- Consent-gated browser events match the current tracking inventory.
+- The activation event is emitted only after its documented criteria are met.
+- Provider payloads omit Eudapolis identity and contact fields.
+- Cross-device identity resolution and full event ingestion are verified
+  before claiming them as operational.
 - Lifecycle triggers can consume validated events.

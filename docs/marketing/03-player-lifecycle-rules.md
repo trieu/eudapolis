@@ -66,28 +66,33 @@ Qualification:
 Entry events:
 - page_view
 - video_view
-- game_demo_started
+- guest_player_started
 
 ### Acquisition
 
 Qualification:
-- Player creates an account.
+- Player successfully authenticates with an account.
 
 Entry event:
-- account_created
+- account_authenticated with action `register` or `sign_in`
 
 ### Activation
 
 Qualification:
-- Player creates their first city.
+- An observed guest visitor authenticates with complete contact information,
+  unlocks at least five distinct building types, and runs at least three
+  simulations.
 
 Entry event:
-- first_city_created
+- player_activated
 
 Optional supporting milestones:
-- tutorial_completed
-- first_lesson_completed
-- first_building_placed
+- account_authenticated
+- building_unlocked
+- simulation_completed
+
+The activation thresholds are the current Eudapolis marketing KPI definition.
+Creating a first city is not the activation rule used for this KPI.
 
 ### Engagement
 
@@ -142,8 +147,8 @@ Entry event:
 
 | Current Stage | Trigger | Next Stage |
 |---|---|---|
-| Awareness | account_created | Acquisition |
-| Acquisition | first_city_created | Activation |
+| Awareness | account_authenticated with action `register` or `sign_in` | Acquisition |
+| Acquisition | player_activated | Activation |
 | Activation | meaningful activity | Engagement |
 | Engagement | purchase_completed | Conversion |
 | Conversion | continued activity | Retention |

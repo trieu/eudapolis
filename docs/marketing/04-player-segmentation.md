@@ -34,10 +34,16 @@ Segments classify players according to acquisition, gameplay behavior, learning 
 
 | Segment | Qualification |
 |---|---|
-| REGISTERED_INACTIVE | Registered but no game session |
-| GAME_STARTED | Started game but no city created |
-| NEW_CITY_BUILDERS | Created first city recently |
-| ACTIVATED_PLAYERS | Achieved first-city milestone |
+| GUEST_PLAYERS | Emitted `guest_player_started` and has not emitted `account_authenticated` |
+| REGISTERED_INACTIVE | Authenticated but has no meaningful gameplay activity |
+| GAME_STARTED | Started a guest game session but has not emitted `player_activated` |
+| ACTIVATED_PLAYERS | Emitted `player_activated` after meeting all activation criteria |
+
+Activation requires an authenticated profile with a name and email, at least
+five distinct unlocked building types, and at least three simulation runs.
+`NEW_CITY_BUILDERS` may be retained as a separate behavioral segment, but
+creating a city alone does not qualify a player as activated for the primary
+marketing KPI.
 
 ### Learning Segments
 
@@ -126,9 +132,17 @@ CAMPAIGN ACTIVATION
 ### REGISTERED_INACTIVE
 
 ```sql
-lifecycle_stage = 'acquisition'
-AND account_created_at IS NOT NULL
-AND first_game_session_at IS NULL
+account_authenticated_at IS NOT NULL
+AND meaningful_game_activity_at IS NULL
+```
+
+### ACTIVATED_PLAYERS
+
+```sql
+player_activated_at IS NOT NULL
+AND contact_info_complete = TRUE
+AND unlocked_building_count >= 5
+AND simulation_run_count >= 3
 ```
 
 ### LEARNING_ENTHUSIASTS

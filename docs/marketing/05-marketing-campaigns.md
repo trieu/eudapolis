@@ -13,7 +13,7 @@ LEO CDP orchestrates campaigns using behavioral triggers, audience segments, lif
 |---|---|---|
 | Discover Eudapolis | Awareness | Generate interest |
 | Welcome to Eudapolis | Acquisition | Introduce the game |
-| Build Your First Civilization | Activation | Create first city |
+| Complete Your First Civilization | Activation | Become an activated player |
 | Learn & Develop | Engagement | Increase learning |
 | Build a Better City | Engagement | Encourage development |
 | Explore Advanced Scenarios | Engagement | Increase gameplay depth |
@@ -25,15 +25,16 @@ LEO CDP orchestrates campaigns using behavioral triggers, audience segments, lif
 ## 3. Campaign 01: Welcome to Eudapolis
 
 Audience:
-- Newly registered players.
+- Consent-identified visitors entering the Acquisition stage for the first
+  time.
 
 Trigger:
-- account_created
+- The first `account_authenticated` event observed for a provider visitor.
 
 Workflow:
 
 ```text
-account_created
+account_authenticated
       |
       v
 Create Welcome Journey
@@ -45,11 +46,11 @@ Send Welcome Email
 Wait Configured Period
       |
       v
-Check first_city_created
+Check player_activated
       |
-      +-- YES --> Activation Journey
+      +-- YES --> Engagement Journey
       |
-      +-- NO --> First City Campaign
+      +-- NO --> Activation Journey
 ```
 
 Success metrics:
@@ -57,14 +58,15 @@ Success metrics:
 - Click-through rate.
 - First game session rate.
 
-## 4. Campaign 02: Build Your First Civilization
+## 4. Campaign 02: Complete Your First Civilization
 
 Audience:
-- REGISTERED_INACTIVE
-- GAME_STARTED
+- GUEST_PLAYERS
+- Authenticated players who have not emitted `player_activated`.
 
 Trigger:
-- Registration or game start without first_city_created.
+- `guest_player_started`, `account_authenticated`, `building_unlocked`, or
+  `simulation_completed`, while the player has not emitted `player_activated`.
 
 Workflow:
 
@@ -72,14 +74,20 @@ Workflow:
 2. Check onboarding status.
 3. Recommend beginner tutorial.
 4. Send personalized reminder.
-5. Check first_city_created.
+5. Check whether the player has authenticated with complete contact
+   information, unlocked at least five distinct building types, and run at
+   least three simulations.
 6. Stop campaign after activation.
 7. Move player into learning engagement.
 
 Success metrics:
-- First city creation rate.
-- Time to first city.
-- Activation uplift.
+- Activation Rate using the matching guest-player cohort and observation
+  window.
+- Time from `guest_player_started` to `player_activated`.
+- Activation uplift against a holdout group.
+
+These are proposed campaign workflows. Browser tracking events do not imply
+that campaign execution through LEO CDP is live.
 
 ## 5. Campaign 03: Learn & Develop
 
@@ -88,7 +96,7 @@ Audience:
 - LEARNING_BEGINNERS
 
 Triggers:
-- first_city_created
+- player_activated
 - lesson_completed
 
 Workflow:

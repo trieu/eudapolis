@@ -64,9 +64,9 @@ PERSONALIZED EXPERIENCE
 
 | Stage | Description | Qualification Event |
 |---|---|---|
-| Awareness | Discover Eudapolis | page_view, video_view |
-| Acquisition | Register an account | account_created |
-| Activation | Create the first city | first_city_created |
+| Awareness | Discover Eudapolis and start as a guest | page_view, guest_player_started |
+| Acquisition | Authenticate an account | account_authenticated |
+| Activation | Meet the Eudapolis activation criteria | player_activated |
 | Engagement | Learn, build, simulate | lesson_completed, building_placed |
 | Conversion | Complete a purchase | purchase_completed |
 | Retention | Return to the game | player_returned |
@@ -97,13 +97,13 @@ Primary KPI:
 
 ### Stage 02: Acquisition
 
-Objective: Convert visitors into identifiable players.
+Objective: Help guest players authenticate so their progress can be associated
+with a player profile.
 
 Touchpoints:
-- Registration page.
-- Game demo.
-- Newsletter.
-- Social campaigns.
+- In-game account registration and sign-in.
+- Game entry points.
+- Newsletter and social campaigns (planned).
 
 Marketing activities:
 - Welcome campaign.
@@ -111,22 +111,26 @@ Marketing activities:
 - Registration follow-up.
 
 Primary KPI:
-- New registrations.
-- Visitor-to-registration rate.
+- Successful account authentications.
+- Guest-to-account progression.
 
 ### Stage 03: Activation
 
 Objective: Help players experience the core value of Eudapolis.
 
 Activation milestone:
-`first_city_created`
+`player_activated`
+
+A guest visitor is activated when the player authenticates with a non-empty
+name and email, unlocks at least five distinct building types, and runs at
+least three simulations. The current KPI denominator is total consented guest
+players, not registered players.
 
 Expected player activities:
-- Start the first game.
-- Complete introductory lessons.
-- Earn building energy.
-- Place initial buildings.
-- Create the first city.
+- Start as a guest.
+- Authenticate with complete contact information.
+- Complete lessons and unlock at least five distinct building types.
+- Run at least three simulations.
 
 Marketing activities:
 - First-city tutorial.
@@ -134,8 +138,8 @@ Marketing activities:
 - Activation reminders.
 
 Primary KPI:
-- First city creation rate.
-- Time to first city.
+- Activation Rate = Activated Players / Total Guest Players × 100%.
+- Time from `guest_player_started` to `player_activated`.
 
 ### Stage 04: Engagement
 
@@ -235,8 +239,9 @@ Primary KPI:
 
 ## 4. Player Journey Principles
 
-1. Registration does not automatically mean activation.
-2. Creating the first city is the primary activation milestone.
+1. Registration or sign-in does not automatically mean activation.
+2. Activation requires account contact details, five distinct building
+   unlocks, and three simulation runs.
 3. Gameplay engagement and educational engagement should be measured separately.
 4. Purchase behavior must not determine educational value.
 5. Churn qualification must use explicit inactivity rules.

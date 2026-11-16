@@ -136,11 +136,15 @@ Outputs:
 
 Responsibilities:
 - Detect onboarding obstacles.
-- Identify players without first-city creation.
+- Identify consented guest visitors who have not met the activation criteria.
 - Recommend onboarding interventions.
 
 Primary objective:
-- Improve first_city_created conversion.
+- Improve `player_activated` rate: account with complete name/email, at least
+  five distinct building types unlocked, and at least three simulation runs.
+
+The browser emits the consent-gated events used to measure this objective.
+Automated agent recommendations and campaign execution remain planned.
 
 ### engagement_agent
 
@@ -311,7 +315,7 @@ Do not use LangGraph as a replacement for deterministic data engineering.
 | Lifecycle | Classification accuracy |
 | Learning Recommendation | Lesson engagement uplift |
 | Content Recommendation | Recommendation acceptance |
-| Activation | First-city conversion uplift |
+| Activation | Activated guest-player rate and uplift |
 | Engagement | Active player uplift |
 | Churn Prediction | Precision, recall, calibration |
 | Win-back | Reactivation rate |

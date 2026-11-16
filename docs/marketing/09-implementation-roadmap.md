@@ -15,6 +15,13 @@ The implementation connects:
 - Marketing Channels.
 - Analytics and Reporting.
 
+The current browser baseline already provides consent-gated event creation,
+Google Analytics and LEO CDP adapters, page-view tracking, and optional host
+event storage. It now emits guest, account-authentication, and activation
+signals described in the event tracking specification. Provider-side identity
+resolution, campaign automation, and full KPI reporting still require
+integration and validation.
+
 ## 2. Implementation Principles
 
 1. Data foundation before AI.
@@ -33,15 +40,16 @@ Objective: Establish reliable player tracking and identity resolution.
 - [ ] Review existing LEO CDP event ingestion APIs.
 - [ ] Define Eudapolis event tracking schema.
 - [ ] Define event naming conventions.
-- [ ] Implement PlayCanvas tracking SDK.
-- [ ] Implement website tracking.
-- [ ] Integrate account registration events.
-- [ ] Implement anonymous_id generation.
+- [x] Implement consent-gated browser analytics and provider adapters.
+- [x] Track guest starts, successful account authentication, and activation.
+- [ ] Extend the current browser tracking to additional platforms as needed.
+- [ ] Verify consented event ingestion in Google Analytics and LEO CDP.
+- [ ] Integrate provider identity resolution and registration attribution.
+- [x] Generate a persistent anonymous analytics ID only after consent.
 - [ ] Integrate player_id.
-- [ ] Implement Identity Resolution.
+- [ ] Implement cross-device Identity Resolution.
 - [ ] Implement event validation.
 - [ ] Implement event deduplication.
-- [ ] Verify event ingestion.
 
 ### Deliverables
 
@@ -111,7 +119,8 @@ Objective: Implement the eight-stage Customer Journey.
 - [ ] Implement lifecycle transitions.
 - [ ] Implement lifecycle history.
 - [ ] Implement Welcome Campaign.
-- [ ] Implement First City Campaign.
+- [ ] Implement the activation campaign using the documented five-building,
+  three-simulation, and account-contact criteria.
 - [ ] Implement Learning Campaign.
 - [ ] Implement Retention Campaign.
 - [ ] Implement Win-back Campaign.
@@ -130,6 +139,8 @@ Objective: Implement the eight-stage Customer Journey.
 ### Acceptance Criteria
 
 - Lifecycle transitions work.
+- Activation is qualified by complete account contact information, five
+  distinct building unlocks, and at least three simulation runs.
 - Campaign triggers work.
 - Players enter and exit journeys correctly.
 - Campaigns stop when objectives are achieved.
@@ -185,7 +196,7 @@ Objective: Continuously improve acquisition, activation, engagement, and retenti
 
 - [ ] Analyze acquisition channels.
 - [ ] Optimize registration conversion.
-- [ ] Optimize first-city activation.
+- [ ] Optimize guest-to-activated-player rate.
 - [ ] Analyze learning engagement.
 - [ ] Optimize recommendation relevance.
 - [ ] Analyze D7 and D30 retention.
@@ -277,16 +288,16 @@ Scenario:
 
 1. A new player discovers Eudapolis.
 2. Player visits the website.
-3. Player registers.
-4. Player starts the game.
-5. Player completes a tutorial.
-6. Player creates the first city.
-7. Player completes lessons.
-8. Player builds infrastructure.
-9. Player completes a simulation.
-10. LEO CDP updates the player profile.
+3. Player starts a guest session and grants analytics consent.
+4. The browser emits `guest_player_started`.
+5. Player registers or signs in with complete contact information.
+6. The browser emits `account_authenticated`.
+7. Player unlocks at least five distinct building types.
+8. Player runs at least three simulations.
+9. The browser emits `player_activated` once for the consented visitor/profile.
+10. LEO CDP ingests events and updates the player profile (integration to verify).
 11. Lifecycle changes are recorded.
-12. The next relevant campaign is triggered.
+12. Any configured campaign is triggered and measured.
 
 ### Non-Functional Testing
 
