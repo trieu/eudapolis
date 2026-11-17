@@ -791,38 +791,65 @@ AI should not silently modify authoritative simulation rules.
 
 # 10. Database and Data Architecture
 
-The proposed implementation uses PostgreSQL and PostGIS for
-authoritative structured and spatial data, JSONB for flexible metadata,
-Python and Polars for computation, and Dagster for orchestration where
-batch workflows are appropriate.
+The current backend uses SQLAlchemy ORM models and creates their tables
+at application startup. `DATABASE_URL` configures the database and
+defaults to PostgreSQL. Flexible state and result documents are stored
+in JSON columns, with PostgreSQL JSONB variants on selected fields.
+City maps currently store latitude and longitude as scalar values; the
+backend does not define PostGIS geometry columns.
 
-## 10.1. Proposed core tables
+## 10.1. Implemented and proposed tables
 
-  Table                         Responsibility
-  ----------------------------- ------------------------------------------
-  `edp_world_state`             Current or indexed world-state records
-  `edp_simulation_run`          Simulation execution metadata
-  `edp_simulation_snapshot`     State snapshots over time
-  `edp_simulation_rules`        Rule definitions and versions
-  `edp_simulation_parameters`   Model parameters and versions
-  `edp_simulation_events`       External events
-  `edp_simulation_actions`      Player actions and interventions
-  `edp_causal_relationships`    Documented model relationships
-  `edp_demographics_data`       Demographic state and inputs
-  `edp_economics_data`          Economic state and inputs
-  `edp_weather_data`            Weather and climate inputs
-  `edp_infrastructure_state`    Infrastructure capacity and condition
-  `edp_environment_state`       Environmental state
-  `edp_social_state`            Social indicators
-  `edp_governance_state`        Governance and public finance
-  `edp_spatial_entities`        Spatial objects and geographic hierarchy
-  `edp_building_instances`      Constructed simulation buildings
-  `edp_scenario_results`        Alternative scenario outputs
-  `edp_simulation_metrics`      Derived indicators and scores
+### Tables currently implemented
 
-This is a logical table inventory, not a final normalized schema.
-Implementation must define keys, indexes, partitioning, retention, and
-ownership for each domain.
+| Table | Current persisted data |
+| --- | --- |
+| `edp_city_maps` | City identity, scalar geographic coordinates, initial demographic, economic, service, environmental, social, and governance values, plus map metadata. |
+| `edp_city_map_progress` | A profile's saved state and revision for an individual city map. |
+| `edp_user_profiles` | User and authentication profile data, the saved game-state JSON document, and its revision. |
+| `edp_game_state_archives` | Archived game-state JSON for a profile, with optional city-map association, source, and creation time. |
+| `edp_simulation_runs` | Simulation input and result JSON, profile, optional city map, rule ID and version, and creation time. |
+| `edp_simulation_rules` | Named, versioned rule configuration, including engine type, hyperparameters, agent configuration, and references to weather, economics, and demographics data. |
+| `edp_weather_data` | Weather and hazard scenarios, severity, duration, recovery, indicator impacts, and metadata. |
+| `edp_economics_data` | Named economics data entries, including recession severity and metadata. |
+| `edp_demographics_data` | Named demographic data entries, including growth-per-decade, people-per-home, and metadata. |
+| `edp_buildings` | Building definitions and their impact scores, language data, metadata, activity log, and history; this is not a table of placed city-building instances. |
+| `edp_lessons` | Localized lesson content, answer keys, impact scores, publication status, and authoring metadata. |
+| `edp_user_sessions` | Hashed session and CSRF tokens, profile association, expiration, and metadata. |
+
+### Proposed logical simulation tables
+
+The following proposed inventory is retained as a target design. The
+status column distinguishes tables already present from proposed
+entities that currently have no dedicated table:
+
+| Proposed table | Responsibility | Current status |
+| --- | --- | --- |
+| `edp_world_state` | Current or indexed world-state records | No dedicated table. Current state is stored in `edp_user_profiles.game_state` and `edp_city_map_progress.state` JSON fields. |
+| `edp_simulation_run` | Simulation execution metadata | Implemented as `edp_simulation_runs` (plural); input and result are JSON fields. |
+| `edp_simulation_snapshot` | State snapshots over time | No run-linked snapshot table. `edp_game_state_archives` archives profile/map state, but is not a simulation timeline. |
+| `edp_simulation_rules` | Rule definitions and versions | Implemented as `edp_simulation_rules`. |
+| `edp_simulation_parameters` | Model parameters and versions | No separate table; hyperparameters are stored on `edp_simulation_rules`. |
+| `edp_simulation_events` | External events | No dedicated event table. `edp_weather_data` stores weather/hazard scenarios, not a timeline of events. |
+| `edp_simulation_actions` | Player actions and interventions | No dedicated table; actions are not persisted as ordered run records. |
+| `edp_causal_relationships` | Documented model relationships | No dedicated table. |
+| `edp_demographics_data` | Demographic state and inputs | Implemented as `edp_demographics_data` for named demographic data entries; it is not a demographic history table. |
+| `edp_economics_data` | Economic state and inputs | Implemented as `edp_economics_data` for named economics data entries; it is not an economic history table. |
+| `edp_weather_data` | Weather and climate inputs | Implemented as `edp_weather_data` for weather/hazard scenarios and modeled impacts. |
+| `edp_infrastructure_state` | Infrastructure capacity and condition | No dedicated table; some initial service values are stored on `edp_city_maps`, with player state stored as JSON. |
+| `edp_environment_state` | Environmental state | No dedicated table; initial environmental values are stored on `edp_city_maps`, with player state stored as JSON. |
+| `edp_social_state` | Social indicators | No dedicated table; initial social values are stored on `edp_city_maps`, with player state stored as JSON. |
+| `edp_governance_state` | Governance and public finance | No dedicated table; initial governance values are stored on `edp_city_maps`, with player state stored as JSON. |
+| `edp_spatial_entities` | Spatial objects and geographic hierarchy | No dedicated table or PostGIS geometry columns; `edp_city_maps` stores scalar coordinates and area. |
+| `edp_building_instances` | Constructed simulation buildings | No instances table. `edp_buildings` stores building definitions; placements are part of saved game-state JSON. |
+| `edp_scenario_results` | Alternative scenario outputs | No separate table; `edp_simulation_runs.result` stores a run result as JSON. |
+| `edp_simulation_metrics` | Derived indicators and scores | No dedicated table; metrics may be included in run-result JSON. |
+
+This proposed list is a logical table inventory, not a final normalized
+schema. Implementation must define keys, indexes, partitioning,
+retention, and ownership for each domain. The current schema is not the
+complete normalized world-simulation design; some state and simulation
+input or output is stored in JSON fields instead of dedicated tables.
 
 ## 10.2. Snapshot and replay
 

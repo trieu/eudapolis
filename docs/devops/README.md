@@ -21,6 +21,7 @@ production-grade high availability has been implemented.
 | `Dockerfile` | Production API image; installs requirements at build time and runs as a non-root user. |
 | `.dockerignore` | Excludes local state, credentials, tests, and generated files from the build context. |
 | `dev_start.sh` | Checks local prerequisites, starts development dependencies, and runs the API with reload. |
+| `database_ops.sh` | Backs up/restores the local PostgreSQL database and exports its schema using `.env` and `compose-dev.yaml`. |
 | `start.sh` | Restarts only the local API in the background, returning after HTTP readiness succeeds. |
 | `stop.sh` | Gracefully stops this checkout's local API on the configured port. |
 | `build_docker.sh` | Starts the production Compose stack, optionally building the API image. |
@@ -90,6 +91,26 @@ docker compose -f compose-dev.yaml down
 
 Do not add `--volumes` / `-v` unless you intend to permanently delete the
 development database.
+
+Manage the local PostgreSQL database with:
+
+```sh
+./database_ops.sh --backup
+./database_ops.sh --restore
+./database_ops.sh --export-schema
+```
+
+The script uses `.env` with the development `postgres` service. Backups and
+schema exports are private files under `backups/`; `--backup` creates a
+custom-format dump and validates it with `pg_restore --list`, while
+`--export-schema` creates a plain SQL schema-only export. `--restore` selects
+the most recently modified `eudapolis-*.dump`, validates it, and requires you
+to type `RESTORE` before replacing database objects represented in the dump.
+Stop the local API before restoring to avoid concurrent database access.
+
+These manual local operations do not include global PostgreSQL roles or the
+`media_assets` volume, and are not a substitute for encrypted, off-host
+production backups or restore tests.
 
 ### Development configuration
 
