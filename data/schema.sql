@@ -858,6 +858,9 @@ ALTER TABLE ONLY public.edp_world_state
 ALTER TABLE ONLY public.edp_environment_data
     ADD CONSTRAINT uq_edp_environment_map_version UNIQUE (map_id, state_version);
 
+ALTER TABLE ONLY public.edp_environment_data
+    ADD CONSTRAINT uq_edp_environment_id_map UNIQUE (id, map_id);
+
 
 --
 -- Name: edp_governance_data uq_edp_governance_map_version; Type: CONSTRAINT; Schema: public; Owner: -
@@ -866,6 +869,9 @@ ALTER TABLE ONLY public.edp_environment_data
 ALTER TABLE ONLY public.edp_governance_data
     ADD CONSTRAINT uq_edp_governance_map_version UNIQUE (map_id, state_version);
 
+ALTER TABLE ONLY public.edp_governance_data
+    ADD CONSTRAINT uq_edp_governance_id_map UNIQUE (id, map_id);
+
 
 --
 -- Name: edp_infrastructure_data uq_edp_infrastructure_map_version; Type: CONSTRAINT; Schema: public; Owner: -
@@ -873,6 +879,9 @@ ALTER TABLE ONLY public.edp_governance_data
 
 ALTER TABLE ONLY public.edp_infrastructure_data
     ADD CONSTRAINT uq_edp_infrastructure_map_version UNIQUE (map_id, state_version);
+
+ALTER TABLE ONLY public.edp_infrastructure_data
+    ADD CONSTRAINT uq_edp_infrastructure_id_map UNIQUE (id, map_id);
 
 
 --
@@ -910,6 +919,10 @@ CREATE INDEX ix_edp_causal_source_domains ON public.edp_causal_relationships USI
 --
 
 CREATE INDEX ix_edp_causal_variables ON public.edp_causal_relationships USING btree (cause_domain, cause_variable, effect_domain, effect_variable);
+
+CREATE UNIQUE INDEX uq_edp_causal_relationship_key_version
+    ON public.edp_causal_relationships USING btree (relationship_key, version)
+    WHERE relationship_key IS NOT NULL;
 
 
 --
@@ -1223,7 +1236,7 @@ ALTER TABLE ONLY public.edp_world_state
 --
 
 ALTER TABLE ONLY public.edp_world_state
-    ADD CONSTRAINT edp_world_state_environment_data_id_fkey FOREIGN KEY (environment_data_id) REFERENCES public.edp_environment_data(id);
+    ADD CONSTRAINT edp_world_state_environment_map_fkey FOREIGN KEY (environment_data_id, map_id) REFERENCES public.edp_environment_data(id, map_id);
 
 
 --
@@ -1231,7 +1244,7 @@ ALTER TABLE ONLY public.edp_world_state
 --
 
 ALTER TABLE ONLY public.edp_world_state
-    ADD CONSTRAINT edp_world_state_governance_data_id_fkey FOREIGN KEY (governance_data_id) REFERENCES public.edp_governance_data(id);
+    ADD CONSTRAINT edp_world_state_governance_map_fkey FOREIGN KEY (governance_data_id, map_id) REFERENCES public.edp_governance_data(id, map_id);
 
 
 --
@@ -1239,7 +1252,7 @@ ALTER TABLE ONLY public.edp_world_state
 --
 
 ALTER TABLE ONLY public.edp_world_state
-    ADD CONSTRAINT edp_world_state_infrastructure_data_id_fkey FOREIGN KEY (infrastructure_data_id) REFERENCES public.edp_infrastructure_data(id);
+    ADD CONSTRAINT edp_world_state_infrastructure_map_fkey FOREIGN KEY (infrastructure_data_id, map_id) REFERENCES public.edp_infrastructure_data(id, map_id);
 
 
 --

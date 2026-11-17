@@ -8,12 +8,15 @@ from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
 from dotenv import load_dotenv
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.dialects.postgresql import insert as postgres_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
 from backend.models.city_map import CityMap
+from backend.models.environment_data import EnvironmentData
+from backend.models.governance_data import GovernanceData
+from backend.models.infrastructure_data import InfrastructureData
 from backend.services.city_maps import (
     CITY_MAP_INITIAL_RESILIENCE_KEY,
     CITY_MAP_NAMES_KEY,
@@ -22,6 +25,7 @@ from backend.services.city_maps import (
     NaturalAreaType,
     validate_city_map_names,
 )
+from backend.services.world_baseline import seed_world_baseline
 
 
 SAMPLE_MAPS = (
@@ -695,6 +699,12 @@ def upsert_sample_city_maps(db: Session) -> None:
             existing.metadata_json = {**existing.metadata_json, **metadata_updates}
 
 
+def seed_world_baselines(db: Session) -> None:
+    """Create missing version-one domain baselines without overwriting data."""
+    for city_map in db.scalars(select(CityMap).order_by(CityMap.id)):
+        seed_world_baseline(db, city_map)
+
+
 def main() -> None:
     """Load database configuration and seed the sample maps."""
     load_dotenv()
@@ -705,11 +715,21 @@ def main() -> None:
     engine = create_engine(database_url, pool_pre_ping=True)
     try:
         CityMap.metadata.create_all(
-            engine, tables=[CityMap.metadata.tables[CityMap.__tablename__]]
+            engine,
+            tables=[
+                CityMap.metadata.tables[CityMap.__tablename__],
+                CityMap.metadata.tables[InfrastructureData.__tablename__],
+                CityMap.metadata.tables[EnvironmentData.__tablename__],
+                CityMap.metadata.tables[GovernanceData.__tablename__],
+            ],
         )
         with Session(engine) as db, db.begin():
             upsert_sample_city_maps(db)
-        print(f"Seeded {len(SAMPLE_MAPS) + len(WORLD_MAPS)} sample city maps; existing maps were preserved.")
+            seed_world_baselines(db)
+        print(
+            f"Seeded {len(SAMPLE_MAPS) + len(WORLD_MAPS)} sample city maps; "
+            "existing maps were preserved. World Model baselines are seeded."
+        )
     finally:
         engine.dispose()
 

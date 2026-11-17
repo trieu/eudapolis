@@ -346,6 +346,199 @@ def test_building_educational_content_is_localized_and_does_not_change_simulatio
     assert run.json()["summary"] == original_run.json()["summary"]
 
 
+def test_mapped_simulation_persists_world_model_snapshots_and_run_link(
+    api, baseline_simulation_inputs, monkeypatch
+):
+    from backend.models.city_map import CityMap
+    from backend.models.environment_data import EnvironmentData
+    from backend.models.governance_data import GovernanceData
+    from backend.models.infrastructure_data import InfrastructureData
+    from backend.models.world_state import WorldState
+    from backend.services.world_baseline import seed_world_baseline
+
+    monkeypatch.setattr(
+        "backend.simulation.simulation._sample_weather_disaster_years",
+        lambda *_args, **_kwargs: [],
+    )
+    timeline = CitySimulation.timeline
+
+    def timeline_with_changed_market(engine):
+        result = timeline(engine)
+        engine.metrics_calculator.set_market_conditions(2, 10)
+        return result
+
+    monkeypatch.setattr(CitySimulation, "timeline", timeline_with_changed_market)
+    client, factory = api
+    with factory() as db:
+        city_map = CityMap(
+            name="World Model simulation",
+            metadata_json={"grid": {
+                "width": 15,
+                "height": 12,
+                "cell_size": 1.18,
+                "river": [14] * 12,
+            }},
+        )
+        db.add(city_map)
+        db.flush()
+        seed_world_baseline(db, city_map)
+        db.commit()
+        map_id = city_map.id
+
+    headers = {"X-City-Map": map_id}
+    payload = {
+        "city_map_id": map_id,
+        "placements": [{"x": 1, "y": 0, "type": "home"}],
+    }
+    save_city_for_simulation(client, payload, headers=headers)
+    before = client.post("/api/simulation/metrics", headers=headers, json=payload)
+    assert before.status_code == 200, before.text
+    with factory() as db:
+        infrastructure = db.scalar(select(InfrastructureData).where(
+            InfrastructureData.map_id == map_id,
+            InfrastructureData.state_version == 1,
+        ))
+        infrastructure.infrastructure_state = {"base_housing_units": 40}
+        db.commit()
+    after = client.post("/api/simulation/metrics", headers=headers, json=payload)
+    assert after.status_code == 200, after.text
+    assert (
+        after.json()["housing"]["housing_units"]
+        - before.json()["housing"]["housing_units"]
+    ) == 40
+    response = client.post("/api/simulation/run", headers=headers, json=payload)
+    assert response.status_code == 200, response.text
+
+    world_model = response.json()["world_model"]
+    assert response.json()["initial_metrics"]["housing"]["housing_units"] >= 40
+    with factory() as db:
+        input_state = db.get(WorldState, world_model["input_world_state_id"])
+        output_state = db.get(WorldState, world_model["output_world_state_id"])
+        assert input_state is not None
+        assert output_state is not None
+        assert input_state.profile_id == output_state.profile_id
+        assert input_state.metadata_json["simulation_run_id"] == response.json()["run_id"]
+        assert output_state.metadata_json["simulation_run_id"] == response.json()["run_id"]
+        assert input_state.joint_state["indicators"]["wellbeing"] == (
+            response.json()["initial_metrics"]["wb"]
+        )
+        assert input_state.joint_state["domains"]["infrastructure"][
+            "infrastructure_state"
+        ]["housing"] == response.json()["initial_metrics"]["housing"]
+        assert output_state.joint_state["simulation_year"] == world_model["output_year"]
+        assert output_state.joint_state["domains"]["demographics"]["state"] == (
+            response.json()["annual_history"][-1]["demographics"]
+        )
+        assert output_state.joint_state["domains"]["economics"]["state"] == (
+            response.json()["annual_history"][-1]["economy"]
+        )
+        original_hash = input_state.source_hash
+        assert input_state.joint_state["domains"]["infrastructure"][
+            "infrastructure_state"
+        ]["base_housing_units"] == 40
+        assert len(db.scalars(
+            select(InfrastructureData).where(InfrastructureData.map_id == map_id)
+        ).all()) == 3
+        assert len(db.scalars(
+            select(EnvironmentData).where(EnvironmentData.map_id == map_id)
+        ).all()) == 3
+        assert len(db.scalars(
+            select(GovernanceData).where(GovernanceData.map_id == map_id)
+        ).all()) == 3
+
+    repeat = client.post("/api/simulation/run", headers=headers, json=payload)
+    assert repeat.status_code == 200, repeat.text
+    with factory() as db:
+        repeated_state = db.get(
+            WorldState, repeat.json()["world_model"]["input_world_state_id"]
+        )
+        assert repeated_state.source_hash == original_hash
+        home = db.get(Building, "home")
+        home.metadata_json = {**home.metadata_json, "provenance": "changed"}
+        db.commit()
+    changed = client.post("/api/simulation/run", headers=headers, json=payload)
+    assert changed.status_code == 200, changed.text
+    with factory() as db:
+        changed_state = db.get(
+            WorldState, changed.json()["world_model"]["input_world_state_id"]
+        )
+        assert changed_state.source_hash != original_hash
+
+
+def test_world_model_failure_rolls_back_mapped_run(api, monkeypatch):
+    from backend.models.city_map import CityMap
+    from backend.models.environment_data import EnvironmentData
+    from backend.models.governance_data import GovernanceData
+    from backend.models.infrastructure_data import InfrastructureData
+    from backend.models.world_state import WorldState
+    from backend.services.world_state_builder import WorldStateBuilder
+
+    client, factory = api
+    with factory() as db:
+        city_map = CityMap(name="Rollback map", metadata_json={"grid": {
+            "width": 15, "height": 12, "cell_size": 1.18, "river": [14] * 12,
+        }})
+        db.add(city_map)
+        db.commit()
+        map_id = city_map.id
+
+    headers = {"X-City-Map": map_id}
+    payload = {"city_map_id": map_id, "placements": [{"x": 1, "y": 0, "type": "home"}]}
+    save_city_for_simulation(client, payload, headers=headers)
+
+    def fail_events(*_args, **_kwargs):
+        raise RuntimeError("event persistence failed")
+
+    monkeypatch.setattr(WorldStateBuilder, "_persist_observed_events", fail_events)
+    with pytest.raises(RuntimeError, match="event persistence failed"):
+        client.post("/api/simulation/run", headers=headers, json=payload)
+
+    with factory() as db:
+        assert db.scalars(select(SimulationRun).where(
+            SimulationRun.city_map_id == map_id
+        )).all() == []
+        for model in (InfrastructureData, EnvironmentData, GovernanceData, WorldState):
+            assert db.scalars(select(model).where(model.map_id == map_id)).all() == []
+
+
+def test_simulation_failure_rolls_back_new_map_baseline(api, monkeypatch):
+    from backend.models.city_map import CityMap
+    from backend.models.infrastructure_data import InfrastructureData
+    from backend.services.city_maps import CityMapGrid
+    from backend.services.simulation_runs import run_and_save_city_simulation
+
+    client, factory = api
+    with factory() as db:
+        city_map = CityMap(name="Early rollback map", metadata_json={"grid": {
+            "width": 15, "height": 12, "cell_size": 1.18, "river": [14] * 12,
+        }})
+        db.add(city_map)
+        db.commit()
+        map_id = city_map.id
+    headers = {"X-City-Map": map_id}
+    payload = {"city_map_id": map_id, "placements": [{"x": 1, "y": 0, "type": "home"}]}
+    save_city_for_simulation(client, payload, headers=headers)
+    profile_id = client.get("/api/profile", headers=headers).json()["id"]
+
+    def fail_timeline(_engine):
+        raise RuntimeError("simulation failed")
+
+    monkeypatch.setattr(CitySimulation, "timeline", fail_timeline)
+    with factory() as db:
+        city_map = db.get(CityMap, map_id)
+        with pytest.raises(RuntimeError, match="simulation failed"):
+            run_and_save_city_simulation(
+                db,
+                CityInput.model_validate(payload),
+                CityMapGrid.model_validate(city_map.metadata_json["grid"]),
+                profile_id=profile_id,
+                city_map_id=map_id,
+            )
+        assert db.scalars(select(InfrastructureData).where(
+            InfrastructureData.map_id == map_id
+        )).all() == []
+
+
 def test_admin_created_building_can_be_used_in_simulation(api, baseline_simulation_inputs):
     client, factory = api
     profile = client.get("/api/profile").json()
@@ -2903,27 +3096,48 @@ def test_leaderboard_sharing_requires_registered_session_and_csrf(api):
 
 
 def test_explicit_google_link_merges_histories(api, monkeypatch):
-    client, _ = api
+    from backend.models.city_map import CityMap
+    from backend.models.world_state import WorldState
+
+    client, factory = api
+    with factory() as db:
+        city_map = CityMap(name="Merge map", metadata_json={"grid": {
+            "width": 15, "height": 12, "cell_size": 1.18, "river": [14] * 12,
+        }})
+        db.add(city_map)
+        db.commit()
+        map_id = city_map.id
+    headers = {"X-City-Map": map_id}
     monkeypatch.setattr("backend.main.GOOGLE_CLIENT_ID", "test-client")
     monkeypatch.setattr("backend.main.id_token.verify_oauth2_token", lambda *args: {
         "sub": "google-user", "iss": "https://accounts.google.com", "name": "Google Name",
     })
-    payload = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
-    save_city_for_simulation(client, payload)
-    google_run = client.post("/api/simulation/run", json=payload).json()["run_id"]
+    payload = {"city_map_id": map_id, "placements": [{"x": 1, "y": 0, "type": "home"}]}
+    save_city_for_simulation(client, payload, headers=headers)
+    google_response = client.post("/api/simulation/run", headers=headers, json=payload).json()
+    google_run = google_response["run_id"]
+    world_state_ids = [
+        google_response["world_model"]["input_world_state_id"],
+        google_response["world_model"]["output_world_state_id"],
+    ]
     assert account_post(client, "/api/auth/google", credential="valid").status_code == 200
     assert account_post(client, "/api/auth/logout").status_code == 200
     assert account_post(client, "/api/auth/register", name="Local", email="alice@example.com",
                         password="valid-password-123").status_code == 200
-    save_city_for_simulation(client, payload)
-    local_run = client.post("/api/simulation/run", json=payload).json()["run_id"]
+    save_city_for_simulation(client, payload, headers=headers)
+    local_run = client.post("/api/simulation/run", headers=headers, json=payload).json()["run_id"]
     assert account_post(client, "/api/auth/link/google", credential="valid", confirmMerge=False).status_code == 409
     result = account_post(client, "/api/auth/link/google", credential="valid", confirmMerge=True)
     assert result.status_code == 200
     assert result.json()["google_linked"] and result.json()["local_linked"]
-    assert client.get(f"/api/simulation/runs/{google_run}").status_code == 200
-    assert client.get(f"/api/simulation/runs/{local_run}").status_code == 200
-    assert client.get("/api/profile").json()["run_count"] == 2
+    assert client.get(f"/api/simulation/runs/{google_run}", headers=headers).status_code == 200
+    assert client.get(f"/api/simulation/runs/{local_run}", headers=headers).status_code == 200
+    assert client.get("/api/profile", headers=headers).json()["run_count"] == 2
+    with factory() as db:
+        assert all(
+            db.get(WorldState, state_id).profile_id == result.json()["id"]
+            for state_id in world_state_ids
+        )
 
 
 def test_google_account_link_to_local_requires_password_and_confirmation(api, monkeypatch):

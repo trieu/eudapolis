@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from typing import Any
+from uuid import uuid4
 
 from fastapi import HTTPException
 from pydantic import ValidationError
@@ -17,6 +18,8 @@ from backend.models.simulation_run import SimulationRun
 from backend.models.user_profile import UserProfile
 from backend.services.city_maps import CityMapGrid
 from backend.services.simulation_inputs import SimulationInputs, select_random_inputs, snapshot_inputs
+from backend.services.world_state_builder import WorldStateBuilder
+from backend.services.world_baseline import seed_world_baseline
 
 SimulationInputProvider = Callable[[Session], SimulationInputs]
 
@@ -70,6 +73,12 @@ def _city_context(
     revision: int,
 ) -> dict:
     if city_map is not None:
+        if (
+            engine.geography is None
+            or engine.base_demographics is None
+            or engine.city_annual_rates is None
+        ):
+            raise RuntimeError("Mapped simulation context is incomplete")
         map_snapshot = {
             "id": city_map.id,
             "name": city_map.name,
@@ -141,18 +150,43 @@ def run_and_save_city_simulation(
     input_provider: SimulationInputProvider = select_random_inputs,
 ) -> SimulationRun:
     """Run a city simulation and persist its result and input snapshot."""
+    try:
+        run = _build_city_simulation_run(
+            db, city, grid, profile_id=profile_id, city_map_id=city_map_id,
+            input_provider=input_provider,
+        )
+        db.commit()
+        return run
+    except Exception:
+        db.rollback()
+        raise
+
+
+def _build_city_simulation_run(
+    db: Session,
+    city: CityInput,
+    grid: CityMapGrid | None,
+    *,
+    profile_id: str,
+    city_map_id: str | None,
+    input_provider: SimulationInputProvider,
+) -> SimulationRun:
+    """Build a simulation run and its World Model records in one transaction."""
     city, revision = _saved_city_input(
         db, profile_id=profile_id, city_map_id=city_map_id, rule_id=city.rule_id,
     )
     city_map = db.get(CityMap, city_map_id) if city_map_id else None
     if city_map_id is not None and (city_map is None or grid is None):
         raise HTTPException(503, "City map is unavailable for simulation")
+    if city_map is not None:
+        seed_world_baseline(db, city_map)
     engine = CitySimulation(db, city, grid, input_provider=input_provider)
+    initial_metrics = engine.metrics()
     timeline = engine.timeline()
     result = {
         "rule_id": engine.rule.id,
         "rule_version": engine.rule.version,
-        "initial_metrics": engine.metrics(),
+        "initial_metrics": initial_metrics,
         "timeline": timeline,
         "annual_history": engine.annual_history,
         "summary": engine.summary(timeline),
@@ -176,6 +210,7 @@ def run_and_save_city_simulation(
         } if engine.forecaster else None,
     }
     run = SimulationRun(
+        id=str(uuid4()),
         profile_id=profile_id,
         city_map_id=city_map_id,
         rule_id=engine.rule.id,
@@ -184,7 +219,21 @@ def run_and_save_city_simulation(
         result=result,
     )
     db.add(run)
-    db.commit()
+    db.flush()
+    if city_map is not None:
+        world_model = WorldStateBuilder(db).persist_simulation_run(
+            city_map=city_map,
+            profile_id=profile_id,
+            simulation_run_id=run.id,
+            city=city,
+            engine=engine,
+            initial_metrics=initial_metrics,
+            timeline=timeline,
+            annual_history=engine.annual_history,
+            simulation_inputs=result["inputs"],
+            simulation_context=result["city_context"],
+        )
+        run.result = {**result, "world_model": world_model}
     return run
 
 

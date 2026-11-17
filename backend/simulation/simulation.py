@@ -49,6 +49,7 @@ from backend.services.weather_simulation import (
     resolve_weather_profile,
     weather_effect_at_year,
 )
+from backend.services.world_baseline import load_world_baseline
 from backend.utils.catalog import building_impact_scale, infrastructure_penalties
 from backend.utils.building_footprints import building_footprint_cells
 from backend.utils.logging_utils import get_logger
@@ -1099,6 +1100,7 @@ class CitySimulation:
         self.city_map = db.get(CityMap, city_map_id) if city_map_id else None
         if city_map_id and self.city_map is None:
             raise HTTPException(404, "City map not found")
+        self.world_baseline = None
         if self.city_map is None:
             self.initial_resilience = INITIAL_RESILIENCE
             self.base_demographics: CityMapBaseDemographics | None = None
@@ -1124,6 +1126,14 @@ class CitySimulation:
             self.city_annual_rates,
             self.housing_thresholds,
         ) = validate_city_map_configuration(self.city_map)
+        try:
+            self.world_baseline = load_world_baseline(db, self.city_map)
+            self.base_demographics = CityMapBaseDemographics.model_validate({
+                **self.base_demographics.model_dump(),
+                "base_housing_units": self.world_baseline.infrastructure["base_housing_units"],
+            })
+        except (ValueError, KeyError) as error:
+            raise HTTPException(503, "World Model baseline is invalid") from error
         self.geography = validate_city_map_geography(self.city_map)
         self.popular_weather_conditions = (
             self._validate_popular_weather_conditions(

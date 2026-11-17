@@ -355,7 +355,7 @@ The example values are placeholders. The implementation must map actual fields f
 5. Insert a new revision; do not overwrite an old world-state snapshot.
 6. Commit the domain snapshots and world-state row in one database transaction.
 
-**Important schema hardening:** the current schema uses independent foreign keys for the infrastructure, environment, and governance row IDs. Those foreign keys do not by themselves guarantee that the referenced rows belong to the same `map_id`. Add composite uniqueness and composite foreign keys (or equivalent service-level validation plus database constraints) before relying on cross-map integrity in production.
+**Map consistency:** `data/schema.sql` now uses composite unique constraints and foreign keys for the infrastructure, environment, and governance references. Keep the matching service-level map validation; existing databases created from an older schema need an equivalent upgrade before relying on these constraints.
 
 ---
 
@@ -421,7 +421,7 @@ These are starting hypotheses, not validated scientific facts.
 
 ### Migration note
 
-The initial SQL seed uses `relationship_key` but the table definition does not declare it unique, so re-running the seed section can create duplicates. Make seeding idempotent before production use: add an appropriate unique constraint/index and use `INSERT ... ON CONFLICT`, or seed through an application upsert keyed by `(relationship_key, version)`.
+The current DDL enforces uniqueness for non-null `(relationship_key, version)` pairs with a partial unique index. Seed through `INSERT ... ON CONFLICT` or an application upsert using that same key.
 
 ---
 
@@ -530,9 +530,11 @@ New event rows default to `scheduled`; explicitly set `draft` when an event must
 4. Resolve affected entities and applicable causal relationships.
 5. Apply effects through deterministic simulation functions.
 6. Record the event's resulting status and update the domain state.
-7. Create a new `edp_world_state` revision after the step is committed.
+7. Create the new `edp_world_state` revision in the same transaction before committing the step.
 
 The same event must not be applied twice to the same simulation step. Implement idempotency in the event processor (for example, a processed-event ledger keyed by event and simulation step, or an equivalent durable run-step record). The current table does not contain a `processed_at` or `last_applied_step` field, so do not pretend it provides exactly-once processing by itself.
+
+The current run integration stores events observed in a completed simulation as history. It does not replay those rows as scheduled inputs.
 
 ---
 
@@ -652,7 +654,7 @@ BEGIN TRANSACTION
 8. Build the new joint_state from the exact source records.
 9. Compute source_hash and insert a new edp_world_state revision.
 10. Persist event processing outcomes / idempotency records.
-11. Link the simulation run to its input and output as appropriate.
+11. Link the simulation run to its input and output as appropriate. The current integration stores these IDs and revisions in `SimulationRun.result["world_model"]`; each snapshot's metadata also records the run ID.
 
 COMMIT
 ```
@@ -693,8 +695,8 @@ Do not expose unrestricted generic JSON patch endpoints for authoritative world 
 
 Before production use, address these issues:
 
-1. **Map consistency:** `edp_world_state` references infrastructure/environment/governance rows by ID, but the current foreign keys do not guarantee those rows have the same `map_id`. Add `UNIQUE (id, map_id)` to each domain table and composite foreign keys `(infrastructure_data_id, map_id)`, `(environment_data_id, map_id)`, `(governance_data_id, map_id)` referencing the corresponding `(id, map_id)`.
-2. **Causal seed idempotency:** the initial seed inserts can duplicate records on re-run. Add a unique key such as `(relationship_key, version)` where `relationship_key` is non-null, then use `ON CONFLICT`.
+1. **Map consistency:** `data/schema.sql` and the ORM mappings enforce that each infrastructure/environment/governance snapshot belongs to the world state's `map_id`. Apply the corresponding schema upgrade to existing databases.
+2. **Causal seed idempotency:** the schema uses a partial unique index on non-null `(relationship_key, version)` pairs; seed with `ON CONFLICT` or an application upsert.
 3. **Causal relationship versioning:** updates should create a new version or an explicit revision workflow. Do not silently overwrite a relationship used by historical simulation runs.
 4. **Event idempotency:** the event table alone does not prove whether an event has already been applied. Add a processed-event ledger or a durable event/step application record.
 5. **Timestamp handling:** the SQL migration intentionally does not add `updated_at` triggers. Follow the application's existing timestamp strategy consistently.
@@ -746,18 +748,29 @@ The implementation is complete only when all of the following pass:
 
 Implement in this order to minimize dependency churn:
 
-1. Keep the table definitions in `data/schema.sql` and any deployment migration synchronized, including the world-state owner foreign key.
-2. Add SQLAlchemy models and repository tests for the six tables.
-3. Add Pydantic schemas and validators for the JSON payload contracts.
-4. Implement infrastructure, environment, and governance snapshot services.
-5. Implement `WorldStateBuilder` and immutable world-state revision creation.
-6. Implement causal relationship retrieval, versioning, and mechanism evaluation.
-7. Implement event validation, lifecycle, and idempotent processing.
-8. Integrate events and causal mechanisms into the deterministic simulation step.
-9. Add API operations and authorization.
-10. Add integration tests and a sample map simulation covering at least one event across multiple domains.
+1. Keep the schema and deployment upgrade synchronized for `edp_infrastructure_data`, `edp_environment_data`, `edp_governance_data`, `edp_world_state`, `edp_causal_relationships`, and `edp_simulation_events`.
+2. Add SQLAlchemy models and persistence tests for all six tables.
+3. Add Pydantic schemas and validators for building, domain-state, causal-definition, and event payloads.
+4. Implement versioned infrastructure, environment, and governance snapshot creation.
+5. Implement `WorldStateBuilder` to validate map/profile ownership, assemble the six domains, and create immutable input/output revisions with a canonical source hash.
+6. Link each simulation run to its input/output world-state IDs and persist observed events in the same transaction.
+7. Implement causal relationship retrieval/versioning and scheduled-event validation/lifecycle/idempotency before applying scheduled events to simulation transitions.
+8. Apply only calibrated causal mechanisms and validated events in the deterministic simulation step; retain existing transition behavior until those rules are defined.
+9. Add API operations and authorization for World Model state, relationships, and events.
+10. Add integration tests covering a mapped run, snapshot consistency, a validated event, and rollback on failure.
 
 Do not implement AI-generated causal coefficients as part of the first persistence milestone. First make the state model, deterministic transitions, provenance, and replay reliable.
+
+### Current implementation
+
+- `seed_data.sh city-map` creates version-one infrastructure, environment, and governance baselines from each map's existing game-scale fields without overwriting them. A custom map receives the same baseline when its first run is saved.
+- `CitySimulation` loads these baselines. Infrastructure baseline housing units feed the existing housing and annual causal calculations; environmental and governance values are preserved in snapshots but do not yet introduce new simulation formulas.
+- Mapped runs save input/output domain and world-state snapshots and observed checkpoint events atomically with the run. Unmapped runs retain their existing behavior.
+- Run `initial_metrics` are captured before advancing the timeline, matching the input world-state snapshot.
+- Output snapshots include the final annual demographic and economic state alongside the selected configuration; the run's annual history remains the source for those calculated values. Source hashes include the captured map, building, lesson, rule, and scenario inputs.
+- Runs still start from the saved city and map baseline, not the latest world-state revision. Scheduled events, database-defined causal mechanisms, event idempotency, domain-specific transitions, and World Model APIs remain to be implemented. Checkpoint event rows are observations, not an event-processing ledger.
+- Existing grid placements have no persistent building-instance identifier; the current snapshot uses map/grid coordinates as an identity approximation and cannot distinguish a replacement at the same location.
+- `create_all` does not alter existing tables. Apply the updated schema to an existing database before using these models; in particular, older World Model tables need the owner column and map-consistency constraints.
 
 ---
 

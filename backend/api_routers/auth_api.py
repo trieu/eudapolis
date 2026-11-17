@@ -29,6 +29,7 @@ from backend.models.user_profile import (
     UserProfile,
 )
 from backend.models.user_session import UserSession
+from backend.models.world_state import WorldState
 from backend.utils import redis_utils
 from backend.utils.redis_utils import RedisError
 from backend.services.city_maps import selected_city_map
@@ -185,6 +186,7 @@ def merge_google_profile(db: Session, local: UserProfile, google: UserProfile):
         google.google_sub = None
         db.flush()
         db.execute(update(SimulationRun).where(SimulationRun.profile_id == google.id).values(profile_id=local.id))
+        db.execute(update(WorldState).where(WorldState.profile_id == google.id).values(profile_id=local.id))
         db.execute(delete(UserSession).where(UserSession.profile_id == google.id))
         db.delete(google)
         db.flush()

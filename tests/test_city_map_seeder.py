@@ -12,12 +12,16 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
 from backend.models.city_map import CityMap
+from backend.models.environment_data import EnvironmentData
+from backend.models.governance_data import GovernanceData
+from backend.models.infrastructure_data import InfrastructureData
 from backend.scripts.seed_city_maps import (
     SAMPLE_MAPS,
     TERRAIN_TYPES,
     WORLD_MAPS,
     create_world_grid,
     initial_resilience_for_geography,
+    seed_world_baselines,
     upsert_sample_city_maps,
 )
 from backend.services.city_maps import CITY_MAP_INITIAL_RESILIENCE_KEY
@@ -25,6 +29,35 @@ from backend.services.city_maps import CityMapGrid
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_seed_world_baselines_preserves_existing_domain_data():
+    engine = create_engine("sqlite://")
+    CityMap.metadata.create_all(engine)
+    with Session(engine) as db:
+        city_map = CityMap(
+            name="Baseline test",
+            country_name="Test country",
+            base_housing_units=12,
+            base_pollution_level=23,
+            base_governance_quality=67,
+        )
+        db.add(city_map)
+        db.flush()
+        seed_world_baselines(db)
+        infrastructure = db.scalar(select(InfrastructureData))
+        environment = db.scalar(select(EnvironmentData))
+        governance = db.scalar(select(GovernanceData))
+        assert infrastructure.infrastructure_state["base_housing_units"] == 12
+        assert environment.environment_state["pollution_level"] == 23
+        assert governance.governance_state["governance_quality"] == 67
+        environment.environment_state = {"pollution_level": 30}
+        db.flush()
+        seed_world_baselines(db)
+        assert db.scalar(select(EnvironmentData)).environment_state["pollution_level"] == 30
+        for model in (InfrastructureData, EnvironmentData, GovernanceData):
+            assert len(db.scalars(select(model)).all()) == 1
+    engine.dispose()
 
 
 def test_seed_inserts_nature_maps_without_changing_existing_maps():
