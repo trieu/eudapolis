@@ -602,6 +602,7 @@ ALTER SEQUENCE public.edp_weather_data_id_seq OWNED BY public.edp_weather_data.i
 CREATE TABLE public.edp_world_state (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     map_id uuid NOT NULL,
+    profile_id character varying(36) NOT NULL,
     simulation_year integer NOT NULL,
     revision integer DEFAULT 1 NOT NULL,
     weather_data_id integer NOT NULL,
@@ -1043,6 +1044,12 @@ CREATE INDEX ix_edp_world_state_joint_state_gin ON public.edp_world_state USING 
 
 CREATE INDEX ix_edp_world_state_map_year ON public.edp_world_state USING btree (map_id, simulation_year DESC, revision DESC);
 
+--
+-- Name: ix_edp_world_state_profile_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_edp_world_state_profile_id ON public.edp_world_state USING btree (profile_id);
+
 
 --
 -- Name: ix_simulation_runs_profile_created; Type: INDEX; Schema: public; Owner: -
@@ -1242,6 +1249,12 @@ ALTER TABLE ONLY public.edp_world_state
 ALTER TABLE ONLY public.edp_world_state
     ADD CONSTRAINT edp_world_state_map_id_fkey FOREIGN KEY (map_id) REFERENCES public.edp_city_maps(id) ON DELETE CASCADE;
 
+--
+-- Name: edp_world_state edp_world_state_profile_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.edp_world_state
+    ADD CONSTRAINT edp_world_state_profile_id_fkey FOREIGN KEY (profile_id) REFERENCES public.edp_user_profiles(id) ON DELETE CASCADE;
 
 --
 -- Name: edp_world_state edp_world_state_weather_data_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -

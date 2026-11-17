@@ -2,13 +2,13 @@
 
 **Audience:** Vibe-coding agents and engineers implementing the Eudapolis backend, simulation engine, and data access layer  
 **Database:** PostgreSQL 18+  
-**Status:** Implementation specification for the six World Model tables
+**Status:** Implementation guide for the six World Model tables; baseline DDL is in `data/schema.sql`
 
 ---
 
 ## 1. Objective
 
-Implement six tables that extend the existing Eudapolis schema into a usable World Model:
+Define and integrate six tables that extend the existing Eudapolis schema into a usable World Model:
 
 1. `edp_infrastructure_data`
 2. `edp_environment_data`
@@ -18,6 +18,7 @@ Implement six tables that extend the existing Eudapolis schema into a usable Wor
 6. `edp_simulation_events`
 
 The implementation must preserve the existing application and schema. Do not rename or replace existing tables.
+The current `data/schema.sql` already contains the baseline DDL for these six tables; this guide defines their contracts and the remaining application behavior.
 
 The World Model must support this loop:
 
@@ -48,7 +49,7 @@ The simulation engine owns state transitions. AI agents may interpret state, pro
 
 ## 2. Existing schema context
 
-The uploaded database schema already contains:
+The existing application tables in `data/schema.sql` include:
 
 | Existing table | Current responsibility |
 |---|---|
@@ -62,6 +63,8 @@ The uploaded database schema already contains:
 | `edp_city_map_progress` | Player progress for a map |
 | `edp_game_state_archives` | Archived game state |
 | `edp_user_profiles` | User/player profile |
+
+The same schema file already contains the six World Model tables specified below. Keep its DDL synchronized with this guide when changing their contracts.
 
 Important distinctions:
 
@@ -291,6 +294,7 @@ This is the canonical aggregate input for a simulation step and the canonical st
 |---|---|---|
 | `id` | `UUID` | World snapshot identifier |
 | `map_id` | `UUID` | Parent map |
+| `profile_id` | `VARCHAR(36) NOT NULL` | Owning/creating profile; references `edp_user_profiles.id` |
 | `simulation_year` | `INTEGER` | In-game year |
 | `revision` | `INTEGER` | Revision for the same map/year |
 | `weather_data_id` | `INTEGER` | Selected weather configuration |
@@ -338,7 +342,7 @@ The example values are placeholders. The implementation must map actual fields f
 ### Critical distinction: `joint_state` versus `joint_embedding`
 
 - `joint_state` is structured JSON representing the actual state. It is inspectable and should be the normal input to simulation and agent reasoning.
-- `joint_embedding` is optional model output for semantic/vector similarity. JSONB storage does not provide efficient vector similarity search.
+- `joint_embedding` is optional model output for semantic/vector similarity. The current DDL requires it to be a JSON object; JSONB storage does not provide efficient vector similarity search.
 - Do not call `joint_state` an embedding.
 - If vector search is required, add a pgvector column with a fixed dimension and an explicit model/version migration. Do not silently change the JSONB column's meaning.
 
@@ -351,7 +355,7 @@ The example values are placeholders. The implementation must map actual fields f
 5. Insert a new revision; do not overwrite an old world-state snapshot.
 6. Commit the domain snapshots and world-state row in one database transaction.
 
-**Important schema hardening:** the initial migration uses independent foreign keys for the infrastructure, environment, and governance row IDs. Those foreign keys do not by themselves guarantee that the referenced rows belong to the same `map_id`. Add composite uniqueness and composite foreign keys (or equivalent service-level validation plus database constraints) before relying on cross-map integrity in production.
+**Important schema hardening:** the current schema uses independent foreign keys for the infrastructure, environment, and governance row IDs. Those foreign keys do not by themselves guarantee that the referenced rows belong to the same `map_id`. Add composite uniqueness and composite foreign keys (or equivalent service-level validation plus database constraints) before relying on cross-map integrity in production.
 
 ---
 
@@ -371,8 +375,10 @@ This table is a causal model definition, not a raw correlation table. A relation
 | `map_id` | `UUID NULL` | Optional map-specific override; NULL means generally applicable |
 | `world_state_id` | `UUID NULL` | Optional snapshot context |
 | `relationship_key` | `VARCHAR(160) NULL` | Stable logical key; application should enforce uniqueness/versioning |
-| `cause_domain`, `cause_variable` | `VARCHAR` | Source domain and variable |
-| `effect_domain`, `effect_variable` | `VARCHAR` | Target domain and variable |
+| `cause_domain` | `VARCHAR(60)` | Source domain |
+| `cause_variable` | `VARCHAR(160)` | Source variable |
+| `effect_domain` | `VARCHAR(60)` | Target domain |
+| `effect_variable` | `VARCHAR(160)` | Target variable |
 | `expected_direction` | `VARCHAR(30)` | `positive`, `negative`, `mixed`, `context_dependent`, or `unknown` |
 | `mechanism` | `TEXT` | Explanation of how the cause may affect the effect |
 | `lag_period` | `VARCHAR(80) NULL` | Expected delay |
@@ -511,6 +517,8 @@ Expected behavior:
 - `active`: currently affecting the world.
 - `completed`: its duration/effects have ended; persistent consequences may remain in state.
 - `cancelled`: must not be applied.
+
+New event rows default to `scheduled`; explicitly set `draft` when an event must await review.
 
 `start_year` and `end_year` are in-game calendar years, not wall-clock timestamps. Define how the engine maps one simulation step to a calendar interval.
 
@@ -685,7 +693,7 @@ Do not expose unrestricted generic JSON patch endpoints for authoritative world 
 
 Before production use, address these issues:
 
-1. **Map consistency:** `edp_world_state` references infrastructure/environment/governance rows by ID, but the initial foreign keys do not guarantee those rows have the same `map_id`. Add `UNIQUE (id, map_id)` to each domain table and composite foreign keys `(infrastructure_data_id, map_id)`, `(environment_data_id, map_id)`, `(governance_data_id, map_id)` referencing the corresponding `(id, map_id)`.
+1. **Map consistency:** `edp_world_state` references infrastructure/environment/governance rows by ID, but the current foreign keys do not guarantee those rows have the same `map_id`. Add `UNIQUE (id, map_id)` to each domain table and composite foreign keys `(infrastructure_data_id, map_id)`, `(environment_data_id, map_id)`, `(governance_data_id, map_id)` referencing the corresponding `(id, map_id)`.
 2. **Causal seed idempotency:** the initial seed inserts can duplicate records on re-run. Add a unique key such as `(relationship_key, version)` where `relationship_key` is non-null, then use `ON CONFLICT`.
 3. **Causal relationship versioning:** updates should create a new version or an explicit revision workflow. Do not silently overwrite a relationship used by historical simulation runs.
 4. **Event idempotency:** the event table alone does not prove whether an event has already been applied. Add a processed-event ledger or a durable event/step application record.
@@ -702,6 +710,7 @@ The implementation is complete only when all of the following pass:
 
 ### Database
 - [ ] All six tables exist with the intended columns, types, defaults, checks, indexes, and foreign keys.
+- [ ] Every world-state row has an owning profile that exists in `edp_user_profiles`.
 - [ ] Existing Eudapolis tables and data remain intact.
 - [ ] A domain snapshot cannot be attached to a world state for a different map.
 - [ ] Re-running seed logic does not create duplicate causal relationships.
@@ -737,7 +746,7 @@ The implementation is complete only when all of the following pass:
 
 Implement in this order to minimize dependency churn:
 
-1. This is dev database, no need for SQL migrations.
+1. Keep the table definitions in `data/schema.sql` and any deployment migration synchronized, including the world-state owner foreign key.
 2. Add SQLAlchemy models and repository tests for the six tables.
 3. Add Pydantic schemas and validators for the JSON payload contracts.
 4. Implement infrastructure, environment, and governance snapshot services.
@@ -752,18 +761,7 @@ Do not implement AI-generated causal coefficients as part of the first persisten
 
 ---
 
-## 17. Source SQL migrations
-
-Use the migration files as the source of truth for exact SQL definitions:
-
-- `eudapolis_world_model_tables.sql` — infrastructure, environment, governance, world state, and causal relationships.
-- `eudapolis_simulation_events_table.sql` — simulation events.
-
-The implementation guide describes intended application behavior around those definitions. If a migration and this document differ, do not silently choose one: report the discrepancy and update both deliberately.
-
----
-
-## 18. Final implementation principle
+## Final implementation principle
 
 Eudapolis must be able to answer four separate questions:
 
