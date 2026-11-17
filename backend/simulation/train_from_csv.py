@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import LinearRegression
 
-from backend.game_agents.forecast import BOUNDS, FEATURES, TARGETS, forecast_features
+from backend.simulation.forecast import BOUNDS, FEATURES, TARGETS, forecast_features
 
 
 REQUIRED_COLUMNS = (

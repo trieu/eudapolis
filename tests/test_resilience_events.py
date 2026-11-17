@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from backend.game_agents.simulation import CitySimulation, _AnnualStepContext
+from backend.simulation.simulation import CitySimulation, _AnnualStepContext
 from backend.models.demographics_data import DemographicsData
 from backend.models.economics_data import EconomicsData
 

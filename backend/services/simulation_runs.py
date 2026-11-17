@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from backend.game_agents.simulation import (
+from backend.simulation.simulation import (
     CORE_BUILDINGS, GRID_CELL_SIZE, GRID_HEIGHT, GRID_WIDTH, RIVER, CityInput, CitySimulation,
 )
 from backend.models.city_map import CityMap

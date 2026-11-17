@@ -13,7 +13,7 @@ from backend.models.building import Building
 from backend.models.weather_data import WeatherData
 
 if TYPE_CHECKING:
-    from backend.game_agents.simulation import Placement
+    from backend.simulation.simulation import Placement
 
 INDICATORS = ("wellbeing", "wealth", "happiness")
 _IMPACT_FIELDS = {

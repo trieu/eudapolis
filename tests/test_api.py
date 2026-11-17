@@ -39,7 +39,7 @@ from backend.models.user_profile import UserProfile
 from backend.models.weather_data import WeatherData
 from backend.scripts.reset_dev_database import reset_database
 from backend.scripts.seed import seed_database
-from backend.game_agents.simulation import (
+from backend.simulation.simulation import (
     GRID_CELL_SIZE, GRID_HEIGHT, GRID_WIDTH, RIVER, CityInput, CitySimulation,
 )
 from backend.services.simulation_inputs import SimulationInputs
@@ -120,15 +120,15 @@ def seed_test_lessons(db):
 @pytest.fixture
 def api(monkeypatch):
     monkeypatch.setattr(
-        "backend.game_agents.simulation._choose_demographic_event",
+        "backend.simulation.simulation._choose_demographic_event",
         lambda profiles: next(profile for profile in profiles if profile.name == "baseline_historical"),
     )
     monkeypatch.setattr(
-        "backend.game_agents.simulation._choose_economic_event",
+        "backend.simulation.simulation._choose_economic_event",
         lambda profiles: next(profile for profile in profiles if profile.name == "baseline"),
     )
     monkeypatch.setattr(
-        "backend.game_agents.simulation._choose_weather_profile",
+        "backend.simulation.simulation._choose_weather_profile",
         lambda profiles, _previous: next(profile for profile in profiles if profile.name == "baseline"),
     )
     app_module._auth_attempts.clear()
@@ -314,7 +314,7 @@ def test_building_educational_content_is_localized_and_does_not_change_simulatio
     client, factory = api
     body = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
     monkeypatch.setattr(
-        "backend.game_agents.simulation._sample_weather_disaster_years",
+        "backend.simulation.simulation._sample_weather_disaster_years",
         lambda *_args, **_kwargs: [],
     )
     before = client.post("/api/simulation/metrics", json=body)
@@ -1316,15 +1316,15 @@ def test_random_inputs_are_used_and_saved_with_the_run(api, monkeypatch):
     def choose_planned(profiles, _previous):
         name = next(planned_profiles)
         return next(profile for profile in profiles if profile.name == name)
-    monkeypatch.setattr("backend.game_agents.simulation._choose_weather_profile", choose_planned)
+    monkeypatch.setattr("backend.simulation.simulation._choose_weather_profile", choose_planned)
     def choose_demographics(profiles):
         name = next(planned_demographics)
         return next(profile for profile in profiles if profile.name == name)
     def choose_economics(profiles):
         name = next(planned_economics)
         return next(profile for profile in profiles if profile.name == name)
-    monkeypatch.setattr("backend.game_agents.simulation._choose_demographic_event", choose_demographics)
-    monkeypatch.setattr("backend.game_agents.simulation._choose_economic_event", choose_economics)
+    monkeypatch.setattr("backend.simulation.simulation._choose_demographic_event", choose_demographics)
+    monkeypatch.setattr("backend.simulation.simulation._choose_economic_event", choose_economics)
     body = {"placements": [{"x": 1, "y": 0, "type": "home"}], "rule_id": rule_id}
     preview = client.post("/api/simulation/metrics", json=body)
     assert preview.status_code == 200 and preview.json()["pop"] == 3
@@ -1449,13 +1449,13 @@ def test_simulation_requires_saved_city(api):
 
 
 def test_hybrid_forecast_uses_selected_raw_inputs(api, monkeypatch):
-    from backend.game_agents.forecast import DefaultForecaster
+    from backend.simulation.forecast import DefaultForecaster
 
     client, factory = api
     draws = iter([1, 29, 10, 2])
     monkeypatch.setattr("backend.services.simulation_inputs.secrets.randbelow", lambda count: next(draws))
     monkeypatch.setattr(
-        "backend.game_agents.simulation._choose_weather_profile",
+        "backend.simulation.simulation._choose_weather_profile",
         lambda profiles, _previous: next(profile for profile in profiles if profile.name == "moderate_flood"),
     )
     save_city_for_simulation(client, {"placements": [{"x": 1, "y": 0, "type": "home"}]})
@@ -1495,7 +1495,7 @@ def test_demographic_event_timing_is_saved_in_input_snapshot(api, monkeypatch):
     draws = iter([1, 3, 0, 0])
     monkeypatch.setattr("backend.services.simulation_inputs.secrets.randbelow", lambda count: next(draws))
     monkeypatch.setattr(
-        "backend.game_agents.simulation._choose_demographic_event",
+        "backend.simulation.simulation._choose_demographic_event",
         lambda profiles: next(profile for profile in profiles if profile.name == "black_death_plague"),
     )
     save_city_for_simulation(client, {"placements": [{"x": 1, "y": 0, "type": "home"}]})
@@ -1515,9 +1515,9 @@ def test_demographic_event_timing_is_saved_in_input_snapshot(api, monkeypatch):
 
 
 def test_weather_schedule_and_actual_event_years_are_saved(api, monkeypatch):
-    from backend.game_agents.forecast import DefaultForecaster
+    from backend.simulation.forecast import DefaultForecaster
 
-    monkeypatch.setattr("backend.game_agents.simulation.INITIAL_RESILIENCE", 100)
+    monkeypatch.setattr("backend.simulation.simulation.INITIAL_RESILIENCE", 100)
     client, factory = api
     from itertools import cycle
     planned_names = cycle(["minimal_flood", "heatwave_moderate", "drought_mild", "cold_wave_mild"])
@@ -1543,9 +1543,9 @@ def test_weather_schedule_and_actual_event_years_are_saved(api, monkeypatch):
         assert profile.weather_type != previous
         return profile
 
-    monkeypatch.setattr("backend.game_agents.simulation._choose_weather_profile", choose_weather)
+    monkeypatch.setattr("backend.simulation.simulation._choose_weather_profile", choose_weather)
     monkeypatch.setattr(
-        "backend.game_agents.simulation._choose_disaster_weather_profile",
+        "backend.simulation.simulation._choose_disaster_weather_profile",
         choose_disaster,
     )
 
@@ -1590,7 +1590,7 @@ def test_weather_schedule_and_actual_event_years_are_saved(api, monkeypatch):
 def test_five_year_scenario_plans_and_forecasts_are_saved(api, monkeypatch, baseline_simulation_inputs):
     from itertools import cycle
 
-    monkeypatch.setattr("backend.game_agents.simulation.INITIAL_RESILIENCE", 100)
+    monkeypatch.setattr("backend.simulation.simulation.INITIAL_RESILIENCE", 100)
     client, _ = api
     demographic_names = cycle(["black_death_plague", "refugee_influx"])
     economic_names = cycle(["great_depression", "economic_boom"])
@@ -1600,10 +1600,10 @@ def test_five_year_scenario_plans_and_forecasts_are_saved(api, monkeypatch, base
     def select_economic(profiles):
         name = next(economic_names)
         return next(profile for profile in profiles if profile.name == name)
-    monkeypatch.setattr("backend.game_agents.simulation._choose_demographic_event", select_demographic)
-    monkeypatch.setattr("backend.game_agents.simulation._choose_economic_event", select_economic)
+    monkeypatch.setattr("backend.simulation.simulation._choose_demographic_event", select_demographic)
+    monkeypatch.setattr("backend.simulation.simulation._choose_economic_event", select_economic)
     monkeypatch.setattr(
-        "backend.game_agents.simulation._choose_weather_profile",
+        "backend.simulation.simulation._choose_weather_profile",
         lambda profiles, _previous: next(profile for profile in profiles if profile.name == "minimal_flood"),
     )
     body = {"placements": [{"x": 1, "y": 0, "type": "home"}]}
@@ -1660,7 +1660,7 @@ def test_invalid_random_input_fails_without_saving_run(api, monkeypatch):
 def test_rule_dataset_effects_and_timeline(api_without_infrastructure_penalties, baseline_simulation_inputs, monkeypatch):
     api = api_without_infrastructure_penalties
     client, factory = api
-    monkeypatch.setattr("backend.game_agents.simulation.INITIAL_RESILIENCE", 100)
+    monkeypatch.setattr("backend.simulation.simulation.INITIAL_RESILIENCE", 100)
     payload = city()
     payload["placements"] = [p for p in payload["placements"] if p["type"] not in ("school", "clinic", "park")]
     with factory() as db:
@@ -1738,19 +1738,19 @@ def test_hybrid_forecast_reproducibility_and_integrity(api, baseline_simulation_
         db.commit()
         payload["rule_id"] = rule.id
     monkeypatch.setattr(
-        "backend.game_agents.simulation._choose_demographic_event",
+        "backend.simulation.simulation._choose_demographic_event",
         lambda profiles: next(profile for profile in profiles if profile.name == "refugee_influx"),
     )
     monkeypatch.setattr(
-        "backend.game_agents.simulation._choose_economic_event",
+        "backend.simulation.simulation._choose_economic_event",
         lambda profiles: next(profile for profile in profiles if profile.name == "economic_boom"),
     )
     monkeypatch.setattr(
-        "backend.game_agents.simulation._choose_weather_profile",
+        "backend.simulation.simulation._choose_weather_profile",
         lambda profiles, _previous: next(profile for profile in profiles if profile.name == "minimal_flood"),
     )
     monkeypatch.setattr(
-        "backend.game_agents.simulation._choose_disaster_weather_profile",
+        "backend.simulation.simulation._choose_disaster_weather_profile",
         lambda profiles, _previous, _conditions: next(
             profile for profile in profiles if profile.name == "minimal_flood"
         ),
@@ -1892,7 +1892,7 @@ def test_weather_with_zero_projected_population(api, baseline_simulation_inputs,
         rule_id = rule.id
         db.commit()
     monkeypatch.setattr(
-        "backend.game_agents.simulation._choose_disaster_weather_profile",
+        "backend.simulation.simulation._choose_disaster_weather_profile",
         lambda profiles, _previous, _conditions: next(
             profile for profile in profiles if profile.name == "extreme_flood"
         ),

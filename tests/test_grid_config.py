@@ -13,7 +13,7 @@ from pydantic import ValidationError
 
 from backend.api_routers.content_api import router
 from backend.config import EudapolisConfig, config
-from backend.game_agents.simulation import GRID_CAPACITY, GRID_CELL_SIZE, GRID_HEIGHT, GRID_WIDTH, RIVER
+from backend.simulation.simulation import GRID_CAPACITY, GRID_CELL_SIZE, GRID_HEIGHT, GRID_WIDTH, RIVER
 from backend.models.game_state import CameraState
 
 
@@ -161,7 +161,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from backend.api_routers.content_api import router
-from backend.game_agents.simulation import CityInput, GRID_CAPACITY, RIVER
+from backend.simulation.simulation import CityInput, GRID_CAPACITY, RIVER
 from backend.models.game_state import GameState
 
 app = FastAPI()

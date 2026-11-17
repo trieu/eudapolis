@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from backend.game_agents import forecast
-from backend.game_agents.train_from_csv import CsvForecastTrainer
+from backend.simulation import forecast
+from backend.simulation.train_from_csv import CsvForecastTrainer
 
 
 SAMPLE = Path(__file__).resolve().parents[1] / "docs" / "forecast_training_sample.csv"
@@ -132,7 +132,7 @@ def test_csv_rejects_duplicate_headers_and_extra_values(tmp_path):
 def test_cli_trains_sample_and_refuses_existing_output(tmp_path):
     output = tmp_path / "model.json"
     command = [
-        sys.executable, "-m", "backend.game_agents.train_from_csv", "--input", str(SAMPLE),
+        sys.executable, "-m", "backend.simulation.train_from_csv", "--input", str(SAMPLE),
         "--output", str(output), "--model-id", "sample-v1", "--allow-synthetic",
     ]
     first = subprocess.run(command, capture_output=True, text=True, check=False)

@@ -9,7 +9,7 @@ from fastapi import HTTPException
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from backend.game_agents.simulation import CityInput, CitySimulation, Placement
+from backend.simulation.simulation import CityInput, CitySimulation, Placement
 from backend.models.base import Base
 from backend.models.building import Building
 from backend.models.lesson import Lesson
@@ -202,11 +202,11 @@ def test_simulation_applies_configurable_water_penalty(db):
 
 def test_service_deficits_reduce_resilience_through_existing_timeline(db, monkeypatch):
     monkeypatch.setattr(
-        "backend.game_agents.simulation._choose_demographic_event",
+        "backend.simulation.simulation._choose_demographic_event",
         lambda profiles: next(item for item in profiles if item.name == "baseline_historical"),
     )
     monkeypatch.setattr(
-        "backend.game_agents.simulation._choose_economic_event",
+        "backend.simulation.simulation._choose_economic_event",
         lambda profiles: next(item for item in profiles if item.name == "baseline"),
     )
     db.add(Lesson(

@@ -6,7 +6,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.game_agents.simulation import GRID_HEIGHT, GRID_WIDTH, RIVER
+from backend.simulation.simulation import GRID_HEIGHT, GRID_WIDTH, RIVER
 from backend.models.building import Building
 from backend.models.city_map import CityMap
 from backend.models.city_map_progress import CityMapProgress

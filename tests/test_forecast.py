@@ -6,8 +6,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from backend.game_agents.forecast import DefaultForecaster, TARGETS
-from backend.game_agents.train_default_model import (
+from backend.simulation.forecast import DefaultForecaster, TARGETS
+from backend.simulation.train_default_model import (
     BENCHMARK_DATASET,
     BENCHMARK_MODEL,
     MODEL,

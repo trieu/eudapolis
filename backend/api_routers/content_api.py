@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from backend.api_routers.api_common import LOCALES, ROOT
 from backend.config import config
-from backend.game_agents.simulation import (
+from backend.simulation.simulation import (
     GRID_CELL_SIZE,
     GRID_HEIGHT,
     GRID_WIDTH,

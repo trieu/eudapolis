@@ -1,7 +1,7 @@
 # Eudapolis Simulation Engine
 
 **Status:** Current implementation
-**Primary entry point:** [`CitySimulation`](../backend/game_agents/simulation.py)
+**Primary entry point:** [`CitySimulation`](../backend/simulation/simulation.py)
 **Database:** PostgreSQL 16+ through SQLAlchemy
 **Design principle:** deterministic game rules remain authoritative; hybrid forecasting only supplies bounded scenario inputs.
 
@@ -446,7 +446,7 @@ use their final checkpoint's weakest metric.
 
 ## 9. Clean code and engineering standards
 
-`backend/game_agents/simulation.py` follows the standards defined in
+`backend/simulation/simulation.py` follows the standards defined in
 [`skills_python_clean_code.md`](skills_python_clean_code.md):
 
 - **Single Responsibility & Modularity:** Layout metric calculations are

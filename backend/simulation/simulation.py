@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, load_only
 
 from backend.config import config
-from backend.game_agents.forecast import DefaultForecaster
+from backend.simulation.forecast import DefaultForecaster
 from backend.models.building import Building
 from backend.models.city_map import CityMap
 from backend.models.demographics_data import DemographicsData

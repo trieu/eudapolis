@@ -7,7 +7,7 @@ from fastapi import HTTPException
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from backend.game_agents.simulation import (
+from backend.simulation.simulation import (
     CityInput,
     CitySimulation,
     INITIAL_RESILIENCE,
@@ -53,13 +53,13 @@ def test_seeded_map_initial_resilience_flows_into_timeline_checkpoints(monkeypat
             "weather_disaster_probability": 0.0,
         }
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_demographic_event",
+            "backend.simulation.simulation._choose_demographic_event",
             lambda profiles: next(
                 profile for profile in profiles if profile.name == "baseline_historical"
             ),
         )
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_economic_event",
+            "backend.simulation.simulation._choose_economic_event",
             lambda profiles: next(
                 profile for profile in profiles if profile.name == "baseline"
             ),
@@ -150,15 +150,15 @@ def test_economic_and_demographic_shocks_reduce_checkpoint_resilience(monkeypatc
         rule.hyperparameters = {**rule.hyperparameters, "weather_disaster_probability": 0.0}
         db.commit()
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_demographic_event",
+            "backend.simulation.simulation._choose_demographic_event",
             lambda profiles: next(profile for profile in profiles if profile.name == "black_death_plague"),
         )
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_economic_event",
+            "backend.simulation.simulation._choose_economic_event",
             lambda profiles: next(profile for profile in profiles if profile.name == "global_financial_crisis"),
         )
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_weather_profile",
+            "backend.simulation.simulation._choose_weather_profile",
             lambda profiles, _previous: next(profile for profile in profiles if profile.name == "baseline"),
         )
 
@@ -186,7 +186,7 @@ def test_economic_and_demographic_shocks_reduce_checkpoint_resilience(monkeypatc
 
 
 def test_five_year_stages_schedule_fresh_events_and_preserve_history(monkeypatch):
-    monkeypatch.setattr("backend.game_agents.simulation.INITIAL_RESILIENCE", 100)
+    monkeypatch.setattr("backend.simulation.simulation.INITIAL_RESILIENCE", 100)
     database = create_engine("sqlite://")
     Base.metadata.create_all(database)
     with Session(database, expire_on_commit=False) as db:
@@ -204,19 +204,19 @@ def test_five_year_stages_schedule_fresh_events_and_preserve_history(monkeypatch
         demographic_names = iter(["black_death_plague", "refugee_influx"] * 10)
         economic_names = iter(["great_depression", "economic_boom"] * 10)
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_demographic_event",
+            "backend.simulation.simulation._choose_demographic_event",
             lambda _profiles: demographics[next(demographic_names)],
         )
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_economic_event",
+            "backend.simulation.simulation._choose_economic_event",
             lambda _profiles: economics[next(economic_names)],
         )
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_weather_profile",
+            "backend.simulation.simulation._choose_weather_profile",
             lambda _profiles, _previous: weather,
         )
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_disaster_weather_profile",
+            "backend.simulation.simulation._choose_disaster_weather_profile",
             lambda _profiles, _previous, _conditions: weather,
         )
         inputs = SimulationInputs(
@@ -390,15 +390,15 @@ def test_recession_reduces_housing_investment_without_an_instant_collapse(monkey
         db.add(city_map)
         db.commit()
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_demographic_event",
+            "backend.simulation.simulation._choose_demographic_event",
             lambda _profiles: demographics,
         )
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_economic_event",
+            "backend.simulation.simulation._choose_economic_event",
             lambda _profiles: profiles["great_depression"],
         )
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_weather_profile",
+            "backend.simulation.simulation._choose_weather_profile",
             lambda _profiles, _previous: weather,
         )
         inputs = SimulationInputs(
@@ -452,15 +452,15 @@ def test_rapid_urbanization_is_demographic_and_exposes_housing_shortage(monkeypa
         db.add(city_map)
         db.commit()
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_demographic_event",
+            "backend.simulation.simulation._choose_demographic_event",
             lambda _profiles: demographics["refugee_influx"],
         )
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_economic_event",
+            "backend.simulation.simulation._choose_economic_event",
             lambda _profiles: economics,
         )
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_weather_profile",
+            "backend.simulation.simulation._choose_weather_profile",
             lambda _profiles, _previous: weather,
         )
         inputs = SimulationInputs(
@@ -506,15 +506,15 @@ def test_stage_forecasts_apply_only_when_the_scenario_starts(monkeypatch):
         economics = {item.name: item for item in db.scalars(select(EconomicsData))}
         weather = db.scalar(select(WeatherData).where(WeatherData.name == "baseline"))
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_demographic_event",
+            "backend.simulation.simulation._choose_demographic_event",
             lambda profiles: next(profile for profile in profiles if profile.name == "refugee_influx"),
         )
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_economic_event",
+            "backend.simulation.simulation._choose_economic_event",
             lambda profiles: next(profile for profile in profiles if profile.name == "great_depression"),
         )
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_weather_profile",
+            "backend.simulation.simulation._choose_weather_profile",
             lambda profiles, _previous: next(profile for profile in profiles if profile.name == "baseline"),
         )
         inputs = SimulationInputs(
@@ -576,11 +576,11 @@ def test_five_year_plan_uses_non_baseline_scenarios(monkeypatch):
         }
         db.commit()
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_weather_profile",
+            "backend.simulation.simulation._choose_weather_profile",
             lambda profiles, _previous: next(profile for profile in profiles if profile.name == "minimal_flood"),
         )
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_disaster_weather_profile",
+            "backend.simulation.simulation._choose_disaster_weather_profile",
             lambda profiles, _previous, _conditions: next(
                 profile for profile in profiles if profile.name == "minimal_flood"
             ),
@@ -604,7 +604,7 @@ def test_five_year_plan_uses_non_baseline_scenarios(monkeypatch):
 
 
 def test_resilience_updates_at_each_five_year_stage(monkeypatch):
-    monkeypatch.setattr("backend.game_agents.simulation.INITIAL_RESILIENCE", 100)
+    monkeypatch.setattr("backend.simulation.simulation.INITIAL_RESILIENCE", 100)
     database = create_engine("sqlite://")
     Base.metadata.create_all(database)
     with Session(database, expire_on_commit=False) as db:
@@ -616,15 +616,15 @@ def test_resilience_updates_at_each_five_year_stage(monkeypatch):
         }
         db.commit()
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_demographic_event",
+            "backend.simulation.simulation._choose_demographic_event",
             lambda profiles: next(profile for profile in profiles if profile.name == "baseline_historical"),
         )
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_economic_event",
+            "backend.simulation.simulation._choose_economic_event",
             lambda profiles: next(profile for profile in profiles if profile.name == "baseline"),
         )
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_weather_profile",
+            "backend.simulation.simulation._choose_weather_profile",
             lambda profiles, _previous: next(profile for profile in profiles if profile.name == "baseline"),
         )
         engine = CitySimulation(
@@ -644,15 +644,15 @@ def test_surviving_century_has_twenty_five_year_stages(monkeypatch):
         seed_database(db)
         rule = db.scalar(select(SimulationRule).where(SimulationRule.name == "baseline"))
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_demographic_event",
+            "backend.simulation.simulation._choose_demographic_event",
             lambda profiles: next(profile for profile in profiles if profile.name == "baseline_historical"),
         )
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_economic_event",
+            "backend.simulation.simulation._choose_economic_event",
             lambda profiles: next(profile for profile in profiles if profile.name == "baseline"),
         )
         monkeypatch.setattr(
-            "backend.game_agents.simulation._choose_weather_profile",
+            "backend.simulation.simulation._choose_weather_profile",
             lambda profiles, _previous: next(profile for profile in profiles if profile.name == "baseline"),
         )
         engine = CitySimulation(

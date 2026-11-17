@@ -1,7 +1,7 @@
 import pytest
 from fastapi import HTTPException
 
-from backend.game_agents.simulation import CityInput, CitySimulation
+from backend.simulation.simulation import CityInput, CitySimulation
 from backend.services.city_maps import CityMapGrid, valid_placement_footprint
 from backend.services.game_state import _validate_placements
 from backend.utils.building_footprints import building_footprint, building_footprint_cells

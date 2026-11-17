@@ -36,7 +36,7 @@ migration, housing pressure, historical events and recovery.
 - Inventing new victory conditions, game rules or historically measured rates.
 
 Reuse [`DemographicEngine` and `HistoricalEventEngine`](../../backend/services/historical_simulation.py),
-[`CitySimulation`](../../backend/game_agents/simulation.py), the existing seed
+[`CitySimulation`](../../backend/simulation/simulation.py), the existing seed
 loader and run persistence; do not create a parallel simulation framework.
 
 ## 2. Meaning and provenance

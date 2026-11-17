@@ -2,7 +2,7 @@
 
 import pytest
 
-from backend.game_agents.simulation import CityInput, CitySimulation
+from backend.simulation.simulation import CityInput, CitySimulation
 
 
 @pytest.fixture

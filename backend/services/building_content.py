@@ -11,7 +11,7 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session, load_only
 
 from backend.config import config
-from backend.game_agents.simulation import CONTENT_UNAVAILABLE_DETAIL
+from backend.simulation.simulation import CONTENT_UNAVAILABLE_DETAIL
 from backend.models.building import Building
 from backend.models.lesson import Lesson
 from backend.services.lesson_progression import LESSON_PATH_LENGTH, lesson_category

@@ -5,8 +5,8 @@ from fastapi import HTTPException
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from backend.game_agents.forecast import MODEL_DIR, DefaultForecaster
-from backend.game_agents.simulation import Placement
+from backend.simulation.forecast import MODEL_DIR, DefaultForecaster
+from backend.simulation.simulation import Placement
 from backend.models.base import Base
 from backend.models.building import Building
 from backend.models.weather_data import WeatherData
@@ -254,7 +254,7 @@ def test_profile_forecaster_is_bound_to_the_weather_catalog(monkeypatch, tmp_pat
     import hashlib
     import json
 
-    from backend.game_agents import forecast
+    from backend.simulation import forecast
 
     artifact_path = MODEL_DIR / "weather_forecaster_v1.json"
     artifact_bytes = artifact_path.read_bytes()

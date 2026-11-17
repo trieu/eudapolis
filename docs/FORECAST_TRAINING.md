@@ -65,7 +65,7 @@ Install the project's existing dependencies and, from the repository root,
 try the illustrative sample:
 
 ```sh
-.venv/bin/python -m backend.game_agents.train_from_csv \
+.venv/bin/python -m backend.simulation.train_from_csv \
   --input docs/forecast_training_sample.csv \
   --output /tmp/eudapolis-example-model.json \
   --model-id illustrative-v1 \
@@ -89,7 +89,7 @@ coverage, subgroup performance, drift, and domain validity before approval.
 One tiny sample or an in-sample score is not a release criterion.
 
 The artifact matches the numerical contract checked by
-[`DefaultForecaster`](../backend/game_agents/forecast.py), but remains an
+[`DefaultForecaster`](../backend/simulation/forecast.py), but remains an
 offline candidate. The current simulation API labels forecast output
 `data_kind=synthetic` unconditionally, and there is no real-data deployment or
 provenance workflow. **Do not attach an observed-data artifact to a live rule**

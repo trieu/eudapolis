@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import LinearRegression
 
-from backend.game_agents.forecast import FEATURES, TARGETS, forecast_features
+from backend.simulation.forecast import FEATURES, TARGETS, forecast_features
 
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "ml"

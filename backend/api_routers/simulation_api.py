@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from backend.api_routers.api_common import utc_timestamp
 from backend.api_routers.dependencies_api import require_session
-from backend.game_agents.simulation import CityInput
+from backend.simulation.simulation import CityInput
 from backend.utils.database import get_db
 from backend.services.city_maps import selected_city_map
 from backend.services.simulation_inputs import select_random_inputs
