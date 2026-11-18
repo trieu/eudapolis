@@ -157,7 +157,12 @@ def calculate_city_metrics(
     grid: CityMapGrid | None,
 ) -> dict[str, Any]:
     """Calculate the current city metrics without persisting a simulation run."""
-    return CitySimulation(db, city, grid).metrics()
+    return CitySimulation(
+        db,
+        city,
+        grid,
+        load_world_model=False,
+    ).metrics()
 
 
 def run_and_save_city_simulation(

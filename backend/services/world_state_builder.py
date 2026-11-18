@@ -635,11 +635,21 @@ class WorldStateBuilder:
             if isinstance(relationship_ids, (set, list, tuple))
             else []
         )
+        event_id_values = sorted(str(value) for value in event_ids)
+        events = {
+            str(event.id): event
+            for event in self.db.scalars(
+                select(SimulationEvent).where(
+                    SimulationEvent.id.in_(event_id_values)
+                )
+            ).all()
+        }
+        if set(events) != set(event_id_values):
+            raise ValueError("Applied World Model event no longer exists")
+
         count = 0
-        for event_id in sorted(str(value) for value in event_ids):
-            event = self.db.get(SimulationEvent, event_id)
-            if event is None:
-                raise ValueError("Applied World Model event no longer exists")
+        for event_id in event_id_values:
+            event = events[event_id]
             if event.map_id != city_map.id:
                 raise ValueError("Applied World Model event belongs to another map")
             event.simulation_run_id = simulation_run_id

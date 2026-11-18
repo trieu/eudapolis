@@ -436,3 +436,66 @@ def test_world_model_transition_applies_only_calibrated_effects():
     assert transition.applied_relationship_ids == {1}
     assert transition.applied_event_ids == {event.id}
     assert transition.evaluated_relationship_ids == {1, 2}
+
+
+def test_world_model_transition_compiles_relationships_once(monkeypatch):
+    relationship = causal_relationship.CausalRelationship(
+        id=10,
+        relationship_key="calibrated-once",
+        cause_domain="demographics",
+        cause_variable="population",
+        effect_domain="environment",
+        effect_variable="air_quality_index",
+        expected_direction="positive",
+        mechanism="Compiled once before the annual timeline.",
+        conditions={
+            "implementation": "linear_delta",
+            "coefficient": 0.1,
+            "scale": "constant",
+        },
+        source_domains=["demographics", "environment"],
+        source_refs=[],
+        evidence={"status": "calibrated"},
+        is_active=True,
+        version=1,
+    )
+    validation_calls = []
+    original_validation = CausalRelationshipValidator.is_calibrated
+
+    def tracked_validation(self, row):
+        validation_calls.append(row.id)
+        return original_validation(self, row)
+
+    monkeypatch.setattr(
+        CausalRelationshipValidator,
+        "is_calibrated",
+        tracked_validation,
+    )
+    transition = WorldModelTransition(
+        WorldModelContext(
+            world_state=None,
+            joint_state={
+                "domains": {
+                    "environment": {
+                        "environment_state": {"air_quality_index": 50}
+                    }
+                },
+                "indicators": {},
+            },
+            active_relationships=(relationship,),
+            scheduled_events=(),
+        )
+    )
+
+    for year in range(1, 6):
+        transition.process_year(
+            current_year=year,
+            base_year=2030,
+            annual_state={
+                "demographics": {"population": 100},
+                "economy": {"investment_index": 100},
+            },
+            active_annual_inputs={"growth": 0.1, "recession": 0.2},
+        )
+
+    assert validation_calls == [10]

@@ -1001,10 +1001,12 @@ class CitySimulation:
         grid: CityMapGrid | None = None,
         input_provider: Callable[[Session], SimulationInputs] | None = None,
         profile_id: str | None = None,
+        load_world_model: bool = True,
     ) -> None:
         """Load and validate simulation inputs for a city."""
         self.city = city
         self.profile_id = profile_id
+        self.load_world_model = load_world_model
         self.rule = self._load_rule(db, city.rule_id)
         if self.rule.engine_type not in {"deterministic", "hybrid"}:
             raise HTTPException(422, "Simulation engine type is not supported")
@@ -1147,7 +1149,7 @@ class CitySimulation:
             raise HTTPException(503, "World Model baseline is invalid") from error
         self.world_model_context = load_world_model_context(
             db,
-            map_id=self.city_map.id,
+            map_id=self.city_map.id if self.load_world_model else None,
             profile_id=self.profile_id,
         )
         self.simulation_base_year = (

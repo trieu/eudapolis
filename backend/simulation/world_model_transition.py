@@ -7,7 +7,6 @@ from dataclasses import dataclass, field
 import math
 from typing import Any, Mapping
 
-from backend.models.causal_relationship import CausalRelationship
 from backend.models.simulation_event import SimulationEvent
 from backend.simulation.world_model import (
     CausalRelationshipValidator,
@@ -22,6 +21,20 @@ ECONOMIC_VARIABLES = frozenset({
     "recession_severity",
     "investment_index",
 })
+SCORE_VARIABLES = METRIC_VARIABLES | {"resilience"}
+DOMAIN_CONTAINER_KEYS = {
+    "environment": (
+        "environment_state",
+        "resource_state",
+        "hazard_state",
+    ),
+    "governance": (
+        "political_state",
+        "governance_state",
+        "public_finance_state",
+    ),
+    "infrastructure": ("infrastructure_state",),
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,6 +43,21 @@ class WorldModelStageEffects:
 
     modifiers: dict[str, float]
     events: list[dict[str, Any]]
+
+
+@dataclass(frozen=True, slots=True)
+class CompiledCausalRelationship:
+    """Immutable executable projection of a calibrated database relationship."""
+
+    relationship_id: int
+    cause_domain: str
+    cause_variable: str
+    effect_domain: str
+    effect_variable: str
+    lag_years: int
+    coefficient: float
+    scale: str
+    bounds: tuple[float, float] | None
 
 
 @dataclass(slots=True)
@@ -44,16 +72,73 @@ class WorldModelTransition:
     applied_relationship_ids: set[int] = field(default_factory=set)
     pending_modifiers: dict[str, float] = field(default_factory=dict)
     pending_events: list[dict[str, Any]] = field(default_factory=list)
+    compiled_relationships: tuple[CompiledCausalRelationship, ...] = field(
+        init=False
+    )
+    events_by_start_year: dict[int, tuple[SimulationEvent, ...]] = field(
+        init=False
+    )
+    active_events: tuple[SimulationEvent, ...] = field(init=False)
 
     def __post_init__(self) -> None:
         """Copy the input world domain state before any transition."""
         domains = self.context.joint_state.get("domains")
-        self.input_domain_state = (
-            deepcopy(domains)
-            if isinstance(domains, dict)
-            else {}
-        )
+        self.input_domain_state = domains if isinstance(domains, dict) else {}
         self.domain_state = deepcopy(self.input_domain_state)
+        self.compiled_relationships = self._compile_relationships()
+        self.evaluated_relationship_ids.update(
+            relationship.id
+            for relationship in self.context.active_relationships
+        )
+        self.events_by_start_year, self.active_events = self._index_events()
+
+    def _compile_relationships(
+        self,
+    ) -> tuple[CompiledCausalRelationship, ...]:
+        validator = CausalRelationshipValidator()
+        compiled = []
+        for relationship in self.context.active_relationships:
+            if not validator.is_calibrated(relationship):
+                continue
+            lag_years = validator.parse_lag_years(relationship.lag_period)
+            if lag_years is None:
+                continue
+            conditions = relationship.conditions
+            bounds = conditions.get("bounds")
+            compiled.append(CompiledCausalRelationship(
+                relationship_id=relationship.id,
+                cause_domain=relationship.cause_domain,
+                cause_variable=relationship.cause_variable,
+                effect_domain=relationship.effect_domain,
+                effect_variable=relationship.effect_variable,
+                lag_years=lag_years,
+                coefficient=float(conditions["coefficient"]),
+                scale=conditions["scale"],
+                bounds=(
+                    (float(bounds[0]), float(bounds[1]))
+                    if isinstance(bounds, list)
+                    else None
+                ),
+            ))
+        return tuple(compiled)
+
+    def _index_events(
+        self,
+    ) -> tuple[dict[int, tuple[SimulationEvent, ...]], tuple[SimulationEvent, ...]]:
+        events_by_start_year: dict[int, list[SimulationEvent]] = {}
+        active_events = []
+        for event in self.context.scheduled_events:
+            if event.status == "active":
+                active_events.append(event)
+            else:
+                events_by_start_year.setdefault(event.start_year, []).append(event)
+        return (
+            {
+                start_year: tuple(events)
+                for start_year, events in events_by_start_year.items()
+            },
+            tuple(active_events),
+        )
 
     def read_indicator(
         self,
@@ -129,13 +214,8 @@ class WorldModelTransition:
         annual_state: dict[str, Any],
         active_annual_inputs: dict[str, float],
     ) -> None:
-        validator = CausalRelationshipValidator()
-        for relationship in self.context.active_relationships:
-            self.evaluated_relationship_ids.add(relationship.id)
-            if not validator.is_calibrated(relationship):
-                continue
-            lag_years = validator.parse_lag_years(relationship.lag_period)
-            if lag_years is None or current_year < lag_years:
+        for relationship in self.compiled_relationships:
+            if current_year < relationship.lag_years:
                 continue
 
             magnitude = self._relationship_magnitude(
@@ -153,11 +233,13 @@ class WorldModelTransition:
                 active_annual_inputs=active_annual_inputs,
             )
             if applied:
-                self.applied_relationship_ids.add(relationship.id)
+                self.applied_relationship_ids.add(
+                    relationship.relationship_id
+                )
 
     def _relationship_magnitude(
         self,
-        relationship: CausalRelationship,
+        relationship: CompiledCausalRelationship,
         annual_state: dict[str, Any],
     ) -> float:
         cause_value = find_world_variable(
@@ -169,28 +251,22 @@ class WorldModelTransition:
         if cause_value is None:
             return 0.0
 
-        coefficient = float(relationship.conditions["coefficient"])
+        coefficient = relationship.coefficient
         magnitude = (
             float(cause_value) * coefficient
-            if relationship.conditions.get("scale") == "per_unit"
+            if relationship.scale == "per_unit"
             else coefficient
         )
-        return self._bound_magnitude(relationship.conditions, magnitude)
+        return self._bound_magnitude(relationship.bounds, magnitude)
 
     @staticmethod
     def _bound_magnitude(
-        conditions: Mapping[str, Any],
+        bounds: tuple[float, float] | None,
         magnitude: float,
     ) -> float:
-        bounds = conditions.get("bounds")
-        if isinstance(bounds, list) and len(bounds) == 2:
+        if bounds is not None:
             minimum, maximum = bounds
-            if (
-                isinstance(minimum, (int, float))
-                and isinstance(maximum, (int, float))
-                and minimum <= maximum
-            ):
-                return max(float(minimum), min(float(maximum), magnitude))
+            return max(minimum, min(maximum, magnitude))
         return magnitude
 
     def _apply_events(
@@ -200,7 +276,11 @@ class WorldModelTransition:
         annual_state: dict[str, Any],
         active_annual_inputs: dict[str, float],
     ) -> None:
-        for event in self.context.scheduled_events:
+        candidates = (
+            *self.events_by_start_year.get(absolute_year, ()),
+            *self.active_events,
+        )
+        for event in candidates:
             if not self._event_is_eligible(event, absolute_year):
                 continue
             self._apply_event(
@@ -279,7 +359,7 @@ class WorldModelTransition:
         operation: str,
         annual_state: dict[str, Any],
     ) -> bool:
-        if variable in METRIC_VARIABLES | {"resilience"}:
+        if variable in SCORE_VARIABLES:
             return operation in {"increase", "decrease"}
         if variable in POPULATION_VARIABLES:
             if variable == "population_growth_rate":
@@ -335,7 +415,7 @@ class WorldModelTransition:
         annual_state: dict[str, Any],
         active_annual_inputs: dict[str, float],
     ) -> bool:
-        if variable in METRIC_VARIABLES | {"resilience"}:
+        if variable in SCORE_VARIABLES:
             return self._apply_modifier(variable, operation, magnitude)
         if (
             variable in POPULATION_VARIABLES
@@ -464,19 +544,7 @@ class WorldModelTransition:
         domain: str,
         variable: str,
     ) -> dict[str, Any]:
-        container_names = {
-            "environment": (
-                "environment_state",
-                "resource_state",
-                "hazard_state",
-            ),
-            "governance": (
-                "political_state",
-                "governance_state",
-                "public_finance_state",
-            ),
-            "infrastructure": ("infrastructure_state",),
-        }.get(domain, ())
+        container_names = DOMAIN_CONTAINER_KEYS.get(domain, ())
         for name in container_names:
             container = domain_state.get(name)
             if isinstance(container, dict) and variable in container:
