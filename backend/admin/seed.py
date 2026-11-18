@@ -11,6 +11,7 @@ from backend.admin.profile_dao import ProfileDAO
 from backend.models.base import Base
 from backend.models.user_profile import PROFILE_ROLE_ADMIN
 from backend.utils.accounts import check_password, hasher, normalize_email
+from backend.utils.database import resolve_database_url
 
 
 def seed_admin_account() -> None:
@@ -28,9 +29,7 @@ def seed_admin_account() -> None:
     except HTTPException as error:
         raise RuntimeError(str(error.detail)) from error
 
-    database_url = os.getenv("DATABASE_URL")
-    if not database_url:
-        raise RuntimeError("DATABASE_URL must be set")
+    database_url = resolve_database_url()
 
     engine = create_engine(database_url, pool_pre_ping=True)
     try:

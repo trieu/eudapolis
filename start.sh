@@ -76,23 +76,14 @@ from sqlalchemy.exc import OperationalError
 environment = {**dotenv_values(".env"), **os.environ}
 database_url = environment.get("DATABASE_URL")
 if not database_url:
-    pgsql_url = environment.get("PGSQL_DB_URL")
-    if pgsql_url:
-        if pgsql_url.startswith("postgres://"):
-            database_url = "postgresql+psycopg://" + pgsql_url[len("postgres://"):]
-        elif pgsql_url.startswith("postgresql://"):
-            database_url = "postgresql+psycopg://" + pgsql_url[len("postgresql://"):]
-        else:
-            database_url = pgsql_url
-    elif any(environment.get(name) for name in ("PGSQL_DB_HOST", "PGSQL_DB_PORT", "PGSQL_DB_NAME")):
-        port = environment.get("PGSQL_DB_PORT")
+    if any(environment.get(name) for name in ("POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD")):
         database_url = URL.create(
             "postgresql+psycopg",
-            username=environment.get("PGSQL_DB_USER") or "postgres",
-            password=environment.get("PGSQL_DB_PASSWORD"),
-            host=environment.get("PGSQL_DB_HOST") or "localhost",
-            port=int(port) if port else 5432,
-            database=environment.get("PGSQL_DB_NAME") or "postgres",
+            username=environment.get("POSTGRES_USER") or "eudapolis",
+            password=environment.get("POSTGRES_PASSWORD"),
+            host="127.0.0.1",
+            port=5601,
+            database=environment.get("POSTGRES_DB") or "eudapolis",
         ).render_as_string(hide_password=False)
     else:
         database_url = "postgresql+psycopg://eudapolis:eudapolis-dev-only@127.0.0.1:5601/eudapolis"

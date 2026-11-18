@@ -52,6 +52,7 @@ from backend.utils.catalog import (
     validate_catalog,
 )
 from backend.utils.logging_utils import get_logger
+from backend.utils.database import resolve_database_url
 
 
 # ============================================================
@@ -179,7 +180,7 @@ class Settings:
             or ""
         )
 
-        database_url = os.getenv("DATABASE_URL")
+        database_url = resolve_database_url()
         model_name = (model_override or os.getenv("OPENAI_MODEL", DEFAULT_MODEL)).strip()
         if not model_name:
             raise ValueError("OPENAI_MODEL must not be empty")

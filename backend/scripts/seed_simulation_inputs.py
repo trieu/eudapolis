@@ -28,6 +28,7 @@ from backend.models.infrastructure_data import InfrastructureData
 from backend.models.weather_data import WeatherData
 from backend.services.economics_catalog import CANONICAL_NAMES, EconomicsSeed
 from backend.services.world_baseline import seed_world_baseline
+from backend.utils.database import resolve_database_url
 
 SEED_DIR = Path(__file__).resolve().parents[2] / "data" / "seed"
 
@@ -1056,9 +1057,7 @@ def seed_simulation_inputs(
 def main() -> None:
     """Load database configuration and seed the illustrative input records."""
     load_dotenv()
-    database_url = os.getenv("DATABASE_URL")
-    if not database_url:
-        raise RuntimeError("DATABASE_URL must be set")
+    database_url = resolve_database_url()
     engine = create_engine(database_url, pool_pre_ping=True)
     try:
         required_tables = (

@@ -35,25 +35,14 @@ def resolve_database_url(
     if database_url:
         return str(database_url)
 
-    pgsql_url = values.get("PGSQL_DB_URL")
-    if pgsql_url:
-        pgsql_url = str(pgsql_url)
-        if pgsql_url.startswith("postgres://"):
-            pgsql_url = "postgresql+psycopg://" + pgsql_url[len("postgres://"):]
-        elif pgsql_url.startswith("postgresql://"):
-            pgsql_url = "postgresql+psycopg://" + pgsql_url[len("postgresql://"):]
-        return pgsql_url
-
-    component_names = ("PGSQL_DB_HOST", "PGSQL_DB_PORT", "PGSQL_DB_NAME")
-    if any(values.get(name) for name in component_names):
-        port = values.get("PGSQL_DB_PORT")
+    if any(values.get(name) for name in ("POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD")):
         return URL.create(
             "postgresql+psycopg",
-            username=values.get("PGSQL_DB_USER") or "postgres",
-            password=values.get("PGSQL_DB_PASSWORD"),
-            host=values.get("PGSQL_DB_HOST") or "localhost",
-            port=int(port) if port else 5432,
-            database=values.get("PGSQL_DB_NAME") or "postgres",
+            username=values.get("POSTGRES_USER") or "eudapolis",
+            password=values.get("POSTGRES_PASSWORD"),
+            host="127.0.0.1",
+            port=5601,
+            database=values.get("POSTGRES_DB") or "eudapolis",
         ).render_as_string(hide_password=False)
 
     return DEFAULT_DATABASE_URL

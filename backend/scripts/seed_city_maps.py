@@ -26,6 +26,7 @@ from backend.services.city_maps import (
     validate_city_map_names,
 )
 from backend.services.world_baseline import seed_world_baseline
+from backend.utils.database import resolve_database_url
 
 
 SAMPLE_MAPS = (
@@ -708,9 +709,7 @@ def seed_world_baselines(db: Session) -> None:
 def main() -> None:
     """Load database configuration and seed the sample maps."""
     load_dotenv()
-    database_url = os.getenv("DATABASE_URL")
-    if not database_url:
-        raise RuntimeError("DATABASE_URL must be set")
+    database_url = resolve_database_url()
 
     engine = create_engine(database_url, pool_pre_ping=True)
     try:

@@ -20,6 +20,7 @@ from backend.utils.media_generation import (
     LessonImageGenerator,
     build_lesson_image_context,
 )
+from backend.utils.database import resolve_database_url
 
 logger = get_logger("backend.scripts.seed_lesson_images")
 
@@ -182,9 +183,7 @@ def _lesson_still_needs_image(
 def main() -> None:
     """Run the resumable lesson-image generation command."""
     load_dotenv(override=False)
-    database_url = os.getenv("DATABASE_URL")
-    if not database_url:
-        raise RuntimeError("DATABASE_URL is missing from environment or .env")
+    database_url = resolve_database_url()
     engine = create_engine(database_url, pool_pre_ping=True)
     factory = sessionmaker(bind=engine, expire_on_commit=False, class_=Session)
     try:
