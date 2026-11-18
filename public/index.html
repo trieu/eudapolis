@@ -757,13 +757,36 @@
           </div>
         </div>
         <p class="simulation-summary-score-explanation">{{scoreExplanation}}</p>
-        {{#if impacts.length}}
+        {{#if showImpactPanel}}
         <div class="simulation-summary-impacts">
-          <p class="simulation-summary-advice-title">{{impactsLabel}}</p>
-          <ul>
-            {{#each impacts}}<li><strong>{{label}}</strong>: {{detail}}</li>{{/each}}
-          </ul>
-          <p>{{impactsHint}}</p>
+          {{#if impacts.length}}
+            <p class="simulation-summary-advice-title">{{impactsLabel}}</p>
+            <ul>
+              {{#each impacts}}<li><strong>{{label}}</strong>: {{detail}}</li>{{/each}}
+            </ul>
+            <p>{{impactsHint}}</p>
+          {{/if}}
+          <figure class="simulation-summary-generated-media" aria-live="polite">
+            <figcaption class="simulation-summary-advice-title">
+              <i class="bi bi-magic" aria-hidden="true"></i> {{generatedImageLabel}}
+            </figcaption>
+            {{#if simulationMediaUrl}}
+              <img src="{{simulationMediaUrl}}" alt="{{generatedImageAlt}}" loading="lazy">
+              <details class="simulation-summary-image-prompt">
+                <summary><i class="bi bi-chat-square-text" aria-hidden="true"></i>{{imagePromptLabel}}</summary>
+                <p>{{simulationMediaPrompt}}</p>
+              </details>
+            {{else}}
+              <p class="simulation-summary-image-status" role="status">
+                {{#if simulationMediaGenerating}}
+                  <i class="bi bi-arrow-repeat simulation-summary-image-generating" aria-hidden="true"></i>
+                {{else}}
+                  <i class="bi bi-exclamation-triangle simulation-summary-image-error" aria-hidden="true"></i>
+                {{/if}}
+                <span>{{simulationMediaStatus}}</span>
+              </p>
+            {{/if}}
+          </figure>
         </div>
         {{/if}}
         {{#if essentialInfrastructureVisible}}

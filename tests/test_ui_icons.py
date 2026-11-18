@@ -300,6 +300,32 @@ class PanelIconTests(unittest.TestCase):
                 locale = json.loads(path.read_text())
                 self.assertTrue(expected <= locale["ui"].keys())
 
+    def test_simulation_generated_media_uses_centered_image_and_bootstrap_loading_icon(self):
+        html = (Path(__file__).resolve().parents[1] / "public/index.html").read_text()
+        start = html.index('<script id="simulation-summary-template"')
+        end = html.index("</script>", start)
+        template = html[start:end]
+        self.assertIn(
+            '<i class="bi bi-arrow-repeat simulation-summary-image-generating"',
+            template,
+        )
+        self.assertIn(
+            '<i class="bi bi-exclamation-triangle simulation-summary-image-error"',
+            template,
+        )
+        css = (Path(__file__).resolve().parents[1] / "public/app.css").read_text()
+        image_rule = css[
+            css.index(".simulation-summary-generated-media > img {"):
+            css.index(".simulation-summary-image-status {")
+        ]
+        self.assertIn("max-height: 28rem;", image_rule)
+        self.assertIn("width: auto;", image_rule)
+        self.assertIn("object-fit: contain;", image_rule)
+        self.assertIn("justify-items: center;", css[
+            css.index(".simulation-summary-generated-media {"):
+            css.index(".simulation-summary-generated-media > figcaption {")
+        ])
+
     def test_map_help_documents_building_inspection_and_removal_in_each_language(self):
         for path in (Path(__file__).resolve().parents[1] / "data/locales").glob("*.json"):
             with self.subTest(locale=path.name):

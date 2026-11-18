@@ -246,6 +246,66 @@ def save_city_for_simulation(client, payload, headers=None):
     return response.json()["revision"]
 
 
+def test_simulation_run_can_generate_owned_result_media(
+    api,
+    baseline_simulation_inputs,
+    monkeypatch,
+):
+    client, factory = api
+    payload = city()
+    save_city_for_simulation(client, payload)
+    simulation_response = client.post("/api/simulation/run", json=payload)
+    assert simulation_response.status_code == 200, simulation_response.text
+    run_id = simulation_response.json()["run_id"]
+    generation_calls = []
+
+    class FakeSimulationMediaCreator:
+        def existing_media(self, run):
+            return run.result.get("simulation_media")
+
+        def generate(self, run):
+            generation_calls.append(run.id)
+            return "result prompt", type(
+                "GeneratedImage",
+                (),
+                {
+                    "content": b"\x89PNG\r\n\x1a\nai-image",
+                    "media_type": "image/png",
+                },
+            )()
+
+        def persist(self, db, run, prompt, generated):
+            media = {
+                "url": "/media-assets/simulated-assets/simulation_test.png",
+                "prompt": prompt,
+                "media_type": generated.media_type,
+            }
+            run.result = {**run.result, "simulation_media": media}
+            db.commit()
+            return media
+
+    monkeypatch.setattr(
+        "backend.api_routers.simulation_api.SimulationMediaCreator",
+        FakeSimulationMediaCreator,
+    )
+
+    response = client.post(
+        f"/api/simulation/runs/{run_id}/media/generate",
+        json={},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["prompt"] == "result prompt"
+    assert generation_calls == [run_id]
+
+    repeated = client.post(
+        f"/api/simulation/runs/{run_id}/media/generate",
+        json={},
+    )
+    assert repeated.status_code == 200
+    assert repeated.json() == response.json()
+    assert generation_calls == [run_id]
+
+
 def test_seed_content_and_languages(api):
     client, factory = api
     catalog = load_catalog()

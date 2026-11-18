@@ -67,6 +67,7 @@
     let map = {}, energy = 6, sel = "home", hv = null, done = {}, notes = [], noteDrafts = {}, cur = -1, tq = null, quizResult = null;
     let stress = 0, run = false, collapsed = 0, TL = [], simulationSummary = null;
     let simulationInputs = null, simulationForecast = null, simulationInputYear = null;
+    let simulationMedia = null, simulationMediaRequest = 0;
     let lowEnergyDialogShown = false;
     let DB = null, USR = null, UID = null, cons = false, saveTimer = 0;
     let currentQuizStartedAt = 0, currentQuestionStartedAt = 0;
@@ -952,6 +953,8 @@
       currentQuizStartedAt = currentQuestionStartedAt = Date.now();
       stress = collapsed = 0; TL = []; simulationSummary = null; hasCompletedSimulation = false;
       simulationInputs = simulationForecast = simulationInputYear = null;
+      simulationMedia = null;
+      simulationMediaRequest += 1;
       simulationMapOverlay.clear();
       $("#simulation-inputs, #simulation-dialog-inputs").empty().prop("hidden", true);
       $("#lesson-level").val(lessonLevel);
@@ -988,6 +991,7 @@
       const result = await historyJSON(`/api/simulation/runs/${encodeURIComponent(lastRunId)}`);
       if (!result.timeline?.length || !result.summary) throw new Error("Invalid saved simulation");
       TL = result.timeline; simulationSummary = result.summary; hasCompletedSimulation = true;
+      simulationMedia = result.simulation_media ?? null;
       const last = TL[TL.length - 1];
       simulationInputs = result.inputs ?? null; simulationForecast = result.forecast ?? null;
       simulationInputYear = last.yr;
@@ -2776,7 +2780,11 @@
       return simulationMetricTemplate({ metrics: localizedMetrics });
     }
 
-    function simulationSummaryMarkup(timeline, simulationSummary) {
+    function simulationSummaryMarkup(
+      timeline,
+      simulationSummary,
+      media = simulationMedia,
+    ) {
       if (!timeline.length) throw new Error("Simulation summary requires a timeline.");
       const last = timeline[timeline.length - 1], didCollapse = last.dead;
       const outcome = didCollapse
@@ -2895,8 +2903,20 @@
         scoreLabel: translate("simulationScoreLabel"),
         scoreExplanation: translate(didCollapse ? "simulationScoreExplanationCollapsed" : "simulationScoreExplanation"),
         impacts,
+        showImpactPanel: impacts.length > 0 || media !== null,
         impactsLabel: translate("simulationImpactTitle"),
         impactsHint: translate("simulationImpactHint"),
+        generatedImageLabel: translate("simulationGeneratedImageTitle"),
+        generatedImageAlt: translate("simulationGeneratedImageAlt"),
+        imagePromptLabel: translate("simulationImagePromptLabel"),
+        simulationMediaUrl: media?.status !== "error"
+          ? media?.url ?? ""
+          : "",
+        simulationMediaPrompt: media?.prompt ?? "",
+        simulationMediaStatus: media?.status === "error"
+          ? translate("simulationImageFailed")
+          : translate("simulationImageGenerating"),
+        simulationMediaGenerating: media?.status !== "error",
         essentialInfrastructureVisible: essentialInfrastructure !== null &&
           essentialInfrastructure !== undefined,
         essentialServicesSufficient: essentialInfrastructure?.survival_services_sufficient === true,
@@ -2918,6 +2938,33 @@
       const last = TL[TL.length - 1];
       $("#rs").html(simulationSummaryMarkup(TL, simulationSummary));
       $("#final-metrics").html(metricMarkup(last));
+    }
+
+    async function generateSimulationMedia(runId) {
+      if (!runId || simulationMedia?.url) return;
+      const requestNumber = ++simulationMediaRequest;
+      simulationMedia = { status: "generating" };
+      renderSimulationSummary();
+      try {
+        const media = await postCity(
+          `/api/simulation/runs/${encodeURIComponent(runId)}/media/generate`,
+          {},
+        );
+        if (requestNumber !== simulationMediaRequest || lastRunId !== runId) {
+          return;
+        }
+        if (!media || typeof media.url !== "string" || typeof media.prompt !== "string") {
+          throw new Error("Generated simulation media is invalid.");
+        }
+        simulationMedia = { ...media, status: "ready" };
+      } catch (error) {
+        if (requestNumber !== simulationMediaRequest || lastRunId !== runId) {
+          return;
+        }
+        console.error("Simulation image generation failed:", error);
+        simulationMedia = { status: "error" };
+      }
+      renderSimulationSummary();
     }
 
     function cityMapPreview(canvas, grid) {
@@ -3217,7 +3264,13 @@
         $("#history-detail-content").html(renderTemplate("history-detail-template", {
           heading,
           metadata,
-          summaryMarkup: new Handlebars.SafeString(simulationSummaryMarkup(result.timeline, result.summary)),
+          summaryMarkup: new Handlebars.SafeString(
+            simulationSummaryMarkup(
+              result.timeline,
+              result.summary,
+              result.simulation_media ?? null,
+            ),
+          ),
           inputsMarkup: new Handlebars.SafeString(simulationInputMarkup(result.inputs ?? null, result.forecast ?? null, last.yr)),
           metricsMarkup: new Handlebars.SafeString(metricMarkup(last)),
           logMarkup: new Handlebars.SafeString(simulationLogMarkup(result.timeline))
@@ -3257,6 +3310,7 @@
           playing: true
         });
         lastRunId = result.run_id;
+        simulationMedia = result.simulation_media ?? null;
         simulationAttemptCount += 1;
         analytics.setAttemptNo(simulationAttemptCount);
         analytics.events.simulationStarted({
@@ -3319,6 +3373,7 @@
       setSimulationStatus(translate("simulationSaved"));
       renderSimulationLog();
       renderSimulationSummary();
+      generateSimulationMedia(lastRunId);
       const { score, outcome } = simulationSummary;
       analytics.events.simulationCompleted({
         outcome,

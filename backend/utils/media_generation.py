@@ -217,6 +217,10 @@ class LessonImageGenerator:
     def generate(self, lesson_content: str) -> GeneratedImage:
         """Generate a single lesson illustration from serialized lesson content."""
         prompt = build_lesson_image_prompt(lesson_content)
+        return self.generate_prompt(prompt)
+
+    def generate_prompt(self, prompt: str) -> GeneratedImage:
+        """Generate a single illustration from a fully rendered prompt."""
         try:
             if self._uses_gemini_generate_content():
                 return self._generate_via_completion(prompt)

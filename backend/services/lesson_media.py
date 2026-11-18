@@ -22,6 +22,7 @@ from backend.utils.logging_utils import get_logger
 MEDIA_ASSET_DIRECTORY = PUBLIC / "media-assets"
 LEGACY_MEDIA_ASSET_URL_PREFIX = "/media-assets/"
 GENERATED_MEDIA_ASSET_URL_PREFIX = "/media-assets/generated-assets/"
+SIMULATED_MEDIA_ASSET_URL_PREFIX = "/media-assets/simulated-assets/"
 UPLOADED_MEDIA_ASSET_URL_PREFIX = "/media-assets/uploaded-assets/"
 MAX_MEDIA_ASSET_BYTES = 10 * 1024 * 1024
 ALLOWED_MEDIA_TYPES = {
@@ -72,6 +73,7 @@ class LessonMediaService:
             raise ValueError("max_bytes must be positive")
         self.directory = directory
         self.generated_directory = directory / "generated-assets"
+        self.simulated_directory = directory / "simulated-assets"
         self.uploaded_directory = directory / "uploaded-assets"
         self.max_bytes = max_bytes
         self._asset_backups: dict[Path, bytes] = {}
@@ -151,6 +153,24 @@ class LessonMediaService:
             GENERATED_MEDIA_ASSET_URL_PREFIX,
             filename_stem=self._lesson_filename_stem(lesson_key, language_code),
             overwrite=overwrite,
+        )
+
+    def save_simulation_generated_bytes(
+        self,
+        content: bytes,
+        simulation_run_id: str,
+        content_type: str = "image/png",
+    ) -> str:
+        """Save a generated simulation projection for one immutable run."""
+        return self._save_bytes(
+            content,
+            content_type,
+            self.simulated_directory,
+            SIMULATED_MEDIA_ASSET_URL_PREFIX,
+            filename_stem=self._safe_filename_stem(
+                f"simulation_{simulation_run_id}"
+            ),
+            overwrite=True,
         )
 
     def replace_lesson_media(
@@ -294,6 +314,7 @@ class LessonMediaService:
     ) -> bool:
         if not media_url or not media_url.startswith((
             GENERATED_MEDIA_ASSET_URL_PREFIX,
+            SIMULATED_MEDIA_ASSET_URL_PREFIX,
             UPLOADED_MEDIA_ASSET_URL_PREFIX,
             LEGACY_MEDIA_ASSET_URL_PREFIX,
         )):
@@ -392,6 +413,7 @@ class LessonMediaService:
             return None
         for prefix, directory in (
             (GENERATED_MEDIA_ASSET_URL_PREFIX, self.generated_directory),
+            (SIMULATED_MEDIA_ASSET_URL_PREFIX, self.simulated_directory),
             (UPLOADED_MEDIA_ASSET_URL_PREFIX, self.uploaded_directory),
             (LEGACY_MEDIA_ASSET_URL_PREFIX, self.directory),
         ):
@@ -432,6 +454,7 @@ class LessonMediaService:
         """Delete a previously uploaded local asset without following user paths."""
         asset_locations = (
             (GENERATED_MEDIA_ASSET_URL_PREFIX, self.generated_directory),
+            (SIMULATED_MEDIA_ASSET_URL_PREFIX, self.simulated_directory),
             (UPLOADED_MEDIA_ASSET_URL_PREFIX, self.uploaded_directory),
             (LEGACY_MEDIA_ASSET_URL_PREFIX, self.directory),
         )
@@ -443,6 +466,7 @@ class LessonMediaService:
                 MANAGED_KEY_ASSET_NAME
                 if prefix in {
                     GENERATED_MEDIA_ASSET_URL_PREFIX,
+                    SIMULATED_MEDIA_ASSET_URL_PREFIX,
                     UPLOADED_MEDIA_ASSET_URL_PREFIX,
                 }
                 else MANAGED_UUID_ASSET_NAME

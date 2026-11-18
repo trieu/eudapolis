@@ -1,3 +1,4 @@
+import anyio
 from fastapi import APIRouter, Depends, Query, Request, Response, HTTPException
 from sqlalchemy.orm import Session
 
@@ -7,12 +8,14 @@ from backend.simulation.simulation import CityInput
 from backend.utils.database import get_db
 from backend.services.city_maps import selected_city_map
 from backend.services.simulation_inputs import select_random_inputs
+from backend.services.simulation_media import SimulationMediaCreator
 from backend.services.simulation_runs import (
     calculate_city_metrics,
     get_profile_simulation_run,
     list_profile_simulation_runs,
     run_and_save_city_simulation,
 )
+from backend.utils.media_generation import ImageGenerationError
 
 
 router = APIRouter()
@@ -83,3 +86,44 @@ def simulation_run_detail(run_id: str, request: Request, response: Response, db:
         raise HTTPException(404, "Simulation run not found")
     response.headers["Cache-Control"] = "no-store"
     return {"id": run.id, "created_at": utc_timestamp(run.created_at), "city_input": run.city_input, **run.result}
+
+
+@router.post("/api/simulation/runs/{run_id}/media/generate")
+async def generate_simulation_media(
+    run_id: str,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+):
+    """Generate and persist a visual projection for one owned run."""
+    session = require_session(request, db)
+    city_map, _ = selected_city_map(request, db)
+    run = get_profile_simulation_run(
+        db,
+        run_id=run_id,
+        profile_id=session.profile_id,
+        city_map_id=city_map.id if city_map else None,
+    )
+    if run is None:
+        raise HTTPException(404, "Simulation run not found")
+
+    creator = SimulationMediaCreator()
+    existing_media = creator.existing_media(run)
+    if existing_media is not None:
+        response.headers["Cache-Control"] = "no-store"
+        return existing_media
+
+    try:
+        prompt, generated = await anyio.to_thread.run_sync(
+            creator.generate,
+            run,
+        )
+        db.refresh(run)
+        concurrent_media = creator.existing_media(run)
+        if concurrent_media is not None:
+            return concurrent_media
+        media = creator.persist(db, run, prompt, generated)
+    except ImageGenerationError as error:
+        raise HTTPException(502, str(error)) from error
+    response.headers["Cache-Control"] = "no-store"
+    return media
