@@ -173,6 +173,68 @@ class LessonMediaService:
             overwrite=True,
         )
 
+    def find_simulation_cached_asset(
+        self,
+        cache_key: str,
+    ) -> tuple[str, str] | None:
+        """Return a valid content-addressed simulation image, if present."""
+        safe_key = self._validate_simulation_cache_key(cache_key)
+        for content_type, extension in ALLOWED_MEDIA_TYPES.items():
+            if not content_type.startswith("image/"):
+                continue
+            path = self.simulated_directory / f"simulation_{safe_key}{extension}"
+            try:
+                content = path.read_bytes()
+            except FileNotFoundError:
+                continue
+            except OSError as error:
+                raise HTTPException(
+                    500,
+                    f"Unable to read cached simulation image: {path.name}",
+                ) from error
+            if self._has_expected_signature(content_type, content):
+                return (
+                    f"{SIMULATED_MEDIA_ASSET_URL_PREFIX}{path.name}",
+                    content_type,
+                )
+            logger.warning(
+                "Ignoring invalid cached simulation image: %s",
+                path,
+            )
+        return None
+
+    def save_simulation_cached_bytes(
+        self,
+        content: bytes,
+        cache_key: str,
+        content_type: str = "image/png",
+    ) -> str:
+        """Store one content-addressed simulation image without duplication."""
+        safe_key = self._validate_simulation_cache_key(cache_key)
+        try:
+            return self._save_bytes(
+                content,
+                content_type,
+                self.simulated_directory,
+                SIMULATED_MEDIA_ASSET_URL_PREFIX,
+                filename_stem=f"simulation_{safe_key}",
+                overwrite=False,
+            )
+        except HTTPException as error:
+            if error.status_code != 409:
+                raise
+            cached = self.find_simulation_cached_asset(safe_key)
+            if cached is None:
+                raise
+            return cached[0]
+
+    @staticmethod
+    def _validate_simulation_cache_key(cache_key: str) -> str:
+        normalized = cache_key.strip().lower()
+        if not re.fullmatch(r"[0-9a-f]{64}", normalized):
+            raise HTTPException(422, "Simulation image cache key is invalid")
+        return normalized
+
     def replace_lesson_media(
         self,
         db: Session,

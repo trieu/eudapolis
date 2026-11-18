@@ -265,20 +265,31 @@ def test_simulation_run_can_generate_owned_result_media(
 
         def generate(self, run):
             generation_calls.append(run.id)
-            return "result prompt", type(
-                "GeneratedImage",
+            return type(
+                "Artifact",
                 (),
                 {
-                    "content": b"\x89PNG\r\n\x1a\nai-image",
+                    "prompt": "result prompt",
+                    "prompt_hash": "a" * 64,
+                    "cache_key": "a" * 64,
+                    "url": (
+                        "/media-assets/simulated-assets/"
+                        "simulation_test.png"
+                    ),
                     "media_type": "image/png",
+                    "model": "test-model",
+                    "cache_hit": False,
                 },
             )()
 
-        def persist(self, db, run, prompt, generated):
+        def persist(self, db, run, artifact):
             media = {
-                "url": "/media-assets/simulated-assets/simulation_test.png",
-                "prompt": prompt,
-                "media_type": generated.media_type,
+                "url": artifact.url,
+                "prompt": artifact.prompt,
+                "prompt_hash": artifact.prompt_hash,
+                "cache_key": artifact.cache_key,
+                "cache_hit": artifact.cache_hit,
+                "media_type": artifact.media_type,
             }
             run.result = {**run.result, "simulation_media": media}
             db.commit()

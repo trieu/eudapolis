@@ -2,21 +2,25 @@
 
 from __future__ import annotations
 
+import hashlib
 from collections import Counter
+from contextlib import nullcontext
+from dataclasses import dataclass
 from datetime import datetime, timezone
 import math
 from pathlib import Path
 from typing import Any
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, TemplateError
+from redis.exceptions import LockError, RedisError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from backend.models.simulation_run import SimulationRun
 from backend.services.lesson_media import LessonMediaService
+from backend.utils import redis_utils
 from backend.utils.logging_utils import get_logger
 from backend.utils.media_generation import (
-    GeneratedImage,
     ImageGenerationError,
     LessonImageGenerator,
 )
@@ -28,8 +32,78 @@ PROMPT_DIRECTORY = (
 PROMPT_TEMPLATE = "simulation_result_image.j2"
 MEDIA_RESULT_KEY = "simulation_media"
 MAX_TIMELINE_EVENTS = 5
+SIMULATION_MEDIA_CACHE_PREFIX = "eudapolis:simulation-media:v1:"
+SIMULATION_MEDIA_LOCK_PREFIX = "eudapolis:simulation-media-lock:v1:"
+SIMULATION_MEDIA_CACHE_TTL_SECONDS = 30 * 24 * 60 * 60
+SIMULATION_MEDIA_LOCK_SECONDS = 360
+SIMULATION_MEDIA_LOCK_WAIT_SECONDS = 30
 
 logger = get_logger("backend.services.simulation_media")
+
+
+@dataclass(frozen=True, slots=True)
+class SimulationMediaArtifact:
+    """Generated or cached image metadata before run attachment."""
+
+    prompt: str
+    prompt_hash: str
+    cache_key: str
+    url: str
+    media_type: str
+    model: str | None
+    cache_hit: bool
+
+
+class SimulationMediaCache:
+    """Resolve prompt hashes and coordinate generation through Redis."""
+
+    @staticmethod
+    def get(prompt_hash: str) -> dict[str, Any] | None:
+        """Return cached image metadata indexed by the prompt hash."""
+        value = redis_utils.get_json(
+            f"{SIMULATION_MEDIA_CACHE_PREFIX}{prompt_hash}"
+        )
+        if not isinstance(value, dict):
+            return None
+        if (
+            not isinstance(value.get("url"), str)
+            or not isinstance(value.get("media_type"), str)
+            or value.get("cache_key") != prompt_hash
+        ):
+            return None
+        return value
+
+    @staticmethod
+    def set(
+        prompt_hash: str,
+        *,
+        url: str,
+        media_type: str,
+        model: str | None,
+    ) -> None:
+        """Cache content-addressed image metadata in Redis."""
+        redis_utils.set_json(
+            f"{SIMULATION_MEDIA_CACHE_PREFIX}{prompt_hash}",
+            {
+                "url": url,
+                "cache_key": prompt_hash,
+                "media_type": media_type,
+                "model": model,
+            },
+            SIMULATION_MEDIA_CACHE_TTL_SECONDS,
+        )
+
+    @staticmethod
+    def lock(prompt_hash: str):
+        """Return a Redis-backed lock, or no lock when Redis is unavailable."""
+        client = redis_utils.redis_client
+        if client is None:
+            return nullcontext()
+        return client.lock(
+            f"{SIMULATION_MEDIA_LOCK_PREFIX}{prompt_hash}",
+            timeout=SIMULATION_MEDIA_LOCK_SECONDS,
+            blocking_timeout=SIMULATION_MEDIA_LOCK_WAIT_SECONDS,
+        )
 
 
 def simulation_context_to_narrative(context: dict[str, Any]) -> str:
@@ -406,35 +480,141 @@ class SimulationMediaCreator:
             "placements": self._placements(run.city_input),
         }
 
-    def generate(self, run: SimulationRun) -> tuple[str, GeneratedImage]:
-        """Generate one image and return its prompt and binary result."""
+    def generate(self, run: SimulationRun) -> SimulationMediaArtifact:
+        """Reuse or generate one content-addressed image for a run."""
         prompt = self.build_prompt(run)
+        prompt_hash = self.hash_prompt(prompt)
+        cache_key = prompt_hash
+        try:
+            with SimulationMediaCache.lock(prompt_hash):
+                return self._resolve_artifact(
+                    prompt,
+                    prompt_hash,
+                    cache_key,
+                )
+        except (LockError, RedisError) as error:
+            logger.warning(
+                "Redis simulation image coordination failed for hash=%s: %s",
+                prompt_hash,
+                error,
+            )
+            cached = SimulationMediaCache.get(prompt_hash)
+            if cached is not None:
+                return self._artifact_from_cached(
+                    prompt,
+                    prompt_hash,
+                    cached,
+                )
+            raise ImageGenerationError(
+                "The simulation image cache is temporarily unavailable"
+            ) from error
+
+    def _resolve_artifact(
+        self,
+        prompt: str,
+        prompt_hash: str,
+        cache_key: str,
+    ) -> SimulationMediaArtifact:
+        cached = SimulationMediaCache.get(prompt_hash)
+        if cached is not None:
+            return self._artifact_from_cached(
+                prompt,
+                prompt_hash,
+                cached,
+            )
+
+        cached = self.media_service.find_simulation_cached_asset(cache_key)
+        if cached is not None:
+            media_url, media_type = cached
+            SimulationMediaCache.set(
+                prompt_hash,
+                url=media_url,
+                media_type=media_type,
+                model=None,
+            )
+            return SimulationMediaArtifact(
+                prompt=prompt,
+                prompt_hash=prompt_hash,
+                cache_key=cache_key,
+                url=media_url,
+                media_type=media_type,
+                model=None,
+                cache_hit=True,
+            )
+
         self.generator = self.generator or LessonImageGenerator()
-        return prompt, self.generator.generate_prompt(prompt)
+        generated = self.generator.generate_prompt(prompt)
+        media_url = self.media_service.save_simulation_cached_bytes(
+            generated.content,
+            cache_key,
+            generated.media_type,
+        )
+        model = getattr(
+            getattr(self.generator, "settings", None),
+            "model",
+            None,
+        )
+        SimulationMediaCache.set(
+            prompt_hash,
+            url=media_url,
+            media_type=generated.media_type,
+            model=model,
+        )
+        return SimulationMediaArtifact(
+            prompt=prompt,
+            prompt_hash=prompt_hash,
+            cache_key=cache_key,
+            url=media_url,
+            media_type=generated.media_type,
+            model=model,
+            cache_hit=False,
+        )
+
+    @staticmethod
+    def _artifact_from_cached(
+        prompt: str,
+        prompt_hash: str,
+        cached: dict[str, Any],
+    ) -> SimulationMediaArtifact:
+        return SimulationMediaArtifact(
+            prompt=prompt,
+            prompt_hash=prompt_hash,
+            cache_key=prompt_hash,
+            url=cached["url"],
+            media_type=cached["media_type"],
+            model=(
+                cached["model"]
+                if isinstance(cached.get("model"), str)
+                else None
+            ),
+            cache_hit=True,
+        )
+
+    @staticmethod
+    def hash_prompt(prompt: str) -> str:
+        """Return the stable cache hash for one rendered simulation prompt."""
+        if not isinstance(prompt, str) or not prompt.strip():
+            raise ImageGenerationError(
+                "Simulation image prompt must not be empty"
+            )
+        return hashlib.sha256(prompt.encode("utf-8")).hexdigest()
 
     def persist(
         self,
         db: Session,
         run: SimulationRun,
-        prompt: str,
-        generated: GeneratedImage,
+        artifact: SimulationMediaArtifact,
     ) -> dict[str, Any]:
         """Save generated bytes and atomically attach metadata to the run."""
-        media_url = self.media_service.save_simulation_generated_bytes(
-            generated.content,
-            run.id,
-            generated.media_type,
-        )
         result = dict(run.result)
         media = {
-            "url": media_url,
-            "prompt": prompt,
-            "model": getattr(
-                getattr(self.generator, "settings", None),
-                "model",
-                None,
-            ),
-            "media_type": generated.media_type,
+            "url": artifact.url,
+            "prompt": artifact.prompt,
+            "prompt_hash": artifact.prompt_hash,
+            "cache_key": artifact.cache_key,
+            "cache_hit": artifact.cache_hit,
+            "model": artifact.model,
+            "media_type": artifact.media_type,
             "generated_at": datetime.now(timezone.utc).isoformat(),
         }
         result[MEDIA_RESULT_KEY] = media
@@ -443,9 +623,8 @@ class SimulationMediaCreator:
             db.commit()
         except SQLAlchemyError:
             db.rollback()
-            self.media_service.delete_local_asset(media_url)
             logger.exception(
-                "Unable to persist generated simulation image for run=%s",
+                "Unable to attach cached simulation image for run=%s",
                 run.id,
             )
             raise

@@ -114,7 +114,7 @@ async def generate_simulation_media(
         return existing_media
 
     try:
-        prompt, generated = await anyio.to_thread.run_sync(
+        artifact = await anyio.to_thread.run_sync(
             creator.generate,
             run,
         )
@@ -122,7 +122,7 @@ async def generate_simulation_media(
         concurrent_media = creator.existing_media(run)
         if concurrent_media is not None:
             return concurrent_media
-        media = creator.persist(db, run, prompt, generated)
+        media = creator.persist(db, run, artifact)
     except ImageGenerationError as error:
         raise HTTPException(502, str(error)) from error
     response.headers["Cache-Control"] = "no-store"

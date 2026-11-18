@@ -1,6 +1,7 @@
 """Verify result-based simulation image creation and persistence."""
 
 from types import SimpleNamespace
+import json
 
 from backend.models.simulation_run import SimulationRun
 from backend.services.lesson_media import LessonMediaService
@@ -9,6 +10,7 @@ from backend.services.simulation_media import (
     simulation_context_to_narrative,
 )
 from backend.utils.media_generation import GeneratedImage
+from backend.utils import redis_utils
 
 
 def _simulation_run() -> SimulationRun:
@@ -100,7 +102,10 @@ def test_simulation_context_to_narrative_uses_meaningful_sentences():
     assert "[" not in narrative
 
 
-def test_simulation_media_creator_generates_and_persists_run_media(tmp_path):
+def test_simulation_media_creator_generates_and_persists_run_media(
+    tmp_path,
+    monkeypatch,
+):
     generated = GeneratedImage(
         content=b"\x89PNG\r\n\x1a\nsimulation-image",
         media_type="image/png",
@@ -108,26 +113,35 @@ def test_simulation_media_creator_generates_and_persists_run_media(tmp_path):
 
     class FakeGenerator:
         settings = SimpleNamespace(model="test/image-model")
+        calls = 0
 
         def generate_prompt(self, prompt):
+            self.calls += 1
             assert "SIMULATION STORY" in prompt
             return generated
 
-    class FakeMediaService:
+    class FakeRedisLock:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+    class FakeRedis:
         def __init__(self):
-            self.saved = None
+            self.values = {}
 
-        def save_simulation_generated_bytes(
-            self,
-            content,
-            simulation_run_id,
-            content_type,
-        ):
-            self.saved = (content, simulation_run_id, content_type)
-            return "/media-assets/simulated-assets/simulation_run.png"
+        def lock(self, *_args, **_kwargs):
+            return FakeRedisLock()
 
-        def delete_local_asset(self, _media_url):
-            return None
+        def get(self, key):
+            return self.values.get(key)
+
+        def setex(self, key, _ttl, value):
+            self.values[key] = value
+
+    fake_redis = FakeRedis()
+    monkeypatch.setattr(redis_utils, "redis_client", fake_redis)
 
     class FakeDatabase:
         def __init__(self):
@@ -140,22 +154,37 @@ def test_simulation_media_creator_generates_and_persists_run_media(tmp_path):
             self.committed = False
 
     run = _simulation_run()
-    media_service = FakeMediaService()
+    media_service = LessonMediaService(tmp_path)
     database = FakeDatabase()
-    creator = SimulationMediaCreator(FakeGenerator(), media_service)
+    generator = FakeGenerator()
+    creator = SimulationMediaCreator(generator, media_service)
 
-    prompt, image = creator.generate(run)
-    media = creator.persist(database, run, prompt, image)
+    artifact = creator.generate(run)
+    media = creator.persist(database, run, artifact)
 
-    assert media_service.saved == (
-        generated.content,
-        run.id,
-        generated.media_type,
+    assert artifact.url == (
+        f"/media-assets/simulated-assets/"
+        f"simulation_{artifact.cache_key}.png"
     )
     assert media["model"] == "test/image-model"
-    assert media["url"].endswith("simulation_run.png")
+    assert media["cache_key"] == creator.hash_prompt(artifact.prompt)
+    assert media["cache_hit"] is False
     assert run.result["simulation_media"] == media
     assert database.committed
+    assert generator.calls == 1
+
+    repeated_run = _simulation_run()
+    repeated_run.id = "simulation-run-2"
+    repeated = creator.generate(repeated_run)
+
+    assert repeated.url == artifact.url
+    assert repeated.cache_hit is True
+    assert repeated.model == "test/image-model"
+    assert generator.calls == 1
+    assert len(fake_redis.values) == 1
+    cached = json.loads(next(iter(fake_redis.values.values())))
+    assert cached["cache_key"] == artifact.cache_key
+    assert cached["url"] == artifact.url
 
 
 def test_lesson_media_service_saves_simulation_image_in_simulated_assets(tmp_path):
