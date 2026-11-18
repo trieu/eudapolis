@@ -1,8 +1,10 @@
 from contextlib import asynccontextmanager
+import os
 
 from fastapi import FastAPI
 from google.oauth2 import id_token
 
+from backend.config import DOTENV_PATH, ENV_FILE_LOADED
 from backend.api_routers import (
     auth_api,
     content_api,
@@ -22,6 +24,11 @@ from backend.utils.redis_utils import _auth_attempts
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initialize shared database metadata for the application lifetime."""
+    if not ENV_FILE_LOADED and not os.getenv("DATABASE_URL"):
+        raise RuntimeError(
+            f"Missing environment configuration: {DOTENV_PATH} "
+            "or DATABASE_URL must be set."
+        )
     Base.metadata.create_all(engine)
     yield
 

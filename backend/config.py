@@ -5,9 +5,32 @@ import re
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+from dotenv import load_dotenv
 
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DOTENV_PATH = PROJECT_ROOT / ".env"
+
+
+def load_backend_environment(
+    dotenv_path: Path = DOTENV_PATH,
+    *,
+    require_file: bool = False,
+) -> bool:
+    """Load project environment values before backend modules initialize."""
+    if not dotenv_path.is_file():
+        if require_file:
+            raise RuntimeError(
+                f"Missing required environment file: {dotenv_path}"
+            )
+        return False
+
+    load_dotenv(dotenv_path=dotenv_path, override=False)
+    return True
+
+
+ENV_FILE_LOADED = load_backend_environment()
 
 
 class EudapolisConfig(BaseModel):

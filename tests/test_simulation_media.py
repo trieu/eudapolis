@@ -80,12 +80,13 @@ def test_simulation_media_creator_builds_result_based_prompt():
 
     prompt = creator.build_prompt(_simulation_run())
 
+    assert "**City:** Test City" in prompt
     assert "The simulation ended with a fragile city at year 100" in prompt
     assert "strengthen resilience" in prompt
     assert "1 home" in prompt
     assert "heatwave in year 95 reduced resilience by 5" in prompt
     assert "{" not in prompt
-    assert 'The only permitted text is a small "Eudapolis" watermark' in prompt
+    assert '**Only permitted text:** A small "Eudapolis" watermark' in prompt
 
 
 def test_simulation_context_to_narrative_uses_meaningful_sentences():
@@ -117,7 +118,7 @@ def test_simulation_media_creator_generates_and_persists_run_media(
 
         def generate_prompt(self, prompt):
             self.calls += 1
-            assert "SIMULATION STORY" in prompt
+            assert "**City:** Test City" in prompt
             return generated
 
     class FakeRedisLock:

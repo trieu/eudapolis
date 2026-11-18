@@ -413,6 +413,7 @@ class SimulationMediaCreator:
                 lstrip_blocks=True,
             )
             return environment.get_template(PROMPT_TEMPLATE).render(
+                city_name=context.get("city_name") or "Eudapolis",
                 simulation_context=simulation_context_to_narrative(context),
             ).strip()
         except TemplateError as error:
@@ -448,6 +449,7 @@ class SimulationMediaCreator:
         )
         return {
             "simulation_run_id": run.id,
+            "city_name": self._city_name(map_snapshot),
             "outcome": summary.get("outcome"),
             "score": summary.get("score"),
             "planning_suggestion": summary.get("planning_suggestion"),
@@ -680,6 +682,15 @@ class SimulationMediaCreator:
             for key in ("name", "geography")
             if key in map_snapshot
         }
+
+    @staticmethod
+    def _city_name(map_snapshot: Any) -> str:
+        if not isinstance(map_snapshot, dict):
+            return "Eudapolis"
+        name = map_snapshot.get("name")
+        if not isinstance(name, str) or not name.strip():
+            return "Eudapolis"
+        return name.strip()
 
     @staticmethod
     def _placements(city_input: Any) -> list[dict[str, Any]]:
