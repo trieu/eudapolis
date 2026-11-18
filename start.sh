@@ -63,6 +63,92 @@ print(host)
 '
 )"
 
+DATABASE_CREATED="$(
+  .venv/bin/python - <<'PY'
+import os
+import sys
+
+from dotenv import dotenv_values
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import URL, make_url
+from sqlalchemy.exc import OperationalError
+
+environment = {**dotenv_values(".env"), **os.environ}
+database_url = environment.get("DATABASE_URL")
+if not database_url:
+    pgsql_url = environment.get("PGSQL_DB_URL")
+    if pgsql_url:
+        if pgsql_url.startswith("postgres://"):
+            database_url = "postgresql+psycopg://" + pgsql_url[len("postgres://"):]
+        elif pgsql_url.startswith("postgresql://"):
+            database_url = "postgresql+psycopg://" + pgsql_url[len("postgresql://"):]
+        else:
+            database_url = pgsql_url
+    elif any(environment.get(name) for name in ("PGSQL_DB_HOST", "PGSQL_DB_PORT", "PGSQL_DB_NAME")):
+        port = environment.get("PGSQL_DB_PORT")
+        database_url = URL.create(
+            "postgresql+psycopg",
+            username=environment.get("PGSQL_DB_USER") or "postgres",
+            password=environment.get("PGSQL_DB_PASSWORD"),
+            host=environment.get("PGSQL_DB_HOST") or "localhost",
+            port=int(port) if port else 5432,
+            database=environment.get("PGSQL_DB_NAME") or "postgres",
+        ).render_as_string(hide_password=False)
+    else:
+        database_url = "postgresql+psycopg://eudapolis:eudapolis-dev-only@127.0.0.1:5601/eudapolis"
+
+url = make_url(database_url)
+if not url.drivername.startswith("postgresql"):
+    print("unsupported")
+    raise SystemExit(0)
+if not url.database:
+    print("unavailable")
+    raise SystemExit(0)
+
+last_error = None
+for maintenance_database in ("postgres", "template1"):
+    admin = create_engine(
+        url.set(database=maintenance_database),
+        pool_pre_ping=True,
+        isolation_level="AUTOCOMMIT",
+    )
+    try:
+        with admin.connect() as connection:
+            exists = connection.execute(
+                text("SELECT 1 FROM pg_database WHERE datname = :database_name"),
+                {"database_name": url.database},
+            ).scalar()
+            if exists:
+                print("exists")
+                raise SystemExit(0)
+
+            database_name = connection.dialect.identifier_preparer.quote(url.database)
+            connection.exec_driver_sql(f"CREATE DATABASE {database_name}")
+            print("created")
+            raise SystemExit(0)
+    except SystemExit:
+        raise
+    except OperationalError as error:
+        last_error = error
+    finally:
+        admin.dispose()
+
+print(f"Database check unavailable: {last_error}", file=__import__("sys").stderr)
+print("unavailable")
+PY
+)"
+
+case "$DATABASE_CREATED" in
+  created)
+    echo "Created the missing PostgreSQL database."
+    echo "Seeding the newly created database"
+    "$ROOT/seed_data.sh"
+    ;;
+  unavailable)
+    echo "Warning: could not verify or create the PostgreSQL database. Uvicorn will report database errors." >&2
+    ;;
+esac
+
 PORT="$PORT" "$ROOT/stop.sh"
 
 LOG_CONFIG="$LOG_DIRECTORY/uvicorn-${PORT}.json"
