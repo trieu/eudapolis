@@ -408,6 +408,12 @@ def test_mapped_simulation_persists_world_model_snapshots_and_run_link(
     ) == 40
     response = client.post("/api/simulation/run", headers=headers, json=payload)
     assert response.status_code == 200, response.text
+    assert (
+        response.json()["city_context"]["world_model"][
+            "active_relationship_count"
+        ]
+        == 50
+    )
 
     world_model = response.json()["world_model"]
     assert response.json()["initial_metrics"]["housing"]["housing_units"] >= 40
@@ -419,6 +425,9 @@ def test_mapped_simulation_persists_world_model_snapshots_and_run_link(
         assert input_state.profile_id == output_state.profile_id
         assert input_state.metadata_json["simulation_run_id"] == response.json()["run_id"]
         assert output_state.metadata_json["simulation_run_id"] == response.json()["run_id"]
+        assert len(
+            output_state.metadata_json["evaluated_relationship_ids"]
+        ) == 50
         assert input_state.joint_state["indicators"]["wellbeing"] == (
             response.json()["initial_metrics"]["wb"]
         )
@@ -433,6 +442,8 @@ def test_mapped_simulation_persists_world_model_snapshots_and_run_link(
             response.json()["annual_history"][-1]["economy"]
         )
         original_hash = input_state.source_hash
+        original_output_id = output_state.id
+        original_output_year = output_state.simulation_year
         assert input_state.joint_state["domains"]["infrastructure"][
             "infrastructure_state"
         ]["base_housing_units"] == 40
@@ -452,7 +463,13 @@ def test_mapped_simulation_persists_world_model_snapshots_and_run_link(
         repeated_state = db.get(
             WorldState, repeat.json()["world_model"]["input_world_state_id"]
         )
-        assert repeated_state.source_hash == original_hash
+        assert repeated_state.simulation_year == original_output_year
+        assert (
+            repeated_state.metadata_json["source_world_state_id"]
+            == original_output_id
+        )
+        assert repeated_state.source_hash != original_hash
+        repeated_hash = repeated_state.source_hash
         home = db.get(Building, "home")
         home.metadata_json = {**home.metadata_json, "provenance": "changed"}
         db.commit()
@@ -462,7 +479,7 @@ def test_mapped_simulation_persists_world_model_snapshots_and_run_link(
         changed_state = db.get(
             WorldState, changed.json()["world_model"]["input_world_state_id"]
         )
-        assert changed_state.source_hash != original_hash
+        assert changed_state.source_hash != repeated_hash
 
 
 def test_world_model_failure_rolls_back_mapped_run(api, monkeypatch):

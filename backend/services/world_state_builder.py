@@ -49,7 +49,7 @@ class WorldStateBuilder:
             .where(CityMap.id == city_map.id)
             .with_for_update()
         )
-        input_year = city_map.base_year
+        input_year = getattr(engine, "simulation_base_year", city_map.base_year)
         final_offset = annual_history[-1].get("year")
         if type(final_offset) is not int or final_offset <= 0:
             raise ValueError("Simulation final year is invalid for World Model")
@@ -73,6 +73,20 @@ class WorldStateBuilder:
             EnvironmentData: self._latest_version(EnvironmentData, city_map.id),
             GovernanceData: self._latest_version(GovernanceData, city_map.id),
         }
+        world_model_domain_state = getattr(
+            engine,
+            "world_model_domain_state",
+            None,
+        )
+        if not isinstance(world_model_domain_state, dict):
+            world_model_domain_state = {}
+        input_domain_state = getattr(
+            engine,
+            "world_model_input_domain_state",
+            {},
+        )
+        if not isinstance(input_domain_state, dict):
+            input_domain_state = {}
         source_snapshots: dict[str, list[Any]] = {}
         for model, extra in (
             (
@@ -100,6 +114,70 @@ class WorldStateBuilder:
                 },
             ),
         ):
+            if model is InfrastructureData and isinstance(
+                input_domain_state.get("infrastructure"), dict
+            ):
+                current_state = input_domain_state["infrastructure"].get(
+                    "infrastructure_state"
+                )
+                if isinstance(current_state, dict):
+                    extra = {
+                        **extra,
+                        "infrastructure_state": {
+                            **extra["infrastructure_state"],
+                            **current_state,
+                            **input_infrastructure,
+                        },
+                    }
+            elif model is EnvironmentData and isinstance(
+                input_domain_state.get("environment"), dict
+            ):
+                current_state = input_domain_state["environment"]
+                extra = {
+                    key: (
+                        dict(current_state[key])
+                        if isinstance(current_state.get(key), dict)
+                        else extra[key]
+                    )
+                    for key in (
+                        "environment_state",
+                        "resource_state",
+                        "hazard_state",
+                    )
+                }
+            elif model is GovernanceData and isinstance(
+                input_domain_state.get("governance"), dict
+            ):
+                current_state = input_domain_state["governance"]
+                extra = {
+                    key: (
+                        value
+                        if isinstance(value, expected_type)
+                        else extra[key]
+                    )
+                    for key, value, expected_type in (
+                        (
+                            "country_name",
+                            current_state.get("country_name"),
+                            str,
+                        ),
+                        (
+                            "political_state",
+                            current_state.get("political_state"),
+                            dict,
+                        ),
+                        (
+                            "governance_state",
+                            current_state.get("governance_state"),
+                            dict,
+                        ),
+                        (
+                            "public_finance_state",
+                            current_state.get("public_finance_state"),
+                            dict,
+                        ),
+                    )
+                }
             initial_row = model(
                 map_id=city_map.id,
                 state_version=current_versions[model] + 1,
@@ -108,7 +186,52 @@ class WorldStateBuilder:
             )
             final_extra = dict(extra)
             if model is InfrastructureData:
-                final_extra["infrastructure_state"] = output_infrastructure
+                transitioned = world_model_domain_state.get("infrastructure")
+                transitioned_state = (
+                    transitioned.get("infrastructure_state")
+                    if isinstance(transitioned, dict)
+                    else None
+                )
+                final_extra["infrastructure_state"] = {
+                    **(
+                        dict(transitioned_state)
+                        if isinstance(transitioned_state, dict)
+                        else {}
+                    ),
+                    **output_infrastructure,
+                }
+            elif model is EnvironmentData:
+                transitioned = world_model_domain_state.get("environment")
+                if isinstance(transitioned, dict):
+                    if isinstance(transitioned.get("environment_state"), dict):
+                        final_extra["environment_state"] = dict(
+                            transitioned["environment_state"]
+                        )
+                    if isinstance(transitioned.get("resource_state"), dict):
+                        final_extra["resource_state"] = dict(
+                            transitioned["resource_state"]
+                        )
+                    if isinstance(transitioned.get("hazard_state"), dict):
+                        final_extra["hazard_state"] = dict(
+                            transitioned["hazard_state"]
+                        )
+            elif model is GovernanceData:
+                transitioned = world_model_domain_state.get("governance")
+                if isinstance(transitioned, dict):
+                    if isinstance(transitioned.get("country_name"), str):
+                        final_extra["country_name"] = transitioned["country_name"]
+                    if isinstance(transitioned.get("political_state"), dict):
+                        final_extra["political_state"] = dict(
+                            transitioned["political_state"]
+                        )
+                    if isinstance(transitioned.get("governance_state"), dict):
+                        final_extra["governance_state"] = dict(
+                            transitioned["governance_state"]
+                        )
+                    if isinstance(transitioned.get("public_finance_state"), dict):
+                        final_extra["public_finance_state"] = dict(
+                            transitioned["public_finance_state"]
+                        )
             final_row = model(
                 map_id=city_map.id,
                 state_version=current_versions[model] + 2,
@@ -164,6 +287,11 @@ class WorldStateBuilder:
             simulation_run_id=simulation_run_id,
             timeline=timeline,
         )
+        world_model_event_count = self._persist_world_model_events(
+            city_map=city_map,
+            simulation_run_id=simulation_run_id,
+            engine=engine,
+        )
         return {
             "input_world_state_id": input_state.id,
             "input_year": input_state.simulation_year,
@@ -171,7 +299,7 @@ class WorldStateBuilder:
             "output_world_state_id": output_state.id,
             "output_year": output_state.simulation_year,
             "output_revision": output_state.revision,
-            "event_count": event_count,
+            "event_count": event_count + world_model_event_count,
         }
 
     def _latest_version(
@@ -364,6 +492,12 @@ class WorldStateBuilder:
         source_hash = hashlib.sha256(
             self._canonical_json(source_material).encode("utf-8")
         ).hexdigest()
+        world_model_context = getattr(engine, "world_model_context", None)
+        source_world_state = (
+            world_model_context.world_state
+            if world_model_context is not None
+            else None
+        )
         return WorldState(
             map_id=city_map.id,
             profile_id=profile_id,
@@ -382,6 +516,18 @@ class WorldStateBuilder:
                 "snapshot_kind": snapshot_kind,
                 "rule_id": engine.rule.id,
                 "rule_version": engine.rule.version,
+                "source_world_state_id": (
+                    source_world_state.id
+                    if source_world_state is not None
+                    else None
+                ),
+                "evaluated_relationship_ids": sorted(
+                    getattr(
+                        engine,
+                        "evaluated_world_model_relationship_ids",
+                        (),
+                    )
+                ),
             },
         )
 
@@ -414,6 +560,8 @@ class WorldStateBuilder:
             for event_index, occurrence in enumerate(events):
                 if not isinstance(occurrence, dict):
                     raise ValueError("Simulation event occurrence must be an object")
+                if occurrence.get("world_model_event_id"):
+                    continue
                 event_type = occurrence.get("type")
                 if (
                     not isinstance(event_type, str)
@@ -459,6 +607,56 @@ class WorldStateBuilder:
         self.db.add_all(rows)
         self.db.flush()
         return len(rows)
+
+    def _persist_world_model_events(
+        self,
+        *,
+        city_map: CityMap,
+        simulation_run_id: str,
+        engine: CitySimulation,
+    ) -> int:
+        """Link applied scheduled events to the run and close each occurrence."""
+        event_ids = getattr(engine, "applied_world_model_event_ids", ())
+        if not isinstance(event_ids, (set, list, tuple)):
+            return 0
+
+        relationship_ids = getattr(
+            engine,
+            "applied_world_model_relationship_ids",
+            (),
+        )
+        evaluated_relationship_ids = getattr(
+            engine,
+            "evaluated_world_model_relationship_ids",
+            (),
+        )
+        relationship_refs = (
+            sorted(relationship_ids)
+            if isinstance(relationship_ids, (set, list, tuple))
+            else []
+        )
+        count = 0
+        for event_id in sorted(str(value) for value in event_ids):
+            event = self.db.get(SimulationEvent, event_id)
+            if event is None:
+                raise ValueError("Applied World Model event no longer exists")
+            if event.map_id != city_map.id:
+                raise ValueError("Applied World Model event belongs to another map")
+            event.simulation_run_id = simulation_run_id
+            event.status = "completed"
+            event.causal_context = {
+                "schema_version": "1.0",
+                "relationship_ids": relationship_refs,
+                "evaluated_relationship_ids": sorted(evaluated_relationship_ids),
+            }
+            event.metadata_json = {
+                **dict(event.metadata_json),
+                "processed_simulation_run_id": simulation_run_id,
+                "processing": "deterministic",
+            }
+            count += 1
+        self.db.flush()
+        return count
 
     @staticmethod
     def _year_offset(value: Any, fallback: int) -> int:

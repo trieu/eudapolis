@@ -17,8 +17,13 @@ from backend.simulation.simulation import (
 )
 from backend.models.base import Base
 from backend.models.building import Building
+from backend.models.causal_relationship import CausalRelationship
+from backend.models.city_map import CityMap
 from backend.models.demographics_data import DemographicsData
 from backend.models.economics_data import EconomicsData
+from backend.models.environment_data import EnvironmentData
+from backend.models.governance_data import GovernanceData
+from backend.models.infrastructure_data import InfrastructureData
 from backend.models.lesson import Lesson
 from backend.models.simulation_rule import SimulationRule
 from backend.models.weather_data import WeatherData
@@ -30,6 +35,66 @@ from backend.utils.catalog import load_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = (WeatherData, EconomicsData, DemographicsData)
+
+
+def test_seed_inputs_adds_causal_definitions_and_map_baselines_once(db):
+    city_map = CityMap(
+        name="Realistic seed map",
+        base_housing_units=120,
+        base_environmental_quality=72,
+        base_pollution_level=28,
+        base_water_availability=68,
+        base_governance_quality=64,
+        base_social_trust=58,
+    )
+    db.add(city_map)
+    db.commit()
+
+    seed_simulation_inputs(db)
+    db.commit()
+
+    relationships = list(db.scalars(select(CausalRelationship)))
+    assert len(relationships) == 50
+    assert len({row.relationship_key for row in relationships}) == 50
+    assert all(
+        row.evidence == {
+            "status": "illustrative_hypothesis",
+            "calibration_required": True,
+        }
+        and row.confidence is None
+        and row.conditions == {}
+        for row in relationships
+    )
+
+    infrastructure = db.scalar(
+        select(InfrastructureData).where(
+            InfrastructureData.map_id == city_map.id
+        )
+    )
+    environment = db.scalar(
+        select(EnvironmentData).where(
+            EnvironmentData.map_id == city_map.id
+        )
+    )
+    governance = db.scalar(
+        select(GovernanceData).where(
+            GovernanceData.map_id == city_map.id
+        )
+    )
+    assert infrastructure.infrastructure_state["base_housing_units"] == 120
+    assert "service_access" in infrastructure.infrastructure_state
+    assert environment.environment_state["environmental_quality_index"] == 72
+    assert environment.resource_state["water_availability_index"] == 68
+    assert governance.governance_state["public_trust_index"] == 58
+
+    seed_simulation_inputs(db)
+    db.commit()
+    assert len(list(db.scalars(select(CausalRelationship)))) == 50
+    assert len(list(db.scalars(
+        select(InfrastructureData).where(
+            InfrastructureData.map_id == city_map.id
+        )
+    ))) == 1
 
 
 @pytest.fixture

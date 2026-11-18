@@ -27,26 +27,66 @@ class WorldBaseline:
 
 
 def baseline_from_map(city_map: CityMap) -> WorldBaseline:
-    """Derive a baseline using only the map's existing game-scale fields."""
+    """Derive a unit-aware baseline from existing city-map game-scale fields."""
+    service_access = {
+        "food_security_rate": city_map.base_food_security_rate,
+        "water_security_rate": city_map.base_water_security_rate,
+        "healthcare_coverage_rate": city_map.base_healthcare_coverage_rate,
+        "education_access_rate": city_map.base_education_access_rate,
+        "electricity_access_rate": city_map.base_electricity_access_rate,
+    }
+    average_service_access = sum(service_access.values()) / len(service_access)
+    weather_conditions = (
+        city_map.popular_weather_conditions
+        if isinstance(city_map.popular_weather_conditions, dict)
+        else {}
+    )
     return WorldBaseline(
-        infrastructure={"base_housing_units": city_map.base_housing_units},
+        infrastructure={
+            "base_housing_units": city_map.base_housing_units,
+            "service_access": service_access,
+            "utility_coverage_index": average_service_access,
+        },
         environment={
+            "environmental_quality_index": city_map.base_environmental_quality,
+            "pollution_level_index": city_map.base_pollution_level,
             "environmental_quality": city_map.base_environmental_quality,
             "pollution_level": city_map.base_pollution_level,
         },
         resources={
+            "water_availability_index": city_map.base_water_availability,
+            "natural_resource_level_index": city_map.base_natural_resource_level,
             "water_availability": city_map.base_water_availability,
             "natural_resource_level": city_map.base_natural_resource_level,
         },
-        hazards={},
+        hazards={
+            "representative_weather_profiles": sorted(
+                {
+                    value
+                    for value in weather_conditions.values()
+                    if isinstance(value, str) and value
+                }
+            ),
+            "active_hazards": [],
+        },
         governance={
+            "governance_quality_index": city_map.base_governance_quality,
+            "social_cohesion_index": city_map.base_social_cohesion,
+            "public_safety_index": city_map.base_public_safety,
+            "public_trust_index": city_map.base_social_trust,
             "governance_quality": city_map.base_governance_quality,
             "social_cohesion": city_map.base_social_cohesion,
             "public_safety": city_map.base_public_safety,
             "public_trust": city_map.base_social_trust,
         },
-        political={},
-        public_finance={},
+        political={
+            "profile": "unspecified",
+            "source": "edp_city_maps",
+        },
+        public_finance={
+            "currency": "synthetic",
+            "amounts_available": False,
+        },
         country_name=city_map.country_name,
     )
 
@@ -88,7 +128,16 @@ def seed_world_baseline(db: Session, city_map: CityMap) -> None:
             map_id=city_map.id,
             state_version=1,
             simulation_year=city_map.base_year,
-            metadata_json={"kind": "map_baseline", "source": "edp_city_maps"},
+            metadata_json={
+                "kind": "map_baseline",
+                "source": "edp_city_maps",
+                "schema_version": "1.0",
+                "data_kind": "synthetic_game_scale",
+                "units": {
+                    "rates": "0_to_1",
+                    "quality_indices": "0_to_100",
+                },
+            },
             **values,
         ))
     db.flush()

@@ -768,7 +768,26 @@ Do not implement AI-generated causal coefficients as part of the first persisten
 - Mapped runs save input/output domain and world-state snapshots and observed checkpoint events atomically with the run. Unmapped runs retain their existing behavior.
 - Run `initial_metrics` are captured before advancing the timeline, matching the input world-state snapshot.
 - Output snapshots include the final annual demographic and economic state alongside the selected configuration; the run's annual history remains the source for those calculated values. Source hashes include the captured map, building, lesson, rule, and scenario inputs.
-- Runs still start from the saved city and map baseline, not the latest world-state revision. Scheduled events, database-defined causal mechanisms, event idempotency, domain-specific transitions, and World Model APIs remain to be implemented. Checkpoint event rows are observations, not an event-processing ledger.
+- Mapped runs load the latest `edp_world_state` for the profile and map. The
+  loaded year is the next transition's base year, while the first run still uses
+  the map baseline.
+- Active `edp_causal_relationships` are evaluated only when they declare the
+  supported `linear_delta` implementation, calibrated evidence, a numeric
+  coefficient, a supported scale, and a valid year lag. Illustrative or
+  incomplete relationships remain definitions and do not change state.
+- Scheduled and active `edp_simulation_events` are evaluated only when their
+  map, calendar year, trigger, versioned payload, supported domains, and typed
+  effects are valid. Applied event rows are linked to the run and completed in
+  the same transaction as the new domain and world-state snapshots.
+- Domain effects are persisted in the output infrastructure, environment, or
+  governance snapshot. Supported annual population, economic, wellbeing, and
+  resilience effects are included in the deterministic timeline.
+- The implementation currently uses event completion status and the atomic run
+  transaction as its application boundary. It does not yet provide a separate
+  processed-event/step ledger for independently retriable event workers.
+- World Model management APIs remain to be implemented. Checkpoint event rows
+  are observations, while rows loaded from `edp_simulation_events` are
+  transition inputs.
 - Existing grid placements have no persistent building-instance identifier; the current snapshot uses map/grid coordinates as an identity approximation and cannot distinguish a replacement at the same location.
 - `create_all` does not alter existing tables. Apply the updated schema to an existing database before using these models; in particular, older World Model tables need the owner column and map-consistency constraints.
 

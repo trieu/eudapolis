@@ -99,9 +99,29 @@ def _city_context(
             **city_map.metadata_json,
             "grid": grid.model_dump(),
         }
+    world_state_context = getattr(engine, "world_model_context", None)
+    world_model_summary = None
+    if world_state_context is not None:
+        world_state = world_state_context.world_state
+        world_model_summary = {
+            "world_state_id": world_state.id if world_state is not None else None,
+            "world_state_year": (
+                world_state.simulation_year if world_state is not None else None
+            ),
+            "world_state_revision": (
+                world_state.revision if world_state is not None else None
+            ),
+            "active_relationship_count": len(
+                world_state_context.active_relationships
+            ),
+            "scheduled_event_count": len(
+                world_state_context.scheduled_events
+            ),
+        }
     return {
         "game_state_revision": revision,
         "initial_resilience": engine.initial_resilience,
+        "world_model": world_model_summary,
         "map": map_snapshot,
         "rule": {
             "id": engine.rule.id,
@@ -180,7 +200,13 @@ def _build_city_simulation_run(
         raise HTTPException(503, "City map is unavailable for simulation")
     if city_map is not None:
         seed_world_baseline(db, city_map)
-    engine = CitySimulation(db, city, grid, input_provider=input_provider)
+    engine = CitySimulation(
+        db,
+        city,
+        grid,
+        input_provider=input_provider,
+        profile_id=profile_id,
+    )
     initial_metrics = engine.metrics()
     timeline = engine.timeline()
     result = {

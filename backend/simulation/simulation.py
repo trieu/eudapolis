@@ -50,6 +50,8 @@ from backend.services.weather_simulation import (
     weather_effect_at_year,
 )
 from backend.services.world_baseline import load_world_baseline
+from backend.simulation.world_model import load_world_model_context
+from backend.simulation.world_model_transition import WorldModelTransition
 from backend.utils.catalog import building_impact_scale, infrastructure_penalties
 from backend.utils.building_footprints import building_footprint_cells
 from backend.utils.logging_utils import get_logger
@@ -369,6 +371,7 @@ class _TimelineState:
     active_annual_inputs: dict[str, float]
     active_household_size: float
     resilience: int
+    world_model: WorldModelTransition
     results: list[dict[str, Any]] = field(default_factory=list)
     active_weather: list[tuple[int, dict[str, Any]]] = field(
         default_factory=list
@@ -997,9 +1000,11 @@ class CitySimulation:
         city: CityInput,
         grid: CityMapGrid | None = None,
         input_provider: Callable[[Session], SimulationInputs] | None = None,
+        profile_id: str | None = None,
     ) -> None:
         """Load and validate simulation inputs for a city."""
         self.city = city
+        self.profile_id = profile_id
         self.rule = self._load_rule(db, city.rule_id)
         if self.rule.engine_type not in {"deterministic", "hybrid"}:
             raise HTTPException(422, "Simulation engine type is not supported")
@@ -1108,6 +1113,12 @@ class CitySimulation:
             self.housing_thresholds = HousingThresholds()
             self.geography: CityMapGeography | None = None
             self.popular_weather_conditions: dict[str, str] = {}
+            self.world_model_context = load_world_model_context(
+                db,
+                map_id=None,
+                profile_id=self.profile_id,
+            )
+            self.simulation_base_year = 0
             return
 
         self.initial_resilience = INITIAL_RESILIENCE
@@ -1134,6 +1145,16 @@ class CitySimulation:
             })
         except (ValueError, KeyError) as error:
             raise HTTPException(503, "World Model baseline is invalid") from error
+        self.world_model_context = load_world_model_context(
+            db,
+            map_id=self.city_map.id,
+            profile_id=self.profile_id,
+        )
+        self.simulation_base_year = (
+            self.world_model_context.world_state.simulation_year
+            if self.world_model_context.world_state is not None
+            else self.city_map.base_year
+        )
         self.geography = validate_city_map_geography(self.city_map)
         self.popular_weather_conditions = (
             self._validate_popular_weather_conditions(
@@ -1569,6 +1590,21 @@ class CitySimulation:
             self._step_timeline_year(state, current_year)
             if state.collapse_year:
                 break
+        self.world_model_input_domain_state = dict(
+            state.world_model.input_domain_state
+        )
+        self.world_model_domain_state = dict(
+            state.world_model.domain_state
+        )
+        self.applied_world_model_event_ids = set(
+            state.world_model.applied_event_ids
+        )
+        self.applied_world_model_relationship_ids = set(
+            state.world_model.applied_relationship_ids
+        )
+        self.evaluated_world_model_relationship_ids = set(
+            state.world_model.evaluated_relationship_ids
+        )
         logger.info(
             "Completed city simulation rule_id=%s steps=%d collapsed=%s",
             self.rule.id,
@@ -1593,6 +1629,15 @@ class CitySimulation:
         annual_state, population_scale = self._advance_timeline_year(
             state, current_year
         )
+        state.world_model.process_year(
+            current_year=current_year,
+            base_year=self.simulation_base_year,
+            annual_state=annual_state,
+            active_annual_inputs=state.active_annual_inputs,
+        )
+        population = annual_state.get("demographics", {}).get("population")
+        if isinstance(population, (int, float)):
+            population_scale = float(population) / state.initial_population
         step = _AnnualStepContext(
             current_year=current_year,
             stage_year=stage_year,
@@ -1626,6 +1671,13 @@ class CitySimulation:
         self, initial_population: float
     ) -> _TimelineState:
         """Prepare simulation plans and annual state before stepping."""
+        world_model = WorldModelTransition(self.world_model_context)
+        world_population = world_model.read_indicator(
+            "population",
+            initial_population,
+        )
+        if math.isfinite(float(world_population)) and world_population > 0:
+            initial_population = float(world_population)
         horizon = self.p["decades"] * YEARS_PER_DECADE
         (
             infrastructure_index,
@@ -1645,6 +1697,13 @@ class CitySimulation:
             scheduled_weather_events,
         ) = self._plan_weather(horizon)
         self.forecasts = []
+        initial_resilience = int(max(
+            MIN_SCORE,
+            min(
+                MAX_SCORE,
+                world_model.read_indicator("resilience", self.initial_resilience),
+            ),
+        ))
         return _TimelineState(
             initial_population=initial_population,
             horizon=horizon,
@@ -1658,7 +1717,8 @@ class CitySimulation:
             active_household_size=(
                 self.metrics_calculator.average_household_size
             ),
-            resilience=self.initial_resilience,
+            resilience=initial_resilience,
+            world_model=world_model,
         )
 
     def _create_historical_engine(
@@ -2034,6 +2094,7 @@ class CitySimulation:
     ) -> _TimelineStageOutcome:
         """Gather metric changes, penalties, and events for a report."""
         economy_state = step.annual_state["economy"]
+        world_model_effects = state.world_model.consume_stage_effects()
         outcome = _TimelineStageOutcome(
             wellbeing=(
                 step.metrics["wb"]
@@ -2047,11 +2108,31 @@ class CitySimulation:
                 step.metrics["ha"]
                 + rounded(economy_state["happiness_score_delta"])
             ),
-            events=state.pending_weather_events,
+            events=[
+                *state.pending_weather_events,
+                *world_model_effects.events,
+            ],
             historical_events=step.annual_state["historicalEvents"],
             penalty=state.pending_weather_penalty + state.pending_historical_penalty,
             resilience_impacts=state.pending_resilience_impacts,
         )
+        outcome.wellbeing += rounded(
+            world_model_effects.modifiers.get("wellbeing", 0.0)
+        )
+        outcome.wealth += rounded(
+            world_model_effects.modifiers.get("wealth", 0.0)
+        )
+        outcome.happiness += rounded(
+            world_model_effects.modifiers.get("happiness", 0.0)
+        )
+        resilience_modifier = rounded(
+            world_model_effects.modifiers.get("resilience", 0.0)
+        )
+        if resilience_modifier:
+            state.resilience = max(
+                MIN_SCORE,
+                min(MAX_SCORE, state.resilience + resilience_modifier),
+            )
         state.pending_weather_events = []
         state.pending_weather_penalty = 0
         state.pending_historical_penalty = 0
