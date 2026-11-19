@@ -78,6 +78,8 @@ database_url = environment.get("DATABASE_URL") or (
     "postgresql+psycopg://eudapolis:eudapolis-dev-only@127.0.0.1:5601/eudapolis"
 )
 url = make_url(database_url)
+if url.drivername in ("postgresql", "postgresql+psycopg2"):
+    url = url.set(drivername="postgresql+psycopg")
 if not url.drivername.startswith("postgresql"):
     print("unsupported")
     raise SystemExit(0)

@@ -1,6 +1,9 @@
 import os
 from pathlib import Path
 
+import pytest
+from sqlalchemy.engine import make_url
+
 from backend.config import load_backend_environment
 from backend.utils.database import resolve_database_url
 
@@ -38,6 +41,22 @@ def test_postgres_component_values_do_not_override_database_url_default(tmp_path
         "postgresql+psycopg://eudapolis:eudapolis-dev-only"
         "@127.0.0.1:5601/eudapolis"
     )
+
+
+@pytest.mark.parametrize(
+    ("raw_url", "drivername"),
+    [
+        ("postgresql://eudapolis:password@127.0.0.1:5601/eudapolis", "postgresql+psycopg"),
+        ("postgresql+psycopg2://eudapolis:password@127.0.0.1:5601/eudapolis", "postgresql+psycopg"),
+    ],
+)
+def test_legacy_postgres_urls_use_psycopg3(tmp_path: Path, raw_url: str, drivername: str):
+    dotenv_path = tmp_path / ".env"
+    dotenv_path.write_text(f"DATABASE_URL={raw_url}\n", encoding="utf-8")
+
+    result = resolve_database_url({}, dotenv_path)
+
+    assert make_url(result).drivername == drivername
 
 
 def test_backend_loads_dotenv_as_environment(monkeypatch, tmp_path: Path):
