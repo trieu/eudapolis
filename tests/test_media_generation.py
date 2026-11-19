@@ -118,6 +118,12 @@ def test_unexpected_provider_error_is_normalized(monkeypatch, caplog):
     import logging
 
     caplog.set_level(logging.ERROR, logger="backend")
+    logged_errors = []
+    monkeypatch.setattr(
+        media_generation.logger,
+        "exception",
+        lambda message, *args: logged_errors.append(message % args),
+    )
 
     def failing_completion(**kwargs):
         raise RuntimeError("provider internals")
@@ -135,7 +141,11 @@ def test_unexpected_provider_error_is_normalized(monkeypatch, caplog):
     ):
         media_generation.LessonImageGenerator(settings).generate("Lesson context")
 
-    assert "RuntimeError: provider internals" in caplog.text
+    assert any(
+        "Unexpected LiteLLM image generation error (RuntimeError): provider internals"
+        in message
+        for message in logged_errors
+    )
 
 
 @pytest.mark.parametrize("model", ["", "openai/gpt-image-1"])
@@ -157,4 +167,17 @@ def test_non_openai_generation_does_not_forward_openai_key(monkeypatch):
     settings = media_generation.ImageGenerationSettings.from_environment()
 
     assert settings.api_key is None
+
+
+def test_bare_gemini_model_resolves_provider_and_litellm_name(monkeypatch):
+    monkeypatch.setattr(media_generation, "load_dotenv", lambda **kwargs: None)
+    monkeypatch.setenv("IMAGE_GENERATION_MODEL", "gemini-3.1-flash-lite-image")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-gemini-key")
+
+    settings = media_generation.ImageGenerationSettings.from_environment()
+    generator = media_generation.LessonImageGenerator(settings)
+
+    assert settings.provider == "gemini"
+    assert settings.api_key == "test-gemini-key"
+    assert generator._litellm_model() == "gemini/gemini-3.1-flash-lite-image"
 

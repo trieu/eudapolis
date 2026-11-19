@@ -22,7 +22,7 @@ from litellm.types.utils import ImageResponse
 from backend.utils.logging_utils import get_logger
 
 # Default to Google AI Studio's Gemini 3.1 Flash-Lite Image (Nano Banana 2 Lite)
-DEFAULT_IMAGE_MODEL = "gemini/gemini-3.1-flash-lite-image"
+DEFAULT_IMAGE_MODEL = "gemini-3.1-flash-lite-image"
 DEFAULT_IMAGE_SIZE = "1024x1024"
 DEFAULT_IMAGE_ASPECT_RATIO = "16:9"
 DEFAULT_IMAGE_QUALITY = "low"
@@ -133,7 +133,11 @@ class ImageGenerationSettings:
     @staticmethod
     def _extract_provider(model: str) -> str:
         """Return normalized LiteLLM provider prefix (defaults to 'openai')."""
-        return model.split("/", 1)[0].strip().lower() if "/" in model else "openai"
+        if "/" in model:
+            return model.split("/", 1)[0].strip().lower()
+        if model.lower().startswith("gemini-"):
+            return "gemini"
+        return "openai"
 
     @staticmethod
     def _resolve_api_key(provider: str) -> str | None:
@@ -253,6 +257,12 @@ class LessonImageGenerator:
         model_id = self.settings.model.split("/", 1)[-1].lower()
         return "gemini-" in model_id and "image" in model_id
 
+    def _litellm_model(self) -> str:
+        """Add LiteLLM's provider prefix when a bare Gemini model is configured."""
+        if "/" not in self.settings.model and self.settings.provider in GOOGLE_AI_PROVIDERS:
+            return f"gemini/{self.settings.model}"
+        return self.settings.model
+
     def _generate_via_completion(self, prompt: str) -> GeneratedImage:
         """Generate an image via Gemini's native generateContent endpoint through LiteLLM."""
         # Gemini 3.1 Flash-Lite Image supports 1K (1024px) output only; 2K/4K are unsupported
@@ -261,7 +271,7 @@ class LessonImageGenerator:
             image_config["imageSize"] = "1K"
 
         request_kwargs: dict[str, Any] = {
-            "model": self.settings.model,
+            "model": self._litellm_model(),
             "messages": [{"role": "user", "content": prompt}],
             "modalities": ["image", "text"],
             "timeout": math.ceil(self.settings.timeout),
@@ -281,7 +291,7 @@ class LessonImageGenerator:
     def _generate_via_image_endpoint(self, prompt: str) -> GeneratedImage:
         """Generate an image via LiteLLM's image_generation endpoint (Imagen / OpenAI)."""
         request_kwargs: dict[str, Any] = {
-            "model": self.settings.model,
+            "model": self._litellm_model(),
             "prompt": prompt,
             "n": 1,
             "timeout": math.ceil(self.settings.timeout),

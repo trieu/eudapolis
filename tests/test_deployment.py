@@ -88,7 +88,7 @@ def test_compose_production_config_is_private_and_configurable(tmp_path):
     assert str(api["ports"][0]["published"]) == "31234"
     assert api["environment"]["LOG_TO_STDERR"] == "true"
     assert api["environment"]["DOMAIN"] == "eudapolis.example.com"
-    assert api["environment"]["IMAGE_GENERATION_MODEL"] == "gemini/gemini-3.1-flash-lite-image"
+    assert api["environment"]["IMAGE_GENERATION_MODEL"] == "gemini-3.1-flash-lite-image"
     assert any(
         volume["target"] == "/app/public/media-assets"
         for volume in api["volumes"]

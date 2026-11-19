@@ -252,7 +252,7 @@ Administrators can generate a lesson illustration from the lesson editor.
 Image generation uses LiteLLM and stores the result under
 `public/media-assets/generated-assets/`; uploaded files go to
 `public/media-assets/uploaded-assets/`. Configure `IMAGE_GENERATION_MODEL`
-(default `gemini/gemini-3.1-flash-lite-image`), image size, aspect ratio,
+(default `gemini-3.1-flash-lite-image`), image size, aspect ratio,
 quality, timeout, and the selected provider's credentials in
 `.env.production`. Production Compose passes these settings into the API
 container. The default Gemini image model requires `GEMINI_API_KEY`; use
