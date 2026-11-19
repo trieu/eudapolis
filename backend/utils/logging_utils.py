@@ -37,5 +37,9 @@ def get_logger(name: str) -> logging.Logger:
             "%(asctime)s %(levelname)s %(name)s: %(message)s"
         ))
         namespace_logger.addHandler(handler)
-        namespace_logger.setLevel(logging.INFO)
+    log_level = getattr(logging, config.log_level.upper())
+    namespace_logger.setLevel(log_level)
+    namespace_logger.propagate = False
+    for handler in namespace_logger.handlers:
+        handler.setLevel(log_level)
     return logging.getLogger(name)

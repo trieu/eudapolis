@@ -33,11 +33,6 @@ def validate_dev_database(database_url: str | URL) -> URL:
         raise RuntimeError(
             "Developer account seeding requires the local Compose PostgreSQL database on port 5601"
         )
-    expected_database = os.getenv("POSTGRES_DB")
-    expected_user = os.getenv("POSTGRES_USER")
-    if ((expected_database and url.database != expected_database)
-            or (expected_user and url.username != expected_user)):
-        raise RuntimeError("DATABASE_URL does not match the configured local Compose database")
     return url
 
 

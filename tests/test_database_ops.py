@@ -14,7 +14,10 @@ def make_database_ops_project(tmp_path):
     project = tmp_path / "project with spaces"
     project.mkdir()
     shutil.copy2(ROOT / "database_ops.sh", project / "database_ops.sh")
-    (project / ".env").write_text("POSTGRES_DB=test_db\nPOSTGRES_USER=test_user\n", encoding="utf-8")
+    (project / ".env").write_text(
+        "DATABASE_URL=postgresql+psycopg://test_user:test_password@127.0.0.1:5601/test_db\n",
+        encoding="utf-8",
+    )
     (project / "compose-dev.yaml").write_text("services: {}\n", encoding="utf-8")
 
     bin_dir = tmp_path / "bin"

@@ -5,11 +5,8 @@ from pathlib import Path
 from typing import Mapping
 
 from sqlalchemy import create_engine
-from sqlalchemy.engine import URL
 from sqlalchemy.orm import sessionmaker
 from dotenv import dotenv_values
-
-from backend.config import DOTENV_PATH
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DOTENV_PATH = PROJECT_ROOT / ".env"
@@ -34,16 +31,6 @@ def resolve_database_url(
     database_url = values.get("DATABASE_URL")
     if database_url:
         return str(database_url)
-
-    if any(values.get(name) for name in ("POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD")):
-        return URL.create(
-            "postgresql+psycopg",
-            username=values.get("POSTGRES_USER") or "eudapolis",
-            password=values.get("POSTGRES_PASSWORD"),
-            host="127.0.0.1",
-            port=5601,
-            database=values.get("POSTGRES_DB") or "eudapolis",
-        ).render_as_string(hide_password=False)
 
     return DEFAULT_DATABASE_URL
 

@@ -43,6 +43,7 @@ from backend.simulation.simulation import (
     GRID_CELL_SIZE, GRID_HEIGHT, GRID_WIDTH, RIVER, CityInput, CitySimulation,
 )
 from backend.services.simulation_inputs import SimulationInputs
+from backend.utils.media_generation import ImageGenerationError
 
 
 @pytest.fixture
@@ -315,6 +316,38 @@ def test_simulation_run_can_generate_owned_result_media(
     assert repeated.status_code == 200
     assert repeated.json() == response.json()
     assert generation_calls == [run_id]
+
+
+def test_simulation_run_media_generation_error_is_stable_bad_gateway(
+    api,
+    baseline_simulation_inputs,
+    monkeypatch,
+):
+    client, factory = api
+    save_city_for_simulation(client, city())
+    simulation_response = client.post("/api/simulation/run", json=city())
+    assert simulation_response.status_code == 200, simulation_response.text
+    run_id = simulation_response.json()["run_id"]
+
+    class FailingSimulationMediaCreator:
+        def existing_media(self, run):
+            return None
+
+        def generate(self, run):
+            raise ImageGenerationError("provider secret details")
+
+    monkeypatch.setattr(
+        "backend.api_routers.simulation_api.SimulationMediaCreator",
+        FailingSimulationMediaCreator,
+    )
+
+    response = client.post(
+        f"/api/simulation/runs/{run_id}/media/generate",
+        json={},
+    )
+
+    assert response.status_code == 502
+    assert response.json() == {"detail": "Unable to generate simulation media"}
 
 
 def test_seed_content_and_languages(api):
@@ -1530,16 +1563,62 @@ def test_lesson_impact_is_bounded(api_without_infrastructure_penalties):
     assert result.json()["housing"]["average_people_per_occupied_home"] == 3
 
 
-@pytest.mark.parametrize("url,dbname,user", [
-    ("postgresql+psycopg://user:pass@example.com:5601/game", "game", "user"),
-    ("postgresql+psycopg://user:pass@127.0.0.1:5601/other", "game", "user"),
-    ("postgresql+psycopg://user:pass@127.0.0.1:5601/postgres", "postgres", "user"),
-    ("postgresql+psycopg://user:pass@127.0.0.1:5601/game?host=remote", "game", "user"),
-    ("postgresql+psycopg://user:pass@127.0.0.1:5601/game", "game", "other"),
+@pytest.mark.parametrize("url", [
+    "postgresql+psycopg://user:pass@example.com:5601/game",
+    "postgresql+psycopg://user:pass@127.0.0.1:5432/game",
+    "postgresql+psycopg://user:pass@127.0.0.1:5601/postgres",
+    "postgresql+psycopg://user:pass@127.0.0.1:5601/game?host=remote",
 ])
-def test_reset_rejects_non_compose_targets(url, dbname, user):
+def test_reset_rejects_non_compose_targets(url):
     with pytest.raises(ValueError):
-        reset_database(url, dbname, user)
+        reset_database(url)
+
+
+def test_reset_targets_only_the_database_in_database_url(monkeypatch):
+    statements = []
+    disposed = []
+
+    class IdentifierPreparer:
+        def quote(self, name):
+            return f'"{name}"'
+
+    class Dialect:
+        identifier_preparer = IdentifierPreparer()
+
+    class Connection:
+        dialect = Dialect()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def exec_driver_sql(self, statement):
+            statements.append(statement)
+
+    class AdminEngine:
+        dialect = Dialect()
+
+        def connect(self):
+            return Connection()
+
+        def dispose(self):
+            disposed.append(True)
+
+    admin = AdminEngine()
+    monkeypatch.setattr(
+        "backend.scripts.reset_dev_database.create_engine",
+        lambda *_args, **_kwargs: admin,
+    )
+
+    reset_database("postgresql+psycopg://user:pass@127.0.0.1:5601/local_test")
+
+    assert statements == [
+        'DROP DATABASE IF EXISTS "local_test" WITH (FORCE)',
+        'CREATE DATABASE "local_test"',
+    ]
+    assert disposed == [True]
 
 
 def test_reset_requires_explicit_confirmation():

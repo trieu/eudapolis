@@ -133,8 +133,8 @@ def test_only_published_bilingual_lessons_are_unlocked():
 
 
 def test_developer_seeder_refuses_remote_or_non_compose_databases(monkeypatch):
-    monkeypatch.setenv("POSTGRES_DB", "eudapolis")
-    monkeypatch.setenv("POSTGRES_USER", "eudapolis")
+    monkeypatch.setenv("POSTGRES_DB", "different_database")
+    monkeypatch.setenv("POSTGRES_USER", "different_user")
     local = validate_dev_database(
         "postgresql+psycopg://eudapolis:password@127.0.0.1:5601/eudapolis"
     )
@@ -145,8 +145,10 @@ def test_developer_seeder_refuses_remote_or_non_compose_databases(monkeypatch):
     ):
         with pytest.raises(RuntimeError, match="local Compose"):
             validate_dev_database(database_url)
-    with pytest.raises(RuntimeError, match="configured local Compose database"):
-        validate_dev_database("postgresql+psycopg://eudapolis:password@127.0.0.1:5601/production")
+    local_database_url = validate_dev_database(
+        "postgresql+psycopg://eudapolis:password@127.0.0.1:5601/production"
+    )
+    assert local_database_url.database == "production"
 
 
 def test_dev_start_is_the_only_developer_seeder_entry_point(monkeypatch):
@@ -193,8 +195,6 @@ def test_dev_start_grants_admin_only_to_configured_account(monkeypatch, tmp_path
     monkeypatch.setenv("DEV_ACCOUNT_EMAIL", "developer@example.com")
     monkeypatch.setenv("DEV_ACCOUNT_PASSWORD", "test-dev-password")
     monkeypatch.setenv("COOKIE_SECURE", "false")
-    monkeypatch.delenv("POSTGRES_DB", raising=False)
-    monkeypatch.delenv("POSTGRES_USER", raising=False)
     monkeypatch.setattr(database, "DATABASE_URL", "postgresql+psycopg://user:password@localhost:5601/game")
     monkeypatch.setattr(database, "engine", engine)
     monkeypatch.setattr(database, "SessionLocal", factory)

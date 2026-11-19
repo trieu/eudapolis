@@ -19,6 +19,8 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined, TemplateError
 from litellm.exceptions import APIError
 from litellm.types.utils import ImageResponse
 
+from backend.utils.logging_utils import get_logger
+
 # Default to Google AI Studio's Gemini 3.1 Flash-Lite Image (Nano Banana 2 Lite)
 DEFAULT_IMAGE_MODEL = "gemini/gemini-3.1-flash-lite-image"
 DEFAULT_IMAGE_SIZE = "1024x1024"
@@ -50,6 +52,8 @@ SUPPORTED_GEMINI_ASPECT_RATIOS = frozenset(
         "21:9",
     }
 )
+
+logger = get_logger("backend.utils.media_generation")
 
 # Drop unsupported provider-specific parameters automatically when switching providers
 litellm.drop_params = True
@@ -226,7 +230,23 @@ class LessonImageGenerator:
                 return self._generate_via_completion(prompt)
             return self._generate_via_image_endpoint(prompt)
         except APIError as error:
+            logger.exception(
+                "LiteLLM image provider API error (%s): %s",
+                type(error).__name__,
+                error,
+            )
             raise ImageGenerationError(f"The image provider request failed: {error}") from error
+        except ImageGenerationError:
+            raise
+        except Exception as error:
+            logger.exception(
+                "Unexpected LiteLLM image generation error (%s): %s",
+                type(error).__name__,
+                error,
+            )
+            raise ImageGenerationError(
+                "The image provider request could not be completed"
+            ) from error
 
     def _uses_gemini_generate_content(self) -> bool:
         """Return True for Gemini native multimodal image models (e.g. gemini-3.1-flash-lite-image)."""
@@ -393,7 +413,21 @@ class LessonImageGenerator:
             )
             response.raise_for_status()
         except httpx.HTTPError as error:
-            raise ImageGenerationError("The generated image could not be downloaded") from error
+            status_code = getattr(
+                getattr(error, "response", None),
+                "status_code",
+                None,
+            )
+            logger.exception(
+                "Generated image download failed (status=%s, error=%s): %s",
+                status_code,
+                type(error).__name__,
+                error,
+            )
+            raise ImageGenerationError(
+                f"The generated image could not be downloaded"
+                f"{f' (HTTP {status_code})' if status_code else ''}"
+            ) from error
 
         media_type = response.headers.get("content-type", "image/png").split(";", 1)[0].strip()
         if not media_type.startswith("image/"):

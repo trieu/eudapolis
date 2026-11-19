@@ -5,7 +5,7 @@ from backend.config import load_backend_environment
 from backend.utils.database import resolve_database_url
 
 
-def test_database_url_takes_precedence_over_postgres_components(tmp_path: Path):
+def test_process_database_url_overrides_dotenv_database_url(tmp_path: Path):
     dotenv_path = tmp_path / ".env"
     dotenv_path.write_text(
         "DATABASE_URL=sqlite:///primary.db\n"
@@ -23,12 +23,12 @@ def test_database_url_takes_precedence_over_postgres_components(tmp_path: Path):
     assert result == "sqlite:///from-process.db"
 
 
-def test_postgres_component_values_build_local_database_url(tmp_path: Path):
+def test_postgres_component_values_do_not_override_database_url_default(tmp_path: Path):
     dotenv_path = tmp_path / ".env"
     dotenv_path.write_text(
-        "POSTGRES_DB=eudapolis\n"
-        "POSTGRES_USER=eudapolis\n"
-        "POSTGRES_PASSWORD=eudapolis-dev-only\n",
+        "POSTGRES_DB=other_database\n"
+        "POSTGRES_USER=other_user\n"
+        "POSTGRES_PASSWORD=other-password\n",
         encoding="utf-8",
     )
 
@@ -52,3 +52,17 @@ def test_backend_loads_dotenv_as_environment(monkeypatch, tmp_path: Path):
     assert os.getenv("DATABASE_URL") == (
         "postgresql+psycopg://postgres:password@localhost:5433/eudapolis"
     )
+
+
+def test_environment_templates_have_the_same_config_keys():
+    project = Path(__file__).resolve().parents[1]
+
+    def configured_keys(filename: str) -> set[str]:
+        keys = set()
+        for line in (project / filename).read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                keys.add(line.split("=", 1)[0])
+        return keys
+
+    assert configured_keys(".env.example") == configured_keys(".env.production.example")

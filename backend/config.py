@@ -3,6 +3,7 @@
 import os
 import re
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from dotenv import load_dotenv
@@ -45,6 +46,13 @@ class EudapolisConfig(BaseModel):
     query_cache_ttl: int = Field(default=60, ge=1, le=86400)
     log_directory: Path = Field(default=Path("./logs"))
     log_to_stderr: bool = False
+    log_level: Literal["debug", "info", "warning", "error", "critical"] = "info"
+
+    @field_validator("log_level", mode="before")
+    @classmethod
+    def normalize_log_level(cls, value: object) -> object:
+        """Normalize the configured log level."""
+        return value.lower() if isinstance(value, str) else value
 
     @field_validator("default_language")
     @classmethod
@@ -71,6 +79,7 @@ class EudapolisConfig(BaseModel):
                 ("QUERY_CACHE_TTL", "query_cache_ttl"),
                 ("LOG_DIRECTORY", "log_directory"),
                 ("LOG_TO_STDERR", "log_to_stderr"),
+                ("LOG_LEVEL", "log_level"),
             )
             if name in os.environ
         }

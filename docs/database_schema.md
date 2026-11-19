@@ -419,8 +419,9 @@ With the development Compose database running:
 docker compose -f compose-dev.yaml exec postgres psql -U eudapolis -d eudapolis
 ```
 
-Use the configured `POSTGRES_USER` and `POSTGRES_DB` if changed. In `psql`,
-`\dt`, `\d edp_simulation_rules`, and `SELECT id, name, version, active,
+The application's connection settings come from `DATABASE_URL`; Compose's
+`POSTGRES_USER` and `POSTGRES_DB` configure the PostgreSQL container.
+In `psql`, `\dt`, `\d edp_simulation_rules`, and `SELECT id, name, version, active,
 engine_type FROM edp_simulation_rules ORDER BY id;` inspect the schema and rule
 selection without changing data. Backup and restore operations, upgrades, and
 schema migrations require a tested operational process; see the README.

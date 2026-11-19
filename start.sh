@@ -70,24 +70,13 @@ import sys
 
 from dotenv import dotenv_values
 from sqlalchemy import create_engine, text
-from sqlalchemy.engine import URL, make_url
+from sqlalchemy.engine import make_url
 from sqlalchemy.exc import OperationalError
 
 environment = {**dotenv_values(".env"), **os.environ}
-database_url = environment.get("DATABASE_URL")
-if not database_url:
-    if any(environment.get(name) for name in ("POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD")):
-        database_url = URL.create(
-            "postgresql+psycopg",
-            username=environment.get("POSTGRES_USER") or "eudapolis",
-            password=environment.get("POSTGRES_PASSWORD"),
-            host="127.0.0.1",
-            port=5601,
-            database=environment.get("POSTGRES_DB") or "eudapolis",
-        ).render_as_string(hide_password=False)
-    else:
-        database_url = "postgresql+psycopg://eudapolis:eudapolis-dev-only@127.0.0.1:5601/eudapolis"
-
+database_url = environment.get("DATABASE_URL") or (
+    "postgresql+psycopg://eudapolis:eudapolis-dev-only@127.0.0.1:5601/eudapolis"
+)
 url = make_url(database_url)
 if not url.drivername.startswith("postgresql"):
     print("unsupported")

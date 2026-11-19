@@ -61,16 +61,16 @@ print(host)
 
 docker compose -f compose-dev.yaml up -d --wait postgres redis
 if [[ $RESET == true ]]; then
-  database="$(docker compose -f compose-dev.yaml exec -T postgres printenv POSTGRES_DB)"
-  user="$(docker compose -f compose-dev.yaml exec -T postgres printenv POSTGRES_USER)"
-  .venv/bin/python -m backend.scripts.reset_dev_database --database "$database" --user "$user"
+  .venv/bin/python -m backend.scripts.reset_dev_database
   echo "Seeding the reset development database"
   "$ROOT/seed_data.sh"
 fi
 echo "Preparing local developer account and game progress"
-EUDAPOLIS_DEV=1 EUDAPOLIS_DEV_START=1 .venv/bin/python -m backend.scripts.seed_dev_users
+EUDAPOLIS_DEV=1 EUDAPOLIS_DEV_START=1 LOG_TO_STDERR=true LOG_LEVEL=info \
+  .venv/bin/python -m backend.scripts.seed_dev_users
 echo "PostgreSQL and Redis are healthy. Starting the API at http://${HOST}:${PORT}"
 echo "Press Ctrl+C to stop the API; PostgreSQL and Redis remain running."
-EUDAPOLIS_DEV=1 exec .venv/bin/python -m uvicorn backend.main:app \
+EUDAPOLIS_DEV=1 LOG_TO_STDERR=true LOG_LEVEL=info exec .venv/bin/python -m uvicorn backend.main:app \
   --env-file .env \
-  --host "$HOST" --port "$PORT" --reload --reload-dir backend
+  --host "$HOST" --port "$PORT" --reload --reload-dir backend \
+  --log-level info --access-log

@@ -6,6 +6,7 @@ from backend.api_routers.api_common import utc_timestamp
 from backend.api_routers.dependencies_api import require_session
 from backend.simulation.simulation import CityInput
 from backend.utils.database import get_db
+from backend.utils.logging_utils import get_logger
 from backend.services.city_maps import selected_city_map
 from backend.services.simulation_inputs import select_random_inputs
 from backend.services.simulation_media import SimulationMediaCreator
@@ -19,6 +20,9 @@ from backend.utils.media_generation import ImageGenerationError
 
 
 router = APIRouter()
+logger = get_logger("backend.api.simulation_media")
+
+IMAGE_GENERATION_FAILURE_DETAIL = "Unable to generate simulation media"
 
 
 @router.post("/api/simulation/metrics")
@@ -107,13 +111,13 @@ async def generate_simulation_media(
     if run is None:
         raise HTTPException(404, "Simulation run not found")
 
-    creator = SimulationMediaCreator()
-    existing_media = creator.existing_media(run)
-    if existing_media is not None:
-        response.headers["Cache-Control"] = "no-store"
-        return existing_media
-
     try:
+        creator = SimulationMediaCreator()
+        existing_media = creator.existing_media(run)
+        if existing_media is not None:
+            response.headers["Cache-Control"] = "no-store"
+            return existing_media
+
         artifact = await anyio.to_thread.run_sync(
             creator.generate,
             run,
@@ -124,6 +128,20 @@ async def generate_simulation_media(
             return concurrent_media
         media = creator.persist(db, run, artifact)
     except ImageGenerationError as error:
-        raise HTTPException(502, str(error)) from error
+        logger.exception(
+            "Simulation media generation failed for run=%s: %s",
+            run_id,
+            error,
+        )
+        raise HTTPException(502, IMAGE_GENERATION_FAILURE_DETAIL) from error
+    except Exception as error:
+        logger.exception(
+            "Unexpected simulation media generation failure for run=%s "
+            "(error=%s: %s)",
+            run_id,
+            type(error).__name__,
+            error,
+        )
+        raise HTTPException(502, IMAGE_GENERATION_FAILURE_DETAIL) from error
     response.headers["Cache-Control"] = "no-store"
     return media

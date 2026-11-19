@@ -503,17 +503,41 @@ async def generate_lesson_media(
             lesson_content,
         )
     except ImageGenerationError as error:
-        raise HTTPException(502, str(error)) from error
+        logger.exception(
+            "Lesson media generation failed for lesson=%s: %s",
+            lesson_id,
+            error,
+        )
+        raise HTTPException(502, "Unable to generate lesson media") from error
+    except Exception as error:
+        logger.exception(
+            "Unexpected lesson media generation failure for lesson=%s "
+            "(error=%s: %s)",
+            lesson_id,
+            type(error).__name__,
+            error,
+        )
+        raise HTTPException(502, "Unable to generate lesson media") from error
 
-    service = LessonMediaService()
-    new_url = await anyio.to_thread.run_sync(
-        service.save_generated_bytes,
-        generated.content,
-        lesson.key,
-        lesson.language_code,
-        generated.media_type,
-    )
-    service.replace_lesson_media(db, lesson, new_url)
+    try:
+        service = LessonMediaService()
+        new_url = await anyio.to_thread.run_sync(
+            service.save_generated_bytes,
+            generated.content,
+            lesson.key,
+            lesson.language_code,
+            generated.media_type,
+        )
+        service.replace_lesson_media(db, lesson, new_url)
+    except Exception as error:
+        logger.exception(
+            "Unable to persist generated lesson media for lesson=%s "
+            "(error=%s: %s)",
+            lesson_id,
+            type(error).__name__,
+            error,
+        )
+        raise HTTPException(502, "Unable to save generated lesson media") from error
     system_management.log_manager_mutation(
         current,
         "updated",

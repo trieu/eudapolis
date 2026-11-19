@@ -35,7 +35,7 @@ case "$1" in
   -m)
     case "$2" in
       backend.scripts.reset_dev_database)
-        echo "reset:${*:3}" >> "$EVENT_LOG"
+        echo "reset" >> "$EVENT_LOG"
         if [[ "${FAIL_STAGE:-}" == reset ]]; then
           echo "Reset failed" >&2
           exit 41
@@ -73,12 +73,6 @@ case "$*" in
   "compose version") ;;
   "compose -f compose-dev.yaml up -d --wait postgres redis")
     echo compose-up >> "$EVENT_LOG"
-    ;;
-  "compose -f compose-dev.yaml exec -T postgres printenv POSTGRES_DB")
-    echo dev_database
-    ;;
-  "compose -f compose-dev.yaml exec -T postgres printenv POSTGRES_USER")
-    echo dev_user
     ;;
   *)
     echo "Unexpected Docker arguments: $*" >&2
@@ -132,7 +126,7 @@ def test_reset_seeds_before_developer_progress_and_api(dev_start_project):
     assert result.returncode == 0, result.stderr
     assert actions == [
         "compose-up",
-        "reset:--database dev_database --user dev_user",
+        "reset",
         f"seed:0:{project}",
         "developer:1:1",
         "api:1",
@@ -171,8 +165,5 @@ def test_failed_reset_or_seeding_stops_startup(
 
     assert result.returncode == exit_code
     assert message in result.stderr
-    assert actions[:2] == [
-        "compose-up",
-        "reset:--database dev_database --user dev_user",
-    ]
+    assert actions[:2] == ["compose-up", "reset"]
     assert actions[2:] == ([f"seed:0:{project}"] if failed_stage == "seed" else [])

@@ -114,6 +114,30 @@ def test_gemini_completion_missing_image_reports_response_shape(monkeypatch):
         media_generation.LessonImageGenerator(settings).generate("Lesson context")
 
 
+def test_unexpected_provider_error_is_normalized(monkeypatch, caplog):
+    import logging
+
+    caplog.set_level(logging.ERROR, logger="backend")
+
+    def failing_completion(**kwargs):
+        raise RuntimeError("provider internals")
+
+    monkeypatch.setattr(media_generation.litellm, "completion", failing_completion)
+    settings = image_settings(
+        provider="gemini",
+        model="gemini/gemini-3.1-flash-lite-image",
+        api_key="test-key",
+    )
+
+    with pytest.raises(
+        media_generation.ImageGenerationError,
+        match="provider request could not be completed",
+    ):
+        media_generation.LessonImageGenerator(settings).generate("Lesson context")
+
+    assert "RuntimeError: provider internals" in caplog.text
+
+
 @pytest.mark.parametrize("model", ["", "openai/gpt-image-1"])
 def test_image_generation_settings_require_model_and_openai_key(monkeypatch, model):
     monkeypatch.setattr(media_generation, "load_dotenv", lambda **kwargs: None)

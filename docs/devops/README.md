@@ -121,13 +121,12 @@ settings most often changed are:
 |---|---|
 | `HOST`, `PORT` | API bind address and port; example uses `127.0.0.1:8686`. |
 | `DATABASE_URL` | SQLAlchemy `postgresql+psycopg` URL to `127.0.0.1:5601`. |
-| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Initial local PostgreSQL database and credentials. |
 | `REDIS_URL`, `REDIS_PASSWORD` | Redis at `127.0.0.1:6379`; shared content cache and authentication rate counter. |
 | `QUERY_CACHE_TTL` | Localized content cache lifetime in seconds (default `60`). |
 | `GRID_WIDTH`, `GRID_HEIGHT` | Grid size; supported ranges are 15–30 columns and 12–30 rows. |
 | `DEFAULT_LANGUAGE` | Default locale; the locale and game-rules files must both exist. |
 | `CACHE_STATIC_ASSETS` | In-process static-file cache; each worker has its own copy. |
-| `LOG_DIRECTORY`, `LOG_TO_STDERR` | Backend log destination; local default is rotating files under `./logs`. |
+| `LOG_DIRECTORY`, `LOG_TO_STDERR`, `LOG_LEVEL` | Backend log destination and minimum level. Development defaults to stderr at `info`; production defaults to stderr at `info`. |
 | `COOKIE_SECURE` | Use `false` for local HTTP; set `true` behind production HTTPS. |
 | `GOOGLE_CLIENT_ID` | Optional Google OAuth Web client. Configure exact authorized origins. |
 | `GOOGLE_ANALYTICS_MEASUREMENT_ID` | Optional public Google Analytics measurement ID; analytics still requires player consent. |
@@ -142,10 +141,10 @@ the game. Increasing grid dimensions preserves saved cities; reducing them may
 make existing city layouts or camera positions incompatible.
 
 Development PostgreSQL 18 is bound to `127.0.0.1:5601` and uses the
-`eudapolis_postgres` Compose volume. Changing `POSTGRES_PASSWORD` does not
-change credentials in an already initialized volume. Keep `DATABASE_URL`
-consistent with the credentials used to initialize that volume. URL-encode
-reserved characters in database URL credentials.
+`eudapolis_postgres` Compose volume. Compose supplies the local PostgreSQL
+container's initialization defaults; the backend reads only `DATABASE_URL`.
+Keep that URL consistent with the credentials in an already initialized
+volume. URL-encode reserved characters in database URL credentials.
 
 Redis is optional to the application, but its behavior changes when configured:
 content cache failures fall back to PostgreSQL, whereas authentication rate
@@ -316,8 +315,8 @@ Important production settings:
 
 | Variable | Purpose |
 |---|---|
-| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Initial database identity and password. Changing the environment value does not rotate credentials in an existing volume. |
-| `DATABASE_URL` | API connection URL; use the `postgres` service hostname and matching database credentials. |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Compose PostgreSQL container settings. Changing these values does not rotate credentials in an existing volume. |
+| `DATABASE_URL` | The backend's sole database connection setting; use the `postgres` service hostname and matching database credentials. |
 | `REDIS_PASSWORD`, `REDIS_URL` | Redis authentication and API URL; use the `redis` service hostname. |
 | `API_BIND_HOST`, `API_PORT` | Host binding and published API port; default is loopback on port `8686` (container port `3000`). |
 | `DOMAIN` | Public hostname used by the API for admin media URLs; set it to the site's DNS name. |

@@ -51,12 +51,7 @@ def test_reset_script_rebuilds_isolated_database(tmp_path):
         bin_dir.mkdir()
         docker = bin_dir / "docker"
         docker.write_text(
-            "#!/bin/sh\n"
-            "if [ \"$4\" = exec ]; then\n"
-            "  if [ \"$8\" = POSTGRES_DB ]; then echo \"$POSTGRES_DB\"; "
-            "else echo \"$POSTGRES_USER\"; fi\n"
-            "fi\n"
-            "exit 0\n", encoding="utf-8"
+            "#!/bin/sh\nexit 0\n", encoding="utf-8"
         )
         docker.chmod(0o755)
         assert url.username is not None
@@ -66,8 +61,6 @@ def test_reset_script_rebuilds_isolated_database(tmp_path):
         env = {
             "PATH": f"{bin_dir}{os.pathsep}{os.defpath}",
             "DATABASE_URL": test_url.render_as_string(hide_password=False),
-            "POSTGRES_DB": name,
-            "POSTGRES_USER": url.username,
             "HOST": "127.0.0.1",
             "PORT": str(port),
             "REDIS_URL": "",
