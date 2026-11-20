@@ -106,7 +106,7 @@ export class CityMapView {
   }
 
   defaultMapZoom() {
-    const baseZoom = matchMedia("(max-width: 767px)").matches ? 11.5 : 8.8;
+    const baseZoom = matchMedia("(max-width: 767px)").matches ? 11 : 8.8;
     const mapScale = Math.max(1, this.W / 15, this.H / 12);
     return Math.min(this.MAX_MAP_ZOOM, baseZoom * mapScale);
   }

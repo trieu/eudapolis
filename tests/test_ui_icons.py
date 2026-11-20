@@ -500,6 +500,33 @@ class PanelIconTests(unittest.TestCase):
         self.assertTrue(any(child.attrs.get("data-i18n") == "resetView"
                             for child in descendants(reset)))
 
+    def test_mobile_map_controls_are_compact_icons_with_a_larger_viewport(self):
+        expected_zoom_icons = {
+            "zoom-in": "bi-zoom-in",
+            "zoom-out": "bi-zoom-out",
+        }
+        for button_id, icon_class in expected_zoom_icons.items():
+            with self.subTest(button_id=button_id):
+                button = self.page.ids[button_id]
+                icons = [
+                    child for child in descendants(button)
+                    if icon_class in child.attrs.get("class", "").split()
+                ]
+                self.assertEqual(len(icons), 1)
+                self.assertEqual(icons[0].attrs.get("aria-hidden"), "true")
+                self.assertEqual(button.attrs.get("data-i18n-aria-label"),
+                                 "zoomIn" if button_id == "zoom-in" else "zoomOut")
+
+        stylesheet = (Path(__file__).resolve().parents[1] / "public/app.css").read_text()
+        mobile_rules = stylesheet.rsplit("@media (max-width: 767px) {", 1)[1].split(
+            "@media (max-width: 767px) and (max-height: 500px)", 1
+        )[0]
+        self.assertIn("height: clamp(400px, 58dvh, 560px)", mobile_rules)
+        self.assertIn("grid-template-columns: minmax(0, 1fr) auto", mobile_rules)
+        self.assertIn("width: 44px;", mobile_rules)
+        self.assertIn("flex-wrap: nowrap;", mobile_rules)
+        self.assertIn("clip-path: inset(50%);", mobile_rules)
+
     def test_account_actions_and_leaderboard_are_separate(self):
         account = {element.attrs.get("id") for element in descendants(self.page.ids["account-section"])}
         leaderboard = {element.attrs.get("id") for element in descendants(self.page.ids["leaderboard-section"])}

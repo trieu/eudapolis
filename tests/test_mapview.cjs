@@ -1058,7 +1058,7 @@ test("zoom buttons and mouse wheel reach and leave the closer limit", () => {
 
 test("mobile map opens at a closer zoom than the previous default", () => {
   const { view } = harness(true);
-  assert.equal(view.zoom, 11.5);
+  assert.equal(view.zoom, 11);
 });
 
 test("large maps use a wider default camera without overriding saved zoom", () => {
