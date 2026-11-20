@@ -98,6 +98,7 @@ def test_simulation_media_creator_builds_vietnamese_prompt():
     assert "one small, compact simulation-summary label" in prompt
     assert "Do not display wellbeing, wealth, happiness, resilience" in prompt
     assert "Điểm số: [score]/100" in prompt
+    assert 'Never render the words "Vietnamese", "English"' in prompt
 
 
 def test_simulation_context_to_narrative_uses_meaningful_sentences():

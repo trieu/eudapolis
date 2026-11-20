@@ -31,21 +31,24 @@ Use simulation facts as the **single source of truth**. Translate the final outc
 - Accessible colors, realistic lighting, detailed urban environments.
 - Premium city-planning strategy game quality.
 - One coherent, recognizable city scene.
+- Simulation Context must be accurately represented in the visual scene.
 
 ## Strict Typography & Content
 
 Use only one small, compact simulation-summary label in the scene.
 
-- Include only the final year, final outcome, and final score. For Vietnamese, use:
-  - "{{language_text}} — Kết thúc mô phỏng Năm [year]"
+- Include only the city name, final year, final outcome, and final score. For Vietnamese, use:
+  - "{{ city_name }} — Kết thúc mô phỏng Năm [year]"
   - "Kết quả: [outcome]"
   - "Điểm số: [score]/100"
 - For English, use:
-  - "{{language_text}} — Simulation Complete, Year [year]"
+  - "{{ city_name }} — Simulation Complete, Year [year]"
   - "Result: [outcome]"
   - "Score: [score]/100"
 
-- Do not display wellbeing, wealth, happiness, resilience, population, change-history, event logs.
+- Never render the words "Vietnamese", "English", or any language name.
+- Never add extra headings or labels outside the one compact summary block.
+- Do not display wellbeing, wealth, happiness, resilience, population, change-history, event logs, historical events.
 - Do not create multiple panels, floating dashboards, cards, charts, bullet lists, or large callout banners.
 - Do not invent a year, score, outcome, or city name; use only the values in the simulation context.
 - Spell every {{language_text}} string with exact diacritics and spacing.
