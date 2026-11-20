@@ -199,3 +199,70 @@ docker compose --env-file .env.production -f compose.yaml logs --tail=100 eudapo
 Nginx access and error logs are normally under `/var/log/nginx/`. Keep log
 rotation enabled and avoid logging credentials or other sensitive request
 data.
+
+### 8. Example or production
+
+URL: https://eudapolis.com
+
+```sh
+server {
+    server_name eudapolis.com;
+
+    # Lesson uploads are limited to 10 MB by the API. Leave room for
+    # multipart/form-data overhead; the application enforces the real limit.
+    client_max_body_size 10m;
+
+    # Cache generated, simulated, and uploaded JPEG/PNG, MP3, and MP4 assets in the
+    # browser. The upstream ETag still allows revalidation after max-age.
+    location ~* ^/media-assets/(generated-assets|simulated-assets|uploaded-assets)/.*\.(jpe?g|png|mp3|mp4)$ {
+        proxy_pass http://192.168.1.4:8686;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Port $server_port;
+
+        add_header Cache-Control "public, max-age=3600, stale-while-revalidate=86400" always;
+    }
+
+    location / {
+        proxy_pass http://192.168.1.4:8686;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Port $server_port;
+
+        # Image generation may take several minutes with a provider.
+        proxy_connect_timeout 15s;
+        proxy_send_timeout 600s;
+        proxy_read_timeout 600s;
+    }
+
+    listen [::]:443 ssl; # managed by Certbot
+    listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/eudapolis.com/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/eudapolis.com/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+}
+server {
+    if ($host = eudapolis.com) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+    listen 80;
+    listen [::]:80;
+    server_name eudapolis.com;
+    return 404; # managed by Certbot
+
+
+}
+
+```
