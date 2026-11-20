@@ -45,6 +45,8 @@ function createLocaleService(responses) {
     attr: () => elements,
     prop: () => elements,
     val: () => elements,
+    empty: () => elements,
+    append: () => elements,
   };
   const $ = () => elements;
   $.ajax = ({ url }) => {
@@ -98,14 +100,72 @@ test("locale loader fetches only the requested six-lesson page", async () => {
   assert.equal(content.lessons.length, 6);
   assert.equal(content.total, 12);
   assert.equal(content.lessonIndex.length, 12);
+  assert.equal(service.hasActiveLessonPage("easy", 1), true);
   assert.equal(requests.filter(url => new URL(url, "http://localhost").pathname === "/api/content").length, 1);
   assert.deepEqual(loading, [true, false]);
+
+  await service.loadPage("easy", 1);
+  assert.equal(requests.filter(url => new URL(url, "http://localhost").pathname === "/api/content").length, 1);
 
   const nextPage = await service.loadPage("easy", 2);
   assert.deepEqual(Array.from(nextPage.lessons, item => item.id), [
     "lesson-6", "lesson-7", "lesson-8", "lesson-9", "lesson-10", "lesson-11",
   ]);
   assert.equal(new URL(requests.at(-1), "http://localhost").searchParams.get("page"), "2");
+});
+
+test("locale loader coalesces concurrent requests for the same lesson page", async () => {
+  const lessons = Array.from({ length: 6 }, (_, index) => lesson(index));
+  let resolveResponse;
+  const pendingResponse = new Promise(resolve => {
+    resolveResponse = resolve;
+  });
+  const { service, requests } = createLocaleService(url => {
+    if (url.pathname === "/api/content/index") {
+      return { items: lessons.map((item, index) => ({
+        id: item.id,
+        lessonIndex: index,
+        difficulty: "easy",
+        difficultyPage: 1,
+      })), total: lessons.length };
+    }
+    return pendingResponse;
+  });
+
+  const first = service.fetchLessonPage("en", "easy", 1);
+  const second = service.fetchLessonPage("en", "easy", 1);
+  resolveResponse(contentPage(1, lessons, { total: lessons.length }));
+
+  const [firstContent, secondContent] = await Promise.all([first, second]);
+  assert.equal(firstContent, secondContent);
+  assert.equal(requests.filter(url => new URL(url, "http://localhost").pathname === "/api/content").length, 1);
+});
+
+test("locale loader caches concurrent lesson index requests", async () => {
+  const lessons = [lesson(0)];
+  const { service, requests } = createLocaleService(url => {
+    if (url.pathname === "/api/content/index") {
+      return {
+        items: lessons.map((item, index) => ({
+          id: item.id,
+          lessonIndex: index,
+          difficulty: "easy",
+          difficultyPage: 1,
+        })),
+        total: lessons.length,
+      };
+    }
+    return contentPage(1, lessons, { total: lessons.length });
+  });
+
+  await Promise.all([
+    service.fetchLessonIndex("en"),
+    service.fetchLessonIndex("en"),
+  ]);
+  assert.equal(
+    requests.filter(url => new URL(url, "http://localhost").pathname === "/api/content/index").length,
+    1
+  );
 });
 
 test("lesson page requests include difficulty and the active lesson path", async () => {
@@ -124,7 +184,15 @@ test("lesson page requests include difficulty and the active lesson path", async
     return contentPage(1, Array.from({ length: 6 }, (_, index) => lesson(index)), { total: 630 });
   });
 
-  await service.load("en", "easy", 1);
+  await service.load("en", "easy", 1, pathIds);
+  const contentRequestCount = requests.filter(
+    url => new URL(url, "http://localhost").pathname === "/api/content"
+  ).length;
+  await service.loadPage("easy", 1, pathIds);
+  assert.equal(
+    requests.filter(url => new URL(url, "http://localhost").pathname === "/api/content").length,
+    contentRequestCount
+  );
   const page = await service.loadPage("easy", 2, pathIds);
   assert.equal(page.total, 630);
 

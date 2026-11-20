@@ -217,6 +217,9 @@
         this.languageCode = null;
         this.lessonIndex = null;
         this.pageCache = new Map();
+        this.indexCache = new Map();
+        this.languagesRequest = null;
+        this.activePageKey = null;
       }
 
       requestJSON(url, options = {}) {
@@ -233,6 +236,23 @@
               `${response.status} ${response.statusText}`);
           }
         );
+      }
+
+      cachedRequest(cache, key, requestFactory) {
+        const cached = cache.get(key);
+        if (cached) return cached;
+        const request = Promise.resolve()
+          .then(requestFactory)
+          .catch(error => {
+            if (cache.get(key) === request) cache.delete(key);
+            throw error;
+          });
+        cache.set(key, request);
+        return request;
+      }
+
+      lessonPageKey(languageCode, difficulty, page, lessonPath = []) {
+        return `${languageCode}:${difficulty}:${page}:${lessonPath.join(",")}`;
       }
 
       translate(key, values = {}) {
@@ -308,50 +328,69 @@
           page_size: String(LESSON_PAGE_SIZE)
         });
         lessonPath.forEach(id => params.append("lesson_path", id));
-        const cacheKey = `${languageCode}:${difficulty}:${page}:${lessonPath.join(",")}`;
-        if (this.pageCache.has(cacheKey)) return this.pageCache.get(cacheKey);
-        const content = await this.requestJSON(`/api/content?${params}`);
-        this.validateLessonPage(content, languageCode, difficulty, page);
-        this.pageCache.set(cacheKey, content);
-        return content;
+        const cacheKey = this.lessonPageKey(languageCode, difficulty, page, lessonPath);
+        return this.cachedRequest(
+          this.pageCache,
+          cacheKey,
+          async () => {
+            const content = await this.requestJSON(`/api/content?${params}`);
+            this.validateLessonPage(content, languageCode, difficulty, page);
+            return content;
+          }
+        );
       }
 
       async fetchLessonIndex(languageCode) {
-        const index = await this.requestJSON(
-          `/api/content/index?language=${encodeURIComponent(languageCode)}`
+        return this.cachedRequest(
+          this.indexCache,
+          languageCode,
+          async () => {
+            const index = await this.requestJSON(
+              `/api/content/index?language=${encodeURIComponent(languageCode)}`
+            );
+            if (!Array.isArray(index.items) || !Number.isSafeInteger(index.total) ||
+                index.total !== index.items.length ||
+                index.items.some((item, index) =>
+                  item.lessonIndex !== index ||
+                  typeof item.id !== "string" || !item.id ||
+                  !["easy", "medium", "hard"].includes(item.difficulty) ||
+                  !Number.isInteger(item.difficultyPage) || item.difficultyPage < 1
+                ) ||
+                new Set(index.items.map(item => item.id)).size !== index.total) {
+              throw new Error("The server returned an invalid lesson index.");
+            }
+            return index;
+          }
         );
-        if (!Array.isArray(index.items) || !Number.isSafeInteger(index.total) ||
-            index.total !== index.items.length ||
-            index.items.some((item, index) =>
-              item.lessonIndex !== index ||
-              typeof item.id !== "string" || !item.id ||
-              !["easy", "medium", "hard"].includes(item.difficulty) ||
-              !Number.isInteger(item.difficultyPage) || item.difficultyPage < 1
-            ) ||
-            new Set(index.items.map(item => item.id)).size !== index.total) {
-          throw new Error("The server returned an invalid lesson index.");
-        }
-        return index;
       }
 
       async loadAvailableLanguages() {
-        const languages = await this.requestJSON("/api/languages");
-        if (!Array.isArray(languages) || !languages.some(language => language.code === "en")) {
-          throw new Error("The server did not provide a valid language list.");
+        if (!this.languagesRequest) {
+          this.languagesRequest = this.requestJSON("/api/languages")
+            .then(languages => {
+              if (!Array.isArray(languages) || !languages.some(language => language.code === "en")) {
+                throw new Error("The server did not provide a valid language list.");
+              }
+              return languages;
+            })
+            .catch(error => {
+              this.languagesRequest = null;
+              throw error;
+            });
         }
-        this.$languageSelect.empty();
-        languages.forEach(language => {
-          this.$languageSelect.append($("<option>").val(language.code).text(language.name));
-        });
+        const languages = await this.languagesRequest;
+        const options = languages.map(language =>
+          $("<option>").val(language.code).text(language.name));
+        this.$languageSelect.empty().append(options);
         return languages;
       }
 
       // load game content for the specified language
-      async load(languageCode, difficulty = lessonLevel, page = lessonPage + 1) {
+      async load(languageCode, difficulty = lessonLevel, page = lessonPage + 1, path = lessonPath) {
         setContentLoading(true);
         try {
           const [content, index] = await Promise.all([
-            this.fetchLessonPage(languageCode, difficulty, page),
+            this.fetchLessonPage(languageCode, difficulty, page, path),
             this.languageCode === languageCode && this.lessonIndex
               ? Promise.resolve(this.lessonIndex)
               : this.fetchLessonIndex(languageCode)
@@ -372,6 +411,7 @@
           this.lessonIndex = index;
           this.content = content;
           this.languageCode = languageCode;
+          this.activePageKey = this.lessonPageKey(languageCode, difficulty, page, path);
           try {
             localStorage.setItem("eudapolis.language", languageCode);
           } catch {
@@ -391,7 +431,12 @@
         if (!this.languageCode) throw new Error("A language must be loaded before lessons.");
         const content = await this.fetchLessonPage(this.languageCode, difficulty, page, path);
         this.content = { ...this.content, ...content };
+        this.activePageKey = this.lessonPageKey(this.languageCode, difficulty, page, path);
         return content;
+      }
+
+      hasActiveLessonPage(difficulty, page, path = lessonPath) {
+        return this.activePageKey === this.lessonPageKey(this.languageCode, difficulty, page, path);
       }
     }
 
@@ -455,8 +500,10 @@
       return languages.find(language => language.code === savedLanguage) ?? defaultLanguage;
     }
 
-    async function loadLanguage(languageCode) {
-      const content = await localeService.load(languageCode, lessonLevel, lessonPage + 1);
+    async function loadLanguage(languageCode, {
+      difficulty = lessonLevel, page = lessonPage + 1, path = lessonPath
+    } = {}) {
+      const content = await localeService.load(languageCode, difficulty, page, path);
       backgroundMusic.render();
       renderCityMapCaption();
       if (selectedMap) $("#city-map-name").text(cityMapDisplayName(selectedMap));
@@ -1008,7 +1055,7 @@
       $("#simulation-results-open").prop("hidden", false);
     }
 
-    async function loadGameProgress({ ignoreShadow = false } = {}) {
+    async function prepareGameProgress({ ignoreShadow = false } = {}) {
       progressReady = false;
       progressPaused = false;
       progressConflict = false;
@@ -1034,29 +1081,39 @@
           progressPaused = progressConflict = true;
         }
       }
-      if (state) {
-        await loadLessonDetails([
-          state.currentLesson,
-          state.quiz?.lessonId,
-          state.quizResult?.lessonId
-        ]);
-        applyGameSnapshot(state);
-      }
-      else {
+      if (!state) {
         const pathResponse = await fetch("/api/lesson-path", { cache: "no-store" });
         const path = await pathResponse.json();
         if (!pathResponse.ok) throw new Error(path.detail || `Could not create lesson path: HTTP ${pathResponse.status}`);
-        applyGameSnapshot({
+        state = {
           schemaVersion: 1, catalogVersion: CATALOG_VERSION, placements: [], mastery: {}, lessonPath: path.lessons, energy: 6,
           notes: [], drafts: {}, selectedBuilding: "home", currentLesson: null, quiz: null, quizResult: null,
           lessonLevel: "easy", lessonPage: 0, buildingCategory: "housing", lastRunId: null,
           camera: null,
           previousSimulationScore: null, cityChangesSinceRun: 0, simulationAttemptCount: 0
-        });
+        };
         progressSaved = "";
       }
+      if (!Array.isArray(state.lessonPath) ||
+          !["easy", "medium", "hard"].includes(state.lessonLevel) ||
+          !Number.isSafeInteger(state.lessonPage) || state.lessonPage < 0) {
+        throw new Error("Saved progress contains an invalid lesson page.");
+      }
+      return { state, shadow };
+    }
+
+    async function loadGameProgress({ ignoreShadow = false, preparedProgress = null } = {}) {
+      const { state, shadow } = preparedProgress || await prepareGameProgress({ ignoreShadow });
+      await loadLessonDetails([
+        state.currentLesson,
+        state.quiz?.lessonId,
+        state.quizResult?.lessonId
+      ], state.lessonPath);
+      applyGameSnapshot(state);
       lessonPage = Math.min(lessonPage, lessonPageCount(lessonLevel) - 1);
-      await loadLessonPage({ page: lessonPage + 1, render: false });
+      if (!localeService.hasActiveLessonPage(lessonLevel, lessonPage + 1, lessonPath)) {
+        await loadLessonPage({ page: lessonPage + 1, render: false });
+      }
       if (appInitialized) {
         renderCityScene();
         renderInterface();
@@ -4382,26 +4439,52 @@
 
       async initialize() {
         try {
-          const configResponse = await fetch("/api/config", { cache: "no-store" });
-          if (!configResponse.ok) throw new Error("Game configuration could not be loaded.");
-          const applicationConfig = await configResponse.json();
+          const fetchStartupJSON = async (url, options, errorMessage) => {
+            const response = await fetch(url, options);
+            if (!response.ok) throw new Error(errorMessage);
+            return response.json();
+          };
+          const [
+            applicationConfig,
+            selectedMapResponse,
+            authConfig,
+            nextProfileState,
+            languages
+          ] = await Promise.all([
+            fetchStartupJSON(
+              "/api/config",
+              { cache: "no-store" },
+              "Game configuration could not be loaded."
+            ),
+            selectedMapId
+              ? fetchStartupJSON(
+                `/api/city-maps/${encodeURIComponent(selectedMapId)}?language=en`,
+                { cache: "no-store" },
+                "Map could not be loaded."
+              )
+              : Promise.resolve(null),
+            window.EUDAPOLIS_AUTH_CONFIG
+              ? Promise.resolve(window.EUDAPOLIS_AUTH_CONFIG)
+              : fetchStartupJSON(
+                "/api/auth/config",
+                { cache: "no-store" },
+                "Authentication configuration could not be loaded."
+              ),
+            fetchStartupJSON(
+              "/api/profile",
+              { headers: mapHeaders() },
+              "User profile could not be loaded."
+            ),
+            localeService.loadAvailableLanguages()
+          ]);
           defaultGrid = applicationConfig.grid;
-          if (selectedMapId) {
-            const mapResponse = await fetch(`/api/city-maps/${encodeURIComponent(selectedMapId)}?language=en`, { cache: "no-store" });
-            if (!mapResponse.ok) throw new Error(`Map could not be loaded (HTTP ${mapResponse.status}).`);
-            selectedMap = await mapResponse.json();
+          if (selectedMapResponse) {
+            selectedMap = selectedMapResponse;
             selectedMapId = selectedMap.id;
           }
           configureGrid(selectedMap ? selectedMap.metadata.grid : applicationConfig.grid);
-          if (!window.EUDAPOLIS_AUTH_CONFIG) {
-            const authResponse = await fetch("/api/auth/config");
-            if (!authResponse.ok) throw new Error("Authentication configuration could not be loaded.");
-            GOOGLE_CONFIG = await authResponse.json();
-          }
-          const profileResponse = await fetch("/api/profile", { headers: mapHeaders() });
-          if (!profileResponse.ok) throw new Error("User profile could not be loaded.");
-          profileState = await profileResponse.json();
-          const languages = await localeService.loadAvailableLanguages();
+          GOOGLE_CONFIG = authConfig;
+          profileState = nextProfileState;
           let savedLanguage = new URL(window.location.href).searchParams.get("language");
           try {
             savedLanguage ||= localStorage.getItem("eudapolis.language");
@@ -4409,9 +4492,14 @@
             // The URL preference and configured language remain available.
           }
           const preferredLanguage = selectInitialLanguage(languages, savedLanguage, applicationConfig.default_language);
-          await loadLanguage(preferredLanguage.code);
+          const preparedProgress = await prepareGameProgress();
+          await loadLanguage(preferredLanguage.code, {
+            difficulty: preparedProgress.state.lessonLevel,
+            page: preparedProgress.state.lessonPage + 1,
+            path: preparedProgress.state.lessonPath
+          });
           this.$languageSelect.prop("disabled", false);
-          await loadGameProgress();
+          await loadGameProgress({ preparedProgress });
           progressReady = false;
           this.$languageSelect.prop("disabled", false);
           $("#history-open").prop("disabled", false);
