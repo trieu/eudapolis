@@ -318,8 +318,8 @@ class PanelIconTests(unittest.TestCase):
             css.index(".simulation-summary-generated-media > img {"):
             css.index(".simulation-summary-image-status {")
         ]
-        self.assertIn("max-height: 28rem;", image_rule)
-        self.assertIn("width: auto;", image_rule)
+        self.assertIn("width: 100%;", image_rule)
+        self.assertIn("aspect-ratio: 16 / 9;", image_rule)
         self.assertIn("object-fit: contain;", image_rule)
         self.assertIn("justify-items: center;", css[
             css.index(".simulation-summary-generated-media {"):
