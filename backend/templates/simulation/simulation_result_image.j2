@@ -34,15 +34,23 @@ Use simulation facts as the **single source of truth**. Translate the final outc
 
 ## Strict Typography & Content
 
-Short and compact text inside the scene, including:
-- City names, labels, captions, signs, and advertisements.
-- Numbers, statistics, charts, or floating UI elements.
-- {{language_text}} or text copied from simulation data.
+Use only one small, compact simulation-summary label in the scene.
 
-## Text Accuracy Rules
-- Spell every {{language_text}} string above with 100% exact diacritics and spacing.
-- Use natural Sentence/Title Case (avoid ALL CAPS) to preserve diacritic clarity.
-- Keep all text short, compact, and unobstructed; do not generate extra captions, paragraphs, or background ads.
+- Include only the final year, final outcome, and final score. For Vietnamese, use:
+  - "{{language_text}} — Kết thúc mô phỏng Năm [year]"
+  - "Kết quả: [outcome]"
+  - "Điểm số: [score]/100"
+- For English, use:
+  - "{{language_text}} — Simulation Complete, Year [year]"
+  - "Result: [outcome]"
+  - "Score: [score]/100"
+
+- Do not display wellbeing, wealth, happiness, resilience, population, change-history, event logs.
+- Do not create multiple panels, floating dashboards, cards, charts, bullet lists, or large callout banners.
+- Do not invent a year, score, outcome, or city name; use only the values in the simulation context.
+- Spell every {{language_text}} string with exact diacritics and spacing.
+- Keep the summary text small, unobstructed, and semantically subordinate to the city scene.
+- If the three summary values cannot fit naturally, show only the city name, final outcome, and final score.
 
 ## Final Requirement
 

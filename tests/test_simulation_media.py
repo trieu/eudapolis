@@ -95,7 +95,9 @@ def test_simulation_media_creator_builds_vietnamese_prompt():
     prompt = creator.build_prompt(_simulation_run())
 
     assert "**Language Code:** Vietnamese" in prompt
-    assert "- Vietnamese or text copied from simulation data." in prompt
+    assert "one small, compact simulation-summary label" in prompt
+    assert "Do not display wellbeing, wealth, happiness, resilience" in prompt
+    assert "Điểm số: [score]/100" in prompt
 
 
 def test_simulation_context_to_narrative_uses_meaningful_sentences():
