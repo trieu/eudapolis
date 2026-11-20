@@ -1274,7 +1274,7 @@
       }
     }
 
-    async function postCity(endpoint, input = cityInput()) {
+    async function postCityMediaCreator(endpoint, input = cityInput()) {
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...mapHeaders() },
@@ -1287,7 +1287,7 @@
       return response.json();
     }
 
-    const requestCityMetrics = input => postCity("/api/simulation/metrics", input);
+    const requestCityMetrics = input => postCityMediaCreator("/api/simulation/metrics", input);
 
     async function refreshCityMetrics() {
       const input = cityInput(), key = JSON.stringify(input);
@@ -3003,9 +3003,9 @@
       simulationMedia = { status: "generating" };
       renderSimulationSummary();
       try {
-        const media = await postCity(
+        const media = await postCityMediaCreator(
           `/api/simulation/runs/${encodeURIComponent(runId)}/media/generate`,
-          {},
+        { language_code: currentLanguage() === "vi" ? "vi" : "en" },
         );
         if (requestNumber !== simulationMediaRequest || lastRunId !== runId) {
           return;
@@ -3353,7 +3353,7 @@
       openSimulationResults();
       try {
         const input = cityInput();
-        const result = await postCity("/api/simulation/run", input);
+        const result = await postCityMediaCreator("/api/simulation/run", input);
         if (!Array.isArray(result.timeline) || !result.timeline.length || !result.summary || !result.inputs) {
           throw new Error("Simulation returned incomplete results.");
         }

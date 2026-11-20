@@ -378,14 +378,19 @@ class SimulationMediaCreator:
         self,
         generator: LessonImageGenerator | None = None,
         media_service: LessonMediaService | None = None,
+        language_code: str = "en",
     ) -> None:
         """Create a simulation media workflow with injectable collaborators."""
         self.generator = generator
         self.media_service = media_service or LessonMediaService()
+        if language_code not in ("en", "vi"):
+            raise ImageGenerationError("Unsupported simulation media language")
+        self.language_code = language_code
 
     def existing_media(
         self,
         run: SimulationRun,
+        language_code: str | None = None,
     ) -> dict[str, Any] | None:
         """Return validated persisted media metadata for a completed run."""
         result = run.result
@@ -399,12 +404,18 @@ class SimulationMediaCreator:
             or not isinstance(media.get("prompt"), str)
         ):
             return None
+        requested_language = language_code or self.language_code
+        if requested_language is not None:
+            language_text = "Vietnamese" if requested_language == "vi" else "English"
+            if f"**Language Code:** {language_text}" not in media["prompt"]:
+                return None
         return media
 
     def build_prompt(self, run: SimulationRun) -> str:
         """Render a bounded image prompt from validated simulation output."""
         context = self.build_context(run)
         try:
+            language_text = "Vietnamese" if self.language_code == "vi" else "English"
             environment = Environment(
                 loader=FileSystemLoader(str(PROMPT_DIRECTORY)),
                 undefined=StrictUndefined,
@@ -414,6 +425,7 @@ class SimulationMediaCreator:
             )
             return environment.get_template(PROMPT_TEMPLATE).render(
                 city_name=context.get("city_name") or "Eudapolis",
+                language_text=language_text,
                 simulation_context=simulation_context_to_narrative(context),
             ).strip()
         except TemplateError as error:

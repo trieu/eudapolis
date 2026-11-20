@@ -1,4 +1,6 @@
 import anyio
+from typing import Literal
+from pydantic import BaseModel
 from fastapi import APIRouter, Depends, Query, Request, Response, HTTPException
 from sqlalchemy.orm import Session
 
@@ -23,6 +25,10 @@ router = APIRouter()
 logger = get_logger("backend.api.simulation_media")
 
 IMAGE_GENERATION_FAILURE_DETAIL = "Unable to generate simulation media"
+
+
+class SimulationMediaGenerationRequest(BaseModel):
+    language_code: Literal["en", "vi"] = "en"
 
 
 @router.post("/api/simulation/metrics")
@@ -97,6 +103,7 @@ async def generate_simulation_media(
     run_id: str,
     request: Request,
     response: Response,
+    body: SimulationMediaGenerationRequest | None = None,
     db: Session = Depends(get_db),
 ):
     """Generate and persist a visual projection for one owned run."""
@@ -112,7 +119,8 @@ async def generate_simulation_media(
         raise HTTPException(404, "Simulation run not found")
 
     try:
-        creator = SimulationMediaCreator()
+        language_code = body.language_code if body is not None else "en"
+        creator = SimulationMediaCreator(language_code=language_code)
         existing_media = creator.existing_media(run)
         if existing_media is not None:
             response.headers["Cache-Control"] = "no-store"

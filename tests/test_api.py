@@ -261,6 +261,9 @@ def test_simulation_run_can_generate_owned_result_media(
     generation_calls = []
 
     class FakeSimulationMediaCreator:
+        def __init__(self, *, language_code="en"):
+            self.language_code = language_code
+
         def existing_media(self, run):
             return run.result.get("simulation_media")
 
@@ -330,6 +333,9 @@ def test_simulation_run_media_generation_error_is_stable_bad_gateway(
     run_id = simulation_response.json()["run_id"]
 
     class FailingSimulationMediaCreator:
+        def __init__(self, *, language_code="en"):
+            self.language_code = language_code
+
         def existing_media(self, run):
             return None
 

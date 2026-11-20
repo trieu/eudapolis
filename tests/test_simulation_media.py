@@ -81,12 +81,21 @@ def test_simulation_media_creator_builds_result_based_prompt():
     prompt = creator.build_prompt(_simulation_run())
 
     assert "**City:** Test City" in prompt
+    assert "**Language Code:** English" in prompt
     assert "The simulation ended with a fragile city at year 100" in prompt
     assert "strengthen resilience" in prompt
     assert "1 home" in prompt
     assert "heatwave in year 95 reduced resilience by 5" in prompt
     assert "{" not in prompt
-    assert '**Only permitted text:** A small "Eudapolis" watermark' in prompt
+
+
+def test_simulation_media_creator_builds_vietnamese_prompt():
+    creator = SimulationMediaCreator(language_code="vi")
+
+    prompt = creator.build_prompt(_simulation_run())
+
+    assert "**Language Code:** Vietnamese" in prompt
+    assert "- Vietnamese or text copied from simulation data." in prompt
 
 
 def test_simulation_context_to_narrative_uses_meaningful_sentences():
