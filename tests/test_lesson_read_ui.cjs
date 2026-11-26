@@ -47,10 +47,13 @@ test("lesson rendering uses Handlebars templates instead of inline HTML", () => 
   }
   assert.match(indexSource, /class="lesson-media-visual"[^>]+src="\{\{primaryMediaUrl\}\}"/);
   assert.match(lessonRenderer, /primaryMediaUrl: lessonMediaUrl\(lesson\.primaryMediaUrl\)/);
+  assert.match(indexSource, /<youtube-video id="youtube_tag" src="\{\{primaryVideoUrl\}\}"><\/youtube-video>/);
+  assert.match(lessonRenderer, /primaryVideoUrl: lessonVideoUrl\(lesson\.primaryVideoUrl\)/);
 });
 
 test("lesson content renderer parses after moving note and quiz controls into the dialog", () => {
   assert.doesNotThrow(() => new Function(lessonContentRenderer));
+  assert.match(source, /function lessonVideoUrl\(value\)[\s\S]*new Set\(\[/);
 });
 
 test("restoring saved progress does not open the lesson dialog automatically", () => {

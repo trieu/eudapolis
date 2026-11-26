@@ -11,9 +11,10 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session, load_only
 
 from backend.config import config
-from backend.simulation.simulation import CONTENT_UNAVAILABLE_DETAIL
 from backend.models.building import Building
 from backend.models.lesson import Lesson
+from backend.simulation.simulation import CONTENT_UNAVAILABLE_DETAIL
+from backend.services.lesson_media import valid_youtube_video_url
 from backend.services.lesson_progression import LESSON_PATH_LENGTH, lesson_category
 from backend.utils import redis_utils
 from backend.utils.catalog import load_catalog
@@ -203,6 +204,8 @@ def _published_lesson_index(
             Lesson.sort_order,
             Lesson.difficulty,
             Lesson.metadata_json,
+            Lesson.primary_media_url,
+            Lesson.primary_video_url,
         )
     ).where(
         Lesson.language_code == language,
@@ -227,6 +230,7 @@ def _published_lesson_index(
             "sortOrder": lesson.sort_order,
             "difficulty": lesson.difficulty,
             "primaryMediaUrl": lesson.primary_media_url,
+            "primaryVideoUrl": valid_youtube_video_url(lesson.primary_video_url),
             "unlockCategoryId": lesson_category(lesson, category_ids),
             "difficultyPage": difficulty_index // LESSON_PAGE_SIZE + 1,
         })
@@ -407,6 +411,7 @@ def _serialize_lessons(
             "title": lesson.title,
             "difficulty": lesson.difficulty,
             "primaryMediaUrl": lesson.primary_media_url,
+            "primaryVideoUrl": valid_youtube_video_url(lesson.primary_video_url),
             "unlockCategoryId": lesson_category(lesson, category_ids),
             "lessonIndex": lesson_indexes[lesson.key],
         }

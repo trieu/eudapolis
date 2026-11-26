@@ -125,7 +125,7 @@
     <nav class="mobile-section-nav" role="tablist" aria-label="Quick navigation"
       data-i18n-aria-label="quickNavigation">
       <button type="button" class="mobile-section-tab" id="mobile-tab-city" role="tab"
-        aria-selected="true" aria-controls="city-section build-menu-section" data-mobile-tab="city" tabindex="0">
+        aria-selected="true" aria-controls="city-section city-video-section build-menu-section" data-mobile-tab="city" tabindex="0">
         <i class="bi bi-map" aria-hidden="true"></i><span data-i18n="city">City</span>
       </button>
       <button type="button" class="mobile-section-tab" id="mobile-tab-learn" role="tab"
@@ -147,7 +147,7 @@
     <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(340px,.85fr)]">
       <div class="grid min-w-0 content-start gap-5">
         <section id="city-section" class="panel min-w-0 overflow-hidden p-3 sm:p-4"
-          data-mobile-tab-view="city">
+          data-mobile-tab-view="city" hidden>
         <div class="city-heading mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
           <div class="heading-with-icon">
             <i class="bi bi-buildings heading-icon" aria-hidden="true"></i>
@@ -279,6 +279,25 @@
           <button type="button" id="progress-download" class="secondary-btn" data-i18n="progressDownload" hidden>Download unsaved progress</button>
           <button type="button" id="progress-use-saved" class="secondary-btn" data-i18n="progressUseSaved" hidden>Use saved version</button>
         </div>
+        </section>
+
+        <section id="city-video-section" class="panel min-w-0 overflow-hidden p-3 sm:p-4"
+          data-mobile-tab-view="city" aria-labelledby="city-video-title">
+          <div class="city-heading mb-3 flex items-center justify-between gap-3 px-1">
+            <div class="heading-with-icon">
+              <i class="bi bi-play-circle heading-icon" aria-hidden="true"></i>
+              <div>
+                <p class="eyebrow">City introduction</p>
+                <h2 id="city-video-title" class="mt-1 text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">Explore Eudapolis</h2>
+              </div>
+            </div>
+          </div>
+          <video-player>
+            <video-neutral-skin
+              style="display: block; width: 100%; aspect-ratio: 16 / 9; --media-controls-before-start: visible; --media-accent-color: #FF806B;">
+              <youtube-video src="https://www.youtube.com/watch?v=GvWAeuS17W8"></youtube-video>
+            </video-neutral-skin>
+          </video-player>
         </section>
 
         <div class="grid gap-5">
@@ -976,6 +995,13 @@
           <h3 id="lesson-facts-heading" class="lesson-facts-heading">
             <i class="bi bi-lightbulb-fill" aria-hidden="true"></i><span>{{keyIdeasLabel}}</span>
           </h3>
+          {{#if primaryVideoUrl}}
+          <video-player class="lesson-video-player">
+            <video-neutral-skin style="display: block; width: 100%; aspect-ratio: 16 / 9; --media-controls-before-start: visible; --media-accent-color: #FF806B;">
+              <youtube-video id="youtube_tag" src="{{primaryVideoUrl}}"></youtube-video>
+            </video-neutral-skin>
+          </video-player>
+          {{/if}}
           {{#if primaryMediaUrl}}<img class="lesson-media-visual" src="{{primaryMediaUrl}}" alt="{{lessonTitle}}" loading="lazy" decoding="async">{{/if}}
           <ul class="lesson-list">
             {{#each facts}}<li><i class="bi bi-bookmark-check-fill" aria-hidden="true"></i><span>{{this}}</span></li>{{/each}}
@@ -1225,6 +1251,10 @@
   <script src="/script_tags/analytics_config.js"></script>
   <!-- Main JavaScript App -->
   <script type="module" src="app.js"></script>
+
+  <!-- Video.js YouTube plugin -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@videojs/cdn@10.7.0/video-neutral.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@videojs/cdn@10.7.0/media/youtube-video.js"></script>
 </body>
 
 </html>

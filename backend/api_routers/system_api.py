@@ -48,7 +48,11 @@ from backend.services.city_maps import (
 )
 from backend.services.housing import HousingThresholds
 from backend.services.insights_report import generate_insights_report
-from backend.services.lesson_media import LessonMediaService
+from backend.services.lesson_media import (
+    LessonMediaService,
+    normalize_youtube_video_url,
+    valid_youtube_video_url,
+)
 from backend.services import system_management
 from backend.utils.accounts import check_password, hasher, normalize_email
 from backend.utils.catalog import load_catalog
@@ -138,6 +142,7 @@ class LessonPayload(SystemModel):
     difficulty: Literal["easy", "medium", "hard"]
     creator_type: str = Field(default="human", min_length=1, max_length=10)
     creator_id: str | None = Field(default=None, max_length=200)
+    primary_video_url: str | None = Field(default=None, max_length=500)
     impact_scores: dict[str, Any]
     content_json: dict[str, Any] = Field(default_factory=dict)
     answer_key_json: dict[str, Any] = Field(default_factory=dict)
@@ -155,6 +160,15 @@ class LessonPayload(SystemModel):
         }:
             raise ValueError("Unknown building category")
         return self
+
+    @field_validator("primary_video_url")
+    @classmethod
+    def validate_primary_video_url(cls, value: str | None):
+        """Normalize and validate the lesson's optional YouTube URL."""
+        try:
+            return normalize_youtube_video_url(value)
+        except ValueError as error:
+            raise ValueError(str(error)) from error
 
 
 def _validate_building_translations(
@@ -239,6 +253,7 @@ class LessonCopyPayload(SystemModel):
         min_length=2, max_length=16, pattern=r"^[a-z]{2}(?:-[A-Z]{2})?$"
     )
     title: str | None = Field(default=None, max_length=200)
+    primary_video_url: str | None = Field(default=None, max_length=500)
     unlock_category_id: str | None = Field(default=None, max_length=80)
     csrfToken: str = Field(min_length=1, max_length=256)
 
@@ -249,6 +264,15 @@ class LessonCopyPayload(SystemModel):
         }:
             raise ValueError("Unknown building category")
         return self
+
+    @field_validator("primary_video_url")
+    @classmethod
+    def validate_primary_video_url(cls, value: str | None):
+        """Normalize and validate a copied lesson's YouTube URL."""
+        try:
+            return normalize_youtube_video_url(value)
+        except ValueError as error:
+            raise ValueError(str(error)) from error
 
 
 class BuildingCopyPayload(SystemModel):
@@ -386,7 +410,14 @@ def create_lesson(
 ):
     """Create a lesson after validating the manager's CSRF token."""
     consume_csrf(request, db, body.csrfToken)
+    if (
+        current.profile_role != PROFILE_ROLE_ADMIN
+        and body.primary_video_url is not None
+    ):
+        raise HTTPException(403, "Administrator access is required to set lesson video")
     values = body.model_dump(exclude={"csrfToken", "unlock_category_id"})
+    if "primary_video_url" not in body.model_fields_set:
+        values.pop("primary_video_url", None)
     if "unlock_category_id" in body.model_fields_set:
         values["metadata_json"]["unlock_category_id"] = body.unlock_category_id
     lesson = Lesson(**values)
@@ -418,7 +449,15 @@ def update_lesson(
     lesson = db.get(Lesson, lesson_id)
     if lesson is None:
         raise HTTPException(404, "Lesson not found")
+    if (
+        current.profile_role != PROFILE_ROLE_ADMIN
+        and "primary_video_url" in body.model_fields_set
+        and body.primary_video_url != valid_youtube_video_url(lesson.primary_video_url)
+    ):
+        raise HTTPException(403, "Administrator access is required to update lesson video")
     values = body.model_dump(exclude={"csrfToken", "unlock_category_id"})
+    if "primary_video_url" not in body.model_fields_set:
+        values.pop("primary_video_url", None)
     if "unlock_category_id" in body.model_fields_set:
         values["metadata_json"]["unlock_category_id"] = body.unlock_category_id
     for field, value in values.items():
@@ -582,6 +621,11 @@ def copy_lesson(
     source = db.get(Lesson, lesson_id)
     if source is None:
         raise HTTPException(404, "Lesson not found")
+    if (
+        current.profile_role != PROFILE_ROLE_ADMIN
+        and "primary_video_url" in body.model_fields_set
+    ):
+        raise HTTPException(403, "Administrator access is required to set lesson video")
     lesson = Lesson(
         key=body.key,
         language_code=body.language_code,
@@ -589,6 +633,11 @@ def copy_lesson(
         difficulty=source.difficulty,
         creator_type="human",
         creator_id=current.id,
+        primary_video_url=(
+            body.primary_video_url
+            if "primary_video_url" in body.model_fields_set
+            else source.primary_video_url
+        ),
         impact_scores=source.impact_scores,
         content_json=source.content_json,
         answer_key_json=source.answer_key_json,
@@ -619,6 +668,7 @@ def copy_lesson(
             "difficulty",
             "creator_type",
             "creator_id",
+            "primary_video_url",
             "impact_scores",
             "content_json",
             "answer_key_json",

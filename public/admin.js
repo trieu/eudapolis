@@ -901,12 +901,24 @@
         delete payload.id;
         delete payload.primary_media_url;
         delete payload.primary_media_file;
+        if (type === 'lesson' && adminProfile?.profile_role !== 3) {
+            delete payload.primary_video_url;
+        }
         const wasCopy = Boolean(pendingCopy);
         let savedRecord;
         if (wasCopy) {
             const copy = pendingCopy;
             const copyPayload = type === 'lesson'
-                ? { key: payload.key, language_code: payload.language_code, title: payload.title, unlock_category_id: payload.unlock_category_id, csrfToken: payload.csrfToken }
+                ? {
+                    key: payload.key,
+                    language_code: payload.language_code,
+                    title: payload.title,
+                    ...(adminProfile?.profile_role === 3
+                        ? { primary_video_url: payload.primary_video_url || null }
+                        : {}),
+                    unlock_category_id: payload.unlock_category_id,
+                    csrfToken: payload.csrfToken
+                }
                 : { key: payload.key, name: payload.name, purpose: payload.purpose, language_json: payload.language_json, activity_log: payload.activity_log, history: payload.history, csrfToken: payload.csrfToken };
             savedRecord = await apiRequest(`/api/system/${type}s/${encodeURIComponent(copy.id)}/copy`, {
                 method: 'POST',

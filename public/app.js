@@ -1898,6 +1898,40 @@
       }
     }
 
+    function lessonVideoUrl(value) {
+      if (!value) return "";
+      try {
+        const url = new URL(String(value));
+        const host = url.hostname.toLowerCase().replace(/\.$/, "");
+        const youtubeHosts = new Set([
+          "m.youtube.com",
+          "music.youtube.com",
+          "www.youtube.com",
+          "www.youtube-nocookie.com",
+          "youtube-nocookie.com",
+          "youtube.com"
+        ]);
+        const pathParts = url.pathname.split("/").filter(Boolean);
+        const videoId = host === "youtu.be" || host === "www.youtu.be"
+          ? pathParts[0]
+          : pathParts[0] === "watch"
+            ? url.searchParams.get("v")
+            : ["embed", "live", "shorts"].includes(pathParts[0])
+              ? pathParts[1]
+              : "";
+        if (
+          !["http:", "https:"].includes(url.protocol)
+          || (!youtubeHosts.has(host) && host !== "youtu.be" && host !== "www.youtu.be")
+          || !/^[A-Za-z0-9_-]{11}$/.test(videoId || "")
+        ) {
+          return "";
+        }
+        return `https://www.youtube.com/watch?v=${videoId}`;
+      } catch {
+        return "";
+      }
+    }
+
     function renderLessonContent(lessonIndex) {
       const lesson = LESSONS[lessonIndex];
       $("#rd-empty").prop("hidden", true);
@@ -1911,7 +1945,8 @@
         subject: lesson.subject,
         keyIdeasLabel: translate("lessonKeyIdeas"),
         facts: lesson.facts,
-        primaryMediaUrl: lessonMediaUrl(lesson.primaryMediaUrl)
+        primaryMediaUrl: lessonMediaUrl(lesson.primaryMediaUrl),
+        primaryVideoUrl: lessonVideoUrl(lesson.primaryVideoUrl)
       });
       $("#lesson-note-composer").html(renderTemplate("lesson-note-composer-template", {
         thinkingLabel: translate("yourThinking"),
@@ -4230,9 +4265,9 @@
       configureBuildMenuOrder() {
         const mobileLayout = window.matchMedia("(max-width: 767px)");
         const buildMenu = document.getElementById("build-menu-section");
-        const citySection = document.getElementById("city-section");
-        const cityColumn = citySection?.parentElement;
-        const learningGroup = citySection?.nextElementSibling;
+        const cityVideoSection = document.getElementById("city-video-section");
+        const cityColumn = cityVideoSection?.parentElement;
+        const learningGroup = cityVideoSection?.nextElementSibling;
         const sidebar = buildMenu?.parentElement;
 
         if (!buildMenu || !cityColumn || !learningGroup || !sidebar) {
@@ -4241,7 +4276,9 @@
 
         const updateOrder = () => {
           if (mobileLayout.matches) {
-            if (buildMenu.parentElement !== cityColumn || buildMenu.nextElementSibling !== learningGroup) {
+            if (buildMenu.parentElement !== cityColumn
+              || buildMenu.previousElementSibling !== cityVideoSection
+              || buildMenu.nextElementSibling !== learningGroup) {
               cityColumn.insertBefore(buildMenu, learningGroup);
             }
             return;

@@ -80,8 +80,15 @@ class Lesson(Base):
         String(200),
         nullable=True,
     )
-    # URL to the primary media asset (e.g: image, video) for the lesson.
+    # URL to the primary media asset (for example, an image) for the lesson.
     primary_media_url: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True,
+        default=None,
+    )
+
+    # URL to the primary YouTube video for the lesson.
+    primary_video_url: Mapped[str | None] = mapped_column(
         String(500),
         nullable=True,
         default=None,

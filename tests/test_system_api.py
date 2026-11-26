@@ -26,7 +26,7 @@ from backend.utils.accounts import hasher
 from backend.utils.catalog import load_catalog
 from backend.utils.database import get_db
 from backend.api_routers.api_common import digest
-from backend.services.lesson_media import LessonMediaService
+from backend.services.lesson_media import LessonMediaService, normalize_youtube_video_url
 from backend.services.system_management import _media_asset_origin
 
 
@@ -320,6 +320,39 @@ def test_media_filename_stem_distinguishes_language_variants():
     assert filename_for_english == "healthcare-easy-003_en"
     assert filename_for_vietnamese == "healthcare-easy-003_vi"
     assert filename_for_english != filename_for_vietnamese
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (
+            "https://youtu.be/dQw4w9WgXcQ?t=10",
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        ),
+        (
+            "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        ),
+        (None, None),
+        ("", None),
+    ],
+)
+def test_youtube_video_url_is_normalized(value, expected):
+    assert normalize_youtube_video_url(value) == expected
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "https://example.com/video",
+        "https://www.youtube.com/watch",
+        "https://www.youtube.com/watch?v=short",
+        "javascript:alert(1)",
+    ],
+)
+def test_youtube_video_url_rejects_invalid_values(value):
+    with pytest.raises(ValueError):
+        normalize_youtube_video_url(value)
 
 
 def test_lesson_media_is_admin_only_and_supports_url_upload_and_clear(
@@ -919,6 +952,98 @@ def test_manager_sets_and_copies_lesson_unlock_category(system_api):
     assert copied.json()["unlock_category_id"] == "religion"
     invalid = session_request(client, "POST", "/api/system/lessons", "moderator-token",
                               json={**payload, "unlock_category_id": "not-a-category"})
+    assert invalid.status_code == 422
+
+
+def test_lesson_video_is_admin_managed_and_canonicalized(system_api):
+    client, _ = system_api
+    lesson = session_request(
+        client,
+        "GET",
+        "/api/system/lessons",
+        "admin-token",
+    ).json()["items"][0]
+    payload = {
+        key: lesson[key]
+        for key in (
+            "key",
+            "language_code",
+            "title",
+            "difficulty",
+            "creator_type",
+            "creator_id",
+            "impact_scores",
+            "content_json",
+            "answer_key_json",
+            "metadata_json",
+            "unlock_category_id",
+            "status",
+            "sort_order",
+        )
+    }
+    payload.update({
+        "primary_video_url": "https://youtu.be/dQw4w9WgXcQ?t=5",
+        "csrfToken": session_request(
+            client, "GET", "/api/auth/csrf", "admin-token"
+        ).json()["csrfToken"],
+    })
+
+    updated = session_request(
+        client,
+        "PUT",
+        f"/api/system/lessons/{lesson['id']}",
+        "admin-token",
+        json=payload,
+    )
+    assert updated.status_code == 200
+    assert (
+        updated.json()["primary_video_url"]
+        == "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    )
+
+    unchanged = session_request(
+        client,
+        "PUT",
+        f"/api/system/lessons/{lesson['id']}",
+        "moderator-token",
+        json={
+            key: value
+            for key, value in payload.items()
+            if key not in {"primary_video_url", "csrfToken"}
+        } | {"csrfToken": "csrf"},
+    )
+    assert unchanged.status_code == 200
+    assert (
+        unchanged.json()["primary_video_url"]
+        == "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    )
+
+    forbidden = session_request(
+        client,
+        "PUT",
+        f"/api/system/lessons/{lesson['id']}",
+        "moderator-token",
+        json={
+            **payload,
+            "primary_video_url": "https://youtu.be/9bZkp7q19f0",
+            "csrfToken": "csrf",
+        },
+    )
+    assert forbidden.status_code == 403
+
+    invalid = session_request(
+        client,
+        "PUT",
+        f"/api/system/lessons/{lesson['id']}",
+        "admin-token",
+        json={
+            **payload,
+            "primary_video_url": "https://example.com/not-youtube",
+            "csrfToken": session_request(
+                client, "GET", "/api/auth/csrf", "admin-token"
+            ).json()["csrfToken"],
+        },
+    )
     assert invalid.status_code == 422
 
 

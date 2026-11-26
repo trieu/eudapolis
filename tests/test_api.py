@@ -404,6 +404,7 @@ def test_public_lesson_includes_primary_media_url(api):
         )
         assert lesson is not None
         lesson.primary_media_url = "https://example.com/lesson.png"
+        lesson.primary_video_url = "https://youtu.be/dQw4w9WgXcQ"
         lesson_key = lesson.key
         db.commit()
 
@@ -416,6 +417,10 @@ def test_public_lesson_includes_primary_media_url(api):
         item for item in response.json()["lessons"] if item["id"] == lesson_key
     )
     assert lesson_data["primaryMediaUrl"] == "https://example.com/lesson.png"
+    assert (
+        lesson_data["primaryVideoUrl"]
+        == "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    )
 
 
 def test_building_educational_content_is_localized_and_does_not_change_simulation(

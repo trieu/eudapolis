@@ -347,6 +347,7 @@ CREATE TABLE public.edp_lessons (
     creator_type character varying(10) NOT NULL,
     creator_id character varying(200),
     primary_media_url character varying(500),
+    primary_video_url character varying(500),
     impact_scores json NOT NULL,
     content json NOT NULL,
     answer_key json NOT NULL,

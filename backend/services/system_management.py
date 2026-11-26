@@ -94,6 +94,7 @@ def lesson_data(lesson: Lesson) -> dict[str, Any]:
         "creator_type": lesson.creator_type,
         "creator_id": lesson.creator_id,
         "primary_media_url": lesson.primary_media_url,
+        "primary_video_url": lesson.primary_video_url,
         "media_asset_origin": _media_asset_origin(),
         "impact_scores": lesson.impact_scores,
         "content_json": lesson.content_json,

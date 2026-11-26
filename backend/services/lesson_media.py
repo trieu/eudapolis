@@ -41,7 +41,62 @@ MANAGED_UUID_ASSET_NAME = re.compile(
 MANAGED_KEY_ASSET_NAME = re.compile(
     r"^[A-Za-z0-9][A-Za-z0-9._-]{0,159}\.(?:avif|gif|jpg|mp4|ogv|ogg|png|webm|webp)$"
 )
+YOUTUBE_VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
+YOUTUBE_HOSTS = {
+    "m.youtube.com",
+    "music.youtube.com",
+    "www.youtube.com",
+    "www.youtube-nocookie.com",
+    "youtube-nocookie.com",
+    "youtube.com",
+    "youtu.be",
+    "www.youtu.be",
+}
 logger = get_logger("backend.services.lesson_media")
+
+
+def normalize_youtube_video_url(value: str | None) -> str | None:
+    """Normalize a supported YouTube URL to a canonical watch URL."""
+    if value is None:
+        return None
+    normalized = value.strip()
+    if not normalized:
+        return None
+    if len(normalized) > 500 or any(ord(char) < 32 for char in normalized):
+        raise ValueError("YouTube URL must be at most 500 valid characters")
+    try:
+        parsed = urlsplit(normalized)
+    except ValueError as error:
+        raise ValueError("YouTube URL must be an absolute HTTP or HTTPS URL") from error
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if parsed.scheme not in {"http", "https"} or host not in YOUTUBE_HOSTS:
+        raise ValueError("Primary video must be a valid YouTube URL")
+
+    path_parts = [part for part in parsed.path.split("/") if part]
+    video_id = ""
+    query_values = {
+        item.split("=", 1)[0]: item.split("=", 1)[1]
+        for item in parsed.query.split("&")
+        if "=" in item
+    }
+    if host in {"youtu.be", "www.youtu.be"} and path_parts:
+        video_id = path_parts[0]
+    elif path_parts and path_parts[0] == "watch":
+        video_id = query_values.get("v", "")
+    elif len(path_parts) >= 2 and path_parts[0] in {"embed", "live", "shorts"}:
+        video_id = path_parts[1]
+
+    if not YOUTUBE_VIDEO_ID.fullmatch(video_id):
+        raise ValueError("YouTube URL must contain a valid video ID")
+    return f"https://www.youtube.com/watch?v={video_id}"
+
+
+def valid_youtube_video_url(value: str | None) -> str | None:
+    """Return a canonical YouTube URL, suppressing invalid stored values."""
+    try:
+        return normalize_youtube_video_url(value)
+    except ValueError:
+        return None
 
 
 def media_asset_origin() -> str | None:
