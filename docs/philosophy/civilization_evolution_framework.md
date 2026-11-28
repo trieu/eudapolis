@@ -290,43 +290,53 @@ Dòng thời gian dưới đây kết hợp lịch sử kinh tế, tư tưởng,
 
 ## 3. Bảy cuộc chuyển đổi lớn
 
-Nhìn xuyên suốt các giai đoạn, có thể nhận diện bảy cuộc chuyển đổi cấu trúc:
+![Bảy cuộc chuyển đổi lớn](seven-major-human-transitions.png)
+
+Nhìn lại lịch sử nhân loại, có thể nhận ra bảy thay đổi lớn đã làm biến đổi cách con người sinh sống, tổ chức xã hội, tạo ra của cải và phát triển tri thức.
 
 | # | Cuộc chuyển đổi | Từ | Sang |
 |---|---|---|---|
-| 1 | Chuyển đổi sinh kế | Săn bắt, hái lượm | Sản xuất nông nghiệp |
-| 2 | Chuyển đổi chính trị | Bộ lạc | Nhà nước và đế chế |
-| 3 | Chuyển đổi nhận thức | Thần thoại và truyền miệng | Tôn giáo, triết học, khoa học và tri thức có hệ thống |
-| 4 | Chuyển đổi kinh tế | Quyền kiểm soát đất đai | Vốn, công nghiệp và tài chính |
-| 5 | Chuyển đổi sản xuất | Lao động cơ bắp | Máy móc và tự động hóa |
-| 6 | Chuyển đổi thông tin | Ngôn ngữ, chữ viết và in ấn | Internet, dữ liệu và AI |
-| 7 | Chuyển đổi trí tuệ | Trí tuệ sinh học là trung tâm | Trí tuệ cộng tác người–máy |
+| 1 | Sinh kế | Săn bắt, hái lượm | Trồng trọt và chăn nuôi |
+| 2 | Tổ chức xã hội | Bộ lạc, cộng đồng nhỏ | Nhà nước và đế chế |
+| 3 | Tư duy và tri thức | Thần thoại, truyền miệng | Tôn giáo, triết học và khoa học |
+| 4 | Kinh tế và tài sản | Đất đai và nông nghiệp | Vốn, công nghiệp và tài chính |
+| 5 | Sản xuất | Lao động thủ công | Máy móc và tự động hóa |
+| 6 | Thông tin | Ngôn ngữ, chữ viết và in ấn | Internet, dữ liệu và AI |
+| 7 | Trí tuệ | Con người là trung tâm của hoạt động trí tuệ | Con người hợp tác với trí tuệ nhân tạo |
 
-Đây không phải các cuộc thay thế tuyệt đối. Đất đai vẫn quan trọng trong kinh tế số; tôn giáo vẫn tồn tại trong xã hội khoa học; lao động con người vẫn có vai trò trong nền kinh tế tự động hóa.
+Đây không phải là những thay đổi diễn ra một lần rồi thay thế hoàn toàn cái cũ. Các mô hình cũ vẫn tiếp tục tồn tại bên cạnh những mô hình mới. Đất đai vẫn quan trọng trong kinh tế số, tôn giáo vẫn có vai trò trong xã hội hiện đại và con người vẫn giữ vai trò quan trọng trong nền kinh tế tự động hóa.
 
-### 3.1. Bốn lần dịch chuyển quyền lực kinh tế
+### 3.1. Bốn giai đoạn dịch chuyển quyền lực kinh tế
 
-| Mô hình văn minh | Nguồn quyền lực nổi bật | Cơ sở quyền lực |
+Trong lịch sử, quyền lực kinh tế thường tập trung vào những cá nhân hoặc tổ chức kiểm soát các nguồn lực quan trọng nhất của từng thời kỳ.
+
+| Giai đoạn | Nguồn lực tạo ra quyền lực | Cơ sở kiểm soát |
 |---|---|---|
-| Văn minh nông nghiệp | Đất đai và lương thực | Sở hữu đất, thủy lợi, thuế và địa tô |
-| Văn minh công nghiệp | Vốn, nhà máy và năng lượng | Công nghiệp, tài chính và tổ chức sản xuất |
-| Văn minh số | Dữ liệu, mạng lưới và nền tảng | Hạ tầng số, hiệu ứng mạng và quyền kiểm soát thông tin |
-| Văn minh trí tuệ | Trí tuệ, năng lực tính toán (compute) và hệ thống tự động | Năng lực AI, chip, năng lượng, dữ liệu và hệ thống triển khai |
+| Văn minh nông nghiệp | Đất đai và lương thực | Sở hữu đất, nguồn nước và sản lượng nông nghiệp |
+| Văn minh công nghiệp | Vốn, nhà máy và năng lượng | Máy móc, tài chính và năng lực sản xuất |
+| Văn minh số | Dữ liệu, mạng lưới và nền tảng | Hạ tầng số, thông tin và quyền kiểm soát nền tảng |
+| Văn minh trí tuệ | AI, dữ liệu và năng lực tính toán | Mô hình AI, chip, năng lượng và hệ thống tự động |
 
-Đây là mô hình phân tích sự dịch chuyển tương đối của quyền lực kinh tế. Các nguồn quyền lực cũ không biến mất khi nguồn lực mới xuất hiện.
+Đây là cách khái quát sự thay đổi của các nguồn quyền lực kinh tế. Nguồn lực mới không làm mất đi vai trò của nguồn lực cũ. Chúng thường kết hợp và phụ thuộc lẫn nhau.
 
-### 3.2. Cơ chế chuyển dịch quyền lực kinh tế
+### 3.2. Vì sao quyền lực kinh tế thay đổi?
 
-Quyền lực kinh tế không chuyển dịch chỉ vì một công nghệ mới xuất hiện. Sự chuyển dịch diễn ra khi một nguồn lực trở nên quyết định đối với sản xuất, phối hợp và phân bổ thặng dư. Có thể phân tích quá trình này qua bốn cơ chế:
+![Vì sao quyền lực kinh tế thay đổi?](economic-power-infographic.png)
 
-| Cơ chế | Câu hỏi phân tích |
+Một công nghệ mới xuất hiện không có nghĩa quyền lực kinh tế sẽ lập tức thay đổi. Quyền lực chỉ dịch chuyển khi một nguồn lực mới trở nên quan trọng đối với việc sản xuất, tạo ra của cải và kiểm soát hoạt động kinh tế.
+
+Có thể phân tích quá trình này qua bốn câu hỏi:
+
+| Yếu tố | Câu hỏi cần đặt ra |
 |---|---|
-| Kiểm soát nguồn lực | Ai sở hữu hoặc kiểm soát nguồn lực chiến lược? |
-| Mở rộng năng lực | Nguồn lực đó làm tăng năng suất và quy mô sản xuất ra sao? |
-| Điều phối mạng lưới | Hạ tầng, tiêu chuẩn và mạng lưới nào hỗ trợ phối hợp? |
-| Thể chế hóa quyền lực | Quyền kiểm soát được củng cố bằng pháp luật, tài chính và tổ chức thế nào? |
+| **Kiểm soát nguồn lực** | Ai sở hữu hoặc kiểm soát nguồn lực quan trọng? |
+| **Năng lực sản xuất** | Nguồn lực đó giúp tăng năng suất và tạo ra của cải như thế nào? |
+| **Mạng lưới và hạ tầng** | Những hệ thống nào giúp kết nối và phối hợp các hoạt động kinh tế? |
+| **Luật pháp và thể chế** | Những quy định và tổ chức nào bảo vệ quyền sở hữu và duy trì quyền kiểm soát? |
 
-Một nguồn lực chỉ trở thành nền tảng quyền lực khi có thể được tích lũy, bảo vệ, chuyển thành lợi ích và gắn với thể chế phù hợp. Dữ liệu chẳng hạn, không tự động tạo ra quyền lực nếu thiếu năng lực tính toán, năng lượng, tổ chức và quyền kiểm soát việc sử dụng; công nghệ sản xuất cũng không tự động tạo ra thịnh vượng chung nếu quyền sở hữu và phân phối vẫn tập trung. Các lớp quyền lực cũ và mới thường chồng lấn, nên cần hiểu chuyển dịch quyền lực là sự tái cấu trúc quan hệ giữa nguồn lực, công nghệ, thể chế và phân phối, không phải sự thay thế hoàn toàn giữa các thời đại.
+Ví dụ, dữ liệu chỉ thực sự tạo ra lợi thế kinh tế khi được kết hợp với AI, năng lực tính toán, năng lượng và hệ thống khai thác dữ liệu. Tương tự, sở hữu công nghệ sản xuất tiên tiến không đồng nghĩa với việc mọi người đều được hưởng lợi từ năng suất tăng lên.
+
+**Vì vậy, sự dịch chuyển quyền lực kinh tế không đơn giản là thay thế nguồn lực cũ bằng nguồn lực mới. Đó là quá trình thay đổi mối quan hệ giữa tài sản, công nghệ, luật pháp, tổ chức và cách phân chia của cải trong xã hội.**
 
 ---
 
