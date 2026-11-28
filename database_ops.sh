@@ -123,30 +123,13 @@ export_schema() {
 }
 
 upgrade_schema() {
-  local upgrade_file
-  local database_url
   local -a upgrade_files
 
-  if ! command -v psql >/dev/null 2>&1; then
-    echo "The psql client is required for --upgrade-schema." >&2
+  if [[ ! -x "$ROOT/.venv/bin/python" ]]; then
+    echo "Missing .venv. Create it and install dependencies with:" >&2
+    echo "  python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt" >&2
     return 1
   fi
-
-  database_url="$(
-    sed -n \
-      -e 's/^[[:space:]]*DATABASE_URL[[:space:]]*=[[:space:]]*//p' \
-      "$ENV_FILE" |
-      tail -n 1
-  )"
-  if [[ "$database_url" == \"*\" || "$database_url" == \'*\' ]]; then
-    database_url="${database_url:1:${#database_url}-2}"
-  fi
-  if [[ "$database_url" != postgresql://* && "$database_url" != postgresql+*://* ]]; then
-    echo "DATABASE_URL in $ENV_FILE must be a PostgreSQL URL." >&2
-    return 1
-  fi
-  database_url="${database_url/postgresql+psycopg:\/\//postgresql://}"
-  database_url="${database_url/postgresql+psycopg2:\/\//postgresql://}"
 
   if [[ ! -d "$UPGRADE_SCHEMA_DIR" ]]; then
     echo "Upgrade schema directory not found: $UPGRADE_SCHEMA_DIR" >&2
@@ -165,12 +148,32 @@ upgrade_schema() {
   echo "Applying ${#upgrade_files[@]} schema upgrade file(s):" >&2
   printf '  %s\n' "${upgrade_files[@]##*/}" >&2
 
-  {
-    for upgrade_file in "${upgrade_files[@]}"; do
-      printf '\n-- database_ops.sh: %q\n' "${upgrade_file##*/}"
-      cat -- "$upgrade_file"
-    done
-  } | psql "$database_url" --single-transaction --set=ON_ERROR_STOP=1
+  "$ROOT/.venv/bin/python" - "$ENV_FILE" "${upgrade_files[@]}" <<'PY'
+import sys
+from pathlib import Path
+
+from dotenv import dotenv_values
+import psycopg
+
+env_file = Path(sys.argv[1])
+upgrade_files = [Path(value) for value in sys.argv[2:]]
+database_url = dotenv_values(env_file).get("DATABASE_URL")
+if not database_url:
+    raise SystemExit(f"DATABASE_URL is missing from {env_file}")
+
+database_url = str(database_url).strip()
+if database_url.startswith("postgresql+psycopg://"):
+    database_url = database_url.replace("postgresql+psycopg://", "postgresql://", 1)
+elif database_url.startswith("postgresql+psycopg2://"):
+    database_url = database_url.replace("postgresql+psycopg2://", "postgresql://", 1)
+if not database_url.startswith("postgresql://"):
+    raise SystemExit(f"DATABASE_URL in {env_file} must be a PostgreSQL URL")
+
+with psycopg.connect(database_url) as connection:
+    with connection.cursor() as cursor:
+        for upgrade_file in upgrade_files:
+            cursor.execute(upgrade_file.read_text(encoding="utf-8"))
+PY
 
   echo "Schema upgrade completed from: $UPGRADE_SCHEMA_DIR"
 }
