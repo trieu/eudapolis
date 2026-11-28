@@ -184,6 +184,18 @@ def test_upgrade_schema_fails_when_directory_has_no_sql_files(tmp_path):
     assert docker_calls(log) == []
 
 
+def test_upgrade_schema_checks_python_before_searching_for_files(tmp_path):
+    project, bin_dir, log = make_database_ops_project(tmp_path)
+    (project / ".venv" / "bin" / "python").unlink()
+
+    result = run_database_ops(project, bin_dir, log, "--upgrade-schema")
+
+    assert result.returncode != 0
+    assert "Missing .venv" in result.stderr
+    assert "Upgrade schema directory not found" not in result.stderr
+    assert docker_calls(log) == []
+
+
 def test_restore_uses_newest_backup_and_requires_confirmation(tmp_path):
     project, bin_dir, log = make_database_ops_project(tmp_path)
     backup_dir = project / "backups"

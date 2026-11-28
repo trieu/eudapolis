@@ -59,6 +59,11 @@ if [[ "$MODE" != "--upgrade-schema" ]] &&
   echo "Docker and the Docker Compose plugin are required." >&2
   exit 1
 fi
+if [[ "$MODE" == "--upgrade-schema" && ! -x "$ROOT/.venv/bin/python" ]]; then
+  echo "Missing .venv. Create it and install dependencies with:" >&2
+  echo "  python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt" >&2
+  exit 1
+fi
 
 umask 077
 
@@ -124,12 +129,6 @@ export_schema() {
 
 upgrade_schema() {
   local -a upgrade_files
-
-  if [[ ! -x "$ROOT/.venv/bin/python" ]]; then
-    echo "Missing .venv. Create it and install dependencies with:" >&2
-    echo "  python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt" >&2
-    return 1
-  fi
 
   if [[ ! -d "$UPGRADE_SCHEMA_DIR" ]]; then
     echo "Upgrade schema directory not found: $UPGRADE_SCHEMA_DIR" >&2
