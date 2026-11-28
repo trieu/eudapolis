@@ -1037,6 +1037,7 @@ test("touch pinch zooms the camera and prevents two-finger tile selection", () =
   view.updateBuildingMarkers = () => {};
   view.updateHoveredGridCell = () => {};
   view.pickMapTarget = () => [1, 1];
+  view.mapPoint = () => null;
   view.onScheduleSave = delay => saves.push(delay);
 
   view.zoom = 8;
@@ -1069,6 +1070,7 @@ test("two-finger twist rotates the camera without a directional jump", () => {
   view.updateBuildingMarkers = () => {};
   view.updateHoveredGridCell = () => {};
   view.pickMapTarget = () => [1, 1];
+  view.mapPoint = () => null;
 
   const startYaw = view.yaw;
   view.handleMapPointerDown({
@@ -1086,6 +1088,101 @@ test("two-finger twist rotates the camera without a directional jump", () => {
 
   assert.ok(Math.abs(view.yaw - startYaw) > 1);
   assert.ok(view.yaw < startYaw);
+});
+
+test("two-finger midpoint movement pans the map while fingers stay together", () => {
+  const { view } = harness(true);
+  view.cameraEntity = { camera: {}, setPosition() {}, lookAt() {} };
+  view.updateBuildingMarkers = () => {};
+  view.updateHoveredGridCell = () => {};
+  view.pickMapTarget = () => [1, 1];
+  view.mapPoint = (x, y) => ({ x, z: y });
+
+  const startX = view.cameraTargetX;
+  const startZ = view.cameraTargetZ;
+  view.handleMapPointerDown({
+    pointerId: 1, pointerType: "touch", isPrimary: true,
+    button: 0, clientX: 100, clientY: 100, preventDefault() {}
+  });
+  view.handleMapPointerDown({
+    pointerId: 2, pointerType: "touch", isPrimary: false,
+    button: 0, clientX: 140, clientY: 100, preventDefault() {}
+  });
+  view.handleMapPointerMove({
+    pointerId: 1, pointerType: "touch",
+    clientX: 110, clientY: 110, preventDefault() {}
+  });
+  view.handleMapPointerMove({
+    pointerId: 2, pointerType: "touch",
+    clientX: 150, clientY: 110, preventDefault() {}
+  });
+
+  assert.ok(view.cameraTargetX < startX);
+  assert.ok(view.cameraTargetZ < startZ);
+  assert.ok(view.cameraTargetX >= -view.W * view.CELL / 2);
+  assert.ok(view.cameraTargetZ >= -view.H * view.CELL / 2);
+});
+
+test("stationary two-finger touch neither changes nor saves the camera", () => {
+  const { view, selected } = harness(true);
+  const saves = [];
+  view.updateHoveredGridCell = () => {};
+  view.pickMapTarget = () => [2, 3];
+  view.mapPoint = () => null;
+  view.onScheduleSave = delay => saves.push(delay);
+
+  const start = view.getCameraState();
+  view.handleMapPointerDown({
+    pointerId: 1, pointerType: "touch", isPrimary: true,
+    button: 0, clientX: 100, clientY: 100, preventDefault() {}
+  });
+  view.handleMapPointerDown({
+    pointerId: 2, pointerType: "touch", isPrimary: false,
+    button: 0, clientX: 140, clientY: 100, preventDefault() {}
+  });
+  view.handleMapPointerUp({
+    pointerId: 1, pointerType: "touch", clientX: 100, clientY: 100, preventDefault() {}
+  });
+  view.handleMapPointerUp({
+    pointerId: 2, pointerType: "touch", clientX: 140, clientY: 100, preventDefault() {}
+  });
+
+  assert.deepEqual(view.getCameraState(), start);
+  assert.deepEqual(selected, []);
+  assert.deepEqual(saves, []);
+});
+
+test("lost pointer capture preserves a completed multitouch camera change", () => {
+  const { view } = harness(true);
+  const saves = [];
+  view.cameraEntity = { camera: {}, setPosition() {}, lookAt() {} };
+  view.updateBuildingMarkers = () => {};
+  view.updateHoveredGridCell = () => {};
+  view.mapPoint = () => null;
+  view.onScheduleSave = delay => saves.push(delay);
+
+  const startZoom = view.zoom;
+  view.handleMapPointerDown({
+    pointerId: 1, pointerType: "touch", isPrimary: true,
+    button: 0, clientX: 100, clientY: 100, preventDefault() {}
+  });
+  view.handleMapPointerDown({
+    pointerId: 2, pointerType: "touch", isPrimary: false,
+    button: 0, clientX: 140, clientY: 100, preventDefault() {}
+  });
+  view.handleMapPointerMove({
+    pointerId: 2, pointerType: "touch",
+    clientX: 160, clientY: 100, preventDefault() {}
+  });
+  view.handleMapPointerCancel({
+    pointerId: 1, pointerType: "touch"
+  });
+  view.handleMapPointerCancel({
+    pointerId: 2, pointerType: "touch"
+  });
+
+  assert.ok(view.zoom < startZoom);
+  assert.deepEqual(saves, [undefined]);
 });
 
 test("single touch taps select tiles and drags save camera changes", () => {
