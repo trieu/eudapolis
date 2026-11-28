@@ -1,5 +1,6 @@
 import * as pc from "playcanvas";
 import { BuildingRenderer } from "./building-models/BuildingRenderer.js";
+import { WalkingPedestrian } from "./building-models/walking-pedestrian.js";
 
 const NATURAL_AREA_TYPES = new Set([
   "forest",
@@ -22,6 +23,27 @@ const INFLUENCE_ZONE_STYLES = Object.freeze({
   market: { color: "#22c55e", emissive: "#166534" },
   park: { color: "#22c55e", emissive: "#166534" }
 });
+const MAP_CAMERA = Object.freeze({
+  minZoom: .9,
+  maxZoom: 21,
+  minPitch: .55,
+  maxPitch: 1.34,
+  defaultPitch: .82,
+  defaultYaw: -.55,
+  radius: 23,
+  mouseZoomStep: .75,
+  buttonZoomStep: .8,
+  rotateSpeed: .008,
+  tiltSpeed: .006
+});
+const TOUCH_GESTURE = Object.freeze({
+  panDistance: 4,
+  pinchDistance: 4,
+  rotateAngle: .025,
+  tapDistance: 10,
+  mouseDragDistance: 4
+});
+const MOBILE_LAYOUT_QUERY = "(max-width: 767px)";
 
 /**
 * Owns the PlayCanvas city scene, camera, markers, and pointer interaction.
@@ -83,11 +105,13 @@ export class CityMapView {
     this.RX = [];
     this.naturalAreas = new Map();
     this.hoverEffectSignature = null;
-    this.MIN_MAP_ZOOM = 0.9;
-    this.MAX_MAP_ZOOM = 21;
-    this.MIN_MAP_PITCH = .55;
-    this.DEFAULT_MAP_PITCH = .82;
-    this.DEFAULT_MAP_YAW = -.55;
+    this.pedestrians = [];
+    this.pedestrianRoot = null;
+    this.MIN_MAP_ZOOM = MAP_CAMERA.minZoom;
+    this.MAX_MAP_ZOOM = MAP_CAMERA.maxZoom;
+    this.MIN_MAP_PITCH = MAP_CAMERA.minPitch;
+    this.DEFAULT_MAP_PITCH = MAP_CAMERA.defaultPitch;
+    this.DEFAULT_MAP_YAW = MAP_CAMERA.defaultYaw;
     this.zoom = this.defaultMapZoom();
     this.yaw = this.DEFAULT_MAP_YAW;
     this.pitch = this.DEFAULT_MAP_PITCH;
@@ -107,7 +131,7 @@ export class CityMapView {
     this.hovered = null;
     this.cameraTargetX = 0;
     this.cameraTargetZ = 0;
-    this.mapMode = matchMedia("(max-width: 767px)").matches ? "pan" : "rotate";
+    this.mapMode = this.isMobileViewport() ? "pan" : "rotate";
     this.mats = {};
     this.buildingRenderer = new BuildingRenderer(this);
   }
@@ -118,7 +142,7 @@ export class CityMapView {
   }
 
   defaultMapZoom() {
-    const baseZoom = matchMedia("(max-width: 767px)").matches ? 11 : 8.8;
+    const baseZoom = this.isMobileViewport() ? 11 : 8.8;
     const mapScale = Math.max(1, this.W / 15, this.H / 12);
     return Math.min(this.MAX_MAP_ZOOM, baseZoom * mapScale);
   }
@@ -162,10 +186,15 @@ export class CityMapView {
     this.RX = grid.river.slice();
     this.naturalAreas = naturalAreas;
     this.buildingRenderer?.invalidate();
+    if (this.pedestrianRoot) this.initializePedestrians();
   }
 
   setConfiguration(grid) {
     this.setGrid(grid);
+  }
+
+  isMobileViewport() {
+    return matchMedia(MOBILE_LAYOUT_QUERY).matches;
   }
 
   /** Return the serializable camera state used by game progress. */
@@ -188,8 +217,18 @@ export class CityMapView {
       this.pitch = this.DEFAULT_MAP_PITCH;
       this.cameraTargetX = 0;
       this.cameraTargetZ = 0;
-      this.mapMode = matchMedia("(max-width: 767px)").matches ? "pan" : "rotate";
+      this.mapMode = this.isMobileViewport() ? "pan" : "rotate";
     } else {
+      const cameraValues = [
+        state.zoom,
+        state.yaw,
+        state.pitch,
+        state.targetX,
+        state.targetZ
+      ];
+      if (!cameraValues.every(Number.isFinite) || !["pan", "rotate"].includes(state.mode)) {
+        throw new Error("Invalid camera state.");
+      }
       this.zoom = state.zoom;
       this.yaw = state.yaw;
       this.pitch = state.pitch;
@@ -197,7 +236,7 @@ export class CityMapView {
       this.cameraTargetZ = state.targetZ;
       this.mapMode = state.mode;
       this.zoom = this.clampMapZoom(this.zoom);
-      this.pitch = Math.max(this.MIN_MAP_PITCH, Math.min(1.34, this.pitch));
+      this.pitch = Math.max(this.MIN_MAP_PITCH, Math.min(MAP_CAMERA.maxPitch, this.pitch));
     }
 
     this.updateCameraPose();
@@ -329,7 +368,7 @@ export class CityMapView {
   updateCameraPose() {
     if (!this.cameraEntity) return;
 
-    const radius = 23;
+    const radius = MAP_CAMERA.radius;
     const horizontalDistance = radius * Math.cos(this.pitch);
     const cameraX = this.cameraTargetX + Math.sin(this.yaw) * horizontalDistance;
     const cameraY = radius * Math.sin(this.pitch);
@@ -608,7 +647,7 @@ export class CityMapView {
   }
 
   initializeApplication() {
-    const isMobile = matchMedia("(max-width: 767px)").matches;
+    const isMobile = this.isMobileViewport();
     this.app = new pc.Application(this.canvas, {
       graphicsDeviceOptions: { antialias: true, alpha: false }
     });
@@ -660,11 +699,13 @@ export class CityMapView {
     this.effectsRoot = new pc.Entity("Influence zones");
     this.buildingsRoot = new pc.Entity("City buildings");
     this.hoverRoot = new pc.Entity("Tile hover");
+    this.pedestrianRoot = new pc.Entity("Walking pedestrians");
 
     this.app.root.addChild(this.terrainRoot);
     this.app.root.addChild(this.effectsRoot);
     this.app.root.addChild(this.buildingsRoot);
     this.app.root.addChild(this.hoverRoot);
+    this.app.root.addChild(this.pedestrianRoot);
   }
 
   initializeTerrain() {
@@ -769,6 +810,7 @@ export class CityMapView {
 
     this.addRoadNetwork(landMats, road, lane);
     this.addLandscapeTrees(leaf, trunk);
+    this.initializePedestrians();
 
     this.hoverTile = this.addScenePrimitive(
       this.hoverRoot,
@@ -779,6 +821,91 @@ export class CityMapView {
       this.createMaterial("hover", "#7dd3fc", { opacity: .38, emissive: "#0c4a6e" })
     );
     this.hoverTile.enabled = false;
+  }
+
+  initializePedestrians() {
+    if (!this.pedestrianRoot) return;
+
+    this.clearEntityChildren(this.pedestrianRoot);
+    this.pedestrians = [];
+
+    const routes = this.findPedestrianRoutes();
+    if (!routes.length) return;
+
+    const count = Math.min(4, Math.max(2, Math.ceil((this.W * this.H) / 180)));
+    const shirtColors = ["#2563eb", "#dc2626", "#059669", "#d97706"];
+    const skinColors = ["#c68642", "#8d5524", "#e0ac69", "#f1c27d"];
+
+    routes.slice(0, count).forEach((route, index) => {
+      this.pedestrians.push(new WalkingPedestrian({
+        name: `Walking pedestrian ${index + 1}`,
+        app: this.app,
+        parent: this.pedestrianRoot,
+        path: route.path,
+        speed: .32 + (index % 3) * .08,
+        scale: .65,
+        colors: {
+          shirt: shirtColors[index % shirtColors.length],
+          skin: skinColors[index % skinColors.length]
+        }
+      }));
+    });
+
+    if (this.app && !this.pedestrianUpdateHandler) {
+      this.pedestrianUpdateHandler = dt => {
+        if (typeof document !== "undefined" && document.hidden) return;
+        for (const pedestrian of this.pedestrians) pedestrian.update(dt);
+      };
+      this.app.on("update", this.pedestrianUpdateHandler);
+    }
+  }
+
+  findPedestrianRoutes() {
+    const routes = [];
+    const flushSegment = segment => {
+      if (segment.length < 4) return;
+      const start = segment[0];
+      const end = segment[segment.length - 1];
+      routes.push({
+        length: segment.length,
+        path: [
+          [this.gridXToWorld(start.x), .14, this.gridYToWorld(start.y)],
+          [this.gridXToWorld(end.x), .14, this.gridYToWorld(end.y)]
+        ]
+      });
+    };
+
+    for (const y of HORIZONTAL_ROAD_ROWS) {
+      if (y >= this.H) continue;
+      let segment = [];
+      for (let x = 0; x < this.W; x++) {
+        const occupied = this.getBuildingAt?.(x, y);
+        if (this.isRoadTile(x, y) && !occupied) {
+          segment.push({ x, y });
+        } else {
+          flushSegment(segment);
+          segment = [];
+        }
+      }
+      flushSegment(segment);
+    }
+
+    for (const x of VERTICAL_ROAD_COLUMNS) {
+      if (x >= this.W) continue;
+      let segment = [];
+      for (let y = 0; y < this.H; y++) {
+        const occupied = this.getBuildingAt?.(x, y);
+        if (this.isRoadTile(x, y) && !occupied) {
+          segment.push({ x, y });
+        } else {
+          flushSegment(segment);
+          segment = [];
+        }
+      }
+      flushSegment(segment);
+    }
+
+    return routes.sort((a, b) => b.length - a.length);
   }
 
   bindResizeHandler() {
@@ -815,20 +942,15 @@ export class CityMapView {
     this.canvas.addEventListener("contextmenu", event => event.preventDefault());
     this.canvas.addEventListener("wheel", event => {
       event.preventDefault();
-      this.zoom = this.clampMapZoom(this.zoom + Math.sign(event.deltaY) * .75);
-      this.updateCameraPose();
-      this.onScheduleSave(500);
+      if (this.adjustZoom(Math.sign(event.deltaY) * MAP_CAMERA.mouseZoomStep)) {
+        this.onScheduleSave(500);
+      }
     }, { passive: false });
   }
 
   bindMapControls() {
     this.query("#camera-reset").on("click", () => {
-      this.yaw = this.DEFAULT_MAP_YAW;
-      this.pitch = this.DEFAULT_MAP_PITCH;
-      this.zoom = this.defaultMapZoom();
-      this.cameraTargetX = 0;
-      this.cameraTargetZ = 0;
-      this.updateCameraPose();
+      this.resetCamera();
       this.onScheduleSave();
     });
 
@@ -839,16 +961,29 @@ export class CityMapView {
     });
 
     this.query("#zoom-in").on("click", () => {
-      this.zoom = this.clampMapZoom(this.zoom - .8);
-      this.updateCameraPose();
-      this.onScheduleSave();
+      if (this.adjustZoom(-MAP_CAMERA.buttonZoomStep)) this.onScheduleSave();
     });
 
     this.query("#zoom-out").on("click", () => {
-      this.zoom = this.clampMapZoom(this.zoom + .8);
-      this.updateCameraPose();
-      this.onScheduleSave();
+      if (this.adjustZoom(MAP_CAMERA.buttonZoomStep)) this.onScheduleSave();
     });
+  }
+
+  resetCamera() {
+    this.yaw = this.DEFAULT_MAP_YAW;
+    this.pitch = this.DEFAULT_MAP_PITCH;
+    this.zoom = this.defaultMapZoom();
+    this.cameraTargetX = 0;
+    this.cameraTargetZ = 0;
+    this.updateCameraPose();
+  }
+
+  adjustZoom(delta) {
+    const nextZoom = this.clampMapZoom(this.zoom + delta);
+    if (nextZoom === this.zoom) return false;
+    this.zoom = nextZoom;
+    this.updateCameraPose();
+    return true;
   }
 
   mapPoint(clientX, clientY) {
@@ -895,38 +1030,10 @@ export class CityMapView {
       this.canvas.setPointerCapture?.(event.pointerId);
 
       if (this.touchPointers.size >= 2) {
-        const [first, second] = [...this.touchPointers.values()].slice(0, 2);
-        this.pinchStartDistance = Math.hypot(second.x - first.x, second.y - first.y);
-        this.pinchStartZoom = this.zoom;
-        this.pinchStartAngle = Math.atan2(second.y - first.y, second.x - first.x);
-        this.pinchStartYaw = this.yaw;
-        this.pinchStartMidpoint = {
-          x: (first.x + second.x) / 2,
-          y: (first.y + second.y) / 2
-        };
-        this.pinchLastMidpoint = {
-          x: (first.x + second.x) / 2,
-          y: (first.y + second.y) / 2
-        };
-        this.pinchPanActive = false;
-        this.pinchZoomActive = false;
-        this.pinchRotateActive = false;
-        this.touchGestureWasMultitouch = true;
-        this.touchGestureChanged = false;
-        this.dragState = null;
-        this.updateHoveredGridCell(null);
+        this.beginTouchGesture();
       } else {
-        const tile = this.pickMapTarget(event);
-        this.dragState = {
-          pointerId: event.pointerId,
-          x: event.clientX,
-          y: event.clientY,
-          lastX: event.clientX,
-          lastY: event.clientY,
-          moved: false,
-          tile
-        };
-        this.updateHoveredGridCell(tile);
+        this.dragState = this.createDragState(event, this.pickMapTarget(event));
+        this.updateHoveredGridCell(this.dragState.tile);
       }
       return;
     }
@@ -936,17 +1043,42 @@ export class CityMapView {
       return;
     }
 
-    const tile = this.pickMapTarget(event);
-    this.dragState = {
+    this.dragState = this.createDragState(event, this.pickMapTarget(event));
+    this.canvas.setPointerCapture?.(event.pointerId);
+  }
+
+  createDragState(event, tile = null, suppressSelection = false) {
+    return {
       pointerId: event.pointerId,
       x: event.clientX,
       y: event.clientY,
       lastX: event.clientX,
       lastY: event.clientY,
       moved: false,
+      suppressSelection,
       tile
     };
-    this.canvas.setPointerCapture?.(event.pointerId);
+  }
+
+  beginTouchGesture() {
+    const [first, second] = [...this.touchPointers.values()].slice(0, 2);
+    this.pinchStartDistance = Math.hypot(second.x - first.x, second.y - first.y);
+    this.pinchStartZoom = this.zoom;
+    this.pinchStartAngle = Math.atan2(second.y - first.y, second.x - first.x);
+    this.pinchStartYaw = this.yaw;
+    const midpoint = {
+      x: (first.x + second.x) / 2,
+      y: (first.y + second.y) / 2
+    };
+    this.pinchStartMidpoint = midpoint;
+    this.pinchLastMidpoint = { ...midpoint };
+    this.pinchPanActive = false;
+    this.pinchZoomActive = false;
+    this.pinchRotateActive = false;
+    this.touchGestureWasMultitouch = true;
+    this.touchGestureChanged = false;
+    this.dragState = null;
+    this.updateHoveredGridCell(null);
   }
 
   handleMapPointerMove(event) {
@@ -959,56 +1091,7 @@ export class CityMapView {
       });
 
       if (this.touchPointers.size >= 2) {
-        const [first, second] = [...this.touchPointers.values()].slice(0, 2);
-        const currentDistance = Math.hypot(second.x - first.x, second.y - first.y);
-        if (this.pinchStartDistance > 0 && currentDistance > 0) {
-          const midpoint = {
-            x: (first.x + second.x) / 2,
-            y: (first.y + second.y) / 2
-          };
-          const midpointMovement = this.pinchStartMidpoint
-            ? Math.hypot(
-              midpoint.x - this.pinchStartMidpoint.x,
-              midpoint.y - this.pinchStartMidpoint.y
-            )
-            : 0;
-          this.pinchPanActive ||= midpointMovement >= 4;
-          if (this.pinchPanActive && this.pinchLastMidpoint) {
-            this.panCameraFromPointer(
-              {
-                lastX: this.pinchLastMidpoint.x,
-                lastY: this.pinchLastMidpoint.y
-              },
-              {
-                clientX: midpoint.x,
-                clientY: midpoint.y
-              }
-            );
-            this.touchGestureChanged = true;
-          }
-          this.pinchLastMidpoint = midpoint;
-
-          this.pinchZoomActive ||= Math.abs(currentDistance - this.pinchStartDistance) >= 4;
-          if (this.pinchZoomActive) {
-            this.zoom = this.clampMapZoom(
-              this.pinchStartZoom * this.pinchStartDistance / currentDistance
-            );
-            this.touchGestureChanged = true;
-          }
-
-          const currentAngle = Math.atan2(second.y - first.y, second.x - first.x);
-          const angleDelta = Math.atan2(
-            Math.sin(currentAngle - this.pinchStartAngle),
-            Math.cos(currentAngle - this.pinchStartAngle)
-          );
-          this.pinchRotateActive ||= Math.abs(angleDelta) >= .025;
-          if (this.pinchRotateActive) {
-            this.yaw = this.pinchStartYaw + angleDelta;
-            this.touchGestureChanged = true;
-          }
-
-          if (this.touchGestureChanged) this.updateCameraPose();
-        }
+        this.updateTouchGesture();
         return;
       }
     }
@@ -1028,7 +1111,9 @@ export class CityMapView {
 
     const deltaX = event.clientX - dragState.lastX;
     const deltaY = event.clientY - dragState.lastY;
-    const dragThreshold = event.pointerType === "touch" ? 10 : 4;
+    const dragThreshold = event.pointerType === "touch"
+      ? TOUCH_GESTURE.tapDistance
+      : TOUCH_GESTURE.mouseDragDistance;
     const distance = Math.hypot(event.clientX - dragState.x, event.clientY - dragState.y);
     if (distance > dragThreshold) dragState.moved = true;
 
@@ -1036,8 +1121,11 @@ export class CityMapView {
       if (this.mapMode === "pan") {
         this.panCameraFromPointer(dragState, event);
       } else {
-        this.yaw -= deltaX * .008;
-        this.pitch = Math.max(this.MIN_MAP_PITCH, Math.min(1.34, this.pitch + deltaY * .006));
+        this.yaw -= deltaX * MAP_CAMERA.rotateSpeed;
+        this.pitch = Math.max(
+          this.MIN_MAP_PITCH,
+          Math.min(MAP_CAMERA.maxPitch, this.pitch + deltaY * MAP_CAMERA.tiltSpeed)
+        );
       }
       this.updateCameraPose();
     }
@@ -1049,7 +1137,7 @@ export class CityMapView {
   panCameraFromPointer(dragState, event) {
     const previousPoint = this.mapPoint(dragState.lastX, dragState.lastY);
     const currentPoint = this.mapPoint(event.clientX, event.clientY);
-    if (!previousPoint || !currentPoint) return;
+    if (!previousPoint || !currentPoint) return false;
 
     const maxX = this.W * this.CELL / 2;
     const maxZ = this.H * this.CELL / 2;
@@ -1061,6 +1149,60 @@ export class CityMapView {
       -maxZ,
       Math.min(maxZ, this.cameraTargetZ + previousPoint.z - currentPoint.z)
     );
+    return true;
+  }
+
+  updateTouchGesture() {
+    const [first, second] = [...this.touchPointers.values()].slice(0, 2);
+    const currentDistance = Math.hypot(second.x - first.x, second.y - first.y);
+    if (this.pinchStartDistance <= 0 || currentDistance <= 0) return;
+
+    const midpoint = {
+      x: (first.x + second.x) / 2,
+      y: (first.y + second.y) / 2
+    };
+    const midpointMovement = this.pinchStartMidpoint
+      ? Math.hypot(
+        midpoint.x - this.pinchStartMidpoint.x,
+        midpoint.y - this.pinchStartMidpoint.y
+      )
+      : 0;
+    this.pinchPanActive ||= midpointMovement >= TOUCH_GESTURE.panDistance;
+    if (this.pinchPanActive && this.pinchLastMidpoint) {
+      const changed = this.panCameraFromPointer(
+        {
+          lastX: this.pinchLastMidpoint.x,
+          lastY: this.pinchLastMidpoint.y
+        },
+        { clientX: midpoint.x, clientY: midpoint.y }
+      );
+      this.touchGestureChanged ||= changed;
+    }
+    this.pinchLastMidpoint = midpoint;
+
+    this.pinchZoomActive ||=
+      Math.abs(currentDistance - this.pinchStartDistance) >= TOUCH_GESTURE.pinchDistance;
+    if (this.pinchZoomActive) {
+      const nextZoom = this.clampMapZoom(
+        this.pinchStartZoom * this.pinchStartDistance / currentDistance
+      );
+      this.touchGestureChanged ||= nextZoom !== this.zoom;
+      this.zoom = nextZoom;
+    }
+
+    const currentAngle = Math.atan2(second.y - first.y, second.x - first.x);
+    const angleDelta = Math.atan2(
+      Math.sin(currentAngle - this.pinchStartAngle),
+      Math.cos(currentAngle - this.pinchStartAngle)
+    );
+    this.pinchRotateActive ||= Math.abs(angleDelta) >= TOUCH_GESTURE.rotateAngle;
+    if (this.pinchRotateActive) {
+      const nextYaw = this.pinchStartYaw + angleDelta;
+      this.touchGestureChanged ||= nextYaw !== this.yaw;
+      this.yaw = nextYaw;
+    }
+
+    if (this.touchGestureChanged) this.updateCameraPose();
   }
 
   handleMapPointerUp(event) {
@@ -1069,20 +1211,7 @@ export class CityMapView {
       this.touchPointers.delete(event.pointerId);
 
       if (this.touchPointers.size === 1) {
-        const [pointerId, point] = [...this.touchPointers.entries()][0];
-        this.dragState = {
-          pointerId,
-          x: point.x,
-          y: point.y,
-          lastX: point.x,
-          lastY: point.y,
-          moved: false,
-          suppressSelection: true,
-          tile: null
-        };
-        this.pinchStartDistance = 0;
-        this.pinchStartAngle = 0;
-        this.pinchLastMidpoint = null;
+        this.continueWithRemainingTouchPointer();
         return;
       }
 
@@ -1117,20 +1246,7 @@ export class CityMapView {
         this.resetTouchGesture();
         if (changed) this.onScheduleSave();
       } else if (this.touchPointers.size === 1) {
-        const [pointerId, point] = [...this.touchPointers.entries()][0];
-        this.dragState = {
-          pointerId,
-          x: point.x,
-          y: point.y,
-          lastX: point.x,
-          lastY: point.y,
-          moved: false,
-          suppressSelection: true,
-          tile: null
-        };
-        this.pinchStartDistance = 0;
-        this.pinchStartAngle = 0;
-        this.pinchLastMidpoint = null;
+        this.continueWithRemainingTouchPointer();
       }
       return;
     }
@@ -1138,9 +1254,25 @@ export class CityMapView {
     if (this.dragState?.pointerId === event.pointerId) this.dragState = null;
   }
 
-  resetTouchGesture() {
+  continueWithRemainingTouchPointer() {
+    const [pointerId, point] = [...this.touchPointers.entries()][0];
+    if (pointerId === undefined) return;
+    this.dragState = this.createDragState(
+      { pointerId, clientX: point.x, clientY: point.y },
+      null,
+      true
+    );
     this.pinchStartDistance = 0;
     this.pinchStartAngle = 0;
+    this.pinchStartMidpoint = null;
+    this.pinchLastMidpoint = null;
+  }
+
+  resetTouchGesture() {
+    this.pinchStartDistance = 0;
+    this.pinchStartZoom = this.zoom;
+    this.pinchStartAngle = 0;
+    this.pinchStartYaw = this.yaw;
     this.pinchStartMidpoint = null;
     this.pinchLastMidpoint = null;
     this.pinchPanActive = false;

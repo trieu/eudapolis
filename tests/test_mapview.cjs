@@ -8,10 +8,14 @@ const root = path.join(__dirname, "..");
 const catalog = JSON.parse(readFileSync(path.join(root, "data/seed/catalog.json"), "utf8"));
 
 class Entity {
-  constructor(name) { this.name = name; this.children = []; this.enabled = true; }
+  constructor(name) { this.name = name; this.children = []; this.enabled = true; this.localPosition = [0, 0, 0]; this.localEulerAngles = [0, 0, 0]; }
   addChild(child) { this.children.push(child); child.parent = this; }
   setPosition(...position) { this.position = position; }
+  setLocalPosition(...position) { this.localPosition = position; }
+  getLocalPosition() { return { x: this.localPosition[0], y: this.localPosition[1], z: this.localPosition[2] }; }
   setLocalScale(...scale) { this.scale = scale; }
+  setLocalEulerAngles(...angles) { this.localEulerAngles = angles; }
+  addComponent(type, component) { this[type] = component; }
   findComponents(type) {
     return [...(this[type] ? [this[type]] : []), ...this.children.flatMap(child => child.findComponents(type))];
   }
@@ -24,7 +28,30 @@ class Vec3 {
   set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; }
 }
 
-const pc = { Entity, Vec3 };
+class Color {
+  fromString() { return this; }
+}
+class StandardMaterial {
+  update() {}
+}
+class Mesh {
+  setPositions() {}
+  setNormals() {}
+  setUvs() {}
+  setIndices() {}
+  update() {}
+}
+class MeshInstance {
+  constructor(mesh, material) {
+    this.mesh = mesh;
+    this.material = material;
+  }
+}
+
+const pc = {
+  Entity, Vec3, Color, StandardMaterial, Mesh, MeshInstance,
+  PRIMITIVE_TRIANGLES: 4, BLEND_NORMAL: 1
+};
 let mobileViewport = false;
 const document = { createElement: () => ({
   dataset: {}, classList: { toggle() {}, add() {}, remove() {} },
@@ -90,9 +117,13 @@ const renderer = loadModule("building-models/BuildingRenderer.js", {
   "./footprints.js": footprints,
   "./registry.js": registry
 });
+const walkingPedestrian = loadModule("building-models/walking-pedestrian.js", {
+  playcanvas: pc
+});
 const mapViewModule = loadModule("mapview.js", {
   playcanvas: pc,
-  "./building-models/BuildingRenderer.js": renderer
+  "./building-models/BuildingRenderer.js": renderer,
+  "./building-models/walking-pedestrian.js": walkingPedestrian
 });
 
 function harness(isMobile = false) {
@@ -1030,6 +1061,26 @@ test("saved camera state supports close building inspection and stays within zoo
   assert.equal(view.zoom, view.MAX_MAP_ZOOM);
 });
 
+test("saved camera state rejects non-finite values and invalid modes", () => {
+  const { view } = harness();
+  const valid = {
+    zoom: 8,
+    yaw: .3,
+    pitch: 1,
+    targetX: 2,
+    targetZ: -1,
+    mode: "pan"
+  };
+  assert.throws(
+    () => view.setCameraState({ ...valid, zoom: Number.NaN }),
+    /Invalid camera state/
+  );
+  assert.throws(
+    () => view.setCameraState({ ...valid, mode: "invalid" }),
+    /Invalid camera state/
+  );
+});
+
 test("touch pinch zooms the camera and prevents two-finger tile selection", () => {
   const { view } = harness(true);
   const saves = [];
@@ -1121,6 +1172,46 @@ test("two-finger midpoint movement pans the map while fingers stay together", ()
   assert.ok(view.cameraTargetZ < startZ);
   assert.ok(view.cameraTargetX >= -view.W * view.CELL / 2);
   assert.ok(view.cameraTargetZ >= -view.H * view.CELL / 2);
+});
+
+test("each configured map creates walking pedestrians on road routes", () => {
+  const { view } = harness(true);
+  view.app = { graphicsDevice: {}, on() {} };
+  view.pedestrianRoot = new Entity("Walking pedestrians");
+  view.createMaterial = (key, hex) => ({ key, hex });
+
+  view.initializePedestrians();
+
+  assert.ok(view.pedestrians.length >= 2);
+  assert.ok(view.pedestrians.length <= 4);
+  for (const pedestrian of view.pedestrians) {
+    assert.equal(pedestrian.path.length, 2);
+    assert.ok(pedestrian.speed > 0);
+    assert.ok(pedestrian.scale >= .6175 && pedestrian.scale <= .6825);
+    assert.ok(pedestrian.entity.findComponents("render").length >= 20);
+    assert.ok(pedestrian.leftArm.elbow);
+    assert.ok(pedestrian.rightLeg.knee);
+  }
+  assert.ok(view.pedestrians.every(({ materials }) => materials === view.pedestrians[0].materials));
+  const modelNames = new Set();
+  const collectNames = entity => {
+    entity.children.forEach(child => {
+      modelNames.add(child.name);
+      collectNames(child);
+    });
+  };
+  collectNames(view.pedestrians[0].entity);
+  for (const feature of [
+    "KangarooPocket", "Hood", "Backpack", "BackpackStrap-1", "LeftSneaker", "LeftSole",
+    "Head", "Face", "HairTuft", "EyeWhite-1", "Nose"
+  ]) {
+    assert.ok(modelNames.has(feature), `pedestrian model is missing ${feature}`);
+  }
+
+  const pedestrian = view.pedestrians[0];
+  const start = [...pedestrian.entity.localPosition];
+  pedestrian.update(.5);
+  assert.notDeepEqual(pedestrian.entity.localPosition, start);
 });
 
 test("stationary two-finger touch neither changes nor saves the camera", () => {
@@ -1242,7 +1333,7 @@ test("zoom buttons and mouse wheel reach and leave the closer limit", () => {
   assert.equal(view.zoom, 0.9);
   assert.equal(view.cameraEntity.camera.orthoHeight, 0.9);
   assert.equal(prevented, true);
-  assert.deepEqual(saves, [undefined, undefined, undefined, undefined, 500, 500]);
+  assert.deepEqual(saves, [undefined, undefined, undefined, 500, 500]);
 });
 
 test("mobile map opens at a closer zoom than the previous default", () => {
