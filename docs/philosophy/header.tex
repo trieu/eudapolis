@@ -1,0 +1,216 @@
+
+% ==========================================================
+% CIVILIZATION EVOLUTION FRAMEWORK
+% Pandoc / XeLaTeX Document Header
+% ==========================================================
+
+% ----------------------------------------------------------
+% 1. PACKAGES
+% ----------------------------------------------------------
+
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{needspace}
+\usepackage{etoolbox}
+
+% xcolor and hyperref are managed by Pandoc.
+% Do not load hyperref or call hypersetup here.
+
+
+% ----------------------------------------------------------
+% 2. COLOR PALETTE
+% ----------------------------------------------------------
+
+\definecolor{NavyBlue}{RGB}{25,55,95}
+\definecolor{MidnightBlue}{RGB}{35,45,65}
+\definecolor{FrameworkGray}{RGB}{115,125,135}
+
+
+% ----------------------------------------------------------
+% 3. PAGE LAYOUT
+% ----------------------------------------------------------
+
+\setlength{\headheight}{18pt}
+\setlength{\headsep}{20pt}
+\setlength{\footskip}{30pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+
+% ----------------------------------------------------------
+% 4. HEADER AND FOOTER
+% ----------------------------------------------------------
+
+\pagestyle{fancy}
+
+\fancyhf{}
+
+\fancyhead[L]{%
+    \small\textcolor{FrameworkGray}{
+        CIVILIZATION EVOLUTION FRAMEWORK
+    }
+}
+
+\fancyhead[R]{%
+    \small\textcolor{FrameworkGray}{
+        2026--2200
+    }
+}
+
+\fancyfoot[L]{%
+    \small\textcolor{FrameworkGray}{
+        Research Framework v1.0
+    }
+}
+
+\fancyfoot[R]{%
+    \small\textcolor{FrameworkGray}{
+        Page \thepage
+    }
+}
+
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+
+% ----------------------------------------------------------
+% 5. PLAIN PAGE STYLE
+% Apply header/footer to TOC and chapter opening pages
+% ----------------------------------------------------------
+
+\fancypagestyle{plain}{
+    \fancyhf{}
+
+    \fancyhead[L]{%
+        \small\textcolor{FrameworkGray}{
+            CIVILIZATION EVOLUTION FRAMEWORK
+        }
+    }
+
+    \fancyhead[R]{%
+        \small\textcolor{FrameworkGray}{
+            2026--2200
+        }
+    }
+
+    \fancyfoot[L]{%
+        \small\textcolor{FrameworkGray}{
+            Research Framework v1.0
+        }
+    }
+
+    \fancyfoot[R]{%
+        \small\textcolor{FrameworkGray}{
+            Page \thepage
+        }
+    }
+
+    \renewcommand{\headrulewidth}{0.3pt}
+    \renewcommand{\footrulewidth}{0.3pt}
+}
+
+
+% ----------------------------------------------------------
+% 6. SECTION TYPOGRAPHY
+% ----------------------------------------------------------
+
+\titleformat{\section}
+    {\Large\bfseries\color{NavyBlue}}
+    {\thesection}
+    {1em}
+    {}
+
+\titleformat{\subsection}
+    {\large\bfseries\color{MidnightBlue}}
+    {\thesubsection}
+    {1em}
+    {}
+
+\titleformat{\subsubsection}
+    {\normalsize\bfseries\color{MidnightBlue}}
+    {\thesubsubsection}
+    {1em}
+    {}
+
+
+% ----------------------------------------------------------
+% 7. SECTION SPACING
+% ----------------------------------------------------------
+
+\titlespacing*{\section}
+    {0pt}
+    {28pt}
+    {14pt}
+
+\titlespacing*{\subsection}
+    {0pt}
+    {20pt}
+    {8pt}
+
+\titlespacing*{\subsubsection}
+    {0pt}
+    {14pt}
+    {6pt}
+
+
+% ----------------------------------------------------------
+% 8. PREVENT ORPHANED HEADINGS
+% ----------------------------------------------------------
+
+\pretocmd{\section}
+    {\needspace{5\baselineskip}}
+    {}{}
+
+\pretocmd{\subsection}
+    {\needspace{4\baselineskip}}
+    {}{}
+
+
+% ----------------------------------------------------------
+% 9. TABLE FORMATTING
+% ----------------------------------------------------------
+
+\renewcommand{\arraystretch}{1.2}
+
+\setlength{\tabcolsep}{6pt}
+
+
+% ----------------------------------------------------------
+% 10. VERTICAL SPACING COMMANDS
+% ----------------------------------------------------------
+
+% Small spacing
+\newcommand{\sectiongap}{
+    \par\addvspace{8pt}
+}
+
+% Medium spacing
+\newcommand{\mediumgap}{
+    \par\addvspace{16pt}
+}
+
+% Large spacing
+\newcommand{\largegap}{
+    \par\addvspace{24pt}
+}
+
+% Explicit page break
+\newcommand{\pagebreakhere}{
+    \clearpage
+}
+
+
+% ----------------------------------------------------------
+% 11. DOCUMENT QUALITY
+% ----------------------------------------------------------
+
+\emergencystretch=3em
+
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
