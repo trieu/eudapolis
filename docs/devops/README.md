@@ -106,7 +106,9 @@ schema exports are private files under `backups/`; `--backup` creates a
 custom-format dump and validates it with `pg_restore --list`, while
 `--export-schema` creates a plain SQL schema-only export. `--upgrade-schema`
 applies every `.sql` file directly under `data/upgrade-schema` in filename
-order, with stop-on-error behavior and a single PostgreSQL transaction.
+order, with stop-on-error behavior and a single PostgreSQL transaction. This
+mode reads `DATABASE_URL` directly from `.env` and runs the host `psql` client;
+it does not start or use Docker.
 `--restore` selects
 the most recently modified `eudapolis-*.dump`, validates it, and requires you
 to type `RESTORE` before replacing database objects represented in the dump.

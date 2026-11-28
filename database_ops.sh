@@ -50,11 +50,12 @@ if [[ ! -r "$ENV_FILE" ]]; then
   echo "Missing readable .env at $ENV_FILE" >&2
   exit 1
 fi
-if [[ ! -f "$COMPOSE_FILE" ]]; then
+if [[ "$MODE" != "--upgrade-schema" && ! -f "$COMPOSE_FILE" ]]; then
   echo "Missing Docker Compose file at $COMPOSE_FILE" >&2
   exit 1
 fi
-if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then
+if [[ "$MODE" != "--upgrade-schema" ]] &&
+  { ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; }; then
   echo "Docker and the Docker Compose plugin are required." >&2
   exit 1
 fi
@@ -123,7 +124,29 @@ export_schema() {
 
 upgrade_schema() {
   local upgrade_file
+  local database_url
   local -a upgrade_files
+
+  if ! command -v psql >/dev/null 2>&1; then
+    echo "The psql client is required for --upgrade-schema." >&2
+    return 1
+  fi
+
+  database_url="$(
+    sed -n \
+      -e 's/^[[:space:]]*DATABASE_URL[[:space:]]*=[[:space:]]*//p' \
+      "$ENV_FILE" |
+      tail -n 1
+  )"
+  if [[ "$database_url" == \"*\" || "$database_url" == \'*\' ]]; then
+    database_url="${database_url:1:${#database_url}-2}"
+  fi
+  if [[ "$database_url" != postgresql://* && "$database_url" != postgresql+*://* ]]; then
+    echo "DATABASE_URL in $ENV_FILE must be a PostgreSQL URL." >&2
+    return 1
+  fi
+  database_url="${database_url/postgresql+psycopg:\/\//postgresql://}"
+  database_url="${database_url/postgresql+psycopg2:\/\//postgresql://}"
 
   if [[ ! -d "$UPGRADE_SCHEMA_DIR" ]]; then
     echo "Upgrade schema directory not found: $UPGRADE_SCHEMA_DIR" >&2
@@ -139,7 +162,6 @@ upgrade_schema() {
     return 1
   fi
 
-  start_postgres
   echo "Applying ${#upgrade_files[@]} schema upgrade file(s):" >&2
   printf '  %s\n' "${upgrade_files[@]##*/}" >&2
 
@@ -148,8 +170,7 @@ upgrade_schema() {
       printf '\n-- database_ops.sh: %q\n' "${upgrade_file##*/}"
       cat -- "$upgrade_file"
     done
-  } | "${COMPOSE[@]}" exec -T postgres sh -c \
-    'exec psql --single-transaction --set=ON_ERROR_STOP=1 --username="$POSTGRES_USER" --dbname="$POSTGRES_DB"'
+  } | psql "$database_url" --single-transaction --set=ON_ERROR_STOP=1
 
   echo "Schema upgrade completed from: $UPGRADE_SCHEMA_DIR"
 }

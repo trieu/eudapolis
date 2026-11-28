@@ -22,6 +22,22 @@ def make_database_ops_project(tmp_path):
 
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
+    psql = bin_dir / "psql"
+    psql.write_text(
+        """#!/usr/bin/env python3
+import json
+import os
+import sys
+
+with open(os.environ["FAKE_PSQL_LOG"], "a", encoding="utf-8") as log:
+    log.write(json.dumps(sys.argv[1:]) + "\\n")
+with open(os.environ["FAKE_UPGRADE_CAPTURE"], "wb") as output:
+    output.write(sys.stdin.buffer.read())
+raise SystemExit(1 if os.environ.get("FAKE_UPGRADE_FAIL") == "1" else 0)
+""",
+        encoding="utf-8",
+    )
+    psql.chmod(0o755)
     docker = bin_dir / "docker"
     docker.write_text(
         """#!/usr/bin/env python3
@@ -73,8 +89,10 @@ def run_database_ops(project, bin_dir, log, mode, *, input_text=None, extra_env=
         "PATH": f"{bin_dir}{os.pathsep}{os.defpath}",
         "FAKE_DOCKER_LOG": str(log),
         "FAKE_RESTORE_CAPTURE": str(log.parent / "restored-archive.dump"),
+        "FAKE_PSQL_LOG": str(log.parent / "psql-calls.jsonl"),
         "FAKE_UPGRADE_CAPTURE": str(log.parent / "upgrade-schema.sql"),
         "FAKE_RESTORE_FAIL": "0",
+        "FAKE_UPGRADE_FAIL": "0",
         **(extra_env or {}),
     }
     return subprocess.run(
@@ -89,6 +107,8 @@ def run_database_ops(project, bin_dir, log, mode, *, input_text=None, extra_env=
 
 
 def docker_calls(log):
+    if not log.exists():
+        return []
     return [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
 
 
@@ -140,10 +160,14 @@ def test_upgrade_schema_applies_all_sql_files_in_filename_order(tmp_path):
     assert "ALTER TABLE first" in applied
     assert "ALTER TABLE second" in applied
     assert "not sql" not in applied
-    calls = docker_calls(log)
-    assert calls[1][-4:] == ["up", "-d", "--wait", "postgres"]
-    psql_call = " ".join(calls[2])
-    assert "psql" in psql_call
+    assert docker_calls(log) == []
+    psql_calls = [
+        json.loads(line)
+        for line in (tmp_path / "psql-calls.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert len(psql_calls) == 1
+    psql_call = " ".join(psql_calls[0])
+    assert "postgresql://test_user:test_password@127.0.0.1:5601/test_db" in psql_calls[0]
     assert "--single-transaction" in psql_call
     assert "--set=ON_ERROR_STOP=1" in psql_call
 
@@ -155,7 +179,7 @@ def test_upgrade_schema_fails_when_directory_has_no_sql_files(tmp_path):
 
     assert result.returncode != 0
     assert "directory not found" in result.stderr
-    assert docker_calls(log) == [["compose", "version"]]
+    assert docker_calls(log) == []
 
 
 def test_restore_uses_newest_backup_and_requires_confirmation(tmp_path):
