@@ -52,6 +52,11 @@ if "pg_restore" in command:
     with open(os.environ["FAKE_RESTORE_CAPTURE"], "wb") as output:
         output.write(archive)
     raise SystemExit(1 if os.environ.get("FAKE_RESTORE_FAIL") == "1" else 0)
+if "psql" in command:
+    sql = sys.stdin.buffer.read()
+    with open(os.environ["FAKE_UPGRADE_CAPTURE"], "wb") as output:
+        output.write(sql)
+    raise SystemExit(1 if os.environ.get("FAKE_UPGRADE_FAIL") == "1" else 0)
 
 print("Unexpected Docker arguments", file=sys.stderr)
 raise SystemExit(2)
@@ -68,6 +73,7 @@ def run_database_ops(project, bin_dir, log, mode, *, input_text=None, extra_env=
         "PATH": f"{bin_dir}{os.pathsep}{os.defpath}",
         "FAKE_DOCKER_LOG": str(log),
         "FAKE_RESTORE_CAPTURE": str(log.parent / "restored-archive.dump"),
+        "FAKE_UPGRADE_CAPTURE": str(log.parent / "upgrade-schema.sql"),
         "FAKE_RESTORE_FAIL": "0",
         **(extra_env or {}),
     }
@@ -116,6 +122,40 @@ def test_export_schema_creates_plain_sql_dump(tmp_path):
     assert schema_files[0].stat().st_mode & 0o777 == 0o600
     calls = docker_calls(log)
     assert any("pg_dump" in argument and "--schema-only" in argument for argument in calls[2])
+
+
+def test_upgrade_schema_applies_all_sql_files_in_filename_order(tmp_path):
+    project, bin_dir, log = make_database_ops_project(tmp_path)
+    upgrade_dir = project / "data" / "upgrade-schema"
+    upgrade_dir.mkdir(parents=True)
+    (upgrade_dir / "020-second.sql").write_text("ALTER TABLE second;\n", encoding="utf-8")
+    (upgrade_dir / "010-first.sql").write_text("ALTER TABLE first;\n", encoding="utf-8")
+    (upgrade_dir / "ignored.txt").write_text("not sql\n", encoding="utf-8")
+
+    result = run_database_ops(project, bin_dir, log, "--upgrade-schema")
+
+    assert result.returncode == 0, result.stderr
+    applied = (tmp_path / "upgrade-schema.sql").read_text(encoding="utf-8")
+    assert applied.index("010-first.sql") < applied.index("020-second.sql")
+    assert "ALTER TABLE first" in applied
+    assert "ALTER TABLE second" in applied
+    assert "not sql" not in applied
+    calls = docker_calls(log)
+    assert calls[1][-4:] == ["up", "-d", "--wait", "postgres"]
+    psql_call = " ".join(calls[2])
+    assert "psql" in psql_call
+    assert "--single-transaction" in psql_call
+    assert "--set=ON_ERROR_STOP=1" in psql_call
+
+
+def test_upgrade_schema_fails_when_directory_has_no_sql_files(tmp_path):
+    project, bin_dir, log = make_database_ops_project(tmp_path)
+
+    result = run_database_ops(project, bin_dir, log, "--upgrade-schema")
+
+    assert result.returncode != 0
+    assert "directory not found" in result.stderr
+    assert docker_calls(log) == [["compose", "version"]]
 
 
 def test_restore_uses_newest_backup_and_requires_confirmation(tmp_path):

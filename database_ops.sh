@@ -5,6 +5,7 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ENV_FILE="$ROOT/.env"
 COMPOSE_FILE="$ROOT/compose-dev.yaml"
 BACKUP_DIR="$ROOT/backups"
+UPGRADE_SCHEMA_DIR="$ROOT/data/upgrade-schema"
 COMPOSE=(docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE")
 TEMP_FILE=""
 OUTPUT_FILE=""
@@ -12,10 +13,11 @@ BACKUP_FILE=""
 
 usage() {
   cat >&2 <<EOF
-Usage: $0 --backup | --restore | --export-schema
+Usage: $0 --backup | --restore | --export-schema | --upgrade-schema
   --backup        Create and validate a custom-format PostgreSQL backup.
   --restore       Restore the newest eudapolis-*.dump backup.
   --export-schema Export the current PostgreSQL schema as plain SQL.
+  --upgrade-schema Apply all SQL files in data/upgrade-schema in filename order.
 EOF
 }
 
@@ -33,7 +35,7 @@ fi
 
 MODE="$1"
 case "$MODE" in
-  --backup|--restore|--export-schema) ;;
+  --backup|--restore|--export-schema|--upgrade-schema) ;;
   -h|--help)
     usage
     exit 0
@@ -119,6 +121,39 @@ export_schema() {
   publish_output
 }
 
+upgrade_schema() {
+  local upgrade_file
+  local -a upgrade_files
+
+  if [[ ! -d "$UPGRADE_SCHEMA_DIR" ]]; then
+    echo "Upgrade schema directory not found: $UPGRADE_SCHEMA_DIR" >&2
+    return 1
+  fi
+
+  mapfile -d '' -t upgrade_files < <(
+    find "$UPGRADE_SCHEMA_DIR" -maxdepth 1 -type f -name '*.sql' -print0 |
+      LC_ALL=C sort -z
+  )
+  if [[ ${#upgrade_files[@]} -eq 0 ]]; then
+    echo "No SQL upgrade files found in $UPGRADE_SCHEMA_DIR" >&2
+    return 1
+  fi
+
+  start_postgres
+  echo "Applying ${#upgrade_files[@]} schema upgrade file(s):" >&2
+  printf '  %s\n' "${upgrade_files[@]##*/}" >&2
+
+  {
+    for upgrade_file in "${upgrade_files[@]}"; do
+      printf '\n-- database_ops.sh: %q\n' "${upgrade_file##*/}"
+      cat -- "$upgrade_file"
+    done
+  } | "${COMPOSE[@]}" exec -T postgres sh -c \
+    'exec psql --single-transaction --set=ON_ERROR_STOP=1 --username="$POSTGRES_USER" --dbname="$POSTGRES_DB"'
+
+  echo "Schema upgrade completed from: $UPGRADE_SCHEMA_DIR"
+}
+
 find_latest_backup() {
   local candidate
   local -a candidates
@@ -175,4 +210,5 @@ case "$MODE" in
   --backup) backup_database ;;
   --restore) restore_database ;;
   --export-schema) export_schema ;;
+  --upgrade-schema) upgrade_schema ;;
 esac

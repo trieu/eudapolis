@@ -98,12 +98,16 @@ Manage the local PostgreSQL database with:
 ./database_ops.sh --backup
 ./database_ops.sh --restore
 ./database_ops.sh --export-schema
+./database_ops.sh --upgrade-schema
 ```
 
 The script uses `.env` with the development `postgres` service. Backups and
 schema exports are private files under `backups/`; `--backup` creates a
 custom-format dump and validates it with `pg_restore --list`, while
-`--export-schema` creates a plain SQL schema-only export. `--restore` selects
+`--export-schema` creates a plain SQL schema-only export. `--upgrade-schema`
+applies every `.sql` file directly under `data/upgrade-schema` in filename
+order, with stop-on-error behavior and a single PostgreSQL transaction.
+`--restore` selects
 the most recently modified `eudapolis-*.dump`, validates it, and requires you
 to type `RESTORE` before replacing database objects represented in the dump.
 Stop the local API before restoring to avoid concurrent database access.
