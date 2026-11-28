@@ -24,7 +24,15 @@
     const roleNames = { 1: 'Normal user', 2: 'Moderator', 3: 'Admin' };
     const sidebar = $('#adminSidebar');
     const scrim = $('#sidebarScrim');
+    const mobileMenuButton = $('#mobileMenuButton');
     const toast = $('#adminToast');
+    const updateViewportHeight = () => {
+        const viewportHeight = window.visualViewport?.height || window.innerHeight;
+        document.documentElement.style.setProperty('--viewport-height', `${Math.round(viewportHeight)}px`);
+    };
+    updateViewportHeight();
+    window.visualViewport?.addEventListener('resize', updateViewportHeight, { passive: true });
+    window.addEventListener('resize', updateViewportHeight, { passive: true });
     let toastTimer;
     let adminProfile = null;
     let csrfToken = '';
@@ -215,6 +223,9 @@
     function closeMobileMenu() {
         sidebar.removeClass('is-open');
         scrim.removeClass('is-open');
+        mobileMenuButton.attr('aria-expanded', 'false');
+        scrim.attr('aria-hidden', 'true');
+        document.body.classList.remove('admin-mobile-menu-open');
     }
 
     function showPage(page) {
@@ -1111,6 +1122,10 @@
     $('#mobileMenuButton').on('click', () => {
         sidebar.addClass('is-open');
         scrim.addClass('is-open');
+        mobileMenuButton.attr('aria-expanded', 'true');
+        scrim.attr('aria-hidden', 'false');
+        document.body.classList.add('admin-mobile-menu-open');
+        sidebar.find('[data-page-link]').filter(':visible').first().trigger('focus');
     });
     scrim.on('click', closeMobileMenu);
     $(document).on('keydown', event => {

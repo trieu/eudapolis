@@ -63,6 +63,13 @@
       });
     }
     let appInitialized = false;
+    const updateViewportHeight = () => {
+      const viewportHeight = window.visualViewport?.height || window.innerHeight;
+      document.documentElement.style.setProperty("--viewport-height", `${Math.round(viewportHeight)}px`);
+    };
+    updateViewportHeight();
+    window.visualViewport?.addEventListener("resize", updateViewportHeight, { passive: true });
+    window.addEventListener("resize", updateViewportHeight, { passive: true });
 
     let map = {}, energy = 6, sel = "home", hv = null, done = {}, notes = [], noteDrafts = {}, cur = -1, tq = null, quizResult = null;
     let stress = 0, run = false, collapsed = 0, TL = [], simulationSummary = null;
@@ -4290,7 +4297,6 @@
 
         updateOrder();
         mobileLayout.addEventListener("change", updateOrder);
-        window.addEventListener("resize", updateOrder, { passive: true });
       }
 
       activateSectionTab(view, { focus = false, scroll = true } = {}) {

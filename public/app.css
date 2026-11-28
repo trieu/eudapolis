@@ -9,12 +9,17 @@
   box-sizing: border-box;
 }
 html {
+  max-width: 100%;
+  overflow-x: hidden;
   scroll-behavior: smooth;
   scroll-padding-top: 1rem;
+  -webkit-text-size-adjust: 100%;
 }
 body {
   margin: 0;
   min-height: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
   background: #f1f5f9;
   color: var(--ink);
   font:
@@ -34,6 +39,19 @@ input {
 button {
   -webkit-tap-highlight-color: transparent;
   cursor: pointer;
+}
+button,
+a,
+input,
+select,
+textarea,
+[role="button"] {
+  touch-action: manipulation;
+}
+img,
+canvas,
+video {
+  max-width: 100%;
 }
 button:disabled { cursor: not-allowed; }
 button:focus-visible,
@@ -2439,6 +2457,7 @@ select:focus-visible,
   width: min(calc(100vw - 2rem), 430px);
   max-height: calc(100vh - 2rem);
   max-height: calc(100dvh - 2rem);
+  max-height: calc(var(--viewport-height, 100dvh) - 2rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 0;
@@ -3102,7 +3121,7 @@ select:focus-visible,
 .mobile-section-nav {
   display: none;
 }
-#city-section {
+#city-video-section {
   display: none !important;
 }
 @media (min-width: 1280px) {
@@ -3119,6 +3138,12 @@ select:focus-visible,
     background:
       radial-gradient(ellipse at 50% 0, #dceeff 0, transparent 38rem),
       #edf6ff;
+  }
+  select,
+  textarea,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+    min-height: 44px;
+    font-size: 16px;
   }
   body[data-mobile-view="city"] [data-mobile-tab-view]:not([data-mobile-tab-view="city"]),
   body[data-mobile-view="learn"] [data-mobile-tab-view]:not([data-mobile-tab-view="learn"]),

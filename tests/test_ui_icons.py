@@ -50,6 +50,28 @@ class PanelIconTests(unittest.TestCase):
         cls.page = PageParser()
         cls.page.feed((Path(__file__).resolve().parents[1] / "public/index.html").read_text())
 
+    def test_mobile_viewport_and_css_foundations_are_present(self):
+        markup = (Path(__file__).resolve().parents[1] / "public/index.html").read_text()
+        stylesheet = (Path(__file__).resolve().parents[1] / "public/app.css").read_text()
+        script = (Path(__file__).resolve().parents[1] / "public/app.js").read_text()
+        self.assertIn('width=device-width, initial-scale=1, viewport-fit=cover', markup)
+        self.assertIn('overflow-x: hidden;', stylesheet)
+        self.assertIn('touch-action: manipulation;', stylesheet)
+        self.assertIn('font-size: 16px;', stylesheet)
+        self.assertIn('visualViewport?.addEventListener("resize"', script)
+
+    def test_city_section_is_visible_and_video_is_hidden(self):
+        markup = (Path(__file__).resolve().parents[1] / "public/index.html").read_text()
+        stylesheet = (Path(__file__).resolve().parents[1] / "public/app.css").read_text()
+        city_section = markup.index('id="city-section"')
+        city_tag = markup[markup.rfind("<section", 0, city_section):markup.index(">", city_section)]
+        video_section = markup.index('id="city-video-section"')
+        video_tag = markup[markup.rfind("<section", 0, video_section):markup.index(">", video_section)]
+        self.assertNotIn(" hidden", city_tag)
+        self.assertIn(" hidden", video_tag)
+        self.assertIn("#city-video-section", stylesheet)
+        self.assertIn("display: none !important;", stylesheet.split("#city-video-section", 1)[1].split("}", 1)[0])
+
     def test_analytics_consent_is_a_separate_labeled_account_preference(self):
         checkbox = self.page.ids["analytics-consent"]
         self.assertEqual(checkbox.attrs.get("type"), "checkbox")
@@ -675,6 +697,16 @@ class AdminIconTests(unittest.TestCase):
     def setUpClass(cls):
         cls.page = PageParser()
         cls.page.feed((Path(__file__).resolve().parents[1] / "public/admin.html").read_text())
+
+    def test_admin_mobile_menu_is_accessible_and_scroll_safe(self):
+        markup = (Path(__file__).resolve().parents[1] / "public/admin.html").read_text()
+        stylesheet = (Path(__file__).resolve().parents[1] / "public/admin.css").read_text()
+        script = (Path(__file__).resolve().parents[1] / "public/admin.js").read_text()
+        self.assertIn('aria-controls="adminSidebar"', markup)
+        self.assertIn('aria-expanded="false"', markup)
+        self.assertIn('overflow: hidden;', stylesheet)
+        self.assertIn("aria-expanded', 'true'", script)
+        self.assertIn("admin-mobile-menu-open", script)
 
     def _admin_buttons_have_bootstrap_icons(self):
         buttons = [

@@ -92,6 +92,10 @@ export class CityMapView {
     this.yaw = this.DEFAULT_MAP_YAW;
     this.pitch = this.DEFAULT_MAP_PITCH;
     this.dragState = null;
+    this.touchPointers = new Map();
+    this.pinchStartDistance = 0;
+    this.pinchStartZoom = this.zoom;
+    this.touchGestureWasMultitouch = false;
     this.hovered = null;
     this.cameraTargetX = 0;
     this.cameraTargetZ = 0;
@@ -596,10 +600,14 @@ export class CityMapView {
   }
 
   initializeApplication() {
+    const isMobile = matchMedia("(max-width: 767px)").matches;
     this.app = new pc.Application(this.canvas, {
       graphicsDeviceOptions: { antialias: true, alpha: false }
     });
-    this.app.graphicsDevice.maxPixelRatio = Math.min(window.devicePixelRatio || 1, 1.7);
+    this.app.graphicsDevice.maxPixelRatio = Math.min(
+      window.devicePixelRatio || 1,
+      isMobile ? 1.5 : 1.7
+    );
     this.app.setCanvasResolution(pc.RESOLUTION_AUTO);
     this.app.scene.ambientLight = new pc.Color(.48, .55, .64);
     this.app.scene.exposure = 1.1;
@@ -766,10 +774,24 @@ export class CityMapView {
   }
 
   bindResizeHandler() {
-    window.addEventListener("resize", () => {
-      this.app.resizeCanvas();
-      this.updateBuildingMarkers();
-    });
+    let resizeFrame = 0;
+    const resize = () => {
+      if (resizeFrame) return;
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        this.app.resizeCanvas();
+        this.updateBuildingMarkers();
+      });
+    };
+    window.addEventListener("resize", resize, { passive: true });
+    window.visualViewport?.addEventListener("resize", resize, { passive: true });
+
+    if (typeof ResizeObserver === "function") {
+      this.canvasResizeObserver = new ResizeObserver(resize);
+      if (this.canvas.parentElement) {
+        this.canvasResizeObserver.observe(this.canvas.parentElement);
+      }
+    }
   }
 
   bindPointerHandlers() {
@@ -777,9 +799,7 @@ export class CityMapView {
     this.canvas.addEventListener("pointerdown", event => this.handleMapPointerDown(event));
     this.canvas.addEventListener("pointermove", event => this.handleMapPointerMove(event));
     this.canvas.addEventListener("pointerup", event => this.handleMapPointerUp(event));
-    this.canvas.addEventListener("pointercancel", event => {
-      if (this.dragState?.pointerId === event.pointerId) this.dragState = null;
-    });
+    this.canvas.addEventListener("pointercancel", event => this.handleMapPointerCancel(event));
     this.canvas.addEventListener("pointerleave", () => {
       if (!this.dragState) this.updateHoveredGridCell(null);
     });
@@ -788,7 +808,7 @@ export class CityMapView {
       this.zoom = this.clampMapZoom(this.zoom + Math.sign(event.deltaY) * .75);
       this.updateCameraPose();
       this.onScheduleSave(500);
-      }, { passive: false });
+    }, { passive: false });
   }
 
   bindMapControls() {
@@ -855,6 +875,38 @@ export class CityMapView {
   handleMapPointerDown(event) {
     if (event.button !== undefined && event.button !== 0) return;
 
+    if (event.pointerType === "touch") {
+      event.preventDefault?.();
+      if (this.touchPointers.size >= 2) return;
+      this.touchPointers.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY
+      });
+      this.canvas.setPointerCapture?.(event.pointerId);
+
+      if (this.touchPointers.size >= 2) {
+        const [first, second] = [...this.touchPointers.values()].slice(0, 2);
+        this.pinchStartDistance = Math.hypot(second.x - first.x, second.y - first.y);
+        this.pinchStartZoom = this.zoom;
+        this.touchGestureWasMultitouch = true;
+        this.dragState = null;
+        this.updateHoveredGridCell(null);
+      } else {
+        const tile = this.pickMapTarget(event);
+        this.dragState = {
+          pointerId: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+          lastX: event.clientX,
+          lastY: event.clientY,
+          moved: false,
+          tile
+        };
+        this.updateHoveredGridCell(tile);
+      }
+      return;
+    }
+
     if (this.dragState || !event.isPrimary) {
       if (this.dragState) this.dragState.moved = true;
       return;
@@ -870,16 +922,36 @@ export class CityMapView {
       moved: false,
       tile
     };
-    if (event.pointerType === "touch") this.updateHoveredGridCell(tile);
     this.canvas.setPointerCapture?.(event.pointerId);
   }
 
   handleMapPointerMove(event) {
+    if (event.pointerType === "touch") {
+      event.preventDefault?.();
+      if (!this.touchPointers.has(event.pointerId)) return;
+      this.touchPointers.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY
+      });
+
+      if (this.touchPointers.size >= 2) {
+        const [first, second] = [...this.touchPointers.values()].slice(0, 2);
+        const currentDistance = Math.hypot(second.x - first.x, second.y - first.y);
+        if (this.pinchStartDistance > 0 && currentDistance > 0) {
+          this.zoom = this.clampMapZoom(
+            this.pinchStartZoom * this.pinchStartDistance / currentDistance
+          );
+          this.updateCameraPose();
+        }
+        return;
+      }
+    }
+
     const dragState = this.dragState;
     const isDragging = (
       dragState &&
       event.pointerId === dragState.pointerId &&
-      event.buttons
+      (event.pointerType === "touch" || event.buttons)
     );
 
     if (!isDragging) {
@@ -926,10 +998,77 @@ export class CityMapView {
   }
 
   handleMapPointerUp(event) {
+    if (event.pointerType === "touch") {
+      event.preventDefault?.();
+      this.touchPointers.delete(event.pointerId);
+
+      if (this.touchPointers.size === 1) {
+        const [pointerId, point] = [...this.touchPointers.entries()][0];
+        this.dragState = {
+          pointerId,
+          x: point.x,
+          y: point.y,
+          lastX: point.x,
+          lastY: point.y,
+          moved: this.touchGestureWasMultitouch,
+          tile: null
+        };
+        this.pinchStartDistance = 0;
+        return;
+      }
+
+      if (this.touchPointers.size === 0) {
+        const dragState = this.dragState;
+        const wasMultitouch = this.touchGestureWasMultitouch;
+        this.dragState = null;
+        this.pinchStartDistance = 0;
+        this.touchGestureWasMultitouch = false;
+        if (wasMultitouch) {
+          this.onScheduleSave();
+          return;
+        }
+        this.finishMapPointer(event, dragState);
+      }
+      return;
+    }
+
     if (!this.dragState || event.pointerId !== this.dragState.pointerId) return;
     const dragState = this.dragState;
     this.dragState = null;
+    this.finishMapPointer(event, dragState);
+  }
 
+  handleMapPointerCancel(event) {
+    if (event.pointerType === "touch") {
+      this.touchPointers.delete(event.pointerId);
+      if (this.touchPointers.size === 0) {
+        const dragState = this.dragState;
+        const changed = this.touchGestureWasMultitouch || dragState?.moved;
+        this.dragState = null;
+        this.pinchStartDistance = 0;
+        this.touchGestureWasMultitouch = false;
+        if (changed) this.onScheduleSave();
+      } else if (this.touchPointers.size === 1) {
+        const [pointerId, point] = [...this.touchPointers.entries()][0];
+        this.dragState = {
+          pointerId,
+          x: point.x,
+          y: point.y,
+          lastX: point.x,
+          lastY: point.y,
+          moved: this.touchGestureWasMultitouch,
+          tile: null
+        };
+        this.pinchStartDistance = 0;
+      }
+      return;
+    }
+
+    if (this.dragState?.pointerId === event.pointerId) this.dragState = null;
+  }
+
+  finishMapPointer(event, dragState) {
+    if (!dragState) return;
     if (dragState.moved) {
       this.onScheduleSave();
       return;

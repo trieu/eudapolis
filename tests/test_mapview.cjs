@@ -1030,6 +1030,73 @@ test("saved camera state supports close building inspection and stays within zoo
   assert.equal(view.zoom, view.MAX_MAP_ZOOM);
 });
 
+test("touch pinch zooms the camera and prevents two-finger tile selection", () => {
+  const { view } = harness(true);
+  const saves = [];
+  view.cameraEntity = { camera: {}, setPosition() {}, lookAt() {} };
+  view.updateBuildingMarkers = () => {};
+  view.updateHoveredGridCell = () => {};
+  view.pickMapTarget = () => [1, 1];
+  view.onScheduleSave = delay => saves.push(delay);
+
+  view.zoom = 8;
+  view.handleMapPointerDown({
+    pointerId: 1, pointerType: "touch", isPrimary: true,
+    button: 0, clientX: 100, clientY: 100, preventDefault() {}
+  });
+  view.handleMapPointerDown({
+    pointerId: 2, pointerType: "touch", isPrimary: false,
+    button: 0, clientX: 140, clientY: 100, preventDefault() {}
+  });
+  view.handleMapPointerMove({
+    pointerId: 2, pointerType: "touch",
+    clientX: 160, clientY: 100, preventDefault() {}
+  });
+
+  assert.ok(view.zoom < 8);
+  view.handleMapPointerUp({
+    pointerId: 1, pointerType: "touch", clientX: 100, clientY: 100, preventDefault() {}
+  });
+  view.handleMapPointerUp({
+    pointerId: 2, pointerType: "touch", clientX: 160, clientY: 100, preventDefault() {}
+  });
+  assert.deepEqual(saves, [undefined]);
+});
+
+test("single touch taps select tiles and drags save camera changes", () => {
+  const { view, selected } = harness(true);
+  const saves = [];
+  view.updateHoveredGridCell = () => {};
+  view.pickMapTarget = () => [2, 3];
+  view.mapPoint = (_x, _y) => ({ x: 0, z: 0 });
+  view.onScheduleSave = delay => saves.push(delay);
+
+  view.handleMapPointerDown({
+    pointerId: 1, pointerType: "touch", isPrimary: true,
+    button: 0, clientX: 100, clientY: 100, preventDefault() {}
+  });
+  view.handleMapPointerUp({
+    pointerId: 1, pointerType: "touch",
+    clientX: 100, clientY: 100, preventDefault() {}
+  });
+  assert.deepEqual(selected, [[2, 3]]);
+
+  view.handleMapPointerDown({
+    pointerId: 2, pointerType: "touch", isPrimary: true,
+    button: 0, clientX: 100, clientY: 100, preventDefault() {}
+  });
+  view.handleMapPointerMove({
+    pointerId: 2, pointerType: "touch",
+    clientX: 120, clientY: 120, preventDefault() {}
+  });
+  view.handleMapPointerUp({
+    pointerId: 2, pointerType: "touch",
+    clientX: 120, clientY: 120, preventDefault() {}
+  });
+  assert.deepEqual(saves, [undefined]);
+  assert.deepEqual(selected, [[2, 3]]);
+});
+
 test("zoom buttons and mouse wheel reach and leave the closer limit", () => {
   const { view } = harness();
   const handlers = {}, canvasHandlers = {};
