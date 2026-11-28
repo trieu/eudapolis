@@ -342,99 +342,127 @@ Ví dụ, dữ liệu chỉ thực sự tạo ra lợi thế kinh tế khi đư�
 
 \newpage
 
+
 # PHẦN III — ĐỘNG LỰC TIẾN HÓA VĂN MINH
 
 ## 4. Cơ chế biến đổi của văn minh
 
-Khung nghiên cứu đề xuất mô hình sáu bước để giải thích cách một nền văn minh thay đổi:
+![Cơ chế biến đổi của văn minh](civilization-evolution-mechanism.png)
 
-1. **Môi trường và áp lực:** Khí hậu, dân số, khan hiếm, chiến tranh, dịch bệnh và khủng hoảng tạo ra áp lực.
-2. **Ý tưởng và tri thức:** Niềm tin, triết học, khoa học và giáo dục tạo ra cách diễn giải và giải pháp.
-3. **Đổi mới và công nghệ:** Công cụ, năng lượng, năng suất và hệ thống thông tin mở rộng năng lực hành động.
-4. **Quyền lực và thể chế:** Nhà nước, luật pháp, quyền sở hữu và quản trị phân bổ quyền lực.
-5. **Hệ thống kinh tế và xã hội:** Sản xuất, thương mại, vốn, phân phối và cấu trúc xã hội được tái tổ chức.
-6. **Kết quả đối với con người và hành tinh:** Phúc lợi, công bằng, hạnh phúc và sinh thái tạo nên kết quả của hệ thống.
+Một nền văn minh thay đổi khi môi trường, tri thức, công nghệ, quyền lực và kinh tế tác động qua lại. Có thể phân tích quá trình này qua sáu yếu tố:
 
-### 4.1. Các vòng phản hồi
+1. **Môi trường và áp lực:** Khí hậu, dân số, tài nguyên, chiến tranh và dịch bệnh tạo ra những thách thức mới.
+2. **Ý tưởng và tri thức:** Tôn giáo, triết học, khoa học và giáo dục định hình cách con người hiểu vấn đề và tìm giải pháp.
+3. **Công nghệ và đổi mới:** Công cụ, năng lượng và phương pháp mới mở rộng khả năng sản xuất và tổ chức xã hội.
+4. **Quyền lực và thể chế:** Nhà nước, pháp luật và quyền sở hữu quyết định cách xã hội được quản lý và kiểm soát.
+5. **Kinh tế và cấu trúc xã hội:** Sản xuất, thương mại, vốn và phân phối làm thay đổi quan hệ giữa các nhóm trong xã hội.
+6. **Con người và môi trường:** Sự thay đổi tác động đến đời sống, công bằng, sức khỏe và hệ sinh thái.
 
-Kết quả của một chu kỳ tạo ra nguồn lực, xung đột và áp lực mới, tác động ngược lên toàn bộ hệ thống.
+Sáu yếu tố này không vận động riêng lẻ hay theo một thứ tự cố định. Chúng liên tục tác động và làm thay đổi lẫn nhau.
 
-**Ví dụ: chuyển đổi nông nghiệp**
+### 4.1. Vòng phản hồi trong quá trình biến đổi
 
-- Dân số tăng tạo áp lực lên nguồn lương thực.
-- Nhu cầu lương thực thúc đẩy phát triển nông nghiệp.
-- Nông nghiệp tạo thặng dư và phân công lao động.
-- Thặng dư hỗ trợ đô thị hóa và hình thành nhà nước.
-- Nhà nước phát triển thuế, luật pháp và bộ máy quyền lực.
-- Hệ thống mới tạo ra xung đột, bất bình đẳng và nhu cầu cải cách.
+Những thay đổi trong xã hội tạo ra kết quả mới. Kết quả đó lại tạo ra nguồn lực, cơ hội, xung đột và áp lực cho chu kỳ tiếp theo.
 
-Một nền văn minh không nhất thiết tiến bộ theo đường thẳng. Nó có thể tăng trưởng, phân hóa, khủng hoảng, suy thoái và tái cấu trúc.
+**Ví dụ: Sự chuyển đổi sang nông nghiệp**
 
-### 4.2. Ngưỡng chuyển đổi và tái cấu trúc
+- Dân số và nhu cầu lương thực thúc đẩy con người tìm cách sản xuất ổn định hơn.
+- Trồng trọt và chăn nuôi giúp tạo ra nguồn lương thực dư thừa.
+- Thặng dư tạo điều kiện cho chuyên môn hóa và hình thành đô thị.
+- Đô thị thúc đẩy nhu cầu quản lý, thu thuế và tổ chức quyền lực.
+- Nhà nước phát triển luật lệ và bộ máy quản lý.
+- Sự phân chia tài sản và quyền lực tạo ra những quan hệ xã hội mới, đồng thời phát sinh xung đột và nhu cầu thay đổi.
 
-Biến đổi thường tích lũy dần nhưng có thể tăng tốc khi áp lực vượt quá khả năng thích nghi của các thể chế hiện có. Một điểm chuyển đổi thường hình thành qua bốn bước:
+Quá trình này không phải lúc nào cũng dẫn đến tiến bộ. Một nền văn minh có thể phát triển, trì trệ, khủng hoảng, suy thoái hoặc tái tổ chức.
 
-1. **Tích lũy áp lực:** Khan hiếm, bất bình đẳng, xung đột hoặc biến đổi môi trường làm suy giảm hiệu quả của hệ thống.
-2. **Xuất hiện năng lực mới:** Ý tưởng, công nghệ hoặc hình thức tổ chức mới cung cấp cách giải quyết khác.
-3. **Khủng hoảng tính chính danh:** Các quy tắc cũ không còn thuyết phục hoặc không phân bổ chi phí và lợi ích theo cách được chấp nhận.
-4. **Tái cấu trúc:** Quyền lực, thể chế, phương thức sản xuất và quan hệ xã hội được sắp xếp lại.
+### 4.2. Khi nào một nền văn minh thay đổi sâu sắc?
 
-Các bước này có thể diễn ra không đồng thời và không nhất thiết dẫn đến tiến bộ. Một cuộc khủng hoảng có thể mở ra cải cách, nhưng cũng có thể dẫn đến tập trung quyền lực, suy thoái hoặc tan rã. Vì vậy, cần phân biệt **thay đổi**, **thích nghi** và **tiến bộ** khi đánh giá quỹ đạo của một nền văn minh.
+Những thay đổi lớn thường diễn ra khi các áp lực tích tụ vượt quá khả năng giải quyết của hệ thống hiện tại. Quá trình này có thể gồm bốn diễn biến:
 
----
+1. **Áp lực gia tăng:** Khan hiếm tài nguyên, bất bình đẳng, xung đột hoặc biến đổi môi trường làm hệ thống hoạt động kém hiệu quả.
+2. **Giải pháp mới xuất hiện:** Tư tưởng, công nghệ hoặc cách tổ chức mới mở ra những khả năng khác.
+3. **Hệ thống cũ mất hiệu lực:** Các quy tắc và thể chế hiện tại không còn đáp ứng tốt nhu cầu hoặc dần mất đi sự ủng hộ của xã hội.
+4. **Xã hội tái tổ chức:** Quyền lực, thể chế, sản xuất và quan hệ xã hội thay đổi.
+
+Đây là mô hình phân tích, không phải quy luật bắt buộc. Các diễn biến có thể chồng lấn, đảo chiều hoặc không xuất hiện đầy đủ.
+
+**Cần phân biệt ba khái niệm:**
+
+- **Thay đổi:** Hệ thống chuyển sang một trạng thái khác.
+- **Thích nghi:** Hệ thống điều chỉnh để tiếp tục tồn tại và hoạt động.
+- **Tiến bộ:** Sự thay đổi tạo ra kết quả tốt hơn cho con người và môi trường.
+
+Không phải mọi thay đổi đều là tiến bộ. Khủng hoảng có thể dẫn đến cải cách, nhưng cũng có thể làm quyền lực tập trung hơn, gây suy thoái hoặc khiến một nền văn minh tan rã.
 
 \newpage
-# PHẦN IV — TIẾN HÓA CÁC HỆ THỐNG KINH TẾ
+
+# PHẦN IV — SỰ TIẾN HÓA CỦA CÁC HỆ THỐNG KINH TẾ
+
+![SỰ TIẾN HÓA CỦA CÁC HỆ THỐNG KINH TẾ](evolution-of-economic-systems-timeline.png)
 
 ## 5. Từ kinh tế sinh tồn đến kinh tế trí tuệ
 
-| Mô hình kinh tế | Nguồn lực cốt lõi | Cơ chế tổ chức |
+Trong lịch sử, nền kinh tế thay đổi cùng với cách con người khai thác tài nguyên, tổ chức sản xuất, trao đổi hàng hóa và phân phối của cải.
+
+Mỗi giai đoạn có những nguồn lực quan trọng và cách tổ chức kinh tế đặc trưng:
+
+| Mô hình kinh tế | Nguồn lực chính | Cách tổ chức |
 |---|---|---|
-| Kinh tế sinh tồn | Tài nguyên tự nhiên | Tự cung tự cấp |
-| Kinh tế nông nghiệp | Đất đai và lương thực | Sở hữu đất, thuế và địa tô |
-| Kinh tế cống nạp | Thặng dư và cống nạp | Nhà nước và đế chế |
-| Kinh tế thương mại | Hàng hóa và tiền tệ | Thương nhân, thị trường và tín dụng |
-| Kinh tế trọng thương | Thương mại và nguồn dự trữ | Nhà nước và độc quyền thương mại |
-| Chủ nghĩa tư bản công nghiệp | Vốn, máy móc và lao động | Thị trường và doanh nghiệp |
+| Kinh tế sinh tồn | Tài nguyên tự nhiên | Săn bắt, hái lượm và tự cung tự cấp |
+| Kinh tế nông nghiệp | Đất đai và lương thực | Trồng trọt, chăn nuôi, sở hữu đất và thu thuế |
+| Kinh tế cống nạp | Sản phẩm dư thừa | Nhà nước và đế chế thu thuế, cống nạp |
+| Kinh tế thương mại | Hàng hóa và tiền tệ | Thị trường, thương nhân và tín dụng |
+| Kinh tế trọng thương | Thương mại và nguồn vốn | Nhà nước bảo hộ thương mại và kiểm soát độc quyền |
+| Chủ nghĩa tư bản công nghiệp | Vốn, máy móc và lao động | Nhà máy, doanh nghiệp và sản xuất hàng loạt |
 | Chủ nghĩa tư bản tài chính | Vốn và tín dụng | Ngân hàng, chứng khoán và thị trường tài chính |
-| Chủ nghĩa tư bản phúc lợi | Sản xuất và tiêu dùng | Thị trường kết hợp nhà nước phúc lợi |
-| Chủ nghĩa tư bản toàn cầu | Chuỗi cung ứng và vốn quốc tế | Tập đoàn đa quốc gia |
-| Chủ nghĩa tư bản số | Dữ liệu và nền tảng | Hiệu ứng mạng và kinh tế nền tảng (platform economy) |
-| Kinh tế AI | Trí tuệ và năng lực tính toán | Tác nhân AI và tự động hóa |
-| Kinh tế hậu khan hiếm tiềm năng | Năng lượng, trí tuệ và tài nguyên tự động hóa | Các cơ chế phân phối và quản trị trong điều kiện khan hiếm giảm |
+| Kinh tế phúc lợi | Sản xuất và thu nhập | Thị trường kết hợp với chính sách an sinh xã hội |
+| Chủ nghĩa tư bản toàn cầu | Vốn và chuỗi cung ứng | Tập đoàn đa quốc gia và thương mại quốc tế |
+| Chủ nghĩa tư bản số | Dữ liệu và nền tảng số | Kinh tế nền tảng và các mạng lưới trực tuyến |
+| Kinh tế trí tuệ nhân tạo | AI và năng lực tính toán | Tác nhân AI, robot và tự động hóa |
+| Kinh tế hậu khan hiếm (tiềm năng) | Năng lượng và hệ thống sản xuất tự động | Các mô hình phân phối trong điều kiện khan hiếm vật chất giảm |
 
-### 5.1. Phân biệt các khái niệm kinh tế
+Các mô hình trên là cách khái quát những thay đổi lớn trong lịch sử kinh tế, không phải một trình tự phát triển bắt buộc. Nhiều mô hình vẫn tồn tại đồng thời và có thể kết hợp với nhau.
 
-Không nên đánh đồng các khái niệm sau:
+### 5.1. Phân biệt các mô hình kinh tế
 
-- **Kinh tế thị trường (Market Economy):** Cơ chế trao đổi, hình thành giá và phân bổ nguồn lực thông qua thị trường.
-- **Chủ nghĩa tư bản (Capitalism):** Hệ thống kinh tế dựa đáng kể vào sở hữu tư nhân, tích lũy vốn, lao động làm thuê và sản xuất vì lợi nhuận.
-- **Chủ nghĩa xã hội (Socialism):** Các mô hình tổ chức sở hữu và phân phối mang tính xã hội, có nhiều biến thể.
-- **Kinh tế hỗn hợp (Mixed Economy):** Kết hợp cơ chế thị trường với điều phối, cung cấp dịch vụ và điều tiết của nhà nước.
+Cần phân biệt bốn khái niệm thường bị nhầm lẫn:
 
-Thị trường có thể tồn tại trong nhiều mô hình thể chế khác nhau. Kinh tế thị trường không đồng nghĩa với một hình thức duy nhất của chủ nghĩa tư bản.
+- **Kinh tế thị trường (Market Economy):** Nền kinh tế trong đó giá cả và việc phân bổ nguồn lực chủ yếu được quyết định thông qua hoạt động mua bán, cung cầu và cạnh tranh.
+- **Chủ nghĩa tư bản (Capitalism):** Hệ thống kinh tế dựa trên sở hữu tư nhân, đầu tư vốn, hoạt động kinh doanh và tích lũy lợi nhuận.
+- **Chủ nghĩa xã hội (Socialism):** Các mô hình kinh tế đề cao sở hữu xã hội hoặc công cộng đối với tư liệu sản xuất và mục tiêu phân phối lợi ích vì cộng đồng.
+- **Kinh tế hỗn hợp (Mixed Economy):** Mô hình kết hợp hoạt động của thị trường với sự quản lý, điều tiết và cung cấp dịch vụ công của nhà nước.
 
-### 5.2. Đánh giá lại luận đề về kinh tế thị trường phương Tây
+Các khái niệm này không hoàn toàn đối lập nhau. Một quốc gia có thể vận hành kinh tế thị trường, sử dụng cơ chế sở hữu tư nhân nhưng đồng thời áp dụng nhiều chính sách phúc lợi và điều tiết của nhà nước.
 
-Kinh tế thị trường phương Tây hiện đại không được khai sinh bởi riêng tôn giáo, luật pháp và khoa học công nghệ. Các thị trường, tín dụng và mạng lưới thương mại đã tồn tại từ lâu ở nhiều khu vực trên thế giới.
+**Điểm quan trọng:** Kinh tế thị trường không đồng nghĩa với chủ nghĩa tư bản. Thị trường là cơ chế trao đổi và phân bổ nguồn lực, còn chủ nghĩa tư bản là một hệ thống tổ chức sở hữu và sản xuất.
 
-Một cách giải thích đầy đủ hơn cần xem xét ít nhất năm nhóm yếu tố:
+### 5.2. Những yếu tố hình thành kinh tế thị trường phương Tây
 
-| Nhóm yếu tố | Vai trò |
+Kinh tế thị trường hiện đại ở phương Tây không xuất hiện chỉ nhờ tôn giáo, luật pháp hay khoa học công nghệ. Hoạt động thương mại, tiền tệ, tín dụng và thị trường đã tồn tại từ hàng nghìn năm trước ở nhiều nền văn minh khác nhau.
+
+Sự phát triển của chủ nghĩa tư bản phương Tây là kết quả của nhiều yếu tố kết hợp:
+
+| Yếu tố | Vai trò đối với nền kinh tế |
 |---|---|
-| Văn hóa, tôn giáo và giá trị | Hệ giá trị, chuẩn mực và tính chính danh |
-| Pháp luật và thể chế | Quyền sở hữu, hợp đồng, thực thi và chi phí giao dịch |
-| Khoa học và công nghệ | Năng suất, đổi mới và năng lực sản xuất |
-| Tài chính và vốn | Tích lũy, tín dụng, đầu tư và phân bổ vốn |
-| Chính trị và quyền lực | Nhà nước, chiến tranh, thuộc địa, quyền lực và phân phối |
+| Văn hóa và tôn giáo | Hình thành các giá trị, chuẩn mực và quan niệm về lao động, tài sản, trách nhiệm |
+| Luật pháp và thể chế | Bảo vệ quyền sở hữu, thực thi hợp đồng và tạo môi trường cho giao dịch |
+| Khoa học và công nghệ | Tăng năng suất, cải tiến sản xuất và tạo ra ngành kinh tế mới |
+| Tài chính và vốn | Huy động tiền, cấp tín dụng, đầu tư và mở rộng sản xuất |
+| Chính trị và quyền lực | Xây dựng nhà nước, kiểm soát tài nguyên và định hình chính sách kinh tế |
 
-Cần đặt lịch sử chủ nghĩa tư bản trong bối cảnh thương mại toàn cầu, chủ nghĩa thực dân, chế độ nô lệ, tài chính, nhà nước và các biến đổi về sở hữu. Không có một nguyên nhân đơn nhất giải thích toàn bộ quá trình.
+Bên cạnh đó, lịch sử chủ nghĩa tư bản còn gắn với thương mại quốc tế, thuộc địa, chế độ nô lệ, chiến tranh, tích lũy tài sản và sự thay đổi trong quan hệ sở hữu.
+
+Vì vậy, không thể giải thích sự hình thành của kinh tế thị trường phương Tây bằng một nguyên nhân duy nhất.
+
+**Kết luận:** Một hệ thống kinh tế phát triển khi con người có khả năng tạo ra của cải, tổ chức hoạt động sản xuất, trao đổi và phân phối nguồn lực thông qua những thể chế phù hợp. Công nghệ tạo ra năng lực mới, vốn mở rộng quy mô, luật pháp thiết lập trật tự và quyền lực chính trị định hình cách hệ thống vận hành.
 
 ---
 
 \newpage
 
 # PHẦN V — TƯƠNG LAI VĂN MINH: 2050–2200
+
+![Bốn Kịch Bản Tương Lai 2050–2200](four-future-civilization-scenarios-2050-2200.png)
 
 ## 6. Bốn kịch bản tương lai
 
@@ -478,7 +506,7 @@ Bốn kịch bản dưới đây là các khả năng để phân tích chiến 
 
 ## 7. Những câu hỏi lớn của thế kỷ XXII
 
-| Chiều cạnh | Câu hỏi nền tảng |
+| Chiều kích | Câu hỏi nền tảng |
 |---|---|
 | Tôn giáo và triết học | Con người định nghĩa ý nghĩa cuộc sống như thế nào? |
 | Pháp luật và quản trị | Ai chịu trách nhiệm khi AI tự ra quyết định? |
@@ -499,7 +527,7 @@ Năng lực sản xuất cao không tự động tạo ra một nền văn minh 
 
 Để biến khung nghiên cứu thành công cụ nghiên cứu, cần có hệ thống đánh giá thay vì chỉ mô tả lịch sử.
 
-| Chiều cạnh | Ví dụ chỉ số |
+| Chiều kích | Ví dụ chỉ số |
 |---|---|
 | Niềm tin và giá trị | Lòng tin xã hội, chuẩn mực đạo đức, tính chính danh |
 | Tri thức và khoa học | Tỷ lệ biết chữ, giáo dục, cường độ nghiên cứu và phát triển (R&D) |
@@ -512,7 +540,7 @@ Năng lực sản xuất cao không tự động tạo ra một nền văn minh 
 | Môi trường | Cường độ carbon, đa dạng sinh học, hiệu quả sử dụng tài nguyên |
 | Phúc lợi con người | Tuổi thọ, sức khỏe, hạnh phúc, tự do |
 
-### 8.1. Ba chiều cạnh tổng hợp
+### 8.1. Ba chiều kích tổng hợp
 
 Có thể nhóm mười trụ cột thành ba nhóm cấp cao:
 
@@ -564,7 +592,7 @@ Các học giả dưới đây đại diện cho những bước tiến quan tr�
 | Truyền thống thư lại Sumer (khoảng 3000 TCN) | Các bảng đất sét hành chính sơ kỳ Lưỡng Hà | Chữ viết, kế toán, quản lý tài nguyên và tổ chức nhà nước sơ khai |
 | Enheduanna (khoảng thế kỷ XXIII TCN) | *The Exaltation of Inanna* | Một trong những tác giả có tên tuổi sớm nhất trong lịch sử văn học |
 | Hammurabi (thế kỷ XVIII TCN) | *Code of Hammurabi* | Luật pháp, quyền sở hữu và trật tự xã hội |
-| Confucius (551–479 TCN) | *Analects* | Đạo đức, giáo dục, trách nhiệm xã hội và quản trị quốc gia |
+| Confucius (551–479 TCN) | *Analects (Bộ kinh Luận ngữ)* | Đạo đức, giáo dục, trách nhiệm xã hội và quản trị quốc gia |
 | Laozi (theo truyền thống quy thuộc) | *Tao Te Ching* | Đạo học, tự nhiên, cân bằng và triết lý lãnh đạo |
 | Sun Tzu (theo truyền thống quy thuộc) | *The Art of War* | Chiến lược, quyền lực, cạnh tranh và nghệ thuật quản trị xung đột |
 | Plato (427–347 TCN) | *The Republic* | Công lý, nhà nước lý tưởng và tổ chức xã hội |
@@ -610,9 +638,9 @@ Bốn góc nhìn này giúp tránh quy toàn bộ sự phát triển kinh tế c
 
 ### 9.2. Kết nối lịch sử tư tưởng với tiến hóa văn minh
 
-Các trường phái tư tưởng trên có thể được liên kết với những chiều cạnh chính của Khung tiến hóa văn minh:
+Các trường phái tư tưởng trên có thể được liên kết với những chiều kích chính của khung tiến hóa văn minh:
 
-| Chiều cạnh | Nền tảng tư tưởng |
+| Chiều kích | Nền tảng tư tưởng |
 |---|---|
 | Niềm tin và giá trị | Confucius, Laozi, Augustine, Aquinas, Weber |
 | Hệ thống chính trị | Plato, Aristotle, Machiavelli, Hobbes, Locke |
