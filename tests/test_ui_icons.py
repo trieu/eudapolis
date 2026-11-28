@@ -543,7 +543,7 @@ class PanelIconTests(unittest.TestCase):
         mobile_rules = stylesheet.rsplit("@media (max-width: 767px) {", 1)[1].split(
             "@media (max-width: 767px) and (max-height: 500px)", 1
         )[0]
-        self.assertIn("height: 90dvh", mobile_rules)
+        self.assertIn("height: 80dvh", mobile_rules)
         self.assertIn("grid-template-columns: minmax(0, 1fr) auto", mobile_rules)
         self.assertIn("width: 44px;", mobile_rules)
         self.assertIn("flex-wrap: nowrap;", mobile_rules)

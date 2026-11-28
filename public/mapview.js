@@ -1003,7 +1003,7 @@ export class CityMapView {
           );
           this.pinchRotateActive ||= Math.abs(angleDelta) >= .025;
           if (this.pinchRotateActive) {
-            this.yaw = this.pinchStartYaw - angleDelta;
+            this.yaw = this.pinchStartYaw + angleDelta;
             this.touchGestureChanged = true;
           }
 

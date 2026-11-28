@@ -1087,7 +1087,7 @@ test("two-finger twist rotates the camera without a directional jump", () => {
   });
 
   assert.ok(Math.abs(view.yaw - startYaw) > 1);
-  assert.ok(view.yaw < startYaw);
+  assert.ok(view.yaw > startYaw);
 });
 
 test("two-finger midpoint movement pans the map while fingers stay together", () => {
