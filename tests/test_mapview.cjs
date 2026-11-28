@@ -1063,6 +1063,31 @@ test("touch pinch zooms the camera and prevents two-finger tile selection", () =
   assert.deepEqual(saves, [undefined]);
 });
 
+test("two-finger twist rotates the camera without a directional jump", () => {
+  const { view } = harness(true);
+  view.cameraEntity = { camera: {}, setPosition() {}, lookAt() {} };
+  view.updateBuildingMarkers = () => {};
+  view.updateHoveredGridCell = () => {};
+  view.pickMapTarget = () => [1, 1];
+
+  const startYaw = view.yaw;
+  view.handleMapPointerDown({
+    pointerId: 1, pointerType: "touch", isPrimary: true,
+    button: 0, clientX: 100, clientY: 100, preventDefault() {}
+  });
+  view.handleMapPointerDown({
+    pointerId: 2, pointerType: "touch", isPrimary: false,
+    button: 0, clientX: 140, clientY: 100, preventDefault() {}
+  });
+  view.handleMapPointerMove({
+    pointerId: 2, pointerType: "touch",
+    clientX: 100, clientY: 140, preventDefault() {}
+  });
+
+  assert.ok(Math.abs(view.yaw - startYaw) > 1);
+  assert.ok(view.yaw < startYaw);
+});
+
 test("single touch taps select tiles and drags save camera changes", () => {
   const { view, selected } = harness(true);
   const saves = [];

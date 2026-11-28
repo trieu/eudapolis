@@ -95,6 +95,8 @@ export class CityMapView {
     this.touchPointers = new Map();
     this.pinchStartDistance = 0;
     this.pinchStartZoom = this.zoom;
+    this.pinchStartAngle = 0;
+    this.pinchStartYaw = this.yaw;
     this.touchGestureWasMultitouch = false;
     this.hovered = null;
     this.cameraTargetX = 0;
@@ -888,6 +890,8 @@ export class CityMapView {
         const [first, second] = [...this.touchPointers.values()].slice(0, 2);
         this.pinchStartDistance = Math.hypot(second.x - first.x, second.y - first.y);
         this.pinchStartZoom = this.zoom;
+        this.pinchStartAngle = Math.atan2(second.y - first.y, second.x - first.x);
+        this.pinchStartYaw = this.yaw;
         this.touchGestureWasMultitouch = true;
         this.dragState = null;
         this.updateHoveredGridCell(null);
@@ -941,6 +945,12 @@ export class CityMapView {
           this.zoom = this.clampMapZoom(
             this.pinchStartZoom * this.pinchStartDistance / currentDistance
           );
+          const currentAngle = Math.atan2(second.y - first.y, second.x - first.x);
+          const angleDelta = Math.atan2(
+            Math.sin(currentAngle - this.pinchStartAngle),
+            Math.cos(currentAngle - this.pinchStartAngle)
+          );
+          this.yaw = this.pinchStartYaw - angleDelta;
           this.updateCameraPose();
         }
         return;
@@ -1014,6 +1024,7 @@ export class CityMapView {
           tile: null
         };
         this.pinchStartDistance = 0;
+        this.pinchStartAngle = 0;
         return;
       }
 
@@ -1022,6 +1033,7 @@ export class CityMapView {
         const wasMultitouch = this.touchGestureWasMultitouch;
         this.dragState = null;
         this.pinchStartDistance = 0;
+        this.pinchStartAngle = 0;
         this.touchGestureWasMultitouch = false;
         if (wasMultitouch) {
           this.onScheduleSave();
@@ -1046,6 +1058,7 @@ export class CityMapView {
         const changed = this.touchGestureWasMultitouch || dragState?.moved;
         this.dragState = null;
         this.pinchStartDistance = 0;
+        this.pinchStartAngle = 0;
         this.touchGestureWasMultitouch = false;
         if (changed) this.onScheduleSave();
       } else if (this.touchPointers.size === 1) {
@@ -1060,6 +1073,7 @@ export class CityMapView {
           tile: null
         };
         this.pinchStartDistance = 0;
+        this.pinchStartAngle = 0;
       }
       return;
     }
