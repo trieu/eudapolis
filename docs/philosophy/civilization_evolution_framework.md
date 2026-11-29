@@ -1,39 +1,48 @@
 ---
-title: "Khung biến đổi văn minh"
-subtitle: "Từ các nền văn minh cổ đại đến những kịch bản thế kỷ XXII"
-author: "Khung nghiên cứu"
-date: "29 November 2026"
+title: "Khung tiến hóa văn minh"
+subtitle: "Từ thời tiền sử đến các kịch bản thế kỷ XXII"
+author: "Trieu Dataism"
+date: "29 tháng 11 năm 2026"
+version: "1.1"
 lang: vi
 ---
 
 \newpage
 
-# KHUNG BIẾN ĐỔI VĂN MINH
+# KHUNG TIẾN HÓA VĂN MINH
 
-## Từ các nền văn minh cổ đại đến thế kỷ XXII
+## CIVILIZATION EVOLUTION FRAMEWORK (CEF)
 
-**Tìm hiểu sự tiến hóa của văn minh nhân loại, quyền lực, kinh tế, thể chế và công nghệ**
+### Từ thời tiền sử đến thế kỷ XXII
 
-*Khung nghiên cứu liên ngành về tiến hóa văn minh nhân loại, sự chuyển đổi quyền lực, thể chế, kinh tế, công nghệ và những kịch bản tương lai.*
+**Nghiên cứu sự hình thành, phát triển và biến đổi của các nền văn minh nhân loại.**
 
----
+Khung nghiên cứu liên ngành nhằm phân tích mối quan hệ giữa niềm tin, tri thức, quyền lực, thể chế, kinh tế, công nghệ và cấu trúc xã hội; đồng thời đánh giá các động lực chuyển đổi và những khả năng phát triển của văn minh trong tương lai.
 
-**PHẠM VI NGHIÊN CỨU**<br>
-Tiền sử – năm 2200 CN
+\bigskip
 
-**PHIÊN BẢN**<br>
-1.1
+### THÔNG TIN NGHIÊN CỨU
 
-**NGÀY CÔNG BỐ**<br>
-29 tháng 11 năm 2026
+| Thông tin | Nội dung |
+|---|---|
+| Tác giả | **Trieu Dataism** |
+| Email | trieu@leocdp.com |
+| Phạm vi | Từ thời tiền sử đến năm 2200 |
+| Phiên bản | 1.1 |
+| Ngày công bố | 29 tháng 11 năm 2026 |
+| Ngôn ngữ | Tiếng Việt |
 
----
 
-![Từ các nền văn minh cổ đại đến thế kỷ XXII](journey-to-the-22nd-century.png){ width=100% }
+*Civilization Evolution Framework — CEF 1.1*  
+*From Survival to Intelligence Civilization.*
+
+\newpage
+
+![Civilization Evolution Framework](assets/framework-CEF.png){ width=100% }
 
 *Hành trình của nhân loại qua các ý tưởng, tri thức, hệ thống chính trị, những chuyển đổi kinh tế và sự tiến hóa công nghệ — từ các nền văn minh đầu tiên đến những khả năng của thế kỷ XXII.*
 
----
+\bigskip
 
 **CÂU HỎI NGHIÊN CỨU TRUNG TÂM**
 
@@ -41,9 +50,8 @@ Các nền văn minh hình thành, tiến hóa, chuyển đổi và suy tàn nh�
 
 *Văn minh hình thành, phát triển, chuyển đổi và suy tàn như thế nào? Những động lực nào sẽ định hình giai đoạn tiếp theo của nhân loại?*
 
----
 
-## Tóm tắt điều hành
+## Tóm tắt ý tưởng chính
 
 Lịch sử văn minh không đơn thuần là lịch sử phát triển kinh tế hay công nghệ. Đó là quá trình con người không ngừng tái cấu trúc mối quan hệ giữa **niềm tin, tri thức, quyền lực, thể chế, công nghệ, nguồn lực và sự hợp tác xã hội**.
 
@@ -68,7 +76,7 @@ Trong văn minh trí tuệ, các tác nhân AI ngày càng có thể phân tích
 
 ## 1. Mười trụ cột của văn minh
 
-![Mười trụ cột của văn minh](10-pillars-of-civilization.png)
+![Mười trụ cột của văn minh](assets/10-pillars-of-civilization.png)
 
 Mười trụ cột dưới đây tạo thành một hệ thống phân tích có thể áp dụng cho nhiều nền văn minh, từ xã hội cổ đại đến xã hội AI trong tương lai.
 
@@ -102,11 +110,13 @@ Mười yếu tố không tồn tại độc lập. Chúng tạo thành một h�
 
 Đây là một hệ thống động, không phải chuỗi nhân quả tuyến tính. Các yếu tố có thể hỗ trợ, kìm hãm hoặc tái cấu trúc lẫn nhau.
 
+![Mối quan hệ giữa mười trụ cột của văn minh](assets/10-connected-pillars-as-one.png)
+
 \newpage
 
 ### 1.2. Cách hiểu mười trụ cột như một hệ thống
 
-![Mười trụ cột của văn minh](10-pillars-as-system.png)
+![Mười trụ cột của văn minh](assets/10-pillars-as-system.png)
 
 Mười trụ cột không hoạt động riêng lẻ mà luôn tác động qua lại, tạo nên cách một nền văn minh được hình thành, vận hành và phát triển.
 
@@ -154,7 +164,7 @@ Bốn yếu tố sau không phải trụ cột mới; chúng tác động xuyên
 
 # PHẦN II — TIẾN HÓA LỊCH SỬ
 
-![Mười hai giai đoạn của văn minh](12-stages-of-civilization-timeline.png)
+![Mười hai giai đoạn của văn minh](assets/12-stages-of-civilization-timeline.png)
 
 \newpage
 
@@ -307,10 +317,11 @@ Dòng thời gian dưới đây kết hợp lịch sử kinh tế, tư tưởng,
 
 Các mô hình xã hội cũ không biến mất khi mô hình mới xuất hiện. Cộng đồng săn bắt–hái lượm, xã hội nông nghiệp, nhà nước thương mại, kinh tế công nghiệp và nền kinh tế số có thể tồn tại đồng thời. Khuếch tán công nghệ, tiếp xúc, xung đột, thuộc địa hóa và lựa chọn thể chế tạo ra những quỹ đạo khác nhau.
 
+\newpage 
 
 ## 3. Bảy cuộc chuyển đổi lớn
 
-![Bảy cuộc chuyển đổi lớn](seven-major-human-transitions.png)
+![Bảy cuộc chuyển đổi lớn](assets/seven-major-human-transitions.png){ width=90% }
 
 Nhìn lại lịch sử nhân loại, có thể nhận ra bảy thay đổi lớn đã làm biến đổi cách con người sinh sống, tổ chức xã hội, tạo ra của cải và phát triển tri thức.
 
@@ -325,6 +336,8 @@ Nhìn lại lịch sử nhân loại, có thể nhận ra bảy thay đổi lớ
 | 7 | Trí tuệ | Con người là trung tâm của hoạt động trí tuệ | Con người hợp tác với trí tuệ nhân tạo |
 
 Đây không phải là những thay đổi diễn ra một lần rồi thay thế hoàn toàn cái cũ. Các mô hình cũ vẫn tiếp tục tồn tại bên cạnh những mô hình mới. Đất đai vẫn quan trọng trong kinh tế số, tôn giáo vẫn có vai trò trong xã hội hiện đại và con người vẫn giữ vai trò quan trọng trong nền kinh tế tự động hóa.
+
+\newpage 
 
 ### 3.1. Bốn giai đoạn dịch chuyển quyền lực kinh tế
 
@@ -341,7 +354,7 @@ Trong lịch sử, quyền lực kinh tế thường tập trung vào những c�
 
 ### 3.2. Vì sao quyền lực kinh tế thay đổi?
 
-![Vì sao quyền lực kinh tế thay đổi?](economic-power-infographic.png)
+![Vì sao quyền lực kinh tế thay đổi?](assets/economic-power-infographic.png)
 
 Một công nghệ mới xuất hiện không có nghĩa quyền lực kinh tế sẽ lập tức thay đổi. Quyền lực chỉ dịch chuyển khi một nguồn lực mới trở nên quan trọng đối với việc sản xuất, tạo ra của cải và kiểm soát hoạt động kinh tế.
 
@@ -358,7 +371,6 @@ Ví dụ, dữ liệu chỉ thực sự tạo ra lợi thế kinh tế khi đư�
 
 **Vì vậy, sự dịch chuyển quyền lực kinh tế không đơn giản là thay thế nguồn lực cũ bằng nguồn lực mới. Đó là quá trình thay đổi mối quan hệ giữa tài sản, công nghệ, luật pháp, tổ chức và cách phân chia của cải trong xã hội.**
 
----
 
 \newpage
 
@@ -367,7 +379,7 @@ Ví dụ, dữ liệu chỉ thực sự tạo ra lợi thế kinh tế khi đư�
 
 ## 4. Cơ chế biến đổi của văn minh
 
-![Cơ chế biến đổi của văn minh](civilization-evolution-mechanism.png)
+![Cơ chế biến đổi của văn minh](assets/civilization-evolution-mechanism.png)
 
 Một nền văn minh thay đổi khi môi trường, tri thức, công nghệ, quyền lực và kinh tế tác động qua lại. Có thể phân tích quá trình này qua sáu yếu tố:
 
@@ -447,7 +459,7 @@ Sụp đổ không phải kết cục tất yếu của biến đổi văn minh.
 
 # PHẦN IV — SỰ TIẾN HÓA CỦA CÁC HỆ THỐNG KINH TẾ
 
-![SỰ TIẾN HÓA CỦA CÁC HỆ THỐNG KINH TẾ](evolution-of-economic-systems-timeline.png)
+![SỰ TIẾN HÓA CỦA CÁC HỆ THỐNG KINH TẾ](assets/evolution-of-economic-systems-timeline.png)
 
 ## 5. Từ kinh tế sinh tồn đến kinh tế trí tuệ
 
@@ -508,13 +520,12 @@ Vì vậy, không thể giải thích sự hình thành của kinh tế thị tr
 
 **Kết luận:** Một hệ thống kinh tế phát triển khi con người có khả năng tạo ra của cải, tổ chức hoạt động sản xuất, trao đổi và phân phối nguồn lực thông qua những thể chế phù hợp. Công nghệ tạo ra năng lực mới, vốn mở rộng quy mô, luật pháp thiết lập trật tự và quyền lực chính trị định hình cách hệ thống vận hành.
 
----
 
 \newpage
 
 # PHẦN V — TƯƠNG LAI VĂN MINH: 2050–2200
 
-![Các kịch bản tương lai văn minh 2050–2200](four-future-civilization-scenarios-2050-2200.png)
+![Các kịch bản tương lai văn minh 2050–2200](assets/four-future-civilization-scenarios-2050-2200.png)
 
 *Hình minh họa ban đầu trình bày bốn kịch bản; Kịch bản E được bổ sung trong văn bản v1.1.*
 
@@ -568,7 +579,9 @@ Một số tác giả, tiêu biểu là Yanis Varoufakis trong *Technofeudalism*
 
 **Câu hỏi chiến lược:** Những cơ chế dự phòng, năng lực phục hồi và hình thức hợp tác nào giúp hệ thống ứng phó thay vì sụp đổ?
 
-*Tham khảo: Toby Ord, The Precipice (2020).*
+*Tham khảo:* [The Precipice: Existential Risk and the Future of Humanity (2020)](https://en.wikipedia.org/wiki/The_Precipice:_Existential_Risk_and_the_Future_of_Humanity?utm_source=chatgpt.com) — **Toby Ord**
+
+\newpage
 
 # PHẦN VI — AGENTIC CONTEXT 360: HẠ TẦNG NGỮ CẢNH CHO VĂN MINH TRÍ TUỆ
 
@@ -583,6 +596,8 @@ Thiếu ngữ cảnh, hệ thống có thể hành động sai tình huống, t�
 ### 7.2. Định nghĩa làm việc
 
 **Agentic Context 360** được đề xuất như một lớp hạ tầng hợp nhất bằng chứng (sự kiện, giao dịch, hội thoại), mô hình học được và lăng kính cá nhân động thành **ngữ cảnh có quản trị**; cung cấp phần ngữ cảnh phù hợp cho tác nhân AI tại thời điểm ra quyết định; sau đó ghi nhận hành động và kết quả để cập nhật vòng học tiếp theo.
+
+![Minh họa Agentic Context 360](assets/agentic-context360.png)
 
 Mô hình tham chiếu dựa trên vòng lặp 7 bước được LEO Context Data Platform mô tả:
 
@@ -672,6 +687,8 @@ Có thể kiểm chứng bằng mô phỏng trong Eudapolis, so sánh các kịc
 
 **Định vị tham chiếu:** LEO Context Data Platform (leocdp.com) là một hiện thực hóa tham chiếu đang được tác giả phát triển cho hướng tiếp cận này. Vòng lặp Experience → Learned Model → Kernel/Lens → Perception → Interpretation → Action → New Experience và Dynamic Persona 360 được dùng làm đầu vào thiết kế; mức độ hiệu quả và khả năng mở rộng cần được kiểm chứng độc lập.
 
+\newpage 
+
 # PHẦN VII — NHỮNG CÂU HỎI LỚN CỦA THẾ KỶ XXII
 
 ## 8. Những câu hỏi lớn của thế kỷ XXII
@@ -748,7 +765,6 @@ Một xã hội có GDP cao nhưng bất bình đẳng nghiêm trọng, suy tho�
 
 Đây là mô hình đo lường đề xuất, chưa phải chỉ số khoa học đã được kiểm định.
 
----
 
 \newpage
 
@@ -958,5 +974,5 @@ Có thể phát triển Khung tiến hóa văn minh thành một hệ thống ng
 
 **Công bố lợi ích:** Tác giả đồng thời là người phát triển LEO CDP (leocdp.com). Phần về Agentic Context 360 là luận điểm nghiên cứu và thiết kế tham chiếu, không phải bằng chứng thực nghiệm; hiệu quả, tính an toàn và khả năng mở rộng cần được kiểm chứng độc lập.
 
-*Khung biến đổi văn minh (CEF) — Phiên bản 1.1*<br>
+*Khung tiến hóa văn minh (CEF) — Phiên bản 1.1*<br>
 *Từ sinh tồn đến những kịch bản văn minh trí tuệ · Tiền sử–2200 CN*

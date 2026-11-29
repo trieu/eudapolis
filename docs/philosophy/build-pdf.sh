@@ -8,9 +8,13 @@ set -Eeuo pipefail
 # Pandoc PDF Builder
 # ==========================================
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
 INPUT="civilization_evolution_framework.md"
 OUTPUT="civilization_evolution_framework.pdf"
-HEADER="header.tex"
+HEADER="assets/header.tex"
+ASSET_DIR="assets"
 
 echo "=========================================="
 echo "  CIVILIZATION FRAMEWORK PDF BUILDER"
@@ -32,6 +36,11 @@ fi
 
 if [[ ! -f "$HEADER" ]]; then
     echo "ERROR: Header file not found: $HEADER"
+    exit 1
+fi
+
+if [[ ! -d "$ASSET_DIR" ]]; then
+    echo "ERROR: Asset directory not found: $ASSET_DIR"
     exit 1
 fi
 
